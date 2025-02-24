@@ -1,0 +1,28 @@
+version: 0.2
+
+phases:
+  install:
+    commands:
+      # - n latest
+      - n 18.19.0
+      - echo $STAGE
+      - cd kitsa-main-site-frontend-app
+      - npm install --legacy-peer-deps
+      - NODE_OPTIONS="--max-old-space-size=8192"
+  build:
+    commands:
+      - ls
+      - cp ../build-settings/.env.$STAGE .env
+      - npm run build
+
+  post_build:
+    commands:
+      - ls
+      - chmod +x ../build-settings/aws-profile-setup.sh
+      - . ../build-settings/aws-profile-setup.sh
+      - ls
+      - aws s3 sync out/ s3://$WEB_HOSTING_BUCKET
+      - aws cloudfront create-invalidation --distribution-id $CLOUD_FRONT_DISTRIBUTION_ID --paths "/*";
+artifacts:
+  discard-paths: no
+  base-directory: $CODEBUILD_SRC_DIR
