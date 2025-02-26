@@ -86,14 +86,7 @@ const Mapbox = ({ setLayerName, setLayerData, setDrawerOpen }) => {
   }, [selectedCancerType, selectedLayer]);
 
   const handleLayerToggle = useCallback((layer) => {
-    if (selectedLayer === layer) {
-      setSelectedLayer(null);
-      if (window.mapLayerControls) {
-        window.mapLayerControls.loadLayer(null); // This will remove the layer
-      }
-    } else {
-      setSelectedLayer(layer);
-    }
+    setSelectedLayer(layer);
 
     if (popupRef.current) {
       popupRef.current.remove();
@@ -116,6 +109,7 @@ const Mapbox = ({ setLayerName, setLayerData, setDrawerOpen }) => {
         mapLoaded={mapLoaded}
         map={mapRef.current}
         layers={customLayers}
+        selectedLayer={selectedLayer}
         onToggle={handleLayerToggle}
         cancerTypes={cancerTypes}
         selectedCancerType={selectedCancerType}

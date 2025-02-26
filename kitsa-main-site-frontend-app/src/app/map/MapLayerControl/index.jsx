@@ -30,8 +30,6 @@ export const mapLayerControl = (
 ) => {
   // Load sources only when needed instead of all at once
   let loadedSources = new Set();
-
-  let currentActiveLayer = null;
   let currentLegendControl = null;
 
   const getValueProperty = (layerId, cancerType) => {
@@ -202,55 +200,12 @@ export const mapLayerControl = (
       highlight: true
     });
   
-    map.current.addControl(currentLegendControl, "bottom-left");
-  };
-
-  const removeLayer = (layerId) => {
-    if (!map.current) return;
-    
-    // Remove the fill layer if it exists
-    if (map.current.getLayer(layerId)) {
-      map.current.removeLayer(layerId);
-    }
-    
-    // Remove the outline layer if it exists
-    if (map.current.getLayer(`${layerId}-outline`)) {
-      map.current.removeLayer(`${layerId}-outline`);
-    }
-    
-    // Remove the source if it exists
-    if (map.current.getSource(layerId)) {
-      map.current.removeSource(layerId);
-    }
-
-    // Remove from loaded sources
-    loadedSources.delete(layerId);
-    
-    // Remove the legend
-    if (currentLegendControl) {
-      map.current.removeControl(currentLegendControl);
-      currentLegendControl = null;
-    }
-    
-    // Clear the current active layer reference
-    currentActiveLayer = null;
+    map.current.addControl(currentLegendControl, "bottom-right");
   };
 
   // Function to load a layer on demand
   return {
     loadLayer: (layerId, cancerType = "Breast") => {
-      if (currentActiveLayer && currentActiveLayer !== layerId) {
-        removeLayer(currentActiveLayer);
-      }
-      
-      // If layerId is null, it means we're unselecting the layer
-      if (!layerId) {
-        if (currentActiveLayer) {
-          removeLayer(currentActiveLayer);
-        }
-        return;
-      }
-
       const layer = layers.find((l) => l.id === layerId);
 
       const propertyName = getValueProperty(layerId, cancerType);
@@ -327,13 +282,11 @@ export const mapLayerControl = (
         updateLegend(layerId, breaks);
 
         loadedSources.add(layerId);
-        currentActiveLayer = layerId;
       }
 
       setupDynamicClickHandler(layer, layerId);
       setupDynamicCursorHandlers(layerId);
       setupDynamicCursorHandlers(`${layerId}-outline`);
-    },
-    removeLayer: removeLayer
+    }
   };
 };

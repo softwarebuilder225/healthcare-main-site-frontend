@@ -20,13 +20,13 @@ const MapLayerControlPanel = ({
   mapLoaded,
   map,
   layers,
+  selectedLayer,
   onToggle,
   cancerTypes,
   selectedCancerType,
   setSelectedCancerType,
 }) => {
   const [anchorEl, setAnchorEl] = useState(null);
-  const [selectedLayer, setSelectedLayer] = useState(null);
   const [layerControls, setLayerControls] = useState(null);
 
   const handleChangeCancerType = (event) => {
@@ -71,11 +71,8 @@ const MapLayerControlPanel = ({
     });
 
     if (selectedLayer === layer.id) {
-      setSelectedLayer(null);
       onToggle(null);
     } else {
-      setSelectedLayer(layer.id);
-
       // Load layer if not already loaded
       layerControls.loadLayer(layer.id);
 
@@ -149,8 +146,6 @@ const MapLayerControlPanel = ({
                   checked={selectedLayer === layer.id}
                   tabIndex={-1}
                   disableRipple
-                  onChange={() => handleLayerToggle(layer)}
-                  onClick={(event) => event.stopPropagation()}
                   sx={{
                     padding: 0.5,
                   }}
@@ -210,6 +205,7 @@ MapLayerControlPanel.propTypes = {
       name: PropTypes.string.isRequired,
     })
   ).isRequired,
+  selectedLayer: PropTypes.string,
   onToggle: PropTypes.func.isRequired,
   cancerTypes: PropTypes.array,
   selectedCancerType: PropTypes.string,
