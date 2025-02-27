@@ -113,10 +113,10 @@ export const initBaseLayer = (
       const content = `
           <div style="padding: 8px; font-family: Arial, sans-serif;">
             <div style="font-weight: bold; margin-bottom: 5px;">
-              <span style="color: #555;">Name:</span> ${name}
+              <span style="color: #000000;">${name}</span>
             </div>
             <div style="margin-bottom: 5px;">
-              <span style="color: #555;">Address:</span> ${facility_name_id}
+              <span style="color: #000000;">${facility_name_id}</span>
             </div>
           </div>
         `;

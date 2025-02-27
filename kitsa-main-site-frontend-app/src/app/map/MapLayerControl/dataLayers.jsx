@@ -134,16 +134,22 @@ export const dataLayers = (
     map.current.addControl(currentLegendControl, "bottom-right");
   };
 
+  const popup = new mapboxgl.Popup({
+    closeButton: true,
+    closeOnClick: false
+  });
+
   const createPopup = (feature, lngLat, layer) => {
     const titleProperty = TITLE_PROPERTIES[layer.id];
     const title = feature.properties[titleProperty];
 
-    const newPopup = new mapboxgl.Popup({
-      closeButton: true,
-      closeOnClick: false,
-    })
+    const content = `
+      <span style="color: #000000;">${title}</span>
+    `;
+
+    const newPopup = popup
       .setLngLat(lngLat)
-      .setHTML(title)
+      .setHTML(content)
       .addTo(map.current);
 
     popupRef.current = newPopup;
