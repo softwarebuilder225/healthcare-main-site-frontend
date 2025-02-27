@@ -21,7 +21,7 @@ const MapLayerControlPanel = ({
   map,
   layers,
   selectedLayer,
-  onToggle,
+  onToggleLayer,
   cancerTypes,
   selectedCancerType,
   setSelectedCancerType,
@@ -71,8 +71,10 @@ const MapLayerControlPanel = ({
     });
 
     if (selectedLayer === layer.id) {
-      onToggle(null);
+      onToggleLayer(null);
+      layerControls.removeLegend();
     } else {
+      console.log('loadLayer in onToggleLayer', layer.id)
       // Load layer if not already loaded
       layerControls.loadLayer(layer.id);
 
@@ -86,7 +88,7 @@ const MapLayerControlPanel = ({
       } catch (error) {
         console.warn(`Error setting layer visibility: ${error.message}`);
       }
-      onToggle(layer.id);
+      onToggleLayer(layer.id);
     }
   };
 
@@ -206,7 +208,7 @@ MapLayerControlPanel.propTypes = {
     })
   ).isRequired,
   selectedLayer: PropTypes.string,
-  onToggle: PropTypes.func.isRequired,
+  onToggleLayer: PropTypes.func.isRequired,
   cancerTypes: PropTypes.array,
   selectedCancerType: PropTypes.string,
   setSelectedCancerType: PropTypes.func,

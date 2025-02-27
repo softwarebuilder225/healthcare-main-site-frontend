@@ -68,7 +68,7 @@ const Mapbox = ({ setLayerName, setLayerData, setDrawerOpen }) => {
       handleOpenDrawer
     );
 
-    window.mapLayerControls.loadLayer(selectedLayer, selectedCancerType);
+    console.log('loading layer function')
 
     return () => {
       // Cleanup
@@ -110,7 +110,7 @@ const Mapbox = ({ setLayerName, setLayerData, setDrawerOpen }) => {
         map={mapRef.current}
         layers={customLayers}
         selectedLayer={selectedLayer}
-        onToggle={handleLayerToggle}
+        onToggleLayer={handleLayerToggle}
         cancerTypes={cancerTypes}
         selectedCancerType={selectedCancerType}
         setSelectedCancerType={setSelectedCancerType}

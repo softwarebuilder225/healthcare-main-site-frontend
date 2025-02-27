@@ -32,6 +32,8 @@ export const mapLayerControl = (
   let loadedSources = new Set();
   let currentLegendControl = null;
 
+  console.log('first loadedSource', loadedSources)
+
   const getValueProperty = (layerId, cancerType) => {
     switch (layerId) {
       case "us-states_provinces":
@@ -51,15 +53,15 @@ export const mapLayerControl = (
     }
   };
 
-  const memoizedCalculateQuantiles = (features, key, propertyName) => {
+  const memorizedCalculateQuantiles = (features, key, propertyName) => {
     // Use a simple caching mechanism
-    if (!memoizedCalculateQuantiles.cache) {
-      memoizedCalculateQuantiles.cache = {};
+    if (!memorizedCalculateQuantiles.cache) {
+      memorizedCalculateQuantiles.cache = {};
     }
 
     const cacheKey = `${key}-${features?.length || 0}`;
-    if (memoizedCalculateQuantiles.cache[cacheKey]) {
-      return memoizedCalculateQuantiles.cache[cacheKey];
+    if (memorizedCalculateQuantiles.cache[cacheKey]) {
+      return memorizedCalculateQuantiles.cache[cacheKey];
     }
 
     // Your existing logic to calculate quantiles
@@ -81,7 +83,7 @@ export const mapLayerControl = (
     }
 
     // Cache the result
-    memoizedCalculateQuantiles.cache[cacheKey] = breaks;
+    memorizedCalculateQuantiles.cache[cacheKey] = breaks;
     return breaks;
   };
 
@@ -167,12 +169,17 @@ export const mapLayerControl = (
     });
   };
 
+  const removeLegend = () => {
+    if (currentLegendControl) {
+      map.current.removeControl(currentLegendControl);
+      currentLegendControl = null;
+    }
+  };
+
   const updateLegend = (layerId, breaks) => {
 
     // Remove previous legend if exists
-    if (currentLegendControl) {
-      map.current.removeControl(currentLegendControl);
-    }
+    removeLegend()
   
     // Create legend items based on the breaks and colors
     const legendItems = [];
@@ -205,16 +212,19 @@ export const mapLayerControl = (
 
   // Function to load a layer on demand
   return {
-    loadLayer: (layerId, cancerType = "Breast") => {
+    loadLayer: (layerId, cancerType = 'Breast') => {
+      console.log('in loadLayer', layerId)
       const layer = layers.find((l) => l.id === layerId);
 
       const propertyName = getValueProperty(layerId, cancerType);
-      const breaks = memoizedCalculateQuantiles(
+      const breaks = memorizedCalculateQuantiles(
         layer?.data?.features,
         layerId,
         propertyName
       );
-      
+
+
+      console.log('second loadedSource', loadedSources, layer)
       if (!layer || loadedSources.has(layerId)) {
         // Even if the layer is already loaded, we may need to update the legend
         if (loadedSources.has(layerId)) {
@@ -281,12 +291,15 @@ export const mapLayerControl = (
         // Update the legend for the new layer
         updateLegend(layerId, breaks);
 
+        console.log('last loadedSource', loadedSources)
         loadedSources.add(layerId);
+        console.log('final loadedSource', loadedSources)
       }
 
       setupDynamicClickHandler(layer, layerId);
       setupDynamicCursorHandlers(layerId);
       setupDynamicCursorHandlers(`${layerId}-outline`);
-    }
+    },
+    removeLegend: removeLegend
   };
 };
