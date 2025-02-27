@@ -29,8 +29,49 @@ const MapLayerControlPanel = ({
   const [anchorEl, setAnchorEl] = useState(null);
   const [layerControls, setLayerControls] = useState(null);
 
+  const removeCancerLayers = () => {
+    // Hide all layers first
+    cancerTypes.forEach((cancer) => {
+      const lId = `2016-2020-county-cancer-profile-${cancer}`;
+      const lOutlineId = `${lId}-outline`;
+      try {
+        if (map.getLayer(lId)) {
+          map.setLayoutProperty(lId, "visibility", "none");
+        }
+        if (map.getLayer(lOutlineId)) {
+          map.setLayoutProperty(lOutlineId, "visibility", "none");
+        }
+      } catch (error) {
+        console.warn(`Error change cancer layer visibility: ${error.message}`);
+      }
+    });
+  }
+
   const handleChangeCancerType = (event) => {
-    setSelectedCancerType(event.target.value);
+    const newCancerType = event.target.value;
+    setSelectedCancerType(newCancerType);
+
+    if (!map || !layerControls) return;
+
+    removeCancerLayers();
+
+    if (selectedLayer && selectedLayer === '2016-2020-county-cancer-profile') {
+      const layerId = `${selectedLayer}-${newCancerType}`;
+      const outlineId = `${layerId}-outline`;
+
+      layerControls.loadLayer(selectedLayer, newCancerType);
+
+      try {
+        if (map.getLayer(layerId)) {
+          map.setLayoutProperty(layerId, "visibility", "visible");
+        }
+        if (map.getLayer(outlineId)) {
+          map.setLayoutProperty(outlineId, "visibility", "visible");
+        }
+      } catch (error) {
+        console.warn(`Error setting cancer layer visibility: ${error.message}`);
+      }
+    }
   };
 
   // Receive layer controls reference
@@ -70,11 +111,12 @@ const MapLayerControlPanel = ({
       }
     });
 
+    removeCancerLayers()
+
     if (selectedLayer === layer.id) {
       onToggleLayer(null);
       layerControls.removeLegend();
     } else {
-      console.log('loadLayer in onToggleLayer', layer.id)
       // Load layer if not already loaded
       layerControls.loadLayer(layer.id);
 

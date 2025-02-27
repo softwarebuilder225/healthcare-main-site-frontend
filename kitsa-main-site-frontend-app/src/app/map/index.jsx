@@ -68,8 +68,6 @@ const Mapbox = ({ setLayerName, setLayerData, setDrawerOpen }) => {
       handleOpenDrawer
     );
 
-    console.log('loading layer function')
-
     return () => {
       // Cleanup
       if (popupRef.current) {

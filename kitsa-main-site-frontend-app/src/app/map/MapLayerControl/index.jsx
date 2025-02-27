@@ -32,9 +32,7 @@ export const mapLayerControl = (
   let loadedSources = new Set();
   let currentLegendControl = null;
 
-  console.log('first loadedSource', loadedSources)
-
-  const getValueProperty = (layerId, cancerType) => {
+  const getValueProperty = (layerId, cancerType = 'Breast') => {
     switch (layerId) {
       case "us-states_provinces":
         return "density";
@@ -212,39 +210,38 @@ export const mapLayerControl = (
 
   // Function to load a layer on demand
   return {
-    loadLayer: (layerId, cancerType = 'Breast') => {
-      console.log('in loadLayer', layerId)
+    loadLayer: (layerId, cancerType) => {
       const layer = layers.find((l) => l.id === layerId);
+
+      const layerKey = cancerType ? `${layerId}-${cancerType}` : layerId;
 
       const propertyName = getValueProperty(layerId, cancerType);
       const breaks = memorizedCalculateQuantiles(
         layer?.data?.features,
-        layerId,
+        layerKey,
         propertyName
       );
 
-
-      console.log('second loadedSource', loadedSources, layer)
-      if (!layer || loadedSources.has(layerId)) {
+      if (!layer || loadedSources.has(layerKey)) {
         // Even if the layer is already loaded, we may need to update the legend
-        if (loadedSources.has(layerId)) {
-          updateLegend(layerId, breaks);
+        if (loadedSources.has(layerKey)) {
+          updateLegend(layerKey, breaks);
         }
         return;
       }
 
       // Add source if not already added
-      if (!map.current.getSource(layerId)) {
-        map.current.addSource(layerId, {
+      if (!map.current.getSource(layerKey)) {
+        map.current.addSource(layerKey, {
           type: "geojson",
           data: layer.data,
         });
 
         // Add fill layer
         map.current.addLayer({
-          id: layerId,
+          id: layerKey,
           type: layer.type,
-          source: layerId,
+          source: layerKey,
           paint: {
             "fill-color": [
               "case",
@@ -279,9 +276,9 @@ export const mapLayerControl = (
 
         // Add outline layer
         map.current.addLayer({
-          id: `${layerId}-outline`,
+          id: `${layerKey}-outline`,
           type: "line",
-          source: layerId,
+          source: layerKey,
           paint: {
             "line-color": "#B42222",
             "line-width": 2,
@@ -289,11 +286,9 @@ export const mapLayerControl = (
         });
 
         // Update the legend for the new layer
-        updateLegend(layerId, breaks);
+        updateLegend(layerKey, breaks);
 
-        console.log('last loadedSource', loadedSources)
-        loadedSources.add(layerId);
-        console.log('final loadedSource', loadedSources)
+        loadedSources.add(layerKey);
       }
 
       setupDynamicClickHandler(layer, layerId);
