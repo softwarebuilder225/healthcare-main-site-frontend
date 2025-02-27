@@ -8,9 +8,11 @@ import { Box } from "@mui/material";
 
 // project imports
 import { initMap } from "./InitMap";
-import { mapLayerControl } from "./MapLayerControl/index"
-import MapLayerControlPanel from "./MapLayerControl/Panel";
+import { dataLayers } from "./MapLayerControl/dataLayers"
+import MapLayerControlPanel from "./MapLayerControl/ControlPanel";
 import { useCustomLayers } from "./data/MockupLayers";
+import FacilityJsonData from "./data/facility_geo_details.json"
+import { initBaseLayer } from "./MapLayerControl/initBaseLayer";
 
 const cancerTypes = [
   "Breast",
@@ -38,8 +40,11 @@ const Mapbox = ({ setLayerName, setLayerData, setDrawerOpen }) => {
   const mapRef = useRef();
   const mapContainerRef = useRef();
   const popupRef = useRef(null);
+  const selectedFeatureRef = useRef(null);
 
   const customLayers = useCustomLayers();
+  
+  const [selectedFeature, setSelectedFeature] = useState(null);
 
   const [selectedCancerType, setSelectedCancerType] = useState(cancerTypes[0]);
 
@@ -54,11 +59,33 @@ const Mapbox = ({ setLayerName, setLayerData, setDrawerOpen }) => {
 
   useEffect(() => {
     if (!mapRef.current) {
+      const facilityData = {
+        type: 'FeatureCollection',
+        features: FacilityJsonData?.map(item => ({
+          type: 'Feature',
+          id: item.geom_id.toString(),
+          properties: {
+            name: item.name,
+            facility_name_id: item.facility_name_id,
+            city: item.city,
+            zip: item.zip,
+            country: item.country,
+            ...item.geocoding_details // Include additional details if needed
+          },
+          geometry: {
+            type: 'Point',
+            coordinates: [item.longitude, item.latitude] // [longitude, latitude]
+          }
+        }))
+      };
+
       initMap(mapRef, mapContainerRef);
+
+      initBaseLayer(mapRef, selectedFeatureRef, setSelectedFeature, facilityData);
     }
 
     // Store the map layer controls API globally for access from MapLayerControlPanel
-    window.mapLayerControls = mapLayerControl(
+    window.dataLayers = dataLayers(
       mapRef,
       customLayers,
       setMapLoaded,
@@ -78,10 +105,14 @@ const Mapbox = ({ setLayerName, setLayerData, setDrawerOpen }) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
         mapRef.current.remove();
       }
-      delete window.mapLayerControls;
+      delete window.dataLayers;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCancerType, selectedLayer]);
+
+  useEffect(() => {
+    selectedFeatureRef.current = selectedFeature;
+  }, [selectedFeature]);
 
   const handleLayerToggle = useCallback((layer) => {
     setSelectedLayer(layer);

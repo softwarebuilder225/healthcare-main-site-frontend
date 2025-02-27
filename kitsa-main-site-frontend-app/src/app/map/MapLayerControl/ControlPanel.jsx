@@ -78,7 +78,7 @@ const MapLayerControlPanel = ({
   useEffect(() => {
     if (map && !layerControls) {
       // Store reference to the mapLayerControl API
-      setLayerControls(window.mapLayerControls);
+      setLayerControls(window.dataLayers);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map]);
