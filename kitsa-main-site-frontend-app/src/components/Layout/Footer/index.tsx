@@ -1,0 +1,126 @@
+import React, { FC } from "react";
+import Link from "next/link";
+import { Icon } from "@iconify/react";
+import Logo from "../Header/Logo";
+
+const Footer: FC = () => {
+  return (
+    <footer className="pt-16 bg-darkmode footer-section">
+      <div className="container mx-auto px-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 pb-16">
+          <div>
+            <Logo />
+            <p className="text-sm font-medium text-grey text-white/50 mt-5 mb-16">
+              Kitsa accelerates patient recruitment through it’s network of
+              providers and cutting-edge automation of patient discovery for
+              clinical trials. Through its self-service, HIPAA compliant
+              platform and pharma relationships, it lowers the barrier for small
+              providers and their patients to participate in Clinical Trials.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
+            <div className="">
+              <h4 className="text-black text-white mb-9 font-semibold text-xl">
+                Contact us
+              </h4>
+              <ul>
+                <li className="pb-5 flex items-center gap-3">
+                  <Icon
+                    icon="material-symbols:mail-outline"
+                    width="20"
+                    height="20"
+                    className="text-white"
+                  />
+                  <Link
+                    href="mailto:contact@kitsa.ai"
+                    className="text-white/70 hover:text-primary text-base"
+                  >
+                    contact@kitsa.ai
+                  </Link>
+                </li>
+                <li className="pb-5 flex items-center gap-3">
+                  <Icon
+                    icon="material-symbols:call-outline"
+                    width="20"
+                    height="20"
+                    className="text-white"
+                  />
+                  <Link
+                    href="tel:+19082802100"
+                    className="text-white/70 hover:text-primary text-base"
+                  >
+                    +1 908 280 2100
+                  </Link>
+                </li>
+              </ul>
+            </div>
+            <div className="">
+              <h4 className="text-black text-white mb-9 font-semibold text-xl">
+                Follow us on
+              </h4>
+              <div className="flex gap-6 items-center">
+                <Link
+                  href="#"
+                  className="group bg-white hover:bg-primary rounded-full shadow-xl p-3"
+                >
+                  <Icon
+                    icon="fa6-brands:facebook-f"
+                    width="16"
+                    height="16"
+                    className=" group-hover:text-white text-black"
+                  />
+                </Link>
+                <Link
+                  href="#"
+                  className="group bg-white hover:bg-primary rounded-full shadow-xl p-3"
+                >
+                  <Icon
+                    icon="fa6-brands:linkedin"
+                    width="16"
+                    height="16"
+                    className=" group-hover:text-white text-black"
+                  />
+                </Link>
+                <Link
+                  href="#"
+                  className="group bg-white hover:bg-primary rounded-full shadow-xl p-3"
+                >
+                  <Icon
+                    icon="fa6-brands:instagram"
+                    width="16"
+                    height="16"
+                    className=" group-hover:text-white text-black"
+                  />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="border-t border-grey/15 border-white/15 py-10 flex justify-center items-center">
+          <div className="">
+            <Link
+              href="#"
+              className="text-sm text-black/70 text-white/70 px-5 border-r border-grey/15 border-white/15 hover:text-primary hover:text-primary"
+            >
+              @2025 - 2025 Kitsa Inc. All Rights Reserved
+            </Link>
+            <Link
+              href="#"
+              className="text-sm text-black/70 text-white/70 px-5 border-r border-grey/15 border-white/15 hover:text-primary hover:text-primary"
+            >
+              Privacy policy
+            </Link>
+            <Link
+              href="#"
+              className="text-sm text-black/70 text-white/70 px-5 hover:text-primary hover:text-primary"
+            >
+              Terms & conditions
+            </Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;
