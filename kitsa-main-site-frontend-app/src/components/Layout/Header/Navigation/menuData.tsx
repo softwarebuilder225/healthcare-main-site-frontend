@@ -6,13 +6,14 @@ export const headerSiteData: HeaderItem[] = [
 
 export const headerMenuData: HeaderItem[] = [
   { label: "Home", href: "/" },
+  { label: "Sites", href: "/sites" },
+  { label: "Sponsors", href: "/sponsors" },
   {
-    label: "Solutions",
+    label: "Company",
     href: "#",
     submenu: [
-      { label: "ARK Clinical Trials", href: "/solutions/ark-clinical-trials-new" },
-      { label: "Pre-Screening", href: "/solutions/pre-screening-service" },
+      { label: "About Us", href: "/about-us" },
+      { label: "Contact", href: "/contact" },
     ],
-  },
-  { label: "Team", href: "/team" },
+  }
 ];

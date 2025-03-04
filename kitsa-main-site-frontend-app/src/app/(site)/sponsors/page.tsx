@@ -1,4 +1,4 @@
-import PreScreening from "@/components/Solutions/PreScreening";
+import Sponsors from "@/components/Sponsors";
 import { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Clinical trials recruitment AI - Kitsa",
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
-      <PreScreening />
+      <Sponsors />
     </>
   );
 }
