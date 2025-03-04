@@ -1,3 +1,7 @@
+.header {
+  padding: 20px 0;
+}
+
 .home-section {
   background-image: url("/images/Landing/background.png");
   background-size: cover; /* Ensures the image covers the entire section */
@@ -36,4 +40,21 @@
 .map-container {
   margin-top: 76px; /* Adjust this value based on the header height */
   height: 100%; /* Ensure the map takes the remaining height */
+}
+
+.box-shadow-card {
+  box-shadow: -2px 0px 5px #0000002e;
+  padding: 30px;
+}
+
+.partner-slider-card {
+  max-width: 435px;
+  max-height: 334px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: #fff;
+  border-radius: 8px;
 }

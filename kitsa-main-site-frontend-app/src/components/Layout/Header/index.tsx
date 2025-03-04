@@ -36,9 +36,7 @@ const Header: React.FC = () => {
   }, [navbarOpen]);
 
   return (
-    <header
-      className="fixed top-0 z-40 w-full shadow-lg bg-white dark:bg-gray-600 py-4"
-    >
+    <header className="header fixed top-0 z-40 w-full shadow-lg bg-white dark:bg-gray-600 py-4">
       <div className="lg:py-0 py-2">
         <div className="container mx-auto flex items-center justify-between px-4">
           <Logo />
@@ -52,10 +50,10 @@ const Header: React.FC = () => {
               <HeaderLink key={index} item={item} />
             ))}
           </nav>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 pt-1">
             <Link
-              href="#"
-              className="hidden lg:block bg-primary text-white hover:bg-primary/15 hover:text-primary font-medium text-lg py-2 px-6 rounded-full transition-colors duration-300"
+              href="/contact"
+              className="text-base items-center font-medium hidden lg:block bg-primary hover:bg-primary/15 hover:text-primary text-white py-1 px-4 rounded-full transition-colors duration-300"
             >
               Contact Us
             </Link>
@@ -71,9 +69,7 @@ const Header: React.FC = () => {
           </div>
         </div>
         {navbarOpen && (
-          <div 
-            className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-40"
-          />
+          <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-40" />
         )}
         <div
           ref={mobileMenuRef}
@@ -107,9 +103,9 @@ const Header: React.FC = () => {
           </div>
           <nav className="flex flex-col items-start p-4">
             {headerMenuData.map((item, index) => (
-              <MobileHeaderLink 
-                key={index} 
-                item={item} 
+              <MobileHeaderLink
+                key={index}
+                item={item}
                 closeMenu={() => setNavbarOpen(false)}
               />
             ))}

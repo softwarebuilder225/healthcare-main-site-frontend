@@ -1,8 +1,8 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { HeaderItem } from "../../../../types/menu";
 import { usePathname } from "next/navigation";
+import { HeaderItem } from "../../../../types/menu";
 
 const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
   const [submenuOpen, setSubmenuOpen] = useState(false);
