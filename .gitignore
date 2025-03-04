@@ -108,3 +108,6 @@ dist
 # wincompare file
 .bak
 .vscode
+kitsa-main-site-frontend-app/out/*
+kitsa-main-site-frontend-app/package-lock.json
+package-lock.json
