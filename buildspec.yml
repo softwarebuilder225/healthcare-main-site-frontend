@@ -21,7 +21,7 @@ phases:
       - chmod +x ../build-settings/aws-profile-setup.sh
       - . ../build-settings/aws-profile-setup.sh
       - ls
-      - aws s3 sync out/ s3://$WEB_HOSTING_BUCKET
+      - aws s3 sync .next/ s3://$WEB_HOSTING_BUCKET
       - aws cloudfront create-invalidation --distribution-id $CLOUD_FRONT_DISTRIBUTION_ID --paths "/*";
 artifacts:
   discard-paths: no
