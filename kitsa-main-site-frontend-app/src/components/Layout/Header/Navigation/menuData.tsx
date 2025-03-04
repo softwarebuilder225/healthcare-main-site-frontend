@@ -10,8 +10,8 @@ export const headerMenuData: HeaderItem[] = [
     label: "Solutions",
     href: "#about-section",
     submenu: [
-      { label: "ARK Clinical Trials", href: "/ark-clinical-trials-new" },
-      { label: "Pre-Screening", href: "/pre-screening-service" },
+      { label: "ARK Clinical Trials", href: "/solutions/ark-clinical-trials-new" },
+      { label: "Pre-Screening", href: "/solutions/pre-screening-service" },
     ],
   },
   { label: "Team", href: "/team" },

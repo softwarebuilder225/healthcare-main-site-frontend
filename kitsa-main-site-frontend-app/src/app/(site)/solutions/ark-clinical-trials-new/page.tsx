@@ -1,3 +1,4 @@
+import ARKClinicalTrial from "@/components/Solutions/ARKClinicalTrials";
 import { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Clinical trials recruitment AI - Kitsa",
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
+      <ARKClinicalTrial />
     </>
   );
 }
