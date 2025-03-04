@@ -34,6 +34,6 @@
 }
 
 .map-container {
-  margin-top: 92px; /* Adjust this value based on the header height */
+  margin-top: 76px; /* Adjust this value based on the header height */
   height: 100%; /* Ensure the map takes the remaining height */
 }

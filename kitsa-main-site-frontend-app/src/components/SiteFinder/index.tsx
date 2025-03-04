@@ -1,8 +1,20 @@
 "use client";
-import { LayerData } from "@/types/sitefinder";
+import dynamic from 'next/dynamic';
 import { useState } from "react";
+
+import { LayerData } from "@/types/sitefinder";
 import { drawerContent } from "./DrawerContents";
-import Mapbox from "./Mapbox";
+
+import { BarWave } from 'react-cssfx-loading';
+
+const Mapbox = dynamic(() => import('./Mapbox'), {
+  loading: () => <div
+  className="bg-white dark:bg-gray-800 align-middle justify-center"
+  style={{ height: "calc(100vh - 76px)", marginTop: "124px" }}
+>
+  <BarWave width="20px" height="20px" duration="1s" style={{ margin: 'auto' }} />
+</div>,
+});
 
 function SiteFinder() {
   const [open, setOpen] = useState(false);
@@ -23,9 +35,9 @@ function SiteFinder() {
       {/* Drawer component using Tailwind */}
       {open && (
         <div
-          className="fixed top-[92px] right-0 bottom-0 z-40 w-96 bg-white dark:bg-gray-800 shadow-lg transform transition-transform duration-300 ease-in-out flex flex-col"
+          className="fixed top-[76px] right-0 bottom-0 z-40 w-96 bg-white dark:bg-gray-800 shadow-lg transform transition-transform duration-300 ease-in-out flex flex-col"
           role="presentation"
-          style={{ height: "calc(100vh - 92px)" }}
+          style={{ height: "calc(100vh - 76px)" }}
         >
           <div className="p-6 pb-2 relative border-b border-gray-200 dark:border-gray-700">
             <h5 className="text-xl font-semibold dark:text-white">

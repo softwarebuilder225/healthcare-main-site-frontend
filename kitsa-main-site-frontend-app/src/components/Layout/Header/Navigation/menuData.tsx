@@ -5,10 +5,10 @@ export const headerSiteData: HeaderItem[] = [
 ];
 
 export const headerMenuData: HeaderItem[] = [
-  { label: "Home", href: "#home-section" },
+  { label: "Home", href: "/" },
   {
     label: "Solutions",
-    href: "#about-section",
+    href: "#",
     submenu: [
       { label: "ARK Clinical Trials", href: "/solutions/ark-clinical-trials-new" },
       { label: "Pre-Screening", href: "/solutions/pre-screening-service" },

@@ -1,31 +1,71 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { HeaderItem } from "../../../../types/menu";
 import { usePathname } from "next/navigation";
 
 const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
   const [submenuOpen, setSubmenuOpen] = useState(false);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const path = usePathname();
+
+  // Clear timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
+
   const handleMouseEnter = () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
     if (item.submenu) {
       setSubmenuOpen(true);
     }
   };
+
   const handleMouseLeave = () => {
-    setSubmenuOpen(false);
+    if (item.submenu) {
+      // Add a delay before closing the submenu
+      timeoutRef.current = setTimeout(() => {
+        setSubmenuOpen(false);
+      }, 300); // 300ms delay gives users time to move to the submenu
+    }
   };
+
+  // Handle click outside to close menu
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setSubmenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   return (
     <div
       className="relative"
+      ref={menuRef}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
       <Link
         href={item.href}
-        className={`text-xl flex font-medium duration-300  ${path === item.href ? "text-primary " : " text-black/50 dark:text-white/50 hover:text-primary dark:hover:text-primary"
-          }`}
+        className={`text-base flex items-center font-medium duration-300 ${
+          path === item.href 
+            ? "text-primary " 
+            : "text-black dark:text-white hover:text-primary dark:hover:text-primary"
+        }`}
       >
         {item.label}
         {item.submenu && (
@@ -34,6 +74,7 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
             width="1.5em"
             height="1.5em"
             viewBox="0 0 24 24"
+            className="ml-1"
           >
             <path
               fill="none"
@@ -46,20 +87,25 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
           </svg>
         )}
       </Link>
-      {submenuOpen && (
+      {item.submenu && (
         <div
-          className={`absolute py-2 left-0 mt-0.5 w-60 bg-white dark:bg-darklight dark:text-white shadow-lg rounded-lg `}
-          data-aos="fade-up"
-          data-aos-duration="500"
+          className={`absolute py-2 left-0 mt-0.5 w-52 bg-white dark:bg-darklight dark:text-white shadow-lg rounded-lg transition-opacity duration-300 ${
+            submenuOpen 
+              ? "opacity-100 visible" 
+              : "opacity-0 invisible"
+          }`}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
         >
-          {item.submenu?.map((subItem, index) => (
+          {item.submenu.map((subItem, index) => (
             <Link
               key={index}
               href={subItem.href}
-              className={`block px-4 py-2   ${path === subItem.href
-                ? "bg-primary text-white"
-                : "text-black dark:text-white hover:bg-primary"
-                }`}
+              className={`block px-4 py-2 ${
+                path === subItem.href
+                  ? "bg-primary text-white"
+                  : "text-black dark:text-white hover:bg-primary hover:text-white"
+              }`}
             >
               {subItem.label}
             </Link>
