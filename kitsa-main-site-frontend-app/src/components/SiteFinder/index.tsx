@@ -1,30 +1,33 @@
 "use client";
 import dynamic from 'next/dynamic';
 import { useState } from "react";
-
+import Loader from "@/components/Common/Loader";
 import { LayerData } from "@/types/sitefinder";
 import { drawerContent } from "./DrawerContents";
 
-import { BarWave } from 'react-cssfx-loading';
-
 const Mapbox = dynamic(() => import('./Mapbox'), {
-  loading: () => <div
-  className="bg-white dark:bg-gray-800 align-middle justify-center"
-  style={{ height: "calc(100vh - 76px)", marginTop: "124px" }}
->
-  <BarWave width="20px" height="20px" duration="1s" style={{ margin: 'auto' }} />
-</div>,
+  loading: () => (
+    <div
+      className="bg-gray-200 dark:bg-gray-700 fixed inset-0 top-[76px] z-30 flex items-center justify-center"
+      style={{ height: "calc(100vh - 76px)" }}
+    >
+      <div className="flex flex-col items-center justify-center">
+        <Loader />
+        <p className="mt-4 text-gray-600 dark:text-gray-300">Loading map...</p>
+      </div>
+    </div>
+  ),
 });
 
 function SiteFinder() {
   const [open, setOpen] = useState(false);
   const [layerName, setLayerName] = useState<string>();
   const [layerData, setLayerData] = useState<LayerData>();
-
+  
   const toggleDrawer = (newOpen: boolean) => () => {
     setOpen(newOpen);
   };
-
+  
   return (
     <>
       <Mapbox

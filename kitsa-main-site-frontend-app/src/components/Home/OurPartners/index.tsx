@@ -26,15 +26,9 @@ const OurPartner = () => {
       {
         breakpoint: 800,
         settings: {
-          slidesToShow: 2,
-        },
-      },
-      {
-        breakpoint: 450,
-        settings: {
           slidesToShow: 1,
         },
-      },
+      }
     ],
   };
 

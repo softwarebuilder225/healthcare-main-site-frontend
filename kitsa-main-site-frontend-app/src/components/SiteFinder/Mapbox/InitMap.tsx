@@ -41,6 +41,7 @@ export const initMap = (map: MapRef, mapContainer: MapContainerRef): void => {
     new MapboxGeocoder({
       accessToken: accessToken,
       mapboxgl: mapboxgl as any,
+      collapsed: true,
     }),
     "top-right"
   );

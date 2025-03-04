@@ -58,3 +58,5 @@
   background: #fff;
   border-radius: 8px;
 }
+
+.mapboxgl-ctrl-logo { display: none !important; }
