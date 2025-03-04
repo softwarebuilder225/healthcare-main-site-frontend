@@ -62,3 +62,41 @@ export const PartnerData: {
     imgSrc: "/images/Partners/rapidtrials.png",
   },
 ];
+
+export const TeamsData: {
+  name: string;
+  role: string;
+  bio: string;
+  imgSrc: string;
+}[] = [
+  {
+    name: "Ajay Nyamati",
+    role: "Co-Founder & CEO",
+    bio: "With more than 2 decades of Sales & Strategy in global companies,  Ajay has spent 10+ years in the Digital Health space across payors, providers and pharma. Before co-founding Kitsa, he was the business leader for clinical trials solutions in Amazon Web Services.",
+    imgSrc: "/images/AboutUs/Ajay.png",
+  },
+  {
+    name: "Rohit Banga",
+    role: "Co-founder & CTO",
+    bio: "Rohit has been a serial entrepreneur having led his own CRO and has 17+ years of clinical trials industry experience. Before co-founding Kitsa, he was a Clinical Trials products and consulting leader in Amazon Web Services.",
+    imgSrc: "/images/AboutUs/Rohit.png",
+  },
+  {
+    name: "Tracy Harman Blumenfeld",
+    role: "Co-Founder, President & CEO @ RapidTrials",
+    bio: "30+ years of advisory services to life science companies, PE & providers in designing and running clinical trials. Held board positions in AAHRPP, NAMSA, MHPHOPE and other prominent healthcare associations.",
+    imgSrc: "/images/AboutUs/Tracy.png",
+  },
+  {
+    name: "Kashinath Yadalam",
+    role: "Owner @ Lake Charles Clinical Trials",
+    bio: "Distinguished life fellow of the American Psychiatric Association. 40 years of experience in psychiatry & neuroscience. Conducted over 500 trials for various psychiatric and neurological disorders.",
+    imgSrc: "/images/AboutUs/Kashinath.png",
+  },
+  {
+    name: "Deepak Behera",
+    role: "President & CEO @ Adaptive Research Inc",
+    bio: "Physician-scientist with over 20 years of research experience in Radiopharmaceuticals. Co-founder of Adaptive Research which is bringing clinical research closer to community practices. Director, Molecular Imaging Society of India.",
+    imgSrc: "/images/AboutUs/Deepak.png",
+  },
+];
