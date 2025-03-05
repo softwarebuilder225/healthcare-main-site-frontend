@@ -6,14 +6,14 @@ export const headerMenuButtonData: HeaderItem[] = [
 
 export const headerMenuData: HeaderItem[] = [
   { label: "Home", href: "/" },
-  { label: "Sites", href: "/sites" },
-  { label: "Sponsors", href: "/sponsors" },
+  { label: "Sites", href: "/sites/" },
+  { label: "Sponsors", href: "/sponsors/" },
   {
     label: "Company",
     href: "#",
     submenu: [
-      { label: "About Us", href: "/about-us" },
-      { label: "Contact", href: "/contact" },
+      { label: "About Us", href: "/about-us/" },
+      { label: "Contact", href: "/contact/" },
     ],
   }
 ];
