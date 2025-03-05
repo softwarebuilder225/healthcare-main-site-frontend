@@ -26,7 +26,7 @@ const MobileHeaderLink: React.FC<{
             onClick={toggleSubmenu}
             className={`text-base font-medium flex items-center justify-between w-full px-3 py-2 rounded-md transition-colors duration-200 ${
               path === item.href
-                ? "bg-primary text-white"
+                ? "bg-primary/10 text-primary"
                 : "text-black dark:text-white hover:bg-primary/10 hover:text-primary"
             }`}
           >
@@ -55,7 +55,7 @@ const MobileHeaderLink: React.FC<{
             href={item.href}
             className={`text-base font-medium block w-full px-3 py-2 rounded-md transition-colors duration-200 ${
               path === item.href
-                ? "bg-primary text-white"
+                ? "bg-primary/10 text-primary"
                 : "text-black dark:text-white hover:bg-primary/10 hover:text-primary"
             }`}
             onClick={closeMenu}
@@ -73,7 +73,7 @@ const MobileHeaderLink: React.FC<{
               href={subItem.href}
               className={`text-base font-medium block py-2 px-3 my-1 rounded-md ${
                 path === subItem.href
-                  ? "bg-primary text-white"
+                  ? "bg-primary/10 text-primary"
                   : "text-gray-700 dark:text-gray-300 hover:bg-primary/10 hover:text-primary"
               }`}
               onClick={closeMenu}

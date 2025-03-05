@@ -4,7 +4,7 @@ const nextConfig = {
   images: {
     unoptimized: true, // Disables server-side image optimization
   },
-  trailingSlash: true,
+  trailingSlash: false,
 };
 
 export default nextConfig;
