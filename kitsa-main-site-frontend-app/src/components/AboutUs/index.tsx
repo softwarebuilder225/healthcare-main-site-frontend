@@ -40,34 +40,38 @@ const AboutUs: FC = () => {
           </div>
         </div>
 
-        {/* Updated grid for MoreA and MoreB sections */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 lg:gap-20 pb-16 mt-20">
-          {TeamsData?.map((item, index) => (
-            <div key={index} className="w-full flex flex-col sm:grid sm:grid-cols-12 gap-0 md:gap-1">
-            <div className="w-full sm:col-span-4 lg:col-span-5 flex items-start justify-center sm:justify-start pr-2 mb-4 sm:mb-0">
-              <div className="w-auto">
-                <Image
-                  src={item.imgSrc}
-                  alt={item.imgSrc}
-                  width={187}
-                  height={251}
-                  className="max-w-full object-contain"
-                />
+        <div className="flex flex-col sm:flex-row gap-6 md:gap-10 lg:gap-20 pb-16 mt-20">
+          <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 lg:gap-20">
+            {TeamsData?.map((item, index) => (
+              <div
+                key={index}
+                className="w-full flex flex-col sm:grid sm:grid-cols-12 gap-0 md:gap-1"
+              >
+                <div className="w-full sm:col-span-4 lg:col-span-5 flex items-start justify-center sm:justify-start pr-2 mb-4 sm:mb-0">
+                  <div className="w-auto">
+                    <Image
+                      src={item.imgSrc}
+                      alt={item.imgSrc}
+                      width={187}
+                      height={251}
+                      className="max-w-full object-contain"
+                    />
+                  </div>
+                </div>
+                <div className="w-full sm:col-span-8 lg:col-span-7 flex flex-col justify-center">
+                  <h2 className="text-xl lg:text-2xl font-semibold text-black dark:text-white text-center sm:text-start">
+                    {item.name}
+                  </h2>
+                  <p className="text-primary text-base font-normal mb-3 text-center sm:text-start">
+                    {item.role}
+                  </p>
+                  <p className="text-black dark:text-white md:text-base font-normal mb-10 text-center sm:text-start mt-2">
+                    {item.bio}
+                  </p>
+                </div>
               </div>
-            </div>
-            <div className="w-full sm:col-span-8 lg:col-span-7 flex flex-col justify-center">
-              <h2 className="text-xl lg:text-2xl font-semibold text-black dark:text-white text-center sm:text-start">
-                {item.name}
-              </h2>
-              <p className="text-primary text-base font-normal mb-3 text-center sm:text-start">
-                {item.role}
-              </p>
-              <p className="text-black dark:text-white md:text-base font-normal mb-10 text-center sm:text-start mt-2">
-                {item.bio}
-              </p>
-            </div>
+            ))}
           </div>
-          ))}
         </div>
       </div>
     </section>

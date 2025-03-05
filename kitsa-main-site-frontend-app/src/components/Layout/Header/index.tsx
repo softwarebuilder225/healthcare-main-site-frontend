@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { headerSiteData, headerMenuData } from "../Header/Navigation/menuData";
+import { headerMenuData } from "../Header/Navigation/menuData";
 import Logo from "./Logo";
 import HeaderLink from "../Header/Navigation/HeaderLink";
 import MobileHeaderLink from "../Header/Navigation/MobileHeaderLink";
@@ -40,11 +40,6 @@ const Header: React.FC = () => {
       <div className="lg:py-0 py-2">
         <div className="container mx-auto flex items-center justify-between px-4">
           <Logo />
-          <nav className="flex flex-grow items-center gap-8 justify-start px-10 pt-3">
-            {headerSiteData.map((item, index) => (
-              <HeaderLink key={index} item={item} />
-            ))}
-          </nav>
           <nav className="hidden lg:flex flex-grow items-center gap-8 justify-end px-10 pt-2">
             {headerMenuData.map((item, index) => (
               <HeaderLink key={index} item={item} />
@@ -52,10 +47,16 @@ const Header: React.FC = () => {
           </nav>
           <div className="flex items-center gap-4 pt-1">
             <Link
-              href="/contact"
-              className="text-base items-center font-medium hidden lg:block bg-primary hover:bg-primary/15 hover:text-primary text-white py-1 px-4 rounded-full transition-colors duration-300"
+              href="/site-finder"
+              className="text-base font-medium hidden lg:flex bg-white hover:bg-primary/15 hover:text-primary text-primary px-4 rounded-full border-2 border-primary transition-colors duration-300 h-8 items-center justify-center"
             >
-              Contact Us
+              Site Finder
+            </Link>
+            <Link
+              href="#"
+              className="text-base font-medium hidden lg:flex bg-primary hover:bg-primary/15 hover:text-primary text-white px-4 rounded-full transition-colors duration-300 h-8 items-center justify-center"
+            >
+              Login
             </Link>
             <button
               onClick={() => setNavbarOpen(!navbarOpen)}
@@ -109,6 +110,26 @@ const Header: React.FC = () => {
                 closeMenu={() => setNavbarOpen(false)}
               />
             ))}
+            <div className="mt-4 flex flex-col space-y-4 w-full">
+              <Link
+                href="/site-finder"
+                className="bg-transparent border border-primary text-primary px-4 py-2 rounded-lg hover:bg-blue-600 hover:text-white"
+                onClick={() => {
+                  setNavbarOpen(false);
+                }}
+              >
+                Site Finder
+              </Link>
+              <Link
+                href="#"
+                className="bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+                onClick={() => {
+                  setNavbarOpen(false);
+                }}
+              >
+                Log In
+              </Link>
+            </div>
           </nav>
         </div>
       </div>

@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import Image from "next/image";
 import Loader from "@/components/Common/Loader";
 
 const Contact = () => {
@@ -37,23 +36,116 @@ const Contact = () => {
   };
   return (
     <section className="relative">
-      <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md mt-14">
+      <div className="container mx-auto lg:max-w-screen-lg md:max-w-screen-md mt-14">
         <div className="text-center mb-14">
           <h2 className="text-3xl lg:text-5xl font-semibold text-black dark:text-white lg:max-w-60% mx-auto">
             Get <span style={{ color: "#309ce1" }}>In Touch</span>
           </h2>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-12 my-16 space-x-5">
-          <div className="col-span-6 flex justify-start">
-            <Image
-              src="/images/GetInTouch/Contact-Us.png"
-              alt="nothing"
-              width={636}
-              height={808}
-              style={{ width: 'auto', height: 'auto' }}
-            />
+        <div className="grid grid-cols-1 lg:grid-cols-12 my-16 space-x-5 rounded-lg shadow-sm p-4">
+          <div className="col-span-5 flex justify-start">
+            {/* Contact Information Card - Replacing the Image */}
+            <div className="w-full h-full bg-primary/90 dark:bg-primary rounded-lg shadow-md p-8 flex flex-col justify-center">
+              <h3 className="text-2xl font-semibold mb-6 text-white dark:text-white">
+                Contact Information
+              </h3>
+
+              <div className="space-y-6">
+                {/* Email */}
+                <div className="flex items-start">
+                  <div className="flex-shrink-0 mr-4">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-6 w-6 text-white"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                      />
+                    </svg>
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-white dark:text-white">
+                      Email Us
+                    </h4>
+                    <p className="text-white dark:text-white-300 mt-1">
+                      contact@kitsa.ai
+                    </p>
+                  </div>
+                </div>
+
+                {/* Phone */}
+                <div className="flex items-start">
+                  <div className="flex-shrink-0 mr-4">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-6 w-6 text-white"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                      />
+                    </svg>
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-white dark:text-white">
+                      Call Us
+                    </h4>
+                    <p className="text-white dark:text-white mt-1">
+                      +1 908 280 2100
+                    </p>
+                  </div>
+                </div>
+
+                {/* Address */}
+                <div className="flex items-start">
+                  <div className="flex-shrink-0 mr-4">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-6 w-6 text-white"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                      />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
+                    </svg>
+                  </div>
+                  <div>
+                    <h4 className="font-medium text-white dark:text-white">
+                      Our Office
+                    </h4>
+                    <p className="text-white dark:text-white mt-1">
+                      200 Connell Dr, Suite 1000, Berkeley
+                      <br />
+                      Heights, NJ 07922
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="col-span-6 flex flex-col justify-center">
+          <div className="col-span-7 flex flex-col justify-center py-8">
             <form onSubmit={handleSubmit}>
               {/* First Name and Last Name on one line */}
               <div className="flex gap-4 mb-[22px]">
@@ -132,43 +224,17 @@ const Contact = () => {
                   defaultValue=""
                   className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 px-5 py-3 text-base outline-none transition focus:border-primary focus-visible:shadow-none appearance-none text-gray-700 dark:text-gray-300"
                 >
-                  <option
-                    value=""
-                    disabled
-                    className="text-gray-400"
-                  >
+                  <option value="" disabled className="text-gray-400">
                     Select your role
                   </option>
-                  <option
-                    value="Healthcare"
-                  >
-                    Healthcare
-                  </option>
-                  <option
-                    value="Provider"
-                  >
-                    Provider
-                  </option>
-                  <option
-                    value="PI/Clinical Research Staff"
-                  >
+                  <option value="Healthcare">Healthcare</option>
+                  <option value="Provider">Provider</option>
+                  <option value="PI/Clinical Research Staff">
                     PI/Clinical Research Staff
                   </option>
-                  <option
-                    value="Pharma"
-                  >
-                    Pharma
-                  </option>
-                  <option
-                    value="Patient"
-                  >
-                    Patient
-                  </option>
-                  <option
-                    value="Other"
-                  >
-                    Other
-                  </option>
+                  <option value="Pharma">Pharma</option>
+                  <option value="Patient">Patient</option>
+                  <option value="Other">Other</option>
                 </select>
                 <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-400">
                   <svg
@@ -191,10 +257,10 @@ const Contact = () => {
                 />
               </div>
 
-              <div className="mb-9 flex justify-end">
+              <div className="flex justify-end">
                 <button
                   type="submit"
-                  className="hidden lg:block bg-primary text-white hover:bg-primary/15 hover:text-primary font-medium text-lg py-2 px-6 rounded-full transition-colors duration-300"
+                  className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-medium text-lg py-2 px-6 rounded-full transition-colors duration-300"
                 >
                   Get Started {loading && <Loader />}
                 </button>

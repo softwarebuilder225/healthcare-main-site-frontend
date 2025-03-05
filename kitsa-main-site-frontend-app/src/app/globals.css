@@ -4,8 +4,17 @@
 
 html {
   scroll-behavior: smooth;
+  font-family: 'Roboto', sans-serif !important;
+}
+
+body {
+  font-family: 'Roboto', sans-serif !important;
 }
 
 section {
   @apply py-20;
+}
+
+* {
+  font-family: 'Roboto', sans-serif !important;
 }

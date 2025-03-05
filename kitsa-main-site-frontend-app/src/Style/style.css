@@ -60,3 +60,16 @@
 }
 
 .mapboxgl-ctrl-logo { display: none !important; }
+
+.ark-main-section {
+  background-image: url("/images/Sites/ark-banner-bg.jpg");
+  background-size: cover; /* Ensures the image covers the entire section */
+  background-position: center; /* Centers the image */
+  background-repeat: no-repeat; /* Prevents the image from repeating */
+  padding-bottom: 0;
+}
+
+.terms-and-privacy-bg {
+  background-color: #E9F4FA;
+  padding-bottom: 0;
+}

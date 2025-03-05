@@ -1,6 +1,6 @@
 import { HeaderItem } from "@/types/menu";
 
-export const headerSiteData: HeaderItem[] = [
+export const headerMenuButtonData: HeaderItem[] = [
   { label: "Site Finder", href: "/site-finder" },
 ];
 

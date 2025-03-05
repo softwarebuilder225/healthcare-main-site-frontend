@@ -60,8 +60,9 @@ const Footer: FC = () => {
               </h4>
               <div className="flex gap-6 items-center">
                 <Link
-                  href="#"
+                  href="https://www.facebook.com/kitsaai"
                   className="group bg-white hover:bg-primary rounded-full shadow-xl p-3"
+                  target="_blank"
                 >
                   <Icon
                     icon="fa6-brands:facebook-f"
@@ -71,8 +72,9 @@ const Footer: FC = () => {
                   />
                 </Link>
                 <Link
-                  href="#"
+                  href="https://www.linkedin.com/company/kitsa"
                   className="group bg-white hover:bg-primary rounded-full shadow-xl p-3"
+                  target="_blank"
                 >
                   <Icon
                     icon="fa6-brands:linkedin"
@@ -82,8 +84,9 @@ const Footer: FC = () => {
                   />
                 </Link>
                 <Link
-                  href="#"
+                  href="https://www.instagram.com/kitsa.ai/"
                   className="group bg-white hover:bg-primary rounded-full shadow-xl p-3"
+                  target="_blank"
                 >
                   <Icon
                     icon="fa6-brands:instagram"
@@ -97,22 +100,21 @@ const Footer: FC = () => {
           </div>
         </div>
         <div className="border-t border-grey/15 border-white/15 py-10 flex justify-center items-center">
-          <div className="">
+          <div className="flex flex-wrap justify-center items-center">
+            <p className="text-sm text-white/70 dark:text-white/70 px-5 border-r border-grey/15 border-white/15 mb-3 md:mb-0">
+              © 2025 Kitsa Inc. All Rights Reserved
+            </p>
             <Link
-              href="#"
-              className="text-sm text-black/70 text-white/70 px-5 border-r border-grey/15 border-white/15 hover:text-primary hover:text-primary"
-            >
-              @2025 - 2025 Kitsa Inc. All Rights Reserved
-            </Link>
-            <Link
-              href="#"
-              className="text-sm text-black/70 text-white/70 px-5 border-r border-grey/15 border-white/15 hover:text-primary hover:text-primary"
+              href="/privacy-policy"
+              className="text-sm text-white/70 dark:text-white/70 px-5 border-r border-grey/15 border-white/15 hover:text-primary mb-3 md:mb-0"
+              target="_blank"
             >
               Privacy policy
             </Link>
             <Link
-              href="#"
-              className="text-sm text-black/70 text-white/70 px-5 hover:text-primary hover:text-primary"
+              href="/terms-and-conditions"
+              className="text-sm text-white/70 dark:text-white/70 px-5 hover:text-primary mb-3 md:mb-0"
+              target="_blank"
             >
               Terms & conditions
             </Link>
