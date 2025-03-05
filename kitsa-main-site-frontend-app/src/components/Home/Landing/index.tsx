@@ -8,11 +8,11 @@ const Landing = () => {
       <div className="container mx-auto px-4 pt-20">
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <div className="col-span-6" style={{ padding: "5.82% 0" }}>
-            <h2 className="text-4-5xl font-semibold mb-5 text-black dark:text-white md:4px lg:text-start text-center">
+            <h2 className="text-h1 font-semibold mb-5 text-black dark:text-white md:4px lg:text-start text-center">
               Making <span style={{ color: "#309ce1" }}>clinical trials</span>{" "}
               accessible to anyone, anywhere!
             </h2>
-            <p className="text-black/55 dark:text-white/50 lg:text-lg font-normal mb-10 lg:text-start text-center">
+            <p className="text-black dark:text-white/50 lg:text-lg font-normal mb-10 lg:text-start text-center">
               Just <span style={{ color: "#309ce1" }}>3%</span> of the nation’s
               physicians and patients take part in clinical trial research that
               leads to new therapies. Nearly 80% of clinical trials fail to meet

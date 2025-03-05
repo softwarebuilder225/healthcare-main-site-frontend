@@ -41,16 +41,19 @@ const Contact = () => {
           <h2 className="text-3xl lg:text-5xl font-semibold text-black dark:text-white lg:max-w-60% mx-auto">
             Get <span style={{ color: "#309ce1" }}>In Touch</span>
           </h2>
+          <p className="text-black dark:text-white text-base/8 font-normal mb-3 mt-5">
+            We'd love to talk about how we can help you.
+          </p>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-12 my-16 space-x-5 rounded-lg shadow-sm p-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 my-16 gap-5 rounded-lg shadow-sm p-4 border border-gray-100 dark:border-gray-700">
           <div className="col-span-5 flex justify-start">
             {/* Contact Information Card - Replacing the Image */}
-            <div className="w-full h-full bg-primary/90 dark:bg-primary rounded-lg shadow-md p-8 flex flex-col justify-center">
+            <div className="w-full h-full bg-primary/90 dark:bg-primary rounded-lg shadow-md p-8 flex flex-col">
               <h3 className="text-2xl font-semibold mb-6 text-white dark:text-white">
                 Contact Information
               </h3>
 
-              <div className="space-y-6">
+              <div className="space-y-6 mt-4">
                 {/* Email */}
                 <div className="flex items-start">
                   <div className="flex-shrink-0 mr-4">
@@ -70,12 +73,12 @@ const Contact = () => {
                     </svg>
                   </div>
                   <div>
-                    <h4 className="font-medium text-white dark:text-white">
-                      Email Us
-                    </h4>
-                    <p className="text-white dark:text-white-300 mt-1">
+                    <a
+                      href="mailto:contact@kitsa.ai"
+                      className="text-white dark:text-white mt-1 hover:no-underline"
+                    >
                       contact@kitsa.ai
-                    </p>
+                    </a>
                   </div>
                 </div>
 
@@ -98,12 +101,14 @@ const Contact = () => {
                     </svg>
                   </div>
                   <div>
-                    <h4 className="font-medium text-white dark:text-white">
-                      Call Us
-                    </h4>
-                    <p className="text-white dark:text-white mt-1">
+                    <a
+                      href="tel:+19082802100"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-white dark:text-white mt-1 hover:no-underline"
+                    >
                       +1 908 280 2100
-                    </p>
+                    </a>
                   </div>
                 </div>
 
@@ -132,14 +137,16 @@ const Contact = () => {
                     </svg>
                   </div>
                   <div>
-                    <h4 className="font-medium text-white dark:text-white">
-                      Our Office
-                    </h4>
-                    <p className="text-white dark:text-white mt-1">
+                    <a
+                      href="https://g.co/kgs/xF6mvEj"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-white dark:text-white mt-1 hover:no-underline"
+                    >
                       200 Connell Dr, Suite 1000, Berkeley
                       <br />
                       Heights, NJ 07922
-                    </p>
+                    </a>
                   </div>
                 </div>
               </div>
@@ -257,10 +264,10 @@ const Contact = () => {
                 />
               </div>
 
-              <div className="flex justify-end">
+              <div className="">
                 <button
                   type="submit"
-                  className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-medium text-lg py-2 px-6 rounded-full transition-colors duration-300"
+                  className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-medium text-lg py-2 px-6 rounded-3xl transition-colors duration-300"
                 >
                   Get Started {loading && <Loader />}
                 </button>

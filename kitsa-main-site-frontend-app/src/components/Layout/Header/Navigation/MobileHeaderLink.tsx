@@ -1,88 +1,82 @@
-import { useState, useRef, useEffect } from "react";
+"use client";
+import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { HeaderItem } from "../../../../types/menu";
 
-interface MobileHeaderLinkProps {
+const MobileHeaderLink: React.FC<{
   item: HeaderItem;
   closeMenu: () => void;
-}
-
-const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({ item, closeMenu }) => {
+}> = ({ item, closeMenu }) => {
   const [submenuOpen, setSubmenuOpen] = useState(false);
-  const submenuRef = useRef<HTMLDivElement>(null);
+  const path = usePathname();
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        submenuOpen &&
-        submenuRef.current &&
-        !submenuRef.current.contains(event.target as Node)
-      ) {
-        setSubmenuOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [submenuOpen]);
-
-  const handleToggle = (e: React.MouseEvent) => {
+  const toggleSubmenu = (e: React.MouseEvent) => {
     if (item.submenu) {
       e.preventDefault();
       setSubmenuOpen(!submenuOpen);
     }
   };
 
-  const handleSubItemClick = () => {
-    setSubmenuOpen(false);
-    closeMenu();
-  };
-
   return (
-    <div className="relative w-full" ref={submenuRef}>
-      {item.submenu ? (
-        <div
-          onClick={handleToggle}
-          className="flex items-center justify-between w-full py-2 text-muted focus:outline-none cursor-pointer"
-        >
-          {item.label}
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="1.5em"
-            height="1.5em"
-            viewBox="0 0 24 24"
-            className={`transition-transform duration-300 ${submenuOpen ? "rotate-180" : ""}`}
+    <div className="w-full">
+      <div className="flex items-center justify-between w-full my-1">
+        {item.submenu ? (
+          <button
+            onClick={toggleSubmenu}
+            className={`text-base font-medium flex items-center justify-between w-full px-3 py-2 rounded-md transition-colors duration-200 ${
+              path === item.href
+                ? "bg-primary text-white"
+                : "text-black dark:text-white hover:bg-primary/10 hover:text-primary"
+            }`}
           >
-            <path
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.5"
-              d="m7 10l5 5l5-5"
-            />
-          </svg>
-        </div>
-      ) : (
-        <Link
-          href={item.href}
-          onClick={closeMenu}
-          className="flex items-center w-full py-2 text-muted focus:outline-none"
-        >
-          {item.label}
-        </Link>
-      )}
-      
-      {submenuOpen && item.submenu && (
-        <div className="p-2 w-full rounded-md mt-1 transition-all duration-300">
+            {item.label}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              className={`ml-1 transform transition-transform ${
+                submenuOpen ? "rotate-180" : ""
+              }`}
+            >
+              <path
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="m6 9l6 6l6-6"
+              />
+            </svg>
+          </button>
+        ) : (
+          <Link
+            href={item.href}
+            className={`text-base font-medium block w-full px-3 py-2 rounded-md transition-colors duration-200 ${
+              path === item.href
+                ? "bg-primary text-white"
+                : "text-black dark:text-white hover:bg-primary/10 hover:text-primary"
+            }`}
+            onClick={closeMenu}
+          >
+            {item.label}
+          </Link>
+        )}
+      </div>
+
+      {item.submenu && submenuOpen && (
+        <div className="pl-4 border-l border-gray-200 mt-1 mb-2 ml-2">
           {item.submenu.map((subItem, index) => (
             <Link
               key={index}
               href={subItem.href}
-              onClick={handleSubItemClick}
-              className="block py-2 px-3 text-gray-500 hover:bg-gray-200 rounded hover:text-black transition-colors"
+              className={`text-base font-medium block py-2 px-3 my-1 rounded-md ${
+                path === subItem.href
+                  ? "bg-primary text-white"
+                  : "text-gray-700 dark:text-gray-300 hover:bg-primary/10 hover:text-primary"
+              }`}
+              onClick={closeMenu}
             >
               {subItem.label}
             </Link>

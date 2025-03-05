@@ -8,7 +8,7 @@ const PrivacyPolicy = () => {
       <section className="relative terms-and-privacy-bg">
         <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 mt-14">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 md:gap-10 lg:gap-16 pb-16">
-            <div className="sm:col-span-3 flex justify-center md:justify-end">
+            <div className="hidden sm:flex sm:col-span-3 justify-center md:justify-end">
               <div className="w-[260px] h-[130px] relative">
                 <Image
                   src="/images/AboutUs/meet-our-team-1.png"
@@ -27,7 +27,7 @@ const PrivacyPolicy = () => {
               </h2>
             </div>
 
-            <div className="sm:col-span-3 flex justify-center md:justify-start">
+            <div className="hidden sm:flex sm:col-span-3 justify-center md:justify-start">
               <div className="w-[260px] h-[130px] relative">
                 <Image
                   src="/images/AboutUs/meet-our-team-2.png"

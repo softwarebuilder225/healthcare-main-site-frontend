@@ -9,7 +9,7 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const path = usePathname();
-
+  
   // Clear timeout on unmount
   useEffect(() => {
     return () => {
@@ -18,7 +18,7 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
       }
     };
   }, []);
-
+  
   const handleMouseEnter = () => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
@@ -28,7 +28,7 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
       setSubmenuOpen(true);
     }
   };
-
+  
   const handleMouseLeave = () => {
     if (item.submenu) {
       // Add a delay before closing the submenu
@@ -37,7 +37,7 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
       }, 300); // 300ms delay gives users time to move to the submenu
     }
   };
-
+  
   // Handle click outside to close menu
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -45,13 +45,12 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
         setSubmenuOpen(false);
       }
     };
-
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
-
+  
   return (
     <div
       className="relative"
@@ -61,10 +60,10 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
     >
       <Link
         href={item.href}
-        className={`text-base flex items-center font-normal duration-300 ${
+        className={`text-base flex items-center font-medium px-3 py-1.5 rounded-md transition-colors duration-300 ${
           path === item.href 
-            ? "text-primary " 
-            : "text-black dark:text-white hover:text-primary dark:hover:text-primary"
+            ? "bg-primary text-white" 
+            : "text-black dark:text-white hover:bg-primary/10 hover:text-primary dark:hover:text-primary"
         }`}
       >
         {item.label}
@@ -89,7 +88,7 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
       </Link>
       {item.submenu && (
         <div
-          className={`absolute py-2 left-0 mt-0.5 w-52 bg-white dark:bg-darklight dark:text-white shadow-lg rounded-lg transition-opacity duration-300 ${
+          className={`absolute py-2 left-0 mt-1 w-52 bg-white dark:bg-gray-700 shadow-lg rounded-lg transition-opacity duration-300 z-50 ${
             submenuOpen 
               ? "opacity-100 visible" 
               : "opacity-0 invisible"
@@ -101,10 +100,10 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
             <Link
               key={index}
               href={subItem.href}
-              className={`block px-4 py-2 ${
+              className={`block mx-2 my-1 px-4 py-2 rounded-md transition-colors duration-200 font-medium ${
                 path === subItem.href
                   ? "bg-primary text-white"
-                  : "text-black dark:text-white hover:bg-primary hover:text-white"
+                  : "text-gray-800 dark:text-white hover:bg-primary/10 hover:text-primary dark:hover:text-primary"
               }`}
             >
               {subItem.label}
