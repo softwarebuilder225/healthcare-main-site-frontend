@@ -38,7 +38,7 @@ const Header: React.FC = () => {
   }, [navbarOpen]);
 
   return (
-    <header className="header fixed top-0 z-40 w-full shadow-lg bg-white dark:bg-gray-600" style={{ height: "76px" }}>
+    <header className="header fixed top-0 z-40 w-full shadow-sm bg-white dark:bg-gray-600" style={{ height: "76px" }}>
       <div className="h-full flex items-center">
         <div className="container mx-auto flex items-center justify-between px-4 h-full">
           <Logo />
@@ -54,15 +54,15 @@ const Header: React.FC = () => {
               <div className="flex items-center gap-4">
                 <Link
                   href="/site-finder"
-                  className="text-base font-medium bg-white hover:bg-primary/15 hover:text-primary text-primary rounded-full border-2 border-primary transition-colors duration-300 h-10 w-[124px] items-center justify-center flex"
-                  style={{ padding: "16px 20px" }}
+                  className="text-base font-medium bg-white hover:bg-primary/15 hover:text-primary text-primary rounded-full border-2 border-primary transition-colors duration-300 h-10 w-[124px] flex items-center justify-center"
+                  style={{ fontSize: "1rem", lineHeight: "1", paddingLeft: "14px", paddingRight: "14px", paddingTop: "2px" }}
                 >
                   Site Finder
                 </Link>
                 <Link
                   href="#"
-                  className="text-base font-medium bg-primary hover:bg-primary/15 hover:text-primary text-white rounded-full transition-colors duration-300 h-10 w-[124px] items-center justify-center flex"
-                  style={{ padding: "16px 20px" }}
+                  className="text-base font-medium bg-primary hover:bg-primary/15 hover:text-primary text-white rounded-full transition-colors duration-300 h-10 w-[124px] flex items-center justify-center"
+                  style={{ fontSize: "1rem", lineHeight: "1", paddingLeft: "14px", paddingRight: "14px", paddingTop: "2px" }}
                 >
                   Login
                 </Link>

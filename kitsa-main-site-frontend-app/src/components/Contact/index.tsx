@@ -138,7 +138,7 @@ const Contact = () => {
                   </div>
                   <div>
                     <a
-                      href="https://g.co/kgs/xF6mvEj"
+                      href="https://maps.app.goo.gl/752mDY39Dk1tiNx67"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-white dark:text-white mt-1 hover:no-underline"
@@ -267,7 +267,12 @@ const Contact = () => {
               <div className="">
                 <button
                   type="submit"
-                  className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-medium text-lg py-2 px-6 rounded-3xl transition-colors duration-300"
+                  className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-3xl transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
+                  style={{
+                    fontSize: "1rem",
+                    lineHeight: "1",
+                    paddingTop: "2px",
+                  }}
                 >
                   Get Started {loading && <Loader />}
                 </button>
