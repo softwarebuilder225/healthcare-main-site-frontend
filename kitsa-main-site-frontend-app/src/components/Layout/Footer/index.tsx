@@ -108,7 +108,7 @@ const Footer: FC = () => {
             <Link
               href="/privacy-policy/"
               className="text-sm text-white/70 dark:text-white/70 px-5 border-r border-grey/15 border-white/15 hover:text-primary mb-3 md:mb-0"
-              target="_blank"
+              // target="_blank"
             >
               Privacy policy
             </Link>

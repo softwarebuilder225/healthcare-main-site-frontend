@@ -15,5 +15,6 @@ export const headerMenuData: HeaderItem[] = [
       { label: "About Us", href: "/about-us/" },
       { label: "Contact", href: "/contact/" },
     ],
-  }
+  },
+  { label: "Terms and Conditions", href: "/terms-and-conditions/" },
 ];
