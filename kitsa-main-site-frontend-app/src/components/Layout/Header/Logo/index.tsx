@@ -1,17 +1,20 @@
-import Image from 'next/image';
-import Link from 'next/link';
+import Image from "next/image";
+import Link from "next/link";
 
 const Logo: React.FC = () => {
   return (
-    <Link href="/" className='flex items-center text-black dark:text-white text-2xl font-semibold gap-4'>
+    <Link
+      href="/"
+      className="flex items-center text-black dark:text-white text-2xl font-semibold gap-4"
+    >
       <div className="w-auto h-auto">
         <Image
           src="/images/Logo/logo.png"
           alt="logo"
-          width={35}
-          height={35}
-          className="h-[35px] w-auto sm:h-[35px]"
-          style={{ width: 'auto' }}
+          width={160}
+          height={50}
+          className="w-[80px] h-auto sm:w-[100px] md:w-[120px] lg:w-[160px]"
+          style={{ objectFit: "contain" }}
           quality={100}
           priority
         />

@@ -60,7 +60,7 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
     >
       <Link
         href={item.href}
-        className={`text-base flex items-center font-semibold px-3 py-1.5 rounded-md transition-colors duration-300 ${
+        className={`text-base flex items-center font-medium px-3 py-1.5 rounded-md transition-colors duration-300 ${
           path === item.href 
             ? "text-primary" 
             : "text-black dark:text-white hover:bg-primary/10 hover:text-primary dark:hover:text-primary"
@@ -100,7 +100,7 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
             <Link
               key={index}
               href={subItem.href}
-              className={`block mx-2 my-1 px-4 py-2 rounded-md transition-colors duration-200 font-semibold ${
+              className={`block mx-2 my-1 px-4 py-2 rounded-md transition-colors duration-200 font-medium ${
                 path === subItem.href
                   ? "text-primary"
                   : "text-gray-800 dark:text-white hover:bg-primary/10 hover:text-primary dark:hover:text-primary"

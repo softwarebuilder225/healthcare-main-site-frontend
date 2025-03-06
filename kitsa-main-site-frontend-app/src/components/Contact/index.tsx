@@ -205,7 +205,7 @@ const Contact = () => {
                     <div>
                       <a
                         href="mailto:contact@kitsa.ai"
-                        className="text-base lg:text-lg text-white dark:text-white mt-1 hover:no-underline"
+                        className="text-sm lg:text-base text-white dark:text-white mt-1 hover:no-underline"
                       >
                         contact@kitsa.ai
                       </a>
@@ -235,7 +235,7 @@ const Contact = () => {
                         href="tel:+19082802100"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-base lg:text-lg text-white dark:text-white mt-1 hover:no-underline"
+                        className="text-sm lg:text-base text-white dark:text-white mt-1 hover:no-underline"
                       >
                         +1 908 280 2100
                       </a>
@@ -271,7 +271,7 @@ const Contact = () => {
                         href="https://maps.app.goo.gl/752mDY39Dk1tiNx67"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-base lg:text-lg text-white dark:text-white mt-1 hover:no-underline"
+                        className="text-sm lg:text-base text-white dark:text-white mt-1 hover:no-underline"
                       >
                         200 Connell Dr, Suite 1000, Berkeley
                         <br />
@@ -315,7 +315,7 @@ const Contact = () => {
                     <div>
                       <a
                         href="mailto:contact@kitsa.ai"
-                        className="text-base lg:text-lg text-white dark:text-white mt-1 hover:no-underline"
+                        className="text-sm lg:text-base text-white dark:text-white mt-1 hover:no-underline"
                       >
                         contact@kitsa.ai
                       </a>
@@ -345,7 +345,7 @@ const Contact = () => {
                         href="tel:+19082802100"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-base lg:text-lg text-white dark:text-white mt-1 hover:no-underline"
+                        className="text-sm lg:text-base text-white dark:text-white mt-1 hover:no-underline"
                       >
                         +1 908 280 2100
                       </a>
@@ -381,7 +381,7 @@ const Contact = () => {
                         href="https://maps.app.goo.gl/752mDY39Dk1tiNx67"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-base lg:text-lg text-white dark:text-white mt-1 hover:no-underline"
+                        className="text-sm lg:text-base text-white dark:text-white mt-1 hover:no-underline"
                       >
                         200 Connell Dr, Suite 1000, Berkeley
                         <br />
