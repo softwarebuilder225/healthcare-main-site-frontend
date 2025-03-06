@@ -8,10 +8,10 @@ const Logo: React.FC = () => {
         <Image
           src="/images/Logo/logo.png"
           alt="logo"
-          width={160}
-          height={50}
-          className="w-[80px] sm:w-[160px]"
-          style={{ height: 'auto' }}
+          width={35}
+          height={35}
+          className="h-[35px] w-auto sm:h-[35px]"
+          style={{ width: 'auto' }}
           quality={100}
           priority
         />
