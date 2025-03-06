@@ -106,14 +106,14 @@ const Footer: FC = () => {
               © 2025 Kitsa Inc. All Rights Reserved
             </p>
             <Link
-              href="/privacy-policy"
+              href="/privacy-policy.html"
               className="text-sm text-white/70 dark:text-white/70 px-5 border-r border-grey/15 border-white/15 hover:text-primary mb-3 md:mb-0"
               target="_blank"
             >
               Privacy policy
             </Link>
             <Link
-              href="/terms-and-conditions"
+              href="/terms-and-conditions.html"
               className="text-sm text-white/70 dark:text-white/70 px-5 hover:text-primary mb-3 md:mb-0"
               target="_blank"
             >
