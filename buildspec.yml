@@ -14,7 +14,6 @@ phases:
       - ls
       - cp ../build-settings/.env.$STAGE .env
       - npm run build
-      - npm run export
 
   post_build:
     commands:
