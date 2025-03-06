@@ -128,7 +128,7 @@ const Footer: FC = () => {
             </div>
           </div>
         </div>
-        
+
         {/* Bottom section with logo, copyright, and social links */}
         <div className="border-t border-grey/15 border-white/15 py-6 md:py-10">
           {/* For medium and large screens - horizontal layout */}
@@ -207,7 +207,7 @@ const Footer: FC = () => {
               </Link>
             </div>
           </div>
-          
+
           {/* For small screens - vertical stacked layout in the specified order */}
           <div className="flex flex-col md:hidden w-full">
             {/* Logo - centered */}
@@ -230,7 +230,7 @@ const Footer: FC = () => {
                 </div>
               </Link>
             </div>
-            
+
             {/* Social Media Icons - centered */}
             <div className="flex px-2 gap-6 items-center mb-6">
               <Link
@@ -270,7 +270,7 @@ const Footer: FC = () => {
                 />
               </Link>
             </div>
-            
+
             {/* Text content - left aligned */}
             <div className="flex flex-col px-2">
               {/* Privacy Policy */}
@@ -280,7 +280,7 @@ const Footer: FC = () => {
               >
                 Privacy policy
               </Link>
-              
+
               {/* Terms & Conditions */}
               <Link
                 href="/terms-and-conditions/"
@@ -289,7 +289,7 @@ const Footer: FC = () => {
               >
                 Terms & conditions
               </Link>
-              
+
               {/* Copyright */}
               <p className="text-sm text-white text-left">
                 © 2025 Kitsa Inc. All Rights Reserved
