@@ -1,16 +1,17 @@
 import React, { FC } from "react";
 import Link from "next/link";
 import { Icon } from "@iconify/react";
-import Logo from "../Header/Logo";
 
 const Footer: FC = () => {
   return (
-    <footer className="pt-16 bg-darkmode footer-section">
+    <footer className="pt-10 md:pt-16 bg-darkmode footer-section">
       <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 pb-8 md:pb-16">
           <div>
-            <Logo />
-            <p className="text-sm font-medium text-grey text-white/50 mt-5 mb-16">
+            <h4 className="text-black text-white mb-4 md:mb-9 font-semibold text-xl">
+              About Kitsa Inc.
+            </h4>
+            <p className="text-base font-medium text-white mt-5">
               Kitsa accelerates patient recruitment through it’s network of
               providers and cutting-edge automation of patient discovery for
               clinical trials. Through its self-service, HIPAA compliant
@@ -18,9 +19,9 @@ const Footer: FC = () => {
               providers and their patients to participate in Clinical Trials.
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-10">
             <div className="">
-              <h4 className="text-black text-white mb-9 font-semibold text-xl">
+              <h4 className="text-black text-white mb-4 md:mb-9 font-semibold text-xl">
                 Contact us
               </h4>
               <ul>
@@ -55,7 +56,7 @@ const Footer: FC = () => {
               </ul>
             </div>
             <div className="">
-              <h4 className="text-black text-white mb-9 font-semibold text-xl">
+              <h4 className="text-black text-white mb-4 md:mb-9 font-semibold text-xl">
                 Follow us on
               </h4>
               <div className="flex gap-6 items-center">
@@ -99,7 +100,7 @@ const Footer: FC = () => {
             </div>
           </div>
         </div>
-        <div className="border-t border-grey/15 border-white/15 py-10 flex justify-center items-center">
+        <div className="border-t border-grey/15 border-white/15 py-6 md:py-10 flex justify-center items-center">
           <div className="flex flex-wrap justify-center items-center">
             <p className="text-sm text-white/70 dark:text-white/70 px-5 border-r border-grey/15 border-white/15 mb-3 md:mb-0">
               © 2025 Kitsa Inc. All Rights Reserved

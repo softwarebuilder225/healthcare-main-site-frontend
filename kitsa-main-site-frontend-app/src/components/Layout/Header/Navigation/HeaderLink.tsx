@@ -100,7 +100,7 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
             <Link
               key={index}
               href={subItem.href}
-              className={`block mx-2 my-1 px-4 py-2 rounded-md transition-colors duration-200 font-medium ${
+              className={`block mx-2 my-1 px-4 py-2 rounded-md transition-colors duration-200 font-semibold ${
                 path === subItem.href
                   ? "text-primary"
                   : "text-gray-800 dark:text-white hover:bg-primary/10 hover:text-primary dark:hover:text-primary"

@@ -54,16 +54,18 @@ export const PartnerData: {
   imgSrc: string;
 }[] = [
   {
-    description: "Adaptive Research is an integrated clinical trials organization dedicated to democratizing access to clinical trials. It enables community physicians to participate meaningfully in clinical research.",
+    description:
+      "Adaptive Research is an integrated clinical trials organization dedicated to democratizing access to clinical trials. It enables community physicians to participate meaningfully in clinical research.",
     imgSrc: "/images/Partners/adaptive.png",
   },
   {
-    description: "With more than 25 years of experience in clinical operations and accelerating site performance, RapidTrials is an international leader in navigating the challenges of bringing new therapies to market.",
+    description:
+      "With more than 25 years of experience in clinical operations and accelerating site performance, RapidTrials is an international leader in navigating the challenges of bringing new therapies to market.",
     imgSrc: "/images/Partners/rapidtrials.png",
   },
 ];
 
-export const TeamsData: {
+export const LeadershipTeamsData: {
   name: string;
   role: string;
   bio: string;
@@ -81,6 +83,14 @@ export const TeamsData: {
     bio: "Rohit has been a serial entrepreneur having led his own CRO and has 17+ years of clinical trials industry experience. Before co-founding Kitsa, he was a Clinical Trials products and consulting leader in Amazon Web Services.",
     imgSrc: "/images/AboutUs/Rohit.png",
   },
+];
+
+export const AdvosoryTeamsData: {
+  name: string;
+  role: string;
+  bio: string;
+  imgSrc: string;
+}[] = [
   {
     name: "Tracy Harman Blumenfeld",
     role: "Co-Founder, President & CEO @ RapidTrials",
