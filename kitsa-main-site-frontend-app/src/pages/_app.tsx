@@ -37,7 +37,7 @@ function App({ Component, pageProps }: AppProps) {
 
   const path = usePathname();
 
-  console.log('current path', path)
+  console.log('debug:current path=>', path)
   
   if (isServer) return null;
   
