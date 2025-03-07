@@ -8,7 +8,12 @@ const PreScreeningPatientRecruitment = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
           {/* Left side content - visible on medium and large screens */}
           <div className="lg:col-span-6 flex flex-col justify-center p-6 hidden sm:flex">
-            <h2 className="text-2xl lg:text-4xl font-semibold text-black dark:text-white text-center sm:text-start leading-tight lg:leading-tight">
+            <h2 className="text-2-5xl font-semibold text-black dark:text-white text-center sm:text-start leading-tight lg:leading-tight hidden sm:block">
+              Transform{" "}
+              <span className="text-primary">Patient Recruitment</span> with
+              Precision and Speed
+            </h2>
+            <h2 className="text-2xl font-semibold text-black dark:text-white text-center sm:text-start leading-tight lg:leading-tight block sm:hidden">
               Transform{" "}
               <span className="text-primary">Patient Recruitment</span> with
               Precision and Speed
@@ -70,10 +75,10 @@ const PreScreeningPatientRecruitment = () => {
                     className="max-w-full object-contain"
                   />
                 </div>
-                <h3 className="text-sm font-semibold">
+                <h3 className="text-base font-medium">
                   No Overlooked Patients
                 </h3>
-                <p className="text-xs mt-1">
+                <p className="text-gray-600 dark:text-gray-300 text-xs mt-1">
                   Identify all eligible patients with AI-driven accuracy,
                   ensuring no one is missed.
                 </p>
@@ -90,8 +95,8 @@ const PreScreeningPatientRecruitment = () => {
                     className="max-w-full object-contain"
                   />
                 </div>
-                <h3 className="text-sm font-semibold">Reduced Workload</h3>
-                <p className="text-xs mt-1">
+                <h3 className="text-base font-medium">Reduced Workload</h3>
+                <p className="text-gray-600 dark:text-gray-300 text-xs mt-1">
                   Streamline patient recruitment workflows & allow teams to
                   focus on critical trial activities.
                 </p>
@@ -108,8 +113,8 @@ const PreScreeningPatientRecruitment = () => {
                     className="max-w-full object-contain"
                   />
                 </div>
-                <h3 className="text-sm font-semibold">Accelerated Success</h3>
-                <p className="text-xs mt-1">
+                <h3 className="text-base font-medium">Accelerated Success</h3>
+                <p className="text-gray-600 dark:text-gray-300 text-xs mt-1">
                   Start trials sooner with pre-qualified patients ready for
                   enrollment on day zero.
                 </p>
@@ -126,8 +131,8 @@ const PreScreeningPatientRecruitment = () => {
                     className="max-w-full object-contain"
                   />
                 </div>
-                <h3 className="text-sm font-semibold">Improved Inclusion</h3>
-                <p className="text-xs mt-1">
+                <h3 className="text-base font-medium">Improved Inclusion</h3>
+                <p className="text-gray-600 dark:text-gray-300 text-xs mt-1">
                   Enhance trial diversity by identifying & including
                   underrepresented patient populations.
                 </p>
@@ -155,7 +160,7 @@ const PreScreeningPatientRecruitment = () => {
                   className="max-w-full object-contain"
                 />
               </div>
-              <h3 className="text-sm font-semibold text-black dark:text-white mb-1">
+              <h3 className="text-base font-medium text-black dark:text-white mb-1">
                 No Overlooked Patients
               </h3>
               <p className="text-xs text-gray-600 dark:text-gray-300">
@@ -182,7 +187,7 @@ const PreScreeningPatientRecruitment = () => {
                   className="max-w-full object-contain"
                 />
               </div>
-              <h3 className="text-sm font-semibold text-black dark:text-white mb-1">
+              <h3 className="text-base font-medium text-black dark:text-white mb-1">
                 Reduced Workload
               </h3>
               <p className="text-xs text-gray-600 dark:text-gray-300">
@@ -209,7 +214,7 @@ const PreScreeningPatientRecruitment = () => {
                   className="max-w-full object-contain"
                 />
               </div>
-              <h3 className="text-sm font-semibold text-black dark:text-white mb-1">
+              <h3 className="text-base font-medium text-black dark:text-white mb-1">
                 Accelerated Success
               </h3>
               <p className="text-xs text-gray-600 dark:text-gray-300">
@@ -236,7 +241,7 @@ const PreScreeningPatientRecruitment = () => {
                   className="max-w-full object-contain"
                 />
               </div>
-              <h3 className="text-sm font-semibold text-black dark:text-white mb-1">
+              <h3 className="text-base font-medium text-black dark:text-white mb-1">
                 Improved Inclusion
               </h3>
               <p className="text-xs text-gray-600 dark:text-gray-300">

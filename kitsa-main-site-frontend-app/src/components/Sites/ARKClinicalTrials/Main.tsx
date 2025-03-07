@@ -17,11 +17,15 @@ const ARKClinicalTrial = () => {
                 className="max-w-full object-contain"
               />
             </div>
-            <h2 className="text-3xl lg:text-5xl font-semibold text-black dark:text-white mx-auto">
+            <h2 className="text-4-5xl font-semibold text-black dark:text-white mx-auto hidden sm:block">
               <span className="text-primary">Site Startup:</span> ARK Clinical
               Trials
             </h2>
-            <p className="text-black dark:text-white text-base/8 font-normal mb-3 mt-5 lg:max-w-70% mx-auto">
+            <h2 className="text-2xl font-semibold text-black dark:text-white mx-auto block sm:hidden">
+              <span className="text-primary">Site Startup:</span> ARK Clinical
+              Trials
+            </h2>
+            <p className="text-black dark:text-white text-base sm:text-lg/8 font-normal mb-3 mt-5 lg:max-w-70% mx-auto">
               Lowering the barriers for community practices and research sites
               by seamlessly integrating clinical trials into clinical care.
             </p>

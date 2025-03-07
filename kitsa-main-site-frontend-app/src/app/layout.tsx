@@ -1,4 +1,5 @@
 import { Inter } from "next/font/google";
+import "@fontsource/inter";
 import "./globals.css";
 import "../Style/style.css";
 import Header from "@/components/Layout/Header";

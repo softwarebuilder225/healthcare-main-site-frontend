@@ -37,6 +37,11 @@
   line-height: 3.5rem;
 }
 
+.text-2-5xl {
+  font-size: 1.75rem;
+  line-height: 2.5rem;
+}
+
 .map-container {
   margin-top: 76px; /* Adjust this value based on the header height */
   height: 100%; /* Ensure the map takes the remaining height */

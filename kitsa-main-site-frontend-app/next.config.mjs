@@ -7,15 +7,12 @@ const nextConfig = {
   trailingSlash: true,
   async rewrites() {
     return [
+      // Rewrite everything else to use `pages/index`
       {
         source: '/:path*',
-        destination: '/:path*/index.html',
+        destination: '/',
       },
-      {
-        source: '/:path*',
-        destination: '/index.html',
-      },
-    ]
+    ];
   },
 };
 

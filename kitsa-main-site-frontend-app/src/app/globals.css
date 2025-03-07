@@ -4,11 +4,11 @@
 
 html {
   scroll-behavior: smooth;
-  font-family: 'gf_Inter variant0', Tofu !important;
+  font-family: 'Inter' !important;
 }
 
 body {
-  font-family: 'gf_Inter variant0', Tofu !important;
+  font-family: 'Inter' !important;
 }
 
 section {
@@ -16,5 +16,5 @@ section {
 }
 
 * {
-  font-family: 'gf_Inter variant0', Tofu !important;
+  font-family: 'Inter' !important;
 }

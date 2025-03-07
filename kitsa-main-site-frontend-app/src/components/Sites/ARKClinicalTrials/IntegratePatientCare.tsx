@@ -8,7 +8,11 @@ const IntegratePatientCare = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 my-16 lg:space-x-2">
             {/* Order changed for responsive layout - content first on mobile */}
             <div className="lg:col-span-6 flex flex-col justify-center order-1 lg:order-2 p-6">
-              <h2 className="text-2xl lg:text-4xl font-semibold text-black dark:text-white text-center sm:text-start leading-tight lg:leading-tight">
+              <h2 className="text-2-5xl font-semibold text-black dark:text-white text-center sm:text-start leading-tight lg:leading-tight hidden sm:block">
+                <span className="text-primary">Integrate</span> Clinical Trial
+                Patient Care
+              </h2>
+              <h2 className="text-2xl font-semibold text-black dark:text-white text-center sm:text-start leading-tight lg:leading-tight block sm:hidden">
                 <span className="text-primary">Integrate</span> Clinical Trial
                 Patient Care
               </h2>
@@ -28,7 +32,9 @@ const IntegratePatientCare = () => {
                   alignItems: "center",
                 }}
               >
-                Curious about bringing clinical trials to your patients?
+                <p className="text-base">
+                  Curious about bringing clinical trials to your patients?
+                </p>
               </div>
               <div
                 className="border rounded-lg p-4"
@@ -40,7 +46,10 @@ const IntegratePatientCare = () => {
                   alignItems: "center",
                 }}
               >
-                Want to seamlessly integrate clinical trials into your practice?
+                <p className="text-base">
+                  Want to seamlessly integrate clinical trials into your
+                  practice?
+                </p>
               </div>
               <div
                 className="border rounded-lg p-4"
@@ -52,7 +61,9 @@ const IntegratePatientCare = () => {
                   alignItems: "center",
                 }}
               >
-                Ready to scale your trial operations to the next level?
+                <p className="text-base">
+                  Ready to scale your trial operations to the next level?
+                </p>
               </div>
             </div>
           </div>

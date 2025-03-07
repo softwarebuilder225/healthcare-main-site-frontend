@@ -8,7 +8,11 @@ const PreScreeningDayZero = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
           {/* Heading - shown on all screen sizes */}
           <div className="lg:col-span-6 flex flex-col justify-center p-6">
-            <h2 className="text-2xl lg:text-4xl font-semibold text-black dark:text-white text-center sm:text-start leading-tight lg:leading-tight">
+            <h2 className="text-2-5xl font-semibold text-black dark:text-white text-center sm:text-start leading-tight lg:leading-tight hidden sm:block">
+              How do we match Clinical Trials with the Right Patients on{" "}
+              <span className="text-primary">Day Zero</span>?
+            </h2>
+            <h2 className="text-2xl font-semibold text-black dark:text-white text-center sm:text-start leading-tight lg:leading-tight block sm:hidden">
               How do we match Clinical Trials with the Right Patients on{" "}
               <span className="text-primary">Day Zero</span>?
             </h2>
@@ -38,8 +42,8 @@ const PreScreeningDayZero = () => {
                     className="max-w-full object-contain"
                   />
                 </div>
-                <h3 className="text-sm font-semibold">AI-Powered</h3>
-                <p className="text-xs mt-1">
+                <h3 className="text-base font-medium">AI-Powered</h3>
+                <p className="text-gray-600 dark:text-gray-300 text-xs mt-1">
                   Identify eligible patients with 90%+ accuracy.
                 </p>
               </div>
@@ -55,10 +59,10 @@ const PreScreeningDayZero = () => {
                     className="max-w-full object-contain"
                   />
                 </div>
-                <h3 className="text-sm font-semibold">
+                <h3 className="text-base font-medium">
                   Experienced CRC Validation
                 </h3>
-                <p className="text-xs mt-1">
+                <p className="text-gray-600 dark:text-gray-300 text-xs mt-1">
                   Human in the loop ensures reliability.
                 </p>
               </div>
@@ -74,10 +78,10 @@ const PreScreeningDayZero = () => {
                     className="max-w-full object-contain"
                   />
                 </div>
-                <h3 className="text-sm font-semibold">
+                <h3 className="text-base font-medium">
                   Seamless EHR Integration
                 </h3>
-                <p className="text-xs mt-1">
+                <p className="text-gray-600 dark:text-gray-300 text-xs mt-1">
                   Connect directly with your EHR system.
                 </p>
               </div>
@@ -93,10 +97,10 @@ const PreScreeningDayZero = () => {
                     className="max-w-full object-contain"
                   />
                 </div>
-                <h3 className="text-sm font-semibold">
+                <h3 className="text-base font-medium">
                   HIPAA Compliant Platform
                 </h3>
-                <p className="text-xs mt-1">Secure by Design</p>
+                <p className="text-gray-600 dark:text-gray-300 text-xs mt-1">Secure by Design</p>
               </div>
             </div>
           </div>
@@ -121,10 +125,10 @@ const PreScreeningDayZero = () => {
                   className="max-w-full object-contain"
                 />
               </div>
-              <h3 className="font-medium text-lg text-black dark:text-white mb-1">
+              <h3 className="text-base font-medium text-black dark:text-white mb-1">
                 AI-Powered
               </h3>
-              <p className="text-sm text-gray-600 dark:text-gray-300">
+              <p className="text-xs text-gray-600 dark:text-gray-300">
                 Identify eligible patients with 90%+ accuracy.
               </p>
             </div>
@@ -147,10 +151,10 @@ const PreScreeningDayZero = () => {
                   className="max-w-full object-contain"
                 />
               </div>
-              <h3 className="font-medium text-lg text-black dark:text-white mb-1">
+              <h3 className="text-base font-medium text-black dark:text-white mb-1">
                 Experienced CRC Validation
               </h3>
-              <p className="text-sm text-gray-600 dark:text-gray-300">
+              <p className="text-xs text-gray-600 dark:text-gray-300">
                 Human in the loop ensures reliability.
               </p>
             </div>
@@ -173,10 +177,10 @@ const PreScreeningDayZero = () => {
                   className="max-w-full object-contain"
                 />
               </div>
-              <h3 className="font-medium text-lg text-black dark:text-white mb-1">
+              <h3 className="text-base font-medium text-black dark:text-white mb-1">
                 Seamless EHR Integration
               </h3>
-              <p className="text-sm text-gray-600 dark:text-gray-300">
+              <p className="text-xs text-gray-600 dark:text-gray-300">
                 Connect directly with your EHR system.
               </p>
             </div>
@@ -199,10 +203,10 @@ const PreScreeningDayZero = () => {
                   className="max-w-full object-contain"
                 />
               </div>
-              <h3 className="font-medium text-lg text-black dark:text-white mb-1">
+              <h3 className="text-base font-medium text-black dark:text-white mb-1">
                 HIPAA Compliant Platform
               </h3>
-              <p className="text-sm text-gray-600 dark:text-gray-300">
+              <p className="text-xs text-gray-600 dark:text-gray-300">
                 Secure by Design
               </p>
             </div>
