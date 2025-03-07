@@ -5,8 +5,8 @@ import PreScreeningPatientRecruitment from "./PreScreening/PatientRecruitment";
 import PreScreeningDayZero from "./PreScreening/DayZero";
 
 import ARKClinicalTrial from "./ARKClinicalTrials/Main";
-import ARKPatientCare from "./ARKClinicalTrials/PatientCare";
-import ARKHelp from "./ARKClinicalTrials/Help";
+import ARKPatientCare from "./ARKClinicalTrials/ARKHelp";
+import ARKHelp from "./ARKClinicalTrials/IntegratePatientCare";
 import ARKOurExpertise from "./ARKClinicalTrials/OurExpertise";
 
 function Sites() {

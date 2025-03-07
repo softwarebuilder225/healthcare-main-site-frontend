@@ -7,7 +7,7 @@ const ARKClinicalTrial = () => {
     <>
       <section className="ark-main-section pt-4">
         <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md flex justify-center mt-14">
-          <div className="text-center mb-14 lg:max-w-80%">
+          <div className="text-center mb-14 lg:max-w-80% px-6">
             <div className="w-auto flex justify-center mb-5">
               <Image
                 src="/images/Sites/ark-logo.png"
@@ -18,7 +18,8 @@ const ARKClinicalTrial = () => {
               />
             </div>
             <h2 className="text-3xl lg:text-5xl font-semibold text-black dark:text-white mx-auto">
-              <span className="text-primary">Site Startup:</span> ARK Clinical Trials
+              <span className="text-primary">Site Startup:</span> ARK Clinical
+              Trials
             </h2>
             <p className="text-black dark:text-white text-base/8 font-normal mb-3 mt-5 lg:max-w-70% mx-auto">
               Lowering the barriers for community practices and research sites

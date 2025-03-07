@@ -1,10 +1,37 @@
 "use client";
+
+import Image from "next/image";
+
 const ARKOurExpertise = () => {
+  // Array of expertise cards data
+  const expertiseCards = [
+    {
+      imgSrc: "/images/Sites/export-1.png",
+      title: "Trial Site Setup",
+      description: "Infrastructure, compliance, and beyond.",
+    },
+    {
+      imgSrc: "/images/Sites/export-2.png",
+      title: "Training & Support",
+      description: "Tailored for your success.",
+    },
+    {
+      imgSrc: "/images/Sites/export-3.png",
+      title: "Trial Operations",
+      description: "End-to-end support for smooth execution.",
+    },
+    {
+      imgSrc: "/images/Sites/export-4.png",
+      title: "Business Development",
+      description: "Securing the right clinical trials for practice.",
+    },
+  ];
+
   return (
     <>
       <section className="relative px-0">
         <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
-          <div className="text-center mb-14 mx-auto" style={{ maxWidth: "60%" }}>
+          <div className="text-center mb-14 mx-auto lg:max-w-60% px-6">
             <h2 className="text-3xl lg:text-5xl font-semibold text-black dark:text-white mx-auto">
               Our Expertise
             </h2>
@@ -14,26 +41,40 @@ const ARKOurExpertise = () => {
               journey.
             </p>
           </div>
-          
-          {/* <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-            <div className="lg:col-span-6 flex justify-center relative">
-              <div className="m-3 py-14 my-10 text-center box-shadow-card">
-                <h4 className="text-lg font-normal text-black dark:text-white pt-4 pb-2">
-                Infrastructure, compliance, and beyond
-                </h4>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 px-6">
+            {expertiseCards.map((card, index) => (
+              <div
+                key={index}
+                className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 h-40 flex flex-col"
+                style={{
+                  height: "158px",
+                  padding: "24px 16px",
+                  borderRadius: "8px",
+                }}
+              >
+                <div className="text-2xl mb-3">
+                  <Image
+                    src={card.imgSrc}
+                    alt={card.imgSrc}
+                    width={40}
+                    height={40}
+                    className="max-w-full object-contain"
+                  />
+                </div>
+                <h3 className="font-medium text-lg text-black dark:text-white mb-1">
+                  {card.title}
+                </h3>
+                <p className="text-sm text-gray-600 dark:text-gray-300">
+                  {card.description}
+                </p>
               </div>
-            </div>
-            <div className="lg:col-span-6 flex justify-center relative">
-              <div className="m-3 py-14 my-10 text-center box-shadow-card">
-                <h4 className="text-lg font-normal text-black dark:text-white pt-4 pb-2">
-                Tailored for your success
-                </h4>
-              </div>
-            </div>
-          </div> */}
+            ))}
+          </div>
         </div>
       </section>
     </>
   );
 };
+
 export default ARKOurExpertise;
