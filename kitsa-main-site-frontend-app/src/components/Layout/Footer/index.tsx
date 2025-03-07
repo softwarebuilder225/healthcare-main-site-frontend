@@ -11,14 +11,14 @@ const Footer: FC = () => {
           {/* First section - Links and Sites */}
           <div className="grid grid-cols-2 gap-6 md:gap-10">
             <div className="">
-              <h4 className="text-primary mb-4 md:mb-9 font-semibold text-xl">
+              <h4 className="text-primary mb-4 md:mb-9 font-semibold text-base">
                 Links
               </h4>
               <ul>
                 <li className="pb-5 flex items-center gap-3">
                   <Link
                     href="/"
-                    className="text-white hover:text-primary text-base"
+                    className="text-white hover:text-primary text-sm"
                   >
                     Home
                   </Link>
@@ -26,7 +26,7 @@ const Footer: FC = () => {
                 <li className="pb-5 flex items-center gap-3">
                   <Link
                     href="/about-us/"
-                    className="text-white hover:text-primary text-base"
+                    className="text-white hover:text-primary text-sm"
                   >
                     Team
                   </Link>
@@ -34,7 +34,7 @@ const Footer: FC = () => {
                 <li className="pb-5 flex items-center gap-3">
                   <Link
                     href="/contact/"
-                    className="text-white hover:text-primary text-base"
+                    className="text-white hover:text-primary text-sm"
                   >
                     Contact Us
                   </Link>
@@ -42,14 +42,14 @@ const Footer: FC = () => {
               </ul>
             </div>
             <div className="">
-              <h4 className="text-primary mb-4 md:mb-9 font-semibold text-xl">
+              <h4 className="text-primary mb-4 md:mb-9 font-semibold text-base">
                 Sites
               </h4>
               <ul>
                 <li className="pb-5 flex items-center gap-3">
                   <Link
                     href="/sites/"
-                    className="text-white hover:text-primary text-base"
+                    className="text-white hover:text-primary text-sm"
                   >
                     Pre-Screening
                   </Link>
@@ -57,7 +57,7 @@ const Footer: FC = () => {
                 <li className="pb-5 flex items-center gap-3">
                   <Link
                     href="/sites/"
-                    className="text-white hover:text-primary text-base"
+                    className="text-white hover:text-primary text-sm"
                   >
                     ARK Clinical Trials
                   </Link>
@@ -69,14 +69,14 @@ const Footer: FC = () => {
           {/* Second section - Sponsors and Contact Us */}
           <div className="grid grid-cols-2 gap-6 md:gap-10">
             <div className="">
-              <h4 className="text-primary mb-4 md:mb-9 font-semibold text-xl">
+              <h4 className="text-primary mb-4 md:mb-9 font-semibold text-base">
                 Sponsors
               </h4>
               <ul>
                 <li className="pb-5 flex items-center gap-3">
                   <Link
                     href="mailto:contact@kitsa.ai"
-                    className="text-white hover:text-primary text-base"
+                    className="text-white hover:text-primary text-sm"
                   >
                     Protocol Feasibility
                   </Link>
@@ -84,7 +84,7 @@ const Footer: FC = () => {
                 <li className="pb-5 flex items-center gap-3">
                   <Link
                     href="tel:+19082802100"
-                    className="text-white hover:text-primary text-base"
+                    className="text-white hover:text-primary text-sm"
                   >
                     Site Selection
                   </Link>
@@ -92,7 +92,7 @@ const Footer: FC = () => {
               </ul>
             </div>
             <div className="">
-              <h4 className="text-primary mb-4 md:mb-9 font-semibold text-xl">
+              <h4 className="text-primary mb-4 md:mb-9 font-semibold text-base">
                 Contact Us
               </h4>
               <ul>
@@ -105,7 +105,7 @@ const Footer: FC = () => {
                   />
                   <Link
                     href="mailto:contact@kitsa.ai"
-                    className="text-white hover:text-primary text-base"
+                    className="text-white hover:text-primary text-sm"
                   >
                     contact@kitsa.ai
                   </Link>
@@ -119,7 +119,7 @@ const Footer: FC = () => {
                   />
                   <Link
                     href="tel:+19082802100"
-                    className="text-white hover:text-primary text-base"
+                    className="text-white hover:text-primary text-sm"
                   >
                     +1 908 280 2100
                   </Link>
