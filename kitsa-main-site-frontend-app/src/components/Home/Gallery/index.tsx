@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { galleryImages } from "@/app/api/data";
+import { galleryImages } from "@/api/data";
 import Masonry from "react-masonry-css";
 
 const Gallery = () => {

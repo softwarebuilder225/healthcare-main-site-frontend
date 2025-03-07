@@ -1,5 +1,3 @@
-"use client";
-
 import PreScreeningMain from "./PreScreening/Main";
 import PreScreeningPatientRecruitment from "./PreScreening/PatientRecruitment";
 import PreScreeningDayZero from "./PreScreening/DayZero";

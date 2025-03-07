@@ -1,7 +1,7 @@
 "use client";
 import React, { FC } from "react";
 import Image from "next/image";
-import { LeadershipTeamsData, AdvosoryTeamsData } from "@/app/api/data";
+import { LeadershipTeamsData, AdvosoryTeamsData } from "@/api/data";
 
 const AboutUs: FC = () => {
   return (
@@ -43,7 +43,7 @@ const AboutUs: FC = () => {
                   <div className="w-auto">
                     <Image
                       src={item.imgSrc}
-                      alt={item.name} // Changed alt text to use name for better accessibility
+                      alt={item.name}
                       width={187}
                       height={251}
                       className="max-w-full object-contain"

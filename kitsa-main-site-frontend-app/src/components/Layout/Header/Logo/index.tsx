@@ -1,9 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
+import NextLink from "next/link";
 
 const Logo: React.FC = () => {
   return (
-    <Link
+    <NextLink
       href="/"
       className="flex items-center text-black dark:text-white text-2xl font-semibold gap-4"
     >
@@ -19,7 +19,7 @@ const Logo: React.FC = () => {
           priority
         />
       </div>
-    </Link>
+    </NextLink>
   );
 };
 

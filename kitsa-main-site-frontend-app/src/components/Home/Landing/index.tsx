@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { HomeCardData } from "@/app/api/data";
+import { HomeCardData } from "@/api/data";
 
 const Landing = () => {
   return (

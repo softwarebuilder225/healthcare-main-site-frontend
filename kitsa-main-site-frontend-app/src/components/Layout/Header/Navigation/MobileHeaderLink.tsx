@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import NextLink from "next/link";
 import { usePathname } from "next/navigation";
-import { HeaderItem } from "../../../../types/menu";
+import { HeaderItem } from "@/types/menu";
 
 const MobileHeaderLink: React.FC<{
   item: HeaderItem;
@@ -51,7 +51,7 @@ const MobileHeaderLink: React.FC<{
             </svg>
           </button>
         ) : (
-          <Link
+          <NextLink
             href={item.href}
             className={`text-base font-medium block w-full px-3 py-2 rounded-md transition-colors duration-200 ${
               path === item.href
@@ -61,14 +61,14 @@ const MobileHeaderLink: React.FC<{
             onClick={closeMenu}
           >
             {item.label}
-          </Link>
+          </NextLink>
         )}
       </div>
 
       {item.submenu && submenuOpen && (
         <div className="pl-4 border-l border-gray-200 mt-1 mb-2 ml-2">
           {item.submenu.map((subItem, index) => (
-            <Link
+            <NextLink
               key={index}
               href={subItem.href}
               className={`text-base font-medium block py-2 px-3 my-1 rounded-md ${
@@ -79,7 +79,7 @@ const MobileHeaderLink: React.FC<{
               onClick={closeMenu}
             >
               {subItem.label}
-            </Link>
+            </NextLink>
           ))}
         </div>
       )}

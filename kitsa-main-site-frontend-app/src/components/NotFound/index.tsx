@@ -1,6 +1,6 @@
 import React from "react";
 import Image from "next/image";
-import Link from "next/link";
+import NextLink from "next/link";
 
 const NotFound = () => {
   return (
@@ -60,12 +60,12 @@ const NotFound = () => {
                 Oops! The page you are looking for does not exist. It might have
                 been moved or deleted.
               </p>
-              <Link
+              <NextLink
                 href="/"
                 className="rounded-md px-7 py-3 text-base font-medium text-white transition hover:bg-blue-700 bg-primary"
               >
                 Go To Home
-              </Link>
+              </NextLink>
             </div>
           </div>
         </div>

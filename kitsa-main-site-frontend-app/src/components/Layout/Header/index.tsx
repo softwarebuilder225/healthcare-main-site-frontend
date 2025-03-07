@@ -1,7 +1,7 @@
 "use client";
 
 import { HeaderItem } from "@/types/menu";
-import Link from "next/link";
+import NextLink from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { headerMenuData } from "../Header/Navigation/menuData";
 import Logo from "./Logo";
@@ -38,11 +38,14 @@ const Header: React.FC = () => {
   }, [navbarOpen]);
 
   return (
-    <header className="header fixed top-0 z-40 w-full shadow-sm bg-white dark:bg-gray-600" style={{ height: "76px" }}>
+    <header
+      className="header fixed top-0 z-40 w-full shadow-sm bg-white dark:bg-gray-600"
+      style={{ height: "76px" }}
+    >
       <div className="h-full flex items-center">
         <div className="container mx-auto flex items-center justify-between px-4 h-full">
           <Logo />
-          
+
           <div className="flex items-center">
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center gap-8">
@@ -52,37 +55,47 @@ const Header: React.FC = () => {
                 ))}
               </nav>
               <div className="flex items-center gap-4">
-                <Link
+                <NextLink
                   href="/site-finder"
                   className="text-base font-medium bg-white hover:bg-primary/15 hover:text-primary text-primary rounded-full border-2 border-primary transition-colors duration-300 h-10 w-[124px] flex items-center justify-center"
-                  style={{ fontSize: "1rem", lineHeight: "1", paddingLeft: "14px", paddingRight: "14px", paddingTop: "2px" }}
+                  style={{
+                    fontSize: "1rem",
+                    lineHeight: "1",
+                    paddingLeft: "14px",
+                    paddingRight: "14px",
+                  }}
                 >
                   Site Finder
-                </Link>
-                <Link
+                </NextLink>
+                <NextLink
                   href="#"
                   className="text-base font-medium bg-primary hover:bg-primary/15 hover:text-primary text-white rounded-full transition-colors duration-300 h-10 w-[124px] flex items-center justify-center"
-                  style={{ fontSize: "1rem", lineHeight: "1", paddingLeft: "14px", paddingRight: "14px", paddingTop: "2px" }}
+                  style={{
+                    fontSize: "1rem",
+                    lineHeight: "1",
+                    paddingLeft: "14px",
+                    paddingRight: "14px",
+                  }}
                 >
                   Login
-                </Link>
+                </NextLink>
               </div>
             </div>
-            
+
             {/* Mobile Buttons and Hamburger */}
             <div className="flex items-center gap-2 lg:hidden">
-              <Link
+              <NextLink
                 href="/site-finder"
                 className="text-xs font-medium bg-white hover:bg-primary/15 hover:text-primary text-primary rounded-full border-2 border-primary transition-colors duration-300 h-8 items-center justify-center flex px-3"
               >
                 Site Finder
-              </Link>
-              <Link
+              </NextLink>
+              <NextLink
                 href="#"
                 className="text-xs font-medium bg-primary hover:bg-primary/15 hover:text-primary text-white rounded-full transition-colors duration-300 h-8 items-center justify-center flex px-3"
               >
                 Login
-              </Link>
+              </NextLink>
               <button
                 onClick={() => setNavbarOpen(!navbarOpen)}
                 className="p-2 rounded-lg bg-gray-50 ml-2"
@@ -96,12 +109,12 @@ const Header: React.FC = () => {
           </div>
         </div>
       </div>
-      
+
       {/* Mobile Menu Overlay */}
       {navbarOpen && (
         <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-40" />
       )}
-      
+
       {/* Mobile Menu Panel */}
       <div
         ref={mobileMenuRef}

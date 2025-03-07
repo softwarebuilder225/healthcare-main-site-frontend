@@ -1,5 +1,5 @@
 import React, { FC } from "react";
-import Link from "next/link";
+import NextLink from "next/link";
 import Image from "next/image";
 import { Icon } from "@iconify/react";
 
@@ -16,28 +16,28 @@ const Footer: FC = () => {
               </h4>
               <ul>
                 <li className="pb-5 flex items-center gap-3">
-                  <Link
+                  <NextLink
                     href="/"
                     className="text-white hover:text-primary text-sm"
                   >
                     Home
-                  </Link>
+                  </NextLink>
                 </li>
                 <li className="pb-5 flex items-center gap-3">
-                  <Link
+                  <NextLink
                     href="/about-us/"
                     className="text-white hover:text-primary text-sm"
                   >
                     Team
-                  </Link>
+                  </NextLink>
                 </li>
                 <li className="pb-5 flex items-center gap-3">
-                  <Link
+                  <NextLink
                     href="/contact/"
                     className="text-white hover:text-primary text-sm"
                   >
                     Contact Us
-                  </Link>
+                  </NextLink>
                 </li>
               </ul>
             </div>
@@ -47,20 +47,20 @@ const Footer: FC = () => {
               </h4>
               <ul>
                 <li className="pb-5 flex items-center gap-3">
-                  <Link
+                  <NextLink
                     href="/sites/"
                     className="text-white hover:text-primary text-sm"
                   >
                     Pre-Screening
-                  </Link>
+                  </NextLink>
                 </li>
                 <li className="pb-5 flex items-center gap-3">
-                  <Link
+                  <NextLink
                     href="/sites/"
                     className="text-white hover:text-primary text-sm"
                   >
                     ARK Clinical Trials
-                  </Link>
+                  </NextLink>
                 </li>
               </ul>
             </div>
@@ -74,20 +74,20 @@ const Footer: FC = () => {
               </h4>
               <ul>
                 <li className="pb-5 flex items-center gap-3">
-                  <Link
+                  <NextLink
                     href="mailto:contact@kitsa.ai"
                     className="text-white hover:text-primary text-sm"
                   >
                     Protocol Feasibility
-                  </Link>
+                  </NextLink>
                 </li>
                 <li className="pb-5 flex items-center gap-3">
-                  <Link
+                  <NextLink
                     href="tel:+19082802100"
                     className="text-white hover:text-primary text-sm"
                   >
                     Site Selection
-                  </Link>
+                  </NextLink>
                 </li>
               </ul>
             </div>
@@ -103,12 +103,12 @@ const Footer: FC = () => {
                     height="20"
                     className="text-white"
                   />
-                  <Link
+                  <NextLink
                     href="mailto:contact@kitsa.ai"
                     className="text-white hover:text-primary text-sm"
                   >
                     contact@kitsa.ai
-                  </Link>
+                  </NextLink>
                 </li>
                 <li className="pb-5 flex items-center gap-3">
                   <Icon
@@ -117,12 +117,12 @@ const Footer: FC = () => {
                     height="20"
                     className="text-white"
                   />
-                  <Link
+                  <NextLink
                     href="tel:+19082802100"
                     className="text-white hover:text-primary text-sm"
                   >
                     +1 908 280 2100
-                  </Link>
+                  </NextLink>
                 </li>
               </ul>
             </div>
@@ -134,7 +134,7 @@ const Footer: FC = () => {
           {/* For medium and large screens - horizontal layout */}
           <div className="hidden md:flex justify-between items-center">
             <div className="flex flex-wrap justify-center items-center">
-              <Link
+              <NextLink
                 href="/"
                 className="flex items-center text-black dark:text-white text-2xl font-semibold gap-4"
               >
@@ -150,26 +150,27 @@ const Footer: FC = () => {
                     priority
                   />
                 </div>
-              </Link>
+              </NextLink>
               <p className="text-sm text-white px-5 border-r border-grey/15 border-white/15">
                 © 2025 Kitsa Inc. All Rights Reserved
               </p>
-              <Link
+              <NextLink
                 href="/privacy-policy/"
                 className="text-sm text-white px-5 border-r border-grey/15 border-white/15 hover:text-primary"
+                target="_blank"
               >
                 Privacy policy
-              </Link>
-              <Link
+              </NextLink>
+              <NextLink
                 href="/terms-and-conditions/"
                 className="text-sm text-white px-5 hover:text-primary"
                 target="_blank"
               >
                 Terms & conditions
-              </Link>
+              </NextLink>
             </div>
             <div className="flex gap-6 items-center">
-              <Link
+              <NextLink
                 href="https://www.facebook.com/kitsaai"
                 className="group bg-white/50 hover:bg-primary rounded-full shadow-xl p-2"
                 target="_blank"
@@ -180,8 +181,8 @@ const Footer: FC = () => {
                   height="16"
                   className="group-hover:text-white text-black"
                 />
-              </Link>
-              <Link
+              </NextLink>
+              <NextLink
                 href="https://www.instagram.com/kitsa.ai/"
                 className="group bg-white/50 hover:bg-primary rounded-full shadow-xl p-2"
                 target="_blank"
@@ -192,8 +193,8 @@ const Footer: FC = () => {
                   height="16"
                   className="group-hover:text-white text-black"
                 />
-              </Link>
-              <Link
+              </NextLink>
+              <NextLink
                 href="https://www.linkedin.com/company/kitsa"
                 className="group bg-white/50 hover:bg-primary rounded-full shadow-xl p-2"
                 target="_blank"
@@ -204,7 +205,7 @@ const Footer: FC = () => {
                   height="16"
                   className="group-hover:text-white text-black"
                 />
-              </Link>
+              </NextLink>
             </div>
           </div>
 
@@ -212,7 +213,7 @@ const Footer: FC = () => {
           <div className="flex flex-col md:hidden w-full">
             {/* Logo - centered */}
             <div className="flex px-2 mb-6">
-              <Link
+              <NextLink
                 href="/"
                 className="flex items-center text-black dark:text-white text-2xl font-semibold"
               >
@@ -228,12 +229,12 @@ const Footer: FC = () => {
                     priority
                   />
                 </div>
-              </Link>
+              </NextLink>
             </div>
 
             {/* Social Media Icons - centered */}
             <div className="flex px-2 gap-6 items-center mb-6">
-              <Link
+              <NextLink
                 href="https://www.facebook.com/kitsaai"
                 className="group bg-white/50 hover:bg-primary rounded-full shadow-xl p-2"
                 target="_blank"
@@ -244,8 +245,8 @@ const Footer: FC = () => {
                   height="16"
                   className="group-hover:text-white text-black"
                 />
-              </Link>
-              <Link
+              </NextLink>
+              <NextLink
                 href="https://www.instagram.com/kitsa.ai/"
                 className="group bg-white/50 hover:bg-primary rounded-full shadow-xl p-2"
                 target="_blank"
@@ -256,8 +257,8 @@ const Footer: FC = () => {
                   height="16"
                   className="group-hover:text-white text-black"
                 />
-              </Link>
-              <Link
+              </NextLink>
+              <NextLink
                 href="https://www.linkedin.com/company/kitsa"
                 className="group bg-white/50 hover:bg-primary rounded-full shadow-xl p-2"
                 target="_blank"
@@ -268,27 +269,27 @@ const Footer: FC = () => {
                   height="16"
                   className="group-hover:text-white text-black"
                 />
-              </Link>
+              </NextLink>
             </div>
 
             {/* Text content - left aligned */}
             <div className="flex flex-col px-2">
               {/* Privacy Policy */}
-              <Link
+              <NextLink
                 href="/privacy-policy/"
                 className="text-sm text-white hover:text-primary mb-3 text-left"
               >
                 Privacy policy
-              </Link>
+              </NextLink>
 
               {/* Terms & Conditions */}
-              <Link
+              <NextLink
                 href="/terms-and-conditions/"
                 className="text-sm text-white hover:text-primary mb-3 text-left"
                 target="_blank"
               >
                 Terms & conditions
-              </Link>
+              </NextLink>
 
               {/* Copyright */}
               <p className="text-sm text-white text-left">

@@ -4,7 +4,7 @@ import React from "react";
 import Image from "next/image";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import { PartnerData } from "@/app/api/data";
+import { PartnerData } from "@/api/data";
 
 const OurPartner = () => {
   const settings = {
