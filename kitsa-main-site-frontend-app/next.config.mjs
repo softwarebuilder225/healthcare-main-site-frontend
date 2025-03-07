@@ -5,15 +5,6 @@ const nextConfig = {
     unoptimized: true, // Disables server-side image optimization
   },
   trailingSlash: true,
-  async rewrites() {
-    return [
-      // Rewrite everything else to use `pages/index`
-      {
-        source: '/:path*',
-        destination: '/',
-      },
-    ];
-  },
 };
 
 export default nextConfig;
