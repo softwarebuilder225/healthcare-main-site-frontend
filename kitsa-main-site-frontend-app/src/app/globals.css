@@ -4,11 +4,11 @@
 
 html {
   scroll-behavior: smooth;
-  font-family: 'Roboto', sans-serif !important;
+  font-family: 'gf_Inter variant0', Tofu !important;
 }
 
 body {
-  font-family: 'Roboto', sans-serif !important;
+  font-family: 'gf_Inter variant0', Tofu !important;
 }
 
 section {
@@ -16,5 +16,5 @@ section {
 }
 
 * {
-  font-family: 'Roboto', sans-serif !important;
+  font-family: 'gf_Inter variant0', Tofu !important;
 }

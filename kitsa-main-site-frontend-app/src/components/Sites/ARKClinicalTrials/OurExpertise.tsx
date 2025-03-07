@@ -35,7 +35,7 @@ const ARKOurExpertise = () => {
             <h2 className="text-3xl lg:text-5xl font-semibold text-black dark:text-white mx-auto">
               Our Expertise
             </h2>
-            <p className="text-black dark:text-white text-base/8 font-normal mb-3 mt-5">
+            <p className="text-gray-600 dark:text-gray-300 text-base/8 font-normal mb-3 mt-5">
               With over 625+ clinical trials worth of experience combined, our
               team of researchers and AI-powered tools are here to guide your
               journey.
@@ -70,6 +70,19 @@ const ARKOurExpertise = () => {
                 </p>
               </div>
             ))}
+          </div>
+          {/* Button for small screens - appears below text items */}
+          <div className="flex justify-center sm:hidden order-3 mt-8">
+            <button
+              className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-3xl transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
+              style={{
+                fontSize: "1rem",
+                lineHeight: "1",
+                paddingTop: "2px",
+              }}
+            >
+              Contact Us
+            </button>
           </div>
         </div>
       </section>

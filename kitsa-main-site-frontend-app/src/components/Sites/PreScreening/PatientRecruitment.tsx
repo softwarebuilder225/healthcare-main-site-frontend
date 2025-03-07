@@ -13,7 +13,7 @@ const PreScreeningPatientRecruitment = () => {
               <span className="text-primary">Patient Recruitment</span> with
               Precision and Speed
             </h2>
-            <p className="text-black dark:text-white text-sm font-normal mb-10 mt-4 text-center sm:text-start">
+            <p className="text-gray-600 dark:text-gray-300 text-sm font-normal mb-10 mt-4 text-center sm:text-start">
               Streamline your clinical trial recruitment with Kitsa's AI-powered
               pre-screening, ensuring you find eligible patients faster and more
               accurately.

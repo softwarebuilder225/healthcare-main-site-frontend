@@ -1,4 +1,4 @@
-import { Roboto } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import "../Style/style.css";
 import Header from "@/components/Layout/Header";
@@ -6,8 +6,8 @@ import Footer from "@/components/Layout/Footer";
 import { ThemeProvider } from "next-themes";
 import ScrollToTop from "@/components/ScrollToTop";
 
-// Load Roboto font
-const roboto = Roboto({
+// Load Inter font
+const font = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "700", "900"],
   display: "swap",
@@ -19,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={roboto.className}>
+    <html lang="en" suppressHydrationWarning className={font.className}>
       <body>
         <ThemeProvider
           attribute="class"

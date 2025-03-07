@@ -12,7 +12,7 @@ const IntegratePatientCare = () => {
                 <span className="text-primary">Integrate</span> Clinical Trial
                 Patient Care
               </h2>
-              <p className="text-black dark:text-white text-sm font-normal mt-4 text-center sm:text-start">
+              <p className="text-gray-600 dark:text-gray-300 text-sm font-normal mt-4 text-center sm:text-start">
                 ARK Clinical Trials by Adaptive Research and Kitsa is designed
                 to simplify and enhance your clinical trial capabilities.
               </p>
