@@ -8,7 +8,7 @@ import CancerProfileData from "@data/2016-2020-county-cancer-profiles.json";
 import NVSSMortalityData from "@data/2021-nvss-mortality.json";
 import NVSSNatalityData from "@data/2022-nvss-natality.json";
 
-export const useCustomLayers = () =>
+const useCustomLayers = () =>
   useMemo(
     () => [
       {
@@ -56,3 +56,5 @@ export const useCustomLayers = () =>
     ],
     []
   );
+
+  export default useCustomLayers;

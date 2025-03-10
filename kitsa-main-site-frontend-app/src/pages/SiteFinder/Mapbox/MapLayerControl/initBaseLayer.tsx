@@ -17,7 +17,7 @@ interface MapSourceData {
 }
 
 
-export const initBaseLayer = (
+const initBaseLayer = (
   map: MutableRefObject<mapboxgl.Map | null>,
   selectedFeatureRef: MutableRefObject<MapboxFeature | null>,
   setSelectedFeature: Dispatch<SetStateAction<MapboxFeature | null>>,
@@ -222,3 +222,5 @@ export const initBaseLayer = (
     });
   });
 };
+
+export default initBaseLayer;

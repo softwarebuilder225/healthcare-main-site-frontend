@@ -4,7 +4,7 @@ import Image from "next/image";
 import { galleryImages } from "@/api/data";
 import Masonry from "react-masonry-css";
 
-const Gallery = () => {
+const Discover = () => {
   return (
     <section>
       <div
@@ -12,9 +12,9 @@ const Gallery = () => {
         id="gallery-section"
       >
         <div className="text-center">
-          <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white">
+          <h2 className="text-4xl font-semibold text-high dark:text-white">
             Discover How{" "}
-            <span style={{ color: "#309ce1" }}>Kitsa Can Assist You</span>!
+            <span className="text-primary">Kitsa Can Assist You</span>!
           </h2>
         </div>
         <div className="my-16 px-6">
@@ -65,4 +65,4 @@ const Gallery = () => {
   );
 };
 
-export default Gallery;
+export default Discover;

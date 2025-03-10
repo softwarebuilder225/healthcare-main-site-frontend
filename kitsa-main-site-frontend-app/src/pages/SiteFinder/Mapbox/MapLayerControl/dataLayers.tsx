@@ -68,7 +68,7 @@ const calculateQuantiles = (
   });
 };
 
-export const dataLayers = (
+const dataLayers = (
   map: MutableRefObject<mapboxgl.Map | null>,
   layers: Layer[],
   setMapLoaded: Dispatch<SetStateAction<boolean>>,
@@ -326,3 +326,5 @@ export const dataLayers = (
     removeLegend,
   };
 };
+
+export default dataLayers;

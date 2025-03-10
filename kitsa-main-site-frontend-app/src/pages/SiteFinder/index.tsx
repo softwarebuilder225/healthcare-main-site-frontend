@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic';
 import { useState } from "react";
 import Loader from "@/components/Common/Loader";
 import { LayerData } from "@/types/sitefinder";
-import { drawerContent } from "./DrawerContents";
+import drawerContent from './DrawerContents';
 
 const Mapbox = dynamic(() => import('./Mapbox'), {
   loading: () => (

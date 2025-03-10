@@ -9,7 +9,7 @@ const formatString = (str: string): string => {
   return formattedStr;
 };
 
-export const drawerContent = (data: LayerData | undefined) => {
+const drawerContent = (data: LayerData | undefined) => {
   if (data && typeof data === "object") {
     return Object.entries(data).map(([key, value], index) => {
       if (
@@ -37,3 +37,5 @@ export const drawerContent = (data: LayerData | undefined) => {
   }
   return null;
 };
+
+export default drawerContent;

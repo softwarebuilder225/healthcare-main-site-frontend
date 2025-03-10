@@ -6,17 +6,17 @@ export const HomeCardData: {
   subheading: string;
 }[] = [
   {
-    imgSrc: "/images/Landing/active-recruiting.png",
+    imgSrc: "/images/Landing/actively-recruiting.svg",
     heading: "Actively Recruiting",
     subheading: "88,660",
   },
   {
-    imgSrc: "/images/Landing/patient-needed.png",
+    imgSrc: "/images/Landing/patients-needed.svg",
     heading: "Patients Needed",
     subheading: "827,601,949",
   },
   {
-    imgSrc: "/images/Landing/facility-recruiting.png",
+    imgSrc: "/images/Landing/facilities-recruiting.svg",
     heading: "Facilities Recruiting",
     subheading: "219,931",
   },

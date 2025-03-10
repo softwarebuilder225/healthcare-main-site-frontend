@@ -14,7 +14,7 @@ interface MapContainerRef {
   current: HTMLDivElement | null;
 }
 
-export const initMap = (map: MapRef, mapContainer: MapContainerRef): void => {
+const initMap = (map: MapRef, mapContainer: MapContainerRef): void => {
   // Set the access token
   const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "";
   mapboxgl.accessToken = accessToken;
@@ -73,3 +73,5 @@ export const initMap = (map: MapRef, mapContainer: MapContainerRef): void => {
   // @ts-ignore - U.init may not have proper type definitions
   U.init(map.current);
 };
+
+export default initMap;

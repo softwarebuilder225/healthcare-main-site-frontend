@@ -1,19 +1,16 @@
 import HomeSection from "@/pages/Home/Landing";
-import Features from "@/pages/Home/Features";
+import OurApproach from "@/pages/Home/OurApproach";
 import GetInTouch from "@/pages/Home/GetInTouch";
-import Gallery from "@/pages/Home/Gallery";
+import Discover from "@/pages/Home/Discover";
 import OurPatners from "@/pages/Home/OurPartners";
 import { Metadata } from "next";
-export const metadata: Metadata = {
-  title: "Clinical trials recruitment AI - Kitsa",
-};
 
 export default function Home() {
   return (
     <>
       <HomeSection />
-      <Features />
-      <Gallery />
+      <OurApproach />
+      <Discover />
       <OurPatners />
       <GetInTouch />
     </>
