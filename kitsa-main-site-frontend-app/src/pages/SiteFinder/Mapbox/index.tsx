@@ -4,12 +4,12 @@ import { useRef, useEffect, useState, useCallback } from "react";
 
 // project imports
 import { MapboxProps, FacilityData, Feature } from "@/types/sitefinder";
-import { useCustomLayers } from "./MockupLayers";
+import useCustomLayers from "./MockupLayers";
 import FacilityJsonData from "@data/facility_geo_details.json";
-import { initMap } from "./InitMap";
-import { dataLayers } from "./MapLayerControl/dataLayers";
+import initMap from "./InitMap";
+import dataLayers from "./MapLayerControl/dataLayers";
 import MapLayerControlPanel from "./MapLayerControl/ControlPanel";
-import { initBaseLayer } from "./MapLayerControl/initBaseLayer";
+import initBaseLayer from "./MapLayerControl/initBaseLayer";
 
 const cancerTypes = [
   "Breast",
