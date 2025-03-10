@@ -10,17 +10,19 @@ import ScrollToTop from "@/components/ScrollToTop";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Header from "@/components/Layout/Header";
 import Footer from "@/components/Layout/Footer";
-import Home from "@/components/Home";
-import Sites from "@/components/Sites";
-import Sponsors from "@/components/Sponsors";
-import AboutUs from "@/components/AboutUs";
-import Contact from "@/components/Contact";
-import PrivacyPolicy from "@/components/PrivacyPolicy";
-import TermsAndConditions from "@/components/TermsConditions";
-import SiteFinder from "@/components/SiteFinder";
-import NotFound from "@/components/NotFound";
-import { NavigationProvider } from "@/context/NavigationContext";
 import PageTransition from "@/components/PageTransition";
+
+import { NavigationProvider } from "@/context/NavigationContext";
+
+import Home from "@/pages/Home";
+import Sites from "@/pages/Sites";
+import Sponsors from "@/pages/Sponsors";
+import AboutUs from "@/pages/AboutUs";
+import Contact from "@/pages/Contact";
+import PrivacyPolicy from "@/pages/PrivacyPolicy";
+import TermsAndConditions from "@/pages/TermsConditions";
+import SiteFinder from "@/pages/SiteFinder";
+import NotFound from "@/pages/NotFound";
 
 // Load Inter font
 const font = Inter({
