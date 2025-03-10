@@ -4,22 +4,22 @@ const ARKOurExpertise = () => {
   // Array of expertise cards data
   const expertiseCards = [
     {
-      imgSrc: "/images/Sites/experties-1.png",
+      imgSrc: "/images/Sites/expertise-01.svg",
       title: "Trial Site Setup",
       description: "Infrastructure, compliance, and beyond.",
     },
     {
-      imgSrc: "/images/Sites/experties-2.png",
+      imgSrc: "/images/Sites/expertise-02.svg",
       title: "Training & Support",
       description: "Tailored for your success.",
     },
     {
-      imgSrc: "/images/Sites/experties-3.png",
+      imgSrc: "/images/Sites/expertise-03.svg",
       title: "Trial Operations",
       description: "End-to-end support for smooth execution.",
     },
     {
-      imgSrc: "/images/Sites/experties-4.png",
+      imgSrc: "/images/Sites/expertise-04.svg",
       title: "Business Development",
       description: "Securing the right clinical trials for practice.",
     },

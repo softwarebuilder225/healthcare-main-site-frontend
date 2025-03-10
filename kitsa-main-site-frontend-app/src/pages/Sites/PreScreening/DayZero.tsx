@@ -34,7 +34,7 @@ const PreScreeningDayZero = () => {
               <div className="p-4 flex flex-col justify-center">
                 <div className="text-2xl mb-3">
                   <img
-                    src="/images/Sites/day-zero-icon-1.png"
+                    src="/images/Sites/day-zero-icon-1.svg"
                     alt="AI-Powered Icon"
                     className="w-auto h-auto max-w-[40px] max-h-[40px]"
                   />
@@ -49,7 +49,7 @@ const PreScreeningDayZero = () => {
               <div className="p-4 flex flex-col justify-center">
                 <div className="text-2xl mb-3">
                   <img
-                    src="/images/Sites/day-zero-icon-2.png"
+                    src="/images/Sites/day-zero-icon-2.svg"
                     alt="CRC Validation Icon"
                     className="w-auto h-auto max-w-[40px] max-h-[40px]"
                   />
@@ -66,7 +66,7 @@ const PreScreeningDayZero = () => {
               <div className="p-4 flex flex-col justify-center">
                 <div className="text-2xl mb-3">
                   <img
-                    src="/images/Sites/day-zero-icon-3.png"
+                    src="/images/Sites/day-zero-icon-3.svg"
                     alt="EHR Integration Icon"
                     className="w-auto h-auto max-w-[40px] max-h-[40px]"
                   />
@@ -83,7 +83,7 @@ const PreScreeningDayZero = () => {
               <div className="p-4 flex flex-col justify-center">
                 <div className="text-2xl mb-3">
                   <img
-                    src="/images/Sites/day-zero-icon-4.png"
+                    src="/images/Sites/day-zero-icon-4.svg"
                     alt="HIPAA Compliant Icon"
                     className="w-auto h-auto max-w-[40px] max-h-[40px]"
                   />
@@ -111,7 +111,7 @@ const PreScreeningDayZero = () => {
             >
               <div className="text-2xl mb-3">
                 <img
-                  src="/images/Sites/day-zero-icon-1.png"
+                  src="/images/Sites/day-zero-icon-1.svg"
                   alt="AI-Powered Icon"
                   className="w-auto h-auto max-w-[40px] max-h-[40px]"
                 />
@@ -135,7 +135,7 @@ const PreScreeningDayZero = () => {
             >
               <div className="text-2xl mb-3">
                 <img
-                  src="/images/Sites/day-zero-icon-2.png"
+                  src="/images/Sites/day-zero-icon-2.svg"
                   alt="CRC Validation Icon"
                   className="w-auto h-auto max-w-[40px] max-h-[40px]"
                 />
@@ -159,7 +159,7 @@ const PreScreeningDayZero = () => {
             >
               <div className="text-2xl mb-3">
                 <img
-                  src="/images/Sites/day-zero-icon-3.png"
+                  src="/images/Sites/day-zero-icon-3.svg"
                   alt="EHR Integration Icon"
                   className="w-auto h-auto max-w-[40px] max-h-[40px]"
                 />
@@ -183,7 +183,7 @@ const PreScreeningDayZero = () => {
             >
               <div className="text-2xl mb-3">
                 <img
-                  src="/images/Sites/day-zero-icon-4.png"
+                  src="/images/Sites/day-zero-icon-4.svg"
                   alt="HIPAA Compliant Icon"
                   className="w-auto h-auto max-w-[40px] max-h-[40px]"
                 />

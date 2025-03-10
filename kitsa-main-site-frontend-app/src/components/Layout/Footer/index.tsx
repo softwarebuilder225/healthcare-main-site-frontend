@@ -166,6 +166,8 @@ const Footer: FC = () => {
                 to="/privacy-policy/"
                 className="text-sm text-white px-5 border-r border-grey/15 border-white/15 hover:text-primary"
                 onClick={handleClick}
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 Privacy policy
               </Link>
@@ -173,6 +175,8 @@ const Footer: FC = () => {
                 to="/terms-and-conditions/"
                 className="text-sm text-white px-5 hover:text-primary"
                 onClick={handleClick}
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 Terms & conditions
               </Link>
@@ -290,6 +294,8 @@ const Footer: FC = () => {
                 to="/privacy-policy/"
                 className="text-sm text-white hover:text-primary mb-3 text-left"
                 onClick={handleClick}
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 Privacy policy
               </Link>
@@ -299,6 +305,8 @@ const Footer: FC = () => {
                 to="/terms-and-conditions/"
                 className="text-sm text-white hover:text-primary mb-3 text-left"
                 onClick={handleClick}
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 Terms & conditions
               </Link>

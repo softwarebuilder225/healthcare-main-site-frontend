@@ -1,5 +1,6 @@
 // src/pages/_app.tsx
 import { AppProps } from "next/app";
+import Head from "next/head";
 import { useEffect, useState } from "react";
 import { Inter } from "next/font/google";
 import "@fontsource/inter";
@@ -48,6 +49,12 @@ function App({ Component, pageProps }: AppProps) {
           enableSystem={true}
           defaultTheme="light"
         >
+          <Head>
+            <title>Clinical trials recruitment AI - Kitsa</title>
+            <meta name="description" content="Clinical trials recruitment AI - Kitsa" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <link rel="icon" href="/favicon.ico" />
+          </Head>
           <Router>
             <NavigationProvider>
               <ScrollToTop />

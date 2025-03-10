@@ -62,7 +62,7 @@ const PreScreeningPatientRecruitment = () => {
               <div className="p-4 flex flex-col justify-center">
                 <div className="text-2xl mb-3">
                   <Image
-                    src="/images/Sites/recruitment-1.png"
+                    src="/images/Sites/patient-recruitment-01.svg"
                     alt="nothing"
                     width={40}
                     height={40}
@@ -82,7 +82,7 @@ const PreScreeningPatientRecruitment = () => {
               <div className="p-4 flex flex-col justify-center">
                 <div className="text-2xl mb-3">
                   <Image
-                    src="/images/Sites/recruitment-2.png"
+                    src="/images/Sites/patient-recruitment-02.svg"
                     alt="nothing"
                     width={40}
                     height={40}
@@ -100,7 +100,7 @@ const PreScreeningPatientRecruitment = () => {
               <div className="p-4 flex flex-col justify-center">
                 <div className="text-2xl mb-3">
                   <Image
-                    src="/images/Sites/recruitment-3.png"
+                    src="/images/Sites/patient-recruitment-03.svg"
                     alt="nothing"
                     width={40}
                     height={40}
@@ -118,7 +118,7 @@ const PreScreeningPatientRecruitment = () => {
               <div className="p-4 flex flex-col justify-center">
                 <div className="text-2xl mb-3">
                   <Image
-                    src="/images/Sites/recruitment-4.png"
+                    src="/images/Sites/patient-recruitment-04.svg"
                     alt="nothing"
                     width={40}
                     height={40}
@@ -147,7 +147,7 @@ const PreScreeningPatientRecruitment = () => {
             >
               <div className="text-2xl mb-3">
                 <Image
-                  src="/images/Sites/recruitment-1.png"
+                  src="/images/Sites/patient-recruitment-01.svg"
                   alt="recruitment-1"
                   width={40}
                   height={40}
@@ -174,7 +174,7 @@ const PreScreeningPatientRecruitment = () => {
             >
               <div className="text-2xl mb-3">
                 <Image
-                  src="/images/Sites/recruitment-2.png"
+                  src="/images/Sites/patient-recruitment-02.svg"
                   alt="recruitment-2"
                   width={40}
                   height={40}
@@ -201,7 +201,7 @@ const PreScreeningPatientRecruitment = () => {
             >
               <div className="text-2xl mb-3">
                 <Image
-                  src="/images/Sites/recruitment-3.png"
+                  src="/images/Sites/patient-recruitment-03.svg"
                   alt="recruitment-3"
                   width={40}
                   height={40}
@@ -228,7 +228,7 @@ const PreScreeningPatientRecruitment = () => {
             >
               <div className="text-2xl mb-3">
                 <Image
-                  src="/images/Sites/recruitment-4.png"
+                  src="/images/Sites/patient-recruitment-04.svg"
                   alt="recruitment-4"
                   width={40}
                   height={40}
@@ -252,7 +252,6 @@ const PreScreeningPatientRecruitment = () => {
               style={{
                 fontSize: "1rem",
                 lineHeight: "1",
-                paddingTop: "2px",
               }}
             >
               Contact Us
