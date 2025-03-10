@@ -147,7 +147,7 @@ const Footer: FC = () => {
             <div className="flex flex-wrap justify-center items-center">
               <Link
                 to="/"
-                className="flex items-center text-black dark:text-white text-2xl font-semibold gap-4"
+                className="flex items-center text-high dark:text-white text-2xl font-semibold gap-4"
                 onClick={handleClick}
               >
                 <div className="w-auto h-auto">
@@ -188,7 +188,7 @@ const Footer: FC = () => {
                   icon="fa6-brands:facebook-f"
                   width="16"
                   height="16"
-                  className="group-hover:text-white text-black"
+                  className="group-hover:text-white text-high"
                 />
               </a>
               <a
@@ -201,7 +201,7 @@ const Footer: FC = () => {
                   icon="fa6-brands:instagram"
                   width="16"
                   height="16"
-                  className="group-hover:text-white text-black"
+                  className="group-hover:text-white text-high"
                 />
               </a>
               <a
@@ -214,7 +214,7 @@ const Footer: FC = () => {
                   icon="fa6-brands:linkedin"
                   width="16"
                   height="16"
-                  className="group-hover:text-white text-black"
+                  className="group-hover:text-white text-high"
                 />
               </a>
             </div>
@@ -226,7 +226,7 @@ const Footer: FC = () => {
             <div className="flex px-2 mb-6">
               <Link
                 to="/"
-                className="flex items-center text-black dark:text-white text-2xl font-semibold"
+                className="flex items-center text-high dark:text-white text-2xl font-semibold"
                 onClick={handleClick}
               >
                 <div className="w-auto h-auto">
@@ -252,7 +252,7 @@ const Footer: FC = () => {
                   icon="fa6-brands:facebook-f"
                   width="16"
                   height="16"
-                  className="group-hover:text-white text-black"
+                  className="group-hover:text-white text-high"
                 />
               </a>
               <a
@@ -265,7 +265,7 @@ const Footer: FC = () => {
                   icon="fa6-brands:instagram"
                   width="16"
                   height="16"
-                  className="group-hover:text-white text-black"
+                  className="group-hover:text-white text-high"
                 />
               </a>
               <a
@@ -278,7 +278,7 @@ const Footer: FC = () => {
                   icon="fa6-brands:linkedin"
                   width="16"
                   height="16"
-                  className="group-hover:text-white text-black"
+                  className="group-hover:text-white text-high"
                 />
               </a>
             </div>

@@ -22,7 +22,7 @@ const PrivacyPolicy = () => {
             </div>
 
             <div className="sm:col-span-6 flex flex-col justify-center items-center">
-              <h2 className="text-3xl lg:text-5xl font-semibold text-black dark:text-white">
+              <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white">
                 Privacy <span className="text-primary">Policy</span>
               </h2>
             </div>

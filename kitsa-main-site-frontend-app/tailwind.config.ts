@@ -13,7 +13,7 @@ const config: Config = {
         sans: ['var(--font-inter)'],
       },
       colors: {
-        primary: "#309CE1",
+        primary: "#3395FF",
         grey: "#363636",
       },
       spacing: {

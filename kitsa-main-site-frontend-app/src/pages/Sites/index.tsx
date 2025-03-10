@@ -2,10 +2,10 @@ import PreScreeningMain from "./PreScreening/Main";
 import PreScreeningPatientRecruitment from "./PreScreening/PatientRecruitment";
 import PreScreeningDayZero from "./PreScreening/DayZero";
 
-import ARKClinicalTrial from "./ARKClinicalTrials/Main";
-import ARKPatientCare from "./ARKClinicalTrials/ARKHelp";
-import ARKHelp from "./ARKClinicalTrials/IntegratePatientCare";
-import ARKOurExpertise from "./ARKClinicalTrials/OurExpertise";
+import ARKClinicalTrial from "./SiteStartup/Main";
+import ARKPatientCare from "./SiteStartup/ARKHelp";
+import ARKHelp from "./SiteStartup/IntegratePatientCare";
+import ARKOurExpertise from "./SiteStartup/OurExpertise";
 
 function Sites() {
   return (

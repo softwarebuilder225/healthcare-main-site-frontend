@@ -13,7 +13,7 @@ const Mapbox = dynamic(() => import('./Mapbox'), {
     >
       <div className="flex flex-col items-center justify-center">
         <Loader />
-        <p className="mt-4 text-gray-600 dark:text-gray-300">Loading map...</p>
+        <p className="mt-4 text-low dark:text-gray-300">Loading map...</p>
       </div>
     </div>
   ),

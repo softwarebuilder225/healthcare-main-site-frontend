@@ -35,7 +35,7 @@ const OurPartner = () => {
     <section className="bg-primary/15">
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
         <div className="text-center mb-14">
-          <h2 className="text-3xl lg:text-5xl font-semibold text-black dark:text-white lg:max-w-60% mx-auto flex justify-center items-center">
+          <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white lg:max-w-60% mx-auto flex justify-center items-center">
             Our&nbsp;<span className="text-primary">Partners</span>
           </h2>
         </div>
@@ -43,7 +43,7 @@ const OurPartner = () => {
           {PartnerData.map((items, i) => (
             <div key={i}>
               <div className="m-3 py-14 my-10 text-center box-shadow-card partner-slider-card">
-                <h4 className="text-lg font-normal text-black dark:text-white pt-4 pb-2">
+                <h4 className="text-lg font-normal text-high dark:text-white pt-4 pb-2">
                   {items.description}
                 </h4>
                 <div className="mt-4 flex justify-center items-center h-[60px]">

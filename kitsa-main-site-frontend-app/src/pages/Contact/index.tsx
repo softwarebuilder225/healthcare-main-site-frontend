@@ -38,10 +38,10 @@ const Contact = () => {
     <section className="relative">
       <div className="container mx-auto lg:max-w-screen-lg md:max-w-screen-md mt-14">
         <div className="text-center mb-14">
-          <h2 className="text-3xl lg:text-5xl font-semibold text-black dark:text-white lg:max-w-60% mx-auto">
+          <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white lg:max-w-60% mx-auto">
             Get <span style={{ color: "#309ce1" }}>In Touch</span>
           </h2>
-          <p className="text-black dark:text-white text-base/8 font-normal mb-3 mt-5">
+          <p className="text-high dark:text-white text-base/8 font-normal mb-3 mt-5">
             We'd love to talk about how we can help you.
           </p>
         </div>

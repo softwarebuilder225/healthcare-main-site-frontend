@@ -12,7 +12,7 @@ const Logo: React.FC = () => {
   return (
     <Link
       to="/"
-      className="flex items-center text-black dark:text-white text-2xl font-semibold gap-4"
+      className="flex items-center text-high dark:text-white text-2xl font-semibold gap-4"
       onClick={handleClick}
     >
       <div className="w-auto h-auto">

@@ -8,10 +8,10 @@ const ARKPatientCare = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
           {/* Left side content - normal layout for medium and large screens */}
           <div className="lg:col-span-6 flex-col justify-center p-6 hidden sm:flex">
-            <h2 className="text-2-5xl font-semibold text-black dark:text-white text-center sm:text-start leading-tight lg:leading-tight hidden sm:block md:mb-10">
+            <h2 className="text-2-5xl font-semibold text-high dark:text-white text-center sm:text-start leading-tight lg:leading-tight hidden sm:block md:mb-10">
               How Can <span className="text-primary">ARK Help</span>?
             </h2>
-            <h2 className="text-2xl font-semibold text-black dark:text-white text-center sm:text-start leading-tight lg:leading-tight block sm:hidden md:mb-10">
+            <h2 className="text-2xl font-semibold text-high dark:text-white text-center sm:text-start leading-tight lg:leading-tight block sm:hidden md:mb-10">
               How Can <span className="text-primary">ARK Help</span>?
             </h2>
             <div className="col-span-7 flex justify-start">
@@ -29,7 +29,7 @@ const ARKPatientCare = () => {
 
           {/* Left side content for small screens - without button */}
           <div className="flex-col justify-center p-6 sm:hidden">
-            <h2 className="text-2xl font-semibold text-black dark:text-white text-center leading-tight md:mb-6">
+            <h2 className="text-2xl font-semibold text-high dark:text-white text-center leading-tight md:mb-6">
               How Can <span className="text-primary">ARK Help</span>?
             </h2>
           </div>
@@ -50,7 +50,7 @@ const ARKPatientCare = () => {
                 height="16"
                 className="text-green-500 mr-2 flex-shrink-0 mt-0.5"
               />
-              <p className="text-base">
+              <p className="text-base text-high">
                 Reach more patients by offering innovative therapies
               </p>
             </div>
@@ -68,7 +68,7 @@ const ARKPatientCare = () => {
                 height="16"
                 className="text-green-500 mr-2 flex-shrink-0 mt-0.5"
               />
-              <p className="text-base">
+              <p className="text-base text-high">
                 Augment your team with trained trial personnel to run clinical
                 trials
               </p>
@@ -87,7 +87,7 @@ const ARKPatientCare = () => {
                 height="16"
                 className="text-green-500 mr-2 flex-shrink-0 mt-0.5"
               />
-              <p className="text-base">
+              <p className="text-base text-high">
                 Use automation and advanced patient engagement to accelerate
                 recruitment
               </p>
@@ -106,7 +106,7 @@ const ARKPatientCare = () => {
                 height="16"
                 className="text-green-500 mr-2 flex-shrink-0 mt-0.5"
               />
-              <p className="text-base">
+              <p className="text-base text-high">
                 Recommend trials based on your patient cohorts
               </p>
             </div>
@@ -124,7 +124,7 @@ const ARKPatientCare = () => {
                 height="16"
                 className="text-green-500 mr-2 flex-shrink-0 mt-0.5"
               />
-              <p className="text-base">Provide best practices and SOPs</p>
+              <p className="text-base text-high">Provide best practices and SOPs</p>
             </div>
           </div>
         </div>

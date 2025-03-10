@@ -12,7 +12,7 @@ const Gallery = () => {
         id="gallery-section"
       >
         <div className="text-center">
-          <h2 className="text-3xl lg:text-5xl font-semibold text-black dark:text-white">
+          <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white">
             Discover How{" "}
             <span style={{ color: "#309ce1" }}>Kitsa Can Assist You</span>!
           </h2>

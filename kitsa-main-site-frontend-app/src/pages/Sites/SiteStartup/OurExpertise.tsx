@@ -30,13 +30,13 @@ const ARKOurExpertise = () => {
       <section className="relative px-0">
         <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
           <div className="text-center mb-14 mx-auto lg:max-w-60% px-6">
-            <h2 className="text-2-5xl font-semibold text-black dark:text-white mx-auto hidden sm:block">
+            <h2 className="text-2-5xl font-semibold text-high dark:text-white mx-auto hidden sm:block">
               Our Expertise
             </h2>
-            <h2 className="text-2xl font-semibold text-black dark:text-white mx-auto block sm:hidden">
+            <h2 className="text-2xl font-semibold text-high dark:text-white mx-auto block sm:hidden">
               Our Expertise
             </h2>
-            <p className="text-gray-600 dark:text-gray-300 text-sm font-normal mb-3 mt-5">
+            <p className="text-low dark:text-gray-300 text-sm font-normal mb-3 mt-5">
               With over 625+ clinical trials worth of experience combined, our
               team of researchers and AI-powered tools are here to guide your
               journey.
@@ -60,8 +60,8 @@ const ARKOurExpertise = () => {
                     className="w-auto h-auto max-w-[40px] max-h-[40px]"
                   />
                 </div>
-                <h3 className="text-base font-medium mb-1">{card.title}</h3>
-                <p className="text-gray-600 dark:text-gray-300 text-xs">
+                <h3 className="text-mid text-base font-medium mb-1">{card.title}</h3>
+                <p className="text-low dark:text-gray-300 text-xs">
                   {card.description}
                 </p>
               </div>

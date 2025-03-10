@@ -22,7 +22,7 @@ const TermsAndConditions = () => {
             </div>
 
             <div className="sm:col-span-6 flex flex-col justify-center items-center">
-              <h2 className="text-3xl lg:text-5xl font-semibold text-black dark:text-white">
+              <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white">
                 Terms and <span className="text-primary">Conditions</span>
               </h2>
             </div>

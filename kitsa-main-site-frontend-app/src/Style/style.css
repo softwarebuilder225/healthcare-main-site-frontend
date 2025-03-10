@@ -32,6 +32,18 @@
   background-repeat: no-repeat; /* Prevents the image from repeating */
 }
 
+.text-high {
+  color: #030405;
+}
+
+.text-mid {
+  color: #2B303B;
+}
+
+.text-low {
+  color: #525866;
+}
+
 .text-4-5xl {
   font-size: 2.75rem;
   line-height: 3.5rem;
@@ -66,7 +78,7 @@
 
 .mapboxgl-ctrl-logo { display: none !important; }
 
-.ark-main-section {
+.main-section {
   background-image: url("/images/Sites/ark-banner-bg.jpg");
   background-size: cover; /* Ensures the image covers the entire section */
   background-position: center; /* Centers the image */

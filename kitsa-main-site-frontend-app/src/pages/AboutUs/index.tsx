@@ -8,7 +8,7 @@ const AboutUs: FC = () => {
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 mt-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
           <div className="lg:col-span-7 flex flex-col justify-center items-center p-6">
-            <h2 className="text-3xl lg:text-5xl font-semibold text-black dark:text-white text-center">
+            <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white text-center">
               Meet <span className="text-primary">Our Team</span>
             </h2>
           </div>
@@ -46,13 +46,13 @@ const AboutUs: FC = () => {
                   </div>
                 </div>
                 <div className="w-full sm:col-span-8 lg:col-span-7 flex flex-col justify-center items-center text-center">
-                  <h2 className="text-xl lg:text-2xl font-semibold text-black dark:text-white">
+                  <h2 className="text-xl lg:text-2xl font-semibold text-high dark:text-white">
                     {item.name}
                   </h2>
                   <p className="text-primary text-base font-normal mb-3">
                     {item.role}
                   </p>
-                  <p className="text-black dark:text-white md:text-base font-normal mb-10 mt-2">
+                  <p className="text-high dark:text-white md:text-base font-normal mb-10 mt-2">
                     {item.bio}
                   </p>
                 </div>
@@ -85,13 +85,13 @@ const AboutUs: FC = () => {
                   </div>
                 </div>
                 <div className="w-full sm:col-span-8 lg:col-span-7 flex flex-col justify-center items-center text-center">
-                  <h2 className="text-xl lg:text-2xl font-semibold text-black dark:text-white">
+                  <h2 className="text-xl lg:text-2xl font-semibold text-high dark:text-white">
                     {item.name}
                   </h2>
                   <p className="text-primary text-base font-normal mb-3">
                     {item.role}
                   </p>
-                  <p className="text-black dark:text-white md:text-base font-normal mb-10 mt-2">
+                  <p className="text-high dark:text-white md:text-base font-normal mb-10 mt-2">
                     {item.bio}
                   </p>
                 </div>

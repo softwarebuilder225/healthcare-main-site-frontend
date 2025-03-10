@@ -7,11 +7,11 @@ const Landing = () => {
       <div className="container mx-auto px-4 pt-20">
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <div className="col-span-6" style={{ padding: "5.82% 0" }}>
-            <h2 className="text-h1 font-semibold mb-5 text-black dark:text-white md:4px lg:text-start text-center">
+            <h2 className="text-h1 font-semibold mb-5 text-high dark:text-white md:4px lg:text-start text-center">
               Making <span style={{ color: "#309ce1" }}>clinical trials</span>{" "}
               accessible to anyone, anywhere!
             </h2>
-            <p className="text-black dark:text-white/50 lg:text-lg font-normal mb-10 lg:text-start text-center">
+            <p className="text-high dark:text-white/50 lg:text-lg font-normal mb-10 lg:text-start text-center">
               Just <span style={{ color: "#309ce1" }}>3%</span> of the nation's
               physicians and patients take part in clinical trial research that
               leads to new therapies. Nearly 80% of clinical trials fail to meet
@@ -32,14 +32,14 @@ const Landing = () => {
                           className="mx-auto w-auto h-auto max-w-[50px] max-h-[70px]"
                         />
                       </div>
-                      <h3 className="text-base text-black dark:text-white font-semibold text-center mt-20">
+                      <h3 className="text-base text-high dark:text-white font-semibold text-center mt-20">
                         {items.heading}
                       </h3>
-                      <p className="text-sm font-normal text-black/50 dark:text-white/50 text-center mt-2">
+                      <p className="text-sm font-normal text-high/50 dark:text-white/50 text-center mt-2">
                         {items.subheading}
                       </p>
                       {i === 0 && (
-                        <p className="text-black/55 dark:text-white/50 lg:text-xs font-normal mb-8 mt-8 text-center">
+                        <p className="text-high/55 dark:text-white/50 lg:text-xs font-normal mb-8 mt-8 text-center">
                           <em>
                             *as per{" "}
                             <a
