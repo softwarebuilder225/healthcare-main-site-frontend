@@ -7,7 +7,7 @@ const SiteSelectionMain = () => {
         <div className="container mx-auto px-4 flex flex-col items-center mt-14">
           <div className="text-center mb-14 w-full max-w-4xl">
             <h2 className="text-4-5xl font-semibold text-high dark:text-white hidden sm:block">
-              <span className="text-primary">Site Selection</span> : Unparalleled Insights
+              <span className="text-primary">Site Selection</span>: Unparalleled Insights
             </h2>
             <h2 className="text-2xl font-semibold text-high dark:text-white block sm:hidden">
               <span className="text-primary">Site Selection</span> : Unparalleled Insights
