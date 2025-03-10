@@ -34,8 +34,8 @@ const OurPartner = () => {
   return (
     <section className="bg-primary/15">
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
-        <div className="text-center mb-14">
-          <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white lg:max-w-60% mx-auto flex justify-center items-center">
+        <div className="text-center mb-8">
+          <h2 className="text-4xl font-semibold text-high dark:text-white flex justify-center items-center">
             Our&nbsp;<span className="text-primary">Partners</span>
           </h2>
         </div>
