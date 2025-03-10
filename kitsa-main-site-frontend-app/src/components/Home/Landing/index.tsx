@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import { HomeCardData } from "@/api/data";
 
 const Landing = () => {
@@ -13,7 +12,7 @@ const Landing = () => {
               accessible to anyone, anywhere!
             </h2>
             <p className="text-black dark:text-white/50 lg:text-lg font-normal mb-10 lg:text-start text-center">
-              Just <span style={{ color: "#309ce1" }}>3%</span> of the nation’s
+              Just <span style={{ color: "#309ce1" }}>3%</span> of the nation's
               physicians and patients take part in clinical trial research that
               leads to new therapies. Nearly 80% of clinical trials fail to meet
               enrollment timelines often contributing to costly delays.
@@ -27,13 +26,10 @@ const Landing = () => {
                       key={i}
                     >
                       <div className="work-img-bg flex justify-center items-center absolute left-0 right-0 mx-auto">
-                        <Image
+                        <img
                           src={items.imgSrc}
                           alt={items.heading}
-                          width={50}
-                          height={70}
-                          style={{ width: 'auto', height: 'auto' }}
-                          className="mx-auto"
+                          className="mx-auto w-auto h-auto max-w-[50px] max-h-[70px]"
                         />
                       </div>
                       <h3 className="text-base text-black dark:text-white font-semibold text-center mt-20">
@@ -44,16 +40,16 @@ const Landing = () => {
                       </p>
                       {i === 0 && (
                         <p className="text-black/55 dark:text-white/50 lg:text-xs font-normal mb-8 mt-8 text-center">
-                        <em>
-                          *as per{" "}
-                          <a
-                            href="http://www.clinicaltrials.gov"
-                            className="text-primary hover:underline"
-                          >
-                            clinicaltrials.gov
-                          </a>
-                        </em>
-                      </p>
+                          <em>
+                            *as per{" "}
+                            <a
+                              href="http://www.clinicaltrials.gov"
+                              className="text-primary hover:underline"
+                            >
+                              clinicaltrials.gov
+                            </a>
+                          </em>
+                        </p>
                       )}
                     </div>
                   ))}
@@ -62,11 +58,10 @@ const Landing = () => {
             </div>
           </div>
           <div className="col-span-6 flex justify-center relative items-center">
-          <Image
+            <img
               src="/images/Landing/banner-image.png"
-              alt="nothing"
-              width={1000}
-              height={805}
+              alt="Clinical trials illustration"
+              className="w-auto h-auto max-w-full"
             />
           </div>
         </div>

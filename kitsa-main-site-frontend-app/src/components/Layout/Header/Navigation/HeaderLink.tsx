@@ -1,14 +1,16 @@
-"use client";
+// src/components/Layout/Header/Navigation/HeaderLink.tsx
 import { useState, useRef, useEffect } from "react";
-import NextLink from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, useLocation } from "react-router-dom";
 import { HeaderItem } from "@/types/menu";
+import { useNavigation } from "@/context/NavigationContext";
 
 const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
   const [submenuOpen, setSubmenuOpen] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const path = usePathname();
+  const location = useLocation();
+  const { setIsNavigating } = useNavigation();
+  const path = location.pathname;
 
   // Clear timeout on unmount
   useEffect(() => {
@@ -51,6 +53,11 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
     };
   }, []);
 
+  const handleClick = () => {
+    setIsNavigating(true);
+    setSubmenuOpen(false);
+  };
+
   return (
     <div
       className="relative"
@@ -58,13 +65,14 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <NextLink
-        href={item.href}
+      <Link
+        to={item.href}
         className={`text-base flex items-center font-medium px-3 py-1.5 rounded-md transition-colors duration-300 ${
           path === item.href
             ? "text-primary"
             : "text-black dark:text-white hover:bg-primary/10 hover:text-primary dark:hover:text-primary"
         }`}
+        onClick={handleClick}
       >
         {item.label}
         {item.submenu && (
@@ -85,7 +93,7 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
             />
           </svg>
         )}
-      </NextLink>
+      </Link>
       {item.submenu && (
         <div
           className={`absolute py-2 left-0 mt-1 w-52 bg-white dark:bg-gray-700 shadow-lg rounded-lg transition-opacity duration-300 z-50 ${
@@ -95,17 +103,18 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
           onMouseLeave={handleMouseLeave}
         >
           {item.submenu.map((subItem, index) => (
-            <NextLink
+            <Link
               key={index}
-              href={subItem.href}
+              to={subItem.href}
               className={`block mx-2 my-1 px-4 py-2 rounded-md transition-colors duration-200 font-medium ${
                 path === subItem.href
                   ? "text-primary"
                   : "text-gray-800 dark:text-white hover:bg-primary/10 hover:text-primary dark:hover:text-primary"
               }`}
+              onClick={handleClick}
             >
               {subItem.label}
-            </NextLink>
+            </Link>
           ))}
         </div>
       )}

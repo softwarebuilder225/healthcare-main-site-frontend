@@ -1,7 +1,6 @@
 "use client";
 import Slider from "react-slick";
 import React from "react";
-import Image from "next/image";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { PartnerData } from "@/api/data";
@@ -28,7 +27,7 @@ const OurPartner = () => {
         settings: {
           slidesToShow: 1,
         },
-      }
+      },
     ],
   };
 
@@ -47,14 +46,14 @@ const OurPartner = () => {
                 <h4 className="text-lg font-normal text-black dark:text-white pt-4 pb-2">
                   {items.description}
                 </h4>
-                <div className="mt-4">
+                <div className="mt-4 flex justify-center items-center h-[60px]">
                   {items.imgSrc && (
-                    <Image
+                    <img
                       src={items.imgSrc}
-                      alt={`${items.imgSrc} logo`}
-                      width={173}
-                      height={52}
-                      className="mx-auto"
+                      alt={`${
+                        items?.imgSrc?.split("/")?.pop()?.split(".")[0]
+                      } logo`}
+                      className="mx-auto w-auto h-auto max-w-[173px] max-h-[52px]"
                     />
                   )}
                 </div>

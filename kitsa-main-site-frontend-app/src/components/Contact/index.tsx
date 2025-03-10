@@ -159,7 +159,7 @@ const Contact = () => {
                   className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 px-5 py-3 text-base outline-none transition placeholder:text-gray-400 focus:border-primary focus-visible:shadow-none dark:focus:border-primary resize-none"
                 />
               </div>
-              
+
               {/* Button for mobile */}
               <div className="flex justify-start">
                 <button
@@ -175,7 +175,7 @@ const Contact = () => {
                 </button>
               </div>
             </div>
-            
+
             {/* Contact Information Card for mobile */}
             <div className="col-span-1 flex justify-start">
               <div className="w-full h-full bg-primary/90 dark:bg-primary rounded-lg shadow-md p-8 flex flex-col">
@@ -283,7 +283,7 @@ const Contact = () => {
               </div>
             </div>
           </div>
-          
+
           {/* Original layout for md and lg screens */}
           <div className="hidden md:grid grid-cols-12 my-16 gap-5 rounded-lg shadow-sm p-4 border border-gray-100 dark:border-gray-700">
             <div className="col-span-5 flex justify-start">
@@ -511,7 +511,6 @@ const Contact = () => {
                 style={{
                   fontSize: "1rem",
                   lineHeight: "1",
-                  paddingTop: "2px",
                 }}
               >
                 Get Started {loading && <Loader />}

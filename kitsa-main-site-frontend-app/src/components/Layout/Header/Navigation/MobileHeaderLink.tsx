@@ -1,21 +1,33 @@
-"use client";
+// src/components/Layout/Header/Navigation/MobileHeaderLink.tsx
 import { useState } from "react";
-import NextLink from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, useLocation } from "react-router-dom";
 import { HeaderItem } from "@/types/menu";
+import { useNavigation } from "@/context/NavigationContext";
 
-const MobileHeaderLink: React.FC<{
+interface MobileHeaderLinkProps {
   item: HeaderItem;
   closeMenu: () => void;
-}> = ({ item, closeMenu }) => {
+}
+
+const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
+  item,
+  closeMenu,
+}) => {
   const [submenuOpen, setSubmenuOpen] = useState(false);
-  const path = usePathname();
+  const location = useLocation();
+  const { setIsNavigating } = useNavigation();
+  const path = location.pathname;
 
   const toggleSubmenu = (e: React.MouseEvent) => {
     if (item.submenu) {
       e.preventDefault();
       setSubmenuOpen(!submenuOpen);
     }
+  };
+
+  const handleClick = () => {
+    setIsNavigating(true);
+    closeMenu();
   };
 
   return (
@@ -51,35 +63,34 @@ const MobileHeaderLink: React.FC<{
             </svg>
           </button>
         ) : (
-          <NextLink
-            href={item.href}
+          <Link
+            to={item.href}
             className={`text-base font-medium block w-full px-3 py-2 rounded-md transition-colors duration-200 ${
               path === item.href
                 ? "text-primary"
                 : "text-black dark:text-white hover:bg-primary/10 hover:text-primary"
             }`}
-            onClick={closeMenu}
+            onClick={handleClick}
           >
             {item.label}
-          </NextLink>
+          </Link>
         )}
       </div>
-
       {item.submenu && submenuOpen && (
         <div className="pl-4 border-l border-gray-200 mt-1 mb-2 ml-2">
           {item.submenu.map((subItem, index) => (
-            <NextLink
+            <Link
               key={index}
-              href={subItem.href}
+              to={subItem.href}
               className={`text-base font-medium block py-2 px-3 my-1 rounded-md ${
                 path === subItem.href
                   ? "text-primary"
                   : "text-gray-700 dark:text-gray-300 hover:bg-primary/10 hover:text-primary"
               }`}
-              onClick={closeMenu}
+              onClick={handleClick}
             >
               {subItem.label}
-            </NextLink>
+            </Link>
           ))}
         </div>
       )}

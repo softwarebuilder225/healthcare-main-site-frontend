@@ -1,16 +1,17 @@
-"use client";
-
-import { HeaderItem } from "@/types/menu";
-import NextLink from "next/link";
+// src/components/Layout/Header/index.tsx
 import { useEffect, useRef, useState } from "react";
-import { headerMenuData } from "../Header/Navigation/menuData";
+import { Link } from "react-router-dom";
+import { headerMenuData } from "./Navigation/menuData";
+import { HeaderItem } from "@/types/menu";
 import Logo from "./Logo";
-import HeaderLink from "../Header/Navigation/HeaderLink";
-import MobileHeaderLink from "../Header/Navigation/MobileHeaderLink";
+import HeaderLink from "./Navigation/HeaderLink";
+import MobileHeaderLink from "./Navigation/MobileHeaderLink";
+import { useNavigation } from "@/context/NavigationContext";
 
 const Header: React.FC = () => {
   const [navbarOpen, setNavbarOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const { setIsNavigating } = useNavigation();
 
   useEffect(() => {
     if (navbarOpen) {
@@ -37,6 +38,13 @@ const Header: React.FC = () => {
     };
   }, [navbarOpen]);
 
+  const handleClick = () => {
+    setIsNavigating(true);
+    if (navbarOpen) {
+      setNavbarOpen(false);
+    }
+  };
+
   return (
     <header
       className="header fixed top-0 z-40 w-full shadow-sm bg-white dark:bg-gray-600"
@@ -55,8 +63,8 @@ const Header: React.FC = () => {
                 ))}
               </nav>
               <div className="flex items-center gap-4">
-                <NextLink
-                  href="/site-finder"
+                <Link
+                  to="/site-finder"
                   className="text-base font-medium bg-white hover:bg-primary/15 hover:text-primary text-primary rounded-full border-2 border-primary transition-colors duration-300 h-10 w-[124px] flex items-center justify-center"
                   style={{
                     fontSize: "1rem",
@@ -64,11 +72,12 @@ const Header: React.FC = () => {
                     paddingLeft: "14px",
                     paddingRight: "14px",
                   }}
+                  onClick={handleClick}
                 >
                   Site Finder
-                </NextLink>
-                <NextLink
-                  href="#"
+                </Link>
+                <Link
+                  to="/login"
                   className="text-base font-medium bg-primary hover:bg-primary/15 hover:text-primary text-white rounded-full transition-colors duration-300 h-10 w-[124px] flex items-center justify-center"
                   style={{
                     fontSize: "1rem",
@@ -76,26 +85,29 @@ const Header: React.FC = () => {
                     paddingLeft: "14px",
                     paddingRight: "14px",
                   }}
+                  onClick={handleClick}
                 >
                   Login
-                </NextLink>
+                </Link>
               </div>
             </div>
 
             {/* Mobile Buttons and Hamburger */}
             <div className="flex items-center gap-2 lg:hidden">
-              <NextLink
-                href="/site-finder"
+              <Link
+                to="/site-finder"
                 className="text-xs font-medium bg-white hover:bg-primary/15 hover:text-primary text-primary rounded-full border-2 border-primary transition-colors duration-300 h-8 items-center justify-center flex px-3"
+                onClick={handleClick}
               >
                 Site Finder
-              </NextLink>
-              <NextLink
-                href="#"
+              </Link>
+              <Link
+                to="/login"
                 className="text-xs font-medium bg-primary hover:bg-primary/15 hover:text-primary text-white rounded-full transition-colors duration-300 h-8 items-center justify-center flex px-3"
+                onClick={handleClick}
               >
                 Login
-              </NextLink>
+              </Link>
               <button
                 onClick={() => setNavbarOpen(!navbarOpen)}
                 className="p-2 rounded-lg bg-gray-50 ml-2"

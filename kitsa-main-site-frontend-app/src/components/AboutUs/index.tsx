@@ -1,6 +1,5 @@
 "use client";
 import React, { FC } from "react";
-import Image from "next/image";
 import { LeadershipTeamsData, AdvosoryTeamsData } from "@/api/data";
 
 const AboutUs: FC = () => {
@@ -15,16 +14,14 @@ const AboutUs: FC = () => {
           </div>
           <div className="lg:col-span-5 hidden lg:flex justify-center relative h-64 w-full">
             {/* Image hidden on mobile, visible on md and up screens */}
-            <Image
+            <img
               src="/images/AboutUs/meet-our-team-2.png"
               alt="Team member"
-              fill
-              className="object-contain"
-              sizes="(max-width: 768px) 100vw, 328px"
+              className="w-auto h-auto max-w-full max-h-full object-contain absolute inset-0"
             />
           </div>
         </div>
-        <div className="flex flex-col gap-6 md:gap-10 lg:gap-20 pb-8 mt-20 w-full">
+        <div className="flex flex-col gap-6 md:gap-10 lg:gap-20 pb-8 w-full">
           <div className="flex items-center w-full">
             <h2 className="text-xl lg:text-2xl font-semibold text-primary dark:text-white whitespace-nowrap">
               Leadership
@@ -41,12 +38,10 @@ const AboutUs: FC = () => {
               >
                 <div className="w-full sm:col-span-4 lg:col-span-5 flex items-start justify-center sm:justify-start pr-2 mb-4 sm:mb-0">
                   <div className="w-auto">
-                    <Image
+                    <img
                       src={item.imgSrc}
                       alt={item.name}
-                      width={187}
-                      height={251}
-                      className="max-w-full object-contain"
+                      className="w-auto h-auto max-w-full max-h-[251px]"
                     />
                   </div>
                 </div>
@@ -82,12 +77,10 @@ const AboutUs: FC = () => {
               >
                 <div className="w-full sm:col-span-4 lg:col-span-5 flex items-start justify-center sm:justify-start pr-2 mb-4 sm:mb-0">
                   <div className="w-auto">
-                    <Image
+                    <img
                       src={item.imgSrc}
-                      alt={item.name} // Changed alt text to use name for better accessibility
-                      width={187}
-                      height={251}
-                      className="max-w-full object-contain"
+                      alt={item.name}
+                      className="w-auto h-auto max-w-full max-h-[251px]"
                     />
                   </div>
                 </div>

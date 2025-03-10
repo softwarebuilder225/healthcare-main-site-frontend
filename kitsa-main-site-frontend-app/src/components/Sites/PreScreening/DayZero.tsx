@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 
 const PreScreeningDayZero = () => {
   return (
@@ -34,12 +33,10 @@ const PreScreeningDayZero = () => {
               {/* Card 1 - Top Left */}
               <div className="p-4 flex flex-col justify-center">
                 <div className="text-2xl mb-3">
-                  <Image
-                    src="/images/Sites/ark-help-1.png"
-                    alt="nothing"
-                    width={40}
-                    height={40}
-                    className="max-w-full object-contain"
+                  <img
+                    src="/images/Sites/day-zero-icon-1.png"
+                    alt="AI-Powered Icon"
+                    className="w-auto h-auto max-w-[40px] max-h-[40px]"
                   />
                 </div>
                 <h3 className="text-base font-medium">AI-Powered</h3>
@@ -51,12 +48,10 @@ const PreScreeningDayZero = () => {
               {/* Card 2 - Top Right */}
               <div className="p-4 flex flex-col justify-center">
                 <div className="text-2xl mb-3">
-                  <Image
-                    src="/images/Sites/ark-help-2.png"
-                    alt="nothing"
-                    width={40}
-                    height={40}
-                    className="max-w-full object-contain"
+                  <img
+                    src="/images/Sites/day-zero-icon-2.png"
+                    alt="CRC Validation Icon"
+                    className="w-auto h-auto max-w-[40px] max-h-[40px]"
                   />
                 </div>
                 <h3 className="text-base font-medium">
@@ -70,12 +65,10 @@ const PreScreeningDayZero = () => {
               {/* Card 3 - Bottom Left */}
               <div className="p-4 flex flex-col justify-center">
                 <div className="text-2xl mb-3">
-                  <Image
-                    src="/images/Sites/ark-help-3.png"
-                    alt="nothing"
-                    width={40}
-                    height={40}
-                    className="max-w-full object-contain"
+                  <img
+                    src="/images/Sites/day-zero-icon-3.png"
+                    alt="EHR Integration Icon"
+                    className="w-auto h-auto max-w-[40px] max-h-[40px]"
                   />
                 </div>
                 <h3 className="text-base font-medium">
@@ -89,18 +82,18 @@ const PreScreeningDayZero = () => {
               {/* Card 4 - Bottom Right */}
               <div className="p-4 flex flex-col justify-center">
                 <div className="text-2xl mb-3">
-                  <Image
-                    src="/images/Sites/ark-help-4.png"
-                    alt="nothing"
-                    width={40}
-                    height={40}
-                    className="max-w-full object-contain"
+                  <img
+                    src="/images/Sites/day-zero-icon-4.png"
+                    alt="HIPAA Compliant Icon"
+                    className="w-auto h-auto max-w-[40px] max-h-[40px]"
                   />
                 </div>
                 <h3 className="text-base font-medium">
                   HIPAA Compliant Platform
                 </h3>
-                <p className="text-gray-600 dark:text-gray-300 text-xs mt-1">Secure by Design</p>
+                <p className="text-gray-600 dark:text-gray-300 text-xs mt-1">
+                  Secure by Design
+                </p>
               </div>
             </div>
           </div>
@@ -117,12 +110,10 @@ const PreScreeningDayZero = () => {
               }}
             >
               <div className="text-2xl mb-3">
-                <Image
-                  src="/images/Sites/ark-help-1.png"
-                  alt="ai-powered"
-                  width={40}
-                  height={40}
-                  className="max-w-full object-contain"
+                <img
+                  src="/images/Sites/day-zero-icon-1.png"
+                  alt="AI-Powered Icon"
+                  className="w-auto h-auto max-w-[40px] max-h-[40px]"
                 />
               </div>
               <h3 className="text-base font-medium text-black dark:text-white mb-1">
@@ -143,12 +134,10 @@ const PreScreeningDayZero = () => {
               }}
             >
               <div className="text-2xl mb-3">
-                <Image
-                  src="/images/Sites/ark-help-2.png"
-                  alt="crc-validation"
-                  width={40}
-                  height={40}
-                  className="max-w-full object-contain"
+                <img
+                  src="/images/Sites/day-zero-icon-2.png"
+                  alt="CRC Validation Icon"
+                  className="w-auto h-auto max-w-[40px] max-h-[40px]"
                 />
               </div>
               <h3 className="text-base font-medium text-black dark:text-white mb-1">
@@ -169,12 +158,10 @@ const PreScreeningDayZero = () => {
               }}
             >
               <div className="text-2xl mb-3">
-                <Image
-                  src="/images/Sites/ark-help-3.png"
-                  alt="ehr-integration"
-                  width={40}
-                  height={40}
-                  className="max-w-full object-contain"
+                <img
+                  src="/images/Sites/day-zero-icon-3.png"
+                  alt="EHR Integration Icon"
+                  className="w-auto h-auto max-w-[40px] max-h-[40px]"
                 />
               </div>
               <h3 className="text-base font-medium text-black dark:text-white mb-1">
@@ -195,12 +182,10 @@ const PreScreeningDayZero = () => {
               }}
             >
               <div className="text-2xl mb-3">
-                <Image
-                  src="/images/Sites/ark-help-4.png"
-                  alt="hipaa-compliant"
-                  width={40}
-                  height={40}
-                  className="max-w-full object-contain"
+                <img
+                  src="/images/Sites/day-zero-icon-4.png"
+                  alt="HIPAA Compliant Icon"
+                  className="w-auto h-auto max-w-[40px] max-h-[40px]"
                 />
               </div>
               <h3 className="text-base font-medium text-black dark:text-white mb-1">

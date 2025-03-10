@@ -20,7 +20,6 @@ const ARKPatientCare = () => {
                 style={{
                   fontSize: "1rem",
                   lineHeight: "1",
-                  paddingTop: "2px",
                 }}
               >
                 Contact Us

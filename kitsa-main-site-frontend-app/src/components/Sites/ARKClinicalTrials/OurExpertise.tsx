@@ -1,27 +1,25 @@
 "use client";
 
-import Image from "next/image";
-
 const ARKOurExpertise = () => {
   // Array of expertise cards data
   const expertiseCards = [
     {
-      imgSrc: "/images/Sites/export-1.png",
+      imgSrc: "/images/Sites/experties-1.png",
       title: "Trial Site Setup",
       description: "Infrastructure, compliance, and beyond.",
     },
     {
-      imgSrc: "/images/Sites/export-2.png",
+      imgSrc: "/images/Sites/experties-2.png",
       title: "Training & Support",
       description: "Tailored for your success.",
     },
     {
-      imgSrc: "/images/Sites/export-3.png",
+      imgSrc: "/images/Sites/experties-3.png",
       title: "Trial Operations",
       description: "End-to-end support for smooth execution.",
     },
     {
-      imgSrc: "/images/Sites/export-4.png",
+      imgSrc: "/images/Sites/experties-4.png",
       title: "Business Development",
       description: "Securing the right clinical trials for practice.",
     },
@@ -44,7 +42,6 @@ const ARKOurExpertise = () => {
               journey.
             </p>
           </div>
-
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 px-6">
             {expertiseCards.map((card, index) => (
               <div
@@ -57,12 +54,10 @@ const ARKOurExpertise = () => {
                 }}
               >
                 <div className="text-2xl mb-3">
-                  <Image
+                  <img
                     src={card.imgSrc}
-                    alt={card.imgSrc}
-                    width={40}
-                    height={40}
-                    className="max-w-full object-contain"
+                    alt={card.title}
+                    className="w-auto h-auto max-w-[40px] max-h-[40px]"
                   />
                 </div>
                 <h3 className="text-base font-medium mb-1">{card.title}</h3>
@@ -79,7 +74,6 @@ const ARKOurExpertise = () => {
               style={{
                 fontSize: "1rem",
                 lineHeight: "1",
-                paddingTop: "2px",
               }}
             >
               Contact Us
