@@ -76,7 +76,7 @@ const Header: React.FC = () => {
                 >
                   Site Finder
                 </Link>
-                <Link
+                {/* <Link
                   to="/login"
                   className="text-base font-medium bg-primary hover:bg-primary/15 hover:text-primary text-white rounded-full transition-colors duration-300 h-10 w-[124px] flex items-center justify-center"
                   style={{
@@ -88,7 +88,7 @@ const Header: React.FC = () => {
                   onClick={handleClick}
                 >
                   Login
-                </Link>
+                </Link> */}
               </div>
             </div>
 
@@ -101,13 +101,13 @@ const Header: React.FC = () => {
               >
                 Site Finder
               </Link>
-              <Link
+              {/* <Link
                 to="/login"
                 className="text-xs font-medium bg-primary hover:bg-primary/15 hover:text-primary text-white rounded-full transition-colors duration-300 h-8 items-center justify-center flex px-3"
                 onClick={handleClick}
               >
                 Login
-              </Link>
+              </Link> */}
               <button
                 onClick={() => setNavbarOpen(!navbarOpen)}
                 className="p-2 rounded-lg bg-gray-50 ml-2"

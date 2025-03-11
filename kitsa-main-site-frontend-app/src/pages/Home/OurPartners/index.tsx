@@ -8,11 +8,11 @@ import { PartnerData } from "@/api/data";
 const OurPartner = () => {
   const settings = {
     dots: false,
-    infinite: true,
+    infinite: false,
     slidesToShow: 2,
     slidesToScroll: 1,
     arrows: false,
-    autoplay: true,
+    autoplay: false,
     speed: 500,
     cssEase: "linear",
     responsive: [
@@ -35,32 +35,78 @@ const OurPartner = () => {
     <section className="bg-primary/15">
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
         <div className="text-center mb-8">
-          <h2 className="text-4xl font-semibold text-high dark:text-white flex justify-center items-center">
+          <h2 className="text-4xl font-semibold text-high dark:text-white hidden sm:block">
+            Our&nbsp;<span className="text-primary">Partners</span>
+          </h2>
+          <h2 className="text-2-5xl font-semibold text-high dark:text-white block sm:hidden">
             Our&nbsp;<span className="text-primary">Partners</span>
           </h2>
         </div>
-        <Slider {...settings}>
+        <div className="mb-12 hidden sm:block">
+          <Slider {...settings}>
+            {PartnerData.map((items, i) => (
+              <div key={i}>
+                <div
+                  className="m-3 py-8 my-10 box-shadow-card partner-slider-card relative flex flex-col"
+                  style={{ height: "218px" }}
+                >
+                  <div className="flex-1">
+                    <h4 className="text-h4 font-bold text-high-light dark:text-white">
+                      {items.title}
+                    </h4>
+                    <h5 className="text-base font-normal text-mid-light dark:text-white pt-2">
+                      {items.description}
+                    </h5>
+                  </div>
+                  <div className="mt-auto flex justify-end h-[60px] items-end">
+                    {items.imgSrc && (
+                      <img
+                        src={items.imgSrc}
+                        alt={`${
+                          items?.imgSrc?.split("/")?.pop()?.split(".")[0]
+                        } logo`}
+                        className="w-auto h-auto max-w-[133px] max-h-[33px]"
+                      />
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </Slider>
+        </div>
+        <div className="block sm:hidden">
           {PartnerData.map((items, i) => (
-            <div key={i}>
-              <div className="m-3 py-14 my-10 text-center box-shadow-card partner-slider-card">
-                <h4 className="text-lg font-normal text-high dark:text-white pt-4 pb-2">
-                  {items.description}
-                </h4>
-                <div className="mt-4 flex justify-center items-center h-[60px]">
+            <div key={i} className="mb-8">
+              {" "}
+              {/* Added larger bottom margin here */}
+              <div
+                className="p-4 py-8 box-shadow-card partner-slider-card relative flex flex-col"
+                style={{ height: "218px", paddingBottom: "8px" }}
+              >
+                <div className="flex-1">
+                  <h4 className="text-lg font-bold text-high-light dark:text-white">
+                    {items.title}
+                  </h4>
+                  <h5 className="text-base font-normal text-mid-light dark:text-white pt-2">
+                    {items.description}
+                  </h5>
+                </div>
+                <div className="mt-auto w-full flex justify-end">
                   {items.imgSrc && (
                     <img
                       src={items.imgSrc}
                       alt={`${
                         items?.imgSrc?.split("/")?.pop()?.split(".")[0]
                       } logo`}
-                      className="mx-auto w-auto h-auto max-w-[173px] max-h-[52px]"
+                      className="w-auto h-auto max-w-[133px] max-h-[33px]"
+                      style={{ alignSelf: "flex-end" }}
                     />
                   )}
                 </div>
               </div>
             </div>
           ))}
-        </Slider>
+        </div>
       </div>
     </section>
   );

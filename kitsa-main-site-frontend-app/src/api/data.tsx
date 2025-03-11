@@ -7,18 +7,18 @@ export const HomeCardData: {
 }[] = [
   {
     imgSrc: "/images/Landing/actively-recruiting.svg",
-    heading: "Actively Recruiting",
-    subheading: "88,660",
+    heading: "88,660",
+    subheading: "Actively Recruiting",
   },
   {
     imgSrc: "/images/Landing/patients-needed.svg",
-    heading: "Patients Needed",
-    subheading: "827,601,949",
+    heading: "827,601,949",
+    subheading: "Patients Needed",
   },
   {
     imgSrc: "/images/Landing/facilities-recruiting.svg",
-    heading: "Facilities Recruiting",
-    subheading: "219,931",
+    heading: "219,931",
+    subheading: "Facilities Recruiting",
   },
 ];
 
@@ -50,17 +50,20 @@ export const galleryImages = [
 ];
 
 export const PartnerData: {
+  title: string;
   description: string;
   imgSrc: string;
 }[] = [
   {
+    title: "Adaptive Research",
     description:
-      "Adaptive Research is an integrated clinical trials organization dedicated to democratizing access to clinical trials. It enables community physicians to participate meaningfully in clinical research.",
+      "A leading integrated clinical trials organization dedicated to democratizing trial access, empowering community physicans to actively engage in clinical research.",
     imgSrc: "/images/Partners/adaptive.png",
   },
   {
+    title: "RapidTrials",
     description:
-      "With more than 25 years of experience in clinical operations and accelerating site performance, RapidTrials is an international leader in navigating the challenges of bringing new therapies to market.",
+      "With 25+ years of expertise, RapidTrials is an international leader in clinical operations, helping bring new therapies to market faster.",
     imgSrc: "/images/Partners/rapidtrials.png",
   },
 ];
