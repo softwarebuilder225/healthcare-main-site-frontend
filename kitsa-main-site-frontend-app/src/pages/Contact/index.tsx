@@ -204,10 +204,10 @@ const Contact = () => {
                     </div>
                     <div>
                       <a
-                        href="mailto:contact@kitsa.ai"
+                        href="mailto:contact@kitsa.com"
                         className="text-sm lg:text-base text-white dark:text-white mt-1 hover:no-underline"
                       >
-                        contact@kitsa.ai
+                        contact@kitsa.com
                       </a>
                     </div>
                   </div>
@@ -314,10 +314,10 @@ const Contact = () => {
                     </div>
                     <div>
                       <a
-                        href="mailto:contact@kitsa.ai"
+                        href="mailto:contact@kitsa.com"
                         className="text-sm lg:text-base text-white dark:text-white mt-1 hover:no-underline"
                       >
-                        contact@kitsa.ai
+                        contact@kitsa.com
                       </a>
                     </div>
                   </div>

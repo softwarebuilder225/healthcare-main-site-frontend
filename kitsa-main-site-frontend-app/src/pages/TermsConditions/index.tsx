@@ -280,10 +280,10 @@ const TermsAndConditions = () => {
                 <br />
                 Email:{" "}
                 <a
-                  href="mailto:contact@kitsa.ai"
+                  href="mailto:contact@kitsa.com"
                   className="text-primary hover:underline"
                 >
-                  contact@kitsa.ai
+                  contact@kitsa.com
                 </a>
                 <br />
                 Phone: +1 (908) 280-2100

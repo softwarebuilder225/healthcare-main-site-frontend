@@ -27,7 +27,7 @@ const ARKOurExpertise = () => {
 
   return (
     <>
-      <section className="relative px-0">
+      <section className="relative pb-4 pt-12 sm:py-16">
         <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
           <div className="text-center mb-14 mx-auto lg:max-w-60% px-6">
             <h2 className="text-2-5xl font-semibold text-high dark:text-white mx-auto hidden sm:block">

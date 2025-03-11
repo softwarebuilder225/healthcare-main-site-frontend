@@ -50,7 +50,7 @@ function App({ Component, pageProps }: AppProps) {
           defaultTheme="light"
         >
           <Head>
-            <title>Clinical trials recruitment AI - Kitsa</title>
+            <title>Kitsa</title>
             <meta name="description" content="Clinical trials recruitment AI - Kitsa" />
             <meta name="viewport" content="width=device-width, initial-scale=1" />
             <link rel="icon" href="/favicon.ico" />

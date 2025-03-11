@@ -36,6 +36,13 @@ const OptimizeTrial = () => {
               Optimize Your Trial from{" "}
               <span className="text-primary">Day One</span>
             </h2>
+            <div className="mt-auto w-full flex justify-end">
+              <img
+                src="/images/line-stroke.svg"
+                alt="line-stroke-day-zero"
+                className="w-auto h-auto max-w-[64px] max-h-[12px] mr-24"
+              />
+            </div>
             <p className="text-low dark:text-gray-300 text-sm font-normal mb-10 mt-4 text-center sm:text-start">
               Design Smarter, More Inclusive Trials
             </p>
@@ -65,6 +72,13 @@ const OptimizeTrial = () => {
               Optimize Your Trial from{" "}
               <span className="text-primary">Day One</span>
             </h2>
+            <div className="mt-auto w-full flex justify-end">
+              <img
+                src="/images/line-stroke.svg"
+                alt="line-stroke-day-zero"
+                className="w-auto h-auto max-w-[64px] max-h-[12px] mr-8"
+              />
+            </div>
             <p className="text-low dark:text-gray-300 text-sm font-normal mt-4 text-center sm:text-start">
               Design Smarter, More Inclusive Trials
             </p>

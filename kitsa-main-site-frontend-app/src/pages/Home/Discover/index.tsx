@@ -4,7 +4,7 @@ import { Icon } from "@iconify/react";
 
 const Discover = () => {
   return (
-    <section>
+    <section className="pb-4 pt-12 sm:py-16">
       <div
         className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md"
         id="gallery-section"
@@ -26,6 +26,7 @@ const Discover = () => {
               height: "400px",
               padding: "24px 16px",
               borderRadius: "8px",
+              backgroundColor: "#F7FAFD",
             }}
           >
             <div className="text-2xl mb-3">
@@ -99,6 +100,7 @@ const Discover = () => {
               height: "400px",
               padding: "24px 16px",
               borderRadius: "8px",
+              backgroundColor: "#F7FAFD",
             }}
           >
             <div className="text-2xl mb-3">
@@ -191,6 +193,7 @@ const Discover = () => {
               height: "400px",
               padding: "24px 16px",
               borderRadius: "8px",
+              backgroundColor: "#F7FAFD",
             }}
           >
             <div className="text-2xl mb-3">
@@ -283,6 +286,7 @@ const Discover = () => {
               height: "400px",
               padding: "24px 16px",
               borderRadius: "8px",
+              backgroundColor: "#F7FAFD",
             }}
           >
             <div className="text-2xl mb-3">

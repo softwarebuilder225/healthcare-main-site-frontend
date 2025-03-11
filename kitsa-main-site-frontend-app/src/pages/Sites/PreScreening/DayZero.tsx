@@ -15,6 +15,13 @@ const PreScreeningDayZero = () => {
               How do we match Clinical Trials with the Right Patients on{" "}
               <span className="text-primary">Day Zero</span>?
             </h2>
+            <div className="mt-auto w-full flex justify-end">
+              <img
+                src="/images/line-stroke.svg"
+                alt="line-stroke-day-zero"
+                className="w-auto h-auto max-w-[64px] max-h-[12px] mr-8 sm:mr-32"
+              />
+            </div>
           </div>
 
           {/* Cards section for medium and large screens */}

@@ -26,7 +26,7 @@ const AboutUs: FC = () => {
             <h2 className="text-xl lg:text-2xl font-semibold text-primary dark:text-white whitespace-nowrap">
               Leadership
             </h2>
-            <div className="ml-4 h-0.5 bg-primary flex-grow"></div>
+            <div className="ml-32 h-0.5 bg-primary w-24 sm:w-32 md:w-40"></div>
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-6 md:gap-10 lg:gap-20 pb-8">
@@ -65,7 +65,7 @@ const AboutUs: FC = () => {
             <h2 className="text-xl lg:text-2xl font-semibold text-primary dark:text-white whitespace-nowrap">
               Advisory
             </h2>
-            <div className="ml-4 h-0.5 bg-primary flex-grow"></div>
+            <div className="ml-36 h-0.5 bg-primary w-24 sm:w-32 md:w-40"></div>
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-6 md:gap-10 lg:gap-20 pb-16">

@@ -11,6 +11,13 @@ const FindRightSites = () => {
             <h2 className="text-2-5xl font-semibold text-high dark:text-white text-center sm:text-start leading-tight lg:leading-tight hidden sm:block">
               Find the Right Sites, Faster ⚡
             </h2>
+            <div className="mt-auto w-full flex justify-end">
+              <img
+                src="/images/line-stroke.svg"
+                alt="line-stroke-day-zero"
+                className="w-auto h-auto max-w-[64px] max-h-[12px] mr-32"
+              />
+            </div>
             <p className="text-low dark:text-gray-300 text-sm font-normal mb-10 mt-4 text-center sm:text-start">
               Accelerate Enrollment with Precision Site Selection
             </p>
@@ -20,7 +27,8 @@ const FindRightSites = () => {
                 style={{
                   borderRadius: "8px",
                   padding: "16px",
-                  backgroundImage: "linear-gradient(to right, rgba(51,149,255,0.03), rgba(51,149,255,0.1))"
+                  backgroundImage:
+                    "linear-gradient(to right, rgba(51,149,255,0.03), rgba(51,149,255,0.1))",
                 }}
               >
                 <h3 className="text-primary text-base font-medium mb-2">
@@ -40,6 +48,13 @@ const FindRightSites = () => {
             <h2 className="text-2xl font-semibold text-high dark:text-white text-center leading-tight">
               Find the Right Sites, Faster ⚡
             </h2>
+            <div className="mt-auto w-full flex justify-end">
+              <img
+                src="/images/line-stroke.svg"
+                alt="line-stroke-day-zero"
+                className="w-auto h-auto max-w-[64px] max-h-[12px] mr-8"
+              />
+            </div>
             <p className="text-low dark:text-gray-300 text-sm font-normal mt-4 text-center sm:text-start">
               Accelerate Enrollment with Precision Site Selection
             </p>

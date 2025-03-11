@@ -1,4 +1,3 @@
-// src/components/Layout/Header/Navigation/HeaderLink.tsx
 import { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { HeaderItem } from "@/types/menu";
@@ -54,8 +53,21 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
   }, []);
 
   const handleClick = () => {
-    setIsNavigating(true);
-    setSubmenuOpen(false);
+    // Only navigate if there's no submenu or if clicking a submenu item
+    if (!item.submenu) {
+      setIsNavigating(true);
+      setSubmenuOpen(false);
+    }
+  };
+
+  const handleParentClick = (e: React.MouseEvent) => {
+    // If the item has a submenu, prevent navigation and toggle the submenu
+    if (item.submenu) {
+      e.preventDefault();
+      setSubmenuOpen(!submenuOpen);
+    } else {
+      handleClick();
+    }
   };
 
   return (
@@ -69,10 +81,10 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
         to={item.href}
         className={`text-base flex items-center font-medium px-3 py-1.5 rounded-md transition-colors duration-300 ${
           path === item.href
-            ? "text-primary"
+            ? "text-primary hover:bg-primary/10"
             : "text-high dark:text-white hover:bg-primary/10 hover:text-primary dark:hover:text-primary"
         }`}
-        onClick={handleClick}
+        onClick={handleParentClick}
       >
         {item.label}
         {item.submenu && (
@@ -108,7 +120,7 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
               to={subItem.href}
               className={`block mx-2 my-1 px-4 py-2 rounded-md transition-colors duration-200 font-medium ${
                 path === subItem.href
-                  ? "text-primary"
+                  ? "text-primary hover:bg-primary/10"
                   : "text-mid dark:text-white hover:bg-primary/10 hover:text-primary dark:hover:text-primary"
               }`}
               onClick={handleClick}

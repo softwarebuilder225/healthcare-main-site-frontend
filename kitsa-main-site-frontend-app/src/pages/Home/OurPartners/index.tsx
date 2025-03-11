@@ -32,7 +32,7 @@ const OurPartner = () => {
   };
 
   return (
-    <section className="bg-primary/15">
+    <section className="bg-primary/15 pb-4 pt-12 sm:py-16">
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
         <div className="text-center mb-8">
           <h2 className="text-4xl font-semibold text-high dark:text-white hidden sm:block">
@@ -47,8 +47,8 @@ const OurPartner = () => {
             {PartnerData.map((items, i) => (
               <div key={i}>
                 <div
-                  className="m-3 py-8 my-10 box-shadow-card partner-slider-card relative flex flex-col"
-                  style={{ height: "218px" }}
+                  className="box-shadow-card relative flex flex-col"
+                  style={{ width: "580px", height: "218px", backgroundColor: "white", borderRadius: "16px", boxShadow: "none" }}
                 >
                   <div className="flex-1">
                     <h4 className="text-h4 font-bold text-high-light dark:text-white">
@@ -58,7 +58,7 @@ const OurPartner = () => {
                       {items.description}
                     </h5>
                   </div>
-                  <div className="mt-auto flex justify-end h-[60px] items-end">
+                  <div className="mt-auto w-full flex justify-end">
                     {items.imgSrc && (
                       <img
                         src={items.imgSrc}

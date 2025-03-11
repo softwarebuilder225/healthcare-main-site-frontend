@@ -179,7 +179,7 @@ const PrivacyPolicy = () => {
               </li>
             </ul>
             <p>
-              To exercise these rights, please contact us at contact@kitsa.ai.
+              To exercise these rights, please contact us at contact@kitsa.com.
             </p>
 
             <h3 className="text-xl font-semibold mb-4 mt-8">
@@ -233,10 +233,10 @@ const PrivacyPolicy = () => {
               <br />
               Email:{" "}
               <a
-                href="mailto:contact@kitsa.ai"
+                href="mailto:contact@kitsa.com"
                 className="text-primary hover:underline"
               >
-                contact@kitsa.ai
+                contact@kitsa.com
               </a>
               <br />
               Phone: +1 (908) 280-2100

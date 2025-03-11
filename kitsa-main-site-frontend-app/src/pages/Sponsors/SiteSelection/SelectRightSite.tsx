@@ -16,16 +16,11 @@ const textData = [
     description:
       "Understand patient populations and disease prevalence in target locations.",
   },
-  {
-    title: "Kitsa-Enabled Site Advantage:",
-    description:
-      "Access real-time data on eligible patients for your protocol, helping you identify high-potential sites with lower competition.",
-  },
 ];
 
 const SelectRightSite = () => {
   return (
-    <section className="relative p-0">
+    <section className="relative pt-0 py-8">
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 pt-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
           {/* Left side content - visible on medium and large screens */}
@@ -77,6 +72,24 @@ const SelectRightSite = () => {
                   </div>
                 </div>
               ))}
+              <div className="mb-4 flex">
+                <div className="mr-2 mt-2">
+                  <div className="h-2 w-2 rounded-full bg-black"></div>
+                </div>
+                <div>
+                  <h3 className="text-high text-base font-semibold dark:text-white mb-1">
+                    Kitsa-Enabled Site Advantage:
+                  </h3>
+                  <p className="text-low dark:text-gray-300 text-sm">
+                    Access{" "}
+                    <span style={{ color: "#FF5722" }}>
+                      real-time data on eligible patients
+                    </span>{" "}
+                    for your protocol, helping you identify high-potential sites
+                    with lower competition.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
           {/* Section for small screens with the new format */}
@@ -96,6 +109,24 @@ const SelectRightSite = () => {
                 </div>
               </div>
             ))}
+            <div className="p-4 flex">
+              <div className="mr-2 mt-2">
+                <div className="h-2 w-2 rounded-full bg-black"></div>
+              </div>
+              <div>
+                <h3 className="text-high text-base font-semibold dark:text-white mb-1">
+                  Kitsa-Enabled Site Advantage:
+                </h3>
+                <p className="text-low dark:text-gray-300 text-sm">
+                  Access{" "}
+                  <span style={{ color: "#FF5722" }}>
+                    real-time data on eligible patients
+                  </span>{" "}
+                  for your protocol, helping you identify high-potential sites
+                  with lower competition.
+                </p>
+              </div>
+            </div>
           </div>
           {/* Button only for small screens - below the cards */}
           <div className="flex justify-center sm:hidden">

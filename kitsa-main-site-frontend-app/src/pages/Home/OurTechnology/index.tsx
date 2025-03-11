@@ -5,7 +5,7 @@ const OurTechnology = () => {
     <section
       id="about-section"
       style={{
-        background: "radial-gradient(circle, #FFFFFF 0%, #D2EBFF 100%)",
+        backgroundColor: "#E0F0FB",
         opacity: 0.8,
         paddingBottom: 8,
       }}

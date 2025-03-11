@@ -37,7 +37,7 @@ const GetInTouch = () => {
   };
 
   return (
-    <section className="relative">
+    <section className="relative pb-4 pt-12 sm:py-16">
       <form onSubmit={handleSubmit}>
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-12">
@@ -49,7 +49,7 @@ const GetInTouch = () => {
                 <h2 className="text-2-5xl font-semibold text-high dark:text-white block sm:hidden">
                   Get in Touch
                 </h2>
-                <p className="text-base lg:text-lg font-normal text-mid dark:text-white/50 ">
+                <p className="text-base lg:text-lg font-normal text-mid mt-8 dark:text-white/50 ">
                   Start Transforming Clinical Trials Today!
                 </p>
               </div>
@@ -76,10 +76,10 @@ const GetInTouch = () => {
                   </div>
                   <div>
                     <a
-                      href="mailto:contact@kitsa.ai"
+                      href="mailto:contact@kitsa.com"
                       className="text-base text-mid dark:text-white hover:no-underline"
                     >
-                      contact@kitsa.ai
+                      contact@kitsa.com
                     </a>
                   </div>
                 </div>
@@ -274,10 +274,10 @@ const GetInTouch = () => {
                 </svg>
               </div>
               <a
-                href="mailto:contact@kitsa.ai"
+                href="mailto:contact@kitsa.com"
                 className="text-sm text-mid dark:text-white hover:no-underline"
               >
-                contact@kitsa.ai
+                contact@kitsa.com
               </a>
             </div>
 

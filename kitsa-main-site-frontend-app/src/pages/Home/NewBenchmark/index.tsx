@@ -4,7 +4,7 @@ import { Icon } from "@iconify/react";
 
 const NewBenchmark = () => {
   return (
-    <section>
+    <section className="pb-4 pt-12 sm:py-16">
       <div
         className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md"
         id="gallery-section"
@@ -34,6 +34,7 @@ const NewBenchmark = () => {
               height: "240px",
               padding: "24px 16px",
               borderRadius: "8px",
+              backgroundColor: "#F7FAFD",
             }}
           >
             <h3 className="text-high text-2xl font-bold mb-4 hidden sm:block">
@@ -60,6 +61,7 @@ const NewBenchmark = () => {
               height: "240px",
               padding: "24px 16px",
               borderRadius: "8px",
+              backgroundColor: "#F7FAFD",
             }}
           >
             <h3 className="text-high text-2xl font-bold mb-4 hidden sm:block">
@@ -87,6 +89,7 @@ const NewBenchmark = () => {
               height: "290px",
               padding: "24px 16px",
               borderRadius: "8px",
+              backgroundColor: "#F7FAFD",
             }}
           >
             <h3 className="text-high text-2xl font-bold mb-4 hidden sm:block">
@@ -113,6 +116,7 @@ const NewBenchmark = () => {
               height: "290px",
               padding: "24px 16px",
               borderRadius: "8px",
+              backgroundColor: "#F7FAFD",
             }}
           >
             <h3 className="text-high text-2xl font-bold mb-4 hidden sm:block">
@@ -139,6 +143,7 @@ const NewBenchmark = () => {
               height: "290px",
               padding: "24px 16px",
               borderRadius: "8px",
+              backgroundColor: "#F7FAFD",
             }}
           >
             <h3 className="text-high text-2xl font-bold mb-4 hidden sm:block">

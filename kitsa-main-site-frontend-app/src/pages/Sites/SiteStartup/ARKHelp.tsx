@@ -8,12 +8,19 @@ const ARKPatientCare = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
           {/* Left side content - normal layout for medium and large screens */}
           <div className="lg:col-span-6 flex-col justify-center p-6 hidden sm:flex">
-            <h2 className="text-2-5xl font-semibold text-high dark:text-white text-center sm:text-start leading-tight lg:leading-tight hidden sm:block md:mb-10">
+            <h2 className="text-2-5xl font-semibold text-high dark:text-white text-center sm:text-start leading-tight lg:leading-tight hidden sm:block">
               How Can <span className="text-primary">ARK Help</span>?
             </h2>
-            <h2 className="text-2xl font-semibold text-high dark:text-white text-center sm:text-start leading-tight lg:leading-tight block sm:hidden md:mb-10">
+            <h2 className="text-2xl font-semibold text-high dark:text-white text-center sm:text-start leading-tight lg:leading-tight block sm:hidden">
               How Can <span className="text-primary">ARK Help</span>?
             </h2>
+            <div className="mt-auto w-full flex justify-center mb-10">
+              <img
+                src="/images/line-stroke.svg"
+                alt="line-stroke-day-zero"
+                className="w-auto h-auto max-w-[64px] max-h-[12px]"
+              />
+            </div>
             <div className="col-span-7 flex justify-start">
               <button
                 className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-3xl transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
@@ -32,6 +39,13 @@ const ARKPatientCare = () => {
             <h2 className="text-2xl font-semibold text-high dark:text-white text-center leading-tight md:mb-6">
               How Can <span className="text-primary">ARK Help</span>?
             </h2>
+            <div className="mt-auto w-full flex justify-end">
+              <img
+                src="/images/line-stroke.svg"
+                alt="line-stroke-day-zero"
+                className="w-auto h-auto max-w-[64px] max-h-[12px]"
+              />
+            </div>
           </div>
 
           {/* Right side content with checklist items */}
@@ -124,7 +138,9 @@ const ARKPatientCare = () => {
                 height="16"
                 className="text-green-500 mr-2 flex-shrink-0 mt-0.5"
               />
-              <p className="text-base text-high">Provide best practices and SOPs</p>
+              <p className="text-base text-high">
+                Provide best practices and SOPs
+              </p>
             </div>
           </div>
         </div>

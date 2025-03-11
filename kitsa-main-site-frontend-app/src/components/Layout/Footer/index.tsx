@@ -86,7 +86,7 @@ const Footer: FC = () => {
               <ul>
                 <li className="pb-5 flex items-center gap-3">
                   <a
-                    href="mailto:contact@kitsa.ai"
+                    href="mailto:contact@kitsa.com"
                     className="text-white hover:text-primary text-sm"
                   >
                     Protocol Feasibility
@@ -115,10 +115,10 @@ const Footer: FC = () => {
                     className="text-white"
                   />
                   <a
-                    href="mailto:contact@kitsa.ai"
+                    href="mailto:contact@kitsa.com"
                     className="text-white hover:text-primary text-sm"
                   >
-                    contact@kitsa.ai
+                    contact@kitsa.com
                   </a>
                 </li>
                 <li className="pb-5 flex items-center gap-3">
@@ -196,7 +196,7 @@ const Footer: FC = () => {
                 />
               </a>
               <a
-                href="https://www.instagram.com/kitsa.ai/"
+                href="https://www.instagram.com/kitsa.com/"
                 className="group bg-white/50 hover:bg-primary rounded-full shadow-xl p-2"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -260,7 +260,7 @@ const Footer: FC = () => {
                 />
               </a>
               <a
-                href="https://www.instagram.com/kitsa.ai/"
+                href="https://www.instagram.com/kitsa.com/"
                 className="group bg-white/50 hover:bg-primary rounded-full shadow-xl p-2"
                 target="_blank"
                 rel="noopener noreferrer"
