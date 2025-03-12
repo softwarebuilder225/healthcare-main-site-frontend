@@ -3,37 +3,41 @@ phases:
   install:
     runtime-versions:
       nodejs: 18
+      python: 3.9
     commands:
-      - echo $STAGE
+      - echo Installing dependencies...
+      - npm install -g aws-cdk
+      - pip install -r requirements.txt
       - cd kitsa-main-site-frontend-app
       - npm install --legacy-peer-deps
       - NODE_OPTIONS="--max-old-space-size=8192"
+      - cd ..
   build:
     commands:
-      - ls
+      - echo Building the Next.js application...
+      - cd kitsa-main-site-frontend-app
       - cp ../build-settings/.env.$STAGE .env
       - npm run build
+      - cd ..
   post_build:
     commands:
-      - ls
+      - echo Deploying with CDK...
       - chmod +x ../build-settings/aws-profile-setup.sh
       - . ../build-settings/aws-profile-setup.sh
-      # For NextJS SSR deployment, we need to package the entire .next directory, node_modules, and config files
-      - mkdir -p deployment
-      - cp -r .next deployment/
-      - cp -r public deployment/
-      - cp next.config.js deployment/
-      - cp -r node_modules deployment/
-      - cp package.json deployment/
-      - cp package-lock.json deployment/
-      # No need to run npm ci again since we're copying the existing node_modules
-      # Create zip file for Lambda or EC2 deployment
-      - cd deployment && zip -r ../nextjs-app.zip .
-      # If still using S3 for static assets, sync those
-      - cd ..
-      - aws s3 sync public/ s3://$WEB_HOSTING_BUCKET/public
-      - aws s3 cp nextjs-app.zip s3://$WEB_HOSTING_BUCKET/deploy/nextjs-app.zip
+      
+      # Deploy the CDK stack that includes the ECS Fargate service
+      - cdk deploy -c stage=$STAGE --require-approval never --all
+      
+      # Optional: If you need to store artifacts in S3 as well
+      - aws s3 sync kitsa-main-site-frontend-app/public/ s3://$WEB_HOSTING_BUCKET/public
       - aws cloudfront create-invalidation --distribution-id $CLOUD_FRONT_DISTRIBUTION_ID --paths "/*"
+      
+      # Output important information
+      - echo Deployment complete!
 artifacts:
   discard-paths: no
   base-directory: $CODEBUILD_SRC_DIR
+cache:
+  paths:
+    - 'node_modules/**/*'
+    - 'kitsa-main-site-frontend-app/node_modules/**/*'
