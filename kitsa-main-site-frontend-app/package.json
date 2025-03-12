@@ -28,6 +28,7 @@
     "next-themes": "^0.3.0",
     "react": "^18",
     "react-cssfx-loading": "^2.1.0",
+    "react-dom": "^19.0.0",
     "react-hot-toast": "^2.4.1",
     "react-masonry-css": "^1.0.16",
     "react-slick": "^0.30.2",
