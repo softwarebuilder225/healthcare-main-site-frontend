@@ -29,7 +29,8 @@ WORKDIR /app
 
 # Install only production dependencies
 COPY --from=builder /app/package*.json ./
-RUN npm ci --production
+COPY --from=builder /app/package-lock.json ./
+RUN npm install --omit=dev
 
 # Copy only the built app and necessary files
 COPY --from=builder /app/.next ./.next
