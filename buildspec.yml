@@ -22,8 +22,8 @@ phases:
   post_build:
     commands:
       - echo Deploying with CDK...
-      - chmod +x ../build-settings/aws-profile-setup.sh
-      - . ../build-settings/aws-profile-setup.sh
+      - chmod +x build-settings/aws-profile-setup.sh
+      - . build-settings/aws-profile-setup.sh
       
       # Deploy the CDK stack that includes the ECS Fargate service
       - cdk deploy -c stage=$STAGE --require-approval never --all
