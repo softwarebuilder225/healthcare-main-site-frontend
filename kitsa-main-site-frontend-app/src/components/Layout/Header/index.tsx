@@ -1,17 +1,17 @@
+"use client"
+
 // src/components/Layout/Header/index.tsx
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { headerMenuData } from "./Navigation/menuData";
 import { HeaderItem } from "@/types/menu";
 import Logo from "./Logo";
 import HeaderLink from "./Navigation/HeaderLink";
 import MobileHeaderLink from "./Navigation/MobileHeaderLink";
-import { useNavigation } from "@/context/NavigationContext";
 
 const Header: React.FC = () => {
   const [navbarOpen, setNavbarOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
-  const { setIsNavigating } = useNavigation();
 
   useEffect(() => {
     if (navbarOpen) {
@@ -39,7 +39,6 @@ const Header: React.FC = () => {
   }, [navbarOpen]);
 
   const handleClick = () => {
-    setIsNavigating(true);
     if (navbarOpen) {
       setNavbarOpen(false);
     }
@@ -64,7 +63,7 @@ const Header: React.FC = () => {
               </nav>
               <div className="flex items-center gap-4">
                 <Link
-                  to="/site-finder"
+                  href="/site-finder"
                   className="text-base font-medium bg-white hover:bg-primary/15 hover:text-primary text-primary rounded-full border-2 border-primary transition-colors duration-300 h-10 w-[124px] flex items-center justify-center"
                   style={{
                     fontSize: "1rem",
@@ -77,7 +76,7 @@ const Header: React.FC = () => {
                   Site Finder
                 </Link>
                 {/* <Link
-                  to="/login"
+                  href="/login"
                   className="text-base font-medium bg-primary hover:bg-primary/15 hover:text-primary text-white rounded-full transition-colors duration-300 h-10 w-[124px] flex items-center justify-center"
                   style={{
                     fontSize: "1rem",
@@ -95,14 +94,14 @@ const Header: React.FC = () => {
             {/* Mobile Buttons and Hamburger */}
             <div className="flex items-center gap-2 lg:hidden">
               <Link
-                to="/site-finder"
+                href="/site-finder"
                 className="text-xs font-medium bg-white hover:bg-primary/15 hover:text-primary text-primary rounded-full border-2 border-primary transition-colors duration-300 h-8 items-center justify-center flex px-3"
                 onClick={handleClick}
               >
                 Site Finder
               </Link>
               {/* <Link
-                to="/login"
+                href="/login"
                 className="text-xs font-medium bg-primary hover:bg-primary/15 hover:text-primary text-white rounded-full transition-colors duration-300 h-8 items-center justify-center flex px-3"
                 onClick={handleClick}
               >

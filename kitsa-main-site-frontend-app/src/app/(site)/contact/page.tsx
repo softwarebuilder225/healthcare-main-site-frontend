@@ -35,7 +35,7 @@ const Contact = () => {
       });
   };
   return (
-    <section className="relative">
+    <section className="relative pb-0">
       <div className="container mx-auto lg:max-w-screen-lg md:max-w-screen-md mt-14">
         <div className="text-center mb-14">
           <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white lg:max-w-60% mx-auto">

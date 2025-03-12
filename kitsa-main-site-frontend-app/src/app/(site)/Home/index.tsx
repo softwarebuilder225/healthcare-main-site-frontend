@@ -1,0 +1,23 @@
+"use client"
+
+import HomeSection from "@/app/(site)/Home/Landing";
+import OurApproach from "@/app/(site)/Home/OurApproach";
+import GetInTouch from "@/app/(site)/Home/GetInTouch";
+import Discover from "@/app/(site)/Home/Discover";
+import OurTechnology from "./OurTechnology";
+import NewBenchmark from "./NewBenchmark";
+import OurPatners from "@/app/(site)/Home/OurPartners";
+
+export default function Home() {
+  return (
+    <main>
+      <HomeSection />
+      <OurApproach />
+      <Discover />
+      <OurTechnology />
+      <NewBenchmark />
+      <OurPatners />
+      <GetInTouch />
+    </main>
+  );
+}

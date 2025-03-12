@@ -1,8 +1,9 @@
-// src/components/Layout/Header/Navigation/MobileHeaderLink.tsx
+"use client";
+
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { HeaderItem } from "@/types/menu";
-import { useNavigation } from "@/context/NavigationContext";
 
 interface MobileHeaderLinkProps {
   item: HeaderItem;
@@ -14,22 +15,19 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
   closeMenu,
 }) => {
   const [submenuOpen, setSubmenuOpen] = useState(false);
-  const location = useLocation();
-  const { setIsNavigating } = useNavigation();
-  const path = location.pathname;
-
+  const pathname = usePathname();
+  
   const toggleSubmenu = (e: React.MouseEvent) => {
     if (item.submenu) {
       e.preventDefault();
       setSubmenuOpen(!submenuOpen);
     }
   };
-
+  
   const handleClick = () => {
-    setIsNavigating(true);
     closeMenu();
   };
-
+  
   return (
     <div className="w-full">
       <div className="flex items-center justify-between w-full my-1">
@@ -37,7 +35,7 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
           <button
             onClick={toggleSubmenu}
             className={`text-base font-medium flex items-center justify-between w-full px-3 py-2 rounded-md transition-colors duration-200 ${
-              path === item.href
+              pathname === item.href
                 ? "text-primary"
                 : "text-high dark:text-white hover:bg-primary/10 hover:text-primary"
             }`}
@@ -64,9 +62,9 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
           </button>
         ) : (
           <Link
-            to={item.href}
+            href={item.href}
             className={`text-base font-medium block w-full px-3 py-2 rounded-md transition-colors duration-200 ${
-              path === item.href
+              pathname === item.href
                 ? "text-primary"
                 : "text-high dark:text-white hover:bg-primary/10 hover:text-primary"
             }`}
@@ -81,9 +79,9 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
           {item.submenu.map((subItem, index) => (
             <Link
               key={index}
-              to={subItem.href}
+              href={subItem.href}
               className={`text-base font-medium block py-2 px-3 my-1 rounded-md ${
-                path === subItem.href
+                pathname === subItem.href
                   ? "text-primary"
                   : "text-mid dark:text-gray-300 hover:bg-primary/10 hover:text-primary"
               }`}

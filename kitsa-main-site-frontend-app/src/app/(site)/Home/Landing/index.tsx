@@ -1,5 +1,5 @@
 "use client";
-import { HomeCardData } from "@/api/data";
+import { HomeCardData } from "@/app/(site)/data";
 
 const Landing = () => {
   return (

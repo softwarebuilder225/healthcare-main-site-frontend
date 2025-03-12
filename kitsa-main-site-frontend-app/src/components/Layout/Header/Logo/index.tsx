@@ -1,26 +1,22 @@
 // src/components/Layout/Logo.tsx
-import { Link } from "react-router-dom";
-import { useNavigation } from "@/context/NavigationContext";
+import Link from "next/link";
+import Image from "next/image";
 
 const Logo: React.FC = () => {
-  const { setIsNavigating } = useNavigation();
-
-  const handleClick = () => {
-    setIsNavigating(true);
-  };
-
   return (
     <Link
-      to="/"
+      href="/"
       className="flex items-center text-high dark:text-white text-2xl font-semibold gap-4"
-      onClick={handleClick}
     >
       <div className="w-auto h-auto">
-        <img
+        <Image
           src="/images/Logo/logo.png"
           alt="logo"
+          width={140}
+          height={0}
           className="w-[80px] h-auto sm:w-[100px] md:w-[120px] lg:w-[140px]"
           style={{ objectFit: "contain" }}
+          priority
         />
       </div>
     </Link>

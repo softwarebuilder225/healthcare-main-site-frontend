@@ -1,15 +1,11 @@
+"use client";
+
 import React, { FC } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
+import Image from "next/image";
 import { Icon } from "@iconify/react";
-import { useNavigation } from "@/context/NavigationContext";
 
 const Footer: FC = () => {
-  const { setIsNavigating } = useNavigation();
-
-  const handleClick = () => {
-    setIsNavigating(true);
-  };
-
   return (
     <footer className="pt-10 md:pt-16 bg-darkmode footer-section">
       <div className="container mx-auto px-4">
@@ -23,27 +19,24 @@ const Footer: FC = () => {
               <ul>
                 <li className="pb-5 flex items-center gap-3">
                   <Link
-                    to="/"
+                    href="/"
                     className="text-white hover:text-primary text-sm"
-                    onClick={handleClick}
                   >
                     Home
                   </Link>
                 </li>
                 <li className="pb-5 flex items-center gap-3">
                   <Link
-                    to="/about-us/"
+                    href="/about-us"
                     className="text-white hover:text-primary text-sm"
-                    onClick={handleClick}
                   >
                     Team
                   </Link>
                 </li>
                 <li className="pb-5 flex items-center gap-3">
                   <Link
-                    to="/contact/"
+                    href="/contact"
                     className="text-white hover:text-primary text-sm"
-                    onClick={handleClick}
                   >
                     Contact Us
                   </Link>
@@ -57,18 +50,16 @@ const Footer: FC = () => {
               <ul>
                 <li className="pb-5 flex items-center gap-3">
                   <Link
-                    to="/sites/"
+                    href="/sites"
                     className="text-white hover:text-primary text-sm"
-                    onClick={handleClick}
                   >
                     Pre-Screening
                   </Link>
                 </li>
                 <li className="pb-5 flex items-center gap-3">
                   <Link
-                    to="/sites/"
+                    href="/sites"
                     className="text-white hover:text-primary text-sm"
-                    onClick={handleClick}
                   >
                     ARK Clinical Trials
                   </Link>
@@ -146,16 +137,18 @@ const Footer: FC = () => {
           <div className="hidden md:flex justify-between items-center">
             <div className="flex flex-wrap justify-center items-center">
               <Link
-                to="/"
+                href="/"
                 className="flex items-center text-high dark:text-white text-2xl font-semibold gap-4"
-                onClick={handleClick}
               >
                 <div className="w-auto h-auto">
-                  <img
+                  <Image
                     src="/images/Logo/logo.png"
                     alt="logo"
+                    width={120}
+                    height={0}
                     className="w-[100px] md:w-[110px] lg:w-[120px] h-auto"
                     style={{ objectFit: "contain" }}
+                    priority
                   />
                 </div>
               </Link>
@@ -163,18 +156,16 @@ const Footer: FC = () => {
                 © 2025 Kitsa Inc. All Rights Reserved
               </p>
               <Link
-                to="/privacy-policy/"
+                href="/privacy-policy/"
                 className="text-sm text-white px-5 border-r border-grey/15 border-white/15 hover:text-primary"
-                onClick={handleClick}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 Privacy policy
               </Link>
               <Link
-                to="/terms-and-conditions/"
+                href="/terms-and-conditions/"
                 className="text-sm text-white px-5 hover:text-primary"
-                onClick={handleClick}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -196,7 +187,7 @@ const Footer: FC = () => {
                 />
               </a>
               <a
-                href="https://www.instagram.com/kitsa.com/"
+                href="https://www.instagram.com/kitsa.com"
                 className="group bg-white/50 hover:bg-primary rounded-full shadow-xl p-2"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -229,16 +220,18 @@ const Footer: FC = () => {
             {/* Logo - centered */}
             <div className="flex px-2 mb-6">
               <Link
-                to="/"
+                href="/"
                 className="flex items-center text-high dark:text-white text-2xl font-semibold"
-                onClick={handleClick}
               >
                 <div className="w-auto h-auto">
-                  <img
+                  <Image
                     src="/images/Logo/logo.png"
                     alt="logo"
+                    width={100}
+                    height={0}
                     className="w-[80px] h-auto sm:w-[100px]"
                     style={{ objectFit: "contain" }}
+                    priority
                   />
                 </div>
               </Link>
@@ -260,7 +253,7 @@ const Footer: FC = () => {
                 />
               </a>
               <a
-                href="https://www.instagram.com/kitsa.com/"
+                href="https://www.instagram.com/kitsa.com"
                 className="group bg-white/50 hover:bg-primary rounded-full shadow-xl p-2"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -291,9 +284,8 @@ const Footer: FC = () => {
             <div className="flex flex-col px-2">
               {/* Privacy Policy */}
               <Link
-                to="/privacy-policy/"
+                href="/privacy-policy"
                 className="text-sm text-white hover:text-primary mb-3 text-left"
-                onClick={handleClick}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -302,9 +294,8 @@ const Footer: FC = () => {
 
               {/* Terms & Conditions */}
               <Link
-                to="/terms-and-conditions/"
+                href="/terms-and-conditions"
                 className="text-sm text-white hover:text-primary mb-3 text-left"
-                onClick={handleClick}
                 target="_blank"
                 rel="noopener noreferrer"
               >

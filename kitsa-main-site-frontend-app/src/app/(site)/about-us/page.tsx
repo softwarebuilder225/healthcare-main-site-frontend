@@ -1,6 +1,6 @@
 "use client";
 import React, { FC } from "react";
-import { LeadershipTeamsData, AdvosoryTeamsData } from "@/api/data";
+import { LeadershipTeamsData, AdvosoryTeamsData } from "@/app/(site)/data";
 
 const AboutUs: FC = () => {
   return (

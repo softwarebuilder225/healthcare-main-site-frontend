@@ -1,15 +1,13 @@
 import { useState, useRef, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { HeaderItem } from "@/types/menu";
-import { useNavigation } from "@/context/NavigationContext";
 
 const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
   const [submenuOpen, setSubmenuOpen] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const location = useLocation();
-  const { setIsNavigating } = useNavigation();
-  const path = location.pathname;
+  const pathname = usePathname();
 
   // Clear timeout on unmount
   useEffect(() => {
@@ -55,7 +53,6 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
   const handleClick = () => {
     // Only navigate if there's no submenu or if clicking a submenu item
     if (!item.submenu) {
-      setIsNavigating(true);
       setSubmenuOpen(false);
     }
   };
@@ -78,9 +75,9 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
       onMouseLeave={handleMouseLeave}
     >
       <Link
-        to={item.href}
+        href={item.href}
         className={`text-base flex items-center font-medium px-3 py-1.5 rounded-md transition-colors duration-300 ${
-          path === item.href
+          pathname === item.href
             ? "text-primary hover:bg-primary/10"
             : "text-high dark:text-white hover:bg-primary/10 hover:text-primary dark:hover:text-primary"
         }`}
@@ -117,9 +114,9 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
           {item.submenu.map((subItem, index) => (
             <Link
               key={index}
-              to={subItem.href}
+              href={subItem.href}
               className={`block mx-2 my-1 px-4 py-2 rounded-md transition-colors duration-200 font-medium ${
-                path === subItem.href
+                pathname === subItem.href
                   ? "text-primary hover:bg-primary/10"
                   : "text-mid dark:text-white hover:bg-primary/10 hover:text-primary dark:hover:text-primary"
               }`}
