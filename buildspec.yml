@@ -1,28 +1,43 @@
 version: 0.2
-
 phases:
   install:
+    runtime-versions:
+      nodejs: 18
+      python: 3.9
     commands:
-      # - n latest
-      - n 18.19.0
-      - echo $STAGE
+      - echo Installing dependencies...
+      - npm install -g aws-cdk
+      - pip install -r requirements.txt
       - cd kitsa-main-site-frontend-app
       - npm install --legacy-peer-deps
       - NODE_OPTIONS="--max-old-space-size=8192"
+      - cd ..
   build:
     commands:
-      - ls
+      - echo Building the Next.js application...
+      - cd kitsa-main-site-frontend-app
       - cp ../build-settings/.env.$STAGE .env
       - npm run build
-
+      - cd ..
   post_build:
     commands:
-      - ls
-      - chmod +x ../build-settings/aws-profile-setup.sh
-      - . ../build-settings/aws-profile-setup.sh
-      - ls
-      - aws s3 sync out/ s3://$WEB_HOSTING_BUCKET
-      - aws cloudfront create-invalidation --distribution-id $CLOUD_FRONT_DISTRIBUTION_ID --paths "/*";
+      - echo Deploying with CDK...
+      - chmod +x build-settings/aws-profile-setup.sh
+      - . build-settings/aws-profile-setup.sh
+      
+      # Deploy the CDK stack that includes the ECS Fargate service
+      - cdk deploy -c stage=$STAGE --require-approval never --all
+      
+      # Optional: If you need to store artifacts in S3 as well
+      - aws s3 sync kitsa-main-site-frontend-app/public/ s3://$WEB_HOSTING_BUCKET/public
+      - aws cloudfront create-invalidation --distribution-id $CLOUD_FRONT_DISTRIBUTION_ID --paths "/*"
+      
+      # Output important information
+      - echo Deployment complete!
 artifacts:
   discard-paths: no
   base-directory: $CODEBUILD_SRC_DIR
+cache:
+  paths:
+    - 'node_modules/**/*'
+    - 'kitsa-main-site-frontend-app/node_modules/**/*'
