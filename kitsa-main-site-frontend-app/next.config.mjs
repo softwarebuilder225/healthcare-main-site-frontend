@@ -3,7 +3,7 @@ const nextConfig = {
   images: {
     unoptimized: true, // Disables server-side image optimization
   },
-  trailingSlash: true,
+  trailingSlash: false,
   async redirects() {
     return [
       {

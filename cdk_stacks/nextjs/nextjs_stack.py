@@ -158,7 +158,7 @@ class nextjs_stack(Stack):
             protocol                        =   _elbv2.ApplicationProtocol.HTTP,
             target_type                     =   _elbv2.TargetType.IP,
             health_check                    =   _elbv2.HealthCheck(
-                path                        =   '/health',  # Adjust according to your health check endpoint
+                path                        =   '/api/health', 
                 interval                    =   Duration.seconds(60),
                 timeout                     =   Duration.seconds(30),
                 healthy_threshold_count     =   2,
