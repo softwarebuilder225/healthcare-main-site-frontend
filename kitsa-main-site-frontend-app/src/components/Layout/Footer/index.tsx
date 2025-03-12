@@ -50,7 +50,7 @@ const Footer: FC = () => {
               <ul>
                 <li className="pb-5 flex items-center gap-3">
                   <Link
-                    href="/sites"
+                    href="/sites#pre-screening"
                     className="text-white hover:text-primary text-sm"
                   >
                     Pre-Screening
@@ -58,7 +58,7 @@ const Footer: FC = () => {
                 </li>
                 <li className="pb-5 flex items-center gap-3">
                   <Link
-                    href="/sites"
+                    href="/sites#ark-clinical-trials"
                     className="text-white hover:text-primary text-sm"
                   >
                     ARK Clinical Trials
@@ -77,7 +77,7 @@ const Footer: FC = () => {
               <ul>
                 <li className="pb-5 flex items-center gap-3">
                   <a
-                    href="mailto:contact@kitsa.com"
+                    href="/sponsors#protocol-feasibility"
                     className="text-white hover:text-primary text-sm"
                   >
                     Protocol Feasibility
@@ -85,7 +85,7 @@ const Footer: FC = () => {
                 </li>
                 <li className="pb-5 flex items-center gap-3">
                   <a
-                    href="tel:+19082802100"
+                    href="/sponsors#site-selection"
                     className="text-white hover:text-primary text-sm"
                   >
                     Site Selection
