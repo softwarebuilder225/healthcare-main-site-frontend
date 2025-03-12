@@ -1,67 +1,45 @@
-# Dependencies
+# Version control
+.git
+.github
+.gitignore
+
+**/node_modules
+**/.next
+**/cdk.out
+
+# Node.js
 node_modules
-.pnp
-.pnp.js
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+.npmrc
+.yarn
+.pnp.*
+.npm
 
-# Testing
-coverage
-.nyc_output
+# Next.js build output
+.next/out
+kitsa-main-site-frontend-app/.next/out
+kitsa-main-site-frontend-app/node_modules
 
-# Next.js build outputs
-.next/
-out/
+# Build files
+cdk.out
+*/cdk.out
+.cdk.staging
+*/dist
+*/build
 
-# Production
-build
-dist
-
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# Environment variables
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# Misc
-.DS_Store
-*.pem
-Thumbs.db
-
-# Debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Local Netlify folder
-.netlify
-
-# CDK & AWS related
-cdk.out/
-.cdk.staging/
-cdk.context.json
-.aws-sam/
-
-# Python & Virtual Environments
-__pycache__/
+# Python stuff
+__pycache__
+*/__pycache__
 *.py[cod]
 *$py.class
-.env
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
+*.so
 .Python
+env/
+build/
 develop-eggs/
+dist/
 downloads/
 eggs/
 .eggs/
@@ -69,14 +47,58 @@ lib64/
 parts/
 sdist/
 var/
-wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+.pytest_cache
+.coverage
+htmlcov/
+.tox/
+.nox/
+.venv
+venv/
 
-# Editor & IDE files
-.idea/
-.vscode/
+# Editor files
+.idea
+.vscode
 *.swp
 *.swo
 *~
+.DS_Store
+
+# Environment variables
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+.env.*
+.env.dev
+.env.stg
+.env.prd
+.env.web
+.env.operation
+
+# Logs
+logs
+*.log
+
+# Project-specific
+util/
+cdk.json
+cdk.context.json
+*.md
+README.md
+LICENSE
+package-lock.json
+.npmignore
+
+# Keep the app files but exclude tests and docs
+kitsa-main-site-frontend-app/**/__tests__
+kitsa-main-site-frontend-app/**/tests
+kitsa-main-site-frontend-app/**/docs
+
+# CloudFormation and CDK related files
+template.yaml
+template.yml
+*.template
