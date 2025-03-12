@@ -3,7 +3,6 @@
 import { LayerControls, Layer, MapLayerControlPanelProps } from "@/types/sitefinder";
 import { useState, useEffect, ChangeEvent } from "react";
 
-
 const MapLayerControlPanel = ({
   mapLoaded,
   map,
@@ -138,29 +137,36 @@ const MapLayerControlPanel = ({
   };
 
   return (
-    <div className="absolute top-12 left-2.5 z-10">
-      {/* Layers control button */}
+    <div className="absolute top-2.5 left-0 ml-12 z-10">
+      {/* Select Dynamic Layer dropdown button */}
       <button
         onClick={toggleMenu}
-        className="w-8 h-8 p-0.5 bg-white dark:bg-gray-700 rounded border border-gray-200 dark:border-gray-600 shadow-sm flex items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none"
+        className={`px-3 py-1 bg-white dark:bg-gray-700 rounded border border-gray-200 dark:border-gray-600 shadow-sm flex items-center justify-between gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none ${!mapLoaded ? 'opacity-75 cursor-wait' : ''}`}
       >
-        {mapLoaded ? (
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-5 w-5 text-gray-700 dark:text-gray-200"
-            viewBox="0 0 20 20"
-            fill="currentColor"
-          >
-            <path d="M5 4a1 1 0 00-2 0v7.268a2 2 0 000 3.464V16a1 1 0 102 0v-1.268a2 2 0 000-3.464V4zM11 4a1 1 0 10-2 0v1.268a2 2 0 000 3.464V16a1 1 0 102 0V8.732a2 2 0 000-3.464V4zM16 3a1 1 0 011 1v7.268a2 2 0 010 3.464V16a1 1 0 11-2 0v-1.268a2 2 0 010-3.464V4a1 1 0 011-1z" />
-          </svg>
-        ) : (
-          <div className="w-5 h-5 border-2 border-gray-300 border-t-primary rounded-full animate-spin"></div>
+        <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+          Select Dynamic Layer
+        </span>
+        <svg 
+          xmlns="http://www.w3.org/2000/svg" 
+          className="h-4 w-4 text-gray-700 dark:text-gray-200" 
+          viewBox="0 0 20 20" 
+          fill="currentColor"
+        >
+          <path 
+            fillRule="evenodd" 
+            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" 
+            clipRule="evenodd" 
+          />
+        </svg>
+        
+        {!mapLoaded && (
+          <div className="ml-1 w-4 h-4 border-2 border-gray-300 border-t-primary rounded-full animate-spin"></div>
         )}
       </button>
 
-      {/* Menu */}
+      {/* Dropdown Menu */}
       {isMenuOpen && (
-        <div className="absolute left-0 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-20 min-w-[280px]">
+        <div className="absolute left-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-20 min-w-[280px]">
           <div className="py-1">
             {layers.map((layer, index) => (
               <div key={index} className="flex flex-col">
