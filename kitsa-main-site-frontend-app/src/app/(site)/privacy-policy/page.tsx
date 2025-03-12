@@ -1,6 +1,36 @@
-"use client";
+"use client"
+
 import React from "react";
+import { Metadata } from "next";
 import Image from "next/image";
+
+const metadata: Metadata = {
+  title: "Kitsa",
+  description: "Making clinical trials accessible to anyone, anywhere!",
+  keywords: [
+    "Privacy Policy",
+    "Introduction",
+    "Information We Collect",
+    "How We Use Your Information",
+    "How We Share Your Information",
+    "Data Security",
+    "Your Rights",
+    "International Data Transfers",
+    "Third-Party Links",
+    "Changes to This Privacy Policy",
+    "Contact Us"
+  ],
+  openGraph: {
+    url: "https://kitsa.site",
+    type: "website",
+    title: "Kitsa",
+    description: "Making clinical trials accessible to anyone, anywhere!",
+    images: [],
+  },
+  alternates: {
+    canonical: "https://kitsa.site",
+  },
+};
 
 const PrivacyPolicy = () => {
   return (

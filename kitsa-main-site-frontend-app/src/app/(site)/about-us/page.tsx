@@ -1,6 +1,31 @@
-"use client";
 import React, { FC } from "react";
+import { Metadata } from "next";
 import { LeadershipTeamsData, AdvosoryTeamsData } from "@/app/(site)/data";
+
+export const metadata: Metadata = {
+  title: "Kitsa",
+  description: "Making clinical trials accessible to anyone, anywhere!",
+  keywords: [
+    "Meet Our Team",
+    "Leadership",
+    "Ajay Nyamati",
+    "Rohit Banga",
+    "Advisory",
+    "Tracy Harman Blumenfeld",
+    "Kashinath Yadalam",
+    "Deepak Behera",
+  ],
+  openGraph: {
+    url: "https://kitsa.site",
+    type: "website",
+    title: "Kitsa",
+    description: "Making clinical trials accessible to anyone, anywhere!",
+    images: [],
+  },
+  alternates: {
+    canonical: "https://kitsa.site",
+  },
+};
 
 const AboutUs: FC = () => {
   return (

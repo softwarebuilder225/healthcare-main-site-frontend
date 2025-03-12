@@ -1,8 +1,32 @@
 "use client";
+
 import { useState } from "react";
+import { Metadata } from "next";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import Loader from "@/components/Common/Loader";
+
+const metadata: Metadata = {
+  title: "Kitsa",
+  description: "Making clinical trials accessible to anyone, anywhere!",
+  keywords: [
+    "Get In Touch",
+    "Contact Information",
+    "contact@kitsa.com",
+    "+1 908 280 2100",
+    "200 Connell Dr, Suite 1000, Berkeley Heights, NJ 07922",
+  ],
+  openGraph: {
+    url: "https://kitsa.site",
+    type: "website",
+    title: "Kitsa",
+    description: "Making clinical trials accessible to anyone, anywhere!",
+    images: [],
+  },
+  alternates: {
+    canonical: "https://kitsa.site",
+  },
+};
 
 const Contact = () => {
   const router = useRouter();

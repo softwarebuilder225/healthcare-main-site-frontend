@@ -1,4 +1,4 @@
-"use client";
+import { Metadata } from "next";
 
 import SiteSelectionMain from "./SiteSelection/Main";
 import FindRightSites from "./SiteSelection/FindRightSites";
@@ -7,6 +7,29 @@ import ProtocolFeasibilityMain from "./ProtocolFeasibility/Main";
 import OptimizeTrial from "./ProtocolFeasibility/OptimizeTrial";
 import Kitsa from "./ProtocolFeasibility/Kitsa";
 import PartnerWithKitsa from "./PartnerWithKitsa";
+
+export const metadata: Metadata = {
+  title: "Kitsa",
+  description: "Ensure Trial Success with Data-Driven Site Decisions",
+  keywords: [
+    "Site Selection",
+    "Find the Right Sites, Faster",
+    "Selecting the right site",
+    "Protocol Feasibility",
+    "Day One",
+    "Partner with Kitsa",
+  ],
+  openGraph: {
+    url: "https://kitsa.site",
+    type: "website",
+    title: "Kitsa",
+    description: "Ensure Trial Success with Data-Driven Site Decisions",
+    images: [],
+  },
+  alternates: {
+    canonical: "https://kitsa.site",
+  },
+};
 
 function Sponsors() {
   return (
