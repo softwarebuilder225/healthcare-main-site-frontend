@@ -1,10 +1,9 @@
 version: 0.2
-
 phases:
   install:
+    runtime-versions:
+      nodejs: 18
     commands:
-      # - n latest
-      - n 18.19.0
       - echo $STAGE
       - cd kitsa-main-site-frontend-app
       - npm install --legacy-peer-deps
@@ -20,9 +19,23 @@ phases:
       - ls
       - chmod +x ../build-settings/aws-profile-setup.sh
       - . ../build-settings/aws-profile-setup.sh
-      - ls
-      - aws s3 sync out/ s3://$WEB_HOSTING_BUCKET
-      - aws cloudfront create-invalidation --distribution-id $CLOUD_FRONT_DISTRIBUTION_ID --paths "/*";
+      # For NextJS SSR deployment, we need to package the entire .next directory, node_modules, and config files
+      - mkdir -p deployment
+      - cp -r .next deployment/
+      - cp -r public deployment/
+      - cp next.config.js deployment/
+      - cp package.json deployment/
+      - cp package-lock.json deployment/
+      - mkdir -p deployment/node_modules
+      # Only copy production dependencies that NextJS needs to run
+      - npm ci --production --prefix deployment
+      # Create zip file for Lambda or EC2 deployment
+      - cd deployment && zip -r ../nextjs-app.zip .
+      # If still using S3 for static assets, sync those
+      - cd ..
+      - aws s3 sync public/ s3://$WEB_HOSTING_BUCKET/public
+      - aws s3 cp nextjs-app.zip s3://$WEB_HOSTING_BUCKET/deploy/nextjs-app.zip
+      - aws cloudfront create-invalidation --distribution-id $CLOUD_FRONT_DISTRIBUTION_ID --paths "/*"
 artifacts:
   discard-paths: no
   base-directory: $CODEBUILD_SRC_DIR
