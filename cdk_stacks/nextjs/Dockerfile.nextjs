@@ -7,7 +7,7 @@ WORKDIR /app
 COPY kitsa-main-site-frontend-app/package*.json ./
 
 # Install dependencies
-RUN npm ci
+RUN npm install
 
 # Copy only the necessary source files
 COPY kitsa-main-site-frontend-app/ ./
