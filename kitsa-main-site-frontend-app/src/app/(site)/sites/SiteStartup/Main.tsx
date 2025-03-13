@@ -17,11 +17,11 @@ const ARKClinicalTrial = () => {
             />
           </div>
           <h2 className="text-4-5xl font-semibold text-high dark:text-white mx-auto hidden sm:block">
-            <span className="text-primary">Site Startup:</span> ARK Clinical
+            <span className="text-primary">Site Startup -</span> ARK Clinical
             Trials
           </h2>
           <h2 className="text-2xl font-semibold text-high dark:text-white mx-auto block sm:hidden">
-            <span className="text-primary">Site Startup:</span> ARK Clinical
+            <span className="text-primary">Site Startup -</span> ARK Clinical
             Trials
           </h2>
           <p className="text-mid dark:text-gray/300 text-base sm:text-lg/8 font-normal mb-3 mt-5 lg:max-w-70% mx-auto">

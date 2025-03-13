@@ -66,7 +66,7 @@ const Contact = () => {
             Get <span style={{ color: "#309ce1" }}>In Touch</span>
           </h2>
           <p className="text-high dark:text-white text-base/8 font-normal mb-3 mt-5">
-            We'd love to talk about how we can help you.
+            We'd love to talk about how we can help you
           </p>
         </div>
         <form onSubmit={handleSubmit}>
@@ -77,6 +77,9 @@ const Contact = () => {
               {/* First Name and Last Name on one line */}
               <div className="flex flex-col gap-4 mb-[22px]">
                 <div className="flex-1 mb-4">
+                  <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                    First Name <span className="text-red-500">*</span>
+                  </label>
                   <input
                     type="text"
                     placeholder="First Name"
@@ -86,6 +89,9 @@ const Contact = () => {
                   />
                 </div>
                 <div className="flex-1">
+                  <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                    Last Name <span className="text-red-500">*</span>
+                  </label>
                   <input
                     type="text"
                     placeholder="Last Name"
@@ -98,6 +104,9 @@ const Contact = () => {
 
               {/* Email with icon */}
               <div className="mb-[22px] relative">
+                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                  Email <span className="text-red-500">*</span>
+                </label>
                 <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -120,6 +129,9 @@ const Contact = () => {
 
               {/* Company Name with icon */}
               <div className="mb-[22px] relative">
+                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                  Company Name <span className="text-red-500">*</span>
+                </label>
                 <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -145,6 +157,9 @@ const Contact = () => {
 
               {/* Role Dropdown */}
               <div className="mb-[22px] relative">
+                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                  Role <span className="text-red-500">*</span>
+                </label>
                 <select
                   name="role"
                   required
@@ -154,8 +169,9 @@ const Contact = () => {
                   <option value="" disabled className="text-gray-400">
                     Select your role
                   </option>
-                  <option value="Healthcare">Healthcare</option>
-                  <option value="Provider">Provider</option>
+                  <option value="HealthcareProvider">
+                    Healthcare Provider
+                  </option>
                   <option value="PI/Clinical Research Staff">
                     PI/Clinical Research Staff
                   </option>
@@ -176,6 +192,9 @@ const Contact = () => {
 
               {/* Message Text Area */}
               <div className="mb-[22px]">
+                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                  Message <span className="text-red-500">*</span>
+                </label>
                 <textarea
                   placeholder="Write message"
                   name="message"
@@ -420,6 +439,9 @@ const Contact = () => {
               {/* First Name and Last Name on one line */}
               <div className="flex gap-4 mb-[22px]">
                 <div className="flex-1">
+                  <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                    First Name <span className="text-red-500">*</span>
+                  </label>
                   <input
                     type="text"
                     placeholder="First Name"
@@ -429,6 +451,9 @@ const Contact = () => {
                   />
                 </div>
                 <div className="flex-1">
+                  <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                    Last Name <span className="text-red-500">*</span>
+                  </label>
                   <input
                     type="text"
                     placeholder="Last Name"
@@ -441,7 +466,10 @@ const Contact = () => {
 
               {/* Email with icon */}
               <div className="mb-[22px] relative">
-                <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                  Email <span className="text-red-500">*</span>
+                </label>
+                <div className="absolute top-10 left-0 flex items-center pl-3 pointer-events-none">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     className="h-5 w-5 text-gray-400"
@@ -463,7 +491,10 @@ const Contact = () => {
 
               {/* Company Name with icon */}
               <div className="mb-[22px] relative">
-                <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                  Company Name <span className="text-red-500">*</span>
+                </label>
+                <div className="absolute top-10 left-0 flex items-center pl-3 pointer-events-none">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     className="h-5 w-5 text-gray-400"
@@ -488,6 +519,9 @@ const Contact = () => {
 
               {/* Role Dropdown */}
               <div className="mb-[22px] relative">
+                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                  Role <span className="text-red-500">*</span>
+                </label>
                 <select
                   name="role"
                   required
@@ -497,8 +531,9 @@ const Contact = () => {
                   <option value="" disabled className="text-gray-400">
                     Select your role
                   </option>
-                  <option value="Healthcare">Healthcare</option>
-                  <option value="Provider">Provider</option>
+                  <option value="HealthcareProvider">
+                    Healthcare Provider
+                  </option>
                   <option value="PI/Clinical Research Staff">
                     PI/Clinical Research Staff
                   </option>
@@ -506,7 +541,7 @@ const Contact = () => {
                   <option value="Patient">Patient</option>
                   <option value="Other">Other</option>
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-400">
+                <div className="pointer-events-none absolute top-10 right-0 flex items-center px-3 text-gray-400">
                   <svg
                     className="fill-current h-4 w-4"
                     xmlns="http://www.w3.org/2000/svg"
@@ -519,6 +554,9 @@ const Contact = () => {
 
               {/* Message Text Area */}
               <div className="">
+                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                  Message <span className="text-red-500">*</span>
+                </label>
                 <textarea
                   placeholder="Write message"
                   name="message"

@@ -77,7 +77,7 @@ const AboutUs: FC = () => {
                   <p className="text-primary text-base font-normal mb-3">
                     {item.role}
                   </p>
-                  <p className="text-high dark:text-white md:text-base font-normal mb-10 mt-2">
+                  <p className="text-high dark:text-white md:text-base font-normal mb-10 mt-2 text-start">
                     {item.bio}
                   </p>
                 </div>
@@ -116,7 +116,7 @@ const AboutUs: FC = () => {
                   <p className="text-primary text-base font-normal mb-3">
                     {item.role}
                   </p>
-                  <p className="text-high dark:text-white md:text-base font-normal mb-10 mt-2">
+                  <p className="text-high dark:text-white md:text-base font-normal mb-10 mt-2 text-start">
                     {item.bio}
                   </p>
                 </div>

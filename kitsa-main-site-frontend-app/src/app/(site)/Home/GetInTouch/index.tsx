@@ -140,7 +140,7 @@ const GetInTouch = () => {
                   <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
                     Company <span className="text-red-500">*</span>
                   </label>
-                  <div className="absolute top-[30px] left-0 flex items-center pl-3 pointer-events-none">
+                  <div className="absolute top-[49px] transform -translate-y-1/2 left-0 flex items-center pl-3 pointer-events-none">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       className="h-5 w-5 text-gray-400"
@@ -171,7 +171,7 @@ const GetInTouch = () => {
                   <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
                     Email <span className="text-red-500">*</span>
                   </label>
-                  <div className="absolute top-[30px] left-0 flex items-center pl-3 pointer-events-none">
+                  <div className="absolute top-[49px] transform -translate-y-1/2 left-0 flex items-center pl-3 pointer-events-none">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       className="h-5 w-5 text-gray-400"
@@ -205,8 +205,9 @@ const GetInTouch = () => {
                     <option value="" disabled className="text-gray-400">
                       Select your role
                     </option>
-                    <option value="Healthcare">Healthcare</option>
-                    <option value="Provider">Provider</option>
+                    <option value="HealthcareProvider">
+                      Healthcare Provider
+                    </option>
                     <option value="PI/Clinical Research Staff">
                       PI/Clinical Research Staff
                     </option>
@@ -214,7 +215,7 @@ const GetInTouch = () => {
                     <option value="Patient">Patient</option>
                     <option value="Other">Other</option>
                   </select>
-                  <div className="pointer-events-none absolute inset-y-0 right-0 top-[30px] flex items-center px-3 text-gray-400">
+                  <div className="pointer-events-none absolute top-[49px] transform -translate-y-1/2 right-0 flex items-center px-3 text-gray-400">
                     <svg
                       className="fill-current h-4 w-4"
                       xmlns="http://www.w3.org/2000/svg"

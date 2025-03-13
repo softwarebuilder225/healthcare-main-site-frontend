@@ -9,7 +9,7 @@ const FindRightSites = () => {
           {/* Left side content - visible on medium and large screens */}
           <div className="lg:col-span-6 flex flex-col justify-center p-6 hidden sm:flex">
             <h2 className="text-2-5xl font-semibold text-high dark:text-white text-center sm:text-start leading-tight lg:leading-tight hidden sm:block">
-              Find the Right Sites, Faster ⚡
+              Find the Right Sites Faster ⚡
             </h2>
             <div className="mt-auto w-full flex justify-end">
               <img
@@ -32,7 +32,7 @@ const FindRightSites = () => {
                 }}
               >
                 <h3 className="text-primary text-base font-medium mb-2">
-                  Why It Matters:
+                  Why It Matters
                 </h3>
                 <p className="text-mid text-base dark:text-gray-300">
                   By leveraging our Site Finder, sponsors can confidently select
@@ -46,7 +46,7 @@ const FindRightSites = () => {
           {/* Same content for small screens only - at the top */}
           <div className="flex flex-col justify-center sm:hidden">
             <h2 className="text-2xl font-semibold text-high dark:text-white text-center leading-tight">
-              Find the Right Sites, Faster ⚡
+              Find the Right Sites Faster ⚡
             </h2>
             <div className="mt-auto w-full flex justify-end">
               <img
@@ -102,7 +102,7 @@ const FindRightSites = () => {
               }}
             >
               <h3 className="text-primary text-base font-medium mb-2">
-                Why It Matters:
+                Why It Matters
               </h3>
               <p className="text-mid text-base dark:text-gray-300">
                 By leveraging our Site Finder, sponsors can confidently select

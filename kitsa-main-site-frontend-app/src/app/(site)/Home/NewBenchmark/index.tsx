@@ -16,7 +16,7 @@ const NewBenchmark = () => {
           >
             Here’s how Kitsa Seeker sets <br />
             <span className="text-primary">a New Benchmark</span> in Clinical
-            Trial Recruitment:
+            Trial Recruitment
           </h2>
           <h2
             className="text-2-5xl font-semibold text-high dark:text-white block sm:hidden"
@@ -24,7 +24,7 @@ const NewBenchmark = () => {
           >
             Here’s how Kitsa Seeker sets <br />
             <span className="text-primary">a New Benchmark</span> in Clinical
-            Trial Recruitment:
+            Trial Recruitment
           </h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-2 px-6 mb-2">

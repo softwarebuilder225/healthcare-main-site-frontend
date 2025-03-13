@@ -24,7 +24,7 @@ const Landing = () => {
             <p className="text-low dark:text-white/50 text-base font-normal mb-10 text-start">
               Just <span className="text-primary">3%</span> of the nation's
               physicians and patients take part in clinical trial research that
-              leads to new therapies. Nearly 80% of clinical trials fail to meet
+              leads to new therapies. Nearly <span className="text-primary">80%</span> of clinical trials fail to meet
               enrollment timelines often contributing to costly delays.
             </p>
 

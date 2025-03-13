@@ -56,7 +56,7 @@ const OptimizeTrial = () => {
                 }}
               >
                 <h3 className="text-primary text-base font-medium mb-2">
-                  Why It Matters:
+                  Why It Matters
                 </h3>
                 <p className="text-mid text-base dark:text-gray-300">
                   An optimized protocol means fewer amendments, faster
@@ -141,7 +141,7 @@ const OptimizeTrial = () => {
               }}
             >
               <h3 className="text-primary text-base font-medium mb-2">
-                Why It Matters:
+                Why It Matters
               </h3>
               <p className="text-mid text-base dark:text-gray-300">
                 An optimized protocol means fewer amendments, faster enrollment,

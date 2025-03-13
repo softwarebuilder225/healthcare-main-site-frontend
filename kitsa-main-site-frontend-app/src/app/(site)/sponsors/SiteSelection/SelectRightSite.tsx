@@ -2,17 +2,17 @@
 
 const textData = [
   {
-    title: "Comprehensive Site Profiles:",
+    title: "Comprehensive Site Profiles",
     description:
       "View past and ongoing trials conducted at each site, investigator experience, and recruitment history.",
   },
   {
-    title: "Demographic & SDOH Data:",
+    title: "Demographic & SDOH Data",
     description:
       "Gain insights into the socioeconomic and demographic characteristics of the site's surrounding area.",
   },
   {
-    title: "Real-World Evidence (RWE) Integration:",
+    title: "Real-World Evidence (RWE) Integration",
     description:
       "Understand patient populations and disease prevalence in target locations.",
   },
@@ -78,7 +78,7 @@ const SelectRightSite = () => {
                 </div>
                 <div>
                   <h3 className="text-high text-base font-semibold dark:text-white mb-1">
-                    Kitsa-Enabled Site Advantage:
+                    Kitsa-Enabled Site Advantage
                   </h3>
                   <p className="text-low dark:text-gray-300 text-sm">
                     Access{" "}
@@ -115,7 +115,7 @@ const SelectRightSite = () => {
               </div>
               <div>
                 <h3 className="text-high text-base font-semibold dark:text-white mb-1">
-                  Kitsa-Enabled Site Advantage:
+                  Kitsa-Enabled Site Advantage
                 </h3>
                 <p className="text-low dark:text-gray-300 text-sm">
                   Access{" "}

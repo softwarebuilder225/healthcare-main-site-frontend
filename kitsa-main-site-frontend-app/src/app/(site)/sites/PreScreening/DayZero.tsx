@@ -48,7 +48,7 @@ const PreScreeningDayZero = () => {
                 </div>
                 <h3 className="text-base font-medium">AI-Powered</h3>
                 <p className="text-low dark:text-gray-300 text-xs mt-1">
-                  Identify eligible patients with 90%+ accuracy.
+                  Identify eligible patients with over 90% accuracy
                 </p>
               </div>
 
@@ -65,7 +65,7 @@ const PreScreeningDayZero = () => {
                   Experienced CRC Validation
                 </h3>
                 <p className="text-low dark:text-gray-300 text-xs mt-1">
-                  Human in the loop ensures reliability.
+                  Human in the loop ensures reliability
                 </p>
               </div>
 
@@ -82,7 +82,7 @@ const PreScreeningDayZero = () => {
                   Seamless EHR Integration
                 </h3>
                 <p className="text-low dark:text-gray-300 text-xs mt-1">
-                  Connect directly with your EHR system.
+                  Connect directly with your EHR system
                 </p>
               </div>
 
@@ -127,7 +127,7 @@ const PreScreeningDayZero = () => {
                 AI-Powered
               </h3>
               <p className="text-xs text-low dark:text-gray-300">
-                Identify eligible patients with 90%+ accuracy.
+                Identify eligible patients with over 90% accuracy
               </p>
             </div>
 
@@ -151,7 +151,7 @@ const PreScreeningDayZero = () => {
                 Experienced CRC Validation
               </h3>
               <p className="text-xs text-low dark:text-gray-300">
-                Human in the loop ensures reliability.
+                Human in the loop ensures reliability
               </p>
             </div>
 
@@ -175,7 +175,7 @@ const PreScreeningDayZero = () => {
                 Seamless EHR Integration
               </h3>
               <p className="text-xs text-low dark:text-gray-300">
-                Connect directly with your EHR system.
+                Connect directly with your EHR system
               </p>
             </div>
 
