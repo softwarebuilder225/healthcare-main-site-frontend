@@ -127,7 +127,7 @@ const Mapbox = ({ setLayerName, setLayerData, setDrawerOpen }: MapboxProps) => {
   }, []);
 
   return (
-    <div className="relative" style={{ height: "calc(100vh - 92px)" }}>
+    <div className="relative" style={{ height: "calc(100vh - 113px)" }}>
       <div
         ref={mapContainerRef}
         className="map-container absolute top-0 w-full"

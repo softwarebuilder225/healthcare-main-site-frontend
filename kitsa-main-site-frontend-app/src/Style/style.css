@@ -40,6 +40,10 @@
   height: 100%; /* Ensure the map takes the remaining height */
 }
 
+.mt-113 {
+  margin-top: 113px;
+}
+
 .box-shadow-card {
   box-shadow: -2px 0px 5px #0000002e;
   padding: 30px;

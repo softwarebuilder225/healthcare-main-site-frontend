@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 // src/components/Layout/Header/index.tsx
 import { useEffect, useRef, useState } from "react";
@@ -46,7 +46,7 @@ const Header: React.FC = () => {
 
   return (
     <header
-      className="header fixed top-0 z-40 w-full shadow-sm bg-white dark:bg-gray-600"
+      className="header fixed top-0 z-50 w-full shadow-sm bg-white dark:bg-gray-600"
       style={{ height: "76px" }}
     >
       <div className="h-full flex items-center">
@@ -123,7 +123,7 @@ const Header: React.FC = () => {
 
       {/* Mobile Menu Overlay */}
       {navbarOpen && (
-        <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-40" />
+        <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-50" />
       )}
 
       {/* Mobile Menu Panel */}

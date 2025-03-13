@@ -1,9 +1,9 @@
 import { Inter } from "next/font/google";
 import "@fontsource/inter";
 import type { Viewport, Metadata } from "next";
-import { GoogleTagManager } from "@next/third-parties/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { ThemeProvider } from "next-themes";
+
 import "./globals.css";
 import "../Style/style.css";
 import Header from "@/components/Layout/Header";
