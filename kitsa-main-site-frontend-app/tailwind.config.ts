@@ -14,7 +14,6 @@ const config: Config = {
       },
       colors: {
         primary: "#3395FF",
-        grey: "#363636",
       },
       spacing: {
         "60%": "60%",

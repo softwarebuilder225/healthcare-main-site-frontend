@@ -7,21 +7,19 @@ const Landing = () => {
       <div className="container mx-auto px-4 pt-0 sm:pt-10">
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <div className="col-span-6" style={{ padding: "5.82% 0" }}>
-            <h2
-              className="text-h2 font-semibold mb-5 text-high dark:text-white text-start text-center hidden sm:block"
-              style={{ lineHeight: "120%" }}
+            <h1
+              className="text-h1 font-bold text-high dark:text-white text-start mb-5 hidden sm:block"
             >
               Making <span className="text-primary">clinical trials</span>{" "}
               accessible to anyone, anywhere!
-            </h2>
-            <h2
-              className="text-2-5xl font-semibold mb-5 text-high dark:text-white text-start block sm:hidden"
-              style={{ lineHeight: "120%" }}
+            </h1>
+            <h1
+              className="text-h3 font-semibold mb-5 text-high dark:text-white text-start block sm:hidden"
             >
               Making <span className="text-primary">clinical trials</span>{" "}
               accessible to anyone, anywhere!
-            </h2>
-            <p className="text-low dark:text-white/50 text-base font-normal mb-10 text-start">
+            </h1>
+            <p className="text-body-lg font-normal text-low dark:text-white/50 text-start mb-10">
               Just <span className="text-primary">3%</span> of the nation's
               physicians and patients take part in clinical trial research that
               leads to new therapies. Nearly <span className="text-primary">80%</span> of clinical trials fail to meet

@@ -11,20 +11,24 @@ const ARKClinicalTrial = () => {
             <Image
               src="/images/Sites/ark-logo.png"
               alt="ark-png"
-              width={231}
-              height={41}
+              width={223}
+              height={40}
               className="max-w-full object-contain"
             />
           </div>
-          <h2 className="text-4-5xl font-semibold text-high dark:text-white mx-auto hidden sm:block">
+          <h2 className="text-h2 font-bold text-dark-gray dark:text-white mx-auto hidden sm:block">
             <span className="text-primary">Site Startup -</span> ARK Clinical
             Trials
           </h2>
-          <h2 className="text-2xl font-semibold text-high dark:text-white mx-auto block sm:hidden">
+          <h2 className="text-28 font-semibold text-dark-gray dark:text-white mx-auto block sm:hidden">
             <span className="text-primary">Site Startup -</span> ARK Clinical
             Trials
           </h2>
-          <p className="text-mid dark:text-gray/300 text-base sm:text-lg/8 font-normal mb-3 mt-5 lg:max-w-70% mx-auto">
+          <p className="text-body-lg font-normal text-mid dark:text-gray/300 mb-3 mt-5 lg:max-w-70% mx-auto hidden sm:block">
+            Lowering the barriers for community practices and research sites by
+            seamlessly integrating clinical trials into clinical care.
+          </p>
+          <p className="text-body font-normal text-mid dark:text-gray/300 mb-3 mt-5 lg:max-w-70% mx-auto block sm:hidden">
             Lowering the barriers for community practices and research sites by
             seamlessly integrating clinical trials into clinical care.
           </p>

@@ -30,13 +30,18 @@ const ARKOurExpertise = () => {
       <section className="relative pb-4 pt-12 sm:py-16">
         <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
           <div className="text-center mb-14 mx-auto lg:max-w-60% px-6">
-            <h2 className="text-2-5xl font-semibold text-high dark:text-white mx-auto hidden sm:block">
+            <h3 className="text-h3 font-bold text-high dark:text-white mx-auto hidden sm:block">
               Our Expertise
-            </h2>
-            <h2 className="text-2xl font-semibold text-high dark:text-white mx-auto block sm:hidden">
+            </h3>
+            <h4 className="text-h4 font-semibold text-high dark:text-white mx-auto block sm:hidden">
               Our Expertise
-            </h2>
-            <p className="text-low dark:text-gray-300 text-sm font-normal mb-3 mt-5">
+            </h4>
+            <p className="text-body font-normal text-low dark:text-gray-300 mb-3 mt-5 hidden sm:block">
+              With over 625+ clinical trials worth of experience combined, our
+              team of researchers and AI-powered tools are here to guide your
+              journey.
+            </p>
+            <p className="text-base font-normal text-low dark:text-gray-300 mb-3 mt-5 block sm:hidden">
               With over 625+ clinical trials worth of experience combined, our
               team of researchers and AI-powered tools are here to guide your
               journey.
@@ -46,9 +51,8 @@ const ARKOurExpertise = () => {
             {expertiseCards.map((card, index) => (
               <div
                 key={index}
-                className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 h-40 flex flex-col"
+                className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 flex flex-col h-auto sm:h-48 md:h-48 lg:h-[195px]"
                 style={{
-                  height: "158px",
                   padding: "24px 16px",
                   borderRadius: "8px",
                 }}
@@ -60,8 +64,16 @@ const ARKOurExpertise = () => {
                     className="w-auto h-auto max-w-[40px] max-h-[40px]"
                   />
                 </div>
-                <h3 className="text-mid text-base font-medium mb-1">{card.title}</h3>
-                <p className="text-low dark:text-gray-300 text-xs">
+                <h3 className="text-body-lg font-bold text-mid mb-1 hidden sm:block">
+                  {card.title}
+                </h3>
+                <h3 className="text-body font-medium text-mid mb-1 block sm:hidden">
+                  {card.title}
+                </h3>
+                <p className="text-body text-mid dark:text-gray-300 hidden sm:block">
+                  {card.description}
+                </p>
+                <p className="text-body-sm text-low dark:text-gray-300 block sm:hidden">
                   {card.description}
                 </p>
               </div>

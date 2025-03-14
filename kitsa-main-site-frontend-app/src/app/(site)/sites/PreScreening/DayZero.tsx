@@ -7,14 +7,14 @@ const PreScreeningDayZero = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
           {/* Heading - shown on all screen sizes */}
           <div className="lg:col-span-6 flex flex-col justify-center p-6">
-            <h2 className="text-2-5xl font-semibold text-high dark:text-white text-center sm:text-start leading-tight lg:leading-tight hidden sm:block">
+            <h3 className="text-h3 font-bold text-high dark:text-white leading-tight lg:leading-tight hidden sm:block">
               How do we match Clinical Trials with the Right Patients on{" "}
               <span className="text-primary">Day Zero</span>?
-            </h2>
-            <h2 className="text-2xl font-semibold text-high dark:text-white text-center sm:text-start leading-tight lg:leading-tight block sm:hidden">
+            </h3>
+            <h4 className="text-h4 font-semibold text-high dark:text-white text-center leading-tight lg:leading-tight block sm:hidden">
               How do we match Clinical Trials with the Right Patients on{" "}
               <span className="text-primary">Day Zero</span>?
-            </h2>
+            </h4>
             <div className="mt-auto w-full flex justify-end">
               <img
                 src="/images/line-stroke.svg"
@@ -39,66 +39,66 @@ const PreScreeningDayZero = () => {
 
               {/* Card 1 - Top Left */}
               <div className="p-4 flex flex-col justify-center">
-                <div className="text-2xl mb-3">
+                <div className="mb-3">
                   <img
                     src="/images/Sites/day-zero-icon-1.svg"
                     alt="AI-Powered Icon"
                     className="w-auto h-auto max-w-[40px] max-h-[40px]"
                   />
                 </div>
-                <h3 className="text-base font-medium">AI-Powered</h3>
-                <p className="text-low dark:text-gray-300 text-xs mt-1">
+                <h3 className="text-body-lg font-bold text-mid">AI-Powered</h3>
+                <p className="text-body-sm text-low dark:text-gray-300 mt-1">
                   Identify eligible patients with over 90% accuracy
                 </p>
               </div>
 
               {/* Card 2 - Top Right */}
               <div className="p-4 flex flex-col justify-center">
-                <div className="text-2xl mb-3">
+                <div className="mb-3">
                   <img
                     src="/images/Sites/day-zero-icon-2.svg"
                     alt="CRC Validation Icon"
                     className="w-auto h-auto max-w-[40px] max-h-[40px]"
                   />
                 </div>
-                <h3 className="text-base font-medium">
+                <h3 className="text-body-lg font-bold text-mid">
                   Experienced CRC Validation
                 </h3>
-                <p className="text-low dark:text-gray-300 text-xs mt-1">
+                <p className="text-body-sm text-low dark:text-gray-300 mt-1">
                   Human in the loop ensures reliability
                 </p>
               </div>
 
               {/* Card 3 - Bottom Left */}
               <div className="p-4 flex flex-col justify-center">
-                <div className="text-2xl mb-3">
+                <div className="mb-3">
                   <img
                     src="/images/Sites/day-zero-icon-3.svg"
                     alt="EHR Integration Icon"
                     className="w-auto h-auto max-w-[40px] max-h-[40px]"
                   />
                 </div>
-                <h3 className="text-base font-medium">
+                <h3 className="text-body-lg font-bold text-mid">
                   Seamless EHR Integration
                 </h3>
-                <p className="text-low dark:text-gray-300 text-xs mt-1">
+                <p className="text-body-sm text-low dark:text-gray-300 mt-1">
                   Connect directly with your EHR system
                 </p>
               </div>
 
               {/* Card 4 - Bottom Right */}
               <div className="p-4 flex flex-col justify-center">
-                <div className="text-2xl mb-3">
+                <div className="mb-3">
                   <img
                     src="/images/Sites/day-zero-icon-4.svg"
                     alt="HIPAA Compliant Icon"
                     className="w-auto h-auto max-w-[40px] max-h-[40px]"
                   />
                 </div>
-                <h3 className="text-base font-medium">
+                <h3 className="text-body-lg font-bold text-mid">
                   HIPAA Compliant Platform
                 </h3>
-                <p className="text-low dark:text-gray-300 text-xs mt-1">
+                <p className="text-body-sm text-low dark:text-gray-300 mt-1">
                   Secure by Design
                 </p>
               </div>
@@ -116,14 +116,14 @@ const PreScreeningDayZero = () => {
                 borderRadius: "8px",
               }}
             >
-              <div className="text-2xl mb-3">
+              <div className="mb-3">
                 <img
                   src="/images/Sites/day-zero-icon-1.svg"
                   alt="AI-Powered Icon"
                   className="w-auto h-auto max-w-[40px] max-h-[40px]"
                 />
               </div>
-              <h3 className="text-base font-medium text-high dark:text-white mb-1">
+              <h3 className="text-base font-medium text-mid dark:text-white mb-1">
                 AI-Powered
               </h3>
               <p className="text-xs text-low dark:text-gray-300">
@@ -140,14 +140,14 @@ const PreScreeningDayZero = () => {
                 borderRadius: "8px",
               }}
             >
-              <div className="text-2xl mb-3">
+              <div className="mb-3">
                 <img
                   src="/images/Sites/day-zero-icon-2.svg"
                   alt="CRC Validation Icon"
                   className="w-auto h-auto max-w-[40px] max-h-[40px]"
                 />
               </div>
-              <h3 className="text-base font-medium text-high dark:text-white mb-1">
+              <h3 className="text-base font-medium text-mid dark:text-white mb-1">
                 Experienced CRC Validation
               </h3>
               <p className="text-xs text-low dark:text-gray-300">
@@ -164,14 +164,14 @@ const PreScreeningDayZero = () => {
                 borderRadius: "8px",
               }}
             >
-              <div className="text-2xl mb-3">
+              <div className="mb-3">
                 <img
                   src="/images/Sites/day-zero-icon-3.svg"
                   alt="EHR Integration Icon"
                   className="w-auto h-auto max-w-[40px] max-h-[40px]"
                 />
               </div>
-              <h3 className="text-base font-medium text-high dark:text-white mb-1">
+              <h3 className="text-base font-medium text-mid dark:text-white mb-1">
                 Seamless EHR Integration
               </h3>
               <p className="text-xs text-low dark:text-gray-300">
@@ -188,14 +188,14 @@ const PreScreeningDayZero = () => {
                 borderRadius: "8px",
               }}
             >
-              <div className="text-2xl mb-3">
+              <div className="mb-3">
                 <img
                   src="/images/Sites/day-zero-icon-4.svg"
                   alt="HIPAA Compliant Icon"
                   className="w-auto h-auto max-w-[40px] max-h-[40px]"
                 />
               </div>
-              <h3 className="text-base font-medium text-high dark:text-white mb-1">
+              <h3 className="text-base font-medium text-mid dark:text-white mb-1">
                 HIPAA Compliant Platform
               </h3>
               <p className="text-xs text-low dark:text-gray-300">

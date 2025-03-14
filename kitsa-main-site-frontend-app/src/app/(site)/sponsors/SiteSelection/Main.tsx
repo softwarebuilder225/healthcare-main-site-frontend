@@ -5,15 +5,18 @@ const SiteSelectionMain = () => {
     <section className="main-section" id="site-selection">
       <div className="container mx-auto px-4 flex flex-col items-center mt-14">
         <div className="text-center mb-14 w-full max-w-4xl">
-          <h2 className="text-4-5xl font-semibold text-high dark:text-white hidden sm:block">
+          <h2 className="text-h2 font-bold text-high dark:text-white hidden sm:block">
             <span className="text-primary">Site Selection -</span> Unparalleled
             Insights
           </h2>
-          <h2 className="text-2xl font-semibold text-high dark:text-white block sm:hidden">
+          <h3 className="text-28 font-semibold text-high dark:text-white block sm:hidden">
             <span className="text-primary">Site Selection -</span> Unparalleled
             Insights
-          </h2>
-          <p className="text-low dark:text-gray/300 text-base sm:text-lg/8 font-normal mb-3 mt-5 mx-auto max-w-2xl">
+          </h3>
+          <p className="text-body-lg text-low dark:text-gray/300 mb-3 mt-5 mx-auto max-w-2xl hidden sm:block">
+            Ensure Trial Success with Data-Driven Site Decisions
+          </p>
+          <p className="text-base font-normal text-low dark:text-gray/300 mb-3 mt-5 mx-auto max-w-2xl block sm:hidden">
             Ensure Trial Success with Data-Driven Site Decisions
           </p>
           <div className="flex justify-center mt-6">

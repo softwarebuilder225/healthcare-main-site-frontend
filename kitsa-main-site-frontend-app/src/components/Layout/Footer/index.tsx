@@ -132,7 +132,7 @@ const Footer: FC = () => {
         </div>
 
         {/* Bottom section with logo, copyright, and social links */}
-        <div className="border-t border-grey/15 border-white/15 py-6 md:py-10">
+        <div className="border-t border-gray/15 border-white/15 py-6 md:py-10">
           {/* For medium and large screens - horizontal layout */}
           <div className="hidden md:flex justify-between items-center">
             <div className="flex flex-wrap justify-center items-center">
@@ -152,12 +152,12 @@ const Footer: FC = () => {
                   />
                 </div>
               </Link>
-              <p className="text-sm text-white px-5 border-r border-grey/15 border-white/15">
+              <p className="text-sm text-white px-5 border-r border-gray/15 border-white/15">
                 © 2025 Kitsa Inc. All Rights Reserved
               </p>
               <Link
                 href="/privacy-policy/"
-                className="text-sm text-white px-5 border-r border-grey/15 border-white/15 hover:text-primary"
+                className="text-sm text-white px-5 border-r border-gray/15 border-white/15 hover:text-primary"
                 target="_blank"
                 rel="noopener noreferrer"
               >

@@ -16,6 +16,11 @@ const textData = [
     description:
       "Understand patient populations and disease prevalence in target locations.",
   },
+  {
+    title: "Kitsa-Enabled Site Advantage",
+    description:
+      "Access real-time data on eligible patients for your protocol, helping you identify high-potential sites with lower competition.",
+  },
 ];
 
 const SelectRightSite = () => {
@@ -25,10 +30,10 @@ const SelectRightSite = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
           {/* Left side content - visible on medium and large screens */}
           <div className="lg:col-span-6 flex flex-col justify-center p-6 hidden sm:flex">
-            <h2 className="text-2-5xl font-semibold text-primary text-center sm:text-start leading-tight lg:leading-tight hidden sm:block">
+            <h3 className="text-h3 font-semibold text-primary leading-tight lg:leading-tight">
               Selecting the right site is key to a trial's success
-            </h2>
-            <p className="text-low dark:text-gray-300 text-sm font-normal mb-10 mt-4 text-center sm:text-start">
+            </h3>
+            <p className="text-body-lg font-normal text-low dark:text-gray-300 mb-10 mt-4">
               Kitsa merges open-source and proprietary data into an interactive
               map, helping sponsors pinpoint top-performing sites.
             </p>
@@ -46,10 +51,10 @@ const SelectRightSite = () => {
           </div>
           {/* Same content for small screens only - at the top */}
           <div className="flex flex-col justify-center sm:hidden">
-            <h2 className="text-2xl font-semibold text-primary dark:text-white text-center leading-tight">
+            <h4 className="text-h4 font-semibold text-primary dark:text-white text-center leading-tight">
               Selecting the right site is key to a trial's success
-            </h2>
-            <p className="text-low dark:text-white text-sm font-normal mb-0 md:mb-10 mt-4 text-center">
+            </h4>
+            <p className="text-body-sm font-normal text-low dark:text-white mb-0 md:mb-10 mt-4 text-center">
               Kitsa merges open-source and proprietary data into an interactive
               map, helping sponsors pinpoint top-performing sites.
             </p>
@@ -63,33 +68,15 @@ const SelectRightSite = () => {
                     <div className="h-2 w-2 rounded-full bg-black"></div>
                   </div>
                   <div>
-                    <h3 className="text-high text-base font-semibold dark:text-white mb-1">
+                    <h3 className="text-body-lg font-bold text-high dark:text-white mb-1">
                       {d.title}
                     </h3>
-                    <p className="text-low dark:text-gray-300 text-sm">
+                    <p className="text-body text-mid dark:text-gray-300">
                       {d.description}
                     </p>
                   </div>
                 </div>
               ))}
-              <div className="mb-4 flex">
-                <div className="mr-2 mt-2">
-                  <div className="h-2 w-2 rounded-full bg-black"></div>
-                </div>
-                <div>
-                  <h3 className="text-high text-base font-semibold dark:text-white mb-1">
-                    Kitsa-Enabled Site Advantage
-                  </h3>
-                  <p className="text-low dark:text-gray-300 text-sm">
-                    Access{" "}
-                    <span style={{ color: "#FF5722" }}>
-                      real-time data on eligible patients
-                    </span>{" "}
-                    for your protocol, helping you identify high-potential sites
-                    with lower competition.
-                  </p>
-                </div>
-              </div>
             </div>
           </div>
           {/* Section for small screens with the new format */}
@@ -100,33 +87,15 @@ const SelectRightSite = () => {
                   <div className="h-2 w-2 rounded-full bg-black"></div>
                 </div>
                 <div>
-                  <h3 className="text-high text-base font-semibold dark:text-white mb-1">
+                  <h3 className="text-base font-semibold text-high dark:text-white mb-1">
                     {d.title}
                   </h3>
-                  <p className="text-low dark:text-gray-300 text-sm">
+                  <p className="text-sm text-low dark:text-gray-300">
                     {d.description}
                   </p>
                 </div>
               </div>
             ))}
-            <div className="p-4 flex">
-              <div className="mr-2 mt-2">
-                <div className="h-2 w-2 rounded-full bg-black"></div>
-              </div>
-              <div>
-                <h3 className="text-high text-base font-semibold dark:text-white mb-1">
-                  Kitsa-Enabled Site Advantage
-                </h3>
-                <p className="text-low dark:text-gray-300 text-sm">
-                  Access{" "}
-                  <span style={{ color: "#FF5722" }}>
-                    real-time data on eligible patients
-                  </span>{" "}
-                  for your protocol, helping you identify high-potential sites
-                  with lower competition.
-                </p>
-              </div>
-            </div>
           </div>
           {/* Button only for small screens - below the cards */}
           <div className="flex justify-center sm:hidden">

@@ -5,7 +5,7 @@ import OurApproach from "@/app/(site)/Home/OurApproach";
 import GetInTouch from "@/app/(site)/Home/GetInTouch";
 import Discover from "@/app/(site)/Home/Discover";
 import OurTechnology from "./OurTechnology";
-import NewBenchmark from "./NewBenchmark";
+import ClinicalTrialRecruitment from "./ClinicalTrialRecruitment";
 import OurPatners from "@/app/(site)/Home/OurPartners";
 
 export default function Home() {
@@ -15,7 +15,7 @@ export default function Home() {
       <OurApproach />
       <Discover />
       <OurTechnology />
-      <NewBenchmark />
+      <ClinicalTrialRecruitment />
       <OurPatners />
       <GetInTouch />
     </main>

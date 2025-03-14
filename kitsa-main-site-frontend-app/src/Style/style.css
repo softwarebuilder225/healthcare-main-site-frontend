@@ -15,27 +15,6 @@
   background-repeat: no-repeat; /* Prevents the image from repeating */
 }
 
-.text-high {
-  color: #030405;
-}
-
-.text-high-light {
-  color: #1A1D2A;
-}
-
-.text-mid {
-  color: #2B303B;
-}
-
-.text-mid-light {
-  color: #4F4F4F;
-}
-
-.text-low {
-  color: #525866;
-}
-
-
 .map-container {
   height: 100%; /* Ensure the map takes the remaining height */
 }
@@ -76,32 +55,87 @@
   padding-bottom: 0;
 }
 
-.text-h1 {
-  font-size: 3rem;
-  line-height: 4.188rem;
+.text-high {
+  color: #030405;
 }
 
-.text-4-5xl {
-  font-size: 2.75rem;
-  line-height: 3.5rem;
+.text-high-light {
+  color: #1A1D2A;
+}
+
+.text-mid {
+  color: #2B303B;
+}
+
+.text-mid-light {
+  color: #4F4F4F;
+}
+
+.text-low {
+  color: #525866;
+}
+
+.text-dark-gray {
+  color: #212121;
+}
+
+.text-h1 {
+  font-size: 56px;
+  line-height: 120%;
 }
 
 .text-h2 {
-  font-size: 2.5rem;
-  line-height: 3rem;
+  font-size: 40px;
+  line-height: 130%;
 }
 
-.text-2-5xl {
-  font-size: 1.75rem;
-  line-height: 2.5rem;
+.text-h3 {
+  font-size: 32px;
+  line-height: 130%;
 }
 
-.text-2-3xl {
-  font-size: 1.375rem;
-  line-height: 2rem;
+.text-28 {
+  font-size: 28px;
+  line-height: 130%;
 }
 
 .text-h4 {
-  font-size: 1.25rem;
-  line-height: 1.75rem;
+  font-size: 24px;
+  line-height: 140%;
+}
+
+.text-body-lg {
+  font-size: 18px;
+  line-height: 150%;
+}
+
+
+.text-body {
+  font-size: 16px;
+  line-height: 150%;
+}
+
+.text-body-sm {
+  font-size: 14px;
+  line-height: 150%;
+}
+
+.text-primary-button {
+  font-size: 16px;
+  line-height: 120%;
+}
+
+.text-lables {
+  font-size: 14px;
+  line-height: 130%;
+}
+
+.text-links {
+  font-size: 16px;
+  line-height: 150%;
+}
+
+.text-caption {
+  font-size: 12px;
+  line-height: 150%;
 }

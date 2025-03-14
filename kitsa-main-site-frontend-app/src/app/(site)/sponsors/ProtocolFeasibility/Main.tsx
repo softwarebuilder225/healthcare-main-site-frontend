@@ -5,13 +5,18 @@ const ProtocolFeasibilityMain = () => {
     <section className="main-section" id="protocol-feasibility">
       <div className="container mx-auto px-4 flex flex-col items-center">
         <div className="text-center mb-14 w-full max-w-5xl">
-          <h2 className="text-4-5xl font-semibold text-high dark:text-white hidden sm:block">
-            <span className="text-primary">Protocol Feasibility -</span> Smarter Inclusive Trials
+          <h2 className="text-h2 font-semibold text-high dark:text-white hidden sm:block">
+            <span className="text-primary">Protocol Feasibility -</span> Smarter
+            Inclusive Trials
           </h2>
-          <h2 className="text-2xl font-semibold text-high dark:text-white block sm:hidden">
-            <span className="text-primary">Protocol Feasibility -</span> Smarter Inclusive Trials
-          </h2>
-          <p className="text-low dark:text-gray/300 text-base sm:text-lg/8 font-normal mb-3 mt-5 mx-auto max-w-2xl">
+          <h3 className="text-28 font-semibold text-high dark:text-white block sm:hidden">
+            <span className="text-primary">Protocol Feasibility -</span> Smarter
+            Inclusive Trials
+          </h3>
+          <p className="text-body-lg font-normal text-mid dark:text-gray/300 mb-3 mt-5 mx-auto max-w-2xl hidden sm:block">
+            Simulate Clinical Trials with Data-Driven Feasibility Insights
+          </p>
+          <p className="text-base font-normal text-mid dark:text-gray/300 mb-3 mt-5 mx-auto max-w-2xl block sm:hidden">
             Simulate Clinical Trials with Data-Driven Feasibility Insights
           </p>
         </div>

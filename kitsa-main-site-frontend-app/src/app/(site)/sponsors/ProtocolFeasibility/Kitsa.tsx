@@ -24,8 +24,11 @@ const Kitsa = () => {
               </div>
               {/* Text Section (Right and Bottom) */}
               <div className="absolute lg:right-[20px] top-[70px] z-20">
-                <div className="w-full h-full bg-gray-50 dark:bg-gray-800 p-6 rounded-lg shadow-sm border-1 border-gray-300 dark:border-gray-600" style={{ maxWidth: "600px" }}>
-                  <p className="text-mid text-lg dark:text-gray-300">
+                <div
+                  className="w-full h-full bg-gray-50 dark:bg-gray-800 p-6 rounded-lg shadow-sm border-1 border-gray-300 dark:border-gray-600"
+                  style={{ maxWidth: "600px" }}
+                >
+                  <p className="text-body-lg text-mid dark:text-gray-300">
                     Kitsa provides tailored solutions to enhance clinical trial
                     site selection and protocol feasibility. Our customizable
                     offerings adapt to each sponsor's specific needs, including
@@ -38,7 +41,7 @@ const Kitsa = () => {
               </div>
             </div>
           </div>
-          
+
           {/* Stacked layout (shown on all screens below lg) */}
           <div className="lg:hidden flex flex-col items-center mt-10">
             <div
@@ -57,7 +60,7 @@ const Kitsa = () => {
               />
             </div>
             <div className="w-full mx-auto bg-gray-50 dark:bg-gray-800 p-5 sm:p-6 rounded-lg shadow-sm border-1 border-gray-300 dark:border-gray-600">
-              <p className="text-mid text-base sm:text-lg dark:text-gray-300">
+              <p className="text-body-lg text-mid dark:text-gray-300">
                 Kitsa provides tailored solutions to enhance clinical trial site
                 selection and protocol feasibility. Our customizable offerings
                 adapt to each sponsor's specific needs, including deployment in

@@ -8,12 +8,12 @@ const PreScreeningPatientRecruitment = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
           {/* Left side content - visible on medium and large screens */}
           <div className="lg:col-span-6 flex flex-col justify-center p-6 hidden sm:flex">
-            <h2 className="text-2-5xl font-semibold text-high dark:text-white text-center sm:text-start leading-tight lg:leading-tight hidden sm:block">
+            <h3 className="text-h3 font-semibold text-high dark:text-white leading-tight lg:leading-tight">
               Transform{" "}
               <span className="text-primary">Patient Recruitment</span> with
               Precision and Speed
-            </h2>
-            <p className="text-low dark:text-gray-300 text-sm font-normal mb-10 mt-4 text-center sm:text-start">
+            </h3>
+            <p className="text-body font-normal text-low dark:text-gray-300 mb-10 mt-4">
               Streamline your clinical trial recruitment with Kitsa's AI-powered
               pre-screening, ensuring you find eligible patients faster and more
               accurately.
@@ -33,12 +33,12 @@ const PreScreeningPatientRecruitment = () => {
 
           {/* Same content for small screens only - at the top */}
           <div className="flex flex-col justify-center p-6 sm:hidden">
-            <h2 className="text-2xl font-semibold text-high dark:text-white text-center leading-tight">
+            <h4 className="text-h4 font-semibold text-high dark:text-white text-center leading-tight">
               Transform{" "}
               <span className="text-primary">Patient Recruitment</span> with
               Precision and Speed
-            </h2>
-            <p className="text-low dark:text-white text-sm font-normal mb-0 md:mb-10 mt-4 text-center">
+            </h4>
+            <p className="text-body-sm font-normal text-low dark:text-white mb-0 md:mb-10 mt-4 text-center">
               Streamline your clinical trial recruitment with Kitsa's AI-powered
               pre-screening, ensuring you find eligible patients faster and more
               accurately.
@@ -60,7 +60,7 @@ const PreScreeningPatientRecruitment = () => {
 
               {/* Card 1 - Top Left */}
               <div className="p-4 flex flex-col justify-center">
-                <div className="text-2xl mb-3">
+                <div className="mb-3">
                   <Image
                     src="/images/Sites/patient-recruitment-01.svg"
                     alt="nothing"
@@ -69,10 +69,10 @@ const PreScreeningPatientRecruitment = () => {
                     className="max-w-full object-contain"
                   />
                 </div>
-                <h3 className="text-mid text-base font-medium">
+                <h3 className="text-body-lg font-bold text-mid">
                   No Overlooked Patients
                 </h3>
-                <p className="text-low dark:text-gray-300 text-xs mt-1">
+                <p className="text-body-sm text-low dark:text-gray-300 mt-1">
                   Identify all eligible patients with AI-driven accuracy,
                   ensuring no one is missed
                 </p>
@@ -80,7 +80,7 @@ const PreScreeningPatientRecruitment = () => {
 
               {/* Card 2 - Top Right */}
               <div className="p-4 flex flex-col justify-center">
-                <div className="text-2xl mb-3">
+                <div className="mb-3">
                   <Image
                     src="/images/Sites/patient-recruitment-03.svg"
                     alt="nothing"
@@ -89,10 +89,10 @@ const PreScreeningPatientRecruitment = () => {
                     className="max-w-full object-contain"
                   />
                 </div>
-                <h3 className="text-mid text-base font-medium">
+                <h3 className="text-body-lg font-bold text-mid">
                   Accelerated Success
                 </h3>
-                <p className="text-low dark:text-gray-300 text-xs mt-1">
+                <p className="text-body-sm text-low dark:text-gray-300 mt-1">
                   Start trials sooner with pre-qualified patients ready for
                   enrollment on day zero
                 </p>
@@ -100,7 +100,7 @@ const PreScreeningPatientRecruitment = () => {
 
               {/* Card 3 - Bottom Left */}
               <div className="p-4 flex flex-col justify-center">
-                <div className="text-2xl mb-3">
+                <div className="mb-3">
                   <Image
                     src="/images/Sites/patient-recruitment-02.svg"
                     alt="nothing"
@@ -109,10 +109,10 @@ const PreScreeningPatientRecruitment = () => {
                     className="max-w-full object-contain"
                   />
                 </div>
-                <h3 className="text-mid text-base font-medium">
+                <h3 className="text-body-lg font-bold text-mid">
                   Reduced Workload
                 </h3>
-                <p className="text-low dark:text-gray-300 text-xs mt-1">
+                <p className="text-body-sm text-low dark:text-gray-300 mt-1">
                   Streamline patient recruitment workflows & allow teams to
                   focus on critical trial activities
                 </p>
@@ -120,7 +120,7 @@ const PreScreeningPatientRecruitment = () => {
 
               {/* Card 4 - Bottom Right */}
               <div className="p-4 flex flex-col justify-center">
-                <div className="text-2xl mb-3">
+                <div className="mb-3">
                   <Image
                     src="/images/Sites/patient-recruitment-04.svg"
                     alt="nothing"
@@ -129,10 +129,10 @@ const PreScreeningPatientRecruitment = () => {
                     className="max-w-full object-contain"
                   />
                 </div>
-                <h3 className="text-mid text-base font-medium">
+                <h3 className="text-body-lg font-bold text-mid">
                   Improved Inclusion
                 </h3>
-                <p className="text-low dark:text-gray-300 text-xs mt-1">
+                <p className="text-body-sm text-low dark:text-gray-300 mt-1">
                   Enhance trial diversity by identifying & including
                   underrepresented patient populations
                 </p>
@@ -151,7 +151,7 @@ const PreScreeningPatientRecruitment = () => {
                 borderRadius: "8px",
               }}
             >
-              <div className="text-2xl mb-3">
+              <div className="mb-3">
                 <Image
                   src="/images/Sites/patient-recruitment-01.svg"
                   alt="recruitment-1"
@@ -178,7 +178,7 @@ const PreScreeningPatientRecruitment = () => {
                 borderRadius: "8px",
               }}
             >
-              <div className="text-2xl mb-3">
+              <div className="mb-3">
                 <Image
                   src="/images/Sites/patient-recruitment-03.svg"
                   alt="recruitment-3"
@@ -205,7 +205,7 @@ const PreScreeningPatientRecruitment = () => {
                 borderRadius: "8px",
               }}
             >
-              <div className="text-2xl mb-3">
+              <div className="mb-3">
                 <Image
                   src="/images/Sites/patient-recruitment-02.svg"
                   alt="recruitment-2"
@@ -232,7 +232,7 @@ const PreScreeningPatientRecruitment = () => {
                 borderRadius: "8px",
               }}
             >
-              <div className="text-2xl mb-3">
+              <div className="mb-3">
                 <Image
                   src="/images/Sites/patient-recruitment-04.svg"
                   alt="recruitment-4"
