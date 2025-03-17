@@ -192,14 +192,14 @@ const MapLayerControlPanel = ({
 
                 {selectedLayer === layer.id &&
                   selectedLayer === "2016-2020-county-cancer-profile" && (
-                    <div className="px-4 py-2 mt-1">
+                    <div className="px-8 py-2">
                       <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
                         Cancer Type
                       </label>
                       <select
                         value={selectedCancerType}
                         onChange={handleChangeCancerType}
-                        className="block w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-1.5 px-3 text-sm focus:outline-none focus:ring-primary focus:border-primary dark:text-white"
+                        className="block w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-1.5 text-sm focus:outline-none focus:ring-primary focus:border-primary dark:text-white"
                       >
                         {cancerTypes?.map((cancer, index) => (
                           <option key={index} value={cancer}>

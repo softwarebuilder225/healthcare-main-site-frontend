@@ -9,8 +9,8 @@ import Filters from "./Filter";
 const Mapbox = dynamic(() => import("./Mapbox"), {
   loading: () => (
     <div
-      className="bg-gray-200 dark:bg-gray-700 fixed inset-0 top-[76px] z-30 flex items-center justify-center"
-      style={{ height: "calc(100vh - 76px)" }}
+      className="bg-gray-200 dark:bg-gray-700 fixed inset-0 top-[64px] z-30 flex items-center justify-center"
+      style={{ height: "calc(100vh - 64px)" }}
     >
       <div className="flex flex-col items-center justify-center">
         <Loader />
