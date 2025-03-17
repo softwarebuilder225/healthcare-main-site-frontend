@@ -14,7 +14,23 @@ interface MapContainerRef {
   current: HTMLDivElement | null;
 }
 
-const initMap = (map: MapRef, mapContainer: MapContainerRef): void => {
+interface InitMapOptions {
+  isMobile?: boolean;
+  addGeocoderToMap?: boolean;
+}
+
+// Keep a reference to the geocoder instance accessible outside
+let geocoderInstance: MapboxGeocoder | null = null;
+// Keep a reference to the navigation control
+let navigationControl: mapboxgl.NavigationControl | null = null;
+
+const initMap = (
+  map: MapRef,
+  mapContainer: MapContainerRef,
+  options: InitMapOptions = {}
+): MapboxGeocoder | null => {
+  const { isMobile = false, addGeocoderToMap = !isMobile } = options;
+
   // Set the access token
   const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "";
   mapboxgl.accessToken = accessToken;
@@ -22,7 +38,7 @@ const initMap = (map: MapRef, mapContainer: MapContainerRef): void => {
   // Only initialize if the container exists
   if (!mapContainer.current) {
     console.warn("Map container not found");
-    return;
+    return null;
   }
 
   // Create the map instance
@@ -36,17 +52,21 @@ const initMap = (map: MapRef, mapContainer: MapContainerRef): void => {
     attributionControl: false, // If attribution is added elsewhere
   });
 
-  // Add geocoder control
-  map.current.addControl(
-    new MapboxGeocoder({
+  // Create geocoder instance if it doesn't exist
+  if (!geocoderInstance) {
+    geocoderInstance = new MapboxGeocoder({
       accessToken: accessToken,
       mapboxgl: mapboxgl as any,
       collapsed: true,
-    }),
-    "top-right"
-  );
+    });
+  }
 
-  // Add styles control
+  // Create navigation control if it doesn't exist
+  if (!navigationControl) {
+    navigationControl = new mapboxgl.NavigationControl();
+  }
+
+  // Add styles control (left side)
   map.current.addControl(
     new StylesControl({
       styles: [
@@ -66,12 +86,31 @@ const initMap = (map: MapRef, mapContainer: MapContainerRef): void => {
     "top-left"
   );
 
-  // Add navigation control
-  map.current.addControl(new mapboxgl.NavigationControl());
+  // Add controls in the correct order for right side
+  if (addGeocoderToMap) {
+    // Adding geocoder first ensures it appears at the top
+    map.current.addControl(geocoderInstance, "top-right");
+  }
+
+  // Always add navigation control (after geocoder if present)
+  map.current.addControl(navigationControl, "top-right");
 
   // Initialize map utilities
   // @ts-ignore - U.init may not have proper type definitions
   U.init(map.current);
+
+  // Return the geocoder instance so it can be used elsewhere (e.g., in header)
+  return geocoderInstance;
+};
+
+// Helper function to get the geocoder instance for use in header
+export const getGeocoderInstance = (): MapboxGeocoder | null => {
+  return geocoderInstance;
+};
+
+// Helper function to get the navigation control
+export const getNavigationControl = (): mapboxgl.NavigationControl | null => {
+  return navigationControl;
 };
 
 export default initMap;

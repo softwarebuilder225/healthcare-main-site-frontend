@@ -59,8 +59,10 @@ function SiteFinder() {
         studyPhase={studyPhase}
         setStudyPhase={setStudyPhase}
       />
+
+      {/* SINGLE Mapbox instance with conditional styling for mobile/desktop */}
       <div
-        className="relative z-30 hidden sm:block"
+        className={`relative z-30 ${isMobile ? "mt-113" : ""}`}
         aria-labelledby="slide-over-title"
         role="dialog"
         aria-modal="true"
@@ -69,18 +71,7 @@ function SiteFinder() {
           setLayerName={setLayerName}
           setLayerData={setLayerData}
           setDrawerOpen={setOpen}
-        />
-      </div>
-      <div
-        className="relative z-30 mt-113 block sm:hidden"
-        aria-labelledby="slide-over-title"
-        role="dialog"
-        aria-modal="true"
-      >
-        <Mapbox
-          setLayerName={setLayerName}
-          setLayerData={setLayerData}
-          setDrawerOpen={setOpen}
+          isMobile={isMobile}
         />
       </div>
 

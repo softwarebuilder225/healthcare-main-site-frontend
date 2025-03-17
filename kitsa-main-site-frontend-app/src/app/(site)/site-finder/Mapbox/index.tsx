@@ -6,10 +6,11 @@ import { useRef, useEffect, useState, useCallback } from "react";
 import { MapboxProps, FacilityData, Feature } from "@/types/sitefinder";
 import useCustomLayers from "./MockupLayers";
 import FacilityJsonData from "@data/facility_geo_details.json";
-import initMap from "./InitMap";
+import initMap, { getGeocoderInstance } from "./InitMap";
 import dataLayers from "./MapLayerControl/dataLayers";
 import MapLayerControlPanel from "./MapLayerControl/ControlPanel";
 import initBaseLayer from "./MapLayerControl/initBaseLayer";
+import mapboxgl from "mapbox-gl";
 
 const cancerTypes = [
   "Breast",
@@ -33,11 +34,19 @@ const cancerTypes = [
   "Uterus",
 ];
 
-const Mapbox = ({ setLayerName, setLayerData, setDrawerOpen }: MapboxProps) => {
-  const mapRef = useRef<any>(null);
+const Mapbox = ({
+  setLayerName,
+  setLayerData,
+  setDrawerOpen,
+  isMobile,
+}: MapboxProps) => {
+  const mapRef = useRef<mapboxgl.Map | null>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const popupRef = useRef<any>(null);
   const selectedFeatureRef = useRef<Feature | null>(null);
+  const geocoderRef = useRef<any>(null);
+  const prevIsMobileRef = useRef<boolean | undefined>(undefined);
+  const styleElementRef = useRef<HTMLStyleElement | null>(null);
 
   const customLayers = useCustomLayers();
 
@@ -53,8 +62,46 @@ const Mapbox = ({ setLayerName, setLayerData, setDrawerOpen }: MapboxProps) => {
     setDrawerOpen(true);
   }, [setDrawerOpen]);
 
+  // Function to ensure geocoder is on top using CSS
+  const ensureGeocoderOnTop = useCallback(() => {
+    // Add a small delay to allow DOM to update
+    setTimeout(() => {
+      // Get the control container
+      const controlContainer = document.querySelector(
+        ".mapboxgl-ctrl-top-right"
+      );
+      if (controlContainer) {
+        // Find geocoder control
+        const geocoderControl = controlContainer
+          .querySelector(".mapboxgl-ctrl-geocoder")
+          ?.closest(".mapboxgl-ctrl");
+
+        if (geocoderControl) {
+          // Set a higher z-index for the geocoder's parent
+          (geocoderControl as HTMLElement).style.zIndex = "10";
+
+          // Ensure it's positioned at the top
+          (geocoderControl as HTMLElement).style.marginBottom = "10px";
+
+          // Move the geocoder to be the first child
+          if (
+            controlContainer.firstChild &&
+            controlContainer.firstChild !== geocoderControl
+          ) {
+            controlContainer.insertBefore(
+              geocoderControl,
+              controlContainer.firstChild
+            );
+          }
+        }
+      }
+    }, 100);
+  }, []);
+
+  // Initial map setup
   useEffect(() => {
     if (!mapRef.current) {
+      console.log("Initializing map for the first time, isMobile:", isMobile);
       const facilityData = {
         type: "FeatureCollection",
         features: (FacilityJsonData as FacilityData[])?.map((item) => ({
@@ -66,22 +113,53 @@ const Mapbox = ({ setLayerName, setLayerData, setDrawerOpen }: MapboxProps) => {
             city: item.city,
             zip: item.zip,
             country: item.country,
-            ...(item.geocoding_details || {}), // Include additional details if needed
+            ...(item.geocoding_details || {}),
           },
           geometry: {
             type: "Point",
-            coordinates: [item.longitude, item.latitude], // [longitude, latitude]
+            coordinates: [item.longitude, item.latitude],
           },
         })),
       };
 
-      initMap(mapRef, mapContainerRef);
+      // Initialize map with the isMobile flag
+      geocoderRef.current = initMap(mapRef, mapContainerRef, {
+        isMobile,
+        addGeocoderToMap: !isMobile, // Only add geocoder to map on desktop
+      });
+
       initBaseLayer(
         mapRef,
         selectedFeatureRef as any,
         setSelectedFeature as any,
         facilityData as any
       );
+
+      prevIsMobileRef.current = isMobile;
+
+      // Ensure geocoder is on top for desktop
+      if (!isMobile) {
+        ensureGeocoderOnTop();
+      }
+
+      // Add custom CSS for better control positioning
+      if (!styleElementRef.current) {
+        const style = document.createElement("style");
+        style.textContent = `
+          .mapboxgl-ctrl-top-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+          }
+          .mapboxgl-ctrl-top-right .mapboxgl-ctrl-geocoder {
+            z-index: 10;
+            margin-bottom: 10px;
+            order: -1;
+          }
+        `;
+        document.head.appendChild(style);
+        styleElementRef.current = style;
+      }
     }
 
     // Store the map layer controls API globally for access from MapLayerControlPanel
@@ -100,19 +178,77 @@ const Mapbox = ({ setLayerName, setLayerData, setDrawerOpen }: MapboxProps) => {
       if (popupRef.current) {
         popupRef.current.remove();
       }
-      if (!selectedCancerType && mapRef.current) {
-        mapRef.current.remove();
-      }
       delete (window as any).dataLayers;
     };
   }, [
-    selectedCancerType,
-    selectedLayer,
     customLayers,
     handleOpenDrawer,
+    isMobile,
     setLayerData,
     setLayerName,
+    ensureGeocoderOnTop,
   ]);
+
+  // Handle geocoder visibility when isMobile changes
+  useEffect(() => {
+    // Skip on the initial render or when map isn't initialized
+    if (prevIsMobileRef.current === undefined || !mapRef.current) {
+      return;
+    }
+
+    // Only do something if isMobile has changed
+    if (prevIsMobileRef.current !== isMobile) {
+
+      const geocoder = getGeocoderInstance();
+
+      if (geocoder) {
+        if (isMobile) {
+          // Switching to mobile: remove geocoder from map
+          try {
+            if (mapRef.current) {
+              // First try normal removal
+              try {
+                mapRef.current.removeControl(geocoder);
+                console.log("Geocoder removed from map");
+              } catch (e) {
+                console.warn("Error in standard removal:", e);
+
+                // Fallback: manually remove the geocoder DOM element
+                const geocoderElement = document
+                  .querySelector(".mapboxgl-ctrl-geocoder")
+                  ?.closest(".mapboxgl-ctrl");
+                if (geocoderElement && geocoderElement.parentNode) {
+                  geocoderElement.parentNode.removeChild(geocoderElement);
+                  console.log("Geocoder manually removed from DOM");
+                }
+              }
+            }
+          } catch (error) {
+            console.warn("Error removing geocoder:", error);
+          }
+        } else {
+          // Switching to desktop: add geocoder to map
+          try {
+            if (
+              mapRef.current &&
+              !document.querySelector(".mapboxgl-ctrl-geocoder")
+            ) {
+              mapRef.current.addControl(geocoder, "top-right");
+              console.log("Geocoder added to map");
+
+              // Ensure geocoder is positioned at the top
+              ensureGeocoderOnTop();
+            }
+          } catch (error) {
+            console.warn("Error adding geocoder:", error);
+          }
+        }
+      }
+
+      // Update the ref
+      prevIsMobileRef.current = isMobile;
+    }
+  }, [isMobile, ensureGeocoderOnTop]);
 
   useEffect(() => {
     selectedFeatureRef.current = selectedFeature;

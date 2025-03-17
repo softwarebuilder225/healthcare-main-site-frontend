@@ -6,6 +6,7 @@ export interface MapboxProps {
   setLayerName: Dispatch<SetStateAction<string | undefined>>;
   setLayerData: Dispatch<SetStateAction<Record<string, any> | undefined>>;
   setDrawerOpen: Dispatch<SetStateAction<boolean>>;
+  isMobile: boolean;
 }
 
 export interface FacilityData {
