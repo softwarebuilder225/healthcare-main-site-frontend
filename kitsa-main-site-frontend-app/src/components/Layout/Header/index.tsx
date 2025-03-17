@@ -23,10 +23,28 @@ const Header: React.FC = () => {
   const [isMobile, setIsMobile] = useState(false);
   const [geocoderAdded, setGeocoderAdded] = useState(false);
   const [mapReady, setMapReady] = useState(false);
+  const prevPathRef = useRef<string | null>(null);
+  const prevMobileRef = useRef<boolean | null>(null);
 
   const pathname = usePathname();
   const isSiteFinder = pathname === "/site-finder";
   const isMobileSiteFinder = isMobile && isSiteFinder;
+
+  // Reset the geocoder state when either path changes or screen size changes
+  useEffect(() => {
+    // If we navigated to site-finder or resized, reset the geocoder state
+    if (
+      (prevPathRef.current !== pathname && pathname === "/site-finder") ||
+      (prevMobileRef.current !== isMobile && isSiteFinder)
+    ) {
+      console.log("Path or screen size changed, resetting geocoder state");
+      setGeocoderAdded(false);
+    }
+
+    // Update refs
+    prevPathRef.current = pathname;
+    prevMobileRef.current = isMobile;
+  }, [pathname, isMobile, isSiteFinder]);
 
   // Add global styles for geocoder
   useEffect(() => {
@@ -52,7 +70,12 @@ const Header: React.FC = () => {
   // Listen for map ready event
   useEffect(() => {
     const handleMapReady = () => {
+      console.log("Map ready event received");
       setMapReady(true);
+      // Reset geocoder state to trigger re-add
+      if (isMobileSiteFinder) {
+        setGeocoderAdded(false);
+      }
     };
 
     window.addEventListener(MAP_READY_EVENT, handleMapReady);
@@ -60,7 +83,7 @@ const Header: React.FC = () => {
     return () => {
       window.removeEventListener(MAP_READY_EVENT, handleMapReady);
     };
-  }, []);
+  }, [isMobileSiteFinder]);
 
   // Handle adding geocoder to the header when in mobile view and site-finder page
   useEffect(() => {
@@ -79,7 +102,7 @@ const Header: React.FC = () => {
       const geocoder = getGeocoder();
 
       // Only append if geocoder exists and container is empty
-      if (geocoder && geocoderContainerRef.current.children.length === 0) {
+      if (geocoder && geocoderContainerRef.current) {
         try {
           // Get the map instance from window
           const mapInstance = (window as any)._mapboxInstance;
@@ -139,27 +162,36 @@ const Header: React.FC = () => {
             console.log("Geocoder successfully added to header");
           } else {
             console.warn("Map instance not available for geocoder yet");
+            // Try again after a delay if map isn't ready
+            setTimeout(addGeocoderToHeader, 300);
           }
         } catch (error) {
           console.warn("Error adding geocoder to header:", error);
+          // Try again after a delay if there was an error
+          setTimeout(addGeocoderToHeader, 300);
         }
+      } else {
+        // If geocoder or container isn't available, try again after a delay
+        if (!geocoder) console.warn("Geocoder not available yet");
+        setTimeout(addGeocoderToHeader, 300);
       }
     };
 
     // Try to add geocoder when component mounts, if we're in mobile and on site-finder
-    if (isMobileSiteFinder) {
+    if (isMobileSiteFinder && !geocoderAdded) {
       // Use a longer timeout for initial page load
       const timeoutId = setTimeout(addGeocoderToHeader, 500);
       return () => clearTimeout(timeoutId);
     }
   }, [isMobileSiteFinder, geocoderAdded]);
 
-  // Listen for mapReady changes and geocoder events
+  // Listen for geocoder events specifically when the map is ready
   useEffect(() => {
     if (mapReady && isMobileSiteFinder && !geocoderAdded) {
       console.log("Map is ready and we're in mobile site-finder view");
 
       const addGeocoderWhenReady = () => {
+        console.log("Geocoder event received, attempting to add geocoder");
         // Reset the added state when the event fires
         setGeocoderAdded(false);
 
@@ -207,6 +239,10 @@ const Header: React.FC = () => {
             }
 
             setGeocoderAdded(true);
+          } else {
+            console.warn("Could not add geocoder: missing dependencies");
+            // Try again after a delay
+            setTimeout(() => setGeocoderAdded(false), 500);
           }
         }, 200);
       };
@@ -218,7 +254,7 @@ const Header: React.FC = () => {
       );
 
       // Trigger an attempt right away
-      addGeocoderWhenReady();
+      setTimeout(addGeocoderWhenReady, 100);
 
       // Clean up
       return () => {
@@ -281,7 +317,7 @@ const Header: React.FC = () => {
                 ref={geocoderContainerRef}
                 className="geocoder-container w-full"
                 style={{
-                  minHeight: "px",
+                  minHeight: "36px",
                   paddingTop: "3px",
                   paddingBottom: "3px",
                 }}
