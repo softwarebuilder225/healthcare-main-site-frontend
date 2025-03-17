@@ -14,7 +14,7 @@ const Logo: React.FC = () => {
           alt="logo"
           width={140}
           height={0}
-          className="w-[80px] h-auto sm:w-[100px] md:w-[120px] lg:w-[140px]"
+          className="w-[100px] h-auto sm:w-[100px] md:w-[120px] lg:w-[140px]"
           style={{ objectFit: "contain", height: "auto" }}
           priority
         />

@@ -297,6 +297,8 @@ const Header: React.FC = () => {
     }
   };
 
+  console.log("************************", isMobile, isSiteFinder);
+
   return (
     <header
       className="header fixed top-0 z-50 w-full shadow-sm bg-white dark:bg-gray-600"
@@ -311,7 +313,7 @@ const Header: React.FC = () => {
           }}
         >
           {/* Mobile Search Container - Only for site-finder */}
-          {isSiteFinder ? (
+          {isMobileSiteFinder ? (
             <div className="block md:hidden w-full max-w-xs">
               <div
                 ref={geocoderContainerRef}
