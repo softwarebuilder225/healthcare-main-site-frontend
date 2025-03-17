@@ -15,10 +15,10 @@ const OurTechnology = () => {
           {/* Left side section */}
           <div className="w-full md:w-5/12 lg:w-4/12 order-first">
             <div className="text-center">
-              <h3 className="text-h3 font-semibold text-high dark:text-white hidden sm:block">
+              <h3 className="text-h3 font-semibold text-mid dark:text-white hidden sm:block">
                 Our Technology
               </h3>
-              <h4 className="text-h4 font-semibold text-high dark:text-white block sm:hidden">
+              <h4 className="text-h4 font-semibold text-mid dark:text-white block sm:hidden">
                 Our Technology
               </h4>
             </div>
@@ -26,28 +26,24 @@ const OurTechnology = () => {
 
           {/* Right side section - placed first in the column for small screens */}
           <div className="w-full md:w-7/12 lg:w-8/12 order-last">
-            <div className="mb-8">
-              <h3 className="text-h3 font-semibold text-primary dark:text-white hidden sm:block">
-                Kitsa Seeker
-              </h3>
-              <h4 className="text-h4 font-semibold text-primary dark:text-white text-center block sm:hidden">
-                Kitsa Seeker
-              </h4>
-            </div>
             <div className="mb-4">
-              <h3 className="text-h4 font-semibold text-mid dark:text-white hidden sm:block">
-                Kitsa Seeker -{" "}
-                <span className="text-primary">Fine-tuned LLM</span> for precise
-                EHR and Clinical Trial Matching
+              <h2 className="text-h2 font-bold text-primary dark:text-white hidden sm:block">
+                Kitsa Seeker
+              </h2>
+              <h3 className="text-28 font-semibold text-primary dark:text-white text-center block sm:hidden">
+                Kitsa Seeker
               </h3>
-              <h3 className="text-h5 font-semibold text-mid dark:text-white text-center block sm:hidden">
-                Kitsa Seeker -{" "}
-                <span className="text-primary">Fine-tuned LLM</span> for precise
-                EHR and Clinical Trial Matching
-              </h3>
+            </div>
+            <div className="mb-2">
+              <h4 className="text-h4 font-bold text-mid dark:text-white hidden sm:block">
+                Fine-tuned LLM for precise EHR and Clinical Trial Matching
+              </h4>
+              <h5 className="text-h5 font-semibold text-mid dark:text-white text-center block sm:hidden">
+                Fine-tuned LLM for precise EHR and Clinical Trial Matching
+              </h5>
             </div>
             <div className="mb-14">
-              <p className="text-low dark:text-white/50 text-lg font-normal mx-auto hidden sm:block">
+              <p className="text-body-lg font-normal text-low dark:text-white/50 mx-auto hidden sm:block">
                 At Kitsa, we leverage cutting-edge artificial intelligence to
                 solve one of healthcare's most critical challenges - matching
                 the right patients to the right clinical trials at scale. Our
@@ -56,7 +52,7 @@ const OurTechnology = () => {
                 models, including GPT-4, specifically for clinical trial
                 matching applications.
               </p>
-              <p className="text-low dark:text-white/50 text-base font-normal mx-auto text-center block sm:hidden">
+              <p className="text-base font-normal text-low dark:text-white/50 mx-auto text-center block sm:hidden">
                 At Kitsa, we leverage cutting-edge artificial intelligence to
                 solve one of healthcare's most critical challenges - matching
                 the right patients to the right clinical trials at scale. Our

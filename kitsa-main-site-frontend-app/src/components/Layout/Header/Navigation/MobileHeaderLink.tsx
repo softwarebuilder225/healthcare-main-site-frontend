@@ -34,7 +34,7 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
         {item.submenu ? (
           <button
             onClick={toggleSubmenu}
-            className={`text-base font-medium flex items-center justify-between w-full px-3 py-2 rounded-md transition-colors duration-200 ${
+            className={`text-links text-dark-gray flex items-center justify-between w-full px-3 py-2 rounded-md transition-colors duration-200 ${
               pathname === item.href
                 ? "text-primary"
                 : "text-high dark:text-white hover:bg-primary/10 hover:text-primary"

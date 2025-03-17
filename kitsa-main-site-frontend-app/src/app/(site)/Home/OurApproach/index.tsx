@@ -13,12 +13,12 @@ const OurApproach = () => {
     >
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
         <div className="text-center mb-8">
-          <h2 className="text-h2 font-bold text-high dark:text-white hidden sm:block">
+          <h2 className="text-h2 font-bold text-mid dark:text-white hidden sm:block">
             Our <span className="text-primary">Approach</span>
           </h2>
-          <h2 className="text-2xl font-semibold text-high dark:text-white block sm:hidden">
+          <h3 className="text-28 font-semibold text-mid dark:text-white block sm:hidden">
             Our <span className="text-primary">Approach</span>
-          </h2>
+          </h3>
         </div>
         <div className="text-center mb-14">
           <p className="text-body-lg font-normal text-mid dark:text-white/50 mx-auto text-center hidden sm:block">

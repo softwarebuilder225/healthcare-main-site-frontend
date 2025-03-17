@@ -35,12 +35,12 @@ const OurPartner = () => {
     <section className="bg-primary/15 pb-4 pt-12 sm:py-16">
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
         <div className="text-center mb-8">
-          <h2 className="text-4xl font-semibold text-high dark:text-white hidden sm:block">
+          <h2 className="text-h2 font-semibold text-mid dark:text-white hidden sm:block">
             Our&nbsp;<span className="text-primary">Partners</span>
           </h2>
-          <h2 className="text-2-5xl font-semibold text-high dark:text-white block sm:hidden">
+          <h3 className="text-28 font-semibold text-mid dark:text-white block sm:hidden">
             Our&nbsp;<span className="text-primary">Partners</span>
-          </h2>
+          </h3>
         </div>
         <div className="mb-12 hidden sm:block">
           <Slider {...settings}>
@@ -48,13 +48,19 @@ const OurPartner = () => {
               <div key={i}>
                 <div
                   className="box-shadow-card relative flex flex-col"
-                  style={{ width: "580px", height: "218px", backgroundColor: "white", borderRadius: "16px", boxShadow: "none" }}
+                  style={{
+                    width: "580px",
+                    height: "218px",
+                    backgroundColor: "white",
+                    borderRadius: "16px",
+                    boxShadow: "none",
+                  }}
                 >
                   <div className="flex-1">
-                    <h4 className="text-h4 font-bold text-high-light dark:text-white">
+                    <h5 className="text-body-lg font-bold text-high-light dark:text-white">
                       {items.title}
-                    </h4>
-                    <h5 className="text-base font-normal text-mid-light dark:text-white pt-2">
+                    </h5>
+                    <h5 className="text-body font-normal text-mid-light dark:text-white pt-2">
                       {items.description}
                     </h5>
                   </div>
@@ -84,10 +90,10 @@ const OurPartner = () => {
                 style={{ height: "218px", paddingBottom: "8px" }}
               >
                 <div className="flex-1">
-                  <h4 className="text-lg font-bold text-high-light dark:text-white">
+                  <h4 className="text-body font-bold text-high-light dark:text-white">
                     {items.title}
                   </h4>
-                  <h5 className="text-base font-normal text-mid-light dark:text-white pt-2">
+                  <h5 className="text-body font-normal text-mid-light dark:text-white pt-2">
                     {items.description}
                   </h5>
                 </div>

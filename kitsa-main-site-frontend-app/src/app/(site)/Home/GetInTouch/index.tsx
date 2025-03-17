@@ -43,13 +43,13 @@ const GetInTouch = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12">
             <div className="col-span-6">
               <div className="text-center lg:text-start">
-                <h2 className="text-4xl font-semibold text-high dark:text-white hidden sm:block">
+                <h2 className="text-h2 font-bold text-mid dark:text-white hidden sm:block">
                   Get in Touch
                 </h2>
-                <h2 className="text-2-5xl font-semibold text-high dark:text-white block sm:hidden">
+                <h3 className="text-28 font-semibold text-mid dark:text-white block sm:hidden">
                   Get in Touch
-                </h2>
-                <p className="text-base lg:text-lg font-normal text-mid mt-8 dark:text-white/50 ">
+                </h3>
+                <p className="text-base lg:text-body-lg font-normal text-mid mt-8 dark:text-white/50 ">
                   Start Transforming Clinical Trials Today!
                 </p>
               </div>
@@ -77,7 +77,7 @@ const GetInTouch = () => {
                   <div>
                     <a
                       href="mailto:contact@kitsa.com"
-                      className="text-base text-mid dark:text-white hover:no-underline"
+                      className="text-body text-mid dark:text-white hover:no-underline"
                     >
                       contact@kitsa.com
                     </a>
@@ -107,7 +107,7 @@ const GetInTouch = () => {
                       href="tel:+19082802100"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-base text-mid dark:text-white hover:no-underline"
+                      className="text-body text-mid dark:text-white hover:no-underline"
                     >
                       +1 908 280 2100
                     </a>
@@ -122,7 +122,7 @@ const GetInTouch = () => {
                 {/* Left column: Name fields */}
                 <div className="space-y-2">
                   <div className="flex-1">
-                    <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                    <label className="text-lables text-mid dark:text-gray-400 mb-1 block">
                       Name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -130,17 +130,17 @@ const GetInTouch = () => {
                       placeholder="Name"
                       name="name"
                       required
-                      className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 px-5 py-3 text-base outline-none transition placeholder:text-gray-400 focus:border-primary focus-visible:shadow-none dark:focus:border-primary"
+                      className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 px-5 py-3 text-body-sm outline-none transition placeholder:text-gray-400 focus:border-primary focus-visible:shadow-none dark:focus:border-primary"
                     />
                   </div>
                 </div>
 
                 {/* Right column: Company Name */}
                 <div className="relative">
-                  <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                  <label className="text-lables text-mid dark:text-gray-400 mb-1 block">
                     Company <span className="text-red-500">*</span>
                   </label>
-                  <div className="absolute top-[49px] transform -translate-y-1/2 left-0 flex items-center pl-3 pointer-events-none">
+                  <div className="absolute top-[46px] transform -translate-y-1/2 left-0 flex items-center pl-3 pointer-events-none">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       className="h-5 w-5 text-gray-400"
@@ -159,7 +159,7 @@ const GetInTouch = () => {
                     placeholder="Company Name"
                     name="company_name"
                     required
-                    className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 pl-10 pr-5 py-3 text-base outline-none transition placeholder:text-gray-400 focus:border-primary focus-visible:shadow-none dark:focus:border-primary"
+                    className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 pl-10 pr-5 py-3 text-body-sm outline-none transition placeholder:text-gray-400 focus:border-primary focus-visible:shadow-none dark:focus:border-primary"
                   />
                 </div>
               </div>
@@ -168,10 +168,10 @@ const GetInTouch = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-[22px]">
                 {/* Left column: Email */}
                 <div className="relative">
-                  <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                  <label className="text-lables text-mid dark:text-gray-400 mb-1 block">
                     Email <span className="text-red-500">*</span>
                   </label>
-                  <div className="absolute top-[49px] transform -translate-y-1/2 left-0 flex items-center pl-3 pointer-events-none">
+                  <div className="absolute top-[46px] transform -translate-y-1/2 left-0 flex items-center pl-3 pointer-events-none">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       className="h-5 w-5 text-gray-400"
@@ -187,20 +187,20 @@ const GetInTouch = () => {
                     placeholder="Email"
                     name="email"
                     required
-                    className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 pl-10 pr-5 py-3 text-base outline-none transition placeholder:text-gray-400 focus:border-primary focus-visible:shadow-none dark:focus:border-primary"
+                    className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 pl-10 pr-5 py-3 text-body-sm outline-none transition placeholder:text-gray-400 focus:border-primary focus-visible:shadow-none dark:focus:border-primary"
                   />
                 </div>
 
                 {/* Right column: Role Dropdown */}
                 <div className="relative">
-                  <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                  <label className="text-lables text-mid dark:text-gray-400 mb-1 block">
                     Role <span className="text-red-500">*</span>
                   </label>
                   <select
                     name="role"
                     required
                     defaultValue=""
-                    className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 px-5 py-3 text-base outline-none transition focus:border-primary focus-visible:shadow-none appearance-none text-gray-700 dark:text-gray-300"
+                    className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 px-5 py-3 text-body-sm outline-none transition focus:border-primary focus-visible:shadow-none appearance-none text-gray-700 dark:text-gray-300"
                   >
                     <option value="" disabled className="text-gray-400">
                       Select your role
@@ -229,7 +229,7 @@ const GetInTouch = () => {
 
               {/* Message Text Area */}
               <div className="">
-                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                <label className="text-lables text-mid dark:text-gray-400 mb-1 block">
                   Message <span className="text-red-500">*</span>
                 </label>
                 <textarea
@@ -237,7 +237,7 @@ const GetInTouch = () => {
                   name="message"
                   rows={4}
                   required
-                  className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 px-5 py-3 text-base outline-none transition placeholder:text-gray-400 focus:border-primary focus-visible:shadow-none dark:focus:border-primary resize-none"
+                  className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 px-5 py-3 text-body-sm outline-none transition placeholder:text-gray-400 focus:border-primary focus-visible:shadow-none dark:focus:border-primary resize-none"
                 />
               </div>
 
@@ -245,7 +245,7 @@ const GetInTouch = () => {
               <div className="mt-4 flex justify-start sm:justify-start md:justify-start lg:justify-start">
                 <button
                   type="submit"
-                  className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-3xl transition-colors duration-300 w-[162px] h-10 flex items-center justify-center mx-auto sm:mx-0"
+                  className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-primary-button rounded-3xl transition-colors duration-300 w-[162px] h-10 flex items-center justify-center mx-auto sm:mx-0"
                   disabled={loading}
                 >
                   {loading ? <Loader /> : "Send Message"}

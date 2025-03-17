@@ -7,23 +7,20 @@ const Landing = () => {
       <div className="container mx-auto px-4 pt-0 sm:pt-10">
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <div className="col-span-6" style={{ padding: "5.82% 0" }}>
-            <h1
-              className="text-h1 font-bold text-high dark:text-white text-start mb-5 hidden sm:block"
-            >
+            <h2 className="text-h2 font-bold text-mid dark:text-white text-start mb-5 hidden sm:block">
               Making <span className="text-primary">clinical trials</span>{" "}
               accessible to anyone, anywhere!
-            </h1>
-            <h1
-              className="text-h3 font-semibold mb-5 text-high dark:text-white text-start block sm:hidden"
-            >
+            </h2>
+            <h3 className="text-28 font-semibold text-mid dark:text-white text-start mb-5 block sm:hidden">
               Making <span className="text-primary">clinical trials</span>{" "}
               accessible to anyone, anywhere!
-            </h1>
+            </h3>
             <p className="text-body-lg font-normal text-low dark:text-white/50 text-start mb-10">
               Just <span className="text-primary">3%</span> of the nation's
               physicians and patients take part in clinical trial research that
-              leads to new therapies. Nearly <span className="text-primary">80%</span> of clinical trials fail to meet
-              enrollment timelines often contributing to costly delays.
+              leads to new therapies. Nearly{" "}
+              <span className="text-primary">80%</span> of clinical trials fail
+              to meet enrollment timelines often contributing to costly delays.
             </p>
 
             {/* Image shown only on small screens, aligned with the paragraph above */}
@@ -53,7 +50,7 @@ const Landing = () => {
                       {items.heading}
                     </h3>
 
-                    <p className="text-base font-normal text-mid-light dark:text-white/50 text-center mt-2 hidden sm:block">
+                    <p className="text-body-sm font-normal text-mid-light dark:text-white/50 text-center mt-2 hidden sm:block">
                       {items.subheading}
                     </p>
                     <p className="text-xs font-normal text-mid-light dark:text-white/50 text-center mt-2 block sm:hidden">

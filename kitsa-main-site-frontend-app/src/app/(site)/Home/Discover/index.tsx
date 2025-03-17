@@ -11,52 +11,89 @@ const Discover = () => {
       title: "For Providers",
       icon: "/images/Discover/for-providers.svg",
       benefits: [
-        {title: "Instant Patient Cohort Identification", description: "Instantly find eligible patient cohorts within your EHR system - no extra burden on your clinical staff."},
-        {title: "Seamless Trial Participation Process", description: "Simplify patient referrals and seamlessly participate in trials as a Sub-investigator or Principal Investigator."},
+        {
+          title: "Instant Patient Cohort Identification",
+          description:
+            "Instantly find eligible patient cohorts within your EHR system - no extra burden on your clinical staff.",
+        },
+        {
+          title: "Seamless Trial Participation Process",
+          description:
+            "Simplify patient referrals and seamlessly participate in trials as a Sub-investigator or Principal Investigator.",
+        },
       ],
     },
     {
       title: "For Clinical Trial Sites",
       icon: "/images/Discover/for-clinical-trial-sites.svg",
       benefits: [
-        {title: "Day-Zero Automated Recruitment", description: "Get day-zero recruitment with an automated list of highly matched patients."},
-        {title: "Pre-Screening Control for Clinicians", description: "Retain full control over final pre-screening decisions."},
-        {title: "Expand Access with Kitsa Network", description: "Expand patient access with Kitsa's growing provider network."},
+        {
+          title: "Day-Zero Automated Recruitment",
+          description:
+            "Get day-zero recruitment with an automated list of highly matched patients.",
+        },
+        {
+          title: "Pre-Screening Control for Clinicians",
+          description:
+            "Retain full control over final pre-screening decisions.",
+        },
+        {
+          title: "Expand Access with Kitsa Network",
+          description:
+            "Expand patient access with Kitsa's growing provider network.",
+        },
       ],
     },
     {
       title: "For Sponsors & Pharma",
       icon: "/images/Discover/for-sponsors-and-pharma.svg",
       benefits: [
-        {title: "Advanced Protocol Feasibility Analysis", description: "Kitsa InSites provides advanced Protocol Feasibility Analysis and unique site identification."},
-        {title: "Real-Time Enrollment Monitoring", description: "Real-time enrollment monitoring to optimize recruitment strategies."},
+        {
+          title: "Advanced Protocol Feasibility Analysis",
+          description:
+            "Kitsa InSites provides advanced Protocol Feasibility Analysis and unique site identification.",
+        },
+        {
+          title: "Real-Time Enrollment Monitoring",
+          description:
+            "Real-time enrollment monitoring to optimize recruitment strategies.",
+        },
       ],
     },
     {
       title: "For Patients Registries",
       icon: "/images/Discover/for-patients-registries.svg",
       benefits: [
-        {title: "AI-Powered Patient-Trial Matching", description: "Real-time AI matching connects patient health data with the most relevant trials."},
-        {title: "Live Trial Recommendations System", description: "Live automated recommendations for patients and providers."},
-        {title: "Simplified Trial Participation Process", description: "A guided process that simplifies trial participation."}
+        {
+          title: "AI-Powered Patient-Trial Matching",
+          description:
+            "Real-time AI matching connects patient health data with the most relevant trials.",
+        },
+        {
+          title: "Live Trial Recommendations System",
+          description:
+            "Live automated recommendations for patients and providers.",
+        },
+        {
+          title: "Simplified Trial Participation Process",
+          description: "A guided process that simplifies trial participation.",
+        },
       ],
     },
   ];
 
   return (
     <section className="pb-4 pt-12 sm:py-16">
-      <div
-        className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md"
-      >
+      <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
         <div className="text-center mb-8">
-          <h2 className="text-h2 font-bold text-high dark:text-white hidden sm:block">
+          <h2 className="text-h2 font-bold text-mid dark:text-white hidden sm:block">
             Discover How{" "}
             <span className="text-primary">Kitsa Can Assist You!</span>
           </h2>
-          <h2 className="text-2xl font-semibold text-high dark:text-white block sm:hidden">
+          <h3 className="text-28 font-semibold text-mid dark:text-white block sm:hidden">
             Discover How{" "}
             <span className="text-primary">Kitsa Can Assist You!</span>
-          </h2>
+          </h3>
         </div>
 
         {/* For small screens: Collapsible accordion style */}
@@ -101,9 +138,13 @@ const Discover = () => {
                           height="16"
                           className="text-green-500 mr-2 flex-shrink-0 mt-1"
                         />
-                        <p className="text-base font-medium text-primary">{benefit.title}</p>
+                        <p className="text-base font-medium text-primary">
+                          {benefit.title}
+                        </p>
                       </div>
-                      <p className="text-sm text-mid-light ml-6 mt-1">{benefit.description}</p>
+                      <p className="text-sm text-mid-light ml-6 mt-1">
+                        {benefit.description}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -122,8 +163,8 @@ const Discover = () => {
                   key={index}
                   className={`relative flex items-center p-6 cursor-pointer border-b ${
                     activeTab === index
-                      ? "bg-primary bg-opacity-5 text-primary font-medium border-b-primary"
-                      : "hover:bg-gray-50 border-b-low"
+                      ? "bg-white opacity-100 text-primary font-medium border-b-primary"
+                      : "hover:bg-gray-50 border-b-low opacity-60"
                   }`}
                   onClick={() => setActiveTab(index)}
                 >
@@ -140,7 +181,13 @@ const Discover = () => {
                       className="w-auto h-auto max-w-[32px] max-h-[32px]"
                     />
                   </div>
-                  <h3 className={`text-mid ${activeTab === index ? 'font-medium' : ''}`}>{tab.title}</h3>
+                  <h4
+                    className={`text-h4 text-mid ${
+                      activeTab === index ? "font-medium" : ""
+                    }`}
+                  >
+                    {tab.title}
+                  </h4>
                 </div>
               ))}
             </div>
@@ -152,8 +199,12 @@ const Discover = () => {
               <div className="space-y-6">
                 {tabs[activeTab]?.benefits.map((benefit, i) => (
                   <div key={i} className="flex flex-col">
-                    <h4 className="text-base font-bold text-primary mb-3 uppercase">{benefit.title}</h4>
-                    <p className="text-h4 text-mid-light">{benefit.description}</p>
+                    <h4 className="text-base font-bold text-primary mb-3 uppercase">
+                      {benefit.title}
+                    </h4>
+                    <p className="text-body-lg text-mid-light">
+                      {benefit.description}
+                    </p>
                   </div>
                 ))}
               </div>

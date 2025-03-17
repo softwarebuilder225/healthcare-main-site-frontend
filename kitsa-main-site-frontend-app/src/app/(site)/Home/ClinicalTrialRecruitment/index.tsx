@@ -39,7 +39,7 @@ const ClinicalTrialRecruitment = () => {
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
         <div className="flex flex-col md:flex-row px-4">
           <div className="w-full md:w-4/12 lg:w-5/12 order-first">
-            <h3 className="text-h3 font-semibold text-high dark:text-white mb-8">
+            <h3 className="text-h3 font-semibold text-mid dark:text-white mb-8">
               How <span className="text-primary">Kitsa Seeker</span> Redefines
               Clinical Trial Recruitment
             </h3>
@@ -68,8 +68,8 @@ const ClinicalTrialRecruitment = () => {
                   }
                 >
                   <h3
-                    className={`text-h4 font-bold ${
-                      activeItem === index ? "text-primary" : "text-high"
+                    className={`text-body-lg font-bold ${
+                      activeItem === index ? "text-primary" : "text-mid"
                     }`}
                   >
                     {feature.title}
