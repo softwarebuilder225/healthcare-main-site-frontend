@@ -274,22 +274,39 @@ const Header: React.FC = () => {
             paddingBottom: isMobileSiteFinder ? "2px" : "0",
           }}
         >
-          <div className="hidden md:block">
-            <Logo />
-          </div>
-
           {/* Mobile Search Container - Only for site-finder */}
-          {isSiteFinder && (
+          {isSiteFinder ? (
             <div className="block md:hidden w-full max-w-xs">
               <div
                 ref={geocoderContainerRef}
                 className="geocoder-container w-full"
                 style={{
-                  minHeight: "36px",
+                  minHeight: "px",
                   paddingTop: "3px",
                   paddingBottom: "3px",
                 }}
               ></div>
+            </div>
+          ) : isMobile ? (
+            <div className="flex items-center justify-between w-full">
+              <Logo />
+              <Link
+                href="/site-finder"
+                className="text-base font-medium bg-white hover:bg-primary/15 hover:text-primary text-primary rounded-full border-2 border-primary transition-colors duration-300 h-8 w-[99px] flex items-center justify-center md:hidden"
+                style={{
+                  fontSize: "12.8px",
+                  lineHeight: "1",
+                  paddingLeft: "14px",
+                  paddingRight: "14px",
+                }}
+                onClick={handleClick}
+              >
+                Site Finder
+              </Link>
+            </div>
+          ) : (
+            <div className="hidden md:block">
+              <Logo />
             </div>
           )}
 
