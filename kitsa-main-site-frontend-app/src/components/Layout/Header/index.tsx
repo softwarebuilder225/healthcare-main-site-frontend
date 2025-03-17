@@ -3,15 +3,232 @@
 // src/components/Layout/Header/index.tsx
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { headerMenuData } from "./Navigation/menuData";
+import { usePathname } from "next/navigation";
 import { HeaderItem } from "@/types/menu";
+import { headerMenuData } from "./Navigation/menuData";
 import Logo from "./Logo";
 import HeaderLink from "./Navigation/HeaderLink";
 import MobileHeaderLink from "./Navigation/MobileHeaderLink";
+import {
+  getGeocoder,
+  MAP_READY_EVENT,
+} from "@/app/(site)/site-finder/Mapbox/service";
+import { addGeocoderStyles } from "@/app/(site)/site-finder/Mapbox/geoCoderStyle";
+import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 
 const Header: React.FC = () => {
   const [navbarOpen, setNavbarOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const geocoderContainerRef = useRef<HTMLDivElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
+  const [geocoderAdded, setGeocoderAdded] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
+
+  const pathname = usePathname();
+  const isSiteFinder = pathname === "/site-finder";
+  const isMobileSiteFinder = isMobile && isSiteFinder;
+
+  // Add global styles for geocoder
+  useEffect(() => {
+    addGeocoderStyles();
+  }, []);
+
+  // Check for mobile screen size on mount and resize
+  useEffect(() => {
+    const checkScreenSize = () => {
+      setIsMobile(window.innerWidth < 768); // Match your md breakpoint
+    };
+
+    // Initial check
+    checkScreenSize();
+
+    // Add event listener for resize
+    window.addEventListener("resize", checkScreenSize);
+
+    // Cleanup
+    return () => window.removeEventListener("resize", checkScreenSize);
+  }, []);
+
+  // Listen for map ready event
+  useEffect(() => {
+    const handleMapReady = () => {
+      setMapReady(true);
+    };
+
+    window.addEventListener(MAP_READY_EVENT, handleMapReady);
+
+    return () => {
+      window.removeEventListener(MAP_READY_EVENT, handleMapReady);
+    };
+  }, []);
+
+  // Handle adding geocoder to the header when in mobile view and site-finder page
+  useEffect(() => {
+    // Function to add geocoder to header
+    const addGeocoderToHeader = () => {
+      // Only add geocoder if we're on the site-finder page and in mobile view
+      if (
+        !isMobileSiteFinder ||
+        !geocoderContainerRef.current ||
+        geocoderAdded
+      ) {
+        return;
+      }
+
+      console.log("Attempting to add geocoder to header");
+      const geocoder = getGeocoder();
+
+      // Only append if geocoder exists and container is empty
+      if (geocoder && geocoderContainerRef.current.children.length === 0) {
+        try {
+          // Get the map instance from window
+          const mapInstance = (window as any)._mapboxInstance;
+
+          if (mapInstance) {
+            console.log("Map instance found, adding geocoder to header");
+            // First ensure any previous instance is removed
+            while (geocoderContainerRef.current.firstChild) {
+              geocoderContainerRef.current.removeChild(
+                geocoderContainerRef.current.firstChild
+              );
+            }
+
+            // Now add the geocoder
+            geocoderContainerRef.current.appendChild(
+              geocoder.onAdd(mapInstance)
+            );
+
+            // Ensure geocoder has result listener
+            geocoder.on("result", (e: any) => {
+              // When a result is selected, we need to ensure the map centers on it
+              if (mapInstance && e.result && e.result.center) {
+                mapInstance.flyTo({
+                  center: e.result.center,
+                  zoom: 12, // Lower zoom level
+                  padding: { top: 50, bottom: 50, left: 50, right: 50 }, // Add padding
+                });
+              }
+            });
+
+            // Style adjustments
+            const geocoderContainer =
+              geocoderContainerRef.current.querySelector(
+                ".mapboxgl-ctrl-geocoder"
+              ) as HTMLElement;
+
+            if (geocoderContainer) {
+              geocoderContainer.style.width = "100%";
+              geocoderContainer.style.maxWidth = "100%";
+              geocoderContainer.style.boxShadow = "none";
+              geocoderContainer.style.border = "1px solid #e0e0e0";
+
+              // Ensure the suggestions appear properly
+              geocoderContainer.style.position = "relative";
+
+              // Make suggestions dropdown appear over other elements
+              const suggestionsEl = geocoderContainer.querySelector(
+                ".suggestions"
+              ) as HTMLElement;
+              if (suggestionsEl) {
+                suggestionsEl.style.zIndex = "1000";
+                suggestionsEl.style.width = "100%";
+              }
+            }
+
+            setGeocoderAdded(true);
+            console.log("Geocoder successfully added to header");
+          } else {
+            console.warn("Map instance not available for geocoder yet");
+          }
+        } catch (error) {
+          console.warn("Error adding geocoder to header:", error);
+        }
+      }
+    };
+
+    // Try to add geocoder when component mounts, if we're in mobile and on site-finder
+    if (isMobileSiteFinder) {
+      // Use a longer timeout for initial page load
+      const timeoutId = setTimeout(addGeocoderToHeader, 500);
+      return () => clearTimeout(timeoutId);
+    }
+  }, [isMobileSiteFinder, geocoderAdded]);
+
+  // Listen for mapReady changes and geocoder events
+  useEffect(() => {
+    if (mapReady && isMobileSiteFinder && !geocoderAdded) {
+      console.log("Map is ready and we're in mobile site-finder view");
+
+      const addGeocoderWhenReady = () => {
+        // Reset the added state when the event fires
+        setGeocoderAdded(false);
+
+        // Add a small delay to ensure map has fully processed
+        setTimeout(() => {
+          const geocoder = getGeocoder();
+          const mapInstance = (window as any)._mapboxInstance;
+
+          if (geocoder && mapInstance && geocoderContainerRef.current) {
+            console.log("Adding geocoder from event handler");
+
+            // Clear existing content
+            while (geocoderContainerRef.current.firstChild) {
+              geocoderContainerRef.current.removeChild(
+                geocoderContainerRef.current.firstChild
+              );
+            }
+
+            // Add geocoder
+            geocoderContainerRef.current.appendChild(
+              geocoder.onAdd(mapInstance)
+            );
+
+            // Style it
+            const geocoderContainer =
+              geocoderContainerRef.current.querySelector(
+                ".mapboxgl-ctrl-geocoder"
+              ) as HTMLElement;
+
+            if (geocoderContainer) {
+              geocoderContainer.style.width = "100%";
+              geocoderContainer.style.maxWidth = "100%";
+              geocoderContainer.style.boxShadow = "none";
+              geocoderContainer.style.border = "1px solid #e0e0e0";
+
+              geocoderContainer.style.position = "relative";
+
+              const suggestionsEl = geocoderContainer.querySelector(
+                ".suggestions"
+              ) as HTMLElement;
+              if (suggestionsEl) {
+                suggestionsEl.style.zIndex = "1000";
+                suggestionsEl.style.width = "100%";
+              }
+            }
+
+            setGeocoderAdded(true);
+          }
+        }, 200);
+      };
+
+      // Listen for the event from Mapbox component
+      window.addEventListener(
+        "geocoder-removed-from-map",
+        addGeocoderWhenReady
+      );
+
+      // Trigger an attempt right away
+      addGeocoderWhenReady();
+
+      // Clean up
+      return () => {
+        window.removeEventListener(
+          "geocoder-removed-from-map",
+          addGeocoderWhenReady
+        );
+      };
+    }
+  }, [mapReady, isMobileSiteFinder, geocoderAdded]);
 
   useEffect(() => {
     if (navbarOpen) {
@@ -47,15 +264,38 @@ const Header: React.FC = () => {
   return (
     <header
       className="header fixed top-0 z-50 w-full shadow-sm bg-white dark:bg-gray-600"
-      style={{ height: "76px" }}
+      style={{ height: isMobileSiteFinder ? "45px" : "76px" }}
     >
       <div className="h-full flex items-center">
-        <div className="container mx-auto flex items-center justify-between px-4 h-full">
-          <Logo />
+        <div
+          className="container mx-auto flex items-center justify-between px-4 h-full"
+          style={{
+            paddingTop: isMobileSiteFinder ? "2px" : "0",
+            paddingBottom: isMobileSiteFinder ? "2px" : "0",
+          }}
+        >
+          <div className="hidden md:block">
+            <Logo />
+          </div>
+
+          {/* Mobile Search Container - Only for site-finder */}
+          {isSiteFinder && (
+            <div className="block md:hidden w-full max-w-xs">
+              <div
+                ref={geocoderContainerRef}
+                className="geocoder-container w-full"
+                style={{
+                  minHeight: "36px",
+                  paddingTop: "3px",
+                  paddingBottom: "3px",
+                }}
+              ></div>
+            </div>
+          )}
 
           <div className="flex items-center">
             {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-8">
+            <div className="hidden md:flex items-center gap-8">
               <nav className="flex items-center gap-3">
                 {headerMenuData.map((item: HeaderItem, index: number) => (
                   <HeaderLink key={index} item={item} />
@@ -75,38 +315,11 @@ const Header: React.FC = () => {
                 >
                   Site Finder
                 </Link>
-                {/* <Link
-                  href="/login"
-                  className="text-base font-medium bg-primary hover:bg-primary/15 hover:text-primary text-white rounded-full transition-colors duration-300 h-10 w-[124px] flex items-center justify-center"
-                  style={{
-                    fontSize: "1rem",
-                    lineHeight: "1",
-                    paddingLeft: "14px",
-                    paddingRight: "14px",
-                  }}
-                  onClick={handleClick}
-                >
-                  Login
-                </Link> */}
               </div>
             </div>
 
             {/* Mobile Buttons and Hamburger */}
-            <div className="flex items-center gap-2 lg:hidden">
-              <Link
-                href="/site-finder"
-                className="text-xs font-medium bg-white hover:bg-primary/15 hover:text-primary text-primary rounded-full border-2 border-primary transition-colors duration-300 h-8 items-center justify-center flex px-3"
-                onClick={handleClick}
-              >
-                Site Finder
-              </Link>
-              {/* <Link
-                href="/login"
-                className="text-xs font-medium bg-primary hover:bg-primary/15 hover:text-primary text-white rounded-full transition-colors duration-300 h-8 items-center justify-center flex px-3"
-                onClick={handleClick}
-              >
-                Login
-              </Link> */}
+            <div className="flex items-center gap-2 md:hidden">
               <button
                 onClick={() => setNavbarOpen(!navbarOpen)}
                 className="p-2 rounded-lg bg-gray-50 ml-2"

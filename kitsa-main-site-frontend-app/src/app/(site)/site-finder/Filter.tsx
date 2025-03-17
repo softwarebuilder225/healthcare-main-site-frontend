@@ -45,9 +45,6 @@ const Filters = ({
 
   return (
     <>
-      <div
-        className="fixed top-[76px] left-0 right-0 h-[1px] bg-gray-200 dark:bg-gray-700 z-40"
-      ></div>
       {/* Main filter container visible on desktop */}
       <div className="bg-white dark:bg-gray-800 p-0 mt-[76px] relative z-40 hidden md:block">
         <div className="container mx-auto p-2">
@@ -140,7 +137,7 @@ const Filters = ({
       </div>
 
       {/* Sticky top filter toggle button container - only visible on mobile */}
-      <div className="md:hidden fixed z-40 top-[76px] left-0 right-0 flex justify-center border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+      <div className="md:hidden fixed z-40 top-[45px] left-0 right-0 flex justify-center border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
         <button
           className="filter-toggle-button py-2 px-4 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white focus:outline-none"
           onClick={() => setFilterDrawerOpen(!filterDrawerOpen)}
@@ -170,7 +167,7 @@ const Filters = ({
       {/* Filter Drawer - Only visible when open on mobile */}
       {filterDrawerOpen && (
         <div
-          className="fixed top-[108px] left-0 right-0 md:hidden transition-all duration-300 ease-in-out bg-white dark:bg-gray-800 shadow-md p-3 border-b border-gray-200 dark:border-gray-700 z-40"
+          className="fixed top-[77px] left-0 right-0 md:hidden transition-all duration-300 ease-in-out bg-white dark:bg-gray-800 shadow-md p-3 border-b border-gray-200 dark:border-gray-700 z-40"
           ref={filterDrawerRef}
           id="filter-drawer"
         >

@@ -62,7 +62,7 @@ function SiteFinder() {
 
       {/* SINGLE Mapbox instance with conditional styling for mobile/desktop */}
       <div
-        className={`relative z-30 ${isMobile ? "mt-113" : ""}`}
+        className={`relative z-30 ${isMobile ? "mt-82" : ""}`}
         aria-labelledby="slide-over-title"
         role="dialog"
         aria-modal="true"
