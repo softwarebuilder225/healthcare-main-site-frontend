@@ -26,7 +26,7 @@ const Footer: FC = () => {
             </Link>
 
             {/* Social Media - Desktop */}
-            <div className="absolute flex space-x-3 mt-[70px]">
+            <div className="absolute flex space-x-3 mt-4">
               <a
                 href="https://www.facebook.com/kitsaai"
                 target="_blank"
@@ -138,10 +138,10 @@ const Footer: FC = () => {
               <li className="flex items-center gap-2">
                 <Icon icon="mdi:email-outline" width="20" height="20" />
                 <a
-                  href="mailto:contact@kitsa.ai"
+                  href="mailto:contact@kitsa.com"
                   className="text-body-sm text-white hover:text-blue-400"
                 >
-                  contact@kitsa.ai
+                  contact@kitsa.com
                 </a>
               </li>
               <li className="flex items-center gap-2">
@@ -246,10 +246,10 @@ const Footer: FC = () => {
                 <li className="flex items-center gap-2">
                   <Icon icon="mdi:email-outline" width="20" height="20" />
                   <a
-                    href="mailto:contact@kitsa.ai"
+                    href="mailto:contact@kitsa.com"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
-                    contact@kitsa.ai
+                    contact@kitsa.com
                   </a>
                 </li>
                 <li className="flex items-center gap-2">

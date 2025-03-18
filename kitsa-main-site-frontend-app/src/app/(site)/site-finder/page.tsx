@@ -6,6 +6,7 @@ import { LayerData } from "@/types/sitefinder";
 import drawerContent from "./DrawerContents";
 import Filters from "./Filter";
 
+// Use dynamic import for Mapbox with a shorter loading timeout
 const Mapbox = dynamic(() => import("./Mapbox"), {
   loading: () => (
     <div
@@ -18,6 +19,8 @@ const Mapbox = dynamic(() => import("./Mapbox"), {
       </div>
     </div>
   ),
+  // Set a lower loading timeout since we're optimizing the initial map load
+  ssr: false, 
 });
 
 function SiteFinder() {
@@ -28,6 +31,7 @@ function SiteFinder() {
   const [condition, setCondition] = useState("");
   const [studyPhase, setStudyPhase] = useState("");
   const [isMobile, setIsMobile] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
 
   // Check if the screen is mobile-sized
   useEffect(() => {
@@ -40,6 +44,9 @@ function SiteFinder() {
 
     // Add event listener for window resize
     window.addEventListener("resize", checkIfMobile);
+
+    // Indicate that component is ready to render map
+    setMapReady(true);
 
     // Clean up
     return () => window.removeEventListener("resize", checkIfMobile);
@@ -60,27 +67,29 @@ function SiteFinder() {
         setStudyPhase={setStudyPhase}
       />
 
-      {/* SINGLE Mapbox instance with conditional styling for mobile/desktop */}
-      <div
-        className={`relative z-30 ${isMobile ? "mt-82" : ""}`}
-        aria-labelledby="slide-over-title"
-        role="dialog"
-        aria-modal="true"
-      >
-        <Mapbox
-          setLayerName={setLayerName}
-          setLayerData={setLayerData}
-          setDrawerOpen={setOpen}
-          isMobile={isMobile}
-        />
-      </div>
+      {/* Render Mapbox only when component is ready */}
+      {mapReady && (
+        <div
+          className={`relative z-30 ${isMobile ? "mt-82" : ""}`}
+          aria-labelledby="slide-over-title"
+          role="dialog"
+          aria-modal="true"
+        >
+          <Mapbox
+            setLayerName={setLayerName}
+            setLayerData={setLayerData}
+            setDrawerOpen={setOpen}
+            isMobile={isMobile}
+          />
+        </div>
+      )}
 
       {/* Drawer component for medium and large screens */}
       {open && !isMobile && (
         <div
-          className="fixed top-[134px] right-0 bottom-0 z-40 w-96 bg-white dark:bg-gray-800 shadow-lg transform transition-transform duration-300 ease-in-out flex flex-col shadow-xl"
+          className="fixed top-[117px] right-0 bottom-0 z-40 w-96 bg-white dark:bg-gray-800 shadow-lg transform transition-transform duration-300 ease-in-out flex flex-col shadow-xl"
           role="presentation"
-          style={{ height: "calc(100vh - 134px)" }}
+          style={{ height: "calc(100vh - 117px)" }}
         >
           <div className="p-6 pb-2 relative border-b border-gray-200 dark:border-gray-700">
             <h5 className="text-xl font-semibold dark:text-white">

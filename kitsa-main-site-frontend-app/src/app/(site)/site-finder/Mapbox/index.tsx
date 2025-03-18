@@ -5,7 +5,6 @@ import { useRef, useEffect, useState, useCallback } from "react";
 // project imports
 import { MapboxProps, FacilityData, Feature } from "@/types/sitefinder";
 import useCustomLayers from "./MockupLayers";
-import FacilityJsonData from "@data/facility_geo_details.json";
 import initMap from "./InitMap";
 import dataLayers from "./MapLayerControl/dataLayers";
 import MapLayerControlPanel from "./MapLayerControl/ControlPanel";
@@ -51,6 +50,8 @@ const Mapbox = ({
   const prevIsMobileRef = useRef<boolean | undefined>(undefined);
   const styleElementRef = useRef<HTMLStyleElement | null>(null);
   const layerControlsRef = useRef<any>(null);
+  const facilityDataLoadedRef = useRef<boolean>(false);
+  const initialZoomEndFiredRef = useRef<boolean>(false);
 
   const customLayers = useCustomLayers();
 
@@ -60,21 +61,33 @@ const Mapbox = ({
   );
   const [mapLoaded, setMapLoaded] = useState<boolean>(false);
   const [selectedLayer, setSelectedLayer] = useState<string | null>(null);
+  const [isLoadingFacilityData, setIsLoadingFacilityData] =
+    useState<boolean>(false);
 
   const handleOpenDrawer = useCallback(() => {
     // Set drawer to open (true) instead of toggling
     setDrawerOpen(true);
   }, [setDrawerOpen]);
 
-  // Initial map setup
-  useEffect(() => {
-    if (!mapRef.current) {
-      console.log("Initializing map for the first time, isMobile:", isMobile);
+  // Function to fetch facility data from the file
+  const fetchFacilityData = useCallback(async () => {
+    try {
+      setIsLoadingFacilityData(true);
+      console.log("Fetching facility data...");
 
-      // Only prepare the facility data initially, not the large GeoJSON files
-      const facilityData = {
+      // Use fetch to get the data from your local file
+      const response = await fetch("/data/facility_geo_details.json");
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch facility data: ${response.status}`);
+      }
+
+      const facilityJsonData = await response.json();
+
+      // Transform the data into GeoJSON format
+      const geoJsonData = {
         type: "FeatureCollection",
-        features: (FacilityJsonData as FacilityData[])?.map((item) => ({
+        features: (facilityJsonData as FacilityData[])?.map((item) => ({
           type: "Feature",
           id: item.geom_id.toString(),
           properties: {
@@ -92,17 +105,88 @@ const Mapbox = ({
         })),
       };
 
-      // Initialize map with the isMobile flag
+      console.log(`Fetched ${geoJsonData.features.length} facility features`);
+      setIsLoadingFacilityData(false);
+      return geoJsonData;
+    } catch (error) {
+      console.error("Error fetching facility data:", error);
+      setIsLoadingFacilityData(false);
+      return null;
+    }
+  }, []);
+
+  // Handle zoom change and load/show/hide facility data based on zoom level
+  const handleZoomChange = useCallback(async () => {
+    if (!mapRef.current) return;
+
+    const currentZoom = mapRef.current.getZoom();
+    const minZoom = 4; // Match the minZoom from InitMap.ts
+
+    // Check if we're zoomed in beyond the minimum zoom level
+    if (currentZoom > minZoom) {
+      console.log(`Current zoom: ${currentZoom}, should show facility data`);
+
+      // If we haven't loaded the data yet, load it
+      if (!facilityDataLoadedRef.current && !isLoadingFacilityData) {
+        // Fetch the facility data
+        const facilityData = await fetchFacilityData();
+
+        if (facilityData && mapRef.current) {
+          // Now add the facility data to the map
+          initBaseLayer(
+            mapRef,
+            selectedFeatureRef as any,
+            setSelectedFeature as any,
+            facilityData as any
+          );
+
+          // Mark facility data as loaded
+          facilityDataLoadedRef.current = true;
+          console.log("Facility data loaded and added to map successfully");
+        }
+      } else if (facilityDataLoadedRef.current && mapRef.current) {
+        // Data is already loaded, just make sure the layer is visible
+        if (mapRef.current.getLayer("base_layer")) {
+          mapRef.current.setLayoutProperty(
+            "base_layer",
+            "visibility",
+            "visible"
+          );
+          console.log("Made facility layer visible");
+        }
+      }
+    } else {
+      // We're at or below the minimum zoom level, hide the facility data if it's loaded
+      console.log(`Current zoom: ${currentZoom}, should hide facility data`);
+
+      if (
+        facilityDataLoadedRef.current &&
+        mapRef.current &&
+        mapRef.current.getLayer("base_layer")
+      ) {
+        mapRef.current.setLayoutProperty("base_layer", "visibility", "none");
+        console.log("Made facility layer hidden");
+      }
+    }
+  }, [fetchFacilityData, isLoadingFacilityData]);
+
+  // Initial map setup without facility data
+  useEffect(() => {
+    if (!mapRef.current) {
+      console.log("Initializing map for the first time, isMobile:", isMobile);
+
+      // Initialize map with the isMobile flag, but without facility data
       initMap(mapRef, mapContainerRef, {
         isMobile,
         addGeocoderToMap: !isMobile, // Only add geocoder to map on desktop
       });
 
+      // Initialize base layer without facility data (pass null)
       initBaseLayer(
         mapRef,
         selectedFeatureRef as any,
         setSelectedFeature as any,
-        facilityData as any
+        null
       );
 
       prevIsMobileRef.current = isMobile;
@@ -136,6 +220,39 @@ const Mapbox = ({
         setLayerData,
         handleOpenDrawer
       );
+
+      // Add event listeners
+      if (mapRef.current) {
+        // Explicitly cast mapRef.current to mapboxgl.Map to avoid TypeScript errors
+        const map = mapRef.current as mapboxgl.Map;
+
+        // When map is initially loaded
+        map.on("load", () => {
+          console.log("Map loaded event fired");
+          setMapLoaded(true);
+        });
+
+        // Listen for zoom changes
+        map.on("zoomend", () => {
+          console.log("Zoom end event fired");
+          handleZoomChange();
+        });
+
+        // Also check zoom level on style load to handle initial visibility
+        map.on("style.load", () => {
+          console.log("Style load event fired");
+          handleZoomChange();
+        });
+
+        // Listen for map interaction to check if we need to load data
+        map.on("moveend", () => {
+          // Only check on the first moveend (after initial load)
+          if (!initialZoomEndFiredRef.current) {
+            initialZoomEndFiredRef.current = true;
+            handleZoomChange();
+          }
+        });
+      }
     }
 
     return () => {
@@ -144,7 +261,14 @@ const Mapbox = ({
         popupRef.current.remove();
       }
     };
-  }, [customLayers, handleOpenDrawer, isMobile, setLayerData, setLayerName]);
+  }, [
+    customLayers,
+    handleOpenDrawer,
+    isMobile,
+    setLayerData,
+    setLayerName,
+    handleZoomChange,
+  ]);
 
   // Handle geocoder visibility when isMobile changes
   useEffect(() => {
@@ -256,7 +380,7 @@ const Mapbox = ({
       // Update the ref
       prevIsMobileRef.current = isMobile;
     }
-  }, [isMobile]);
+  }, [isMobile, isLoadingFacilityData]);
 
   useEffect(() => {
     selectedFeatureRef.current = selectedFeature;
@@ -276,6 +400,11 @@ const Mapbox = ({
         ref={mapContainerRef}
         className="map-container absolute top-0 w-full"
       />
+      {/* {isLoadingFacilityData && (
+        <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 px-4 py-2 rounded shadow-md z-50">
+          <span className="text-sm">Loading...</span>
+        </div>
+      )} */}
       <MapLayerControlPanel
         mapLoaded={mapLoaded}
         map={mapRef.current}

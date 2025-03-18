@@ -52,6 +52,7 @@ const initMap = (
     center: [-101.47, 41.34],
     zoom: 4,
     renderWorldCopies: false, // Prevents rendering multiple copies of the world
+    minZoom: 4,
     maxZoom: 15, // Limit max zoom to improve performance
     attributionControl: false, // If attribution is added elsewhere
   });

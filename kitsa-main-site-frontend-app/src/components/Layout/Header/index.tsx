@@ -299,7 +299,7 @@ const Header: React.FC = () => {
 
   return (
     <header
-      className="header fixed top-0 z-50 w-full shadow-sm bg-white dark:bg-gray-600"
+      className="header fixed top-0 z-50 w-full bg-white dark:bg-gray-600"
       style={{ height: isMobileSiteFinder ? "45px" : isMobile ? "56px" : "64px" }}
     >
       <div className="h-full flex items-center">
