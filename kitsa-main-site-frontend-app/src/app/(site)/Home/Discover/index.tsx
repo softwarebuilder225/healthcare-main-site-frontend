@@ -161,7 +161,7 @@ const Discover = () => {
               {tabs.map((tab, index) => (
                 <div
                   key={index}
-                  className={`relative flex items-center p-6 cursor-pointer border-b ${
+                  className={`relative flex items-center p-4 cursor-pointer border-b ${
                     activeTab === index
                       ? "bg-white opacity-100 text-primary font-medium border-b-primary"
                       : "hover:bg-gray-50 border-b-low opacity-60"
@@ -182,7 +182,7 @@ const Discover = () => {
                     />
                   </div>
                   <h4
-                    className={`text-h4 text-mid ${
+                    className={`text-body-lg text-mid ${
                       activeTab === index ? "font-medium" : ""
                     }`}
                   >
@@ -199,7 +199,7 @@ const Discover = () => {
               <div className="space-y-6">
                 {tabs[activeTab]?.benefits.map((benefit, i) => (
                   <div key={i} className="flex flex-col">
-                    <h4 className="text-base font-bold text-primary mb-3 uppercase">
+                    <h4 className="text-body-lg font-bold text-primary mb-3">
                       {benefit.title}
                     </h4>
                     <p className="text-body-lg text-mid-light">
