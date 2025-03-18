@@ -1,10 +1,10 @@
 "use client";
 
-import { Dispatch, SetStateAction } from 'react';
+import { Dispatch, SetStateAction } from "react";
 
 export interface MapboxProps {
   setLayerName: Dispatch<SetStateAction<string | undefined>>;
-  setLayerData: Dispatch<SetStateAction<Record<string, any> | undefined>>;
+  setLayerData: Dispatch<SetStateAction<LayerData | undefined>>;
   setDrawerOpen: Dispatch<SetStateAction<boolean>>;
   isMobile: boolean;
 }
@@ -16,17 +16,17 @@ export interface FacilityData {
   city: string;
   zip: string;
   country: string;
-  longitude: number;
   latitude: number;
+  longitude: number;
   geocoding_details?: Record<string, any>;
 }
 
-export interface Feature {
+export interface Feature extends GeoJSON.Feature {
+  id?: string | number;
   properties: Record<string, any>;
-  // Add other properties as needed
 }
 
-type MapboxLayerType = 
+type MapboxLayerType =
   | "fill"
   | "line"
   | "circle"
@@ -38,27 +38,26 @@ type MapboxLayerType =
   | "background"
   | "sky";
 
-export type Layer = {
+export interface Layer {
   id: string;
   name: string;
-  description?: string;
-  data: any;
   type?: MapboxLayerType;
-};
+  data?: any;
+  dataPath?: string;
+}
 
-export type LayerData = {
-  [key: string]: any;
-};
+export type LayerData = Record<string, any>;
 
 export interface MapLayerControlPanelProps {
   mapLoaded: boolean;
-  map: any;
+  map: mapboxgl.Map | null;
   layers: Layer[];
   selectedLayer: string | null;
-  onToggleLayer: (layerId: string | null) => void;
+  onToggleLayer: (layer: string | null) => void;
   cancerTypes: string[];
   selectedCancerType: string;
-  setSelectedCancerType: React.Dispatch<React.SetStateAction<string>>;
+  setSelectedCancerType: Dispatch<SetStateAction<string>>;
+  layerControls: LayerControls | null;
 }
 
 export interface MapInitOptions {
@@ -68,7 +67,7 @@ export interface MapInitOptions {
 }
 
 export interface GeoJsonFeature {
-  type: 'Feature';
+  type: "Feature";
   id?: string;
   properties: Record<string, any> | null;
   geometry: {
@@ -78,12 +77,12 @@ export interface GeoJsonFeature {
 }
 
 export interface GeoJsonCollection {
-  type: 'FeatureCollection';
+  type: "FeatureCollection";
   features: GeoJsonFeature[];
 }
 
 export interface LayerControls {
-  loadLayer: (layerId: string, cancerType?: string) => void;
+  loadLayer: (layerId: string, cancerType?: string) => Promise<void>;
   removeLegend: () => void;
 }
 
@@ -103,8 +102,7 @@ export interface LegendItem {
 }
 
 export interface LegendControlOptions {
-  legends: LegendItem[];
+  legends: any[];
   layers: string[];
   highlight?: boolean;
-  [key: string]: any;
 }

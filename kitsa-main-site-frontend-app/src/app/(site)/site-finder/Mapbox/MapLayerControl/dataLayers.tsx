@@ -1,6 +1,13 @@
+// src/app/(site)/site-finder/Mapbox/MapLayerControl/dataLayers.tsx
 "use client";
 
-import { Layer, Feature, ValuePropertyMap, TitlePropertyMap, LegendControlOptions } from "@/types/sitefinder";
+import {
+  Layer,
+  Feature,
+  ValuePropertyMap,
+  TitlePropertyMap,
+  LegendControlOptions,
+} from "@/types/sitefinder";
 
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
@@ -23,6 +30,8 @@ const COLORS = [
 
 // Cache for quantile calculations
 const quantileCache = new Map<string, number[]>();
+// Cache for loaded GeoJSON data
+const dataCache = new Map<string, any>();
 
 // Property name mapping
 const VALUE_PROPERTIES: ValuePropertyMap = {
@@ -79,6 +88,7 @@ const dataLayers = (
 ) => {
   const loadedSources = new Set<string>();
   let currentLegendControl: any = null;
+  let isLoadingLayer = false;
 
   const getValueProperty = (layerId: string, cancerType?: string): string => {
     const prop = VALUE_PROPERTIES[layerId];
@@ -141,7 +151,7 @@ const dataLayers = (
     currentLegendControl = new LegendControl({
       legends: legendItems,
       layers: [layerId],
-      highlight: true
+      highlight: true,
     } as LegendControlOptions);
 
     map.current.addControl(currentLegendControl, "bottom-right");
@@ -210,18 +220,38 @@ const dataLayers = (
     });
   };
 
-  const setupLayerHandlers = (): void => {
-    layers.forEach((layer) => {
-      setupClickHandler(layer, layer.id);
-      setupCursorHandlers(layer.id);
-      setupCursorHandlers(`${layer.id}-outline`);
-    });
+  // Async function to fetch layer data
+  const fetchLayerData = async (
+    layer: Layer
+  ): Promise<GeoJSON.FeatureCollection | null> => {
+    if (!layer.dataPath) return null;
+
+    // Return cached data if available
+    if (dataCache.has(layer.id)) {
+      return dataCache.get(layer.id);
+    }
+
+    try {
+      const response = await fetch(layer.dataPath);
+      if (!response.ok) {
+        throw new Error(`Failed to load data: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      // Cache the fetched data
+      dataCache.set(layer.id, data);
+      return data;
+    } catch (error) {
+      console.error(`Error loading layer data for ${layer.id}:`, error);
+      return null;
+    }
   };
 
   const addLayerToMap = (
     layerId: string,
     layerKey: string,
     layer: Layer,
+    data: GeoJSON.FeatureCollection,
     propertyName: string,
     breaks: number[]
   ): void => {
@@ -229,7 +259,7 @@ const dataLayers = (
 
     map.current.addSource(layerKey, {
       type: "geojson",
-      data: layer.data,
+      data: data,
     });
 
     // Add fill layer
@@ -284,44 +314,89 @@ const dataLayers = (
   // Initialize map handlers on load
   if (map.current) {
     map.current.on("load", () => {
-      setupLayerHandlers();
       setMapLoaded(true);
     });
   }
 
   // API for controlling layers
   return {
-    loadLayer: (layerId: string, cancerType?: string): void => {
-      if (!map.current) return;
+    loadLayer: async (layerId: string, cancerType?: string): Promise<void> => {
+      if (!map.current || isLoadingLayer) return;
 
-      const layer = layers.find((l) => l.id === layerId);
-      if (!layer) return;
+      isLoadingLayer = true;
 
-      const layerKey = cancerType ? `${layerId}-${cancerType}` : layerId;
-      const propertyName = getValueProperty(layerId, cancerType);
-      const breaks = getCachedQuantiles(
-        layer?.data?.features as Feature[],
-        layerKey,
-        propertyName
-      );
+      try {
+        const layer = layers.find((l) => l.id === layerId);
+        if (!layer) {
+          isLoadingLayer = false;
+          return;
+        }
 
-      // Update legend even if layer already exists
-      if (loadedSources.has(layerKey)) {
-        updateLegend(layerKey, breaks);
-        return;
+        const layerKey = cancerType ? `${layerId}-${cancerType}` : layerId;
+        const propertyName = getValueProperty(layerId, cancerType);
+
+        // Check if we already have this layer loaded
+        if (loadedSources.has(layerKey)) {
+          // Just update visibility and legend
+          if (map.current.getLayer(layerKey)) {
+            map.current.setLayoutProperty(layerKey, "visibility", "visible");
+          }
+          if (map.current.getLayer(`${layerKey}-outline`)) {
+            map.current.setLayoutProperty(
+              `${layerKey}-outline`,
+              "visibility",
+              "visible"
+            );
+          }
+
+          // Update legend using cached data
+          const data = dataCache.get(layer.id);
+          if (data) {
+            const breaks = getCachedQuantiles(
+              data.features as Feature[],
+              layerKey,
+              propertyName
+            );
+            updateLegend(layerKey, breaks);
+          }
+
+          isLoadingLayer = false;
+          return;
+        }
+
+        // Fetch the layer data
+        const data = await fetchLayerData(layer);
+        if (!data || !map.current) {
+          isLoadingLayer = false;
+          return;
+        }
+
+        // Calculate breaks for the legend
+        const breaks = getCachedQuantiles(
+          data.features as Feature[],
+          layerKey,
+          propertyName
+        );
+
+        // Add source and layers
+        if (!map.current.getSource(layerKey) && breaks) {
+          addLayerToMap(layerId, layerKey, layer, data, propertyName, breaks);
+          updateLegend(layerKey, breaks);
+          loadedSources.add(layerKey);
+
+          // Set up event handlers
+          setupClickHandler(
+            { ...layer, data }, // Attach the loaded data
+            layerKey
+          );
+          setupCursorHandlers(layerKey);
+          setupCursorHandlers(`${layerKey}-outline`);
+        }
+      } catch (error) {
+        console.error("Error loading layer:", error);
+      } finally {
+        isLoadingLayer = false;
       }
-
-      // Add source and layers if not already added
-      if (!map.current.getSource(layerKey) && breaks) {
-        addLayerToMap(layerId, layerKey, layer, propertyName, breaks);
-        updateLegend(layerKey, breaks);
-        loadedSources.add(layerKey);
-      }
-
-      // Ensure handlers are set up
-      setupClickHandler(layer, layerKey);
-      setupCursorHandlers(layerKey);
-      setupCursorHandlers(`${layerKey}-outline`);
     },
     removeLegend,
   };

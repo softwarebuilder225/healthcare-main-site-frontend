@@ -13,6 +13,41 @@ const nextConfig = {
       },
     ];
   },
+  // Use serverless build output format
+  output: 'standalone',
+  // Enable static optimization where possible
+  reactStrictMode: true,
+  // Add compression for large JSON files
+  compress: true,
+  // Configure webpack for GeoJSON optimization
+  webpack: (config, { isServer }) => {
+    // Add specific rules for processing GeoJSON files
+    config.module.rules.push({
+      test: /\.geojson$|\.json$/,
+      type: "javascript/auto",
+      use: [
+        {
+          loader: "json-loader",
+        },
+      ],
+    });
+
+    return config;
+  },
+  // Add custom headers for caching large static assets
+  async headers() {
+    return [
+      {
+        source: "/data/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

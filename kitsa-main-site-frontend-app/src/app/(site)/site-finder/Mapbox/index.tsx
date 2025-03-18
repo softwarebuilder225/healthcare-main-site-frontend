@@ -50,6 +50,7 @@ const Mapbox = ({
   const selectedFeatureRef = useRef<Feature | null>(null);
   const prevIsMobileRef = useRef<boolean | undefined>(undefined);
   const styleElementRef = useRef<HTMLStyleElement | null>(null);
+  const layerControlsRef = useRef<any>(null);
 
   const customLayers = useCustomLayers();
 
@@ -69,6 +70,8 @@ const Mapbox = ({
   useEffect(() => {
     if (!mapRef.current) {
       console.log("Initializing map for the first time, isMobile:", isMobile);
+
+      // Only prepare the facility data initially, not the large GeoJSON files
       const facilityData = {
         type: "FeatureCollection",
         features: (FacilityJsonData as FacilityData[])?.map((item) => ({
@@ -122,25 +125,24 @@ const Mapbox = ({
         document.head.appendChild(style);
         styleElementRef.current = style;
       }
-    }
 
-    // Store the map layer controls API globally for access from MapLayerControlPanel
-    (window as any).dataLayers = dataLayers(
-      mapRef,
-      customLayers as any,
-      setMapLoaded,
-      popupRef,
-      setLayerName,
-      setLayerData,
-      handleOpenDrawer
-    );
+      // Initialize the layer controls but don't attach to window
+      layerControlsRef.current = dataLayers(
+        mapRef,
+        customLayers,
+        setMapLoaded,
+        popupRef,
+        setLayerName,
+        setLayerData,
+        handleOpenDrawer
+      );
+    }
 
     return () => {
       // Cleanup
       if (popupRef.current) {
         popupRef.current.remove();
       }
-      delete (window as any).dataLayers;
     };
   }, [customLayers, handleOpenDrawer, isMobile, setLayerData, setLayerName]);
 
@@ -153,8 +155,12 @@ const Mapbox = ({
 
     // Only do something if isMobile has changed
     if (prevIsMobileRef.current !== isMobile) {
-      console.log(`Screen size change detected: ${prevIsMobileRef.current ? 'mobile' : 'desktop'} -> ${isMobile ? 'mobile' : 'desktop'}`);
-      
+      console.log(
+        `Screen size change detected: ${
+          prevIsMobileRef.current ? "mobile" : "desktop"
+        } -> ${isMobile ? "mobile" : "desktop"}`
+      );
+
       const geocoder = getGeocoder();
 
       if (geocoder && mapRef.current) {
@@ -167,12 +173,14 @@ const Mapbox = ({
               mapRef.current.removeControl(geocoder);
               setGeocoderAttachedToMap(false);
               console.log("Geocoder removed from map");
-              
+
               // Update the window reference to make sure the map is available to the geocoder
               (window as any)._mapboxInstance = mapRef.current;
-              
+
               // Trigger an event to notify the header that it should re-add the geocoder
-              window.dispatchEvent(new CustomEvent('geocoder-removed-from-map'));
+              window.dispatchEvent(
+                new CustomEvent("geocoder-removed-from-map")
+              );
             } catch (e) {
               console.warn("Error in standard removal:", e);
 
@@ -184,12 +192,14 @@ const Mapbox = ({
                 geocoderElement.parentNode.removeChild(geocoderElement);
                 setGeocoderAttachedToMap(false);
                 console.log("Geocoder manually removed from DOM");
-                
+
                 // Update the window reference
                 (window as any)._mapboxInstance = mapRef.current;
-                
+
                 // Trigger an event
-                window.dispatchEvent(new CustomEvent('geocoder-removed-from-map'));
+                window.dispatchEvent(
+                  new CustomEvent("geocoder-removed-from-map")
+                );
               }
             }
           } catch (error) {
@@ -201,8 +211,10 @@ const Mapbox = ({
           try {
             // Important: We need to check if the geocoder is already in the header
             // so we don't get duplicate elements
-            const headerGeocoderElement = document.querySelector(".geocoder-container .mapboxgl-ctrl-geocoder");
-            
+            const headerGeocoderElement = document.querySelector(
+              ".geocoder-container .mapboxgl-ctrl-geocoder"
+            );
+
             if (headerGeocoderElement) {
               // If the geocoder is in the header, we should remove it first
               console.log("Found geocoder in header, removing it first");
@@ -213,22 +225,22 @@ const Mapbox = ({
                 }
               }
             }
-            
+
             console.log("Now adding geocoder to map");
             mapRef.current.addControl(geocoder, "top-right");
             setGeocoderAttachedToMap(true);
-            
+
             // Add default result listener
-            geocoder.on('result', (e: any) => {
+            geocoder.on("result", (e: any) => {
               if (mapRef.current && e.result && e.result.center) {
                 mapRef.current.flyTo({
                   center: e.result.center,
                   zoom: 12, // Lower zoom level
-                  padding: {top: 50, bottom: 50, left: 50, right: 50} // Add padding
+                  padding: { top: 50, bottom: 50, left: 50, right: 50 }, // Add padding
                 });
               }
             });
-            
+
             console.log("Geocoder successfully added to map");
           } catch (error) {
             console.warn("Error adding geocoder:", error);
@@ -237,7 +249,7 @@ const Mapbox = ({
       } else {
         console.warn("Geocoder or map is not available", {
           geocoderExists: !!geocoder,
-          mapExists: !!mapRef.current
+          mapExists: !!mapRef.current,
         });
       }
 
@@ -267,12 +279,13 @@ const Mapbox = ({
       <MapLayerControlPanel
         mapLoaded={mapLoaded}
         map={mapRef.current}
-        layers={customLayers as any}
+        layers={customLayers}
         selectedLayer={selectedLayer}
         onToggleLayer={handleLayerToggle}
         cancerTypes={cancerTypes}
         selectedCancerType={selectedCancerType}
         setSelectedCancerType={setSelectedCancerType}
+        layerControls={layerControlsRef.current}
       />
     </div>
   );

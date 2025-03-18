@@ -1,6 +1,10 @@
 "use client";
 
-import { LayerControls, Layer, MapLayerControlPanelProps } from "@/types/sitefinder";
+import {
+  LayerControls,
+  Layer,
+  MapLayerControlPanelProps,
+} from "@/types/sitefinder";
 import { useState, useEffect, ChangeEvent } from "react";
 
 const MapLayerControlPanel = ({
@@ -12,11 +16,10 @@ const MapLayerControlPanel = ({
   cancerTypes,
   selectedCancerType,
   setSelectedCancerType,
+  layerControls,
 }: MapLayerControlPanelProps) => {
-  const [layerControls, setLayerControls] = useState<LayerControls | null>(
-    null
-  );
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isLayerLoading, setIsLayerLoading] = useState(false);
 
   const removeCancerLayers = () => {
     if (!map) return;
@@ -42,70 +45,47 @@ const MapLayerControlPanel = ({
     });
   };
 
-  const handleChangeCancerType = (event: ChangeEvent<HTMLSelectElement>) => {
+  const handleChangeCancerType = async (
+    event: ChangeEvent<HTMLSelectElement>
+  ) => {
     const newCancerType = event.target.value;
     setSelectedCancerType(newCancerType);
 
     if (!map || !layerControls) return;
 
+    setIsLayerLoading(true);
     removeCancerLayers();
 
     if (selectedLayer && selectedLayer === "2016-2020-county-cancer-profile") {
-      const layerId = `${selectedLayer}-${newCancerType}`;
-      const outlineId = `${layerId}-outline`;
-
-      layerControls.loadLayer(selectedLayer, newCancerType);
-
-      try {
-        if (map.getLayer(layerId)) {
-          map.setLayoutProperty(layerId, "visibility", "visible");
-        }
-        if (map.getLayer(outlineId)) {
-          map.setLayoutProperty(outlineId, "visibility", "visible");
-        }
-      } catch (error) {
-        console.warn(
-          `Error setting cancer layer visibility: ${
-            error instanceof Error ? error.message : "Unknown error"
-          }`
-        );
-      }
+      await layerControls.loadLayer(selectedLayer, newCancerType);
+      setIsLayerLoading(false);
+    } else {
+      setIsLayerLoading(false);
     }
   };
-
-  // Receive layer controls reference
-  useEffect(() => {
-    if (map && !layerControls) {
-      // Store reference to the mapLayerControl API
-      setLayerControls((window as any).dataLayers);
-    }
-  }, [map, layerControls]);
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
   };
 
-  const handleLayerToggle = (layer: Layer) => {
+  const handleLayerToggle = async (layer: Layer) => {
     if (!map || !layerControls) return;
 
-    const outlineId = `${layer.id}-outline`;
+    setIsLayerLoading(true);
 
     // Hide all layers first
     layers.forEach((l) => {
+      const lId = l.id;
       const lOutlineId = `${l.id}-outline`;
       try {
-        if (map.getLayer(l.id)) {
-          map.setLayoutProperty(l.id, "visibility", "none");
+        if (map.getLayer(lId)) {
+          map.setLayoutProperty(lId, "visibility", "none");
         }
         if (map.getLayer(lOutlineId)) {
           map.setLayoutProperty(lOutlineId, "visibility", "none");
         }
       } catch (error) {
-        console.warn(
-          `Error toggling layer visibility: ${
-            error instanceof Error ? error.message : "Unknown error"
-          }`
-        );
+        // Ignore errors for layers that might not exist yet
       }
     });
 
@@ -114,25 +94,18 @@ const MapLayerControlPanel = ({
     if (selectedLayer === layer.id) {
       onToggleLayer(null);
       layerControls.removeLegend();
+      setIsLayerLoading(false);
     } else {
-      // Load layer if not already loaded
-      layerControls.loadLayer(layer.id);
-
-      try {
-        if (map.getLayer(layer.id)) {
-          map.setLayoutProperty(layer.id, "visibility", "visible");
-        }
-        if (map.getLayer(outlineId)) {
-          map.setLayoutProperty(outlineId, "visibility", "visible");
-        }
-      } catch (error) {
-        console.warn(
-          `Error setting layer visibility: ${
-            error instanceof Error ? error.message : "Unknown error"
-          }`
-        );
-      }
       onToggleLayer(layer.id);
+
+      // For cancer profile layers, we need to use the selected cancer type
+      if (layer.id === "2016-2020-county-cancer-profile") {
+        await layerControls.loadLayer(layer.id, selectedCancerType);
+      } else {
+        await layerControls.loadLayer(layer.id);
+      }
+
+      setIsLayerLoading(false);
     }
   };
 
@@ -141,25 +114,28 @@ const MapLayerControlPanel = ({
       {/* Select Dynamic Layer dropdown button */}
       <button
         onClick={toggleMenu}
-        className={`px-3 py-1 bg-white dark:bg-gray-700 rounded border border-gray-200 dark:border-gray-600 shadow-sm flex items-center justify-between gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none ${!mapLoaded ? 'opacity-75 cursor-wait' : ''}`}
+        className={`px-3 py-1 bg-white dark:bg-gray-700 rounded border border-gray-200 dark:border-gray-600 shadow-sm flex items-center justify-between gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none ${
+          !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+        }`}
+        disabled={!mapLoaded || isLayerLoading}
       >
         <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
           Layers
         </span>
-        <svg 
-          xmlns="http://www.w3.org/2000/svg" 
-          className="h-4 w-4 text-gray-700 dark:text-gray-200" 
-          viewBox="0 0 20 20" 
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          className="h-4 w-4 text-gray-700 dark:text-gray-200"
+          viewBox="0 0 20 20"
           fill="currentColor"
         >
-          <path 
-            fillRule="evenodd" 
-            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" 
-            clipRule="evenodd" 
+          <path
+            fillRule="evenodd"
+            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+            clipRule="evenodd"
           />
         </svg>
-        
-        {!mapLoaded && (
+
+        {(!mapLoaded || isLayerLoading) && (
           <div className="ml-1 w-4 h-4 border-2 border-gray-300 border-t-primary rounded-full animate-spin"></div>
         )}
       </button>
@@ -173,6 +149,7 @@ const MapLayerControlPanel = ({
                 <button
                   onClick={() => handleLayerToggle(layer)}
                   className="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 w-full text-left"
+                  disabled={isLayerLoading}
                 >
                   <div className="flex items-center mr-2">
                     <div
@@ -200,6 +177,7 @@ const MapLayerControlPanel = ({
                         value={selectedCancerType}
                         onChange={handleChangeCancerType}
                         className="block w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-1.5 text-sm focus:outline-none focus:ring-primary focus:border-primary dark:text-white"
+                        disabled={isLayerLoading}
                       >
                         {cancerTypes?.map((cancer, index) => (
                           <option key={index} value={cancer}>
