@@ -3,7 +3,7 @@
 const PartnerWithKitsa = () => {
   return (
     <section
-      className="relative p-10"
+      className="relative mt-4"
       style={{
         backgroundImage:
           "linear-gradient(to right, rgba(51,149,255,0.03), rgba(51,149,255,0.1))",

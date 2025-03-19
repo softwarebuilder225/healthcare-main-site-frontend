@@ -1,10 +1,13 @@
 "use client";
 
 import { Icon } from "@iconify/react";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 const Discover = () => {
   const [activeTab, setActiveTab] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const animationDuration = 5000; // 5 seconds per tab
 
   const tabs = [
     {
@@ -82,6 +85,59 @@ const Discover = () => {
     },
   ];
 
+  // Function to move to the next tab when animation completes
+  const goToNextTab = (): void => {
+    const nextTab = (activeTab + 1) % tabs.length;
+    setActiveTab(nextTab);
+  };
+
+  // Start the progress animation when a tab is selected
+  const startProgressAnimation = (): void => {
+    if (progressRef.current) {
+      setIsAnimating(true);
+      progressRef.current.style.width = "0%";
+      progressRef.current.style.transition = "none";
+
+      // Force a reflow to ensure the style reset is applied
+      void progressRef.current.offsetWidth;
+
+      // Now set the transition and animate to 100%
+      progressRef.current.style.transition = `width ${animationDuration}ms linear`;
+      progressRef.current.style.width = "100%";
+    }
+  };
+
+  // Handle manual tab selection
+  const handleTabClick = (index: number): void => {
+    if (index !== activeTab) {
+      setActiveTab(index);
+    }
+  };
+
+  // Effect to handle animation completion and tab auto-rotation
+  useEffect(() => {
+    startProgressAnimation();
+
+    const timer = setTimeout(() => {
+      goToNextTab();
+    }, animationDuration);
+
+    return () => clearTimeout(timer);
+  }, [activeTab]);
+
+  // Handle pause/resume on hover (optional)
+  const handleMouseEnter = () => {
+    if (progressRef.current) {
+      progressRef.current.style.animationPlayState = "paused";
+    }
+  };
+
+  const handleMouseLeave = () => {
+    if (progressRef.current) {
+      progressRef.current.style.animationPlayState = "running";
+    }
+  };
+
   return (
     <section className="pb-4 pt-12 sm:py-16">
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
@@ -153,7 +209,7 @@ const Discover = () => {
           ))}
         </div>
 
-        {/* For medium and large screens: Tab layout */}
+        {/* For medium and large screens: Tab layout with progress animation */}
         <div className="hidden sm:flex px-6 gap-6">
           {/* Left side tabs - 4 cols for lg, 5 cols for md */}
           <div className="md:w-5/12 lg:w-4/12">
@@ -163,17 +219,29 @@ const Discover = () => {
                   key={index}
                   className={`relative flex items-center p-4 cursor-pointer border-b ${
                     activeTab === index
-                      ? "bg-white opacity-100 text-primary font-medium border-b-primary"
+                      ? "bg-white opacity-100 text-primary font-medium border-b-low"
                       : "hover:bg-gray-50 border-b-low opacity-60"
                   }`}
-                  onClick={() => setActiveTab(index)}
+                  onClick={() => handleTabClick(index)}
+                  onMouseEnter={handleMouseEnter}
+                  onMouseLeave={handleMouseLeave}
                 >
-                  {/* Horizontal bottom border with different thickness for active/inactive tabs */}
-                  {activeTab === index ? (
-                    <div className="absolute bottom-0 left-0 right-0 h-0.3 bg-primary"></div>
-                  ) : (
+                  {/* Progress bar for active tab */}
+                  {activeTab === index && (
+                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-low opacity-30">
+                      <div
+                        ref={progressRef}
+                        className="absolute top-0 left-0 h-full bg-primary"
+                        style={{ width: "0%" }}
+                      ></div>
+                    </div>
+                  )}
+
+                  {/* Inactive tab border */}
+                  {activeTab !== index && (
                     <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-low opacity-30"></div>
                   )}
+
                   <div className="mr-3">
                     <img
                       src={tab.icon}

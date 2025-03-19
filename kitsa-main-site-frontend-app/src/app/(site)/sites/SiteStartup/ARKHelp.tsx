@@ -32,7 +32,7 @@ const ARKPatientCare = () => {
           </div>
 
           {/* Left side content for small screens - without button */}
-          <div className="flex-col justify-center p-6 block sm:hidden">
+          <div className="flex-col justify-center p-2 block sm:hidden">
             <h4 className="text-h4 font-semibold text-high dark:text-white text-center leading-tight lg:leading-tight block sm:hidden">
               How Can <span className="text-primary">ARK Help</span>?
             </h4>
@@ -46,7 +46,7 @@ const ARKPatientCare = () => {
           </div>
 
           {/* Right side content with checklist items */}
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-2 order-2 lg:order-1 p-6">
+          <div className="lg:col-span-6 flex flex-col justify-center space-y-2 order-2 lg:order-1 p-2">
             <div
               className="border rounded-lg flex items-start"
               style={{

@@ -1,38 +1,13 @@
 "use client";
-import Slider from "react-slick";
-import React from "react";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
+import React, { useState } from "react";
 import { PartnerData } from "@/app/(site)/data";
 
 const OurPartner = () => {
-  const settings = {
-    dots: false,
-    infinite: false,
-    slidesToShow: 2,
-    slidesToScroll: 1,
-    arrows: false,
-    autoplay: false,
-    speed: 500,
-    cssEase: "linear",
-    responsive: [
-      {
-        breakpoint: 1200,
-        settings: {
-          slidesToShow: 2,
-        },
-      },
-      {
-        breakpoint: 800,
-        settings: {
-          slidesToShow: 1,
-        },
-      },
-    ],
-  };
+  // State to track which card is being hovered
+  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
 
   return (
-    <section className="bg-primary/15 pb-4 pt-12 sm:py-16">
+    <section className="bg-primary/15 pb-4 pt-12 sm:py-16 px-6">
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
         <div className="text-center mb-8">
           <h2 className="text-h2 font-semibold text-mid dark:text-white hidden sm:block">
@@ -42,62 +17,93 @@ const OurPartner = () => {
             Our&nbsp;<span className="text-primary">Partners</span>
           </h3>
         </div>
-        <div className="mb-12 hidden sm:block">
-          <Slider {...settings}>
-            {PartnerData.map((items, i) => (
-              <div key={i}>
-                <div
-                  className="box-shadow-card relative flex flex-col"
-                  style={{
-                    width: "580px",
-                    height: "218px",
-                    backgroundColor: "white",
-                    borderRadius: "16px",
-                    boxShadow: "none",
-                  }}
-                >
-                  <div className="flex-1">
-                    <h5 className="text-body-lg font-bold text-high-light dark:text-white">
-                      {items.title}
-                    </h5>
-                    <h5 className="text-body font-normal text-mid-light dark:text-white pt-2">
-                      {items.description}
-                    </h5>
-                  </div>
-                  <div className="mt-auto w-full flex justify-end">
-                    {items.imgSrc && (
-                      <img
-                        src={items.imgSrc}
-                        alt={`${
-                          items?.imgSrc?.split("/")?.pop()?.split(".")[0]
-                        } logo`}
-                        className="w-auto h-auto max-w-[133px] max-h-[33px]"
-                      />
-                    )}
-                  </div>
+
+        {/* Grid layout for medium and large screens */}
+        <div className="hidden sm:grid sm:grid-cols-1 md:grid-cols-2 gap-10 mb-12 px-4">
+          {PartnerData.map((items, i) => (
+            <div
+              key={i}
+              className="relative"
+              onMouseEnter={() => setHoveredCard(i)}
+              onMouseLeave={() => setHoveredCard(null)}
+            >
+              <div
+                className={`box-shadow-card relative flex flex-col transition-all duration-300 ease-in-out ${
+                  hoveredCard === i ? "transform scale-110 shadow-xl z-10" : ""
+                }`}
+                style={{
+                  height: "200px",
+                  backgroundColor: "white",
+                  borderRadius: "16px",
+                  boxShadow:
+                    hoveredCard === i
+                      ? "0 15px 30px rgba(0, 0, 0, 0.15)"
+                      : "0 4px 6px rgba(0, 0, 0, 0.05)",
+                  padding: "24px",
+                  cursor: "pointer",
+                  transformOrigin: "center center",
+                }}
+              >
+                <div className="flex-1">
+                  <h5 className="text-body-lg font-bold text-high-light dark:text-white">
+                    {items.title}
+                  </h5>
+                  <h5 className="text-body font-normal text-mid-light dark:text-white pt-2">
+                    {items.description}
+                  </h5>
+                </div>
+                <div className="w-full flex justify-end">
+                  {items.imgSrc && (
+                    <img
+                      src={items.imgSrc}
+                      alt={`${
+                        items?.imgSrc?.split("/")?.pop()?.split(".")[0]
+                      } logo`}
+                      className="w-auto h-auto max-w-[133px] max-h-[33px]"
+                    />
+                  )}
                 </div>
               </div>
-            ))}
-          </Slider>
+            </div>
+          ))}
         </div>
+
+        {/* Stack layout for small screens */}
         <div className="block sm:hidden">
           {PartnerData.map((items, i) => (
-            <div key={i} className="mb-8">
-              {" "}
-              {/* Added larger bottom margin here */}
+            <div
+              key={i}
+              className="mb-10"
+              onMouseEnter={() => setHoveredCard(i)}
+              onMouseLeave={() => setHoveredCard(null)}
+              onTouchStart={() => setHoveredCard(i)}
+              onTouchEnd={() => setHoveredCard(null)}
+            >
               <div
-                className="p-4 py-8 box-shadow-card partner-slider-card relative flex flex-col"
-                style={{ height: "218px", paddingBottom: "8px" }}
+                className={`p-4 py-8 box-shadow-card partner-slider-card relative flex flex-col transition-all duration-300 ease-in-out ${
+                  hoveredCard === i ? "transform scale-110 shadow-xl z-10" : ""
+                }`}
+                style={{
+                  height: "200px",
+                  backgroundColor: "white",
+                  borderRadius: "16px",
+                  boxShadow:
+                    hoveredCard === i
+                      ? "0 15px 30px rgba(0, 0, 0, 0.15)"
+                      : "0 4px 6px rgba(0, 0, 0, 0.05)",
+                  transformOrigin: "center center",
+                  padding: "24px",
+                }}
               >
                 <div className="flex-1">
                   <h4 className="text-body font-bold text-high-light dark:text-white">
                     {items.title}
                   </h4>
-                  <h5 className="text-body font-normal text-mid-light dark:text-white pt-2">
+                  <h5 className="text-body-sm font-normal text-mid-light dark:text-white pt-2">
                     {items.description}
                   </h5>
                 </div>
-                <div className="mt-auto w-full flex justify-end">
+                <div className="mt-4 w-full flex justify-end">
                   {items.imgSrc && (
                     <img
                       src={items.imgSrc}

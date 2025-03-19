@@ -4,8 +4,8 @@ import Image from "next/image";
 const PreScreeningPatientRecruitment = () => {
   return (
     <section className="relative p-0">
-      <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 pt-14">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+      <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 mt-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-0 sm:gap-8">
           {/* Left side content - visible on medium and large screens */}
           <div className="lg:col-span-6 flex flex-col justify-center p-6 hidden sm:flex">
             <h3 className="text-h3 font-semibold text-high dark:text-white leading-tight lg:leading-tight">
@@ -252,7 +252,7 @@ const PreScreeningPatientRecruitment = () => {
           </div>
 
           {/* Button only for small screens - below the cards */}
-          <div className="flex justify-center sm:hidden">
+          <div className="flex justify-center mt-6 sm:hidden">
             <button
               className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-3xl transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
               style={{

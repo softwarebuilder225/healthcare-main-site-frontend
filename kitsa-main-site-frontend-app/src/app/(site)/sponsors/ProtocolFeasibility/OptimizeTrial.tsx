@@ -28,7 +28,7 @@ const textData = [
 const OptimizeTrial = () => {
   return (
     <section className="relative p-0">
-      <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 pt-14">
+      <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 mt-10 sm:mt-15 mb-10 sm:mb-15">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
           {/* Left side content - visible on medium and large screens */}
           <div className="lg:col-span-6 flex flex-col justify-center p-6 hidden sm:flex">

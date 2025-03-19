@@ -2,9 +2,9 @@
 
 const PreScreeningDayZero = () => {
   return (
-    <section className="relative pt-0">
-      <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 pt-14">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+    <section className="relative p-0">
+      <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 mt-10 mb-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-0 sm:gap-8">
           {/* Heading - shown on all screen sizes */}
           <div className="lg:col-span-6 flex flex-col justify-center p-6">
             <h3 className="text-h3 font-bold text-high dark:text-white leading-tight lg:leading-tight hidden sm:block">

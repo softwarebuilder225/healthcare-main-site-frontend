@@ -3,7 +3,7 @@
 const OurTechnology = () => {
   return (
     <section
-      id="about-section"
+      id="our-technology"
       style={{
         backgroundColor: "#E0F0FB",
         paddingBottom: 8,

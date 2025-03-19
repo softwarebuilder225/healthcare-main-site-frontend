@@ -3,8 +3,8 @@
 const Kitsa = () => {
   return (
     <>
-      <section className="py-12">
-        <div className="container mx-auto w-full px-4">
+      <section className="p-0">
+        <div className="container mx-auto w-full px-4 pt-10 sm:pt-15">
           {/* Container for the overlapping arrangement - only visible on lg screens and above */}
           <div className="hidden lg:flex lg:justify-center">
             <div className="relative w-full max-w-screen-xl h-[350px]">

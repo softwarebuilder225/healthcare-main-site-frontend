@@ -3,8 +3,8 @@
 const SiteSelectionMain = () => {
   return (
     <section className="main-section" id="site-selection">
-      <div className="container mx-auto px-4 flex flex-col items-center mt-14">
-        <div className="text-center mb-14 w-full max-w-4xl">
+      <div className="container mx-auto px-4 flex flex-col items-center mt-10">
+        <div className="text-center mb-10 w-full max-w-4xl">
           <h2 className="text-h2 font-bold text-high dark:text-white hidden sm:block">
             <span className="text-primary">Site Selection -</span> Unparalleled
             Insights
