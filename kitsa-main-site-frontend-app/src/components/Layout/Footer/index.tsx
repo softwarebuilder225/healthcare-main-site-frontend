@@ -43,7 +43,7 @@ const Footer: FC = () => {
                 <Icon icon="fa6-brands:facebook-f" width="16" height="16" />
               </a>
               <a
-                href="https://www.instagram.com/kitsa.com"
+                href="https://www.instagram.com/kitsa.ai"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="bg-gray-800 hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
@@ -75,7 +75,7 @@ const Footer: FC = () => {
               </li>
               <li>
                 <Link
-                  href="/team"
+                  href="/about-us"
                   className="text-body-sm text-white hover:text-blue-400"
                 >
                   Team
@@ -83,7 +83,7 @@ const Footer: FC = () => {
               </li>
               <li>
                 <Link
-                  href="/contact-us"
+                  href="/contact"
                   className="text-body-sm text-white hover:text-blue-400"
                 >
                   Contact Us
@@ -98,7 +98,7 @@ const Footer: FC = () => {
             <ul className="space-y-2">
               <li>
                 <Link
-                  href="/pre-screening"
+                  href="/sites#pre-screening"
                   className="text-body-sm text-white hover:text-blue-400"
                 >
                   Pre-Screening
@@ -106,7 +106,7 @@ const Footer: FC = () => {
               </li>
               <li>
                 <Link
-                  href="/ark-clinical-trials"
+                  href="/sites#ark-clinical-trials"
                   className="text-body-sm text-white hover:text-blue-400"
                 >
                   ARK Clinical Trials
@@ -121,7 +121,7 @@ const Footer: FC = () => {
             <ul className="space-y-2">
               <li>
                 <Link
-                  href="/protocol-feasibility"
+                  href="/sponsors#protocol-feasibility"
                   className="text-body-sm text-white hover:text-blue-400"
                 >
                   Protocol Feasibility
@@ -129,7 +129,7 @@ const Footer: FC = () => {
               </li>
               <li>
                 <Link
-                  href="/site-selection"
+                  href="/sponsors#site-selection"
                   className="text-body-sm text-white hover:text-blue-400"
                 >
                   Site Selection
@@ -181,7 +181,7 @@ const Footer: FC = () => {
                 </li>
                 <li>
                   <Link
-                    href="/team"
+                    href="/about-us"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Team
@@ -189,7 +189,7 @@ const Footer: FC = () => {
                 </li>
                 <li>
                   <Link
-                    href="/contact-us"
+                    href="/contact"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Contact Us
@@ -204,7 +204,7 @@ const Footer: FC = () => {
               <ul className="space-y-2">
                 <li>
                   <Link
-                    href="/pre-screening"
+                    href="/site#pre-screening"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Pre-Screening
@@ -212,7 +212,7 @@ const Footer: FC = () => {
                 </li>
                 <li>
                   <Link
-                    href="/ark-clinical-trials"
+                    href="/site#ark-clinical-trials"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     ARK Clinical Trials
@@ -229,7 +229,7 @@ const Footer: FC = () => {
               <ul className="space-y-2">
                 <li>
                   <Link
-                    href="/protocol-feasibility"
+                    href="/sponsors#protocol-feasibility"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Protocol Feasibility
@@ -237,7 +237,7 @@ const Footer: FC = () => {
                 </li>
                 <li>
                   <Link
-                    href="/site-selection"
+                    href="/sponsors#site-selection"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Site Selection
@@ -283,12 +283,14 @@ const Footer: FC = () => {
               <Link
                 href="/privacy-policy"
                 className="text-sm hover:text-blue-400 underline"
+                target="_blank"
               >
                 Privacy Policy
               </Link>
               <Link
                 href="/terms-and-conditions"
                 className="text-sm hover:text-blue-400 underline"
+                target="_blank"
               >
                 Terms & Conditions
               </Link>
