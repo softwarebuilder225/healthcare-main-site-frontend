@@ -3,9 +3,16 @@
 import React, { FC } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { Icon } from "@iconify/react";
 
 const Footer: FC = () => {
+  const pathname = usePathname();
+
+  if (pathname === "/site-finder") {
+    return null;
+  }
+
   return (
     <footer className="py-8 md:py-11 bg-black text-white">
       <div className="container mx-auto px-4">

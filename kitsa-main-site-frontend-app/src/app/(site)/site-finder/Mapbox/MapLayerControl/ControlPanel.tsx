@@ -5,7 +5,7 @@ import {
   Layer,
   MapLayerControlPanelProps,
 } from "@/types/sitefinder";
-import { useState, useEffect, ChangeEvent } from "react";
+import { useState, useEffect, ChangeEvent, useRef } from "react";
 
 const MapLayerControlPanel = ({
   mapLoaded,
@@ -20,6 +20,7 @@ const MapLayerControlPanel = ({
 }: MapLayerControlPanelProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLayerLoading, setIsLayerLoading] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const removeCancerLayers = () => {
     if (!map) return;
@@ -107,10 +108,42 @@ const MapLayerControlPanel = ({
 
       setIsLayerLoading(false);
     }
+
+    // Close the dropdown after selection (optional - remove if you want it to stay open)
+    // setIsMenuOpen(false);
   };
 
+  // Handle clicks outside of the dropdown to close it
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsMenuOpen(false);
+      }
+    };
+
+    // Handle mouseout for the entire dropdown
+    const handleMouseLeave = () => {
+      setIsMenuOpen(false);
+    };
+
+    // Add event listeners
+    document.addEventListener("mousedown", handleClickOutside);
+
+    // Return cleanup function
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
   return (
-    <div className="absolute top-2.5 left-0 ml-12 z-10">
+    <div
+      className="absolute top-2.5 left-0 ml-12 z-10"
+      ref={dropdownRef}
+      onMouseLeave={() => setIsMenuOpen(false)}
+    >
       {/* Select Dynamic Layer dropdown button */}
       <button
         onClick={toggleMenu}

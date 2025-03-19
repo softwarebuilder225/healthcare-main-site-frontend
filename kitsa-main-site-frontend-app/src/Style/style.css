@@ -35,6 +35,29 @@
 
 .mapboxgl-ctrl-logo { display: none !important; }
 
+.mapboxgl-ctrl-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.mapboxgl-ctrl-group button {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.mapboxgl-ctrl-group button svg {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+}
+
 .main-section {
   background-image: url("/images/Sites/ark-banner-bg.jpg");
   background-size: cover; /* Ensures the image covers the entire section */

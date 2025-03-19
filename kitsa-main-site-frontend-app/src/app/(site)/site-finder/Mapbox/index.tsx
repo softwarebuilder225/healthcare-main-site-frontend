@@ -51,7 +51,6 @@ const Mapbox = ({
   const styleElementRef = useRef<HTMLStyleElement | null>(null);
   const layerControlsRef = useRef<any>(null);
   const facilityDataLoadedRef = useRef<boolean>(false);
-  const initialZoomEndFiredRef = useRef<boolean>(false);
 
   const customLayers = useCustomLayers();
 
@@ -115,79 +114,106 @@ const Mapbox = ({
     }
   }, []);
 
-  // Handle zoom change and load/show/hide facility data based on zoom level
-  const handleZoomChange = useCallback(async () => {
-    if (!mapRef.current) return;
+  // Load facility data and make sure it's visible
+  const loadFacilityData = useCallback(async () => {
+    if (!mapRef.current || facilityDataLoadedRef.current) return;
 
-    const currentZoom = mapRef.current.getZoom();
-    const minZoom = 4; // Match the minZoom from InitMap.ts
+    console.log("Loading facility data");
 
-    // Check if we're zoomed in beyond the minimum zoom level
-    if (currentZoom > minZoom) {
-      console.log(`Current zoom: ${currentZoom}, should show facility data`);
+    try {
+      // Set loading state
+      setIsLoadingFacilityData(true);
 
-      // If we haven't loaded the data yet, load it
-      if (!facilityDataLoadedRef.current && !isLoadingFacilityData) {
-        // Fetch the facility data
-        const facilityData = await fetchFacilityData();
+      // Fetch the facility data
+      const facilityData = await fetchFacilityData();
 
-        if (facilityData && mapRef.current) {
-          // Now add the facility data to the map
-          initBaseLayer(
-            mapRef,
-            selectedFeatureRef as any,
-            setSelectedFeature as any,
-            facilityData as any
-          );
+      if (!facilityData) {
+        throw new Error("Failed to fetch facility data");
+      }
 
-          // Mark facility data as loaded
-          facilityDataLoadedRef.current = true;
-          console.log("Facility data loaded and added to map successfully");
-        }
-      } else if (facilityDataLoadedRef.current && mapRef.current) {
-        // Data is already loaded, just make sure the layer is visible
-        if (mapRef.current.getLayer("base_layer")) {
+      console.log(
+        `Successfully fetched ${facilityData.features.length} facilities`
+      );
+
+      // Wait for the map style to be fully loaded before adding data
+      if (mapRef.current && !mapRef.current.isStyleLoaded()) {
+        console.log(
+          "Waiting for map style to load before adding facility data"
+        );
+        await new Promise<void>((resolve) => {
+          // Store map reference to avoid null checks inside the callback
+          const mapInstance = mapRef.current;
+
+          if (!mapInstance) {
+            // If map reference is suddenly null, just resolve and handle it outside
+            resolve();
+            return;
+          }
+
+          const styleLoadListener = () => {
+            console.log("Style loaded, now safe to add facility data");
+            // Check if mapInstance still exists before removing the listener
+            mapInstance.off("style.load", styleLoadListener);
+            resolve();
+          };
+
+          // Add the listener
+          mapInstance.on("style.load", styleLoadListener);
+
+          // Also resolve if style is already loaded
+          if (mapInstance.isStyleLoaded()) {
+            console.log("Style already loaded");
+            mapInstance.off("style.load", styleLoadListener);
+            resolve();
+          }
+        });
+      }
+
+      if (!mapRef.current) {
+        throw new Error("Map reference lost during facility data loading");
+      }
+
+      // Now add the facility data to the map
+      console.log("Adding facility data to map");
+      initBaseLayer(
+        mapRef,
+        selectedFeatureRef as any,
+        setSelectedFeature as any,
+        facilityData as any
+      );
+
+      // Additional check to ensure facility layer is visible
+      setTimeout(() => {
+        if (mapRef.current && mapRef.current.getLayer("base_layer")) {
+          console.log("Ensuring base_layer is visible");
           mapRef.current.setLayoutProperty(
             "base_layer",
             "visibility",
             "visible"
           );
-          console.log("Made facility layer visible");
         }
-      }
-    } else {
-      // We're at or below the minimum zoom level, hide the facility data if it's loaded
-      console.log(`Current zoom: ${currentZoom}, should hide facility data`);
+      }, 500);
 
-      if (
-        facilityDataLoadedRef.current &&
-        mapRef.current &&
-        mapRef.current.getLayer("base_layer")
-      ) {
-        mapRef.current.setLayoutProperty("base_layer", "visibility", "none");
-        console.log("Made facility layer hidden");
-      }
+      // Mark facility data as loaded
+      facilityDataLoadedRef.current = true;
+      console.log("Facility data loaded and added to map successfully");
+    } catch (error) {
+      console.error("Error in loadFacilityData:", error);
+    } finally {
+      setIsLoadingFacilityData(false);
     }
-  }, [fetchFacilityData, isLoadingFacilityData]);
+  }, [fetchFacilityData]);
 
-  // Initial map setup without facility data
+  // Initial map setup
   useEffect(() => {
     if (!mapRef.current) {
       console.log("Initializing map for the first time, isMobile:", isMobile);
 
-      // Initialize map with the isMobile flag, but without facility data
+      // Initialize map with the isMobile flag
       initMap(mapRef, mapContainerRef, {
         isMobile,
         addGeocoderToMap: !isMobile, // Only add geocoder to map on desktop
       });
-
-      // Initialize base layer without facility data (pass null)
-      initBaseLayer(
-        mapRef,
-        selectedFeatureRef as any,
-        setSelectedFeature as any,
-        null
-      );
 
       prevIsMobileRef.current = isMobile;
 
@@ -210,7 +236,7 @@ const Mapbox = ({
         styleElementRef.current = style;
       }
 
-      // Initialize the layer controls but don't attach to window
+      // Initialize the layer controls
       layerControlsRef.current = dataLayers(
         mapRef,
         customLayers,
@@ -223,34 +249,17 @@ const Mapbox = ({
 
       // Add event listeners
       if (mapRef.current) {
-        // Explicitly cast mapRef.current to mapboxgl.Map to avoid TypeScript errors
         const map = mapRef.current as mapboxgl.Map;
 
         // When map is initially loaded
         map.on("load", () => {
           console.log("Map loaded event fired");
           setMapLoaded(true);
-        });
 
-        // Listen for zoom changes
-        map.on("zoomend", () => {
-          console.log("Zoom end event fired");
-          handleZoomChange();
-        });
-
-        // Also check zoom level on style load to handle initial visibility
-        map.on("style.load", () => {
-          console.log("Style load event fired");
-          handleZoomChange();
-        });
-
-        // Listen for map interaction to check if we need to load data
-        map.on("moveend", () => {
-          // Only check on the first moveend (after initial load)
-          if (!initialZoomEndFiredRef.current) {
-            initialZoomEndFiredRef.current = true;
-            handleZoomChange();
-          }
+          // Load facility data after a short delay to ensure map is ready
+          setTimeout(() => {
+            loadFacilityData();
+          }, 500);
         });
       }
     }
@@ -265,10 +274,39 @@ const Mapbox = ({
     customLayers,
     handleOpenDrawer,
     isMobile,
+    loadFacilityData,
     setLayerData,
     setLayerName,
-    handleZoomChange,
   ]);
+
+  // Handle map style changes - reload facilities if needed
+  useEffect(() => {
+    // Store the current map reference to avoid null check errors
+    const mapInstance = mapRef.current;
+    if (!mapInstance) return;
+
+    const handleStyleLoad = () => {
+      console.log("Style load event detected");
+      if (facilityDataLoadedRef.current) {
+        console.log("Map style changed, reloading facility data");
+        // Reset the loaded flag
+        facilityDataLoadedRef.current = false;
+        // Reload facility data
+        loadFacilityData();
+      }
+    };
+
+    // Add the event listener
+    mapInstance.on("style.load", handleStyleLoad);
+
+    // Cleanup function
+    return () => {
+      // Check if mapInstance is still valid
+      if (mapInstance) {
+        mapInstance.off("style.load", handleStyleLoad);
+      }
+    };
+  }, [loadFacilityData]);
 
   // Handle geocoder visibility when isMobile changes
   useEffect(() => {
@@ -333,8 +371,7 @@ const Mapbox = ({
           // Switching to desktop: add geocoder back to map
           console.log("Switching TO desktop: adding geocoder back to map");
           try {
-            // Important: We need to check if the geocoder is already in the header
-            // so we don't get duplicate elements
+            // Check if the geocoder is already in the header
             const headerGeocoderElement = document.querySelector(
               ".geocoder-container .mapboxgl-ctrl-geocoder"
             );
@@ -359,8 +396,8 @@ const Mapbox = ({
               if (mapRef.current && e.result && e.result.center) {
                 mapRef.current.flyTo({
                   center: e.result.center,
-                  zoom: 12, // Lower zoom level
-                  padding: { top: 50, bottom: 50, left: 50, right: 50 }, // Add padding
+                  zoom: 12,
+                  padding: { top: 50, bottom: 50, left: 50, right: 50 },
                 });
               }
             });
@@ -380,7 +417,7 @@ const Mapbox = ({
       // Update the ref
       prevIsMobileRef.current = isMobile;
     }
-  }, [isMobile, isLoadingFacilityData]);
+  }, [isMobile]);
 
   useEffect(() => {
     selectedFeatureRef.current = selectedFeature;
@@ -395,14 +432,14 @@ const Mapbox = ({
   }, []);
 
   return (
-    <div className="relative" style={{ height: "calc(100vh - 113px)" }}>
+    <div className="relative" style={{ height: "calc(100vh - 117px)" }}>
       <div
         ref={mapContainerRef}
         className="map-container absolute top-0 w-full"
       />
       {/* {isLoadingFacilityData && (
         <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 px-4 py-2 rounded shadow-md z-50">
-          <span className="text-sm">Loading...</span>
+          <span className="text-sm">Loading facilities...</span>
         </div>
       )} */}
       <MapLayerControlPanel

@@ -1,4 +1,3 @@
-// src/app/(site)/site-finder/Mapbox/MapLayerControl/dataLayers.tsx
 "use client";
 
 import {
@@ -16,7 +15,7 @@ import LegendControl from "mapboxgl-legend";
 import "mapboxgl-legend/dist/style.css";
 import { MutableRefObject, Dispatch, SetStateAction } from "react";
 
-// Constants
+// Constants - Removed the black color (#000000) for null values
 const COLORS = [
   "#c3ccf1",
   "#7289dc",
@@ -128,6 +127,21 @@ const dataLayers = (
     }
   };
 
+  // Function to ensure base_layer stays on top
+  const ensureFacilityLayerOnTop = (): void => {
+    if (!map.current) return;
+
+    // Check if base_layer exists
+    if (map.current.getLayer("base_layer")) {
+      try {
+        // Move facilities layer to the top
+        map.current.moveLayer("base_layer");
+      } catch (error) {
+        console.warn("Error moving base_layer to top:", error);
+      }
+    }
+  };
+
   const updateLegend = (layerId: string, breaks: number[] | null): void => {
     // Remove previous legend if exists
     removeLegend();
@@ -135,6 +149,7 @@ const dataLayers = (
     if (!breaks || !map.current) return;
 
     // Create legend items based on the breaks and colors
+    // Only showing the actual color ranges, without null values
     const legendItems = [
       {
         type: "gradient",
@@ -152,6 +167,9 @@ const dataLayers = (
       legends: legendItems,
       layers: [layerId],
       highlight: true,
+      // Exclude null values from the legend
+      nullValueColor: undefined,
+      showNullValues: false,
     } as LegendControlOptions);
 
     map.current.addControl(currentLegendControl, "bottom-right");
@@ -196,6 +214,18 @@ const dataLayers = (
     if (!map.current) return;
 
     map.current.on("click", layerId, (e) => {
+      // Check if click hit a facility point first
+      if (map.current) {
+        const facilityFeatures = map.current.queryRenderedFeatures(e.point, {
+          layers: ["base_layer"],
+        });
+
+        // If we clicked on a facility, don't show popup for data layer
+        if (facilityFeatures.length > 0) {
+          return;
+        }
+      }
+
       removeExistingPopup();
 
       if (e.features && e.features.length > 0) {
@@ -207,15 +237,27 @@ const dataLayers = (
   const setupCursorHandlers = (layerId: string): void => {
     if (!map.current) return;
 
-    map.current.on("mouseenter", layerId, () => {
+    map.current.on("mouseenter", layerId, (e) => {
       if (map.current) {
-        map.current.getCanvas().style.cursor = "pointer";
+        // Check if mouse is over a facility first
+        const facilityFeatures = map.current.queryRenderedFeatures(e.point, {
+          layers: ["base_layer"],
+        });
+
+        // Only change cursor if not over a facility
+        if (facilityFeatures.length === 0) {
+          map.current.getCanvas().style.cursor = "pointer";
+        }
       }
     });
 
     map.current.on("mouseleave", layerId, () => {
       if (map.current) {
-        map.current.getCanvas().style.cursor = "";
+        // Only reset cursor if not over another interactive element
+        const canvas = map.current.getCanvas();
+        if (canvas.style.cursor === "pointer") {
+          canvas.style.cursor = "";
+        }
       }
     });
   };
@@ -257,40 +299,46 @@ const dataLayers = (
   ): void => {
     if (!map.current) return;
 
+    // Filter out null values for display with proper null checking
+    const filteredData = {
+      ...data,
+      features: data.features.filter((feature) => {
+        if (!feature.properties) return false;
+
+        const propertyValue = feature.properties[propertyName];
+        return propertyValue !== null && propertyValue !== undefined;
+      }),
+    };
+
     map.current.addSource(layerKey, {
       type: "geojson",
-      data: data,
+      data: filteredData, // Use filtered data without null values
     });
 
-    // Add fill layer
+    // Add fill layer with simplified paint property (no null handling needed)
     map.current.addLayer({
       id: layerKey,
       type: layer.type || "fill",
       source: layerKey,
       paint: {
         "fill-color": [
-          "case",
-          ["==", ["get", propertyName], null],
-          "#000000",
-          [
-            "step",
-            ["get", propertyName],
-            COLORS[0],
-            breaks[0],
-            COLORS[1],
-            breaks[1],
-            COLORS[2],
-            breaks[2],
-            COLORS[3],
-            breaks[3],
-            COLORS[4],
-            breaks[4],
-            COLORS[5],
-            breaks[5],
-            COLORS[6],
-            breaks[6],
-            COLORS[7],
-          ],
+          "step",
+          ["get", propertyName],
+          COLORS[0],
+          breaks[0],
+          COLORS[1],
+          breaks[1],
+          COLORS[2],
+          breaks[2],
+          COLORS[3],
+          breaks[3],
+          COLORS[4],
+          breaks[4],
+          COLORS[5],
+          breaks[5],
+          COLORS[6],
+          breaks[6],
+          COLORS[7],
         ],
         "fill-opacity": 0.3,
       },
@@ -299,7 +347,7 @@ const dataLayers = (
       },
     });
 
-    // Add outline layer
+    // Add outline layer (also simplified)
     map.current.addLayer({
       id: `${layerKey}-outline`,
       type: "line",
@@ -309,6 +357,9 @@ const dataLayers = (
         "line-width": 1,
       },
     });
+
+    // Ensure facility layer stays on top
+    ensureFacilityLayerOnTop();
   };
 
   // Initialize map handlers on load
@@ -360,6 +411,9 @@ const dataLayers = (
             updateLegend(layerKey, breaks);
           }
 
+          // Ensure facility layer is on top
+          ensureFacilityLayerOnTop();
+
           isLoadingLayer = false;
           return;
         }
@@ -391,6 +445,9 @@ const dataLayers = (
           );
           setupCursorHandlers(layerKey);
           setupCursorHandlers(`${layerKey}-outline`);
+
+          // Ensure facility layer stays on top
+          ensureFacilityLayerOnTop();
         }
       } catch (error) {
         console.error("Error loading layer:", error);
@@ -399,6 +456,7 @@ const dataLayers = (
       }
     },
     removeLegend,
+    ensureFacilityLayerOnTop,
   };
 };
 

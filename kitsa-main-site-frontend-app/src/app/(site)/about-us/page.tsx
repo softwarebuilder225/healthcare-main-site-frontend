@@ -31,20 +31,10 @@ const AboutUs: FC = () => {
   return (
     <section className="relative">
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 mt-14">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
-          <div className="lg:col-span-7 flex flex-col justify-center items-center p-6">
-            <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white text-center">
+        <div className="grid justify-center items-center mb-12">
+          <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white text-center">
               Meet <span className="text-primary">Our Team</span>
             </h2>
-          </div>
-          <div className="lg:col-span-5 hidden lg:flex justify-center relative h-64 w-full">
-            {/* Image hidden on mobile, visible on md and up screens */}
-            <img
-              src="/images/AboutUs/meet-our-team-2.png"
-              alt="Team member"
-              className="w-auto h-auto max-w-full max-h-full object-contain absolute inset-0"
-            />
-          </div>
         </div>
         <div className="flex flex-col gap-6 md:gap-10 lg:gap-20 pb-8 w-full">
           <div className="flex items-center w-full">
