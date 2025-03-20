@@ -2,22 +2,22 @@
 
 export const HomeCardData: {
   imgSrc: string;
-  heading: string;
+  heading: number;
   subheading: string;
 }[] = [
   {
     imgSrc: "/images/Landing/actively-recruiting.svg",
-    heading: "88,660",
+    heading: 88660,
     subheading: "Actively Recruiting",
   },
   {
     imgSrc: "/images/Landing/patients-needed.svg",
-    heading: "827,601,949",
+    heading: 827601949,
     subheading: "Patients Needed",
   },
   {
     imgSrc: "/images/Landing/facilities-recruiting.svg",
-    heading: "219,931",
+    heading: 219931,
     subheading: "Facilities Recruiting",
   },
 ];

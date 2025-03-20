@@ -60,24 +60,30 @@ const Contact = () => {
   };
   return (
     <section className="relative pb-0">
-      <div className="container mx-auto lg:max-w-screen-lg md:max-w-screen-md mt-14">
-        <div className="text-center mb-14">
-          <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white lg:max-w-60% mx-auto">
+      <div className="container mx-auto lg:max-w-screen-lg md:max-w-screen-md mt-10 mb-10 px-4">
+        <div className="text-center mb-10">
+          <h2 className="text-h2 font-bold text-high dark:text-white lg:max-w-60% mx-auto hidden sm:block">
             Get <span style={{ color: "#309ce1" }}>In Touch</span>
           </h2>
-          <p className="text-high dark:text-white text-base/8 font-normal mb-3 mt-5">
+          <h3 className="text-28 font-semibold text-high dark:text-white lg:max-w-60% mx-auto block sm:hidden">
+            Get <span style={{ color: "#309ce1" }}>In Touch</span>
+          </h3>
+          <p className="text-body-lg font-normal text-low dark:text-white mt-4 hidden sm:block">
+            We'd love to talk about how we can help you
+          </p>
+          <p className="text-body font-normal text-low dark:text-white mt-4 block sm:hidden">
             We'd love to talk about how we can help you
           </p>
         </div>
         <form onSubmit={handleSubmit}>
           {/* Mobile layout (visible only on small screens) */}
-          <div className="md:hidden grid grid-cols-1 my-16 gap-5 rounded-lg shadow-sm p-4 border border-gray-100 dark:border-gray-700">
+          <div className="md:hidden grid grid-cols-1 gap-5 rounded-lg shadow-sm p-4 border border-gray-100 dark:border-gray-700">
             {/* Form inputs for mobile */}
             <div className="col-span-1 flex flex-col justify-center">
               {/* First Name and Last Name on one line */}
-              <div className="flex flex-col gap-4 mb-[22px]">
+              <div className="flex flex-col gap-4 mb-4">
                 <div className="flex-1 mb-4">
-                  <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                  <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
                     First Name <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -89,7 +95,7 @@ const Contact = () => {
                   />
                 </div>
                 <div className="flex-1">
-                  <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                  <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
                     Last Name <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -103,11 +109,11 @@ const Contact = () => {
               </div>
 
               {/* Email with icon */}
-              <div className="mb-[22px] relative">
-                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+              <div className="mb-4 relative">
+                <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
                   Email <span className="text-red-500">*</span>
                 </label>
-                <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none mt-[22px]">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     className="h-5 w-5 text-gray-400"
@@ -128,11 +134,11 @@ const Contact = () => {
               </div>
 
               {/* Company Name with icon */}
-              <div className="mb-[22px] relative">
-                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+              <div className="mb-4 relative">
+                <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
                   Company Name <span className="text-red-500">*</span>
                 </label>
-                <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none mt-[22px]">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     className="h-5 w-5 text-gray-400"
@@ -156,8 +162,8 @@ const Contact = () => {
               </div>
 
               {/* Role Dropdown */}
-              <div className="mb-[22px] relative">
-                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+              <div className="mb-4 relative">
+                <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
                   Role <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -179,7 +185,7 @@ const Contact = () => {
                   <option value="Patient">Patient</option>
                   <option value="Other">Other</option>
                 </select>
-                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-400">
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 mt-[22px]">
                   <svg
                     className="fill-current h-4 w-4"
                     xmlns="http://www.w3.org/2000/svg"
@@ -191,8 +197,8 @@ const Contact = () => {
               </div>
 
               {/* Message Text Area */}
-              <div className="mb-[22px]">
-                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+              <div className="mb-4">
+                <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
                   Message <span className="text-red-500">*</span>
                 </label>
                 <textarea
@@ -204,10 +210,10 @@ const Contact = () => {
               </div>
 
               {/* Button for mobile */}
-              <div className="flex justify-start">
+              <div className="flex justify-center">
                 <button
                   type="submit"
-                  className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-3xl transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
+                  className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
                   style={{
                     fontSize: "1rem",
                     lineHeight: "1",
@@ -222,11 +228,11 @@ const Contact = () => {
             {/* Contact Information Card for mobile */}
             <div className="col-span-1 flex justify-start">
               <div className="w-full h-full bg-primary/90 dark:bg-primary rounded-lg shadow-md p-8 flex flex-col">
-                <h3 className="text-xl lg:text-3xl font-semibold mt-4 mb-6 text-white dark:text-white">
+                <h4 className="text-h4 font-semibold mt-4 text-white dark:text-white">
                   Contact Information
-                </h3>
+                </h4>
 
-                <div className="space-y-8 mt-4">
+                <div className="space-y-6 mt-8">
                   {/* Email */}
                   <div className="flex items-start">
                     <div className="flex-shrink-0 mr-4">
@@ -248,7 +254,7 @@ const Contact = () => {
                     <div>
                       <a
                         href="mailto:contact@kitsa.com"
-                        className="text-sm lg:text-base text-white dark:text-white mt-1 hover:no-underline"
+                        className="text-body-sm text-white dark:text-white hover:no-underline"
                       >
                         contact@kitsa.com
                       </a>
@@ -278,7 +284,7 @@ const Contact = () => {
                         href="tel:+19082802100"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm lg:text-base text-white dark:text-white mt-1 hover:no-underline"
+                        className="text-body-sm text-white dark:text-white hover:no-underline"
                       >
                         +1 908 280 2100
                       </a>
@@ -314,7 +320,7 @@ const Contact = () => {
                         href="https://maps.app.goo.gl/752mDY39Dk1tiNx67"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm lg:text-base text-white dark:text-white mt-1 hover:no-underline"
+                        className="text-body-sm text-white dark:text-white hover:no-underline"
                       >
                         200 Connell Dr, Suite 1000, Berkeley
                         <br />
@@ -328,15 +334,15 @@ const Contact = () => {
           </div>
 
           {/* Original layout for md and lg screens */}
-          <div className="hidden md:grid grid-cols-12 my-16 gap-5 rounded-lg shadow-sm p-4 border border-gray-100 dark:border-gray-700">
+          <div className="hidden md:grid grid-cols-12 gap-5 rounded-lg shadow-sm p-4 border border-gray-100 dark:border-gray-700">
             <div className="col-span-5 flex justify-start">
               {/* Contact Information Card - Replacing the Image */}
               <div className="w-full h-full bg-primary/90 dark:bg-primary rounded-lg shadow-md p-8 flex flex-col">
-                <h3 className="text-xl lg:text-3xl font-semibold mt-4 mb-6 text-white dark:text-white">
+                <h3 className="text-h3 font-semibold mt-4 text-white dark:text-white">
                   Contact Information
                 </h3>
 
-                <div className="space-y-8 mt-4">
+                <div className="space-y-8 mt-8">
                   {/* Email */}
                   <div className="flex items-start">
                     <div className="flex-shrink-0 mr-4">
@@ -358,7 +364,7 @@ const Contact = () => {
                     <div>
                       <a
                         href="mailto:contact@kitsa.com"
-                        className="text-sm lg:text-base text-white dark:text-white mt-1 hover:no-underline"
+                        className="text-body text-white dark:text-white mt-1 hover:no-underline"
                       >
                         contact@kitsa.com
                       </a>
@@ -388,7 +394,7 @@ const Contact = () => {
                         href="tel:+19082802100"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm lg:text-base text-white dark:text-white mt-1 hover:no-underline"
+                        className="text-body text-white dark:text-white mt-1 hover:no-underline"
                       >
                         +1 908 280 2100
                       </a>
@@ -424,7 +430,7 @@ const Contact = () => {
                         href="https://maps.app.goo.gl/752mDY39Dk1tiNx67"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-sm lg:text-base text-white dark:text-white mt-1 hover:no-underline"
+                        className="text-body text-white dark:text-white mt-1 hover:no-underline"
                       >
                         200 Connell Dr, Suite 1000, Berkeley
                         <br />
@@ -439,7 +445,7 @@ const Contact = () => {
               {/* First Name and Last Name on one line */}
               <div className="flex gap-4 mb-[22px]">
                 <div className="flex-1">
-                  <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                  <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
                     First Name <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -451,7 +457,7 @@ const Contact = () => {
                   />
                 </div>
                 <div className="flex-1">
-                  <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                  <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
                     Last Name <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -466,7 +472,7 @@ const Contact = () => {
 
               {/* Email with icon */}
               <div className="mb-[22px] relative">
-                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
                   Email <span className="text-red-500">*</span>
                 </label>
                 <div className="absolute top-10 left-0 flex items-center pl-3 pointer-events-none">
@@ -491,7 +497,7 @@ const Contact = () => {
 
               {/* Company Name with icon */}
               <div className="mb-[22px] relative">
-                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
                   Company Name <span className="text-red-500">*</span>
                 </label>
                 <div className="absolute top-10 left-0 flex items-center pl-3 pointer-events-none">
@@ -519,7 +525,7 @@ const Contact = () => {
 
               {/* Role Dropdown */}
               <div className="mb-[22px] relative">
-                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
                   Role <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -554,7 +560,7 @@ const Contact = () => {
 
               {/* Message Text Area */}
               <div className="">
-                <label className="text-sm text-gray-600 dark:text-gray-400 mb-1 block">
+                <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
                   Message <span className="text-red-500">*</span>
                 </label>
                 <textarea
@@ -569,7 +575,7 @@ const Contact = () => {
             <div className="col-span-7 flex justify-start">
               <button
                 type="submit"
-                className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-3xl transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
+                className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
                 style={{
                   fontSize: "1rem",
                   lineHeight: "1",

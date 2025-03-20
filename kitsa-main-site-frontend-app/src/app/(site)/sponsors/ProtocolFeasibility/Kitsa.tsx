@@ -4,14 +4,14 @@ const Kitsa = () => {
   return (
     <>
       <section className="p-0">
-        <div className="container mx-auto w-full px-4 pt-10 sm:pt-15">
+        <div className="container mx-auto w-full px-4">
           {/* Container for the overlapping arrangement - only visible on lg screens and above */}
           <div className="hidden lg:flex lg:justify-center">
             <div className="relative w-full max-w-screen-xl h-[350px]">
               {/* Logo Section (Left and Top) */}
               <div className="absolute left-0 top-0 z-10 w-[45%] h-[70%]">
                 <div
-                  className="w-full h-full flex items-center justify-center bg-primary bg-opacity-15 rounded-lg lg:ml-[20%] border-1 border-blue-300"
+                  className="w-full h-full flex items-center justify-center bg-primary bg-opacity-15 rounded-2xl lg:ml-[20%] border-1 border-blue-300"
                   style={{ backgroundColor: "rgba(51, 149, 255, 0.15)" }}
                 >
                   <img
@@ -25,7 +25,7 @@ const Kitsa = () => {
               {/* Text Section (Right and Bottom) */}
               <div className="absolute lg:right-[20px] top-[70px] z-20">
                 <div
-                  className="w-full h-full bg-gray-50 dark:bg-gray-800 p-6 rounded-lg shadow-sm border-1 border-gray-300 dark:border-gray-600"
+                  className="w-full h-full bg-gray-50 dark:bg-gray-800 p-6 rounded-2xl shadow-sm border-1 border-gray-300 dark:border-gray-600"
                   style={{ maxWidth: "600px" }}
                 >
                   <p className="text-body-lg text-mid dark:text-gray-300">

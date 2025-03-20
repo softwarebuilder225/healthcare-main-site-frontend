@@ -245,7 +245,7 @@ const GetInTouch = () => {
               <div className="mt-4 flex justify-start sm:justify-start md:justify-start lg:justify-start">
                 <button
                   type="submit"
-                  className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-primary-button rounded-3xl transition-colors duration-300 w-[162px] h-10 flex items-center justify-center mx-auto sm:mx-0"
+                  className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-primary-button rounded-lg transition-colors duration-300 w-[162px] h-10 flex items-center justify-center mx-auto sm:mx-0"
                   disabled={loading}
                 >
                   {loading ? <Loader /> : "Send Message"}

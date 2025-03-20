@@ -37,7 +37,7 @@ const OurPartner = () => {
                   borderRadius: "16px",
                   boxShadow:
                     hoveredCard === i
-                      ? "0 15px 30px rgba(0, 0, 0, 0.15)"
+                      ? "0 25px 50px rgba(0, 0, 0, 0.25)"
                       : "0 4px 6px rgba(0, 0, 0, 0.05)",
                   padding: "24px",
                   cursor: "pointer",
@@ -89,7 +89,7 @@ const OurPartner = () => {
                   borderRadius: "16px",
                   boxShadow:
                     hoveredCard === i
-                      ? "0 15px 30px rgba(0, 0, 0, 0.15)"
+                      ? "0 25px 50px rgba(0, 0, 0, 0.25)"
                       : "0 4px 6px rgba(0, 0, 0, 0.05)",
                   transformOrigin: "center center",
                   padding: "24px",

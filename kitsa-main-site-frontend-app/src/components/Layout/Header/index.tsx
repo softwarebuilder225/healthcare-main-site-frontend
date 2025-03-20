@@ -300,7 +300,9 @@ const Header: React.FC = () => {
   return (
     <header
       className="header fixed top-0 z-50 w-full bg-white dark:bg-gray-600"
-      style={{ height: isMobileSiteFinder ? "45px" : isMobile ? "56px" : "64px" }}
+      style={{
+        height: isMobileSiteFinder ? "45px" : isMobile ? "56px" : "64px",
+      }}
     >
       <div className="h-full flex items-center">
         <div
@@ -328,13 +330,7 @@ const Header: React.FC = () => {
               <Logo />
               <Link
                 href="/site-finder"
-                className="text-base font-medium bg-white hover:bg-primary/15 hover:text-primary text-primary rounded-full border-2 border-primary transition-colors duration-300 h-8 w-[99px] flex items-center justify-center md:hidden"
-                style={{
-                  fontSize: "12.8px",
-                  lineHeight: "1",
-                  paddingLeft: "14px",
-                  paddingRight: "14px",
-                }}
+                className="text-xs font-medium bg-white text-primary rounded-lg border-2 border-primary h-8 w-[99px] flex items-center justify-center px-3.5 md:hidden hover:bg-primary hover:text-white transition-all duration-500 ease-in-out"
                 onClick={handleClick}
               >
                 Site Finder
@@ -357,13 +353,7 @@ const Header: React.FC = () => {
               <div className="flex items-center gap-4">
                 <Link
                   href="/site-finder"
-                  className="text-base font-medium bg-white hover:bg-primary/15 hover:text-primary text-primary rounded-full border-2 border-primary transition-colors duration-300 h-10 w-[124px] flex items-center justify-center"
-                  style={{
-                    fontSize: "1rem",
-                    lineHeight: "1",
-                    paddingLeft: "14px",
-                    paddingRight: "14px",
-                  }}
+                  className="text-base font-medium bg-white text-primary rounded-lg border-2 border-primary h-10 w-[124px] flex items-center justify-center px-3.5 hover:bg-primary hover:text-white transition-all duration-500 ease-in-out"
                   onClick={handleClick}
                 >
                   Site Finder

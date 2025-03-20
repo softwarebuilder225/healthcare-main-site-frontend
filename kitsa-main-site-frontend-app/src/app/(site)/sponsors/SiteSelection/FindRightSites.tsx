@@ -1,11 +1,10 @@
 "use client";
-import Image from "next/image";
 
 const FindRightSites = () => {
   return (
     <section className="relative p-0">
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 mt-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-0 sm:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
           {/* Left side content - visible on medium and large screens */}
           <div className="lg:col-span-6 flex flex-col justify-center p-6 hidden sm:flex">
             <h3 className="text-h3 font-semibold text-mid dark:text-white leading-tight lg:leading-tight">
@@ -23,9 +22,9 @@ const FindRightSites = () => {
             </p>
             <div className="flex justify-start">
               <div
-                className="border border-[#E6E6E6] rounded-lg p-4"
+                className="p-4"
                 style={{
-                  borderRadius: "8px",
+                  borderRadius: "16px",
                   padding: "16px",
                   backgroundImage:
                     "linear-gradient(to right, rgba(51,149,255,0.03), rgba(51,149,255,0.1))",
@@ -63,36 +62,58 @@ const FindRightSites = () => {
           {/* Map section for medium and large screens */}
           <div className="lg:col-span-6 justify-center relative hidden sm:flex">
             <div
-              className="relative w-full min-h-[220px] md:h-[385px]"
-              style={{ position: "relative" }}
+              style={{
+                width: "100%",
+                height: "385px",
+                minHeight: "220px",
+                padding: "4px",
+                position: "relative",
+              }}
             >
-              <Image
+              {/* Actual image with border applied directly */}
+              <img
                 src="/images/Sponsors/map.png"
                 alt="Map visualization"
-                fill={true}
-                style={{ objectFit: "contain" }}
-                priority
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  borderRadius: "16px",
+                  objectFit: "cover",
+                  border: "1px solid #e0e0e0",
+                  backgroundColor: "white",
+                }}
               />
             </div>
           </div>
           {/* Map for small screens with the new format */}
-          <div className="flex flex-col gap-0 px-4 sm:hidden">
+          <div className="flex flex-col gap-0 mt-4 sm:hidden">
             <div
-              className="relative w-full h-[220px] min-h-[220px]"
-              style={{ position: "relative" }}
+              style={{
+                width: "100%",
+                height: "220px",
+                minHeight: "220px",
+                padding: "4px",
+                position: "relative",
+              }}
             >
-              <Image
+              {/* Actual image with border applied directly */}
+              <img
                 src="/images/Sponsors/map.png"
                 alt="Map visualization"
-                fill={true}
-                style={{ objectFit: "contain" }}
-                priority
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  borderRadius: "16px",
+                  objectFit: "cover",
+                  border: "1px solid #e0e0e0",
+                  backgroundColor: "white",
+                }}
               />
             </div>
           </div>
 
           {/* Border Section only for small screens - below the map */}
-          <div className="flex justify-start sm:hidden">
+          <div className="flex justify-start mt-4 sm:hidden">
             <div
               className="border border-[#E6E6E6] rounded-lg p-4"
               style={{

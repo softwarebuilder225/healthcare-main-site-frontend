@@ -21,7 +21,7 @@ const SiteSelectionMain = () => {
           </p>
           <div className="flex justify-center mt-6">
             <button
-              className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-3xl transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
+              className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
               style={{
                 fontSize: "1rem",
                 lineHeight: "1",

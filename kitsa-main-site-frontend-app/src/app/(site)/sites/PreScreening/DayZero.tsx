@@ -109,11 +109,12 @@ const PreScreeningDayZero = () => {
           <div className="flex flex-col gap-2 px-4 sm:hidden">
             {/* Card 1 */}
             <div
-              className="border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col"
+              className="flex flex-col"
               style={{
                 height: "158px",
                 padding: "24px 16px",
-                borderRadius: "8px",
+                borderRadius: "16px",
+                backgroundColor: "rgb(240, 242, 245)"
               }}
             >
               <div className="mb-3">
@@ -133,11 +134,12 @@ const PreScreeningDayZero = () => {
 
             {/* Card 2 */}
             <div
-              className="border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col"
+              className="flex flex-col"
               style={{
                 height: "158px",
                 padding: "24px 16px",
-                borderRadius: "8px",
+                borderRadius: "16px",
+                backgroundColor: "rgb(240, 242, 245)"
               }}
             >
               <div className="mb-3">
@@ -157,11 +159,12 @@ const PreScreeningDayZero = () => {
 
             {/* Card 3 */}
             <div
-              className="border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col"
+              className="flex flex-col"
               style={{
                 height: "158px",
                 padding: "24px 16px",
-                borderRadius: "8px",
+                borderRadius: "16px",
+                backgroundColor: "rgb(240, 242, 245)"
               }}
             >
               <div className="mb-3">
@@ -181,11 +184,12 @@ const PreScreeningDayZero = () => {
 
             {/* Card 4 */}
             <div
-              className="border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col"
+              className="flex flex-col"
               style={{
                 height: "158px",
                 padding: "24px 16px",
-                borderRadius: "8px",
+                borderRadius: "16px",
+                backgroundColor: "rgb(240, 242, 245)"
               }}
             >
               <div className="mb-3">

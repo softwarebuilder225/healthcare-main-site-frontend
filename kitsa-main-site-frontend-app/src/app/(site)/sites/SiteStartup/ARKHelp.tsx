@@ -20,7 +20,7 @@ const ARKPatientCare = () => {
             </div>
             <div className="col-span-7 flex justify-start">
               <button
-                className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-3xl transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
+                className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
                 style={{
                   fontSize: "1rem",
                   lineHeight: "1",

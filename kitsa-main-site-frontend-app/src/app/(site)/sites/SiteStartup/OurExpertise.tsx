@@ -11,15 +11,15 @@ const ARKOurExpertise = () => {
     const checkScreenSize = () => {
       setIsSmallScreen(window.innerWidth < 640);
     };
-    
+
     // Initial check
     checkScreenSize();
-    
+
     // Add event listener for resize
-    window.addEventListener('resize', checkScreenSize);
-    
+    window.addEventListener("resize", checkScreenSize);
+
     // Cleanup
-    return () => window.removeEventListener('resize', checkScreenSize);
+    return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
 
   // Array of expertise cards data
@@ -81,16 +81,28 @@ const ARKOurExpertise = () => {
                 }`}
               >
                 <div
-                  className={`border border-gray-200 dark:border-gray-700 rounded-lg flex flex-col transition-all duration-300 ease-in-out ${
-                    hoveredCard === index ? "transform scale-110 shadow-xl" : ""
+                  className={`flex flex-col transition-all duration-300 ease-in-out ${
+                    hoveredCard === index ? "transform scale-110" : ""
                   }`}
                   style={{
                     padding: "24px 16px",
-                    borderRadius: "8px",
-                    backgroundColor: "white",
-                    boxShadow: hoveredCard === index ? "0 15px 30px rgba(0, 0, 0, 0.15)" : "none",
-                    transformOrigin: "center center",
-                    height: isSmallScreen ? "139px" : "195px"
+                    borderRadius: "16px",
+                    backgroundColor:
+                      hoveredCard === index
+                        ? "rgb(255, 255, 255)"
+                        : "rgb(240, 242, 245)",
+                    boxShadow:
+                      hoveredCard === index
+                        ? "rgba(51, 62, 77, 0.008) -1.00776px 2.17572px 2.16793px -0.01125px, rgba(51, 62, 77, 0.01) -2.38858px 2.78667px 5.13837px -0.0625px, rgba(51, 62, 77, 0.016) -4.35701px 5.08316px 9.37292px -0.09375px, rgba(51, 62, 77, 0.024) -7.24352px 8.45077px 15.5824px -0.125px, rgba(51, 62, 77, 0.035) -11.6977px 13.6473px 25.1644px -0.15625px, rgba(51, 62, 77, 0.05) -19.1486px 22.3393px 41.1916px -0.1875px, rgba(51, 62, 77, 0.082) -32.9715px 38.4667px 70.9292px -0.21875px, rgba(51, 62, 77, 0.14) -60px 70px 129.074px -0.25px"
+                        : "rgba(51, 62, 77, 0.008) 0px 0px 0px 0px, rgba(51, 62, 77, 0.01) 0px 0px 0px 0px, rgba(51, 62, 77, 0.016) 0px 0px 0px 0px, rgba(51, 62, 77, 0.024) 0px 0px 0px 0px, rgba(51, 62, 77, 0.035) 0px 0px 0px 0px, rgba(51, 62, 77, 0.05) 0px 0px 0px 0px, rgba(51, 62, 77, 0.082) 0px 0px 0px 0px, rgba(51, 62, 77, 0.14) 0px 0px 0px 0px",
+                    transformOrigin: "50% 50% 0px",
+                    height: isSmallScreen ? "139px" : "195px",
+                    border:
+                      hoveredCard === index
+                        ? "0.5px solid rgba(26,31,54,0.05)"
+                        : "0px solid rgba(0, 0, 0, 0)",
+                    borderStyle: "none",
+                    transform: hoveredCard === index ? "scale(1.1)" : "none",
                   }}
                 >
                   <div className="mb-3 sm:mb-5">

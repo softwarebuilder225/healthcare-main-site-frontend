@@ -48,9 +48,9 @@ const OptimizeTrial = () => {
             </p>
             <div className="flex justify-start">
               <div
-                className="border border-[#E6E6E6] rounded-lg p-4"
+                className="p-4"
                 style={{
-                  borderRadius: "8px",
+                  borderRadius: "16px",
                   padding: "16px",
                   backgroundImage: "linear-gradient(to right, rgba(51,149,255,0.03), rgba(51,149,255,0.1))"
                 }}

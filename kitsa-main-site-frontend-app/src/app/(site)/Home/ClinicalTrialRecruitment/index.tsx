@@ -38,14 +38,14 @@ const ClinicalTrialRecruitment = () => {
     <section className="pb-4 pt-12 sm:py-16">
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
         <div className="flex flex-col md:flex-row px-4">
-          <div className="w-full md:w-4/12 lg:w-5/12 order-first">
+          <div className="w-full md:w-4/12 lg:w-5/12 p-0 sm:p-4 order-first">
             <h3 className="text-h3 font-semibold text-mid dark:text-white mb-8 text-center sm:text-start">
               How <span className="text-primary">Kitsa Seeker</span> Redefines
               Clinical Trial Recruitment
             </h3>
             <div className="flex justify-start hidden sm:block">
               <button
-                className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-3xl transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
+                className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
                 style={{
                   fontSize: "1rem",
                   lineHeight: "1",
@@ -59,7 +59,7 @@ const ClinicalTrialRecruitment = () => {
             {features.map((feature, index) => (
               <div
                 key={index}
-                className="border-b border-gray-200 dark:border-gray-700 p-0 sm:p-4"
+                className="border-b border-gray-200 dark:border-gray-700 p-0 sm:pb-4"
               >
                 <div
                   className="flex items-center p-4 cursor-pointer"
@@ -98,7 +98,7 @@ const ClinicalTrialRecruitment = () => {
           </div>
           <div className="flex justify-center block sm:hidden order-last mt-4">
             <button
-              className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-3xl transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
+              className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
               style={{
                 fontSize: "1rem",
                 lineHeight: "1",

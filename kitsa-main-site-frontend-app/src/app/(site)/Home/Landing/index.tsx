@@ -1,5 +1,6 @@
 "use client";
 import { HomeCardData } from "@/app/(site)/data";
+import AnimationNumber from "@/components/AnimationNumber";
 
 const Landing = () => {
   return (
@@ -39,15 +40,40 @@ const Landing = () => {
                     <div className="work-img-bg flex justify-center items-center absolute left-0 right-0 mx-auto">
                       <img
                         src={items.imgSrc}
-                        alt={items.heading}
+                        alt={items.imgSrc}
                         className="mx-auto w-auto h-auto max-w-[48px] max-h-[48px]"
                       />
                     </div>
                     <h3 className="text-h4 text-high-light dark:text-white font-semibold text-center mt-20 hidden sm:block">
-                      {items.heading}
+                      <AnimationNumber
+                        value={items.heading}
+                        formatValue={(n) =>
+                          Intl.NumberFormat("en-US").format(n)
+                        }
+                        style={{
+                          fontSize: 24,
+                          fontWeight: 600,
+                          lineHeight: "140%",
+                          color: "#1A1D2A",
+                          transition:
+                            "background-color 0.8s ease-out, color, opacity",
+                        }}
+                      />
                     </h3>
                     <h3 className="text-sm text-high-light dark:text-white font-semibold text-center mt-16 block sm:hidden">
-                      {items.heading}
+                      <AnimationNumber
+                        value={items.heading}
+                        formatValue={(n) =>
+                          Intl.NumberFormat("en-US").format(n)
+                        }
+                        style={{
+                          fontSize: 14,
+                          lineHeight: "150%",
+                          color: "#1A1D2A",
+                          transition:
+                            "background-color 0.8s ease-out, color, opacity",
+                        }}
+                      />
                     </h3>
 
                     <p className="text-body-sm font-normal text-mid-light dark:text-white/50 text-center mt-2 hidden sm:block">
