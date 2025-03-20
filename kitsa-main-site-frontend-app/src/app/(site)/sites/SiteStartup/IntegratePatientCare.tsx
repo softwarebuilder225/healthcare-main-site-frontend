@@ -54,7 +54,7 @@ const IntegratePatientCare = () => {
                 to simplify and enhance your clinical trial capabilities.
               </p>
             </div>
-            <div className="lg:col-span-6 flex flex-col justify-center order-2 lg:order-1 p-4">
+            <div className="lg:col-span-6 flex flex-col justify-center order-2 lg:order-1 px-4 pt-0 sm:pt-4">
               <div className="relative w-full max-w-lg h-64 mx-auto hidden sm:block">
                 {/* Desktop Question Cards */}
                 {questionCards.map((card, index) => (
@@ -68,7 +68,7 @@ const IntegratePatientCare = () => {
                     onMouseLeave={() => setHoveredCard(null)}
                   >
                     <div
-                      className={`bg-white border border-gray-200 rounded-lg p-4 max-w-xs transition-all duration-300 ease-in-out ${
+                      className={`rounded-lg p-4 max-w-xs transition-all duration-300 ease-in-out ${
                         hoveredCard === index ? "transform scale-110" : ""
                       }`}
                       style={{
@@ -77,6 +77,10 @@ const IntegratePatientCare = () => {
                             ? "0 25px 50px -12px rgba(59, 130, 246, 0.4)"
                             : card.shadow,
                         transformOrigin: "center center",
+                        backgroundColor:
+                          hoveredCard === index
+                            ? "rgb(255, 255, 255)"
+                            : "rgb(240, 242, 245)",
                       }}
                     >
                       <p className="text-sm font-medium text-gray-800">
@@ -101,7 +105,7 @@ const IntegratePatientCare = () => {
                     }`}
                   >
                     <div
-                      className={`border rounded-lg p-4 transition-all duration-300 ease-in-out ${
+                      className={`rounded-lg p-4 transition-all duration-300 ease-in-out ${
                         hoveredCard === index
                           ? "transform scale-110 shadow-xl"
                           : ""
@@ -116,7 +120,10 @@ const IntegratePatientCare = () => {
                             ? "0 25px 50px -12px rgba(59, 130, 246, 0.4)"
                             : "none",
                         transformOrigin: "center center",
-                        backgroundColor: "white",
+                        backgroundColor:
+                          hoveredCard === index
+                            ? "rgb(255, 255, 255)"
+                            : "rgb(240, 242, 245)",
                       }}
                     >
                       <p className="text-base text-high">{card.text}</p>

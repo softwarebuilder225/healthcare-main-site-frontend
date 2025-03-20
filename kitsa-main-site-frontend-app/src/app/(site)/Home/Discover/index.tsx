@@ -157,7 +157,7 @@ const Discover = () => {
           {tabs.map((tab, index) => (
             <div
               key={index}
-              className="mb-4 border border-gray-200 rounded-lg bg-[#F7FAFD]"
+              className="mb-4 rounded-lg bg-[#F7FAFD]"
             >
               <div
                 className="flex items-center p-4 cursor-pointer"
@@ -263,7 +263,11 @@ const Discover = () => {
 
           {/* Right side content - 8 cols for lg, 7 cols for md */}
           <div className="md:w-7/12 lg:w-8/12">
-            <div className="rounded-2xl p-6 h-full bg-[#F7FAFD]">
+            <div className="rounded-2xl p-6 h-full"
+            style={{
+              backgroundColor: "rgb(240, 242, 245)",
+            }}
+            >
               <div className="space-y-6">
                 {tabs[activeTab]?.benefits.map((benefit, i) => (
                   <div key={i} className="flex flex-col">

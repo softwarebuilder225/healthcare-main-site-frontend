@@ -52,11 +52,11 @@ const AboutUs: FC = () => {
                 className="w-full flex flex-col sm:grid sm:grid-cols-12 gap-0 md:gap-1"
               >
                 <div className="w-full sm:col-span-4 lg:col-span-5 flex items-start justify-center sm:justify-start pr-2 mb-4 sm:mb-0">
-                  <div className="w-auto">
+                  <div className="w-auto overflow-hidden rounded-lg">
                     <img
                       src={item.imgSrc}
                       alt={item.name}
-                      className="w-auto h-auto max-w-full max-h-[251px]"
+                      className="w-auto h-auto max-w-full max-h-[251px] rounded-lg"
                     />
                   </div>
                 </div>
@@ -91,11 +91,11 @@ const AboutUs: FC = () => {
                 className="w-full flex flex-col sm:grid sm:grid-cols-12 gap-0 md:gap-1"
               >
                 <div className="w-full sm:col-span-4 lg:col-span-5 flex items-start justify-center sm:justify-start pr-2 mb-4 sm:mb-0">
-                  <div className="w-auto">
+                  <div className="w-auto overflow-hidden rounded-lg">
                     <img
                       src={item.imgSrc}
                       alt={item.name}
-                      className="w-auto h-auto max-w-full max-h-[251px]"
+                      className="w-auto h-auto max-w-full max-h-[251px] rounded-lg"
                     />
                   </div>
                 </div>

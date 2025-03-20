@@ -45,10 +45,10 @@ const ARKPatientCare = () => {
             </div>
           </div>
 
-          {/* Right side content with checklist items */}
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-2 order-2 lg:order-1 p-2">
+          {/* Right side content with checklist items - updated with shadow instead of border */}
+          <div className="lg:col-span-6 flex flex-col justify-center space-y-4 order-2 lg:order-1 p-2">
             <div
-              className="border rounded-lg flex items-start"
+              className="rounded-lg flex items-start shadow-md hover:shadow-lg transition-shadow duration-300 bg-white"
               style={{
                 minHeight: "49px",
                 padding: "12.8px 16px",
@@ -66,7 +66,7 @@ const ARKPatientCare = () => {
               </p>
             </div>
             <div
-              className="border rounded-lg flex items-start"
+              className="rounded-lg flex items-start shadow-md hover:shadow-lg transition-shadow duration-300 bg-white"
               style={{
                 minHeight: "49px",
                 padding: "12.8px 16px",
@@ -85,7 +85,7 @@ const ARKPatientCare = () => {
               </p>
             </div>
             <div
-              className="border rounded-lg flex items-start"
+              className="rounded-lg flex items-start shadow-md hover:shadow-lg transition-shadow duration-300 bg-white"
               style={{
                 minHeight: "49px",
                 padding: "12.8px 16px",
@@ -104,7 +104,7 @@ const ARKPatientCare = () => {
               </p>
             </div>
             <div
-              className="border rounded-lg flex items-start"
+              className="rounded-lg flex items-start shadow-md hover:shadow-lg transition-shadow duration-300 bg-white"
               style={{
                 minHeight: "49px",
                 padding: "12.8px 16px",
@@ -122,7 +122,7 @@ const ARKPatientCare = () => {
               </p>
             </div>
             <div
-              className="border rounded-lg flex items-start"
+              className="rounded-lg flex items-start shadow-md hover:shadow-lg transition-shadow duration-300 bg-white"
               style={{
                 minHeight: "49px",
                 padding: "12.8px 16px",

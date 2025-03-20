@@ -52,7 +52,7 @@ const OptimizeTrial = () => {
                 style={{
                   borderRadius: "16px",
                   padding: "16px",
-                  backgroundImage: "linear-gradient(to right, rgba(51,149,255,0.03), rgba(51,149,255,0.1))"
+                  backgroundColor: "rgb(240, 242, 245)",
                 }}
               >
                 <h3 className="text-body-lg font-bold text-primary mb-2">
@@ -133,11 +133,11 @@ const OptimizeTrial = () => {
           {/* Border Section only for small screens - below the map */}
           <div className="flex justify-start sm:hidden">
             <div
-              className="border border-[#E6E6E6] rounded-lg p-4"
+              className="rounded-lg p-4"
               style={{
                 borderRadius: "8px",
                 padding: "16px",
-                backgroundColor: "#e8efff",
+                backgroundColor: "rgb(240, 242, 245)",
               }}
             >
               <h3 className="text-primary text-base font-medium mb-2">
