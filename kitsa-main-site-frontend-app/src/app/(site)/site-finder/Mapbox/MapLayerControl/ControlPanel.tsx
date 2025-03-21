@@ -120,11 +120,6 @@ const MapLayerControlPanel = ({
       }
     };
 
-    // Handle mouseout for the entire dropdown
-    const handleMouseLeave = () => {
-      setIsMenuOpen(false);
-    };
-
     // Add event listeners
     document.addEventListener("mousedown", handleClickOutside);
 

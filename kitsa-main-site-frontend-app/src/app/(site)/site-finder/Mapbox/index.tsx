@@ -423,6 +423,10 @@ const Mapbox = ({
     selectedFeatureRef.current = selectedFeature;
   }, [selectedFeature]);
 
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [selectedLayer, selectedCancerType])
+
   const handleLayerToggle = useCallback((layer: string | null) => {
     setSelectedLayer(layer);
 
@@ -438,7 +442,7 @@ const Mapbox = ({
         className="map-container absolute top-0 w-full"
       />
       {isLoadingFacilityData && (
-        <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 px-4 py-2 rounded shadow-md z-50">
+        <div className="absolute top-2 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 px-4 py-1 rounded shadow-md z-50">
           <span className="text-sm">Loading data...</span>
         </div>
       )}
