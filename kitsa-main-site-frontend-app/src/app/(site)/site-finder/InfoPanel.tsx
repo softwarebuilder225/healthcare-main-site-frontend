@@ -274,6 +274,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       "fips code",
       "county code",
       "country code",
+      "st",
     ];
 
     // Define category groups with their recognizable field patterns
