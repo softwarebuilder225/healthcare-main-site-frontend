@@ -1,9 +1,9 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Loader from "@/components/Common/Loader";
 import { LayerData } from "@/types/sitefinder";
-import drawerContent from "./DrawerContents";
+import InfoPanel from "./InfoPanel"; // Import the InfoPanel component
 import Filters from "./Filter";
 
 // Use dynamic import for Mapbox with a shorter loading timeout
@@ -19,19 +19,23 @@ const Mapbox = dynamic(() => import("./Mapbox"), {
       </div>
     </div>
   ),
-  // Set a lower loading timeout since we're optimizing the initial map load
-  ssr: false, 
+  ssr: false,
 });
 
 function SiteFinder() {
   const [open, setOpen] = useState(false);
-  const [layerName, setLayerName] = useState<string>();
-  const [layerData, setLayerData] = useState<LayerData>();
+  const [layerName, setLayerName] = useState<string | undefined>("");
+  const [layerData, setLayerData] = useState<LayerData>({});
   const [searchQuery, setSearchQuery] = useState("");
   const [condition, setCondition] = useState("");
   const [studyPhase, setStudyPhase] = useState("");
   const [isMobile, setIsMobile] = useState(false);
   const [mapReady, setMapReady] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
+  const [animationState, setAnimationState] = useState<
+    "initial" | "opening" | "open" | "closing"
+  >("initial");
+  const animationTimer = useRef<NodeJS.Timeout | null>(null);
 
   // Check if the screen is mobile-sized
   useEffect(() => {
@@ -52,8 +56,59 @@ function SiteFinder() {
     return () => window.removeEventListener("resize", checkIfMobile);
   }, []);
 
-  const toggleDrawer = (newOpen: boolean) => () => {
-    setOpen(newOpen);
+  // Handle panel visibility with smooth animation for both opening and closing
+  useEffect(() => {
+    // Clear any existing timers to prevent conflicts
+    if (animationTimer.current) {
+      clearTimeout(animationTimer.current);
+    }
+
+    if (open) {
+      // Panel is being opened - first make it visible with initial state
+      setIsVisible(true);
+      setAnimationState("opening");
+
+      // Then trigger animation by setting it to 'open' state after a small delay
+      // This delay is needed for the browser to recognize the initial state
+      animationTimer.current = setTimeout(() => {
+        setAnimationState("open");
+      }, 10);
+    } else {
+      // Panel is being closed - start the closing animation
+      setAnimationState("closing");
+
+      // Remove panel from DOM after animation completes
+      animationTimer.current = setTimeout(() => {
+        setIsVisible(false);
+        setAnimationState("initial");
+      }, 300);
+    }
+
+    return () => {
+      if (animationTimer.current) {
+        clearTimeout(animationTimer.current);
+      }
+    };
+  }, [open]);
+
+  const closeDrawer = () => {
+    setOpen(false);
+  };
+
+  // Helper function to get animation class
+  const getAnimationClass = () => {
+    switch (animationState) {
+      case "initial":
+        return "";
+      case "opening":
+        return "pre-open";
+      case "open":
+        return "open";
+      case "closing":
+        return "closed";
+      default:
+        return "";
+    }
   };
 
   return (
@@ -84,96 +139,79 @@ function SiteFinder() {
         </div>
       )}
 
-      {/* Drawer component for medium and large screens */}
-      {open && !isMobile && (
+      {/* Info Panel for desktop */}
+      {isVisible && !isMobile && (
         <div
-          className="fixed top-[117px] right-0 bottom-0 z-40 w-96 bg-white dark:bg-gray-800 shadow-lg transform transition-transform duration-300 ease-in-out flex flex-col shadow-xl"
+          className={`fixed top-[122px] right-1.5 bottom-0 z-40 w-96 flex flex-col info-panel-desktop ${getAnimationClass()}`}
           role="presentation"
-          style={{ height: "calc(100vh - 117px)" }}
+          style={{ height: "calc(100vh - 128px)" }}
         >
-          <div className="p-6 pb-2 relative border-b border-gray-200 dark:border-gray-700">
-            <h5 className="text-xl font-semibold dark:text-white">
-              {layerName}
-            </h5>
-            {/* Close button */}
-            <button
-              onClick={toggleDrawer(false)}
-              className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-white"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-          {/* Content area with proper scrolling */}
-          <div className="flex-1 p-6 overflow-y-auto">
-            <div className="space-y-2">{drawerContent(layerData)}</div>
-          </div>
+          <InfoPanel
+            data={layerData}
+            title={layerName}
+            onClose={closeDrawer}
+            isMobile={isMobile}
+          />
         </div>
       )}
 
-      {/* Full-screen modal for small screens */}
-      {open && isMobile && (
+      {/* Full-screen modal for mobile */}
+      {isVisible && isMobile && (
         <div
-          className="fixed inset-0 z-50 bg-white dark:bg-gray-800 overflow-hidden flex flex-col animate-fade-in"
+          className={`fixed inset-0 z-50 overflow-hidden flex flex-col info-panel-mobile ${getAnimationClass()}`}
           role="dialog"
           aria-modal="true"
         >
-          <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center">
-            <h5 className="text-xl font-semibold dark:text-white flex-1 truncate">
-              {layerName}
-            </h5>
-            {/* Close button */}
-            <button
-              onClick={toggleDrawer(false)}
-              className="p-1 ml-2 text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-white rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-          {/* Content area with proper scrolling */}
-          <div className="flex-1 p-4 overflow-y-auto">
-            <div className="space-y-4">{drawerContent(layerData)}</div>
-          </div>
+          <InfoPanel
+            data={layerData}
+            title={layerName}
+            onClose={closeDrawer}
+            isMobile={isMobile}
+          />
         </div>
       )}
 
-      {/* Add some CSS for animations */}
+      {/* Add CSS for smooth animations */}
       <style jsx global>{`
-        @keyframes fadeIn {
-          from {
-            opacity: 0;
-          }
-          to {
-            opacity: 1;
-          }
+        /* Desktop panel animations */
+        .info-panel-desktop {
+          transition: transform 300ms ease-in-out, opacity 300ms ease-in-out;
         }
-        .animate-fade-in {
-          animation: fadeIn 0.3s ease-in-out;
+
+        .info-panel-desktop.pre-open {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+
+        .info-panel-desktop.open {
+          transform: translateX(0);
+          opacity: 1;
+        }
+
+        .info-panel-desktop.closed {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+
+        /* Mobile panel animations */
+        .info-panel-mobile {
+          transition: transform 300ms ease-in-out, opacity 300ms ease-in-out;
+          transform-origin: bottom center;
+        }
+
+        .info-panel-mobile.pre-open {
+          transform: translateY(30%);
+          opacity: 0;
+        }
+
+        .info-panel-mobile.open {
+          transform: translateY(0);
+          opacity: 1;
+        }
+
+        .info-panel-mobile.closed {
+          transform: translateY(30%);
+          opacity: 0;
         }
       `}</style>
     </>

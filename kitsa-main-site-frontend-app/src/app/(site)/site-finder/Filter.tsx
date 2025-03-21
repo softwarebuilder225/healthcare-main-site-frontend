@@ -43,8 +43,9 @@ const Filters = ({
     };
   }, []);
 
-  // Common styles for inputs and selects with 36px height
-  const inputSelectStyle = "h-9"; // h-9 is 36px in Tailwind
+  // Common styles for inputs and selects with 36px height and smooth appearance
+  const inputSelectStyle =
+    "h-9 shadow-md shadow-gray-200 transition-all duration-300 focus:shadow-sm"; // h-9 is 36px in Tailwind
 
   return (
     <>
@@ -74,7 +75,7 @@ const Filters = ({
                 <input
                   type="text"
                   id="search-query-desktop"
-                  className={`w-full pl-10 pr-3 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:text-primary-500 focus:text-primary-500 bg-white dark:bg-gray-700 dark:text-white ${inputSelectStyle}`}
+                  className={`w-full pl-10 pr-3 rounded-md focus:outline-none focus:text-gray-500 hover:bg-gray-50 dark:bg-gray-700 dark:text-white hover:shadow-sm ${inputSelectStyle}`}
                   placeholder="Ask a question..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
@@ -89,7 +90,7 @@ const Filters = ({
             <div className="md:col-span-3 lg:col-span-2 mb-4 md:mb-0">
               <select
                 id="conditions-desktop"
-                className={`w-full px-3 pr-8 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:text-primary-500 focus:text-primary-500 bg-white dark:bg-gray-700 dark:text-white text-gray-500 appearance-none ${inputSelectStyle}`}
+                className={`w-full px-3 pr-8 rounded-md focus:outline-none focus:text-gray-500 bg-white hover:bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-white appearance-none hover:shadow-sm ${inputSelectStyle}`}
                 value={condition}
                 onChange={(e) => setCondition(e.target.value)}
                 style={{
@@ -114,7 +115,7 @@ const Filters = ({
             <div className="md:col-span-3 lg:col-span-2">
               <select
                 id="study-phase-desktop"
-                className={`w-full px-3 pr-8 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:text-primary-500 focus:text-primary-500 bg-white dark:bg-gray-700 dark:text-white text-gray-500 appearance-none ${inputSelectStyle}`}
+                className={`w-full px-3 pr-8 rounded-md focus:outline-none hover:bg-gray-50 bg-white dark:bg-gray-700 text-gray-500 dark:text-white appearance-none hover:shadow-sm ${inputSelectStyle}`}
                 value={studyPhase}
                 onChange={(e) => setStudyPhase(e.target.value)}
                 style={{
@@ -201,7 +202,7 @@ const Filters = ({
                   <input
                     type="text"
                     id="search-query-mobile"
-                    className={`w-full pl-10 pr-3 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:text-primary-500 focus:text-primary-500 bg-white dark:bg-gray-700 dark:text-white ${inputSelectStyle}`}
+                    className={`w-full pl-10 pr-3 rounded-md focus:outline-none focus:text-gray-500 focus:ring-1 focus:ring-gray-300 focus:border-gray-200 bg-white dark:bg-gray-700 dark:text-white hover:shadow-md ${inputSelectStyle}`}
                     placeholder="Ask a question..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -216,7 +217,7 @@ const Filters = ({
                 </label>
                 <div className="relative">
                   <select
-                    className={`w-full px-3 pr-8 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:text-primary-500 focus:text-primary-500 bg-white dark:bg-gray-700 dark:text-white text-gray-500 appearance-none max-w-full ${inputSelectStyle}`}
+                    className={`w-full px-3 pr-8 rounded-md focus:outline-none focus:text-gray-500 focus:ring-1 focus:ring-gray-300 focus:border-gray-200 bg-white dark:bg-gray-700 dark:text-white text-gray-500 appearance-none max-w-full hover:shadow-md ${inputSelectStyle}`}
                     value={condition}
                     onChange={(e) => setCondition(e.target.value)}
                     style={{
@@ -252,7 +253,7 @@ const Filters = ({
                 </label>
                 <div className="relative">
                   <select
-                    className={`w-full px-3 pr-8 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:text-primary-500 focus:text-primary-500 bg-white dark:bg-gray-700 dark:text-white text-gray-500 appearance-none max-w-full ${inputSelectStyle}`}
+                    className={`w-full px-3 pr-8 rounded-md focus:outline-none focus:text-gray-500 focus:ring-1 focus:ring-gray-300 bg-white dark:bg-gray-700 dark:text-white text-gray-500 appearance-none max-w-full hover:shadow-md ${inputSelectStyle}`}
                     value={studyPhase}
                     onChange={(e) => setStudyPhase(e.target.value)}
                     style={{

@@ -82,7 +82,7 @@ const dataLayers = (
   setMapLoaded: Dispatch<SetStateAction<boolean>>,
   popupRef: MutableRefObject<mapboxgl.Popup | null>,
   setLayerName: Dispatch<SetStateAction<string | undefined>>,
-  setData: Dispatch<SetStateAction<Record<string, any> | undefined>>,
+  setData: Dispatch<SetStateAction<Record<string, any>>>,
   handleOpenDrawer: () => void
 ) => {
   const loadedSources = new Set<string>();

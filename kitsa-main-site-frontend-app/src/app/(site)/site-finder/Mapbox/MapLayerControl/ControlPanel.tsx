@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  LayerControls,
-  Layer,
-  MapLayerControlPanelProps,
-} from "@/types/sitefinder";
+import { Layer, MapLayerControlPanelProps } from "@/types/sitefinder";
 import { useState, useEffect, ChangeEvent, useRef } from "react";
 
 const MapLayerControlPanel = ({
@@ -144,10 +140,11 @@ const MapLayerControlPanel = ({
       ref={dropdownRef}
       onMouseLeave={() => setIsMenuOpen(false)}
     >
-      {/* Select Dynamic Layer dropdown button */}
+      {/* Select Dynamic Layer dropdown button with fixed height */}
       <button
         onClick={toggleMenu}
-        className={`px-3 py-1 bg-white dark:bg-gray-700 rounded border border-gray-200 dark:border-gray-600 shadow-sm flex items-center justify-between gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none ${
+        className={`px-3 h-[30px] bg-white dark:bg-gray-700 rounded-md flex items-center justify-between gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-1 focus:ring-opacity-30 
+        transition-all ${
           !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
         }`}
         disabled={!mapLoaded || isLayerLoading}
@@ -157,7 +154,9 @@ const MapLayerControlPanel = ({
         </span>
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          className="h-4 w-4 text-gray-700 dark:text-gray-200"
+          className={`h-4 w-4 text-gray-700 dark:text-gray-200 transition-transform duration-200 ${
+            isMenuOpen ? "transform rotate-180" : ""
+          }`}
           viewBox="0 0 20 20"
           fill="currentColor"
         >
@@ -173,51 +172,93 @@ const MapLayerControlPanel = ({
         )}
       </button>
 
-      {/* Dropdown Menu */}
+      {/* Dropdown Menu - Reduced gap by removing mt-1 */}
       {isMenuOpen && (
-        <div className="absolute left-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-20 min-w-[280px]">
-          <div className="py-1">
+        <div className="absolute left-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20 min-w-[300px] overflow-hidden">
+          {/* Dropdown Header */}
+          <div
+            className="px-6 py-3"
+            style={{
+              backgroundColor: "rgb(240, 242, 245)",
+            }}
+          >
+            <h3 className="text-sm font-semibold text-mid">Data Layers</h3>
+          </div>
+
+          <div className="py-2">
             {layers.map((layer, index) => (
-              <div key={index} className="flex flex-col">
+              <div
+                key={index}
+                className={`flex flex-col ${
+                  selectedLayer === layer.id
+                    ? "bg-blue-50 dark:bg-gray-700/50"
+                    : ""
+                }`}
+              >
                 <button
                   onClick={() => handleLayerToggle(layer)}
-                  className="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 w-full text-left"
+                  className={`flex items-center px-4 py-3 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 w-full text-left transition-colors duration-150 ${
+                    isLayerLoading ? "opacity-60 cursor-wait" : ""
+                  }`}
                   disabled={isLayerLoading}
                 >
-                  <div className="flex items-center mr-2">
+                  <div className="flex items-center mr-3">
                     <div
-                      className={`w-4 h-4 rounded-full border border-gray-300 dark:border-gray-600 flex items-center justify-center ${
+                      className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${
                         selectedLayer === layer.id
-                          ? "bg-primary border-primary"
-                          : ""
+                          ? "border-blue-500 bg-white dark:bg-gray-800"
+                          : "border-gray-300 dark:border-gray-500"
                       }`}
                     >
                       {selectedLayer === layer.id && (
-                        <div className="w-2 h-2 rounded-full bg-white"></div>
+                        <div className="w-3 h-3 rounded-full bg-blue-500"></div>
                       )}
                     </div>
                   </div>
-                  {layer.name}
+                  <span
+                    className={`${
+                      selectedLayer === layer.id ? "font-medium" : ""
+                    }`}
+                  >
+                    {layer.name}
+                  </span>
                 </button>
 
                 {selectedLayer === layer.id &&
                   selectedLayer === "2016-2020-county-cancer-profile" && (
-                    <div className="px-8 py-2">
-                      <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                    <div className="px-10 py-2 pb-3">
+                      <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1.5">
                         Cancer Type
                       </label>
-                      <select
-                        value={selectedCancerType}
-                        onChange={handleChangeCancerType}
-                        className="block w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-1.5 text-sm focus:outline-none focus:ring-primary focus:border-primary dark:text-white"
-                        disabled={isLayerLoading}
-                      >
-                        {cancerTypes?.map((cancer, index) => (
-                          <option key={index} value={cancer}>
-                            {cancer}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="relative">
+                        <select
+                          value={selectedCancerType}
+                          onChange={handleChangeCancerType}
+                          className="block w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-1.5 pl-3 pr-8 text-sm focus:outline-none focus:ring-1 focus:ring-gray-500 dark:text-white appearance-none max-h-32 overflow-y-auto"
+                          disabled={isLayerLoading}
+                        >
+                          {cancerTypes?.map((cancer, index) => (
+                            <option key={index} value={cancer}>
+                              {cancer}
+                            </option>
+                          ))}
+                        </select>
+                        <div className="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
+                          <svg
+                            className="h-4 w-4 text-gray-400"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="2"
+                              d="M19 9l-7 7-7-7"
+                            ></path>
+                          </svg>
+                        </div>
+                      </div>
                     </div>
                   )}
               </div>
