@@ -15,22 +15,19 @@ import LegendControl from "mapboxgl-legend";
 import "mapboxgl-legend/dist/style.css";
 import { MutableRefObject, Dispatch, SetStateAction } from "react";
 
-// Constants - Removed the black color (#000000) for null values
-const COLORS = [
-  "#c3ccf1",
-  "#7289dc",
-  "#48e9ed",
-  "#3ef436",
-  "#e1e931",
-  "#fd8015",
-  "#ff0300",
-  "#800026",
-];
+// Import shared scaling utilities
+import {
+  COLORS,
+  FIXED_BREAKS,
+  findMinMaxValues,
+  determineOptimalScalingMethod,
+  applyScaling,
+} from "./scaling";
 
-// Cache for quantile calculations
-const quantileCache = new Map<string, number[]>();
 // Cache for loaded GeoJSON data
 const dataCache = new Map<string, any>();
+// Cache for min/max values
+const valueRangeCache = new Map<string, { min: number; max: number }>();
 
 // Property name mapping
 const VALUE_PROPERTIES: ValuePropertyMap = {
@@ -55,27 +52,6 @@ const TITLE_PROPERTIES: TitlePropertyMap = {
   "2022-nvss-natality": "County of Residence",
 };
 
-// Helper functions
-const calculateQuantiles = (
-  features: Feature[] | undefined,
-  propertyName: string
-): number[] | null => {
-  if (!features) return null;
-
-  const values = features
-    .map((f) => f.properties[propertyName])
-    .filter((val) => val != null)
-    .map((val) => parseFloat(parseFloat(val).toFixed(1)))
-    .sort((a, b) => a - b);
-
-  if (values.length === 0) return null;
-
-  return Array.from({ length: 7 }, (_, i) => {
-    const index = Math.floor(((i + 1) * values.length) / 8);
-    return values[index];
-  });
-};
-
 const dataLayers = (
   map: MutableRefObject<mapboxgl.Map | null>,
   layers: Layer[],
@@ -83,34 +59,20 @@ const dataLayers = (
   popupRef: MutableRefObject<mapboxgl.Popup | null>,
   setLayerName: Dispatch<SetStateAction<string | undefined>>,
   setData: Dispatch<SetStateAction<Record<string, any>>>,
-  handleOpenDrawer: () => void
+  handleOpenDrawer: () => void,
+  initialCancerType: string
 ) => {
   const loadedSources = new Set<string>();
   let currentLegendControl: any = null;
   let isLoadingLayer = false;
+  // Keep track of the current cancer type
+  const currentCancerType = { current: initialCancerType };
 
   const getValueProperty = (layerId: string, cancerType?: string): string => {
+    // Use the provided cancer type or the current one
+    const effectiveCancerType = cancerType || currentCancerType.current;
     const prop = VALUE_PROPERTIES[layerId];
-    return typeof prop === "function" ? prop(cancerType) : prop;
-  };
-
-  const getCachedQuantiles = (
-    features: Feature[] | undefined,
-    key: string,
-    propertyName: string
-  ): number[] | null => {
-    const cacheKey = `${key}-${features?.length || 0}`;
-
-    if (quantileCache.has(cacheKey)) {
-      return quantileCache.get(cacheKey) || null;
-    }
-
-    const breaks = calculateQuantiles(features, propertyName);
-    if (breaks) {
-      quantileCache.set(cacheKey, breaks);
-    }
-
-    return breaks;
+    return typeof prop === "function" ? prop(effectiveCancerType) : prop;
   };
 
   const removeExistingPopup = (): void => {
@@ -142,11 +104,11 @@ const dataLayers = (
     }
   };
 
-  const updateLegend = (layerId: string, breaks: number[] | null): void => {
+  const updateLegend = (layerId: string): void => {
     // Remove previous legend if exists
     removeLegend();
 
-    if (!breaks || !map.current) return;
+    if (!map.current) return;
 
     // Create legend items based on the breaks and colors
     // Only showing the actual color ranges, without null values
@@ -154,11 +116,6 @@ const dataLayers = (
       {
         type: "gradient",
         colors: COLORS,
-        labels: [
-          `< ${breaks[0].toFixed(1)}`,
-          ...breaks.map((b) => b.toFixed(1)),
-          `> ${breaks[6].toFixed(1)}`,
-        ],
       },
     ];
 
@@ -190,8 +147,36 @@ const dataLayers = (
     const titleProperty = TITLE_PROPERTIES[layer.id];
     const title = feature.properties[titleProperty];
 
+    // Get value information to display in popup - use the current cancer type
+    const propertyName = getValueProperty(layer.id, currentCancerType.current);
+    const originalValue = feature.properties[propertyName];
+    const normalizedValue = feature.properties[`${propertyName}_percentile`];
+    const scalingMethod = feature.properties[`${propertyName}_scaling`];
+
+    // Format the popup to include both original and normalized values
     const content = `
-      <span style="color: #000000;">${title}</span>
+      <div style="color: #000000;">
+        <strong>${title}</strong>
+        <br>
+        <span>Original value: ${
+          originalValue !== undefined
+            ? parseFloat(originalValue).toLocaleString("en-US", {
+                maximumFractionDigits: 2,
+              })
+            : "N/A"
+        }</span>
+        <br>
+        <span>Percentile: ${
+          normalizedValue !== undefined
+            ? parseFloat(normalizedValue).toFixed(1) + "%"
+            : "N/A"
+        }</span>
+        ${
+          scalingMethod
+            ? `<br><span><em>(using ${scalingMethod} scaling)</em></span>`
+            : ""
+        }
+      </div>
     `;
 
     const newPopup = popup
@@ -290,32 +275,82 @@ const dataLayers = (
   };
 
   const addLayerToMap = (
-    layerId: string,
     layerKey: string,
     layer: Layer,
     data: GeoJSON.FeatureCollection,
-    propertyName: string,
-    breaks: number[]
+    propertyName: string
   ): void => {
     if (!map.current) return;
 
-    // Filter out null values for display with proper null checking
-    const filteredData = {
-      ...data,
-      features: data.features.filter((feature) => {
-        if (!feature.properties) return false;
+    // Find min and max values for normalization
+    const { min, max } = findMinMaxValues(
+      data.features as Feature[],
+      propertyName
+    );
 
-        const propertyValue = feature.properties[propertyName];
-        return propertyValue !== null && propertyValue !== undefined;
-      }),
+    // Store min/max values in cache
+    valueRangeCache.set(`${layerKey}-${propertyName}`, { min, max });
+
+    // Extract and sort all values for quantile calculation if needed
+    const allValues = data.features
+      .map((feature) => feature.properties?.[propertyName])
+      .filter((val) => val != null)
+      .map((val) => parseFloat(val))
+      .filter((val) => !isNaN(val))
+      .sort((a, b) => a - b);
+
+    // Choose the scaling method based on data characteristics
+    const scalingMethod = determineOptimalScalingMethod(min, max, allValues);
+    console.log(
+      `Using ${scalingMethod} scaling for layer ${layerKey} with min: ${min}, max: ${max}`
+    );
+
+    // Create a normalized version of the data with percentage values (0-100%)
+    const normalizedData = {
+      ...data,
+      features: data.features
+        .map((feature) => {
+          if (feature.properties && feature.properties[propertyName] != null) {
+            const originalValue = parseFloat(feature.properties[propertyName]);
+            if (!isNaN(originalValue)) {
+              // Apply the selected scaling method using shared utility
+              const normalizedPercentage = applyScaling(
+                originalValue,
+                min,
+                max,
+                scalingMethod,
+                allValues
+              );
+
+              // Store both the original and normalized values
+              return {
+                ...feature,
+                properties: {
+                  ...feature.properties,
+                  // Add a new property with the normalized percentage value
+                  [`${propertyName}_percentile`]: normalizedPercentage,
+                  // Also store which scaling method was used
+                  [`${propertyName}_scaling`]: scalingMethod,
+                },
+              };
+            }
+          }
+          return feature;
+        })
+        .filter(
+          (feature) =>
+            feature.properties &&
+            feature.properties[`${propertyName}_percentile`] !== undefined
+        ),
     };
 
+    // Add the source with normalized data
     map.current.addSource(layerKey, {
       type: "geojson",
-      data: filteredData, // Use filtered data without null values
+      data: normalizedData,
     });
 
-    // Add fill layer with simplified paint property (no null handling needed)
+    // Add fill layer using the normalized percentage values
     map.current.addLayer({
       id: layerKey,
       type: layer.type || "fill",
@@ -323,31 +358,37 @@ const dataLayers = (
       paint: {
         "fill-color": [
           "step",
-          ["get", propertyName],
+          ["get", `${propertyName}_percentile`], // Use the normalized property
           COLORS[0],
-          breaks[0],
+          FIXED_BREAKS[0],
           COLORS[1],
-          breaks[1],
+          FIXED_BREAKS[1],
           COLORS[2],
-          breaks[2],
+          FIXED_BREAKS[2],
           COLORS[3],
-          breaks[3],
+          FIXED_BREAKS[3],
           COLORS[4],
-          breaks[4],
+          FIXED_BREAKS[4],
           COLORS[5],
-          breaks[5],
+          FIXED_BREAKS[5],
           COLORS[6],
-          breaks[6],
+          FIXED_BREAKS[6],
           COLORS[7],
         ],
         "fill-opacity": 0.3,
       },
       metadata: {
         name: propertyName,
+        unit: "%",
+        originalProperty: propertyName,
+        normalizedProperty: `${propertyName}_percentile`,
+        scalingMethod: scalingMethod,
+        minValue: min,
+        maxValue: max,
       },
     });
 
-    // Add outline layer (also simplified)
+    // Add outline layer
     map.current.addLayer({
       id: `${layerKey}-outline`,
       type: "line",
@@ -376,6 +417,11 @@ const dataLayers = (
 
       isLoadingLayer = true;
 
+      // Update the current cancer type if provided
+      if (cancerType) {
+        currentCancerType.current = cancerType;
+      }
+
       try {
         const layer = layers.find((l) => l.id === layerId);
         if (!layer) {
@@ -383,12 +429,36 @@ const dataLayers = (
           return;
         }
 
-        const layerKey = cancerType ? `${layerId}-${cancerType}` : layerId;
-        const propertyName = getValueProperty(layerId, cancerType);
+        // Use the current cancer type for the layer key
+        const effectiveCancerType = cancerType || currentCancerType.current;
+        const layerKey =
+          layerId === "2016-2020-county-cancer-profile"
+            ? `${layerId}-${effectiveCancerType}`
+            : layerId;
+
+        const propertyName = getValueProperty(layerId, effectiveCancerType);
+
+        // First, hide all existing layers
+        loadedSources.forEach((existingLayerKey) => {
+          if (map.current?.getLayer(existingLayerKey)) {
+            map.current.setLayoutProperty(
+              existingLayerKey,
+              "visibility",
+              "none"
+            );
+          }
+          if (map.current?.getLayer(`${existingLayerKey}-outline`)) {
+            map.current.setLayoutProperty(
+              `${existingLayerKey}-outline`,
+              "visibility",
+              "none"
+            );
+          }
+        });
 
         // Check if we already have this layer loaded
         if (loadedSources.has(layerKey)) {
-          // Just update visibility and legend
+          // Just update visibility
           if (map.current.getLayer(layerKey)) {
             map.current.setLayoutProperty(layerKey, "visibility", "visible");
           }
@@ -400,16 +470,8 @@ const dataLayers = (
             );
           }
 
-          // Update legend using cached data
-          const data = dataCache.get(layer.id);
-          if (data) {
-            const breaks = getCachedQuantiles(
-              data.features as Feature[],
-              layerKey,
-              propertyName
-            );
-            updateLegend(layerKey, breaks);
-          }
+          // Update legend
+          updateLegend(layerKey);
 
           // Ensure facility layer is on top
           ensureFacilityLayerOnTop();
@@ -425,17 +487,10 @@ const dataLayers = (
           return;
         }
 
-        // Calculate breaks for the legend
-        const breaks = getCachedQuantiles(
-          data.features as Feature[],
-          layerKey,
-          propertyName
-        );
-
-        // Add source and layers
-        if (!map.current.getSource(layerKey) && breaks) {
-          addLayerToMap(layerId, layerKey, layer, data, propertyName, breaks);
-          updateLegend(layerKey, breaks);
+        // Add source and layers with normalized data
+        if (!map.current.getSource(layerKey)) {
+          addLayerToMap(layerKey, layer, data, propertyName);
+          updateLegend(layerKey);
           loadedSources.add(layerKey);
 
           // Set up event handlers
@@ -455,8 +510,18 @@ const dataLayers = (
         isLoadingLayer = false;
       }
     },
+
+    // Method to update the current cancer type
+    updateCancerType: (cancerType: string): void => {
+      currentCancerType.current = cancerType;
+      console.log(`Cancer type updated to: ${cancerType}`);
+    },
+
     removeLegend,
     ensureFacilityLayerOnTop,
+
+    // Helper to get the current cancer type (for debugging)
+    getCurrentCancerType: () => currentCancerType.current,
   };
 };
 

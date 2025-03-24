@@ -236,7 +236,7 @@ const Mapbox = ({
         styleElementRef.current = style;
       }
 
-      // Initialize the layer controls
+      // Initialize the layer controls with selectedCancerType
       layerControlsRef.current = dataLayers(
         mapRef,
         customLayers,
@@ -244,7 +244,8 @@ const Mapbox = ({
         popupRef,
         setLayerName,
         setLayerData,
-        handleOpenDrawer
+        handleOpenDrawer,
+        selectedCancerType // Pass the initial selected cancer type
       );
 
       // Add event listeners
@@ -277,7 +278,15 @@ const Mapbox = ({
     loadFacilityData,
     setLayerData,
     setLayerName,
+    selectedCancerType,
   ]);
+
+  // Update cancer type in layer controls when it changes
+  useEffect(() => {
+    if (layerControlsRef.current && layerControlsRef.current.updateCancerType) {
+      layerControlsRef.current.updateCancerType(selectedCancerType);
+    }
+  }, [selectedCancerType]);
 
   // Handle map style changes - reload facilities if needed
   useEffect(() => {
@@ -425,15 +434,23 @@ const Mapbox = ({
 
   useEffect(() => {
     setDrawerOpen(false);
-  }, [selectedLayer, selectedCancerType])
+  }, [selectedLayer, selectedCancerType, setDrawerOpen]);
 
-  const handleLayerToggle = useCallback((layer: string | null) => {
-    setSelectedLayer(layer);
+  const handleLayerToggle = useCallback(
+    (layer: string | null) => {
+      setSelectedLayer(layer);
 
-    if (popupRef.current) {
-      popupRef.current.remove();
-    }
-  }, []);
+      if (popupRef.current) {
+        popupRef.current.remove();
+      }
+
+      // If a new layer is selected, load it with the current cancer type
+      if (layer && layerControlsRef.current) {
+        layerControlsRef.current.loadLayer(layer, selectedCancerType);
+      }
+    },
+    [selectedCancerType]
+  );
 
   return (
     <div className="relative" style={{ height: "calc(100vh - 117px)" }}>
