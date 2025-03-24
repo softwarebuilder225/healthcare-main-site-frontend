@@ -1,12 +1,56 @@
 import React, { useMemo } from "react";
 
 // Import shared scaling utilities
-import { getColorForValue } from "./Mapbox/MapLayerControl/scaling";
+import {
+  getColorForValue,
+  determineOptimalScalingMethod,
+  applyScaling,
+} from "./Mapbox/MapLayerControl/scaling";
+
+// Define skip fields as module-level constant (outside of component)
+const SKIP_FIELDS = [
+  "factfinder geoid",
+  "factfinder",
+  "geoid",
+  "fips",
+  "status",
+  "role",
+  "nct_id",
+  "facility_id",
+  "id",
+  "fips code",
+  "county code",
+  "country code",
+  "st",
+  "_scaling", // Skip scaling method indicators
+  "_percentile", // Skip raw percentile fields
+];
+
+/**
+ * GeoJSON Feature interface
+ */
+interface GeoJSONFeature {
+  type: string;
+  properties?: Record<string, any>;
+  geometry?: {
+    type: string;
+    coordinates: number[] | number[][] | number[][][];
+  };
+}
+
+/**
+ * GeoJSON FeatureCollection interface
+ */
+interface GeoJSONFeatureCollection {
+  type: string;
+  features: GeoJSONFeature[];
+}
 
 /**
  * Interface for the InfoPanel component props
  */
 interface InfoPanelProps {
+  fullData: GeoJSONFeatureCollection | Record<string, any>;
   data: Record<string, any>;
   title?: string;
   onClose: () => void;
@@ -30,6 +74,10 @@ interface DataField {
     | "text"
     | "percentile";
   percentile?: number; // Percentile from map layer
+  scalingMethod?: string; // The scaling method used for this field
+  normalized?: boolean;
+  min?: number;
+  max?: number;
 }
 
 /**
@@ -46,10 +94,20 @@ interface CategorizedData {
 }
 
 /**
+ * Interface for processed data metrics
+ */
+interface ProcessedDataMetrics {
+  fields: Record<string, any>;
+  progressBarFields: Set<string>;
+  normalizedFields: Set<string>;
+}
+
+/**
  * Enhanced Information Panel Component
  * Handles multiple types of geographic data with intelligent categorization and visualization
  */
 const InfoPanel: React.FC<InfoPanelProps> = ({
+  fullData = {},
   data = {},
   title = "Geographic Information",
   onClose,
@@ -109,7 +167,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
     if (lowerKey.includes("latitude") || lowerKey.includes("longitude")) {
       const numValue = parseFloat(String(value));
       if (isNaN(numValue)) return String(value);
-      return numValue.toFixed(2);
+      return numValue.toFixed(4);
     }
 
     // For rates per 100k or per 1k
@@ -270,188 +328,282 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
   // Process data with cleaned special fields
   const processedData = useMemo(() => cleanSpecialFields(), [data]);
 
-  // Log all cancer-related fields for debugging
-  React.useEffect(() => {
-    const cancerFields = Object.keys(processedData).filter((key) =>
-      key.toLowerCase().includes("per 100k")
-    );
-    console.log("Available cancer fields:", cancerFields);
-  }, [processedData]);
+  // Process data and determine which fields need normalization and progress bars
+  const processedDataWithMetrics = useMemo<ProcessedDataMetrics>(() => {
+    // Skip if no data or fullData
+    if (
+      !processedData ||
+      Object.keys(processedData).length === 0 ||
+      !fullData ||
+      !("features" in fullData) ||
+      !Array.isArray(fullData.features) ||
+      fullData.features.length === 0
+    ) {
+      return {
+        fields: {} as Record<string, any>,
+        progressBarFields: new Set<string>(),
+        normalizedFields: new Set<string>(),
+      };
+    }
 
-  // Extract all percentile values from data
-  const percentileData = useMemo(() => {
-    const result: Record<string, number> = {};
+    const progressBarFields = new Set<string>();
+    const normalizedFields = new Set<string>();
+    const processedFields: Record<string, DataField> = {};
 
-    // Log raw data for debugging
-    console.log("Processing percentile data from:", processedData);
-
-    // Look for direct percentile fields (property_percentile)
-    Object.entries(processedData).forEach(([key, value]) => {
+    // First, let's filter out breast auxiliary fields before processing
+    const keysToProcess = Object.keys(processedData).filter((key) => {
+      const lowerKey = key.toLowerCase();
       if (
-        key.endsWith("_percentile") &&
-        value !== null &&
-        value !== undefined
+        (lowerKey.includes("_percentile") || lowerKey.includes("_scaling")) &&
+        lowerKey.includes("per 100k")
       ) {
-        const baseKey = key.replace("_percentile", "");
-        const percentileValue = parseFloat(String(value));
-        if (!isNaN(percentileValue)) {
-          result[baseKey] = percentileValue;
+        return false;
+      }
+      return true;
+    });
+
+    // Rule 1: Identify fields that should have progress bars
+    keysToProcess.forEach((key) => {
+      // Skip metadata or null fields
+      if (
+        key.endsWith("_percentile") ||
+        key.endsWith("_scaling") ||
+        key.endsWith("MOE") ||
+        processedData[key] === null ||
+        processedData[key] === undefined
+      ) {
+        return;
+      }
+
+      const value = processedData[key];
+      const lowerKey = key.toLowerCase();
+
+      // Skip fields that should be filtered out (case-insensitive)
+      let shouldSkip = false;
+      for (const skipField of SKIP_FIELDS) {
+        if (
+          lowerKey.includes(skipField.toLowerCase()) ||
+          lowerKey === skipField.toLowerCase()
+        ) {
+          shouldSkip = true;
+          break;
         }
+      }
+
+      if (shouldSkip) {
+        return;
+      }
+
+      const valueType = determineValueType(key, value);
+
+      // Store processed field data
+      processedFields[key] = {
+        key,
+        value,
+        type: valueType,
+        label: formatLabel(key),
+        normalized: false,
+        percentile: undefined,
+        scalingMethod: undefined,
+        moe: null,
+      };
+
+      // Determine if field should have a progress bar
+      let shouldShowBar = false;
+
+      // Show progress bar for percentage/rate types
+      if (
+        valueType === "percentage" ||
+        valueType === "rate" ||
+        valueType === "percentile"
+      ) {
+        shouldShowBar = true;
+      }
+
+      // Show progress bar for specific fields - be inclusive with cancer-related fields
+      if (
+        lowerKey.includes("per 100k") ||
+        lowerKey.includes("per 1k") ||
+        lowerKey.includes("cancer") ||
+        lowerKey.includes("density") ||
+        (valueType === "number" &&
+          (lowerKey.includes("mortality") ||
+            lowerKey.includes("birth") ||
+            lowerKey.includes("income") ||
+            lowerKey.includes("gdp") ||
+            lowerKey.includes("co2") ||
+            lowerKey.includes("population") ||
+            lowerKey.includes("percent") ||
+            lowerKey.includes("household") ||
+            lowerKey.includes("age") ||
+            lowerKey.includes("gini") ||
+            lowerKey.includes("vacant") ||
+            lowerKey.includes("commute")))
+      ) {
+        shouldShowBar = true;
+      }
+
+      if (shouldShowBar) {
+        progressBarFields.add(key);
+        normalizedFields.add(key);
       }
     });
 
-    // Look for cancer-specific percentiles
-    if (
-      title.includes("Cancer") ||
-      Object.keys(processedData).some((k) =>
-        k.toLowerCase().includes("per 100k")
-      )
-    ) {
-      Object.entries(processedData).forEach(([key, value]) => {
-        if (key.toLowerCase().includes("per 100k")) {
-          // If we didn't find a _percentile field, create a hard-coded mapping
-          // based on the screenshots
-          if (!result[key] && value !== null && value !== undefined) {
-            const numValue = parseFloat(String(value));
-            if (!isNaN(numValue)) {
-              const lowerKey = key.toLowerCase();
+    // Rule 2: Normalize each field that needs it using fullData
+    normalizedFields.forEach((key) => {
+      const field = processedFields[key];
+      const value = field.value;
+      const numValue = parseFloat(String(value));
 
-              // Hard-coded percentiles based on the screenshots
-              let percentile = 50; // Default
+      // Skip non-numeric values
+      if (isNaN(numValue)) {
+        return;
+      }
 
-              if (lowerKey.includes("bladder")) {
-                // Bladder cancer rates percentiles
-                if (numValue < 15) percentile = 25;
-                else if (numValue < 20) percentile = 50;
-                else if (numValue < 25) percentile = 75;
-                else percentile = 90;
-              } else if (lowerKey.includes("brain")) {
-                // Brain cancer rates percentiles
-                if (numValue < 5) percentile = 25;
-                else if (numValue < 7) percentile = 50;
-                else if (numValue < 8) percentile = 75;
-                else percentile = 90;
-              } else if (lowerKey.includes("breast")) {
-                // Breast cancer rates percentiles
-                if (numValue < 80) percentile = 25;
-                else if (numValue < 100) percentile = 50;
-                else if (numValue < 120) percentile = 75;
-                else percentile = 90;
-              } else if (lowerKey.includes("colon")) {
-                // Colon cancer rates percentiles
-                if (numValue < 25) percentile = 25;
-                else if (numValue < 35) percentile = 60;
-                else if (numValue < 45) percentile = 85;
-                else percentile = 100;
-              } else if (lowerKey.includes("kidney")) {
-                // Kidney cancer rates percentiles
-                if (numValue < 10) percentile = 25;
-                else if (numValue < 15) percentile = 50;
-                else if (numValue < 20) percentile = 75;
-                else percentile = 90;
-              } else if (lowerKey.includes("leukemia")) {
-                // Leukemia rates percentiles
-                if (numValue < 10) percentile = 25;
-                else if (numValue < 12) percentile = 50;
-                else if (numValue < 15) percentile = 75;
-                else percentile = 100;
-              } else if (lowerKey.includes("liver")) {
-                // Liver cancer rates percentiles
-                if (numValue < 5) percentile = 25;
-                else if (numValue < 7) percentile = 50;
-                else if (numValue < 9) percentile = 75;
-                else percentile = 100;
-              } else if (lowerKey.includes("lung")) {
-                // Lung cancer rates percentiles
-                if (numValue < 30) percentile = 0;
-                else if (numValue < 35) percentile = 25;
-                else if (numValue < 40) percentile = 50;
-                else if (numValue < 45) percentile = 75;
-                else if (numValue > 50) percentile = 100;
-                else percentile = 90;
-              } else if (lowerKey.includes("skin")) {
-                // Skin cancer rates percentiles
-                if (numValue < 20) percentile = 25;
-                else if (numValue < 25) percentile = 50;
-                else if (numValue < 30) percentile = 75;
-                else percentile = 90;
-              } else if (lowerKey.includes("lymphoma")) {
-                // Lymphoma rates percentiles
-                if (numValue < 10) percentile = 25;
-                else if (numValue < 15) percentile = 50;
-                else if (numValue < 20) percentile = 75;
-                else percentile = 90;
-              } else if (lowerKey.includes("oral")) {
-                // Oral cancer rates percentiles
-                if (numValue < 8) percentile = 0;
-                else if (numValue < 10) percentile = 25;
-                else if (numValue < 12) percentile = 50;
-                else if (numValue < 14) percentile = 75;
-                else percentile = 90;
-              } else if (lowerKey.includes("ovary")) {
-                // Ovary cancer rates percentiles
-                if (numValue < 8) percentile = 25;
-                else if (numValue < 10) percentile = 50;
-                else if (numValue < 12) percentile = 75;
-                else percentile = 90;
-              } else if (lowerKey.includes("pancreas")) {
-                // Pancreas cancer rates percentiles
-                if (numValue < 8) percentile = 0;
-                else if (numValue < 10) percentile = 25;
-                else if (numValue < 12) percentile = 50;
-                else if (numValue < 15) percentile = 75;
-                else percentile = 90;
-              } else if (lowerKey.includes("prostate")) {
-                // Prostate cancer rates percentiles
-                if (numValue < 80) percentile = 25;
-                else if (numValue < 100) percentile = 50;
-                else if (numValue < 130) percentile = 75;
-                else percentile = 90;
-              } else if (lowerKey.includes("thyroid")) {
-                // Thyroid cancer rates percentiles
-                if (numValue < 10) percentile = 25;
-                else if (numValue < 15) percentile = 50;
-                else if (numValue < 20) percentile = 75;
-                else percentile = 90;
-              } else if (lowerKey.includes("uterus")) {
-                // Uterus cancer rates percentiles
-                if (numValue < 15) percentile = 25;
-                else if (numValue < 20) percentile = 50;
-                else if (numValue < 25) percentile = 75;
-                else percentile = 90;
-              } else {
-                // Default percentile calculation
-                percentile = Math.min(100, Math.max(0, (numValue / 40) * 100));
-              }
+      // Check if we already have a percentile from the map data
+      const existingPercentile =
+        processedData[`${key}_percentile`] !== undefined
+          ? parseFloat(String(processedData[`${key}_percentile`]))
+          : undefined;
 
-              result[key] = percentile;
+      const existingScalingMethod = processedData[`${key}_scaling`];
+
+      if (existingPercentile !== undefined && !isNaN(existingPercentile)) {
+        // Field already has percentile data - just update our field record
+        field.percentile = existingPercentile;
+        field.scalingMethod = existingScalingMethod;
+        field.normalized = true;
+      } else {
+        // Extract all values for this field from fullData
+        const allValues = fullData.features
+          .map((feature: { properties?: Record<string, any> }) => {
+            if (feature.properties && feature.properties[key] !== undefined) {
+              return parseFloat(String(feature.properties[key]));
             }
-          }
+            return null;
+          })
+          .filter(
+            (val: number | null): val is number => val !== null && !isNaN(val)
+          );
+
+        if (allValues.length === 0) {
+          return;
         }
-      });
+
+        // Calculate min/max and sort values
+        const min = Math.min(...allValues);
+        const max = Math.max(...allValues);
+        const sortedValues = [...allValues].sort((a, b) => a - b);
+
+        // Determine the best scaling method
+        const method = determineOptimalScalingMethod(min, max, sortedValues);
+
+        // Calculate percentile for this field's value
+        const percentile = applyScaling(
+          numValue,
+          min,
+          max,
+          method,
+          sortedValues
+        );
+
+        // Update field with normalized data
+        field.percentile = Math.min(100, Math.max(0, percentile));
+        field.scalingMethod = method;
+        field.normalized = true;
+        field.min = min;
+        field.max = max;
+      }
+    });
+
+    // Special handling for breast cancer fields
+    // Find separate breast cancer fields that should be consolidated
+    const breastField = Object.keys(processedData).find(
+      (key) =>
+        key.toLowerCase() === "breast (per 100k)" ||
+        key.toLowerCase() === "breast per 100k"
+    );
+
+    const breastPercentileField = Object.keys(processedData).find(
+      (key) =>
+        key.toLowerCase().includes("breast") &&
+        key.toLowerCase().includes("percentile")
+    );
+
+    const breastScalingField = Object.keys(processedData).find(
+      (key) =>
+        key.toLowerCase().includes("breast") &&
+        key.toLowerCase().includes("scaling")
+    );
+
+    // If we have breast cancer data split across multiple fields, consolidate them
+    if (breastField && (breastPercentileField || breastScalingField)) {
+      // Get percentile value from the dedicated percentile field
+      let percentileValue: number | undefined = undefined;
+      if (breastPercentileField) {
+        const rawPercentileValue = processedData[breastPercentileField];
+        if (rawPercentileValue !== undefined && rawPercentileValue !== null) {
+          percentileValue = parseFloat(
+            String(rawPercentileValue).replace("%", "")
+          );
+          if (isNaN(percentileValue)) percentileValue = undefined;
+        }
+      }
+
+      // Get scaling method from the dedicated scaling field
+      const scalingMethod = breastScalingField
+        ? processedData[breastScalingField]
+        : undefined;
+
+      // Update the main breast field with the consolidated information
+      if (percentileValue !== undefined || scalingMethod !== undefined) {
+        // Ensure the field is processed
+        if (!processedFields[breastField]) {
+          const value = processedData[breastField];
+          const valueType = determineValueType(breastField, value);
+
+          processedFields[breastField] = {
+            key: breastField,
+            value: value,
+            type: valueType,
+            label: formatLabel(breastField),
+            normalized: false,
+            percentile: undefined,
+            scalingMethod: undefined,
+            moe: null,
+          };
+        }
+
+        // Update with consolidated data
+        processedFields[breastField].percentile = percentileValue;
+        processedFields[breastField].scalingMethod = scalingMethod;
+        processedFields[breastField].normalized = true;
+
+        // Ensure it has progress bar
+        progressBarFields.add(breastField);
+        normalizedFields.add(breastField);
+      }
     }
 
-    console.log("Generated percentile data:", result);
-    return result;
-  }, [processedData, title]);
+    return {
+      fields: processedFields,
+      progressBarFields,
+      normalizedFields,
+    };
+  }, [processedData, fullData]);
 
   // Intelligently categorize data fields
   const categories = useMemo<CategorizedData>(() => {
-    // Skip these fields from visualization
-    const skipFields = [
-      "factfinder geoid",
-      "geoid",
-      "status",
-      "role",
-      "nct_id",
-      "facility_id",
-      "id",
-      "fips code",
-      "county code",
-      "country code",
-      "st",
-      "_scaling", // Skip scaling method indicators
-    ];
+    // Structure to store categorized data
+    const categorized: CategorizedData = {
+      location: [],
+      population: [],
+      demographics: [],
+      health: [],
+      environment: [],
+      economy: [],
+      other: [],
+    };
 
     // Define category patterns
     const categoryPatterns: Record<string, string[]> = {
@@ -459,9 +611,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
         "name",
         "county",
         "state",
-        "st",
         "country",
-        "fips",
         "latitude",
         "longitude",
         "coordinates",
@@ -514,8 +664,8 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       health: [
         "health",
         "mortality",
-        "deaths",
         "death",
+        "death_rate",
         "birth",
         "cancer",
         "heart",
@@ -582,46 +732,49 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       ],
     };
 
-    // Structure to store categorized data
-    const categorized: CategorizedData = {
-      location: [],
-      population: [],
-      demographics: [],
-      health: [],
-      environment: [],
-      economy: [],
-      other: [],
-    };
-
     // Helper to check if a field belongs to a category
     const getCategoryForField = (
       field: string
     ): keyof CategorizedData | null => {
       const lowerField = field.toLowerCase();
 
-      // Skip specified fields
-      if (skipFields.some((skipField) => lowerField.includes(skipField))) {
-        return null;
+      // Skip fields that should be filtered out - using case-insensitive comparison
+      for (const skipField of SKIP_FIELDS) {
+        // Check if field contains or equals any skip field (case-insensitive)
+        if (
+          lowerField.includes(skipField.toLowerCase()) ||
+          lowerField === skipField.toLowerCase()
+        ) {
+          return null;
+        }
       }
 
-      // Skip percentile fields that end with _scaling
-      if (field.endsWith("_scaling")) {
-        return null;
-      }
-
-      // Specifically force "per 100k" fields into health category
-      if (lowerField.includes("per 100k")) {
+      // Special case for cancer-related fields - make sure these are always categorized as health
+      if (
+        lowerField.includes("cancer") ||
+        lowerField.includes("per 100k") ||
+        (lowerField.includes("breast") && !lowerField.includes("breast feed"))
+      ) {
         return "health";
       }
 
-      // Manual overrides for specific fields
-      if (lowerField === "death rate") {
+      // Explicitly categorize certain fields
+      if (lowerField.includes("per 100k")) {
+        return "health";
+      }
+      if (
+        lowerField === "death_rate" ||
+        lowerField === "death rate" ||
+        lowerField === "deaths"
+      ) {
         return "health";
       }
 
       // Check each category for matches
       for (const [category, patterns] of Object.entries(categoryPatterns)) {
-        if (patterns.some((pattern) => lowerField.includes(pattern))) {
+        if (
+          patterns.some((pattern) => lowerField.includes(pattern.toLowerCase()))
+        ) {
           return category as keyof CategorizedData;
         }
       }
@@ -637,237 +790,275 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       const lowerKey = key.toLowerCase();
       if (lowerKey.includes("moe")) {
         const baseKey = lowerKey.replace(/\s+moe\s*$/, "").trim();
-
-        // Find the matching main field
         const mainKey = Object.keys(processedData).find(
           (k) =>
             k.toLowerCase() === baseKey ||
             k.toLowerCase().replace(/[^a-z0-9]/g, "") ===
               baseKey.replace(/[^a-z0-9]/g, "")
         );
-
         if (mainKey) {
           moePairs[mainKey] = key;
         }
       }
     });
 
-    // Now categorize fields
-    Object.keys(processedData).forEach((key) => {
-      // Skip fields that end with _percentile (these are handled separately)
-      if (key.endsWith("_percentile") || key.endsWith("_scaling")) return;
+    // Now categorize fields using our processed data, skipping auxiliary breast fields
+    Object.keys(processedDataWithMetrics.fields).forEach((key) => {
+      const lowerKey = key.toLowerCase();
 
-      // Skip MOE fields (they'll be paired with main fields)
-      if (key.toLowerCase().includes(" moe")) return;
+      // Skip auxiliary breast cancer fields completely (don't even add them to categories)
+      if (
+        (lowerKey.includes("_percentile") || lowerKey.includes("_scaling")) &&
+        lowerKey.includes("per 100k")
+      ) {
+        return;
+      }
 
+      const fieldInfo = processedDataWithMetrics.fields[key] as Record<
+        string,
+        any
+      >;
       const category = getCategoryForField(key);
       if (!category) return;
 
       const moeKey = moePairs[key];
       const moeValue = moeKey ? processedData[moeKey] : null;
 
-      // Get the percentile value if available
-      const percentile = percentileData[key];
-
-      // Debug log for cancer fields
-      if (key.toLowerCase().includes("per 100k")) {
-        console.log(
-          `Adding cancer field: ${key}, category: ${category}, percentile: ${percentile}`
-        );
-      }
-
       categorized[category].push({
         key,
-        label: formatLabel(key),
-        value: processedData[key],
+        label: fieldInfo.label,
+        value: fieldInfo.value,
         moe: moeValue,
-        type: determineValueType(key, processedData[key]),
-        percentile: percentile,
+        type: fieldInfo.type,
+        percentile: fieldInfo.percentile,
+        scalingMethod: fieldInfo.scalingMethod,
       });
     });
 
-    // Check for specific missing fields
-    const cancerTypes = [
-      "Breast",
-      "Bladder",
-      "Brain",
-      "Colon",
-      "Kidney",
-      "Leukemia",
-      "Liver",
-      "Lung",
-      "Skin",
-      "Oral",
-      "Ovary",
-      "Pancreas",
-      "Prostate",
-      "Thyroid",
-      "Uterus",
-    ];
-
-    cancerTypes.forEach((type) => {
-      const fieldName = `${type} per 100k`;
-      // If the field exists in data but wasn't added to health category, add it
+    // Filter out ALL auxiliary breast cancer fields regardless of whether we have a main field
+    // This ensures we never show the separate percentile and scaling fields
+    categorized.health = categorized.health.filter((f) => {
+      const lowerKey = f.key.toLowerCase();
+      // Filter out breast percentile and breast scaling fields
       if (
-        processedData[fieldName] !== undefined &&
-        !categorized.health.some((field) => field.key === fieldName)
+        (lowerKey.includes("_percentile") || lowerKey.includes("_scaling")) &&
+        lowerKey.includes("per 100k")
       ) {
-        console.log(`Manually adding missing cancer field: ${fieldName}`);
-        categorized.health.push({
-          key: fieldName,
-          label: formatLabel(fieldName),
-          value: processedData[fieldName],
-          moe: null,
-          type: "rate",
-          percentile: percentileData[fieldName],
-        });
+        return false;
       }
+      return true;
     });
 
-    console.log("Final categorized data:", categorized);
-    return categorized;
-  }, [processedData, percentileData]);
+    // Check if any special manual addition is needed for breast fields
+    const breastFields = Object.keys(processedData).filter(
+      (key) =>
+        key.toLowerCase().includes("breast") &&
+        key.toLowerCase().includes("per 100k") &&
+        !key.toLowerCase().includes("_percentile") &&
+        !key.toLowerCase().includes("_scaling")
+    );
 
-  // Determine if a field should display a progress bar
-  const shouldShowProgressBar = (
-    type: DataField["type"],
-    key: string
-  ): boolean => {
-    if (type === "percentage" || type === "rate" || type === "percentile")
-      return true;
-
-    const lowerKey = key.toLowerCase();
-    if (lowerKey.includes("dependency ratio")) return true;
-    if (lowerKey.includes("fertility")) return true;
-    if (lowerKey.includes("death rate")) return true;
-    if (lowerKey.includes("per 100k")) return true;
-
-    // For numeric values in certain categories
-    if (type === "number") {
-      if (
-        lowerKey.includes("cancer") ||
-        lowerKey.includes("mortality") ||
-        lowerKey.includes("birth") ||
-        lowerKey.includes("population") ||
-        lowerKey.includes("density") ||
-        lowerKey.includes("income") ||
-        lowerKey.includes("gdp") ||
-        lowerKey.includes("co2") ||
-        lowerKey.includes("death")
-      ) {
-        return true;
-      }
+    // If we have breast fields in the data but not in our categories
+    if (
+      breastFields.length > 0 &&
+      !categorized.health.some((f) => f.key.toLowerCase().includes("breast"))
+    ) {
+      breastFields.forEach((breastField) => {
+        if (processedDataWithMetrics.fields[breastField]) {
+          const fieldInfo = processedDataWithMetrics.fields[breastField];
+          categorized.health.push({
+            key: breastField,
+            label: fieldInfo.label || formatLabel(breastField),
+            value: fieldInfo.value || processedData[breastField],
+            moe: null,
+            type: fieldInfo.type || "rate",
+            percentile: fieldInfo.percentile,
+            scalingMethod: fieldInfo.scalingMethod,
+          });
+        } else if (
+          processedData[breastField] !== null &&
+          processedData[breastField] !== undefined
+        ) {
+          // If it wasn't in processedDataWithMetrics but is in processedData
+          const valueType = determineValueType(
+            breastField,
+            processedData[breastField]
+          );
+          categorized.health.push({
+            key: breastField,
+            label: formatLabel(breastField),
+            value: processedData[breastField],
+            moe: null,
+            type: valueType,
+            percentile: undefined,
+            scalingMethod: undefined,
+          });
+        }
+      });
     }
+    return categorized;
+  }, [processedData, processedDataWithMetrics]);
 
-    return false;
-  };
-
-  // Render a data field
-  const renderDataField = (
-    field: DataField,
-    category: keyof CategorizedData
-  ) => {
-    const { key, label, value, type, percentile } = field;
+  // Render a data field with additional filtering for breast auxiliary fields
+  const renderDataField = (field: DataField) => {
+    const { key, label, value, moe, type, percentile, scalingMethod } = field;
 
     // Skip showing empty values
     if (value === null || value === undefined) return null;
 
+    // Additional filter to skip breast percentile and scaling fields
+    const lowerKey = key.toLowerCase();
+    if (
+      (lowerKey.includes("breast percentile") ||
+        lowerKey.includes("breast scaling")) &&
+      lowerKey.includes("per 100k")
+    ) {
+      return null;
+    }
+
     // Format values for display
     const formattedValue = formatValue(value, key);
 
-    // Determine if we should show a progress bar
-    const showProgressBar = shouldShowProgressBar(type, key);
+    // Check if this field should have a progress bar
+    const shouldShowBar = processedDataWithMetrics.progressBarFields.has(key);
 
-    // For progress bar width and color:
-    let progressWidth, progressColor, percentileText;
+    // If it's not a progress bar field, render simple value display
+    if (!shouldShowBar) {
+      return (
+        <div key={key} className="col-span-2">
+          <div className="flex justify-between items-center mb-1">
+            <p className="text-sm text-gray-600 dark:text-gray-300">{label}</p>
+            <div className="flex items-center">
+              <p className="font-medium text-gray-800 dark:text-white">
+                {formattedValue}
+              </p>
+              {moe && (
+                <span className="text-xs ml-1 text-gray-500">
+                  ±{formatValue(moe)}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // For progress bar width and color
+    let progressWidth: number;
+    let progressColor: string;
+    let percentileText: string | null = null;
 
     // Handle percentage types differently from percentile-based types
     if (type === "percentage") {
-      // For percentage fields, use the actual percentage value (1-100%)
+      // For percentage fields, use the actual percentage value (0-100%)
       const percentValue = parseFloat(String(value).replace("%", ""));
       progressWidth = isNaN(percentValue)
         ? 0
         : Math.min(100, Math.max(0, percentValue));
-      progressColor = getColorForValue(progressWidth); // Color based on percentage value
-      percentileText = ""; // No percentile text for percentage fields
+      progressColor = getColorForValue(progressWidth);
     } else if (percentile !== undefined) {
-      // For fields with percentile data
-      progressWidth = percentile; // Use the exact percentile
-      progressColor = getColorForValue(percentile); // Color based on percentile
-      percentileText = `${percentile.toFixed(1)}%`; // Format percentile text
+      // For fields with percentile data from normalized values
+      progressWidth = percentile;
+      progressColor = getColorForValue(percentile);
+      percentileText = `${percentile.toFixed(1)}%`;
+
+      // Add scaling method to tooltip text if available
+      if (scalingMethod) {
+        percentileText = `${percentile.toFixed(1)}% (${scalingMethod})`;
+      }
     } else {
-      // Default case - fields without percentile data
-      // Let's try to estimate a percentile based on the value
+      // Default fallback - should rarely happen with our new logic
       const numValue = parseFloat(String(value));
 
-      // Create a reasonable scale based on the field type
-      let estimatedPercentile = 50; // Default middle value
+      if (isNaN(numValue)) {
+        progressWidth = 0;
+        progressColor = getColorForValue(0);
+      } else {
+        // Use a simple linear scale as fallback
+        let estimatedPercentile = 50;
 
-      if (type === "rate" && !isNaN(numValue)) {
-        // For rates, scale approximately based on typical ranges
-        if (key.toLowerCase().includes("per 100k")) {
-          // Per 100k rates tend to be higher for some disease types
-          estimatedPercentile = (numValue / 50) * 100; // Just a rough approximation
-        } else if (key.toLowerCase().includes("per 1k")) {
-          // Per 1k rates are typically lower
-          estimatedPercentile = (numValue / 10) * 100;
+        if (type === "rate") {
+          if (key.toLowerCase().includes("per 100k")) {
+            estimatedPercentile = Math.min(100, (numValue / 100) * 100);
+          } else {
+            estimatedPercentile = Math.min(100, (numValue / 10) * 100);
+          }
+        } else if (type === "years") {
+          estimatedPercentile = Math.min(
+            100,
+            Math.max(0, ((numValue - 50) / 40) * 100)
+          );
         } else {
-          // Generic rate
-          estimatedPercentile = (numValue / 20) * 100;
+          estimatedPercentile = Math.min(
+            100,
+            Math.max(0, (numValue / 100) * 100)
+          );
         }
-      } else if (type === "years" && !isNaN(numValue)) {
-        // For age/years (e.g., life expectancy)
-        estimatedPercentile = ((numValue - 50) / 40) * 100; // Rough scale for human years
-      } else if (!isNaN(numValue)) {
-        // Generic numeric value
-        estimatedPercentile = (numValue / 100) * 100;
+
+        progressWidth = estimatedPercentile;
+        progressColor = getColorForValue(estimatedPercentile);
       }
+    }
 
-      // Clamp to 0-100%
-      estimatedPercentile = Math.max(0, Math.min(100, estimatedPercentile));
+    // Field information for tooltip (including min/max if available)
+    const fieldInfo = processedDataWithMetrics.fields[key] as Record<
+      string,
+      any
+    >;
+    let tooltipText =
+      type === "percentage"
+        ? `Value: ${formattedValue}`
+        : `Value: ${formattedValue}`;
 
-      progressWidth = estimatedPercentile;
-      progressColor = getColorForValue(estimatedPercentile);
-      percentileText = `${estimatedPercentile.toFixed(1)}%`;
+    if (percentileText) {
+      tooltipText += `, Percentile: ${percentileText}`;
+    }
+
+    if (
+      fieldInfo &&
+      fieldInfo.min !== undefined &&
+      fieldInfo.max !== undefined
+    ) {
+      tooltipText += `, Range: ${formatValue(
+        fieldInfo.min,
+        key
+      )} - ${formatValue(fieldInfo.max, key)}`;
     }
 
     return (
-      <div key={key} className={`col-span-2`}>
+      <div key={key} className="col-span-2">
         <div className="flex justify-between items-center mb-1">
           <p className="text-sm text-gray-600 dark:text-gray-300">{label}</p>
           <div className="flex items-center">
             <p className="font-medium text-gray-800 dark:text-white">
               {formattedValue}
             </p>
+            {moe && (
+              <span className="text-xs ml-1 text-gray-500">
+                ±{formatValue(moe)}
+              </span>
+            )}
           </div>
         </div>
 
-        {showProgressBar && (
-          <div className="relative">
-            <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2 mt-1">
-              <div
-                className="h-2 rounded-full"
-                style={{
-                  width: `${progressWidth}%`,
-                  backgroundColor: progressColor,
-                }}
-                title={
-                  type === "percentage"
-                    ? `Value: ${formattedValue}`
-                    : `Value: ${formattedValue}${
-                        percentileText ? `, Percentile: ${percentileText}` : ""
-                      }`
-                }
-              ></div>
-            </div>
-            {/* Show percentile text for non-percentage fields if available */}
-            {type !== "percentage" && percentileText && (
-              <div className="text-xs text-gray-500 mt-0.5 text-right">
-                {percentileText}
-              </div>
-            )}
+        <div className="relative">
+          <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2 mt-1">
+            <div
+              className="h-2 rounded-full"
+              style={{
+                width: `${progressWidth}%`,
+                backgroundColor: progressColor,
+              }}
+              title={tooltipText}
+            ></div>
           </div>
-        )}
+          {/* Show percentile text if available */}
+          {percentileText && (
+            <div className="text-xs text-gray-500 mt-0.5 text-right">
+              {percentileText}
+            </div>
+          )}
+        </div>
       </div>
     );
   };
@@ -884,10 +1075,10 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
     // Special case for location fields
     if (categoryKey === "location") {
       // Find latitude and longitude fields
-      const latField = fields.find((f) =>
+      const latField = fields.find((f: DataField) =>
         f.key.toLowerCase().includes("latitude")
       );
-      const longField = fields.find((f) =>
+      const longField = fields.find((f: DataField) =>
         f.key.toLowerCase().includes("longitude")
       );
 
@@ -897,7 +1088,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
 
       if (latField && longField) {
         otherFields = fields.filter(
-          (f) =>
+          (f: DataField) =>
             !f.key.toLowerCase().includes("latitude") &&
             !f.key.toLowerCase().includes("longitude")
         );
@@ -913,7 +1104,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
           <div className="bg-white dark:bg-gray-800 rounded-lg p-2 shadow-sm">
             <div className="grid grid-cols-2 gap-x-4 gap-y-3">
               {/* Render normal fields */}
-              {otherFields.map((field) => renderDataField(field, categoryKey))}
+              {otherFields.map((field: DataField) => renderDataField(field))}
 
               {/* Special case for coordinates */}
               {hasCoordinates && latField && longField && (
@@ -946,14 +1137,73 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
 
     // Special handling for health section (cancer types)
     if (categoryKey === "health") {
-      // Find cancer-related fields and sort them alphabetically
-      const cancerFields = fields
-        .filter((f) => f.key.toLowerCase().includes("per 100k"))
-        .sort((a, b) => a.key.localeCompare(b.key));
+      // Find cancer-related fields and filter out the breast auxiliary fields first
+      const filteredFields = fields.filter((f: DataField) => {
+        const lowerKey = f.key.toLowerCase();
+        // Explicitly filter out the auxiliary breast cancer fields
+        if (
+          (lowerKey.includes("_percentile") || lowerKey.includes("_scaling")) &&
+          lowerKey.includes("per 100k")
+        ) {
+          return false;
+        }
+        return true;
+      });
 
-      const otherHealthFields = fields.filter(
-        (f) => !f.key.toLowerCase().includes("per 100k")
-      );
+      // Now proceed with normal categorization of the filtered fields
+      const cancerFields = filteredFields
+        .filter((f: DataField) => {
+          const lowerKey = f.key.toLowerCase();
+          return (
+            lowerKey.includes("per 100k") ||
+            lowerKey.includes("cancer") ||
+            lowerKey.includes("breast") ||
+            lowerKey.includes("lung") ||
+            lowerKey.includes("prostate") ||
+            lowerKey.includes("colon") ||
+            lowerKey.includes("bladder") ||
+            lowerKey.includes("brain") ||
+            lowerKey.includes("cervix") ||
+            lowerKey.includes("esophagus") ||
+            lowerKey.includes("kidney") ||
+            lowerKey.includes("leukemia") ||
+            lowerKey.includes("liver") ||
+            lowerKey.includes("skin") ||
+            lowerKey.includes("oral") ||
+            lowerKey.includes("ovary") ||
+            lowerKey.includes("pancreas") ||
+            lowerKey.includes("stomach") ||
+            lowerKey.includes("thyroid") ||
+            lowerKey.includes("uterus")
+          );
+        })
+        .sort((a: DataField, b: DataField) => a.key.localeCompare(b.key));
+
+      const otherHealthFields = filteredFields.filter((f: DataField) => {
+        const lowerKey = f.key.toLowerCase();
+        return !(
+          lowerKey.includes("per 100k") ||
+          lowerKey.includes("cancer") ||
+          lowerKey.includes("breast") ||
+          lowerKey.includes("lung") ||
+          lowerKey.includes("prostate") ||
+          lowerKey.includes("colon") ||
+          lowerKey.includes("bladder") ||
+          lowerKey.includes("brain") ||
+          lowerKey.includes("cervix") ||
+          lowerKey.includes("esophagus") ||
+          lowerKey.includes("kidney") ||
+          lowerKey.includes("leukemia") ||
+          lowerKey.includes("liver") ||
+          lowerKey.includes("skin") ||
+          lowerKey.includes("oral") ||
+          lowerKey.includes("ovary") ||
+          lowerKey.includes("pancreas") ||
+          lowerKey.includes("stomach") ||
+          lowerKey.includes("thyroid") ||
+          lowerKey.includes("uterus")
+        );
+      });
 
       return (
         <div className="mb-5">
@@ -964,11 +1214,11 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
           <div className="bg-white dark:bg-gray-800 rounded-lg p-2 shadow-sm">
             <div className="grid grid-cols-2 gap-x-4 gap-y-3">
               {/* Cancer fields first */}
-              {cancerFields.map((field) => renderDataField(field, categoryKey))}
+              {cancerFields.map((field: DataField) => renderDataField(field))}
 
               {/* Other health fields */}
-              {otherHealthFields.map((field) =>
-                renderDataField(field, categoryKey)
+              {otherHealthFields.map((field: DataField) =>
+                renderDataField(field)
               )}
             </div>
           </div>
@@ -985,7 +1235,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
         </div>
         <div className="bg-white dark:bg-gray-800 rounded-lg p-2 shadow-sm">
           <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-            {fields.map((field) => renderDataField(field, categoryKey))}
+            {fields.map((field: DataField) => renderDataField(field))}
           </div>
         </div>
       </div>

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HeaderItem } from "@/types/menu";
+import Signin from "@/components/Auth/SignIn";
 import { headerMenuData } from "./Navigation/menuData";
 import Logo from "./Logo";
 import HeaderLink from "./Navigation/HeaderLink";
@@ -15,8 +16,12 @@ import {
 } from "@/app/(site)/site-finder/Mapbox/service";
 import { addGeocoderStyles } from "@/app/(site)/site-finder/Mapbox/geoCoderStyle";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
+import { Icon } from "@iconify/react/dist/iconify.js";
 
 const Header: React.FC = () => {
+  const [isSignInOpen, setIsSignInOpen] = useState(false);
+  const signInRef = useRef<HTMLDivElement>(null);
+
   const [navbarOpen, setNavbarOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const geocoderContainerRef = useRef<HTMLDivElement>(null);
@@ -277,6 +282,13 @@ const Header: React.FC = () => {
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
+        signInRef.current &&
+        !signInRef.current.contains(event.target as Node)
+      ) {
+        setIsSignInOpen(false);
+      }
+
+      if (
         navbarOpen &&
         mobileMenuRef.current &&
         !mobileMenuRef.current.contains(event.target as Node)
@@ -289,7 +301,15 @@ const Header: React.FC = () => {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [navbarOpen]);
+  }, [navbarOpen, isSignInOpen]);
+
+  useEffect(() => {
+    if (isSignInOpen || navbarOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+  }, [isSignInOpen, navbarOpen]);
 
   const handleClick = () => {
     if (navbarOpen) {
@@ -359,6 +379,17 @@ const Header: React.FC = () => {
                   Site Finder
                 </Link>
               </div>
+              <div className="flex items-center gap-4">
+                <Link
+                  href="#"
+                  className="text-base font-medium bg-primary text-white rounded-lg border-2 border-primary h-10 w-[83px] flex items-center justify-center px-3.5 hover:bg-primary/50 hover:border-primary/50 hover:text-white transition-all duration-500 ease-in-out"
+                  onClick={() => {
+                    setIsSignInOpen(true);
+                  }}
+                >
+                  Login
+                </Link>
+              </div>
             </div>
 
             {/* Mobile Buttons and Hamburger */}
@@ -421,8 +452,42 @@ const Header: React.FC = () => {
               closeMenu={() => setNavbarOpen(false)}
             />
           ))}
+          <div className="mt-4 flex space-y-4 px-3 w-full">
+            <Link
+              href="#"
+              className="text-base font-medium bg-primary text-white rounded-lg border-1 border-primary h-8 w-[83px] flex items-center justify-center px-3.5 hover:bg-primary/50 hover:border-primary/50 hover:text-white transition-all duration-500 ease-in-out"
+              onClick={() => {
+                setIsSignInOpen(true);
+                setNavbarOpen(false);
+              }}
+            >
+              Login
+            </Link>
+          </div>
         </nav>
       </div>
+
+      {/* Sign In Modal - Moved outside of desktop navigation to be accessible from both mobile and desktop */}
+      {isSignInOpen && (
+        <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 flex items-center justify-center z-[100]">
+          <div
+            ref={signInRef}
+            className="relative mx-auto w-full max-w-md overflow-hidden rounded-lg px-8 pt-14 pb-8 text-center bg-white dark:bg-gray-600 bg-opacity-90 backdrop-blur-md"
+          >
+            <button
+              onClick={() => setIsSignInOpen(false)}
+              className="absolute top-0 right-0 mr-8 mt-8 dark:invert"
+              aria-label="Close Sign In Modal"
+            >
+              <Icon
+                icon="tabler:currency-xrp"
+                className="text-black hover:text-primary text-24 inline-block me-2"
+              />
+            </button>
+            <Signin />
+          </div>
+        </div>
+      )}
     </header>
   );
 };

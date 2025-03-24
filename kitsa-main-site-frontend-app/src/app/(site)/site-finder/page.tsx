@@ -26,6 +26,7 @@ function SiteFinder() {
   const [open, setOpen] = useState(false);
   const [layerName, setLayerName] = useState<string | undefined>("");
   const [layerData, setLayerData] = useState<LayerData>({});
+  const [layerFullData, setLayerFullData] = useState<LayerData>({});
   const [searchQuery, setSearchQuery] = useState("");
   const [condition, setCondition] = useState("");
   const [studyPhase, setStudyPhase] = useState("");
@@ -133,6 +134,7 @@ function SiteFinder() {
           <Mapbox
             setLayerName={setLayerName}
             setLayerData={setLayerData}
+            setLayerFullData={setLayerFullData}
             setDrawerOpen={setOpen}
             isMobile={isMobile}
           />
@@ -147,6 +149,7 @@ function SiteFinder() {
           style={{ height: "calc(100vh - 128px)" }}
         >
           <InfoPanel
+            fullData={layerFullData}
             data={layerData}
             title={layerName}
             onClose={closeDrawer}
@@ -163,6 +166,7 @@ function SiteFinder() {
           aria-modal="true"
         >
           <InfoPanel
+            fullData={layerFullData}
             data={layerData}
             title={layerName}
             onClose={closeDrawer}

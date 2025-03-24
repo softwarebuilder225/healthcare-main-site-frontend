@@ -59,6 +59,7 @@ const dataLayers = (
   popupRef: MutableRefObject<mapboxgl.Popup | null>,
   setLayerName: Dispatch<SetStateAction<string | undefined>>,
   setData: Dispatch<SetStateAction<Record<string, any>>>,
+  setLayerFullData: Dispatch<SetStateAction<Record<string, any>>>,
   handleOpenDrawer: () => void,
   initialCancerType: string
 ) => {
@@ -486,6 +487,8 @@ const dataLayers = (
           isLoadingLayer = false;
           return;
         }
+
+        setLayerFullData(data);
 
         // Add source and layers with normalized data
         if (!map.current.getSource(layerKey)) {

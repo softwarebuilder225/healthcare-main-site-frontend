@@ -40,6 +40,7 @@ const cancerTypes = [
 const Mapbox = ({
   setLayerName,
   setLayerData,
+  setLayerFullData,
   setDrawerOpen,
   isMobile,
 }: MapboxProps) => {
@@ -244,6 +245,7 @@ const Mapbox = ({
         popupRef,
         setLayerName,
         setLayerData,
+        setLayerFullData,
         handleOpenDrawer,
         selectedCancerType // Pass the initial selected cancer type
       );
@@ -278,6 +280,7 @@ const Mapbox = ({
     loadFacilityData,
     setLayerData,
     setLayerName,
+    setLayerFullData,
     selectedCancerType,
   ]);
 

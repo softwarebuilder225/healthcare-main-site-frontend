@@ -5,6 +5,7 @@ import { Dispatch, SetStateAction } from "react";
 export interface MapboxProps {
   setLayerName: Dispatch<SetStateAction<string | undefined>>;
   setLayerData: Dispatch<SetStateAction<LayerData>>;
+  setLayerFullData: Dispatch<SetStateAction<LayerData>>;
   setDrawerOpen: Dispatch<SetStateAction<boolean>>;
   isMobile: boolean;
 }
