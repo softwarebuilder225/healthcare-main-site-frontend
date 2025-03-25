@@ -420,8 +420,6 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
         shouldShowBar = true;
       }
 
-      console.log("SHOULD::: ", lowerKey);
-
       // Show progress bar for specific fields - be inclusive with cancer-related fields
       if (
         lowerKey.includes("per 100k") ||
