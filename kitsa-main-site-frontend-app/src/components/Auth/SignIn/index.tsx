@@ -98,9 +98,18 @@ const Signin = () => {
       </Link>
       <p className="text-body-secondary text-mid text-base">
         Not a member yet?{" "}
-        <Link href="#" className="text-primary hover:underline">
+        <button 
+          className="text-primary hover:underline"
+          onClick={() => {
+            // Close SignIn modal and open SignUp modal
+            if (typeof window !== "undefined") {
+              const event = new CustomEvent("openSignUpModal", { detail: { closeSignIn: true } });
+              window.dispatchEvent(event);
+            }
+          }}
+        >
           Sign Up
-        </Link>
+        </button>
       </p>
     </>
   );

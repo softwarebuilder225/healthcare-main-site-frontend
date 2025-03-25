@@ -71,9 +71,12 @@ export const scaling = {
 
   // Quantile-based scaling (even distribution regardless of original values)
   quantile: (value: number, sortedValues: number[]): number => {
+    if (sortedValues.length === 0) return 0; // Handle empty array
+
     // Find the index of the closest value in the sorted array
     const index = sortedValues.findIndex((v) => v >= value);
     if (index === -1) return 100; // Value is larger than all values in the array
+    if (index === 0 && sortedValues[0] > value) return 0; //Value is smaller than all values
 
     // Calculate the percentile
     return (index / (sortedValues.length - 1)) * 100;

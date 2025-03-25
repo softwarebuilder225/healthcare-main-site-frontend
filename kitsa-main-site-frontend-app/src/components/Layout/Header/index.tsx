@@ -1,11 +1,11 @@
 "use client";
 
-// src/components/Layout/Header/index.tsx
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HeaderItem } from "@/types/menu";
 import Signin from "@/components/Auth/SignIn";
+import SignUp from "@/components/Auth/SignUp";
 import { headerMenuData } from "./Navigation/menuData";
 import Logo from "./Logo";
 import HeaderLink from "./Navigation/HeaderLink";
@@ -20,10 +20,14 @@ import { Icon } from "@iconify/react/dist/iconify.js";
 
 const Header: React.FC = () => {
   const [isSignInOpen, setIsSignInOpen] = useState(false);
+  const [isSignUpOpen, setIsSignUpOpen] = useState(false);
   const signInRef = useRef<HTMLDivElement>(null);
+  const signUpRef = useRef<HTMLDivElement>(null);
 
   const [navbarOpen, setNavbarOpen] = useState(false);
+  const [accountNavbarOpen, setAccountNavbarOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
   const geocoderContainerRef = useRef<HTMLDivElement>(null);
   const [isMobile, setIsMobile] = useState(false);
   const [geocoderAdded, setGeocoderAdded] = useState(false);
@@ -272,14 +276,6 @@ const Header: React.FC = () => {
   }, [mapReady, isMobileSiteFinder, geocoderAdded]);
 
   useEffect(() => {
-    if (navbarOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-  }, [navbarOpen]);
-
-  useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
         signInRef.current &&
@@ -289,11 +285,26 @@ const Header: React.FC = () => {
       }
 
       if (
+        signUpRef.current &&
+        !signUpRef.current.contains(event.target as Node)
+      ) {
+        setIsSignUpOpen(false);
+      }
+
+      if (
         navbarOpen &&
         mobileMenuRef.current &&
         !mobileMenuRef.current.contains(event.target as Node)
       ) {
         setNavbarOpen(false);
+      }
+
+      if (
+        accountNavbarOpen &&
+        accountMenuRef.current &&
+        !accountMenuRef.current.contains(event.target as Node)
+      ) {
+        setAccountNavbarOpen(false);
       }
     };
 
@@ -301,17 +312,42 @@ const Header: React.FC = () => {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [navbarOpen, isSignInOpen]);
+  }, [navbarOpen, isSignInOpen, isSignUpOpen, accountNavbarOpen]);
+
+  // Listen for modal switch events
+  useEffect(() => {
+    const handleOpenSignIn = (e: any) => {
+      if (e.detail?.closeSignUp) {
+        setIsSignUpOpen(false);
+      }
+      setIsSignInOpen(true);
+    };
+
+    const handleOpenSignUp = (e: any) => {
+      if (e.detail?.closeSignIn) {
+        setIsSignInOpen(false);
+      }
+      setIsSignUpOpen(true);
+    };
+
+    window.addEventListener("openSignInModal", handleOpenSignIn);
+    window.addEventListener("openSignUpModal", handleOpenSignUp);
+
+    return () => {
+      window.removeEventListener("openSignInModal", handleOpenSignIn);
+      window.removeEventListener("openSignUpModal", handleOpenSignUp);
+    };
+  }, []);
 
   useEffect(() => {
-    if (isSignInOpen || navbarOpen) {
+    if (isSignInOpen || isSignUpOpen || navbarOpen) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "";
     }
-  }, [isSignInOpen, navbarOpen]);
+  }, [isSignInOpen, isSignUpOpen, navbarOpen]);
 
-  const handleClick = () => {
+  const handleClickSiteFinder = () => {
     if (navbarOpen) {
       setNavbarOpen(false);
     }
@@ -351,7 +387,7 @@ const Header: React.FC = () => {
               <Link
                 href="/site-finder"
                 className="text-xs font-medium bg-white text-primary rounded-lg border-2 border-primary h-8 w-[99px] flex items-center justify-center px-3.5 md:hidden hover:bg-primary hover:text-white transition-all duration-500 ease-in-out"
-                onClick={handleClick}
+                onClick={handleClickSiteFinder}
               >
                 Site Finder
               </Link>
@@ -374,21 +410,86 @@ const Header: React.FC = () => {
                 <Link
                   href="/site-finder"
                   className="text-base font-medium bg-white text-primary rounded-lg border-2 border-primary h-10 w-[124px] flex items-center justify-center px-3.5 hover:bg-primary hover:text-white transition-all duration-500 ease-in-out"
-                  onClick={handleClick}
+                  onClick={handleClickSiteFinder}
                 >
                   Site Finder
                 </Link>
               </div>
-              <div className="flex items-center gap-4">
-                <Link
-                  href="#"
-                  className="text-base font-medium bg-primary text-white rounded-lg border-2 border-primary h-10 w-[83px] flex items-center justify-center px-3.5 hover:bg-primary/50 hover:border-primary/50 hover:text-white transition-all duration-500 ease-in-out"
-                  onClick={() => {
-                    setIsSignInOpen(true);
-                  }}
+              {/* Updated Login Button with Dropdown - Adjusted to exactly 40px height */}
+              <div
+                className="flex items-center gap-4 relative"
+                ref={accountMenuRef}
+              >
+                <button
+                  className="flex items-center rounded-full border border-gray-300 bg-white shadow-sm hover:bg-gray-50"
+                  onClick={() => setAccountNavbarOpen(!accountNavbarOpen)}
+                  aria-label="Account menu"
+                  aria-expanded={accountNavbarOpen}
+                  aria-haspopup="true"
+                  style={{ height: "40px", padding: "0px" }}
                 >
-                  Login
-                </Link>
+                  <div className="flex h-10 w-24">
+                    <div className="flex items-center justify-center pl-3">
+                      <svg
+                        className="h-5 w-5 text-gray-600"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <line x1="4" y1="6" x2="20" y2="6"></line>
+                        <line x1="4" y1="12" x2="20" y2="12"></line>
+                        <line x1="4" y1="18" x2="20" y2="18"></line>
+                      </svg>
+                    </div>
+                    <div className="flex items-center justify-center ml-3 mr-1">
+                      <div className="h-8 w-8 overflow-hidden rounded-full bg-gray-400">
+                        <svg
+                          className="h-full w-full text-gray-200"
+                          fill="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                </button>
+
+                {/* Dropdown Menu */}
+                {accountNavbarOpen && (
+                  <div className="absolute right-0 mt-2 top-full w-56 rounded-md bg-white shadow-lg focus:outline-none z-50">
+                    <div
+                      className="py-1"
+                      role="menu"
+                      aria-orientation="vertical"
+                    >
+                      <button
+                        className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                        role="menuitem"
+                        onClick={() => {
+                          setIsSignUpOpen(true);
+                          setAccountNavbarOpen(false);
+                        }}
+                      >
+                        Sign up
+                      </button>
+                      <button
+                        className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                        role="menuitem"
+                        onClick={() => {
+                          setIsSignInOpen(true);
+                          setAccountNavbarOpen(false);
+                        }}
+                      >
+                        Log in
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -452,17 +553,25 @@ const Header: React.FC = () => {
               closeMenu={() => setNavbarOpen(false)}
             />
           ))}
-          <div className="mt-4 flex space-y-4 px-3 w-full">
-            <Link
-              href="#"
-              className="text-base font-medium bg-primary text-white rounded-lg border-1 border-primary h-8 w-[83px] flex items-center justify-center px-3.5 hover:bg-primary/50 hover:border-primary/50 hover:text-white transition-all duration-500 ease-in-out"
+          <div className="mt-4 flex justify-between px-3 w-full">
+            <button
+              className="text-base font-medium bg-primary text-white rounded-lg border-1 border-primary h-8 w-[100px] flex items-center justify-center px-3.5 hover:bg-primary/50 hover:border-primary/50 hover:text-white transition-all duration-500 ease-in-out"
               onClick={() => {
                 setIsSignInOpen(true);
                 setNavbarOpen(false);
               }}
             >
               Login
-            </Link>
+            </button>
+            <button
+              className="text-base font-medium bg-primary text-white rounded-lg border-1 border-primary h-8 w-[100px] flex items-center justify-center px-3.5 hover:bg-primary/50 hover:border-primary/50 hover:text-white transition-all duration-500 ease-in-out"
+              onClick={() => {
+                setIsSignUpOpen(true);
+                setNavbarOpen(false);
+              }}
+            >
+              Sign Up
+            </button>
           </div>
         </nav>
       </div>
@@ -485,6 +594,26 @@ const Header: React.FC = () => {
               />
             </button>
             <Signin />
+          </div>
+        </div>
+      )}
+      {isSignUpOpen && (
+        <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 flex items-center justify-center z-[100]">
+          <div
+            ref={signUpRef}
+            className="relative mx-auto w-full max-w-md overflow-hidden rounded-lg px-8 pt-14 pb-8 text-center bg-white dark:bg-gray-600 bg-opacity-90 backdrop-blur-md"
+          >
+            <button
+              onClick={() => setIsSignUpOpen(false)}
+              className="absolute top-0 right-0 mr-8 mt-8 dark:invert"
+              aria-label="Close Sign Up Modal"
+            >
+              <Icon
+                icon="tabler:currency-xrp"
+                className="text-black hover:text-primary text-24 inline-block me-2"
+              />
+            </button>
+            <SignUp />
           </div>
         </div>
       )}
