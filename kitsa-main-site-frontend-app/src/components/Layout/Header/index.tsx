@@ -432,7 +432,7 @@ const Header: React.FC = () => {
                       {isAuthenticated ? (
                         <>
                           <Link
-                            href="/profile"
+                            href="#"
                             className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
                             role="menuitem"
                             onClick={() => setAccountNavbarOpen(false)}
@@ -440,7 +440,7 @@ const Header: React.FC = () => {
                             Profile
                           </Link>
                           <Link
-                            href="/settings"
+                            href="#"
                             className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
                             role="menuitem"
                             onClick={() => setAccountNavbarOpen(false)}

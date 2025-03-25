@@ -1,4 +1,3 @@
-// src/app/(auth)/home/page.tsx
 "use client";
 
 import { useAuth } from "@/components/Auth/AuthContext";
@@ -10,7 +9,7 @@ export default function AuthHomePage() {
 
   return (
     <AuthenticatedLayout>
-      <div className="container mx-auto py-12">
+      <div className="container mx-auto py-12 mt-14 px-6">
         <h1 className="text-3xl font-bold">Home Dashboard</h1>
         <p className="mt-4">Welcome back, {user?.name || "User"}!</p>
 
