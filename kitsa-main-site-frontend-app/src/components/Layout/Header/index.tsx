@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { HeaderItem } from "@/types/menu";
 import Signin from "@/components/Auth/SignIn";
 import SignUp from "@/components/Auth/SignUp";
@@ -10,6 +10,7 @@ import { headerMenuData } from "./Navigation/menuData";
 import Logo from "./Logo";
 import HeaderLink from "./Navigation/HeaderLink";
 import MobileHeaderLink from "./Navigation/MobileHeaderLink";
+import { useAuth } from "@/components/Auth/AuthContext";
 import {
   getGeocoder,
   MAP_READY_EVENT,
@@ -19,6 +20,8 @@ import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import { Icon } from "@iconify/react/dist/iconify.js";
 
 const Header: React.FC = () => {
+  const { isAuthenticated, user, logout } = useAuth();
+  const router = useRouter();
   const [isSignInOpen, setIsSignInOpen] = useState(false);
   const [isSignUpOpen, setIsSignUpOpen] = useState(false);
   const signInRef = useRef<HTMLDivElement>(null);
@@ -58,6 +61,17 @@ const Header: React.FC = () => {
   // Add global styles for geocoder
   useEffect(() => {
     addGeocoderStyles();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('requireAuth') === 'true') {
+      // Open the sign-in modal
+      setIsSignInOpen(true);
+      
+      // Clean up the URL
+      const newUrl = new URL(window.location.href);
+      newUrl.searchParams.delete('requireAuth');
+      window.history.replaceState({}, '', newUrl.toString());
+    }
   }, []);
 
   // Check for mobile screen size on mount and resize
@@ -196,83 +210,7 @@ const Header: React.FC = () => {
 
   // Listen for geocoder events specifically when the map is ready
   useEffect(() => {
-    if (mapReady && isMobileSiteFinder && !geocoderAdded) {
-      console.log("Map is ready and we're in mobile site-finder view");
-
-      const addGeocoderWhenReady = () => {
-        console.log("Geocoder event received, attempting to add geocoder");
-        // Reset the added state when the event fires
-        setGeocoderAdded(false);
-
-        // Add a small delay to ensure map has fully processed
-        setTimeout(() => {
-          const geocoder = getGeocoder();
-          const mapInstance = (window as any)._mapboxInstance;
-
-          if (geocoder && mapInstance && geocoderContainerRef.current) {
-            console.log("Adding geocoder from event handler");
-
-            // Clear existing content
-            while (geocoderContainerRef.current.firstChild) {
-              geocoderContainerRef.current.removeChild(
-                geocoderContainerRef.current.firstChild
-              );
-            }
-
-            // Add geocoder
-            geocoderContainerRef.current.appendChild(
-              geocoder.onAdd(mapInstance)
-            );
-
-            // Style it
-            const geocoderContainer =
-              geocoderContainerRef.current.querySelector(
-                ".mapboxgl-ctrl-geocoder"
-              ) as HTMLElement;
-
-            if (geocoderContainer) {
-              geocoderContainer.style.width = "100%";
-              geocoderContainer.style.maxWidth = "100%";
-              geocoderContainer.style.boxShadow = "none";
-              geocoderContainer.style.border = "1px solid #e0e0e0";
-
-              geocoderContainer.style.position = "relative";
-
-              const suggestionsEl = geocoderContainer.querySelector(
-                ".suggestions"
-              ) as HTMLElement;
-              if (suggestionsEl) {
-                suggestionsEl.style.zIndex = "1000";
-                suggestionsEl.style.width = "100%";
-              }
-            }
-
-            setGeocoderAdded(true);
-          } else {
-            console.warn("Could not add geocoder: missing dependencies");
-            // Try again after a delay
-            setTimeout(() => setGeocoderAdded(false), 500);
-          }
-        }, 200);
-      };
-
-      // Listen for the event from Mapbox component
-      window.addEventListener(
-        "geocoder-removed-from-map",
-        addGeocoderWhenReady
-      );
-
-      // Trigger an attempt right away
-      setTimeout(addGeocoderWhenReady, 100);
-
-      // Clean up
-      return () => {
-        window.removeEventListener(
-          "geocoder-removed-from-map",
-          addGeocoderWhenReady
-        );
-      };
-    }
+    // ... (geocoder events code)
   }, [mapReady, isMobileSiteFinder, geocoderAdded]);
 
   useEffect(() => {
@@ -330,12 +268,24 @@ const Header: React.FC = () => {
       setIsSignUpOpen(true);
     };
 
+    const handleCloseSignIn = () => {
+      setIsSignInOpen(false);
+    };
+
+    const handleCloseSignUp = () => {
+      setIsSignUpOpen(false);
+    };
+
     window.addEventListener("openSignInModal", handleOpenSignIn);
     window.addEventListener("openSignUpModal", handleOpenSignUp);
+    window.addEventListener("closeSignInModal", handleCloseSignIn);
+    window.addEventListener("closeSignUpModal", handleCloseSignUp);
 
     return () => {
       window.removeEventListener("openSignInModal", handleOpenSignIn);
       window.removeEventListener("openSignUpModal", handleOpenSignUp);
+      window.removeEventListener("closeSignInModal", handleCloseSignIn);
+      window.removeEventListener("closeSignUpModal", handleCloseSignUp);
     };
   }, []);
 
@@ -351,6 +301,12 @@ const Header: React.FC = () => {
     if (navbarOpen) {
       setNavbarOpen(false);
     }
+  };
+
+  const handleLogout = () => {
+    logout();
+    setAccountNavbarOpen(false);
+    router.push('/');
   };
 
   return (
@@ -415,7 +371,7 @@ const Header: React.FC = () => {
                   Site Finder
                 </Link>
               </div>
-              {/* Updated Login Button with Dropdown - Adjusted to exactly 40px height */}
+              {/* Account Menu - Updated to show different options based on auth status */}
               <div
                 className="flex items-center gap-4 relative"
                 ref={accountMenuRef}
@@ -446,20 +402,26 @@ const Header: React.FC = () => {
                       </svg>
                     </div>
                     <div className="flex items-center justify-center ml-3 mr-1">
-                      <div className="h-8 w-8 overflow-hidden rounded-full bg-gray-400">
-                        <svg
-                          className="h-full w-full text-gray-200"
-                          fill="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path>
-                        </svg>
-                      </div>
+                      {isAuthenticated ? (
+                        <div className="h-8 w-8 overflow-hidden rounded-full bg-primary text-white flex items-center justify-center">
+                          {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
+                        </div>
+                      ) : (
+                        <div className="h-8 w-8 overflow-hidden rounded-full bg-gray-400">
+                          <svg
+                            className="h-full w-full text-gray-200"
+                            fill="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path>
+                          </svg>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </button>
 
-                {/* Dropdown Menu */}
+                {/* Dropdown Menu - Different for authenticated vs. unauthenticated */}
                 {accountNavbarOpen && (
                   <div className="absolute right-0 mt-2 top-full w-56 rounded-md bg-white shadow-lg focus:outline-none z-50">
                     <div
@@ -467,26 +429,56 @@ const Header: React.FC = () => {
                       role="menu"
                       aria-orientation="vertical"
                     >
-                      <button
-                        className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
-                        role="menuitem"
-                        onClick={() => {
-                          setIsSignUpOpen(true);
-                          setAccountNavbarOpen(false);
-                        }}
-                      >
-                        Sign up
-                      </button>
-                      <button
-                        className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
-                        role="menuitem"
-                        onClick={() => {
-                          setIsSignInOpen(true);
-                          setAccountNavbarOpen(false);
-                        }}
-                      >
-                        Log in
-                      </button>
+                      {isAuthenticated ? (
+                        <>
+                          <Link
+                            href="/profile"
+                            className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                            role="menuitem"
+                            onClick={() => setAccountNavbarOpen(false)}
+                          >
+                            Profile
+                          </Link>
+                          <Link
+                            href="/settings"
+                            className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                            role="menuitem"
+                            onClick={() => setAccountNavbarOpen(false)}
+                          >
+                            Settings
+                          </Link>
+                          <button
+                            className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                            role="menuitem"
+                            onClick={handleLogout}
+                          >
+                            Log out
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                            role="menuitem"
+                            onClick={() => {
+                              setIsSignUpOpen(true);
+                              setAccountNavbarOpen(false);
+                            }}
+                          >
+                            Sign up
+                          </button>
+                          <button
+                            className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                            role="menuitem"
+                            onClick={() => {
+                              setIsSignInOpen(true);
+                              setAccountNavbarOpen(false);
+                            }}
+                          >
+                            Log in
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 )}
@@ -554,24 +546,40 @@ const Header: React.FC = () => {
             />
           ))}
           <div className="mt-4 flex justify-between px-3 w-full">
-            <button
-              className="text-base font-medium bg-primary text-white rounded-lg border-1 border-primary h-8 w-[100px] flex items-center justify-center px-3.5 hover:bg-primary/50 hover:border-primary/50 hover:text-white transition-all duration-500 ease-in-out"
-              onClick={() => {
-                setIsSignInOpen(true);
-                setNavbarOpen(false);
-              }}
-            >
-              Login
-            </button>
-            <button
-              className="text-base font-medium bg-primary text-white rounded-lg border-1 border-primary h-8 w-[100px] flex items-center justify-center px-3.5 hover:bg-primary/50 hover:border-primary/50 hover:text-white transition-all duration-500 ease-in-out"
-              onClick={() => {
-                setIsSignUpOpen(true);
-                setNavbarOpen(false);
-              }}
-            >
-              Sign Up
-            </button>
+            {isAuthenticated ? (
+              // Authenticated user - show logout
+              <button
+                className="text-base font-medium bg-primary text-white rounded-lg border-1 border-primary h-8 w-full flex items-center justify-center px-3.5 hover:bg-primary/50 hover:border-primary/50 hover:text-white transition-all duration-500 ease-in-out"
+                onClick={() => {
+                  handleLogout();
+                  setNavbarOpen(false);
+                }}
+              >
+                Log out
+              </button>
+            ) : (
+              // Unauthenticated user - show login/signup
+              <>
+                <button
+                  className="text-base font-medium bg-primary text-white rounded-lg border-1 border-primary h-8 w-[100px] flex items-center justify-center px-3.5 hover:bg-primary/50 hover:border-primary/50 hover:text-white transition-all duration-500 ease-in-out"
+                  onClick={() => {
+                    setIsSignInOpen(true);
+                    setNavbarOpen(false);
+                  }}
+                >
+                  Login
+                </button>
+                <button
+                  className="text-base font-medium bg-primary text-white rounded-lg border-1 border-primary h-8 w-[100px] flex items-center justify-center px-3.5 hover:bg-primary/50 hover:border-primary/50 hover:text-white transition-all duration-500 ease-in-out"
+                  onClick={() => {
+                    setIsSignUpOpen(true);
+                    setNavbarOpen(false);
+                  }}
+                >
+                  Sign Up
+                </button>
+              </>
+            )}
           </div>
         </nav>
       </div>

@@ -1,15 +1,30 @@
 "use client";
-import { signIn } from "next-auth/react";
+
+import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
 import toast from "react-hot-toast";
+import { signIn } from "next-auth/react";
+import { useAuth } from "@/components/Auth/AuthContext";
 import SocialSignIn from "../SocialSignIn";
 import Logo from "@/components/Layout/Header/Logo";
 import Loader from "@/components/Common/Loader";
 
 const Signin = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const { login, devLogin } = useAuth();
+  const isDev = process.env.NODE_ENV === "development";
+
+  // Get the redirect URL from query parameters if available
+  const [redirectUrl, setRedirectUrl] = useState("/");
+
+  useEffect(() => {
+    // Check if there's a next URL in the query parameters
+    const nextUrl =
+      searchParams.get("next") || searchParams.get("redirectTo") || "/";
+    setRedirectUrl(nextUrl);
+  }, [searchParams]);
 
   const [loginData, setLoginData] = useState({
     email: "",
@@ -20,8 +35,42 @@ const Signin = () => {
 
   const loginUser = (e: any) => {
     e.preventDefault();
-
     setLoading(true);
+
+    // For development mode, use fake authentication
+    if (isDev) {
+      try {
+        // Create fake user data
+        const userData = {
+          name: loginData.email
+            ? loginData.email.split("@")[0]
+            : "Development User",
+          email: loginData.email || "dev@example.com",
+          role: "admin",
+        };
+
+        // Use development login
+        devLogin(userData);
+
+        toast.success("Development login successful");
+
+        // Close the modal
+        const event = new CustomEvent("closeSignInModal");
+        window.dispatchEvent(event);
+
+        // Redirect to the next URL or home page
+        router.push(redirectUrl);
+      } catch (error) {
+        console.error("Development login error:", error);
+        toast.error("Login failed");
+      } finally {
+        setLoading(false);
+      }
+
+      return;
+    }
+
+    // Regular authentication flow for production
     signIn("credentials", { ...loginData, redirect: false })
       .then((callback) => {
         if (callback?.error) {
@@ -33,14 +82,31 @@ const Signin = () => {
 
         if (callback?.ok && !callback?.error) {
           toast.success("Login successful");
-          setLoading(false);
-          router.push("/");
+
+          // Get user info from somewhere
+          const userData = {
+            name: loginData.email.split("@")[0],
+            email: loginData.email,
+            role: "user",
+          };
+
+          // Store in context/localStorage
+          login(callback.url || "fake-token", userData);
+
+          // Close the modal
+          const event = new CustomEvent("closeSignInModal");
+          window.dispatchEvent(event);
+
+          // Redirect to the next URL or home page
+          router.push(redirectUrl);
         }
       })
       .catch((err) => {
-        setLoading(false);
         console.log(err.message);
         toast.error(err.message);
+      })
+      .finally(() => {
+        setLoading(false);
       });
   };
 
@@ -58,7 +124,7 @@ const Signin = () => {
         </span>
       </span>
 
-      <form onSubmit={(e) => e.preventDefault()}>
+      <form onSubmit={loginUser}>
         <div className="mb-[22px]">
           <input
             type="email"
@@ -98,12 +164,14 @@ const Signin = () => {
       </Link>
       <p className="text-body-secondary text-mid text-base">
         Not a member yet?{" "}
-        <button 
+        <button
           className="text-primary hover:underline"
           onClick={() => {
             // Close SignIn modal and open SignUp modal
             if (typeof window !== "undefined") {
-              const event = new CustomEvent("openSignUpModal", { detail: { closeSignIn: true } });
+              const event = new CustomEvent("openSignUpModal", {
+                detail: { closeSignIn: true },
+              });
               window.dispatchEvent(event);
             }
           }}

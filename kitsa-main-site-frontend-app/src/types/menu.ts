@@ -6,5 +6,8 @@ export type SubmenuItem = {
 export type HeaderItem = {
   label: string;
   href: string;
+  title: string;
+  path: string;
   submenu?: SubmenuItem[];
+  isExternal?: boolean;
 };

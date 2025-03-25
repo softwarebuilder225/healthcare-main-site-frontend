@@ -6,6 +6,7 @@ import { ThemeProvider } from "next-themes";
 
 import "./globals.css";
 import "../Style/style.css";
+import { AuthProvider } from "@/components/Auth/AuthContext";
 import Header from "@/components/Layout/Header";
 import Footer from "@/components/Layout/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
@@ -104,10 +105,12 @@ export default function RootLayout({
           enableSystem={true}
           defaultTheme="light"
         >
-          <Header />
-          {children}
-          <Footer />
-          <ScrollToTop />
+          <AuthProvider>
+            <Header />
+            {children}
+            <Footer />
+            <ScrollToTop />
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import Home from "./(site)/Home";
+import ConditionalHome from "../components/Layout/ConditionalHome";
 
 export const metadata: Metadata = {
   title: "Kitsa",
@@ -48,5 +48,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <Home />;
+  return <ConditionalHome />;
 }
