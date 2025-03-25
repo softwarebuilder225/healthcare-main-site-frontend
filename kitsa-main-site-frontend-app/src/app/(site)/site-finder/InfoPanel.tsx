@@ -21,7 +21,6 @@ const SKIP_FIELDS = [
   "fips code",
   "county code",
   "country code",
-  "st",
   "_scaling", // Skip scaling method indicators
   "_percentile", // Skip raw percentile fields
 ];
@@ -350,7 +349,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
     const normalizedFields = new Set<string>();
     const processedFields: Record<string, DataField> = {};
 
-    // First, let's filter out breast auxiliary fields before processing
+    // First, filter out auxiliary fields with _percentile and _scaling before processing
     const keysToProcess = Object.keys(processedData).filter((key) => {
       const lowerKey = key.toLowerCase();
       if (
@@ -383,7 +382,8 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       for (const skipField of SKIP_FIELDS) {
         if (
           lowerKey.includes(skipField.toLowerCase()) ||
-          lowerKey === skipField.toLowerCase()
+          lowerKey === skipField.toLowerCase() ||
+          lowerKey === "st"
         ) {
           shouldSkip = true;
           break;
@@ -420,11 +420,16 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
         shouldShowBar = true;
       }
 
+      console.log("SHOULD::: ", lowerKey);
+
       // Show progress bar for specific fields - be inclusive with cancer-related fields
       if (
         lowerKey.includes("per 100k") ||
         lowerKey.includes("per 1k") ||
         lowerKey.includes("cancer") ||
+        lowerKey.includes("breast") ||
+        lowerKey.includes("thyroid") ||
+        lowerKey.includes("prostate") ||
         lowerKey.includes("density") ||
         (valueType === "number" &&
           (lowerKey.includes("mortality") ||
@@ -515,75 +520,6 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
         field.max = max;
       }
     });
-
-    // Special handling for breast cancer fields
-    // Find separate breast cancer fields that should be consolidated
-    const breastField = Object.keys(processedData).find(
-      (key) =>
-        key.toLowerCase() === "breast (per 100k)" ||
-        key.toLowerCase() === "breast per 100k"
-    );
-
-    const breastPercentileField = Object.keys(processedData).find(
-      (key) =>
-        key.toLowerCase().includes("breast") &&
-        key.toLowerCase().includes("percentile")
-    );
-
-    const breastScalingField = Object.keys(processedData).find(
-      (key) =>
-        key.toLowerCase().includes("breast") &&
-        key.toLowerCase().includes("scaling")
-    );
-
-    // If we have breast cancer data split across multiple fields, consolidate them
-    if (breastField && (breastPercentileField || breastScalingField)) {
-      // Get percentile value from the dedicated percentile field
-      let percentileValue: number | undefined = undefined;
-      if (breastPercentileField) {
-        const rawPercentileValue = processedData[breastPercentileField];
-        if (rawPercentileValue !== undefined && rawPercentileValue !== null) {
-          percentileValue = parseFloat(
-            String(rawPercentileValue).replace("%", "")
-          );
-          if (isNaN(percentileValue)) percentileValue = undefined;
-        }
-      }
-
-      // Get scaling method from the dedicated scaling field
-      const scalingMethod = breastScalingField
-        ? processedData[breastScalingField]
-        : undefined;
-
-      // Update the main breast field with the consolidated information
-      if (percentileValue !== undefined || scalingMethod !== undefined) {
-        // Ensure the field is processed
-        if (!processedFields[breastField]) {
-          const value = processedData[breastField];
-          const valueType = determineValueType(breastField, value);
-
-          processedFields[breastField] = {
-            key: breastField,
-            value: value,
-            type: valueType,
-            label: formatLabel(breastField),
-            normalized: false,
-            percentile: undefined,
-            scalingMethod: undefined,
-            moe: null,
-          };
-        }
-
-        // Update with consolidated data
-        processedFields[breastField].percentile = percentileValue;
-        processedFields[breastField].scalingMethod = scalingMethod;
-        processedFields[breastField].normalized = true;
-
-        // Ensure it has progress bar
-        progressBarFields.add(breastField);
-        normalizedFields.add(breastField);
-      }
-    }
 
     return {
       fields: processedFields,
@@ -750,18 +686,10 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       }
 
       // Special case for cancer-related fields - make sure these are always categorized as health
-      if (
-        lowerField.includes("cancer") ||
-        lowerField.includes("per 100k") ||
-        (lowerField.includes("breast") && !lowerField.includes("breast feed"))
-      ) {
+      if (lowerField.includes("cancer") || lowerField.includes("per 100k")) {
         return "health";
       }
 
-      // Explicitly categorize certain fields
-      if (lowerField.includes("per 100k")) {
-        return "health";
-      }
       if (
         lowerField === "death_rate" ||
         lowerField === "death rate" ||
@@ -802,18 +730,8 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       }
     });
 
-    // Now categorize fields using our processed data, skipping auxiliary breast fields
+    // Now categorize fields using our processed data, skipping auxiliary fields
     Object.keys(processedDataWithMetrics.fields).forEach((key) => {
-      const lowerKey = key.toLowerCase();
-
-      // Skip auxiliary breast cancer fields completely (don't even add them to categories)
-      if (
-        (lowerKey.includes("_percentile") || lowerKey.includes("_scaling")) &&
-        lowerKey.includes("per 100k")
-      ) {
-        return;
-      }
-
       const fieldInfo = processedDataWithMetrics.fields[key] as Record<
         string,
         any
@@ -835,11 +753,10 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       });
     });
 
-    // Filter out ALL auxiliary breast cancer fields regardless of whether we have a main field
-    // This ensures we never show the separate percentile and scaling fields
+    // Filter out ALL auxiliary target cancer fields regardless of whether we have a main field
     categorized.health = categorized.health.filter((f) => {
       const lowerKey = f.key.toLowerCase();
-      // Filter out breast percentile and breast scaling fields
+      // Filter out target percentile and target scaling fields
       if (
         (lowerKey.includes("_percentile") || lowerKey.includes("_scaling")) &&
         lowerKey.includes("per 100k")
@@ -848,73 +765,15 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       }
       return true;
     });
-
-    // Check if any special manual addition is needed for breast fields
-    const breastFields = Object.keys(processedData).filter(
-      (key) =>
-        key.toLowerCase().includes("breast") &&
-        key.toLowerCase().includes("per 100k") &&
-        !key.toLowerCase().includes("_percentile") &&
-        !key.toLowerCase().includes("_scaling")
-    );
-
-    // If we have breast fields in the data but not in our categories
-    if (
-      breastFields.length > 0 &&
-      !categorized.health.some((f) => f.key.toLowerCase().includes("breast"))
-    ) {
-      breastFields.forEach((breastField) => {
-        if (processedDataWithMetrics.fields[breastField]) {
-          const fieldInfo = processedDataWithMetrics.fields[breastField];
-          categorized.health.push({
-            key: breastField,
-            label: fieldInfo.label || formatLabel(breastField),
-            value: fieldInfo.value || processedData[breastField],
-            moe: null,
-            type: fieldInfo.type || "rate",
-            percentile: fieldInfo.percentile,
-            scalingMethod: fieldInfo.scalingMethod,
-          });
-        } else if (
-          processedData[breastField] !== null &&
-          processedData[breastField] !== undefined
-        ) {
-          // If it wasn't in processedDataWithMetrics but is in processedData
-          const valueType = determineValueType(
-            breastField,
-            processedData[breastField]
-          );
-          categorized.health.push({
-            key: breastField,
-            label: formatLabel(breastField),
-            value: processedData[breastField],
-            moe: null,
-            type: valueType,
-            percentile: undefined,
-            scalingMethod: undefined,
-          });
-        }
-      });
-    }
     return categorized;
   }, [processedData, processedDataWithMetrics]);
 
-  // Render a data field with additional filtering for breast auxiliary fields
+  // Render an individual data field (modified to hide scaling method)
   const renderDataField = (field: DataField) => {
-    const { key, label, value, moe, type, percentile, scalingMethod } = field;
+    const { key, label, value, moe, type, percentile } = field;
 
     // Skip showing empty values
     if (value === null || value === undefined) return null;
-
-    // Additional filter to skip breast percentile and scaling fields
-    const lowerKey = key.toLowerCase();
-    if (
-      (lowerKey.includes("breast percentile") ||
-        lowerKey.includes("breast scaling")) &&
-      lowerKey.includes("per 100k")
-    ) {
-      return null;
-    }
 
     // Format values for display
     const formattedValue = formatValue(value, key);
@@ -962,10 +821,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       progressColor = getColorForValue(percentile);
       percentileText = `${percentile.toFixed(1)}%`;
 
-      // Add scaling method to tooltip text if available
-      if (scalingMethod) {
-        percentileText = `${percentile.toFixed(1)}% (${scalingMethod})`;
-      }
+      // Removed scaling method from percentile text display
     } else {
       // Default fallback - should rarely happen with our new logic
       const numValue = parseFloat(String(value));
@@ -1014,6 +870,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       tooltipText += `, Percentile: ${percentileText}`;
     }
 
+    // Include min/max range in tooltip but not scaling method
     if (
       fieldInfo &&
       fieldInfo.min !== undefined &&
@@ -1137,10 +994,10 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
 
     // Special handling for health section (cancer types)
     if (categoryKey === "health") {
-      // Find cancer-related fields and filter out the breast auxiliary fields first
+      // Find cancer-related fields and filter out the target auxiliary fields first
       const filteredFields = fields.filter((f: DataField) => {
         const lowerKey = f.key.toLowerCase();
-        // Explicitly filter out the auxiliary breast cancer fields
+        // Explicitly filter out the auxiliary target cancer fields
         if (
           (lowerKey.includes("_percentile") || lowerKey.includes("_scaling")) &&
           lowerKey.includes("per 100k")

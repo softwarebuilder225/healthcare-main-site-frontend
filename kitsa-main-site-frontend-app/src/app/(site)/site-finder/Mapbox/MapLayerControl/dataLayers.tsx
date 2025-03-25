@@ -152,9 +152,12 @@ const dataLayers = (
     const propertyName = getValueProperty(layer.id, currentCancerType.current);
     const originalValue = feature.properties[propertyName];
     const normalizedValue = feature.properties[`${propertyName}_percentile`];
-    const scalingMethod = feature.properties[`${propertyName}_scaling`];
+
+    // Remove the scaling method variable, we won't be using it
+    // const scalingMethod = feature.properties[`${propertyName}_scaling`];
 
     // Format the popup to include both original and normalized values
+    // Remove the scaling method information from the popup
     const content = `
       <div style="color: #000000;">
         <strong>${title}</strong>
@@ -172,11 +175,6 @@ const dataLayers = (
             ? parseFloat(normalizedValue).toFixed(1) + "%"
             : "N/A"
         }</span>
-        ${
-          scalingMethod
-            ? `<br><span><em>(using ${scalingMethod} scaling)</em></span>`
-            : ""
-        }
       </div>
     `;
 
