@@ -14,7 +14,8 @@ const Signin = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login, devLogin } = useAuth();
-  const isDev = process.env.NODE_ENV === "development";
+  // const isDev = process.env.NODE_ENV === "development";
+  const isDev = true;
 
   // Get the redirect URL from query parameters if available
   const [redirectUrl, setRedirectUrl] = useState("/");
