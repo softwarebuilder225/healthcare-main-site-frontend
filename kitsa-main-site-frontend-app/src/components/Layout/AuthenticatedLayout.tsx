@@ -188,47 +188,53 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
           </div>
         </nav>
 
-        {/* Small icon button for collapse/expand at bottom */}
-        <div className="mt-auto border-t border-gray-200 p-2 flex justify-center">
-          <button
-            onClick={toggleSidebar}
-            className="p-2 rounded-full bg-primary text-white hover:bg-primary focus:outline-none transition-colors"
-            aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-          >
-            {sidebarOpen ? (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
-                />
-              </svg>
-            ) : (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M13 5l7 7-7 7M5 5l7 7-7 7"
-                />
-              </svg>
-            )}
-          </button>
-        </div>
+        {/* Removed the bottom section with the toggle button from here */}
       </aside>
+
+      {/* Fixed position toggle button that stays in place when scrolling */}
+      <div 
+        className={`fixed bottom-4 z-50 transition-all duration-300 ease-in-out ${
+          sidebarOpen ? "left-28" : "left-4"
+        }`}
+      >
+        <button
+          onClick={toggleSidebar}
+          className="p-2 rounded-full bg-primary text-white hover:bg-primary focus:outline-none transition-colors shadow-lg"
+          aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
+        >
+          {sidebarOpen ? (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
+              />
+            </svg>
+          ) : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M13 5l7 7-7 7M5 5l7 7-7 7"
+              />
+            </svg>
+          )}
+        </button>
+      </div>
 
       {/* Sidebar overlay for mobile - keep this for when sidebar is open on mobile */}
       {isMobile && sidebarOpen && (
@@ -245,29 +251,7 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
           sidebarOpen ? (isMobile ? "ml-0" : "ml-0") : "ml-0"
         }`}
       >
-        {/* Mobile toggle button - moved to be always visible when sidebar is collapsed */}
-        {isMobile && !sidebarOpen && (
-          <button
-            onClick={toggleSidebar}
-            className="fixed top-4 left-4 z-40 flex items-center justify-center w-10 h-10 bg-blue-500 rounded-full shadow-md text-white hover:bg-blue-600 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400"
-            aria-label="Open sidebar"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-6 w-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 6h16M4 12h16M4 18h16"
-              />
-            </svg>
-          </button>
-        )}
+        {/* Removed the mobile toggle button from here since we have a fixed one now */}
         {children}
       </main>
     </div>

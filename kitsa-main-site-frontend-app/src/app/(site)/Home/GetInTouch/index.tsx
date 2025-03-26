@@ -122,7 +122,7 @@ const GetInTouch = () => {
                 {/* Left column: Name fields */}
                 <div className="space-y-2">
                   <div className="flex-1">
-                    <label className="text-lables text-mid dark:text-gray-400 mb-1 block">
+                    <label className="text-label text-mid dark:text-gray-400 mb-1 block">
                       Name <span className="text-red-500">*</span>
                     </label>
                     <input
@@ -137,7 +137,7 @@ const GetInTouch = () => {
 
                 {/* Right column: Company Name */}
                 <div className="relative">
-                  <label className="text-lables text-mid dark:text-gray-400 mb-1 block">
+                  <label className="text-label text-mid dark:text-gray-400 mb-1 block">
                     Company <span className="text-red-500">*</span>
                   </label>
                   <div className="absolute top-[46px] transform -translate-y-1/2 left-0 flex items-center pl-3 pointer-events-none">
@@ -168,7 +168,7 @@ const GetInTouch = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-[22px]">
                 {/* Left column: Email */}
                 <div className="relative">
-                  <label className="text-lables text-mid dark:text-gray-400 mb-1 block">
+                  <label className="text-label text-mid dark:text-gray-400 mb-1 block">
                     Email <span className="text-red-500">*</span>
                   </label>
                   <div className="absolute top-[46px] transform -translate-y-1/2 left-0 flex items-center pl-3 pointer-events-none">
@@ -193,7 +193,7 @@ const GetInTouch = () => {
 
                 {/* Right column: Role Dropdown */}
                 <div className="relative">
-                  <label className="text-lables text-mid dark:text-gray-400 mb-1 block">
+                  <label className="text-label text-mid dark:text-gray-400 mb-1 block">
                     Role <span className="text-red-500">*</span>
                   </label>
                   <select
@@ -229,7 +229,7 @@ const GetInTouch = () => {
 
               {/* Message Text Area */}
               <div className="">
-                <label className="text-lables text-mid dark:text-gray-400 mb-1 block">
+                <label className="text-label text-mid dark:text-gray-400 mb-1 block">
                   Message <span className="text-red-500">*</span>
                 </label>
                 <textarea

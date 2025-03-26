@@ -1,6 +1,6 @@
 "use client";
 import { HomeCardData } from "@/app/(site)/data";
-import AnimationNumber from "@/components/AnimationNumber";
+import AnimationNumber from "@/components/SharedComponent/AnimationNumber";
 
 const Landing = () => {
   return (

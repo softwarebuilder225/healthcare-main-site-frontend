@@ -83,7 +83,7 @@ const Contact = () => {
               {/* First Name and Last Name on one line */}
               <div className="flex flex-col gap-4 mb-4">
                 <div className="flex-1 mb-4">
-                  <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
+                  <label className="text-label text-gray-600 dark:text-gray-400 mb-1 block">
                     First Name <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -95,7 +95,7 @@ const Contact = () => {
                   />
                 </div>
                 <div className="flex-1">
-                  <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
+                  <label className="text-label text-gray-600 dark:text-gray-400 mb-1 block">
                     Last Name <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -110,7 +110,7 @@ const Contact = () => {
 
               {/* Email with icon */}
               <div className="mb-4 relative">
-                <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
+                <label className="text-label text-gray-600 dark:text-gray-400 mb-1 block">
                   Email <span className="text-red-500">*</span>
                 </label>
                 <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none mt-[22px]">
@@ -135,7 +135,7 @@ const Contact = () => {
 
               {/* Company Name with icon */}
               <div className="mb-4 relative">
-                <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
+                <label className="text-label text-gray-600 dark:text-gray-400 mb-1 block">
                   Company Name <span className="text-red-500">*</span>
                 </label>
                 <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none mt-[22px]">
@@ -163,7 +163,7 @@ const Contact = () => {
 
               {/* Role Dropdown */}
               <div className="mb-4 relative">
-                <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
+                <label className="text-label text-gray-600 dark:text-gray-400 mb-1 block">
                   Role <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -198,7 +198,7 @@ const Contact = () => {
 
               {/* Message Text Area */}
               <div className="mb-4">
-                <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
+                <label className="text-label text-gray-600 dark:text-gray-400 mb-1 block">
                   Message <span className="text-red-500">*</span>
                 </label>
                 <textarea
@@ -445,7 +445,7 @@ const Contact = () => {
               {/* First Name and Last Name on one line */}
               <div className="flex gap-4 mb-[22px]">
                 <div className="flex-1">
-                  <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
+                  <label className="text-label text-gray-600 dark:text-gray-400 mb-1 block">
                     First Name <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -457,7 +457,7 @@ const Contact = () => {
                   />
                 </div>
                 <div className="flex-1">
-                  <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
+                  <label className="text-label text-gray-600 dark:text-gray-400 mb-1 block">
                     Last Name <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -472,7 +472,7 @@ const Contact = () => {
 
               {/* Email with icon */}
               <div className="mb-[22px] relative">
-                <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
+                <label className="text-label text-gray-600 dark:text-gray-400 mb-1 block">
                   Email <span className="text-red-500">*</span>
                 </label>
                 <div className="absolute top-10 left-0 flex items-center pl-3 pointer-events-none">
@@ -497,7 +497,7 @@ const Contact = () => {
 
               {/* Company Name with icon */}
               <div className="mb-[22px] relative">
-                <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
+                <label className="text-label text-gray-600 dark:text-gray-400 mb-1 block">
                   Company Name <span className="text-red-500">*</span>
                 </label>
                 <div className="absolute top-10 left-0 flex items-center pl-3 pointer-events-none">
@@ -525,7 +525,7 @@ const Contact = () => {
 
               {/* Role Dropdown */}
               <div className="mb-[22px] relative">
-                <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
+                <label className="text-label text-gray-600 dark:text-gray-400 mb-1 block">
                   Role <span className="text-red-500">*</span>
                 </label>
                 <select
@@ -560,7 +560,7 @@ const Contact = () => {
 
               {/* Message Text Area */}
               <div className="">
-                <label className="text-lables text-gray-600 dark:text-gray-400 mb-1 block">
+                <label className="text-label text-gray-600 dark:text-gray-400 mb-1 block">
                   Message <span className="text-red-500">*</span>
                 </label>
                 <textarea
