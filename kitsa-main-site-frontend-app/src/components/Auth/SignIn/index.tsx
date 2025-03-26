@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { signIn } from "next-auth/react";
-import { useAuth } from "@/components/Auth/AuthContext";
+import { useAuth } from "@/components/Contexts/AuthContext";
 import SocialSignIn from "../SocialSignIn";
 import Logo from "@/components/Layout/Header/Logo";
 import Loader from "@/components/Common/Loader";
@@ -17,14 +17,15 @@ const Signin = () => {
   // const isDev = process.env.NODE_ENV === "development";
   const isDev = true;
 
-  // Get the redirect URL from query parameters if available
-  const [redirectUrl, setRedirectUrl] = useState("/");
+  // Get redirect path if it exists
+  const [redirectPath, setRedirectPath] = useState<string | null>(null);
 
   useEffect(() => {
-    // Check if there's a next URL in the query parameters
-    const nextUrl =
-      searchParams.get("next") || searchParams.get("redirectTo") || "/";
-    setRedirectUrl(nextUrl);
+    // Check for redirect parameter in URL
+    const redirect = searchParams.get("redirect");
+    if (redirect) {
+      setRedirectPath(redirect);
+    }
   }, [searchParams]);
 
   const [loginData, setLoginData] = useState({
@@ -59,8 +60,25 @@ const Signin = () => {
         const event = new CustomEvent("closeSignInModal");
         window.dispatchEvent(event);
 
-        // Redirect to the next URL or home page
-        router.push(redirectUrl);
+        // Redirect if a path was specified, otherwise stay on current page
+        if (redirectPath) {
+          // Navigate to the redirect path
+          router.push(redirectPath);
+
+          // Remove the redirect parameter from URL (do this after redirect to prevent flicker)
+          setTimeout(() => {
+            const newUrl = new URL(window.location.href);
+            newUrl.searchParams.delete("redirect");
+            window.history.replaceState({}, "", newUrl.toString());
+          }, 100);
+        } else {
+          // If no redirect path, just clean up the URL but stay on current page
+          const newUrl = new URL(window.location.href);
+          if (newUrl.searchParams.has("redirect")) {
+            newUrl.searchParams.delete("redirect");
+            window.history.replaceState({}, "", newUrl.toString());
+          }
+        }
       } catch (error) {
         console.error("Development login error:", error);
         toast.error("Login failed");
@@ -98,8 +116,15 @@ const Signin = () => {
           const event = new CustomEvent("closeSignInModal");
           window.dispatchEvent(event);
 
-          // Redirect to the next URL or home page
-          router.push(redirectUrl);
+          // Redirect if a path was specified, otherwise stay on current page
+          if (redirectPath) {
+            router.push(redirectPath);
+
+            // Remove the redirect parameter from URL
+            const newUrl = new URL(window.location.href);
+            newUrl.searchParams.delete("redirect");
+            window.history.replaceState({}, "", newUrl.toString());
+          }
         }
       })
       .catch((err) => {

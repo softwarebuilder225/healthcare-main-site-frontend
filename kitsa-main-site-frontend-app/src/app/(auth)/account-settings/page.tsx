@@ -1,11 +1,11 @@
 "use client";
 
-import AuthenticatedLayout from "@/components/Layout/AuthenticatedLayout";
 import Image from "next/image";
+import RequireAuth from "@/components/Contexts/RequireAuth";
 
 export default function AccountSettingsPage() {
   return (
-    <AuthenticatedLayout>
+    <RequireAuth>
       <div className="container mx-auto mt-14 py-8 px-6">
         <h1 className="text-h4 text-dark-gray font-semibold mb-8">
           Account Settings
@@ -73,6 +73,6 @@ export default function AccountSettingsPage() {
           </div>
         </div>
       </div>
-    </AuthenticatedLayout>
+    </RequireAuth>
   );
 }

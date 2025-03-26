@@ -3,26 +3,20 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useAuth } from "@/components/Auth/AuthContext";
+import { useAuth } from "@/components/Contexts/AuthContext";
 
 const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const { user } = useAuth();
   const pathname = usePathname();
-  const [sidebarOpen, setSidebarOpen] = useState(true); // Start open by default
   const [isMobile, setIsMobile] = useState(false);
 
-  // Set sidebar and detect mobile based on screen size
+  // Detect mobile based on screen size
   useEffect(() => {
     const handleResize = () => {
       const mobile = window.innerWidth < 1024;
       setIsMobile(mobile);
-
-      // Only auto-close on initial load for mobile
-      if (mobile) {
-        setSidebarOpen(false);
-      }
     };
 
     // Run once on mount
@@ -33,31 +27,26 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Toggle sidebar function
-  const toggleSidebar = () => {
-    setSidebarOpen(!sidebarOpen);
-  };
-
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      {/* Sidebar - Changed from fixed to relative for all screen sizes */}
+    <div className="flex min-h-screen">
+      {/* Sidebar - Always expanded on desktop, collapsed on mobile */}
       <aside
-        className={`min-h-screen bg-white shadow-lg transform transition-all duration-300 ease-in-out ${
-          sidebarOpen ? "w-64" : "w-16"
+        className={`min-h-screen bg-white shadow transform transition-all duration-300 ease-in-out ${
+          isMobile ? "w-16" : "w-64"
         } flex flex-col relative z-10`}
       >
         {/* Sidebar Header with Logo */}
         <div
           className={`border-b border-gray-200 transition-all duration-300 ${
-            sidebarOpen ? "p-4" : "p-3 justify-center"
+            isMobile ? "p-3 justify-center" : "p-4"
           }`}
         >
-          {sidebarOpen ? (
-            <span className="text-xl font-semibold text-blue-600">Kitsa</span>
-          ) : (
+          {isMobile ? (
             <span className="text-xl font-semibold text-blue-600 flex justify-center">
               K
             </span>
+          ) : (
+            <span className="text-xl font-semibold text-blue-600">Kitsa</span>
           )}
         </div>
 
@@ -65,74 +54,12 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
         <nav className="flex-1 px-2 py-4 overflow-y-auto">
           <div className="space-y-1">
             <Link
-              href="/"
-              className={`flex items-center py-3 rounded-md hover:bg-blue-50 text-body hover:text-primary transition-colors ${
-                pathname === "/" ? "bg-blue-50 text-primary" : "text-dark-gray"
-              } ${sidebarOpen ? "px-4" : "px-3 justify-center"}`}
-              title="Go to Home"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className={`${
-                  pathname === "/" ? "text-primary" : "text-dark-gray"
-                } ${sidebarOpen ? "h-5 w-5" : "h-6 w-6"}`}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-                />
-              </svg>
-              {sidebarOpen && <span className="ml-3">Go to Home</span>}
-            </Link>
-
-            <Link
-              href="/account-settings"
-              className={`flex items-center py-3 rounded-md transition-colors ${
-                pathname === "/account-settings"
-                  ? "bg-blue-50 text-primary"
-                  : "text-dark-gray hover:bg-blue-50 hover:text-primary"
-              } ${sidebarOpen ? "px-4" : "px-3 justify-center"}`}
-              title="Account Settings"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className={`${
-                  pathname === "/account-settings"
-                    ? "text-primary"
-                    : "text-dark-gray"
-                } ${sidebarOpen ? "h-5 w-5" : "h-6 w-6"}`}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37a1.724 1.724 0 002.572-1.065z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-              </svg>
-              {sidebarOpen && <span className="ml-3">Account Settings</span>}
-            </Link>
-
-            <Link
               href="/saved-sites"
               className={`flex items-center py-3 rounded-md transition-colors ${
                 pathname === "/saved-sites"
                   ? "bg-blue-50 text-primary"
                   : "text-dark-gray hover:bg-blue-50 hover:text-primary"
-              } ${sidebarOpen ? "px-4" : "px-3 justify-center"}`}
+              } ${isMobile ? "px-3 justify-center" : "px-4"}`}
               title="Saved Sites"
             >
               <svg
@@ -141,7 +68,7 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
                   pathname === "/saved-sites"
                     ? "text-primary"
                     : "text-dark-gray"
-                } ${sidebarOpen ? "h-5 w-5" : "h-6 w-6"}`}
+                } ${isMobile ? "h-6 w-6" : "h-5 w-5"}`}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -153,16 +80,16 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
                   d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
                 />
               </svg>
-              {sidebarOpen && <span className="ml-3">Saved Sites</span>}
+              {!isMobile && <span className="ml-3">Saved Sites</span>}
             </Link>
 
             <Link
-              href="#"
+              href="/managed-sites"
               className={`flex items-center py-3 rounded-md transition-colors ${
                 pathname === "/managed-sites"
                   ? "bg-blue-50 text-primary"
                   : "text-dark-gray hover:bg-blue-50 hover:text-primary"
-              } ${sidebarOpen ? "px-4" : "px-3 justify-center"}`}
+              } ${isMobile ? "px-3 justify-center" : "px-4"}`}
               title="Managed Sites"
             >
               <svg
@@ -171,7 +98,7 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
                   pathname === "/managed-sites"
                     ? "text-primary"
                     : "text-dark-gray"
-                } ${sidebarOpen ? "h-5 w-5" : "h-6 w-6"}`}
+                } ${isMobile ? "h-6 w-6" : "h-5 w-5"}`}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -183,75 +110,24 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
                   d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
                 />
               </svg>
-              {sidebarOpen && <span className="ml-3">Managed Sites</span>}
+              {!isMobile && <span className="ml-3">Managed Sites</span>}
             </Link>
           </div>
         </nav>
-
-        {/* Removed the bottom section with the toggle button from here */}
       </aside>
 
-      {/* Fixed position toggle button that stays in place when scrolling */}
-      <div 
-        className={`fixed bottom-4 z-50 transition-all duration-300 ease-in-out ${
-          sidebarOpen ? "left-28" : "left-4"
-        }`}
-      >
-        <button
-          onClick={toggleSidebar}
-          className="p-2 rounded-full bg-primary text-white hover:bg-primary focus:outline-none transition-colors shadow-lg"
-          aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}
-        >
-          {sidebarOpen ? (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
-              />
-            </svg>
-          ) : (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M13 5l7 7-7 7M5 5l7 7-7 7"
-              />
-            </svg>
-          )}
-        </button>
-      </div>
-
-      {/* Sidebar overlay for mobile - keep this for when sidebar is open on mobile */}
-      {isMobile && sidebarOpen && (
+      {/* Sidebar overlay for mobile - when sidebar is shown on mobile */}
+      {isMobile && (
         <div
-          className="fixed inset-0 bg-primary bg-opacity-50 z-0"
-          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-0"
           aria-hidden="true"
         />
       )}
 
       {/* Main content - adjust margin to accommodate sidebar width */}
       <main
-        className={`flex-1 min-h-screen transition-all duration-300 ease-in-out ${
-          sidebarOpen ? (isMobile ? "ml-0" : "ml-0") : "ml-0"
-        }`}
+        className={`flex-1 min-h-screen transition-all duration-300 ease-in-out`}
       >
-        {/* Removed the mobile toggle button from here since we have a fixed one now */}
         {children}
       </main>
     </div>

@@ -10,7 +10,7 @@ import { headerMenuData } from "./Navigation/menuData";
 import Logo from "./Logo";
 import HeaderLink from "./Navigation/HeaderLink";
 import MobileHeaderLink from "./Navigation/MobileHeaderLink";
-import { useAuth } from "@/components/Auth/AuthContext";
+import { useAuth } from "@/components/Contexts/AuthContext";
 import {
   getGeocoder,
   MAP_READY_EVENT,
@@ -63,14 +63,14 @@ const Header: React.FC = () => {
     addGeocoderStyles();
 
     const params = new URLSearchParams(window.location.search);
-    if (params.get('requireAuth') === 'true') {
+    if (params.get("requireAuth") === "true") {
       // Open the sign-in modal
       setIsSignInOpen(true);
-      
+
       // Clean up the URL
       const newUrl = new URL(window.location.href);
-      newUrl.searchParams.delete('requireAuth');
-      window.history.replaceState({}, '', newUrl.toString());
+      newUrl.searchParams.delete("requireAuth");
+      window.history.replaceState({}, "", newUrl.toString());
     }
   }, []);
 
@@ -306,12 +306,12 @@ const Header: React.FC = () => {
   const handleLogout = () => {
     logout();
     setAccountNavbarOpen(false);
-    router.push('/');
+    router.push("/");
   };
 
   return (
     <header
-      className="header fixed top-0 z-50 w-full bg-white dark:bg-gray-600"
+      className="header fixed top-0 z-50 w-full bg-white dark:bg-gray-600 shadow-sm"
       style={{
         height: isMobileSiteFinder ? "45px" : isMobile ? "56px" : "64px",
       }}
@@ -432,23 +432,23 @@ const Header: React.FC = () => {
                       {isAuthenticated ? (
                         <>
                           <Link
-                            href="#"
-                            className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                            href="/saved-sites"
+                            className="block w-full px-4 py-2 text-left text-links text-dark-gray font-medium hover:text-primary hover:bg-primary/10"
                             role="menuitem"
                             onClick={() => setAccountNavbarOpen(false)}
                           >
-                            Profile
+                            Sites
                           </Link>
                           <Link
-                            href="#"
-                            className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                            href="/account-settings"
+                            className="block w-full px-4 py-2 text-left text-links text-dark-gray font-medium hover:text-primary hover:bg-primary/10"
                             role="menuitem"
                             onClick={() => setAccountNavbarOpen(false)}
                           >
-                            Settings
+                            Account Settings
                           </Link>
                           <button
-                            className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                            className="block w-full px-4 py-2 text-left text-links text-dark-gray font-medium hover:text-primary hover:bg-primary/10"
                             role="menuitem"
                             onClick={handleLogout}
                           >
@@ -458,17 +458,7 @@ const Header: React.FC = () => {
                       ) : (
                         <>
                           <button
-                            className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
-                            role="menuitem"
-                            onClick={() => {
-                              setIsSignUpOpen(true);
-                              setAccountNavbarOpen(false);
-                            }}
-                          >
-                            Sign up
-                          </button>
-                          <button
-                            className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100"
+                            className="block w-full px-4 py-2 text-left text-links text-dark-gray font-medium hover:text-primary hover:bg-primary/10"
                             role="menuitem"
                             onClick={() => {
                               setIsSignInOpen(true);

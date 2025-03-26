@@ -1,7 +1,8 @@
-'use client';
+"use client";
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import PageLoader from '../Common/PageLoader';
 
 interface User {
   name: string;
@@ -16,6 +17,7 @@ interface AuthContextType {
   devLogin: (userData?: User) => void;
   logout: () => void;
   openSignInModal: () => void;
+  loading: boolean; // Add loading state to the interface
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -23,6 +25,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true); // Add loading state
   const router = useRouter();
 
   useEffect(() => {
@@ -31,13 +34,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const userData = localStorage.getItem('user-data');
     
     if (token && userData) {
-      setIsAuthenticated(true);
       try {
-        setUser(JSON.parse(userData));
+        const parsedUserData = JSON.parse(userData);
+        setIsAuthenticated(true);
+        setUser(parsedUserData);
       } catch (error) {
         console.error('Error parsing user data:', error);
+        // Clear invalid data
+        localStorage.removeItem('auth-token');
+        localStorage.removeItem('user-data');
+        document.cookie = 'auth-token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT;';
       }
     }
+    
+    setLoading(false);
   }, []);
 
   const login = (token: string, userData: User) => {
@@ -104,9 +114,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login, 
       devLogin, 
       logout, 
-      openSignInModal 
+      openSignInModal,
+      loading 
     }}>
-      {children}
+      {loading ? (
+        <PageLoader />
+      ) : (
+        children
+      )}
     </AuthContext.Provider>
   );
 }

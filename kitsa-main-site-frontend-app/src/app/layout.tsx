@@ -6,7 +6,7 @@ import { ThemeProvider } from "next-themes";
 
 import "./globals.css";
 import "../Style/style.css";
-import { AuthProvider } from "@/components/Auth/AuthContext";
+import { AuthProvider } from "@/components/Contexts/AuthContext";
 import Header from "@/components/Layout/Header";
 import Footer from "@/components/Layout/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
