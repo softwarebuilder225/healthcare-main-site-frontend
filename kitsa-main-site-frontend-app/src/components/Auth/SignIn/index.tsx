@@ -34,27 +34,46 @@ const Signin = () => {
     checkboxToggle: false,
   });
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({
+    email: false,
+    password: false,
+  });
+
+  const validateForm = () => {
+    const newErrors = {
+      email: !loginData.email.trim(),
+      password: !loginData.password.trim(),
+    };
+    
+    setErrors(newErrors);
+    return !newErrors.email && !newErrors.password;
+  };
 
   const loginUser = (e: any) => {
     e.preventDefault();
+    
+    // Validate the form first
+    if (!validateForm()) {
+      toast.error("Email and password are required");
+      return;
+    }
+    
     setLoading(true);
 
     // For development mode, use fake authentication
     if (isDev) {
       try {
-        // Create fake user data
+        // Create user data based on input
         const userData = {
-          name: loginData.email
-            ? loginData.email.split("@")[0]
-            : "Development User",
-          email: loginData.email || "dev@example.com",
+          name: loginData.email ? loginData.email.split("@")[0] : "Development User",
+          email: loginData.email,
           role: "admin",
         };
 
         // Use development login
         devLogin(userData);
 
-        toast.success("Development login successful");
+        toast.success("Login successful");
 
         // Close the modal
         const event = new CustomEvent("closeSignInModal");
@@ -102,7 +121,7 @@ const Signin = () => {
         if (callback?.ok && !callback?.error) {
           toast.success("Login successful");
 
-          // Get user info from somewhere
+          // Get user info from the input
           const userData = {
             name: loginData.email.split("@")[0],
             email: loginData.email,
@@ -155,25 +174,40 @@ const Signin = () => {
           <input
             type="email"
             placeholder="Email"
-            onChange={(e) =>
-              setLoginData({ ...loginData, email: e.target.value })
-            }
-            className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary"
+            onChange={(e) => {
+              setLoginData({ ...loginData, email: e.target.value });
+              if (errors.email) {
+                setErrors({ ...errors, email: false });
+              }
+            }}
+            className={`w-full rounded-md border ${
+              errors.email ? 'border-red-500' : 'border-dark_border border-opacity-60'
+            } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
           />
+          {errors.email && (
+            <p className="text-red-500 text-sm mt-1">Email is required</p>
+          )}
         </div>
         <div className="mb-[22px]">
           <input
             type="password"
             placeholder="Password"
-            onChange={(e) =>
-              setLoginData({ ...loginData, password: e.target.value })
-            }
-            className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary"
+            onChange={(e) => {
+              setLoginData({ ...loginData, password: e.target.value });
+              if (errors.password) {
+                setErrors({ ...errors, password: false });
+              }
+            }}
+            className={`w-full rounded-md border ${
+              errors.password ? 'border-red-500' : 'border-dark_border border-opacity-60'
+            } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
           />
+          {errors.password && (
+            <p className="text-red-500 text-sm mt-1">Password is required</p>
+          )}
         </div>
         <div className="mb-9">
           <button
-            onClick={loginUser}
             type="submit"
             className="bg-primary w-full py-3 rounded-lg text-18 font-medium border border-primary hover:text-primary hover:bg-transparent"
           >

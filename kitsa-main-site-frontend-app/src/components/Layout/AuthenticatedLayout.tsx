@@ -31,9 +31,10 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
     <div className="flex min-h-screen">
       {/* Sidebar - Always expanded on desktop, collapsed on mobile */}
       <aside
-        className={`min-h-screen bg-white shadow transform transition-all duration-300 ease-in-out ${
+        className={`min-h-screen bg-white transform transition-all duration-300 ease-in-out ${
           isMobile ? "w-16" : "w-64"
         } flex flex-col relative z-10`}
+        style={{ boxShadow: "rgb(0 0 0 / 8%) 1px 0 0" }}
       >
         {/* Sidebar Header with Logo */}
         <div
