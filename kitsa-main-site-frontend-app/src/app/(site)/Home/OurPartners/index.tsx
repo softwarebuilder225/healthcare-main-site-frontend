@@ -1,6 +1,24 @@
 "use client";
 import React, { useState } from "react";
-import { PartnerData } from "@/app/(site)/data";
+
+const PartnerData: {
+  title: string;
+  description: string;
+  imgSrc: string;
+}[] = [
+  {
+    title: "Adaptive Research",
+    description:
+      "A leading integrated clinical trials organization dedicated to democratizing trial access, empowering community physicans to actively engage in clinical research.",
+    imgSrc: "/images/Partners/adaptive.png",
+  },
+  {
+    title: "RapidTrials",
+    description:
+      "With 25+ years of expertise, RapidTrials is an international leader in clinical operations, helping bring new therapies to market faster.",
+    imgSrc: "/images/Partners/rapidtrials.png",
+  },
+];
 
 const OurPartner = () => {
   // State to track which card is being hovered

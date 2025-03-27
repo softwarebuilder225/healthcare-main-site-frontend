@@ -1,6 +1,51 @@
 import React, { FC } from "react";
 import { Metadata } from "next";
-import { LeadershipTeamsData, AdvosoryTeamsData } from "@/app/(site)/data";
+
+const LeadershipTeamsData: {
+  name: string;
+  role: string;
+  bio: string;
+  imgSrc: string;
+}[] = [
+  {
+    name: "Ajay Nyamati",
+    role: "Co-Founder & CEO",
+    bio: "With more than 2 decades of Sales & Strategy in global companies,  Ajay has spent 10+ years in the Digital Health space across payors, providers and pharma. Before co-founding Kitsa, he was the business leader for clinical trials solutions in Amazon Web Services.",
+    imgSrc: "/images/AboutUs/Ajay.png",
+  },
+  {
+    name: "Rohit Banga",
+    role: "Co-founder & CTO",
+    bio: "Rohit has been a serial entrepreneur having led his own CRO and has 17+ years of clinical trials industry experience. Before co-founding Kitsa, he was a Clinical Trials products and consulting leader in Amazon Web Services.",
+    imgSrc: "/images/AboutUs/Rohit.png",
+  },
+];
+
+const AdvosoryTeamsData: {
+  name: string;
+  role: string;
+  bio: string;
+  imgSrc: string;
+}[] = [
+  {
+    name: "Tracy Harman Blumenfeld",
+    role: "Co-Founder, President & CEO @ RapidTrials",
+    bio: "30+ years of advisory services to life science companies, PE & providers in designing and running clinical trials. Held board positions in AAHRPP, NAMSA, MHPHOPE and other prominent healthcare associations.",
+    imgSrc: "/images/AboutUs/Tracy.png",
+  },
+  {
+    name: "Kashinath Yadalam",
+    role: "Owner @ Lake Charles Clinical Trials",
+    bio: "Distinguished life fellow of the American Psychiatric Association. 40 years of experience in psychiatry & neuroscience. Conducted over 500 trials for various psychiatric and neurological disorders.",
+    imgSrc: "/images/AboutUs/Kashinath.png",
+  },
+  {
+    name: "Deepak Behera",
+    role: "President & CEO @ Adaptive Research Inc",
+    bio: "Physician-scientist with over 20 years of research experience in Radiopharmaceuticals. Co-founder of Adaptive Research which is bringing clinical research closer to community practices. Director, Molecular Imaging Society of India.",
+    imgSrc: "/images/AboutUs/Deepak.png",
+  },
+];
 
 export const metadata: Metadata = {
   title: "Kitsa",
@@ -33,8 +78,8 @@ const AboutUs: FC = () => {
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 mt-14">
         <div className="grid justify-center items-center mb-12">
           <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white text-center">
-              Meet <span className="text-primary">Our Team</span>
-            </h2>
+            Meet <span className="text-primary">Our Team</span>
+          </h2>
         </div>
         <div className="flex flex-col gap-6 md:gap-10 lg:gap-20 pb-8 w-full">
           <div className="flex items-center w-full">

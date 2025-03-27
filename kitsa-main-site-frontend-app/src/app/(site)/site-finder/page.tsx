@@ -38,6 +38,15 @@ function SiteFinder() {
   >("initial");
   const animationTimer = useRef<NodeJS.Timeout | null>(null);
 
+  // Initialize searchQuery from URL parameters if available
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const query = params.get('q');
+    if (query) {
+      setSearchQuery(query);
+    }
+  }, []);
+
   // Check if the screen is mobile-sized
   useEffect(() => {
     const checkIfMobile = () => {
@@ -111,6 +120,32 @@ function SiteFinder() {
         return "";
     }
   };
+
+  // Handle URL parameter changes during runtime (for deep linking)
+  useEffect(() => {
+    const handlePopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      const query = params.get('q');
+      const lng = params.get('lng');
+      const lat = params.get('lat');
+      
+      if (query) {
+        setSearchQuery(query);
+      }
+      
+      // Auto-open info panel if we have specific coordinates
+      // This assumes the map component will handle plotting the marker
+      if (lng && lat) {
+        // You might want to fetch data here or let the Mapbox component handle it
+        setOpen(true);
+      }
+    };
+    
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
 
   return (
     <>
