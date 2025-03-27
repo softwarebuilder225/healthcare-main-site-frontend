@@ -1,21 +1,29 @@
 "use client";
-
 import Image from "next/image";
 import RequireAuth from "@/components/Contexts/RequireAuth";
+import { useRouter } from "next/navigation";
 
 export default function AccountSettingsPage() {
+  const router = useRouter();
+
+  const handleCardClick = (path: string) => {
+    router.push(path);
+  };
+
   return (
     <RequireAuth>
-      <div className="container mx-auto mt-14 py-8 px-6">
+      <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md mt-14 py-8 px-6">
         <h1 className="text-h4 text-dark-gray font-semibold mb-8">
           Account Settings
         </h1>
-
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Profile & Contact Card */}
-          <div className="bg-white rounded-2xl shadow-md p-6 h-[188px] flex flex-col">
+          <div
+            className="bg-white rounded-2xl shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05),0_8px_16px_-2px_rgba(0,0,0,0.3)] p-6 h-[188px] flex flex-col cursor-pointer hover:shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1),0_8px_16px_-2px_rgba(0,0,0,0.4)] transition-shadow"
+            onClick={() => handleCardClick("/account-settings/profile-contact")}
+          >
             <div className="mb-4">
-              <div className="w-12 h-12 flex items-center justify-center border border-gray-300 rounded-md">
+              <div className="w-12 h-12 flex items-center justify-center">
                 <Image
                   src="/images/AccountSettings/profile-line.png"
                   alt="Profile & Contact"
@@ -34,9 +42,12 @@ export default function AccountSettingsPage() {
           </div>
 
           {/* Security Card */}
-          <div className="bg-white rounded-2xl shadow-md p-6 h-[188px] flex flex-col">
+          <div
+            className="bg-white rounded-2xl shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05),0_8px_16px_-2px_rgba(0,0,0,0.3)] p-6 h-[188px] flex flex-col cursor-pointer hover:shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1),0_8px_16px_-2px_rgba(0,0,0,0.4)] transition-shadow"
+            onClick={() => handleCardClick("/account-settings/security")}
+          >
             <div className="mb-4">
-              <div className="w-12 h-12 flex items-center justify-center border border-gray-300 rounded-md">
+              <div className="w-12 h-12 flex items-center justify-center">
                 <Image
                   src="/images/AccountSettings/security.png"
                   alt="Security"
@@ -52,9 +63,12 @@ export default function AccountSettingsPage() {
           </div>
 
           {/* Preferences Card */}
-          <div className="bg-white rounded-2xl shadow-md p-6 h-[188px] flex flex-col">
+          <div
+            className="bg-white rounded-2xl shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05),0_8px_16px_-2px_rgba(0,0,0,0.3)] p-6 h-[188px] flex flex-col cursor-pointer hover:shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1),0_8px_16px_-2px_rgba(0,0,0,0.4)] transition-shadow"
+            onClick={() => handleCardClick("/account-settings/preferences")}
+          >
             <div className="mb-4">
-              <div className="w-12 h-12 flex items-center justify-center border border-gray-300 rounded-md">
+              <div className="w-12 h-12 flex items-center justify-center">
                 <Image
                   src="/images/AccountSettings/preference.png"
                   alt="Preferences"

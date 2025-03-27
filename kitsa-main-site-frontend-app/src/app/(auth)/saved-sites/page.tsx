@@ -9,7 +9,7 @@ import Link from "next/link";
 
 export default function SavedSitesPage() {
   // State to track which cards are expanded
-  const [expandedCards, setExpandedCards] = useState([0]);
+  const [expandedCards, setExpandedCards] = useState<number[]>([]);
   // State to track which dropdown menu is open
   const [openMenu, setOpenMenu] = useState<number | null>(null);
 
@@ -25,6 +25,19 @@ export default function SavedSitesPage() {
       pastTrials: 32,
       activelyRecruiting: true,
       conditions: [
+        "HER2/Neu Negative",
+        "HER2/Neu Negative",
+        "HER2/Neu Negative",
+        "HER2/Neu Negative",
+        "HER2/Neu Negative",
+        "HER2/Neu Negative",
+        "HER2/Neu Negative",
+        "HER2/Neu Negative",
+        "HER2/Neu Negative",
+        "HER2/Neu Negative",
+        "HER2/Neu Negative",
+        "HER2/Neu Negative",
+        "HER2/Neu Negative",
         "HER2/Neu Negative",
         "HER2/Neu Negative",
         "HER2/Neu Negative",
@@ -55,6 +68,30 @@ export default function SavedSitesPage() {
       activeTrials: 8,
       pastTrials: 32,
       activelyRecruiting: false,
+      sponsors: [
+        "Ohio State University Comprehensive Cancer Center",
+        "Some Sponsors Name Here",
+        "Ohio State University Comprehensive Cancer Center",
+        "Some Sponsors Name Here",
+        "Ohio State University Comprehensive Cancer Center",
+        "Some Sponsors Name Here",
+        "Ohio State University Comprehensive Cancer Center",
+        "Some Sponsors Name Here",
+        "Ohio State University Comprehensive Cancer Center",
+        "Some Sponsors Name Here",
+        "Ohio State University Comprehensive Cancer Center",
+        "Some Sponsors Name Here",
+        "Ohio State University Comprehensive Cancer Center",
+        "Some Sponsors Name Here",
+        "Ohio State University Comprehensive Cancer Center",
+        "Some Sponsors Name Here",
+        "Ohio State University Comprehensive Cancer Center",
+        "Some Sponsors Name Here",
+        "Ohio State University Comprehensive Cancer Center",
+        "Some Sponsors Name Here",
+        "Ohio State University Comprehensive Cancer Center",
+        "Some Sponsors Name Here",
+      ],
     },
     {
       id: 4,
@@ -98,7 +135,7 @@ export default function SavedSitesPage() {
             {savedSites.map((site, index) => (
               <div
                 key={site.id}
-                className="bg-white rounded-lg shadow-md transition-all duration-300 ease-in-out hover:shadow-2xl hover:-translate-y-2 hover:z-10 relative"
+                className="bg-white rounded-2xl shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out hover:shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.05),0_4px_10px_-2px_rgba(0,0,0,0.25)] hover:-translate-y-1 relative"
               >
                 {/* Card Content */}
                 <div className="p-3 md:p-4 flex flex-col md:flex-row md:items-center">
@@ -384,7 +421,10 @@ export default function SavedSitesPage() {
                 {/* Actively Recruiting Ribbon - Adjusted for mobile */}
                 {site.activelyRecruiting && (
                   <div className="absolute right-0 md:right-20 lg:right-28 top-0">
-                    <div className="bg-orange-600 text-white text-label-xs text-bold px-2 md:px-4 py-0.5 mr-0 rounded-bl-lg rounded-br-lg">
+                    <div
+                      className="bg-orange-600 text-white text-label-xs text-bold px-3 py-2 mr-0 rounded-bl-lg rounded-br-lg h-[23px] flex items-center"
+                      style={{ padding: "8px 12px" }}
+                    >
                       Actively Recruiting
                     </div>
                   </div>
@@ -474,7 +514,10 @@ export default function SavedSitesPage() {
                         </h3>
 
                         {site.sponsors && site.sponsors.length > 0 ? (
-                          <ChipItems items={site.sponsors} />
+                          <ChipItems
+                            items={site.sponsors}
+                            chipColor="warning"
+                          />
                         ) : (
                           <p className="text-body-sm font-medium text-dark-gray break-words">
                             "No sponsors listed"

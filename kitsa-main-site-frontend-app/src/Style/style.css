@@ -99,6 +99,10 @@
   color: #757575;
 }
 
+.text-light-gray {
+  color: #9E9E9E;
+}
+
 .text-h1 {
   font-size: 56px;
   line-height: 120%;
@@ -133,6 +137,12 @@
 .text-body {
   font-size: 16px;
   line-height: 150%;
+}
+
+.text-primary-button {
+  font-size: 16px;
+  line-height: 120%;
+  font-weight: 500;
 }
 
 .text-body-sm {
