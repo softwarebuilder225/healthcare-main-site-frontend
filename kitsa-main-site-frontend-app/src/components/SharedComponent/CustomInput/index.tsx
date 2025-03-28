@@ -48,7 +48,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
     if (disabled) return "text-secondary-400";
     if (error) return "text-error";
     if (isFocused) return "text-secondary-500";
-    return "text-secondary-900";
+    return "text-secondary-500";
   };
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>): void => {

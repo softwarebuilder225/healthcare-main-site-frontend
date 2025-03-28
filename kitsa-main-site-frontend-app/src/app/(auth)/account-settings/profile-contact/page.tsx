@@ -3,6 +3,7 @@
 import RequireAuth from "@/components/Contexts/RequireAuth";
 import CustomButton from "@/components/SharedComponent/CustomButton";
 import CustomInput from "@/components/SharedComponent/CustomInput";
+import CustomTextarea from "@/components/SharedComponent/CustomTextarea";
 import Link from "next/link";
 import { useState, useEffect, FormEvent } from "react";
 
@@ -618,39 +619,33 @@ export default function AccountProfileContactPage() {
               Sponsor Details
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-label font-medium text-secondary-800 mb-1">
-                  Therapeutic Focus Area
-                </label>
-                <textarea
-                  className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:border-secondary-900 resize-none"
-                  rows={4}
-                  value={sponsorDetails.therapeuticFocusArea}
-                  onChange={(e) =>
-                    setSponsorDetails({
-                      ...sponsorDetails,
-                      therapeuticFocusArea: e.target.value,
-                    })
-                  }
-                ></textarea>
-              </div>
+              <CustomTextarea
+                label="Therapeutic Focus Area"
+                id="therapeuticFocusArea"
+                placeholder="Enter therapeutic focus areas"
+                value={sponsorDetails.therapeuticFocusArea}
+                onChange={(value) =>
+                  setSponsorDetails({
+                    ...sponsorDetails,
+                    therapeuticFocusArea: value,
+                  })
+                }
+                rows={4}
+              />
 
-              <div>
-                <label className="block text-label font-medium text-secondary-800 mb-1">
-                  Site Preferences
-                </label>
-                <textarea
-                  className="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:border-secondary-900 resize-none"
-                  rows={4}
-                  value={sponsorDetails.sitePreferences}
-                  onChange={(e) =>
-                    setSponsorDetails({
-                      ...sponsorDetails,
-                      sitePreferences: e.target.value,
-                    })
-                  }
-                ></textarea>
-              </div>
+              <CustomTextarea
+                label="Site Preferences"
+                id="sitePreferences"
+                placeholder="Enter site preferences"
+                value={sponsorDetails.sitePreferences}
+                onChange={(value) =>
+                  setSponsorDetails({
+                    ...sponsorDetails,
+                    sitePreferences: value,
+                  })
+                }
+                rows={4}
+              />
             </div>
           </div>
         </form>
