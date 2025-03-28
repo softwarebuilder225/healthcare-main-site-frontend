@@ -1,4 +1,4 @@
-// CustomInput.tsx with vertically centered placeholder
+// CustomInput.tsx with onBlur support
 import React, { useState, ChangeEvent, FocusEvent } from "react";
 
 interface CustomInputProps {
@@ -10,6 +10,7 @@ interface CustomInputProps {
   helperText?: string;
   value?: string;
   onChange?: (value: string) => void;
+  onBlur?: () => void; // Added this prop
   required?: boolean;
   disabled?: boolean;
   className?: string;
@@ -24,6 +25,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
   helperText = "",
   value: propValue,
   onChange,
+  onBlur, // Added this prop
   required = false,
   disabled = false,
   className = "",
@@ -64,6 +66,11 @@ const CustomInput: React.FC<CustomInputProps> = ({
 
   const handleBlur = (e: FocusEvent<HTMLInputElement>): void => {
     setIsFocused(false);
+
+    // Call the onBlur prop if provided
+    if (onBlur) {
+      onBlur();
+    }
   };
 
   return (

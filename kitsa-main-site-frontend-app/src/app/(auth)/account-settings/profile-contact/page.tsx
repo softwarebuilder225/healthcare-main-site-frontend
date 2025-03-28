@@ -4,18 +4,65 @@ import RequireAuth from "@/components/Contexts/RequireAuth";
 import CustomButton from "@/components/SharedComponent/CustomButton";
 import CustomInput from "@/components/SharedComponent/CustomInput";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect, FormEvent } from "react";
+
+// Define our error state interface
+interface ErrorState {
+  error: boolean;
+  message: string;
+}
+
+// Define our validation errors interface
+interface ValidationErrors {
+  fullName: ErrorState;
+  email: ErrorState;
+  dateOfBirth: ErrorState;
+  phoneNumber: ErrorState;
+  state: ErrorState;
+  zipCode: ErrorState;
+}
+
+// Define our touched fields interface
+interface TouchedFields {
+  fullName: boolean;
+  email: boolean;
+  dateOfBirth: boolean;
+  phoneNumber: boolean;
+  state: boolean;
+  zipCode: boolean;
+}
+
+// Define interfaces for our state objects
+interface PersonalInfo {
+  fullName: string;
+  email: string;
+  dateOfBirth: string;
+  company: string;
+}
+
+interface ContactInfo {
+  phoneNumber: string;
+  address: string;
+  city: string;
+  state: string;
+  zipCode: string;
+}
+
+interface SponsorDetails {
+  therapeuticFocusArea: string;
+  sitePreferences: string;
+}
 
 export default function AccountProfileContactPage() {
   // Sample data matching the design
-  const [personalInfo, setPersonalInfo] = useState({
+  const [personalInfo, setPersonalInfo] = useState<PersonalInfo>({
     fullName: "Ajay Khatri",
     email: "amajaying@gmail.com",
     dateOfBirth: "",
     company: "BioPharm Research",
   });
 
-  const [contactInfo, setContactInfo] = useState({
+  const [contactInfo, setContactInfo] = useState<ContactInfo>({
     phoneNumber: "(555) 123-4567",
     address: "123 Main Street",
     city: "",
@@ -23,18 +70,318 @@ export default function AccountProfileContactPage() {
     zipCode: "97201",
   });
 
-  const [sponsorDetails, setSponsorDetails] = useState({
+  const [sponsorDetails, setSponsorDetails] = useState<SponsorDetails>({
     therapeuticFocusArea: "Oncology, Immunology, Rare Diseases",
     sitePreferences:
       "Academic medical centers with experience in oncology trials and minimum patient enrollment of 15 patients per month.",
   });
 
-  // Handle form submission
-  const handleSaveChanges = (e: any) => {
-    e.preventDefault();
-    // Logic to save all information changes
-    console.log("Saving all changes");
+  // Validation errors state
+  const [errors, setErrors] = useState<ValidationErrors>({
+    fullName: { error: false, message: "" },
+    email: { error: false, message: "" },
+    dateOfBirth: { error: false, message: "" },
+    phoneNumber: { error: false, message: "" },
+    state: { error: false, message: "" },
+    zipCode: { error: false, message: "" },
+  });
+
+  // Touched fields tracking
+  const [touched, setTouched] = useState<TouchedFields>({
+    fullName: false,
+    email: false,
+    dateOfBirth: false,
+    phoneNumber: false,
+    state: false,
+    zipCode: false,
+  });
+
+  // Validate email format
+  const validateEmail = (email: string): boolean => {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
   };
+
+  // Validate phone number format
+  const validatePhoneNumber = (phone: string): boolean => {
+    // Accept formats like (555) 123-4567, 555-123-4567, or 5551234567
+    const re = /^(\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
+    return re.test(phone);
+  };
+
+  // Validate date format (MM/DD/YYYY)
+  const validateDate = (date: string): boolean => {
+    if (!date) return true; // Optional field
+    const re = /^(0[1-9]|1[0-2])\/(0[1-9]|[12][0-9]|3[01])\/\d{4}$/;
+    if (!re.test(date)) return false;
+
+    // Additional check for valid date
+    const parts = date.split("/");
+    const month = parseInt(parts[0], 10);
+    const day = parseInt(parts[1], 10);
+    const year = parseInt(parts[2], 10);
+
+    const d = new Date(year, month - 1, day);
+    return (
+      d.getMonth() === month - 1 &&
+      d.getDate() === day &&
+      d.getFullYear() === year &&
+      year > 1900 &&
+      year <= new Date().getFullYear()
+    );
+  };
+
+  // Validate ZIP code format
+  const validateZipCode = (zip: string): boolean => {
+    const re = /^\d{5}(-\d{4})?$/;
+    return re.test(zip);
+  };
+
+  // Validate text to ensure it contains no numbers
+  const validateNoNumbers = (text: string): boolean => {
+    return !/\d/.test(text);
+  };
+
+  // Run validation on all fields
+  const validateFields = (): boolean => {
+    const newErrors = { ...errors };
+
+    // Full Name validation
+    if (!personalInfo.fullName.trim()) {
+      newErrors.fullName = { error: true, message: "Full name is required" };
+    } else if (personalInfo.fullName.trim().length < 3) {
+      newErrors.fullName = {
+        error: true,
+        message: "Full name must be at least 3 characters",
+      };
+    } else if (!validateNoNumbers(personalInfo.fullName)) {
+      newErrors.fullName = {
+        error: true,
+        message: "Full name should not contain numbers",
+      };
+    } else {
+      newErrors.fullName = { error: false, message: "" };
+    }
+
+    // Email validation
+    if (!personalInfo.email.trim()) {
+      newErrors.email = { error: true, message: "Email is required" };
+    } else if (!validateEmail(personalInfo.email)) {
+      newErrors.email = {
+        error: true,
+        message: "Please enter a valid email address",
+      };
+    } else {
+      newErrors.email = { error: false, message: "" };
+    }
+
+    // Date of Birth validation (optional)
+    if (personalInfo.dateOfBirth && !validateDate(personalInfo.dateOfBirth)) {
+      newErrors.dateOfBirth = {
+        error: true,
+        message: "Please enter a valid date (MM/DD/YYYY)",
+      };
+    } else {
+      newErrors.dateOfBirth = { error: false, message: "" };
+    }
+
+    // Phone Number validation
+    if (!validatePhoneNumber(contactInfo.phoneNumber)) {
+      newErrors.phoneNumber = {
+        error: true,
+        message: "Please enter a valid phone number",
+      };
+    } else {
+      newErrors.phoneNumber = { error: false, message: "" };
+    }
+
+    // State validation - no numbers allowed
+    if (contactInfo.state && !validateNoNumbers(contactInfo.state)) {
+      newErrors.state = {
+        error: true,
+        message: "State should not contain numbers",
+      };
+    } else {
+      newErrors.state = { error: false, message: "" };
+    }
+
+    // ZIP Code validation
+    if (contactInfo.zipCode && !validateZipCode(contactInfo.zipCode)) {
+      newErrors.zipCode = {
+        error: true,
+        message: "Please enter a valid ZIP code",
+      };
+    } else {
+      newErrors.zipCode = { error: false, message: "" };
+    }
+
+    setErrors(newErrors);
+
+    // Check if any errors exist
+    return !Object.values(newErrors).some((error) => error.error);
+  };
+
+  // Validate single field
+  const validateField = (
+    field: keyof ValidationErrors,
+    value: string
+  ): void => {
+    switch (field) {
+      case "fullName":
+        if (!value.trim()) {
+          setErrors((prev) => ({
+            ...prev,
+            fullName: { error: true, message: "Full name is required" },
+          }));
+        } else if (value.trim().length < 3) {
+          setErrors((prev) => ({
+            ...prev,
+            fullName: {
+              error: true,
+              message: "Full name must be at least 3 characters",
+            },
+          }));
+        } else if (!validateNoNumbers(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            fullName: {
+              error: true,
+              message: "Full name should not contain numbers",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            fullName: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "email":
+        if (!value.trim()) {
+          setErrors((prev) => ({
+            ...prev,
+            email: { error: true, message: "Email is required" },
+          }));
+        } else if (!validateEmail(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            email: {
+              error: true,
+              message: "Please enter a valid email address",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            email: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "dateOfBirth":
+        if (value && !validateDate(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            dateOfBirth: {
+              error: true,
+              message: "Please enter a valid date (MM/DD/YYYY)",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            dateOfBirth: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "phoneNumber":
+        if (!validatePhoneNumber(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            phoneNumber: {
+              error: true,
+              message: "Please enter a valid phone number",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            phoneNumber: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "state":
+        if (value && !validateNoNumbers(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            state: { error: true, message: "State should not contain numbers" },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            state: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "zipCode":
+        if (value && !validateZipCode(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            zipCode: { error: true, message: "Please enter a valid ZIP code" },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            zipCode: { error: false, message: "" },
+          }));
+        }
+        break;
+    }
+  };
+
+  // Handle input blur
+  const handleBlur = (field: keyof TouchedFields, value: string): void => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    validateField(field as keyof ValidationErrors, value);
+  };
+
+  // Handle form submission
+  const handleSaveChanges = (
+    e: FormEvent<HTMLFormElement> | React.MouseEvent
+  ): void => {
+    e.preventDefault();
+
+    // Mark all fields as touched
+    const allTouched: TouchedFields = {
+      fullName: true,
+      email: true,
+      dateOfBirth: true,
+      phoneNumber: true,
+      state: true,
+      zipCode: true,
+    };
+    setTouched(allTouched);
+
+    // Validate all fields
+    const isValid = validateFields();
+
+    if (isValid) {
+      // Logic to save all information changes
+      console.log("Saving all changes");
+      // API call would go here
+    } else {
+      console.log("Form has errors. Please correct them before submitting.");
+    }
+  };
+
+  // Validate on initial load
+  useEffect(() => {
+    validateFields();
+  }, []);
 
   return (
     <RequireAuth>
@@ -54,7 +401,7 @@ export default function AccountProfileContactPage() {
             </span>
           </nav>
           <div className="flex justify-between items-center mb-6">
-            <h4 className="text-h4 font-semibold text-seondary-900">
+            <h4 className="text-h4 font-semibold text-secondary-900">
               Profile & Contact
             </h4>
             <CustomButton
@@ -65,7 +412,10 @@ export default function AccountProfileContactPage() {
           </div>
         </div>
 
-        <div className="container mx-auto max-w-screen-lg px-4 pb-10">
+        <form
+          onSubmit={handleSaveChanges}
+          className="container mx-auto max-w-screen-lg px-4 pb-10"
+        >
           {/* Personal Information Section */}
           <div className="mb-8">
             <h2 className="text-body-lg font-medium text-secondary-900 mb-4">
@@ -77,12 +427,18 @@ export default function AccountProfileContactPage() {
                 id="fullName"
                 placeholder="Enter your full name"
                 value={personalInfo.fullName}
-                onChange={(value) =>
+                onChange={(value) => {
                   setPersonalInfo({
                     ...personalInfo,
                     fullName: value,
-                  })
-                }
+                  });
+                  if (touched.fullName) {
+                    validateField("fullName", value);
+                  }
+                }}
+                onBlur={() => handleBlur("fullName", personalInfo.fullName)}
+                error={touched.fullName && errors.fullName.error}
+                helperText={touched.fullName ? errors.fullName.message : ""}
                 required
               />
 
@@ -92,11 +448,21 @@ export default function AccountProfileContactPage() {
                   id="dateOfBirth"
                   placeholder="MM/DD/YYYY"
                   value={personalInfo.dateOfBirth}
-                  onChange={(value) =>
+                  onChange={(value) => {
                     setPersonalInfo({
                       ...personalInfo,
                       dateOfBirth: value,
-                    })
+                    });
+                    if (touched.dateOfBirth) {
+                      validateField("dateOfBirth", value);
+                    }
+                  }}
+                  onBlur={() =>
+                    handleBlur("dateOfBirth", personalInfo.dateOfBirth)
+                  }
+                  error={touched.dateOfBirth && errors.dateOfBirth.error}
+                  helperText={
+                    touched.dateOfBirth ? errors.dateOfBirth.message : ""
                   }
                 />
                 <span className="absolute right-3 top-5 text-gray-400 pointer-events-none">
@@ -123,12 +489,18 @@ export default function AccountProfileContactPage() {
                 type="email"
                 placeholder="Enter your email"
                 value={personalInfo.email}
-                onChange={(value) =>
+                onChange={(value) => {
                   setPersonalInfo({
                     ...personalInfo,
                     email: value,
-                  })
-                }
+                  });
+                  if (touched.email) {
+                    validateField("email", value);
+                  }
+                }}
+                onBlur={() => handleBlur("email", personalInfo.email)}
+                error={touched.email && errors.email.error}
+                helperText={touched.email ? errors.email.message : ""}
                 required
               />
 
@@ -158,11 +530,21 @@ export default function AccountProfileContactPage() {
                 id="phoneNumber"
                 placeholder="Enter your phone number"
                 value={contactInfo.phoneNumber}
-                onChange={(value) =>
+                onChange={(value) => {
                   setContactInfo({
                     ...contactInfo,
                     phoneNumber: value,
-                  })
+                  });
+                  if (touched.phoneNumber) {
+                    validateField("phoneNumber", value);
+                  }
+                }}
+                onBlur={() =>
+                  handleBlur("phoneNumber", contactInfo.phoneNumber)
+                }
+                error={touched.phoneNumber && errors.phoneNumber.error}
+                helperText={
+                  touched.phoneNumber ? errors.phoneNumber.message : ""
                 }
               />
 
@@ -184,12 +566,18 @@ export default function AccountProfileContactPage() {
                 id="state"
                 placeholder="Enter your state"
                 value={contactInfo.state}
-                onChange={(value) =>
+                onChange={(value) => {
                   setContactInfo({
                     ...contactInfo,
                     state: value,
-                  })
-                }
+                  });
+                  if (touched.state) {
+                    validateField("state", value);
+                  }
+                }}
+                onBlur={() => handleBlur("state", contactInfo.state)}
+                error={touched.state && errors.state.error}
+                helperText={touched.state ? errors.state.message : ""}
               />
 
               <div className="grid grid-cols-2 gap-4">
@@ -207,12 +595,18 @@ export default function AccountProfileContactPage() {
                   id="zipCode"
                   placeholder="Enter ZIP code"
                   value={contactInfo.zipCode}
-                  onChange={(value) =>
+                  onChange={(value) => {
                     setContactInfo({
                       ...contactInfo,
                       zipCode: value,
-                    })
-                  }
+                    });
+                    if (touched.zipCode) {
+                      validateField("zipCode", value);
+                    }
+                  }}
+                  onBlur={() => handleBlur("zipCode", contactInfo.zipCode)}
+                  error={touched.zipCode && errors.zipCode.error}
+                  helperText={touched.zipCode ? errors.zipCode.message : ""}
                 />
               </div>
             </div>
@@ -225,7 +619,7 @@ export default function AccountProfileContactPage() {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-gray-600 mb-1">
+                <label className="block text-label font-medium text-secondary-800 mb-1">
                   Therapeutic Focus Area
                 </label>
                 <textarea
@@ -242,7 +636,7 @@ export default function AccountProfileContactPage() {
               </div>
 
               <div>
-                <label className="block text-sm text-gray-600 mb-1">
+                <label className="block text-label font-medium text-secondary-800 mb-1">
                   Site Preferences
                 </label>
                 <textarea
@@ -259,7 +653,7 @@ export default function AccountProfileContactPage() {
               </div>
             </div>
           </div>
-        </div>
+        </form>
       </div>
     </RequireAuth>
   );
