@@ -1,12 +1,16 @@
 "use client";
 import RequireAuth from "@/components/Contexts/RequireAuth";
+import CustomButton from "@/components/SharedComponent/CustomButton";
 import Link from "next/link";
 import { useState, FormEvent } from "react";
 
 // Define types for our state
-type NotificationCategory = 'newTrialMatches' | 'upcomingAppointments' | 'statusUpdates';
-type NotificationChannel = 'email' | 'sms';
-type PrivacySetting = 'dataSharing' | 'profileVisibility';
+type NotificationCategory =
+  | "newTrialMatches"
+  | "upcomingAppointments"
+  | "statusUpdates";
+type NotificationChannel = "email" | "sms";
+type PrivacySetting = "dataSharing" | "profileVisibility";
 
 interface NotificationPreferences {
   newTrialMatches: {
@@ -30,35 +34,39 @@ interface PrivacySettings {
 
 export default function AccountPreferencesPage() {
   // State for notification preferences
-  const [notificationPreferences, setNotificationPreferences] = useState<NotificationPreferences>({
-    newTrialMatches: {
-      email: false,
-      sms: false
-    },
-    upcomingAppointments: {
-      email: false,
-      sms: false
-    },
-    statusUpdates: {
-      email: false,
-      sms: false
-    }
-  });
+  const [notificationPreferences, setNotificationPreferences] =
+    useState<NotificationPreferences>({
+      newTrialMatches: {
+        email: false,
+        sms: false,
+      },
+      upcomingAppointments: {
+        email: false,
+        sms: false,
+      },
+      statusUpdates: {
+        email: false,
+        sms: false,
+      },
+    });
 
   // State for privacy settings
   const [privacySettings, setPrivacySettings] = useState<PrivacySettings>({
     dataSharing: false,
-    profileVisibility: false
+    profileVisibility: false,
   });
 
   // Handle notification preference changes
-  const handleNotificationChange = (category: NotificationCategory, channel: NotificationChannel): void => {
+  const handleNotificationChange = (
+    category: NotificationCategory,
+    channel: NotificationChannel
+  ): void => {
     setNotificationPreferences({
       ...notificationPreferences,
       [category]: {
         ...notificationPreferences[category],
-        [channel]: !notificationPreferences[category][channel]
-      }
+        [channel]: !notificationPreferences[category][channel],
+      },
     });
   };
 
@@ -66,7 +74,7 @@ export default function AccountPreferencesPage() {
   const handlePrivacyChange = (setting: PrivacySetting): void => {
     setPrivacySettings({
       ...privacySettings,
-      [setting]: !privacySettings[setting]
+      [setting]: !privacySettings[setting],
     });
   };
 
@@ -86,56 +94,76 @@ export default function AccountPreferencesPage() {
 
   return (
     <RequireAuth>
-      <div className="bg-gray-50 min-h-screen mt-14">
+      <div className="bg-white min-h-screen mt-14">
         {/* Breadcrumb */}
-        <div className="mx-auto lg:max-w-screen-xl md:max-w-screen-md px-6 pt-6">
+        <div className="mx-auto max-w-screen-lg px-4 pt-4">
           <nav className="flex py-3 text-sm">
             <Link
               href="/account-settings"
-              className="text-brand text-brand-button hover:underline"
+              className="text-label font-medium text-secondary-800 hover:text-brand"
             >
               Account Settings
             </Link>
             <span className="mx-2">{">"}</span>
-            <span className="text-body-sm font-medium text-light-gray">Preferences</span>
+            <span className="text-label font-medium text-secondary-800">
+              Preferences
+            </span>
           </nav>
-          <h1 className="text-h4 text-primary font-semibold mb-6">
-            Preferences
-          </h1>
+          <div className="flex justify-between items-center mb-6">
+            <h4 className="text-h4 font-semibold text-secondary-900">
+              Preferences
+            </h4>
+          </div>
         </div>
 
-        <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-6 pb-10">
+        <div className="container mx-auto max-w-screen-lg px-4 pb-10">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Notification Preferences Card */}
-            <div className="bg-white rounded-lg shadow p-6">
-              <h2 className="text-lg font-semibold mb-6">Notification Preferences</h2>
-              
+            <div className="bg-white rounded-lg shadow-sm border border-secondary-100 p-6">
+              <h2 className="text-body-lg font-semibold text-secondary-900 mb-6">
+                Notification Preferences
+              </h2>
+
               <form onSubmit={handleSavePreferences}>
                 {/* New Trial Matches */}
                 <div className="mb-6">
                   <div className="flex justify-between items-start mb-1">
                     <div>
-                      <p className="text-sm font-medium text-gray-700">New Trial Matches</p>
-                      <p className="text-xs text-gray-500">Get notified when new clinical trials match your profile</p>
+                      <p className="text-label font-semibold text-dark-gray">
+                        New Trial Matches
+                      </p>
+                      <p className="text-caption text-dark-gray">
+                        Get notified when new clinical trials match your profile
+                      </p>
                     </div>
                     <div className="flex items-center space-x-4">
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          className="form-checkbox h-4 w-4 text-blue-500"
-                          checked={notificationPreferences.newTrialMatches.email}
-                          onChange={() => handleNotificationChange('newTrialMatches', 'email')}
+                          className="form-checkbox h-4 w-4 text-brand"
+                          checked={
+                            notificationPreferences.newTrialMatches.email
+                          }
+                          onChange={() =>
+                            handleNotificationChange("newTrialMatches", "email")
+                          }
                         />
-                        <span className="ml-2 text-sm">Email</span>
+                        <span className="ml-2 text-label text-dark-gray">
+                          Email
+                        </span>
                       </label>
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          className="form-checkbox h-4 w-4 text-blue-500"
+                          className="form-checkbox h-4 w-4 text-brand"
                           checked={notificationPreferences.newTrialMatches.sms}
-                          onChange={() => handleNotificationChange('newTrialMatches', 'sms')}
+                          onChange={() =>
+                            handleNotificationChange("newTrialMatches", "sms")
+                          }
                         />
-                        <span className="ml-2 text-sm">SMS</span>
+                        <span className="ml-2 text-label text-dark-gray">
+                          SMS
+                        </span>
                       </label>
                     </div>
                   </div>
@@ -145,27 +173,49 @@ export default function AccountPreferencesPage() {
                 <div className="mb-6">
                   <div className="flex justify-between items-start mb-1">
                     <div>
-                      <p className="text-sm font-medium text-gray-700">Upcoming Appointments</p>
-                      <p className="text-xs text-gray-500">Receive reminders about scheduled visits</p>
+                      <p className="text-label font-semibold text-dark-gray">
+                        Upcoming Appointments
+                      </p>
+                      <p className="text-caption text-dark-gray">
+                        Receive reminders about scheduled visits
+                      </p>
                     </div>
                     <div className="flex items-center space-x-4">
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          className="form-checkbox h-4 w-4 text-blue-500"
-                          checked={notificationPreferences.upcomingAppointments.email}
-                          onChange={() => handleNotificationChange('upcomingAppointments', 'email')}
+                          className="form-checkbox h-4 w-4 text-brand"
+                          checked={
+                            notificationPreferences.upcomingAppointments.email
+                          }
+                          onChange={() =>
+                            handleNotificationChange(
+                              "upcomingAppointments",
+                              "email"
+                            )
+                          }
                         />
-                        <span className="ml-2 text-sm">Email</span>
+                        <span className="ml-2 text-label text-dark-gray">
+                          Email
+                        </span>
                       </label>
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          className="form-checkbox h-4 w-4 text-blue-500"
-                          checked={notificationPreferences.upcomingAppointments.sms}
-                          onChange={() => handleNotificationChange('upcomingAppointments', 'sms')}
+                          className="form-checkbox h-4 w-4 text-brand"
+                          checked={
+                            notificationPreferences.upcomingAppointments.sms
+                          }
+                          onChange={() =>
+                            handleNotificationChange(
+                              "upcomingAppointments",
+                              "sms"
+                            )
+                          }
                         />
-                        <span className="ml-2 text-sm">SMS</span>
+                        <span className="ml-2 text-label text-dark-gray">
+                          SMS
+                        </span>
                       </label>
                     </div>
                   </div>
@@ -175,62 +225,84 @@ export default function AccountPreferencesPage() {
                 <div className="mb-6">
                   <div className="flex justify-between items-start mb-1">
                     <div>
-                      <p className="text-sm font-medium text-gray-700">Status Updates</p>
-                      <p className="text-xs text-gray-500">Get updates on your application status</p>
+                      <p className="text-label font-semibold text-dark-gray">
+                        Status Updates
+                      </p>
+                      <p className="text-caption text-dark-gray">
+                        Get updates on your application status
+                      </p>
                     </div>
                     <div className="flex items-center space-x-4">
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          className="form-checkbox h-4 w-4 text-blue-500"
+                          className="form-checkbox h-4 w-4 text-brand"
                           checked={notificationPreferences.statusUpdates.email}
-                          onChange={() => handleNotificationChange('statusUpdates', 'email')}
+                          onChange={() =>
+                            handleNotificationChange("statusUpdates", "email")
+                          }
                         />
-                        <span className="ml-2 text-sm">Email</span>
+                        <span className="ml-2 text-label text-dark-gray">
+                          Email
+                        </span>
                       </label>
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          className="form-checkbox h-4 w-4 text-blue-500"
+                          className="form-checkbox h-4 w-4 text-brand"
                           checked={notificationPreferences.statusUpdates.sms}
-                          onChange={() => handleNotificationChange('statusUpdates', 'sms')}
+                          onChange={() =>
+                            handleNotificationChange("statusUpdates", "sms")
+                          }
                         />
-                        <span className="ml-2 text-sm">SMS</span>
+                        <span className="ml-2 text-label text-dark-gray">
+                          SMS
+                        </span>
                       </label>
                     </div>
                   </div>
                 </div>
 
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-lg border-2 border-primary bg-white text-brand rounded shadow hover:bg-primary hover:text-white transition-colors"
-                >
-                  Save Preferences
-                </button>
+                <div className="flex justify-end">
+                  <CustomButton
+                    name="Save Preferences"
+                    type="submit"
+                    onClick={() => {}}
+                  />
+                </div>
               </form>
             </div>
 
             {/* Privacy Settings Card */}
-            <div className="bg-white rounded-lg shadow p-6">
-              <h2 className="text-lg font-semibold mb-6">Privacy Settings</h2>
-              
+            <div className="bg-white rounded-lg shadow-sm border border-secondary-100 p-6">
+              <h2 className="text-body-lg font-medium text-secondary-900 mb-6">
+                Privacy Settings
+              </h2>
+
               <form onSubmit={handleSavePrivacySettings}>
                 {/* Data Sharing */}
                 <div className="mb-6">
                   <div className="flex justify-between items-start mb-4">
                     <div>
-                      <p className="text-sm font-medium text-gray-700">Data Sharing or Research</p>
-                      <p className="text-xs text-gray-500">Allow anonymous data to be used for improving clinical trial matching</p>
+                      <p className="text-label font-semibold text-dark-gray">
+                        Data Sharing for Research
+                      </p>
+                      <p className="text-caption text-dark-gray">
+                        Allow anonymous data to be used for improving clinical
+                        trial matching
+                      </p>
                     </div>
                     <div>
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          className="form-checkbox h-4 w-4 text-blue-500"
+                          className="form-checkbox h-4 w-4 text-brand"
                           checked={privacySettings.dataSharing}
-                          onChange={() => handlePrivacyChange('dataSharing')}
+                          onChange={() => handlePrivacyChange("dataSharing")}
                         />
-                        <span className="ml-2 text-sm">Enabled</span>
+                        <span className="ml-2 text-label text-dark-gray">
+                          Enabled
+                        </span>
                       </label>
                     </div>
                   </div>
@@ -240,29 +312,39 @@ export default function AccountPreferencesPage() {
                 <div className="mb-6">
                   <div className="flex justify-between items-start mb-4">
                     <div>
-                      <p className="text-sm font-medium text-gray-700">Profile Visibility to Sponsors</p>
-                      <p className="text-xs text-gray-500">Allow trial Sponsors to see your anonymized profile for potential matching</p>
+                      <p className="text-label font-semibold text-dark-gray">
+                        Profile Visibility to Sponsors
+                      </p>
+                      <p className="text-caption text-dark-gray">
+                        Allow trial Sponsors to see your anonymized profile for
+                        potential matching
+                      </p>
                     </div>
                     <div>
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          className="form-checkbox h-4 w-4 text-blue-500"
+                          className="form-checkbox h-4 w-4 text-brand"
                           checked={privacySettings.profileVisibility}
-                          onChange={() => handlePrivacyChange('profileVisibility')}
+                          onChange={() =>
+                            handlePrivacyChange("profileVisibility")
+                          }
                         />
-                        <span className="ml-2 text-sm">Enabled</span>
+                        <span className="ml-2 text-label text-dark-gray">
+                          Enabled
+                        </span>
                       </label>
                     </div>
                   </div>
                 </div>
 
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-lg border-2 border-primary bg-white text-brand rounded shadow hover:bg-primary hover:text-white transition-colors"
-                >
-                  Save Privacy Settings
-                </button>
+                <div className="flex justify-end">
+                  <CustomButton
+                    name="Save Privacy Settings"
+                    type="submit"
+                    onClick={() => {}}
+                  />
+                </div>
               </form>
             </div>
           </div>

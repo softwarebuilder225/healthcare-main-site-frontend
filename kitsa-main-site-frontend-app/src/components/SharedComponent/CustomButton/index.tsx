@@ -4,7 +4,7 @@ interface CustomButtonProps {
   /** Button text content */
   name: string;
   /** Click handler function */
-  onClick: () => void;
+  onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
   /** Button size ('small' or 'default') */
   size?: "small" | "default";
   /** Button color ('white' or 'default') */
@@ -36,16 +36,16 @@ const CustomButton: React.FC<CustomButtonProps> = ({
   // Determine size class based on prop
   const sizeClass = size === "small" ? "h-8" : "h-10";
   const textClass = size === "small" ? "text-xs font-medium" : "text-button";
-  
+
   // Determine padding based on size
   const paddingClass = size === "small" ? "px-3.5" : "px-6 py-3.5";
 
   // Determine color class based on prop
   const colorClass =
     color === "white"
-      ? "text-primary bg-secondary-300 hover:bg-secondary-400 active:bg-secondary-500 border-0.5 border-secondary-300"
+      ? "text-secondary-900 bg-white hover:bg-secondary-50 active:bg-secondary-100 border-2 border-secondary-300"
       : "text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700";
-  
+
   // Add disabled styling
   const disabledClass = loading ? "opacity-70 cursor-not-allowed" : "";
 

@@ -1,6 +1,8 @@
 "use client";
 
 import RequireAuth from "@/components/Contexts/RequireAuth";
+import CustomButton from "@/components/SharedComponent/CustomButton";
+import CustomInput from "@/components/SharedComponent/CustomInput";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -12,21 +14,37 @@ export default function AccountSecurityPage() {
     confirmPassword: "",
   });
 
+  // State for validation errors
+  const [errors, setErrors] = useState({
+    confirmPassword: false,
+  });
+
   // Handle form input changes
-  const handleInputChange = (e: any) => {
-    const { name, value } = e.target;
+  const handleInputChange = (name: string, value: string) => {
     setPasswordForm({
       ...passwordForm,
       [name]: value,
     });
+
+    // Clear errors when typing new values
+    if (name === "confirmPassword" || name === "newPassword") {
+      setErrors({
+        ...errors,
+        confirmPassword: false,
+      });
+    }
   };
 
   // Handle password form submission
-  const handleSaveChanges = (e: any) => {
+  const handleSaveChanges = (e: React.FormEvent) => {
     e.preventDefault();
+
     // Validate passwords match
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      alert("New passwords do not match");
+      setErrors({
+        ...errors,
+        confirmPassword: true,
+      });
       return;
     }
 
@@ -37,77 +55,86 @@ export default function AccountSecurityPage() {
 
   return (
     <RequireAuth>
-      <div className="bg-gray-50 min-h-screen mt-14">
+      <div className="min-h-screen mt-14">
         {/* Breadcrumb */}
-        <div className="mx-auto lg:max-w-screen-xl md:max-w-screen-md px-6 pt-6">
+        <div className="mx-auto max-w-screen-lg px-6 pt-6">
           <nav className="flex py-3 text-sm">
             <Link
               href="/account-settings"
-              className="text-brand text-brand-button hover:underline"
+              className="text-label font-medium text-secondary-800 hover:text-brand"
             >
               Account Settings
             </Link>
             <span className="mx-2">{">"}</span>
-            <span className="text-body-sm font-medium text-light-gray">Security</span>
+            <span className="text-label font-medium text-secondary-800">
+              Security
+            </span>
           </nav>
-          <h1 className="text-h4 text-primary font-semibold mb-6">
-            Security
-          </h1>
+          <div className="flex justify-between items-center mb-6">
+            <h4 className="text-h4 font-semibold text-secondary-900">
+              Security
+            </h4>
+          </div>
         </div>
 
-        <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-6 pb-10">
+        <div className="container mx-auto max-w-screen-lg px-6 pb-10">
           {/* Password Change Card */}
-          <div className="bg-white rounded-lg shadow p-6 max-w-md">
-            <h2 className="text-lg font-semibold mb-6">Change Password</h2>
+          <div className="bg-white rounded-lg shadow-md ring-1 ring-gray-200 p-6 max-w-md">
+            <h2 className="text-body-lg font-medium text-secondary-900 mb-6">
+              Change Password
+            </h2>
             <form onSubmit={handleSaveChanges}>
               <div className="mb-4">
-                <label className="block text-sm text-gray-700 mb-1">
-                  Current Password
-                </label>
-                <input
+                <CustomInput
+                  label="Current Password"
+                  id="currentPassword"
                   type="password"
-                  name="currentPassword"
-                  className="w-full p-2 border border-gray-300 rounded"
+                  placeholder="Enter your current password"
                   value={passwordForm.currentPassword}
-                  onChange={handleInputChange}
+                  onChange={(value) =>
+                    handleInputChange("currentPassword", value)
+                  }
                   required
                 />
               </div>
 
               <div className="mb-4">
-                <label className="block text-sm text-gray-700 mb-1">
-                  New Password
-                </label>
-                <input
+                <CustomInput
+                  label="New Password"
+                  id="newPassword"
                   type="password"
-                  name="newPassword"
-                  className="w-full p-2 border border-gray-300 rounded"
+                  placeholder="Enter your new password"
                   value={passwordForm.newPassword}
-                  onChange={handleInputChange}
+                  onChange={(value) => handleInputChange("newPassword", value)}
                   required
                 />
               </div>
 
               <div className="mb-6">
-                <label className="block text-sm text-gray-700 mb-1">
-                  Confirm New Password
-                </label>
-                <input
+                <CustomInput
+                  label="Confirm New Password"
+                  id="confirmPassword"
                   type="password"
-                  name="confirmPassword"
-                  className="w-full p-2 border border-gray-300 rounded"
+                  placeholder="Confirm your new password"
                   value={passwordForm.confirmPassword}
-                  onChange={handleInputChange}
+                  onChange={(value) =>
+                    handleInputChange("confirmPassword", value)
+                  }
+                  error={errors.confirmPassword}
+                  helperText={
+                    errors.confirmPassword ? "Passwords do not match" : ""
+                  }
                   required
                 />
               </div>
 
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-lg border-2 border-primary bg-white text-brand rounded shadow hover:bg-primary hover:text-white transition-colors"
-              >
-                Save Changes
-              </button>
+              <div className="flex justify-end">
+                <CustomButton
+                  name="Save Changes"
+                  type="submit"
+                  onClick={() => {}}
+                />
+              </div>
             </form>
           </div>
         </div>
