@@ -58,8 +58,8 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
               href="/saved-sites"
               className={`flex items-center py-3 rounded-md transition-colors ${
                 pathname === "/saved-sites"
-                  ? "bg-blue-50 text-primary"
-                  : "text-dark-gray hover:bg-blue-50 hover:text-primary"
+                  ? "bg-secondary text-brand"
+                  : "text-secondary-900 hover:bg-secondary hover:text-black"
               } ${isMobile ? "px-3 justify-center" : "px-4"}`}
               title="Saved Sites"
             >
@@ -67,8 +67,8 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
                 xmlns="http://www.w3.org/2000/svg"
                 className={`${
                   pathname === "/saved-sites"
-                    ? "text-primary"
-                    : "text-dark-gray"
+                    ? "text-brand"
+                    : "text-secondary-900"
                 } ${isMobile ? "h-6 w-6" : "h-5 w-5"}`}
                 fill="none"
                 viewBox="0 0 24 24"
@@ -88,8 +88,8 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
               href="/managed-sites"
               className={`flex items-center py-3 rounded-md transition-colors ${
                 pathname === "/managed-sites"
-                  ? "bg-blue-50 text-primary"
-                  : "text-dark-gray hover:bg-blue-50 hover:text-primary"
+                  ? "bg-secondary text-brand"
+                  : "text-secondary-900 hover:bg-secondary hover:text-black"
               } ${isMobile ? "px-3 justify-center" : "px-4"}`}
               title="Managed Sites"
             >
@@ -97,8 +97,8 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
                 xmlns="http://www.w3.org/2000/svg"
                 className={`${
                   pathname === "/managed-sites"
-                    ? "text-primary"
-                    : "text-dark-gray"
+                    ? "text-brand"
+                    : "text-secondary-900"
                 } ${isMobile ? "h-6 w-6" : "h-5 w-5"}`}
                 fill="none"
                 viewBox="0 0 24 24"

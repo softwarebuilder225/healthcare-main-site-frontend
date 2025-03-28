@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import Loader from "@/components/Common/Loader";
+import CustomButton from "@/components/SharedComponent/CustomButton";
 
 const GetInTouch = () => {
   const router = useRouter();
@@ -243,13 +244,12 @@ const GetInTouch = () => {
 
               {/* Submit Button */}
               <div className="mt-4 flex justify-start sm:justify-start md:justify-start lg:justify-start">
-                <button
+                <CustomButton
+                  name="Send Message"
+                  onClick={() => {}} // The button will use type="submit" so we don't need onClick handler
+                  loading={loading}
                   type="submit"
-                  className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-primary-button rounded-lg transition-colors duration-300 w-[162px] h-10 flex items-center justify-center mx-auto sm:mx-0"
-                  disabled={loading}
-                >
-                  {loading ? <Loader /> : "Send Message"}
-                </button>
+                />
               </div>
             </div>
           </div>

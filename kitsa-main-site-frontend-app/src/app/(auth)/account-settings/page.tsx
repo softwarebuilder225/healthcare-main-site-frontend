@@ -13,7 +13,7 @@ export default function AccountSettingsPage() {
   return (
     <RequireAuth>
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md mt-14 py-8 px-6">
-        <h1 className="text-h4 text-dark-gray font-semibold mb-8">
+        <h1 className="text-h4 text-secondary-900 font-semibold mb-8">
           Account Settings
         </h1>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

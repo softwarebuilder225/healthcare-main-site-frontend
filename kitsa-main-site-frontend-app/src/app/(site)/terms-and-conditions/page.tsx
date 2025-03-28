@@ -57,7 +57,7 @@ const TermsAndConditions = () => {
 
             <div className="sm:col-span-6 flex flex-col justify-center items-center">
               <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white">
-                Terms and <span className="text-primary">Conditions</span>
+                Terms and <span className="text-brand">Conditions</span>
               </h2>
             </div>
 
@@ -315,7 +315,7 @@ const TermsAndConditions = () => {
                 Email:{" "}
                 <a
                   href="mailto:contact@kitsa.com"
-                  className="text-primary hover:underline"
+                  className="text-brand hover:underline"
                 >
                   contact@kitsa.com
                 </a>

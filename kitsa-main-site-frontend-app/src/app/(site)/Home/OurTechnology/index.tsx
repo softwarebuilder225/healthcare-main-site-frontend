@@ -27,10 +27,10 @@ const OurTechnology = () => {
           {/* Right side section - placed first in the column for small screens */}
           <div className="w-full md:w-7/12 lg:w-8/12 order-last">
             <div className="mb-4">
-              <h2 className="text-h2 font-bold text-primary dark:text-white hidden sm:block">
+              <h2 className="text-h2 font-bold text-brand dark:text-white hidden sm:block">
                 Kitsa Seeker
               </h2>
-              <h3 className="text-28 font-semibold text-primary dark:text-white text-center block sm:hidden">
+              <h3 className="text-28 font-semibold text-brand dark:text-white text-center block sm:hidden">
                 Kitsa Seeker
               </h3>
             </div>

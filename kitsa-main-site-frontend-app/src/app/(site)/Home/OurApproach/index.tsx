@@ -14,10 +14,10 @@ const OurApproach = () => {
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
         <div className="text-center mb-8">
           <h2 className="text-h2 font-bold text-mid dark:text-white hidden sm:block">
-            Our <span className="text-primary">Approach</span>
+            Our <span className="text-brand">Approach</span>
           </h2>
           <h3 className="text-28 font-semibold text-mid dark:text-white block sm:hidden">
-            Our <span className="text-primary">Approach</span>
+            Our <span className="text-brand">Approach</span>
           </h3>
         </div>
         <div className="text-center mb-14">

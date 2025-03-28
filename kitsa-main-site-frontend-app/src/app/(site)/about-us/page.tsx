@@ -78,12 +78,12 @@ const AboutUs: FC = () => {
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 mt-14">
         <div className="grid justify-center items-center mb-12">
           <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white text-center">
-            Meet <span className="text-primary">Our Team</span>
+            Meet <span className="text-brand">Our Team</span>
           </h2>
         </div>
         <div className="flex flex-col gap-6 md:gap-10 lg:gap-20 pb-8 w-full">
           <div className="flex items-center w-full">
-            <h2 className="text-xl lg:text-2xl font-semibold text-primary dark:text-white whitespace-nowrap">
+            <h2 className="text-xl lg:text-2xl font-semibold text-brand dark:text-white whitespace-nowrap">
               Leadership
             </h2>
             <div className="ml-32 h-0.5 bg-primary w-24 sm:w-32 md:w-40"></div>
@@ -109,7 +109,7 @@ const AboutUs: FC = () => {
                   <h2 className="text-xl lg:text-2xl font-semibold text-high dark:text-white">
                     {item.name}
                   </h2>
-                  <p className="text-primary text-base font-normal mb-3">
+                  <p className="text-brand text-base font-normal mb-3">
                     {item.role}
                   </p>
                   <p className="text-high dark:text-white md:text-base font-normal mb-10 mt-2 text-start">
@@ -122,7 +122,7 @@ const AboutUs: FC = () => {
         </div>
         <div className="flex flex-col gap-6 md:gap-10 lg:gap-20 pb-8 w-full">
           <div className="flex items-center w-full">
-            <h2 className="text-xl lg:text-2xl font-semibold text-primary dark:text-white whitespace-nowrap">
+            <h2 className="text-xl lg:text-2xl font-semibold text-brand dark:text-white whitespace-nowrap">
               Advisory
             </h2>
             <div className="ml-36 h-0.5 bg-primary w-24 sm:w-32 md:w-40"></div>
@@ -148,7 +148,7 @@ const AboutUs: FC = () => {
                   <h2 className="text-xl lg:text-2xl font-semibold text-high dark:text-white">
                     {item.name}
                   </h2>
-                  <p className="text-primary text-base font-normal mb-3">
+                  <p className="text-brand text-base font-normal mb-3">
                     {item.role}
                   </p>
                   <p className="text-high dark:text-white md:text-base font-normal mb-10 mt-2 text-start">

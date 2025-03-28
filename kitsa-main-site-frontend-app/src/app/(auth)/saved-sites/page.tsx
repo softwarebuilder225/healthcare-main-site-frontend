@@ -127,7 +127,7 @@ export default function SavedSitesPage() {
     <RequireAuth>
       <AuthenticatedLayout>
         <div className="container mx-auto mt-6 md:mt-14 py-4 md:py-8 px-4 md:px-6">
-          <h1 className="text-xl md:text-h4 text-dark-gray font-semibold mb-4 md:mb-8">
+          <h1 className="text-xl md:text-h4 text-secondary-900 font-semibold mb-4 md:mb-8">
             Saved Sites
           </h1>
 
@@ -220,13 +220,13 @@ export default function SavedSitesPage() {
                     <div className="flex-grow pr-0 md:pr-4 flex flex-col justify-center mb-3 md:mb-0">
                       {/* Title row */}
                       <div className="mb-1">
-                        <h2 className="text-base md:text-body-lg font-bold text-dark-gray md:pr-0">
+                        <h2 className="text-base md:text-body-lg font-bold text-secondary-900 md:pr-0">
                           {site.name}
                         </h2>
                       </div>
 
                       {/* Location */}
-                      <div className="flex items-center text-body-sm text-dark-gray">
+                      <div className="flex items-center text-body-sm text-secondary-900">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           className="h-4 w-4 mr-1"
@@ -256,7 +256,7 @@ export default function SavedSitesPage() {
 
                     {/* Trial info - adjusted for mobile and desktop layout */}
                     <div className="flex flex-row md:flex-col md:items-start justify-between md:justify-center md:space-y-2 md:mr-32 lg:mr-48 mb-3 md:mb-0">
-                      <div className="flex items-center text-primary">
+                      <div className="flex items-center text-brand">
                         {/* Multiuser icon for Active Trials */}
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -276,7 +276,7 @@ export default function SavedSitesPage() {
                           {site.activeTrials} Active Trials
                         </span>
                       </div>
-                      <div className="flex items-center text-dark-gray">
+                      <div className="flex items-center text-secondary-900">
                         {/* Circle check icon for Past Trials */}
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -348,13 +348,13 @@ export default function SavedSitesPage() {
                               className="absolute right-0 w-56 bg-white rounded-md shadow-lg z-50 py-1"
                               style={{ top: "100%", marginTop: "0.5rem" }}
                             >
-                              <button className="w-full text-left px-4 py-2 text-body font-medium text-dark-gray hover:bg-gray-100">
+                              <button className="w-full text-left px-4 py-2 text-body font-medium text-secondary-900 hover:bg-gray-100">
                                 Claim this site
                               </button>
-                              <button className="w-full text-left px-4 py-2 text-body font-medium text-dark-gray hover:bg-gray-100">
+                              <button className="w-full text-left px-4 py-2 text-body font-medium text-secondary-900 hover:bg-gray-100">
                                 Add Site Information
                               </button>
-                              <button className="w-full text-left px-4 py-2 text-body font-medium text-dark-gray hover:bg-gray-100">
+                              <button className="w-full text-left px-4 py-2 text-body font-medium text-secondary-900 hover:bg-gray-100">
                                 Provide More Information
                               </button>
                             </div>
@@ -437,11 +437,11 @@ export default function SavedSitesPage() {
                       {/* Contacts Section with Icons and View Details Button */}
                       <div className="flex flex-col md:flex-row md:justify-between md:items-start">
                         <div className="mb-4 md:mb-0">
-                          <h3 className="text-body-sm font-bold text-dark-gray mb-2">
+                          <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
                             Contacts:
                           </h3>
                           {site.email && (
-                            <div className="flex items-center text-body-sm font-medium text-dark-gray mb-2">
+                            <div className="flex items-center text-body-sm font-medium text-secondary-900 mb-2">
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 className="h-4 w-4 mr-2"
@@ -460,7 +460,7 @@ export default function SavedSitesPage() {
                             </div>
                           )}
                           {site.phone && (
-                            <div className="flex items-center text-body-sm font-medium text-dark-gray">
+                            <div className="flex items-center text-body-sm font-medium text-secondary-900">
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 className="h-4 w-4 mr-2"
@@ -479,7 +479,7 @@ export default function SavedSitesPage() {
                             </div>
                           )}
                           {!site.email && !site.phone && (
-                            <p className="text-body-sm text-dark-gray">
+                            <p className="text-body-sm text-secondary-900">
                               No contact information available
                             </p>
                           )}
@@ -495,13 +495,13 @@ export default function SavedSitesPage() {
 
                       {/* Conditions Section */}
                       <div>
-                        <h3 className="text-body-sm font-bold text-dark-gray mb-2">
+                        <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
                           Conditions:
                         </h3>
                         {site.conditions && site.conditions.length > 0 ? (
                           <ChipItems items={site.conditions} />
                         ) : (
-                          <p className="text-body-sm text-dark-gray">
+                          <p className="text-body-sm text-secondary-900">
                             "No conditions specified"
                           </p>
                         )}
@@ -509,7 +509,7 @@ export default function SavedSitesPage() {
 
                       {/* Sponsors Section */}
                       <div>
-                        <h3 className="text-body-sm font-bold text-dark-gray mb-2">
+                        <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
                           Sponsors Worked for:
                         </h3>
 
@@ -519,7 +519,7 @@ export default function SavedSitesPage() {
                             chipColor="warning"
                           />
                         ) : (
-                          <p className="text-body-sm font-medium text-dark-gray break-words">
+                          <p className="text-body-sm font-medium text-secondary-900 break-words">
                             "No sponsors listed"
                           </p>
                         )}

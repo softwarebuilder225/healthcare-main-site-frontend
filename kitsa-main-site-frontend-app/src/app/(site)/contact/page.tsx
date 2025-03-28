@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Metadata } from "next";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import Loader from "@/components/Common/Loader";
+import CustomButton from "@/components/SharedComponent/CustomButton";
 
 const metadata: Metadata = {
   title: "Kitsa",
@@ -211,17 +211,12 @@ const Contact = () => {
 
               {/* Button for mobile */}
               <div className="flex justify-center">
-                <button
+                <CustomButton
+                  name="Get Started"
+                  onClick={() => {}}
+                  loading={loading}
                   type="submit"
-                  className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
-                  style={{
-                    fontSize: "1rem",
-                    lineHeight: "1",
-                    paddingTop: "2px",
-                  }}
-                >
-                  Get Started {loading && <Loader />}
-                </button>
+                />
               </div>
             </div>
 
@@ -573,16 +568,12 @@ const Contact = () => {
             </div>
             <div className="col-span-5 flex justify-start"></div>
             <div className="col-span-7 flex justify-start">
-              <button
+              <CustomButton
+                name="Get Started"
+                onClick={() => {}}
+                loading={loading}
                 type="submit"
-                className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
-                style={{
-                  fontSize: "1rem",
-                  lineHeight: "1",
-                }}
-              >
-                Get Started {loading && <Loader />}
-              </button>
+              />
             </div>
           </div>
         </form>

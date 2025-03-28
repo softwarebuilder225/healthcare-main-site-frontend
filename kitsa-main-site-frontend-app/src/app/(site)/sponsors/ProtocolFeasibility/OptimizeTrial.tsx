@@ -34,7 +34,7 @@ const OptimizeTrial = () => {
           <div className="lg:col-span-6 flex flex-col justify-center p-6 hidden sm:flex">
             <h3 className="text-h3 font-semibold text-mid dark:text-white leading-tight lg:leading-tight hidden sm:block">
               Optimize Your Trial from{" "}
-              <span className="text-primary">Day One</span>
+              <span className="text-brand">Day One</span>
             </h3>
             <div className="mt-auto w-full flex justify-end">
               <img
@@ -55,7 +55,7 @@ const OptimizeTrial = () => {
                   backgroundColor: "rgb(240, 242, 245)",
                 }}
               >
-                <h3 className="text-body-lg font-bold text-primary mb-2">
+                <h3 className="text-body-lg font-bold text-brand mb-2">
                   Why It Matters
                 </h3>
                 <p className="text-base text-mid dark:text-gray-300">
@@ -70,7 +70,7 @@ const OptimizeTrial = () => {
           <div className="flex flex-col justify-center sm:hidden">
             <h4 className="text-h4 font-semibold text-high dark:text-white text-center leading-tight">
               Optimize Your Trial from{" "}
-              <span className="text-primary">Day One</span>
+              <span className="text-brand">Day One</span>
             </h4>
             <div className="mt-auto w-full flex justify-end">
               <img
@@ -99,7 +99,7 @@ const OptimizeTrial = () => {
                     key={index}
                     className="lg:col-span-6 flex flex-col justify-start"
                   >
-                    <p className="text-body-lg font-bold text-primary dark:text-gray-300">
+                    <p className="text-body-lg font-bold text-brand dark:text-gray-300">
                       {d.title}
                     </p>
                     <p className="text-body text-low dark:text-gray-300">
@@ -118,7 +118,7 @@ const OptimizeTrial = () => {
                   key={index}
                   className="lg:col-span-6 flex flex-col justify-start mb-4"
                 >
-                  <p className="text-body text-primary dark:text-gray-300">
+                  <p className="text-body text-brand dark:text-gray-300">
                     {d.title}
                   </p>
                   <p className="text-body-sm text-low dark:text-gray-300">
@@ -140,7 +140,7 @@ const OptimizeTrial = () => {
                 backgroundColor: "rgb(240, 242, 245)",
               }}
             >
-              <h3 className="text-primary text-base font-medium mb-2">
+              <h3 className="text-brand text-base font-medium mb-2">
                 Why It Matters
               </h3>
               <p className="text-mid text-base dark:text-gray-300">

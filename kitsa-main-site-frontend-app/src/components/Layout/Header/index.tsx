@@ -6,7 +6,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { HeaderItem } from "@/types/menu";
 import Signin from "@/components/Auth/SignIn";
 import SignUp from "@/components/Auth/SignUp";
-import { headerMenuData } from "./Navigation/menuData";
+import CustomButton from "@/components/SharedComponent/CustomButton";
+import { headerMenuData, headerAuthMenuData } from "./Navigation/menuData";
 import Logo from "./Logo";
 import HeaderLink from "./Navigation/HeaderLink";
 import MobileHeaderLink from "./Navigation/MobileHeaderLink";
@@ -301,6 +302,7 @@ const Header: React.FC = () => {
     if (navbarOpen) {
       setNavbarOpen(false);
     }
+    router.push("/site-finder");
   };
 
   const handleLogout = () => {
@@ -313,7 +315,8 @@ const Header: React.FC = () => {
     <header
       className="header fixed top-0 z-50 w-full bg-white dark:bg-gray-600"
       style={{
-        height: isMobileSiteFinder ? "45px" : isMobile ? "56px" : "64px", boxShadow: "rgb(0 0 0 / 8%) 0 1px 0"
+        height: isMobileSiteFinder ? "45px" : isMobile ? "56px" : "64px",
+        boxShadow: "rgb(0 0 0 / 8%) 0 1px 0",
       }}
     >
       <div className="h-full flex items-center">
@@ -340,13 +343,7 @@ const Header: React.FC = () => {
           ) : isMobile ? (
             <div className="flex items-center justify-between w-full">
               <Logo />
-              <Link
-                href="/site-finder"
-                className="text-xs font-medium bg-white text-primary rounded-lg border-2 border-primary h-8 w-[99px] flex items-center justify-center px-3.5 md:hidden hover:bg-primary hover:text-white transition-all duration-500 ease-in-out"
-                onClick={handleClickSiteFinder}
-              >
-                Site Finder
-              </Link>
+              <CustomButton name={"Site Finder"} onClick={handleClickSiteFinder} size="small" />
             </div>
           ) : (
             <div className="hidden md:block">
@@ -363,67 +360,59 @@ const Header: React.FC = () => {
                 ))}
               </nav>
               <div className="flex items-center gap-4">
-                <Link
-                  href="/site-finder"
-                  className="text-base font-medium bg-white text-primary rounded-lg border-2 border-primary h-10 w-[124px] flex items-center justify-center px-3.5 hover:bg-primary hover:text-white transition-all duration-500 ease-in-out"
-                  onClick={handleClickSiteFinder}
-                >
-                  Site Finder
-                </Link>
+                <CustomButton name={"Site Finder"} onClick={handleClickSiteFinder} />
               </div>
               {/* Account Menu - Updated to show different options based on auth status */}
-              <div
-                className="flex items-center gap-4 relative"
-                ref={accountMenuRef}
-              >
+              <div className="relative" ref={accountMenuRef}>
                 <button
-                  className="flex items-center rounded-full border border-gray-300 bg-white shadow-sm hover:bg-gray-50"
+                  className="flex items-center gap-2 w-[76px] h-[40px] px-2 pl-2 rounded-lg border border-gray-300 bg-white shadow-sm hover:bg-secondary-50"
                   onClick={() => setAccountNavbarOpen(!accountNavbarOpen)}
                   aria-label="Account menu"
                   aria-expanded={accountNavbarOpen}
                   aria-haspopup="true"
-                  style={{ height: "40px", padding: "0px" }}
                 >
-                  <div className="flex h-10 w-24">
-                    <div className="flex items-center justify-center pl-3">
+                  {/* Hamburger Icon - 24x24px */}
+                  <svg
+                    className="h-6 w-6 text-gray-600"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <line x1="4" y1="6" x2="20" y2="6"></line>
+                    <line x1="4" y1="12" x2="20" y2="12"></line>
+                    <line x1="4" y1="18" x2="20" y2="18"></line>
+                  </svg>
+
+                  {/* User Icon or Image - 32x32px with 6px border radius */}
+                  {isAuthenticated ? (
+                    <div className="h-8 w-8 overflow-hidden rounded-md bg-primary text-white flex items-center justify-center">
+                      {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
+                    </div>
+                  ) : (
+                    <div className="h-8 w-8 overflow-hidden rounded-md bg-gray-400">
                       <svg
-                        className="h-5 w-5 text-gray-600"
-                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-full w-full text-gray-200"
+                        fill="currentColor"
                         viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
                       >
-                        <line x1="4" y1="6" x2="20" y2="6"></line>
-                        <line x1="4" y1="12" x2="20" y2="12"></line>
-                        <line x1="4" y1="18" x2="20" y2="18"></line>
+                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path>
                       </svg>
                     </div>
-                    <div className="flex items-center justify-center ml-3 mr-1">
-                      {isAuthenticated ? (
-                        <div className="h-8 w-8 overflow-hidden rounded-full bg-primary text-white flex items-center justify-center">
-                          {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
-                        </div>
-                      ) : (
-                        <div className="h-8 w-8 overflow-hidden rounded-full bg-gray-400">
-                          <svg
-                            className="h-full w-full text-gray-200"
-                            fill="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path>
-                          </svg>
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                  )}
                 </button>
 
-                {/* Dropdown Menu - Different for authenticated vs. unauthenticated */}
+                {/* Dropdown Menu with specified dimensions */}
                 {accountNavbarOpen && (
-                  <div className="absolute right-0 mt-2 top-full w-56 rounded-md bg-white shadow-lg focus:outline-none z-50">
+                  <div
+                    className="absolute right-0 mt-2 top-full w-[178px] rounded-lg bg-white shadow-lg focus:outline-none z-50 p-1"
+                    style={
+                      isAuthenticated ? { height: "136px" } : { height: "52px" }
+                    }
+                  >
                     <div
                       className="py-1"
                       role="menu"
@@ -433,41 +422,41 @@ const Header: React.FC = () => {
                         <>
                           <Link
                             href="/saved-sites"
-                            className="block w-full px-4 py-2 text-left text-links text-dark-gray font-medium hover:text-primary hover:bg-primary/10"
+                            className="flex items-center w-full px-4 h-10 w-[170px] text-sub-link text-dark-gray hover:text-black hover:bg-secondary rounded-md"
                             role="menuitem"
                             onClick={() => setAccountNavbarOpen(false)}
                           >
-                            Sites
+                            Saved Sites
                           </Link>
                           <Link
                             href="/account-settings"
-                            className="block w-full px-4 py-2 text-left text-links text-dark-gray font-medium hover:text-primary hover:bg-primary/10"
+                            className="flex items-center w-full px-4 h-10 w-[170px] text-sub-link text-dark-gray hover:text-black hover:bg-secondary rounded-md"
                             role="menuitem"
                             onClick={() => setAccountNavbarOpen(false)}
                           >
                             Account Settings
                           </Link>
+                          {/* Border divider with consistent spacing */}
+                          <div className="border-t  border-[#E6E6E6] mt-[2px] mb-[2px]"></div>
                           <button
-                            className="block w-full px-4 py-2 text-left text-links text-dark-gray font-medium hover:text-primary hover:bg-primary/10"
+                            className="flex items-center w-full px-4 h-10 w-[170px] text-body font-normal text-dark-gray hover:text-black hover:bg-secondary rounded-md"
                             role="menuitem"
                             onClick={handleLogout}
                           >
-                            Log out
+                            Sign Out
                           </button>
                         </>
                       ) : (
-                        <>
-                          <button
-                            className="block w-full px-4 py-2 text-left text-links text-dark-gray font-medium hover:text-primary hover:bg-primary/10"
-                            role="menuitem"
-                            onClick={() => {
-                              setIsSignInOpen(true);
-                              setAccountNavbarOpen(false);
-                            }}
-                          >
-                            Log in
-                          </button>
-                        </>
+                        <button
+                          className="flex items-center w-full px-4 h-10 w-[170px] text-body font-normal text-dark-gray hover:text-black hover:bg-secondary rounded-md"
+                          role="menuitem"
+                          onClick={() => {
+                            setIsSignInOpen(true);
+                            setAccountNavbarOpen(false);
+                          }}
+                        >
+                          Log in
+                        </button>
                       )}
                     </div>
                   </div>
@@ -535,42 +524,40 @@ const Header: React.FC = () => {
               closeMenu={() => setNavbarOpen(false)}
             />
           ))}
-          <div className="mt-4 flex justify-between px-3 w-full">
-            {isAuthenticated ? (
-              // Authenticated user - show logout
+          {isAuthenticated ? (
+            <>
+              {headerAuthMenuData.map((item: HeaderItem, index: number) => (
+                <MobileHeaderLink
+                  key={index}
+                  item={item}
+                  closeMenu={() => setNavbarOpen(false)}
+                />
+              ))}
+              <div className="mt-4 px-3 w-full">
+                <button
+                  className="text-button text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 rounded-lg h-8 w-full flex items-center justify-center px-3.5 transition-all duration-500 ease-in-out"
+                  onClick={() => {
+                    handleLogout();
+                    setNavbarOpen(false);
+                  }}
+                >
+                  Sign Out
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="mt-4 px-3 w-full">
               <button
-                className="text-base font-medium bg-primary text-white rounded-lg border-1 border-primary h-8 w-full flex items-center justify-center px-3.5 hover:bg-primary/50 hover:border-primary/50 hover:text-white transition-all duration-500 ease-in-out"
+                className="text-button text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 rounded-lg h-8 w-full flex items-center justify-center px-3.5 transition-all duration-500 ease-in-out"
                 onClick={() => {
-                  handleLogout();
+                  setIsSignInOpen(true);
                   setNavbarOpen(false);
                 }}
               >
-                Log out
+                Login
               </button>
-            ) : (
-              // Unauthenticated user - show login/signup
-              <>
-                <button
-                  className="text-base font-medium bg-primary text-white rounded-lg border-1 border-primary h-8 w-[100px] flex items-center justify-center px-3.5 hover:bg-primary/50 hover:border-primary/50 hover:text-white transition-all duration-500 ease-in-out"
-                  onClick={() => {
-                    setIsSignInOpen(true);
-                    setNavbarOpen(false);
-                  }}
-                >
-                  Login
-                </button>
-                <button
-                  className="text-base font-medium bg-primary text-white rounded-lg border-1 border-primary h-8 w-[100px] flex items-center justify-center px-3.5 hover:bg-primary/50 hover:border-primary/50 hover:text-white transition-all duration-500 ease-in-out"
-                  onClick={() => {
-                    setIsSignUpOpen(true);
-                    setNavbarOpen(false);
-                  }}
-                >
-                  Sign Up
-                </button>
-              </>
-            )}
-          </div>
+            </div>
+          )}
         </nav>
       </div>
 
@@ -588,7 +575,7 @@ const Header: React.FC = () => {
             >
               <Icon
                 icon="tabler:currency-xrp"
-                className="text-black hover:text-primary text-24 inline-block me-2"
+                className="text-black hover:text-brand text-24 inline-block me-2"
               />
             </button>
             <Signin />
@@ -608,7 +595,7 @@ const Header: React.FC = () => {
             >
               <Icon
                 icon="tabler:currency-xrp"
-                className="text-black hover:text-primary text-24 inline-block me-2"
+                className="text-black hover:text-brand text-24 inline-block me-2"
               />
             </button>
             <SignUp />

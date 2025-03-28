@@ -511,11 +511,11 @@ const Landing = () => {
             style={{ padding: "5.82% 0" }}
           >
             <h2 className="text-h2 font-bold text-mid dark:text-white text-start hidden sm:block">
-              Find the <span className="text-primary">best sites</span> for your
+              Find the <span className="text-brand">best sites</span> for your
               Clinical Trials!
             </h2>
             <h3 className="text-28 font-semibold text-mid dark:text-white text-start mb-5 block sm:hidden">
-              Find the <span className="text-primary">best sites</span> for your
+              Find the <span className="text-brand">best sites</span> for your
               Clinical Trials!
             </h3>
 

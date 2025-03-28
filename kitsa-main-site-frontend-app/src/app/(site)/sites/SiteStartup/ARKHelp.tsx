@@ -1,5 +1,6 @@
 "use client";
 import { Icon } from "@iconify/react";
+import CustomButton from "@/components/SharedComponent/CustomButton";
 
 const ARKPatientCare = () => {
   return (
@@ -9,7 +10,7 @@ const ARKPatientCare = () => {
           {/* Left side content - normal layout for medium and large screens */}
           <div className="lg:col-span-6 flex-col justify-center p-6 hidden sm:flex">
             <h3 className="text-h3 font-bold text-high dark:text-white leading-tight lg:leading-tight">
-              How Can <span className="text-primary">ARK Help</span>?
+              How Can <span className="text-brand">ARK Help</span>?
             </h3>
             <div className="mt-auto w-full flex justify-center mb-10">
               <img
@@ -19,22 +20,14 @@ const ARKPatientCare = () => {
               />
             </div>
             <div className="col-span-7 flex justify-start">
-              <button
-                className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
-                style={{
-                  fontSize: "1rem",
-                  lineHeight: "1",
-                }}
-              >
-                Contact Us
-              </button>
+              <CustomButton name="Contact Us" onClick={() => {}} />
             </div>
           </div>
 
           {/* Left side content for small screens - without button */}
           <div className="flex-col justify-center p-2 block sm:hidden">
             <h4 className="text-h4 font-semibold text-high dark:text-white text-center leading-tight lg:leading-tight block sm:hidden">
-              How Can <span className="text-primary">ARK Help</span>?
+              How Can <span className="text-brand">ARK Help</span>?
             </h4>
             <div className="mt-auto w-full flex justify-end">
               <img
@@ -48,7 +41,7 @@ const ARKPatientCare = () => {
           {/* Right side content with checklist items - updated with shadow instead of border */}
           <div className="lg:col-span-6 flex flex-col justify-center space-y-4 order-2 lg:order-1 p-2">
             <div
-              className="rounded-lg flex items-start shadow-md hover:shadow-lg transition-shadow duration-300 bg-white"
+              className="bg-white flex items-start bg-white rounded-lg shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] hover:shadow-lg transition-shadow duration-300"
               style={{
                 minHeight: "49px",
                 padding: "12.8px 16px",
@@ -66,7 +59,7 @@ const ARKPatientCare = () => {
               </p>
             </div>
             <div
-              className="rounded-lg flex items-start shadow-md hover:shadow-lg transition-shadow duration-300 bg-white"
+              className="bg-white flex items-start bg-white rounded-lg shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] hover:shadow-lg transition-shadow duration-300"
               style={{
                 minHeight: "49px",
                 padding: "12.8px 16px",
@@ -85,7 +78,7 @@ const ARKPatientCare = () => {
               </p>
             </div>
             <div
-              className="rounded-lg flex items-start shadow-md hover:shadow-lg transition-shadow duration-300 bg-white"
+              className="bg-white flex items-start bg-white rounded-lg shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] hover:shadow-lg transition-shadow duration-300"
               style={{
                 minHeight: "49px",
                 padding: "12.8px 16px",
@@ -104,7 +97,7 @@ const ARKPatientCare = () => {
               </p>
             </div>
             <div
-              className="rounded-lg flex items-start shadow-md hover:shadow-lg transition-shadow duration-300 bg-white"
+              className="bg-white flex items-start bg-white rounded-lg shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] hover:shadow-lg transition-shadow duration-300"
               style={{
                 minHeight: "49px",
                 padding: "12.8px 16px",
@@ -122,7 +115,7 @@ const ARKPatientCare = () => {
               </p>
             </div>
             <div
-              className="rounded-lg flex items-start shadow-md hover:shadow-lg transition-shadow duration-300 bg-white"
+              className="bg-white flex items-start bg-white rounded-lg shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] hover:shadow-lg transition-shadow duration-300"
               style={{
                 minHeight: "49px",
                 padding: "12.8px 16px",

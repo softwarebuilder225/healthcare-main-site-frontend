@@ -9,11 +9,11 @@ const PreScreeningDayZero = () => {
           <div className="lg:col-span-6 flex flex-col justify-center p-6">
             <h3 className="text-h3 font-bold text-high dark:text-white leading-tight lg:leading-tight hidden sm:block">
               How do we match Clinical Trials with the Right Patients on{" "}
-              <span className="text-primary">Day Zero</span>?
+              <span className="text-brand">Day Zero</span>?
             </h3>
             <h4 className="text-h4 font-semibold text-high dark:text-white text-center leading-tight lg:leading-tight block sm:hidden">
               How do we match Clinical Trials with the Right Patients on{" "}
-              <span className="text-primary">Day Zero</span>?
+              <span className="text-brand">Day Zero</span>?
             </h4>
             <div className="mt-auto w-full flex justify-end">
               <img

@@ -40,12 +40,12 @@ const ClinicalTrialRecruitment = () => {
         <div className="flex flex-col md:flex-row px-4">
           <div className="w-full md:w-4/12 lg:w-5/12 p-0 sm:p-4 order-first">
             <h3 className="text-h3 font-semibold text-mid dark:text-white mb-8 text-center sm:text-start">
-              How <span className="text-primary">Kitsa Seeker</span> Redefines
+              How <span className="text-brand">Kitsa Seeker</span> Redefines
               Clinical Trial Recruitment
             </h3>
             <div className="flex justify-start hidden sm:block">
               <button
-                className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
+                className="bg-primary text-white hover:bg-primary/15 hover:text-brand font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
                 style={{
                   fontSize: "1rem",
                   lineHeight: "1",
@@ -69,7 +69,7 @@ const ClinicalTrialRecruitment = () => {
                 >
                   <h3
                     className={`text-body-lg font-bold ${
-                      activeItem === index ? "text-primary" : "text-mid"
+                      activeItem === index ? "text-brand" : "text-mid"
                     }`}
                   >
                     {feature.title}
@@ -80,7 +80,7 @@ const ClinicalTrialRecruitment = () => {
                         ? "fa6-solid:chevron-up"
                         : "fa6-solid:chevron-down"
                     }
-                    className="ml-auto text-primary"
+                    className="ml-auto text-brand"
                     width="16"
                     height="16"
                   />
@@ -98,7 +98,7 @@ const ClinicalTrialRecruitment = () => {
           </div>
           <div className="flex justify-center block sm:hidden order-last mt-4">
             <button
-              className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
+              className="bg-primary text-white hover:bg-primary/15 hover:text-brand font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
               style={{
                 fontSize: "1rem",
                 lineHeight: "1",

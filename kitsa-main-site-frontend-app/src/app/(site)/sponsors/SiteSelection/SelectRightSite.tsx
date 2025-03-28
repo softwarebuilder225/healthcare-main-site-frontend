@@ -1,5 +1,7 @@
 "use client";
 
+import CustomButton from "@/components/SharedComponent/CustomButton";
+
 const textData = [
   {
     title: "Comprehensive Site Profiles",
@@ -30,7 +32,7 @@ const SelectRightSite = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
           {/* Left side content - visible on medium and large screens */}
           <div className="lg:col-span-6 flex flex-col justify-center p-6 hidden sm:flex">
-            <h3 className="text-h3 font-semibold text-primary leading-tight lg:leading-tight">
+            <h3 className="text-h3 font-semibold text-brand leading-tight lg:leading-tight">
               Selecting the right site is key to a trial's success
             </h3>
             <p className="text-body-lg font-normal text-low dark:text-gray-300 mb-10 mt-4">
@@ -38,20 +40,12 @@ const SelectRightSite = () => {
               map, helping sponsors pinpoint top-performing sites.
             </p>
             <div className="flex justify-start">
-              <button
-                className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
-                style={{
-                  fontSize: "1rem",
-                  lineHeight: "1",
-                }}
-              >
-                Contact Us
-              </button>
+              <CustomButton name="Contact Us" onClick={() => {}} />
             </div>
           </div>
           {/* Same content for small screens only - at the top */}
           <div className="flex flex-col justify-center sm:hidden">
-            <h4 className="text-h4 font-semibold text-primary dark:text-white text-center leading-tight">
+            <h4 className="text-h4 font-semibold text-brand dark:text-white text-center leading-tight">
               Selecting the right site is key to a trial's success
             </h4>
             <p className="text-body-sm font-normal text-low dark:text-white mb-0 md:mb-10 mt-4 text-center">
@@ -99,15 +93,7 @@ const SelectRightSite = () => {
           </div>
           {/* Button only for small screens - below the cards */}
           <div className="flex justify-center sm:hidden">
-            <button
-              className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
-              style={{
-                fontSize: "1rem",
-                lineHeight: "1",
-              }}
-            >
-              Contact Us
-            </button>
+            <CustomButton name="Contact Us" onClick={() => {}} />
           </div>
         </div>
       </div>

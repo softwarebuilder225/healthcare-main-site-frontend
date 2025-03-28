@@ -16,28 +16,28 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
 }) => {
   const [submenuOpen, setSubmenuOpen] = useState(false);
   const pathname = usePathname();
-  
+
   const toggleSubmenu = (e: React.MouseEvent) => {
     if (item.submenu) {
       e.preventDefault();
       setSubmenuOpen(!submenuOpen);
     }
   };
-  
+
   const handleClick = () => {
     closeMenu();
   };
-  
+
   return (
     <div className="w-full">
       <div className="flex items-center justify-between w-full my-1">
         {item.submenu ? (
           <button
             onClick={toggleSubmenu}
-            className={`text-links text-dark-gray flex items-center justify-between w-full px-3 py-2 rounded-md transition-colors duration-200 ${
+            className={`text-link flex items-center justify-between w-full px-3 py-2 rounded-md transition-colors duration-200 ${
               pathname === item.href
-                ? "text-primary"
-                : "text-high dark:text-white hover:bg-primary/10 hover:text-primary"
+                ? "text-brand hover:bg-secondary"
+                : "text-secondary-900 dark:text-white hover:bg-secondary dark:hover:text-brand"
             }`}
           >
             {item.label}
@@ -65,8 +65,8 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
             href={item.href}
             className={`text-base font-medium block w-full px-3 py-2 rounded-md transition-colors duration-200 ${
               pathname === item.href
-                ? "text-primary"
-                : "text-high dark:text-white hover:bg-primary/10 hover:text-primary"
+                ? "text-brand hover:bg-secondary"
+                : "text-secondary-900 dark:text-white hover:bg-secondary dark:hover:text-brand"
             }`}
             onClick={handleClick}
           >
@@ -80,10 +80,10 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
             <Link
               key={index}
               href={subItem.href}
-              className={`text-base font-medium block py-2 px-3 my-1 rounded-md ${
+              className={`text-sub-link font-medium block py-2 px-3 my-1 rounded-md ${
                 pathname === subItem.href
-                  ? "text-primary"
-                  : "text-mid dark:text-gray-300 hover:bg-primary/10 hover:text-primary"
+                  ? "text-brand hover:bg-secondary"
+                  : "text-secondary-900 dark:text-white hover:bg-secondary hover:text-brand"
               }`}
               onClick={handleClick}
             >

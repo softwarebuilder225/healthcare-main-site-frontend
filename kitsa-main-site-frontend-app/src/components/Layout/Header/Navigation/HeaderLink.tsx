@@ -76,10 +76,10 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
     >
       <Link
         href={item.href}
-        className={`text-links text-dark-gray flex items-center font-medium px-3 py-1.5 rounded-md transition-colors duration-300 ${
+        className={`text-link flex items-center px-3 py-1.5 rounded-md transition-colors duration-300 ${
           pathname === item.href
-            ? "text-primary hover:bg-primary/10"
-            : "hover:bg-primary/10 hover:text-primary dark:text-white dark:hover:text-primary"
+            ? "text-brand hover:bg-secondary"
+            : "text-secondary-900 hover:text-black hover:bg-secondary dark:text-white dark:hover:text-brand"
         }`}
         onClick={handleParentClick}
       >
@@ -105,7 +105,7 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
       </Link>
       {item.submenu && (
         <div
-          className={`absolute py-2 left-0 mt-1 w-52 bg-white dark:bg-gray-700 shadow-lg rounded-lg transition-opacity duration-300 z-50 ${
+          className={`absolute py-2 left-0 mt-2 w-52 bg-white dark:bg-gray-700 shadow-lg rounded-lg transition-opacity duration-300 z-50 ${
             submenuOpen ? "opacity-100 visible" : "opacity-0 invisible"
           }`}
           onMouseEnter={handleMouseEnter}
@@ -115,10 +115,10 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
             <Link
               key={index}
               href={subItem.href}
-              className={`block mx-2 my-1 px-4 py-2 rounded-md transition-colors duration-200 text-links text-dark-gray font-medium ${
+              className={`flex items-center text-sub-link mx-1 px-4 py-2 h-10 rounded-md transition-colors duration-200 ${
                 pathname === subItem.href
-                  ? "text-primary hover:bg-primary/10"
-                  : "hover:bg-primary/10 hover:text-primary dark:hover:text-primary dark:text-white"
+                  ? "text-brand hover:bg-secondary"
+                  : "text-secondary-900 hover:text-black hover:bg-secondary dark:text-white dark:hover:text-brand"
               }`}
               onClick={handleClick}
             >
@@ -132,3 +132,4 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
 };
 
 export default HeaderLink;
+("flex items-center w-full px-4 h-10 w-[170px] text-body font-normal text-dark-gray hover:text-black hover:bg-secondary rounded-md");

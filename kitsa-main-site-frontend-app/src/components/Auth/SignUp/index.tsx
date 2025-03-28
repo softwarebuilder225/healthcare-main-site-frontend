@@ -83,7 +83,7 @@ const SignUp = () => {
         <div className="mb-9">
           <button
             type="submit"
-            className="flex w-full items-center text-18 font-medium justify-center rounded-md bg-primary px-5 py-3 text-darkmode transition duration-300 ease-in-out hover:bg-transparent hover:text-primary border-primary border"
+            className="flex w-full items-center text-18 font-medium justify-center rounded-md bg-primary px-5 py-3 text-darkmode transition duration-300 ease-in-out hover:bg-transparent hover:text-brand border-primary border"
           >
             Sign Up {loading && <Loader />}
           </button>
@@ -94,7 +94,7 @@ const SignUp = () => {
         By creating an account you are agree with our{" "}
         <a
           href="/terms-and-conditions"
-          className="text-primary hover:underline"
+          className="text-brand hover:underline"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -103,7 +103,7 @@ const SignUp = () => {
         and{" "}
         <a
           href="/privacy-policy"
-          className="text-primary hover:underline"
+          className="text-brand hover:underline"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -114,7 +114,7 @@ const SignUp = () => {
       <p className="text-body-secondary text-mid text-base">
         Already have an account?
         <button
-          className="pl-2 text-primary hover:underline"
+          className="pl-2 text-brand hover:underline"
           onClick={() => {
             // Close SignUp modal and open SignIn modal
             if (typeof window !== "undefined") {

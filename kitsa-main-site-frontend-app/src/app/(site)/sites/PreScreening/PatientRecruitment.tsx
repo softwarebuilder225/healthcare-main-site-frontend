@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import CustomButton from "@/components/SharedComponent/CustomButton";
 
 const PreScreeningPatientRecruitment = () => {
   return (
@@ -9,9 +10,8 @@ const PreScreeningPatientRecruitment = () => {
           {/* Left side content - visible on medium and large screens */}
           <div className="lg:col-span-6 flex flex-col justify-center p-6 hidden sm:flex">
             <h3 className="text-h3 font-semibold text-high dark:text-white leading-tight lg:leading-tight">
-              Transform{" "}
-              <span className="text-primary">Patient Recruitment</span> with
-              Precision and Speed
+              Transform <span className="text-brand">Patient Recruitment</span>{" "}
+              with Precision and Speed
             </h3>
             <p className="text-body font-normal text-low dark:text-gray-300 mb-10 mt-4">
               Streamline your clinical trial recruitment with Kitsa's AI-powered
@@ -19,24 +19,15 @@ const PreScreeningPatientRecruitment = () => {
               accurately.
             </p>
             <div className="flex justify-start">
-              <button
-                className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
-                style={{
-                  fontSize: "1rem",
-                  lineHeight: "1",
-                }}
-              >
-                Contact Us
-              </button>
+              <CustomButton name="Contact Us" onClick={() => {}} />
             </div>
           </div>
 
           {/* Same content for small screens only - at the top */}
           <div className="flex flex-col justify-center p-6 sm:hidden">
             <h4 className="text-h4 font-semibold text-high dark:text-white text-center leading-tight">
-              Transform{" "}
-              <span className="text-primary">Patient Recruitment</span> with
-              Precision and Speed
+              Transform <span className="text-brand">Patient Recruitment</span>{" "}
+              with Precision and Speed
             </h4>
             <p className="text-body-sm font-normal text-low dark:text-white mb-0 md:mb-10 mt-4 text-center">
               Streamline your clinical trial recruitment with Kitsa's AI-powered
@@ -149,7 +140,7 @@ const PreScreeningPatientRecruitment = () => {
                 height: "158px",
                 padding: "24px 16px",
                 borderRadius: "16px",
-                backgroundColor: "rgb(240, 242, 245)"
+                backgroundColor: "rgb(240, 242, 245)",
               }}
             >
               <div className="mb-3">
@@ -177,7 +168,7 @@ const PreScreeningPatientRecruitment = () => {
                 height: "158px",
                 padding: "24px 16px",
                 borderRadius: "16px",
-                backgroundColor: "rgb(240, 242, 245)"
+                backgroundColor: "rgb(240, 242, 245)",
               }}
             >
               <div className="mb-3">
@@ -205,7 +196,7 @@ const PreScreeningPatientRecruitment = () => {
                 height: "158px",
                 padding: "24px 16px",
                 borderRadius: "16px",
-                backgroundColor: "rgb(240, 242, 245)"
+                backgroundColor: "rgb(240, 242, 245)",
               }}
             >
               <div className="mb-3">
@@ -233,7 +224,7 @@ const PreScreeningPatientRecruitment = () => {
                 height: "158px",
                 padding: "24px 16px",
                 borderRadius: "16px",
-                backgroundColor: "rgb(240, 242, 245)"
+                backgroundColor: "rgb(240, 242, 245)",
               }}
             >
               <div className="mb-3">
@@ -257,15 +248,7 @@ const PreScreeningPatientRecruitment = () => {
 
           {/* Button only for small screens - below the cards */}
           <div className="flex justify-center mt-6 sm:hidden">
-            <button
-              className="bg-primary text-white hover:bg-primary/15 hover:text-primary font-normal text-base rounded-lg transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
-              style={{
-                fontSize: "1rem",
-                lineHeight: "1",
-              }}
-            >
-              Contact Us
-            </button>
+            <CustomButton name="Contact Us" onClick={() => {}} />
           </div>
         </div>
       </div>

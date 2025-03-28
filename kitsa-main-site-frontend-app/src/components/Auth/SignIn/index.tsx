@@ -44,20 +44,20 @@ const Signin = () => {
       email: !loginData.email.trim(),
       password: !loginData.password.trim(),
     };
-    
+
     setErrors(newErrors);
     return !newErrors.email && !newErrors.password;
   };
 
   const loginUser = (e: any) => {
     e.preventDefault();
-    
+
     // Validate the form first
     if (!validateForm()) {
       toast.error("Email and password are required");
       return;
     }
-    
+
     setLoading(true);
 
     // For development mode, use fake authentication
@@ -65,7 +65,9 @@ const Signin = () => {
       try {
         // Create user data based on input
         const userData = {
-          name: loginData.email ? loginData.email.split("@")[0] : "Development User",
+          name: loginData.email
+            ? loginData.email.split("@")[0]
+            : "Development User",
           email: loginData.email,
           role: "admin",
         };
@@ -181,7 +183,9 @@ const Signin = () => {
               }
             }}
             className={`w-full rounded-md border ${
-              errors.email ? 'border-red-500' : 'border-dark_border border-opacity-60'
+              errors.email
+                ? "border-red-500"
+                : "border-dark_border border-opacity-60"
             } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
           />
           {errors.email && (
@@ -199,7 +203,9 @@ const Signin = () => {
               }
             }}
             className={`w-full rounded-md border ${
-              errors.password ? 'border-red-500' : 'border-dark_border border-opacity-60'
+              errors.password
+                ? "border-red-500"
+                : "border-dark_border border-opacity-60"
             } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
           />
           {errors.password && (
@@ -209,7 +215,7 @@ const Signin = () => {
         <div className="mb-9">
           <button
             type="submit"
-            className="bg-primary w-full py-3 rounded-lg text-18 font-medium border border-primary hover:text-primary hover:bg-transparent"
+            className="w-full py-3 rounded-lg text-18 text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700"
           >
             Sign In {loading && <Loader />}
           </button>
@@ -218,14 +224,14 @@ const Signin = () => {
 
       <Link
         href="#"
-        className="mb-2 inline-block text-base text-mid hover:text-primary text-white dark:hover:text-primary"
+        className="mb-2 inline-block text-body text-secondary-900 hover:text-brand dark:hover:text-brand"
       >
         Forgot Password?
       </Link>
-      <p className="text-body-secondary text-mid text-base">
+      <p className="text-body text-secondary-900">
         Not a member yet?{" "}
         <button
-          className="text-primary hover:underline"
+          className="text-brand hover:underline"
           onClick={() => {
             // Close SignIn modal and open SignUp modal
             if (typeof window !== "undefined") {

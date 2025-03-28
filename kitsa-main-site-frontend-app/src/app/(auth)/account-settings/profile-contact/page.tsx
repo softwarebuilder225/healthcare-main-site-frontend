@@ -54,14 +54,14 @@ export default function AccountProfileContactPage() {
           <nav className="flex py-3 text-sm">
             <Link
               href="/account-settings"
-              className="text-primary text-primary-button hover:underline"
+              className="text-brand text-brand-button hover:underline"
             >
               Account Settings
             </Link>
             <span className="mx-2">{">"}</span>
             <span className="text-body-sm font-medium text-light-gray">Profile Contact</span>
           </nav>
-          <h1 className="text-h4 text-dark-gray font-semibold mb-6">
+          <h1 className="text-h4 text-primary font-semibold mb-6">
             Profile & Contact
           </h1>
         </div>
@@ -200,7 +200,7 @@ export default function AccountProfileContactPage() {
 
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg border-2 border-primary bg-white text-primary rounded shadow hover:bg-primary hover:text-white transition-colors"
+                  className="px-4 py-2 rounded-lg border-2 border-primary bg-white text-brand rounded shadow hover:bg-primary hover:text-white transition-colors"
                 >
                   Save Changes
                 </button>
@@ -298,7 +298,7 @@ export default function AccountProfileContactPage() {
 
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg border-2 border-primary bg-white text-primary rounded shadow hover:bg-primary hover:text-white transition-colors"
+                  className="px-4 py-2 rounded-lg border-2 border-primary bg-white text-brand rounded shadow hover:bg-primary hover:text-white transition-colors"
                 >
                   Save Contact Information
                 </button>
@@ -347,7 +347,7 @@ export default function AccountProfileContactPage() {
               <div className="md:col-span-2">
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg border-2 border-primary bg-white text-primary rounded shadow hover:bg-primary hover:text-white transition-colors"
+                  className="px-4 py-2 rounded-lg border-2 border-primary bg-white text-brand rounded shadow hover:bg-primary hover:text-white transition-colors"
                 >
                   Update Site Information
                 </button>

@@ -38,11 +38,11 @@ const IntegratePatientCare = () => {
             {/* Order changed for responsive layout - content first on mobile */}
             <div className="lg:col-span-6 flex flex-col justify-center order-1 lg:order-2 p-6">
               <h3 className="text-h3 font-semibold text-high dark:text-white leading-tight lg:leading-tight hidden sm:block">
-                <span className="text-primary">Integrate</span> Clinical Trial
+                <span className="text-brand">Integrate</span> Clinical Trial
                 Patient Care
               </h3>
               <h4 className="text-h4 font-semibold text-high dark:text-white text-center leading-tight lg:leading-tight block sm:hidden">
-                <span className="text-primary">Integrate</span> Clinical Trial
+                <span className="text-brand">Integrate</span> Clinical Trial
                 Patient Care
               </h4>
               <p className="text-body-lg font-normal text-low dark:text-gray-300 mt-4 hidden sm:block">

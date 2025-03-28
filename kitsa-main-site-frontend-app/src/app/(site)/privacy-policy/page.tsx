@@ -53,7 +53,7 @@ const PrivacyPolicy = () => {
 
             <div className="sm:col-span-6 flex flex-col justify-center items-center">
               <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white">
-                Privacy <span className="text-primary">Policy</span>
+                Privacy <span className="text-brand">Policy</span>
               </h2>
             </div>
 
@@ -264,7 +264,7 @@ const PrivacyPolicy = () => {
               Email:{" "}
               <a
                 href="mailto:contact@kitsa.com"
-                className="text-primary hover:underline"
+                className="text-brand hover:underline"
               >
                 contact@kitsa.com
               </a>

@@ -29,10 +29,10 @@ const OurPartner = () => {
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
         <div className="text-center mb-8">
           <h2 className="text-h2 font-semibold text-mid dark:text-white hidden sm:block">
-            Our&nbsp;<span className="text-primary">Partners</span>
+            Our&nbsp;<span className="text-brand">Partners</span>
           </h2>
           <h3 className="text-28 font-semibold text-mid dark:text-white block sm:hidden">
-            Our&nbsp;<span className="text-primary">Partners</span>
+            Our&nbsp;<span className="text-brand">Partners</span>
           </h3>
         </div>
 

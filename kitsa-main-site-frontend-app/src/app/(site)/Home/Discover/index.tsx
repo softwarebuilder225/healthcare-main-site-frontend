@@ -144,11 +144,11 @@ const Discover = () => {
         <div className="text-center mb-8">
           <h2 className="text-h2 font-bold text-mid dark:text-white hidden sm:block">
             Discover How{" "}
-            <span className="text-primary">Kitsa Can Assist You!</span>
+            <span className="text-brand">Kitsa Can Assist You!</span>
           </h2>
           <h3 className="text-28 font-semibold text-mid dark:text-white block sm:hidden">
             Discover How{" "}
-            <span className="text-primary">Kitsa Can Assist You!</span>
+            <span className="text-brand">Kitsa Can Assist You!</span>
           </h3>
         </div>
 
@@ -177,7 +177,7 @@ const Discover = () => {
                       ? "fa6-solid:chevron-up"
                       : "fa6-solid:chevron-down"
                   }
-                  className="ml-auto text-primary"
+                  className="ml-auto text-brand"
                   width="16"
                   height="16"
                 />
@@ -194,7 +194,7 @@ const Discover = () => {
                           height="16"
                           className="text-green-500 mr-2 flex-shrink-0 mt-1"
                         />
-                        <p className="text-base font-medium text-primary">
+                        <p className="text-base font-medium text-brand">
                           {benefit.title}
                         </p>
                       </div>
@@ -219,7 +219,7 @@ const Discover = () => {
                   key={index}
                   className={`relative flex items-center p-4 cursor-pointer border-b ${
                     activeTab === index
-                      ? "bg-white opacity-100 text-primary font-medium border-b-low"
+                      ? "bg-white opacity-100 text-brand font-medium border-b-low"
                       : "hover:bg-gray-50 border-b-low opacity-60"
                   }`}
                   onClick={() => handleTabClick(index)}
@@ -271,7 +271,7 @@ const Discover = () => {
               <div className="space-y-6">
                 {tabs[activeTab]?.benefits.map((benefit, i) => (
                   <div key={i} className="flex flex-col">
-                    <h4 className="text-body-lg font-bold text-primary mb-3">
+                    <h4 className="text-body-lg font-bold text-brand mb-3">
                       {benefit.title}
                     </h4>
                     <p className="text-body-lg text-mid-light">

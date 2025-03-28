@@ -16,12 +16,12 @@ const ARKClinicalTrial = () => {
               className="max-w-full object-contain"
             />
           </div>
-          <h2 className="text-h2 font-bold text-dark-gray dark:text-white mx-auto hidden sm:block">
-            <span className="text-primary">Site Startup -</span> ARK Clinical
+          <h2 className="text-h2 font-bold text-primary dark:text-white mx-auto hidden sm:block">
+            <span className="text-brand">Site Startup -</span> ARK Clinical
             Trials
           </h2>
-          <h2 className="text-28 font-semibold text-dark-gray dark:text-white mx-auto block sm:hidden">
-            <span className="text-primary">Site Startup -</span> ARK Clinical
+          <h2 className="text-28 font-semibold text-primary dark:text-white mx-auto block sm:hidden">
+            <span className="text-brand">Site Startup -</span> ARK Clinical
             Trials
           </h2>
           <p className="text-body-lg font-normal text-mid dark:text-gray/300 mb-3 mt-5 lg:max-w-70% mx-auto hidden sm:block">

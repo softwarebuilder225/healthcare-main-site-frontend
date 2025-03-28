@@ -92,14 +92,14 @@ export default function AccountPreferencesPage() {
           <nav className="flex py-3 text-sm">
             <Link
               href="/account-settings"
-              className="text-primary text-primary-button hover:underline"
+              className="text-brand text-brand-button hover:underline"
             >
               Account Settings
             </Link>
             <span className="mx-2">{">"}</span>
             <span className="text-body-sm font-medium text-light-gray">Preferences</span>
           </nav>
-          <h1 className="text-h4 text-dark-gray font-semibold mb-6">
+          <h1 className="text-h4 text-primary font-semibold mb-6">
             Preferences
           </h1>
         </div>
@@ -203,7 +203,7 @@ export default function AccountPreferencesPage() {
 
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg border-2 border-primary bg-white text-primary rounded shadow hover:bg-primary hover:text-white transition-colors"
+                  className="px-4 py-2 rounded-lg border-2 border-primary bg-white text-brand rounded shadow hover:bg-primary hover:text-white transition-colors"
                 >
                   Save Preferences
                 </button>
@@ -259,7 +259,7 @@ export default function AccountPreferencesPage() {
 
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg border-2 border-primary bg-white text-primary rounded shadow hover:bg-primary hover:text-white transition-colors"
+                  className="px-4 py-2 rounded-lg border-2 border-primary bg-white text-brand rounded shadow hover:bg-primary hover:text-white transition-colors"
                 >
                   Save Privacy Settings
                 </button>

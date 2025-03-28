@@ -29,7 +29,7 @@ const FindRightSites = () => {
                   backgroundColor: "rgb(240, 242, 245)",
                 }}
               >
-                <h3 className="text-body-lg font-bold text-primary mb-2">
+                <h3 className="text-body-lg font-bold text-brand mb-2">
                   Why It Matters
                 </h3>
                 <p className="text-body text-mid dark:text-gray-300">
@@ -119,7 +119,7 @@ const FindRightSites = () => {
                 backgroundColor: "rgb(240, 242, 245)",
               }}
             >
-              <h3 className="text-base font-medium text-primary mb-2">
+              <h3 className="text-base font-medium text-brand mb-2">
                 Why It Matters
               </h3>
               <p className="text-base text-mid dark:text-gray-300">
