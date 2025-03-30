@@ -57,8 +57,8 @@ interface SponsorDetails {
 export default function AccountProfileContactPage() {
   // Sample data matching the design
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo>({
-    fullName: "Ajay Khatri",
-    email: "amajaying@gmail.com",
+    fullName: "John Doe",
+    email: "johndoe@example.com",
     dateOfBirth: "",
     company: "BioPharm Research",
   });
