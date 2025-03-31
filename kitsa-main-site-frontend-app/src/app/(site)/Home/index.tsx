@@ -9,6 +9,7 @@ import ClinicalTrialRecruitment from "./ClinicalTrialRecruitment";
 import OurPatners from "@/app/(site)/Home/OurPartners";
 
 export default function Home() {
+  console.log('process.env.NEXTAUTH_SECRET || process.env.NEXT_PUBLIC_NEXTAUTH_SECRET', process.env.NEXTAUTH_SECRET, process.env.NEXT_PUBLIC_NEXTAUTH_SECRET)
   return (
     <main>
       <HomeSection />

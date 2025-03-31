@@ -14,8 +14,10 @@ const handler = NextAuth({
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
     }),
   ],
-  secret: process.env.NEXTAUTH_SECRET,
-  debug: process.env.NODE_ENV !== "production",
+  // secret: process.env.NEXTAUTH_SECRET,
+  // debug: process.env.NODE_ENV !== "production",
+  secret: process.env.NEXTAUTH_SECRET || process.env.NEXT_PUBLIC_NEXTAUTH_SECRET,
+  debug: true,
   callbacks: {
     async redirect({ url, baseUrl }) {
       // Handle redirect URLs more effectively
