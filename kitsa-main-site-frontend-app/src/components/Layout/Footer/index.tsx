@@ -4,6 +4,7 @@ import React, { FC } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import Logo from "../Header/Logo";
 import { Icon } from "@iconify/react";
 
 const Footer: FC = () => {
@@ -20,17 +21,7 @@ const Footer: FC = () => {
         <div className="hidden md:flex justify-between py-10">
           {/* Logo */}
           <div className="">
-            <Link href="/">
-              <Image
-                src="/images/Logo/logo.png"
-                alt="logo"
-                width={120}
-                height={40}
-                className="h-auto"
-                style={{ objectFit: "contain" }}
-                priority
-              />
-            </Link>
+            <Logo />
 
             {/* Social Media - Desktop */}
             <div className="absolute flex space-x-3 mt-4">

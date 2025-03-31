@@ -1,127 +1,170 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { useRouter } from 'next/navigation';
-import PageLoader from '../Common/PageLoader';
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from "react";
+import { useRouter } from "next/navigation";
+import { signIn, signOut, useSession } from "next-auth/react";
+import PageLoader from "../Common/PageLoader";
 
 interface User {
   name: string;
   email: string;
   role: string;
+  image?: string | null;
 }
 
 interface AuthContextType {
   isAuthenticated: boolean;
   user: User | null;
-  login: (token: string, userData: User) => void;
+  login: (tokenOrProvider?: string, userData?: User) => Promise<void>;
   devLogin: (userData?: User) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
   openSignInModal: () => void;
-  loading: boolean; // Add loading state to the interface
+  loading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { data: session, status } = useSession();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true); // Add loading state
+  const loading = status === "loading";
   const router = useRouter();
 
+  // Monitor NextAuth session changes
   useEffect(() => {
-    // Check if user is already logged in on mount
-    const token = localStorage.getItem('auth-token');
-    const userData = localStorage.getItem('user-data');
-    
-    if (token && userData) {
-      try {
-        const parsedUserData = JSON.parse(userData);
-        setIsAuthenticated(true);
-        setUser(parsedUserData);
-      } catch (error) {
-        console.error('Error parsing user data:', error);
-        // Clear invalid data
-        localStorage.removeItem('auth-token');
-        localStorage.removeItem('user-data');
-        document.cookie = 'auth-token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+    if (status === "authenticated" && session?.user) {
+      // Transform NextAuth session user to your User type
+      const nextAuthUser: User = {
+        name: session.user.name || "",
+        email: session.user.email || "",
+        role: (session.user as any).role || "user", // Default to 'user' if role not specified
+        image: session.user.image,
+      };
+
+      setIsAuthenticated(true);
+      setUser(nextAuthUser);
+
+      // Store user data in localStorage for persistence
+      localStorage.setItem("user-data", JSON.stringify(nextAuthUser));
+    } else if (status === "unauthenticated") {
+      // Check if we have locally stored auth that we should clear
+      if (localStorage.getItem("user-data")) {
+        localStorage.removeItem("user-data");
+      }
+
+      setIsAuthenticated(false);
+      setUser(null);
+    }
+  }, [session, status]);
+
+  // Fallback to localStorage if session is loading
+  useEffect(() => {
+    if (status === "loading") {
+      const userData = localStorage.getItem("user-data");
+
+      if (userData) {
+        try {
+          const parsedUserData = JSON.parse(userData);
+          setIsAuthenticated(true);
+          setUser(parsedUserData);
+        } catch (error) {
+          console.error("Error parsing user data:", error);
+          localStorage.removeItem("user-data");
+        }
       }
     }
-    
-    setLoading(false);
-  }, []);
+  }, [status]);
 
-  const login = (token: string, userData: User) => {
-    localStorage.setItem('auth-token', token);
-    localStorage.setItem('user-data', JSON.stringify(userData));
-    
-    // Also store in cookies for middleware
-    document.cookie = `auth-token=${token}; path=/; max-age=${60 * 60 * 24 * 7}`; // 7 days
-    
-    setIsAuthenticated(true);
-    setUser(userData);
+  const login = async (tokenOrProvider: string = "google", userData?: User) => {
+    if (userData) {
+      // Handle the case when userData is provided
+      setIsAuthenticated(true);
+      setUser(userData);
+      localStorage.setItem("user-data", JSON.stringify(userData));
+
+      // Check for redirect parameter
+      const urlParams = new URLSearchParams(window.location.search);
+      const redirectTo = urlParams.get("redirect");
+
+      if (redirectTo) {
+        const decodedRedirect = decodeURIComponent(redirectTo);
+        router.push(decodedRedirect);
+      }
+
+      return;
+    }
+
+    // Get any redirect path from the URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const redirectTo = urlParams.get("redirect");
+    const callbackUrl = redirectTo
+      ? `${window.location.origin}${decodeURIComponent(redirectTo)}`
+      : window.location.href;
+
+    // Existing provider-based login
+    try {
+      await signIn(tokenOrProvider, { callbackUrl });
+    } catch (error) {
+      console.error("Sign in error:", error);
+    }
   };
-  
-  // Development-only login function
+
+  // Development-only login function (keep for testing)
   const devLogin = (userData?: User) => {
     const defaultUser = {
-      name: 'Dev User',
-      email: 'dev@example.com',
-      role: 'admin'
+      name: "Dev User",
+      email: "dev@example.com",
+      role: "admin",
     };
-    
+
     const userToStore = userData || defaultUser;
-    
-    // Set a token
-    const devToken = 'dev-token-' + Math.random().toString(36).substring(2);
-    
-    // Store in localStorage
-    localStorage.setItem('auth-token', devToken);
-    localStorage.setItem('user-data', JSON.stringify(userToStore));
-    
-    // Store in cookies for middleware
-    document.cookie = `auth-token=${devToken}; path=/; max-age=${60 * 60 * 24 * 7}`; // 7 days
-    
+
+    localStorage.setItem("user-data", JSON.stringify(userToStore));
+
     setIsAuthenticated(true);
     setUser(userToStore);
-    
-    console.log('Development login successful', userToStore);
+
+    console.log("Development login successful", userToStore);
   };
 
-  const logout = () => {
-    localStorage.removeItem('auth-token');
-    localStorage.removeItem('user-data');
-    
-    // Remove from cookies
-    document.cookie = 'auth-token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT;';
-    
-    setIsAuthenticated(false);
-    setUser(null);
-    
-    // Redirect to home after logout
-    router.push('/');
+  const logout = async () => {
+    try {
+      localStorage.removeItem("user-data");
+      setIsAuthenticated(false);
+      setUser(null);
+
+      await signOut({ callbackUrl: "/" });
+    } catch (error) {
+      console.error("Logout error:", error);
+      router.push("/");
+    }
   };
 
   const openSignInModal = () => {
-    // Use the existing event system from your Header component
-    const event = new CustomEvent('openSignInModal');
+    const event = new CustomEvent("openSignInModal");
     window.dispatchEvent(event);
   };
 
   return (
-    <AuthContext.Provider value={{ 
-      isAuthenticated, 
-      user, 
-      login, 
-      devLogin, 
-      logout, 
-      openSignInModal,
-      loading 
-    }}>
-      {loading ? (
-        <PageLoader />
-      ) : (
-        children
-      )}
+    <AuthContext.Provider
+      value={{
+        isAuthenticated,
+        user,
+        login,
+        devLogin,
+        logout,
+        openSignInModal,
+        loading,
+      }}
+    >
+      {loading && !user ? <PageLoader /> : children}
     </AuthContext.Provider>
   );
 }
@@ -129,7 +172,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 }
