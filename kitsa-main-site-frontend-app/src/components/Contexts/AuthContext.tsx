@@ -34,7 +34,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { data: session, status } = useSession();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState<User | null>(null);
-  const loading = status === "loading";
+  const [sessionError, setSessionError] = useState(false);
+  const loading = status === "loading" && !sessionError;
   const router = useRouter();
 
   // Monitor NextAuth session changes
@@ -44,17 +45,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const nextAuthUser: User = {
         name: session.user.name || "",
         email: session.user.email || "",
-        role: (session.user as any).role || "user", // Default to 'user' if role not specified
+        role: (session.user as any).role || "user",
         image: session.user.image,
       };
 
       setIsAuthenticated(true);
       setUser(nextAuthUser);
+      setSessionError(false);
 
       // Store user data in localStorage for persistence
       localStorage.setItem("user-data", JSON.stringify(nextAuthUser));
-    } else if (status === "unauthenticated") {
-      // Check if we have locally stored auth that we should clear
+    } else if (status === "unauthenticated" && !sessionError) {
+      // Only clear localStorage if there's no session error
+      // (otherwise we still want to rely on local auth)
       if (localStorage.getItem("user-data")) {
         localStorage.removeItem("user-data");
       }
@@ -62,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAuthenticated(false);
       setUser(null);
     }
-  }, [session, status]);
+  }, [session, status, sessionError]);
 
   // Fallback to localStorage if session is loading
   useEffect(() => {
