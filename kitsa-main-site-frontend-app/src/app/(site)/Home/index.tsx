@@ -9,6 +9,7 @@ import ClinicalTrialRecruitment from "./ClinicalTrialRecruitment";
 import OurPatners from "@/app/(site)/Home/OurPartners";
 
 export default function Home() {
+  console.log('ENV::: ', process.env.NODE_ENV)
   return (
     <main>
       <HomeSection />

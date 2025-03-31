@@ -12,6 +12,7 @@ const handler = NextAuth({
     GoogleProvider({
       clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      callbackUrl: "https://dev.kitsa.site/api/auth/callback/google",
     }),
   ],
   // secret: process.env.NEXTAUTH_SECRET,
