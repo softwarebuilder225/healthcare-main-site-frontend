@@ -16,7 +16,7 @@ const LeadershipTeamsData: {
   {
     name: "Rohit Banga",
     role: "Co-founder & CTO",
-    bio: "Rohit has been a serial entrepreneur having led his own CRO and has 17+ years of clinical trials industry experience. Before co-founding Kitsa, he was a Clinical Trials products and consulting leader in Amazon Web Services.",
+    bio: "Rohit is an experienced entrepreneur who led his own CRO and has over 18 years of experience in clinical trial research. Before co-founding Kitsa, he was a Clinical Trials products and consulting leader in Amazon Web Services.",
     imgSrc: "/images/AboutUs/Rohit.png",
   },
 ];
