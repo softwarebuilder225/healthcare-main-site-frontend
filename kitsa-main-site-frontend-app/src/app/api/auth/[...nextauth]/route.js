@@ -49,7 +49,6 @@ const handler = NextAuth({
   },
   pages: {
     signIn: "/", // Your sign-in modal is on the homepage
-    error: "/auth/error", // Custom error page path (if you have one)
   },
 });
 
