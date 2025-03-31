@@ -15,6 +15,7 @@ const handler = NextAuth({
     }),
   ],
   secret: process.env.NEXTAUTH_SECRET,
+  debug: process.env.NODE_ENV !== "production",
   callbacks: {
     async redirect({ url, baseUrl }) {
       // Handle redirect URLs more effectively
