@@ -20,6 +20,8 @@ const handler = NextAuth({
   debug: true,
   callbacks: {
     async redirect({ url, baseUrl }) {
+      console.log('baseUrl in callback: ', baseUrl)
+
       // Handle redirect URLs more effectively
       if (url.startsWith("/")) {
         return `${baseUrl}${url}`;
