@@ -10,17 +10,18 @@ const handler = NextAuth({
       clientSecret: process.env.FACEBOOK_SECRET,
     }),
     GoogleProvider({
-      clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+      clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
     }),
   ],
   // secret: process.env.NEXTAUTH_SECRET,
   // debug: process.env.NODE_ENV !== "production",
-  secret: process.env.NEXTAUTH_SECRET || process.env.NEXT_PUBLIC_NEXTAUTH_SECRET,
+  // secret: process.env.NEXTAUTH_SECRET || process.env.NEXT_PUBLIC_NEXTAUTH_SECRET,
+  secret: "brg9hPqwXtKAjFhTvMDVVdmTGupTHX6gKX7+BdHNvwM=",
   debug: true,
   callbacks: {
     async redirect({ url, baseUrl }) {
-      console.log('baseUrl in callback: ', baseUrl)
+      console.log("baseUrl in callback: ", baseUrl);
 
       // Handle redirect URLs more effectively
       if (url.startsWith("/")) {
