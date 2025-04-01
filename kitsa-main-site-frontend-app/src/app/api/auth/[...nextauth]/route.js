@@ -9,6 +9,7 @@ console.log('NEXTAUTH_URL:', process.env.NEXTAUTH_URL);
 console.log('NODE_ENV:', process.env.NODE_ENV);
 
 const handler = NextAuth({
+  site: process.env.NEXTAUTH_URL,
   providers: [
     FacebookProvider({
       clientId: process.env.FACEBOOK_ID,
