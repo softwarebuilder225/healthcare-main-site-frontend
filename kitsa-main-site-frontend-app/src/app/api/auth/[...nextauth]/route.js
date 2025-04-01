@@ -9,7 +9,6 @@ console.log('NEXTAUTH_URL:', process.env.NEXTAUTH_URL);
 console.log('NODE_ENV:', process.env.NODE_ENV);
 
 const handler = NextAuth({
-  site: process.env.NEXTAUTH_URL,
   providers: [
     FacebookProvider({
       clientId: process.env.FACEBOOK_ID,
@@ -18,6 +17,11 @@ const handler = NextAuth({
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      authorization: {
+        params: {
+          redirect_uri: `${process.env.NEXTAUTH_URL}/api/auth/callback/google`,
+        },
+      },
     }),
   ],
   // secret: process.env.NEXTAUTH_SECRET,
