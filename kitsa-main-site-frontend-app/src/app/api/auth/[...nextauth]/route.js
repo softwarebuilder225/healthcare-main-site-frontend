@@ -36,34 +36,36 @@ const handler = NextAuth({
       console.log('Base URL:', baseUrl);
       console.log('NEXTAUTH_URL:', process.env.NEXTAUTH_URL);
 
-      // Start with a proper baseUrl
-      const properBaseUrl = process.env.NEXTAUTH_URL || baseUrl;
-      console.log('Using base URL:', properBaseUrl);
+      return baseUrl;
 
-      // Handle redirect URLs more effectively
-      if (url.startsWith("/")) {
-        const finalUrl = `${properBaseUrl}${url}`;
-        console.log('Redirecting to:', finalUrl);
-        return finalUrl;
-      } else if (url.startsWith(properBaseUrl)) {  // If the URL is already using the proper domain, return it as-is
-        console.log('URL already has correct base, keeping as:', url);
-        return url;
-      }
+      // // Start with a proper baseUrl
+      // const properBaseUrl = process.env.NEXTAUTH_URL || baseUrl;
+      // console.log('Using base URL:', properBaseUrl);
 
-      // Check if the URL includes a redirect parameter
-      try {
-        const urlObj = new URL(url);
-        const redirect = urlObj.searchParams.get("redirect");
+      // // Handle redirect URLs more effectively
+      // if (url.startsWith("/")) {
+      //   const finalUrl = `${properBaseUrl}${url}`;
+      //   console.log('Redirecting to:', finalUrl);
+      //   return finalUrl;
+      // } else if (url.startsWith(properBaseUrl)) {  // If the URL is already using the proper domain, return it as-is
+      //   console.log('URL already has correct base, keeping as:', url);
+      //   return url;
+      // }
 
-        if (redirect) {
-          const decodedRedirect = decodeURIComponent(redirect);
-          return `${properBaseUrl}${decodedRedirect}`;
-        }
-      } catch (e) {
-        console.error("Error parsing URL in redirect callback:", e);
-      }
+      // // Check if the URL includes a redirect parameter
+      // try {
+      //   const urlObj = new URL(url);
+      //   const redirect = urlObj.searchParams.get("redirect");
 
-      return properBaseUrl;
+      //   if (redirect) {
+      //     const decodedRedirect = decodeURIComponent(redirect);
+      //     return `${properBaseUrl}${decodedRedirect}`;
+      //   }
+      // } catch (e) {
+      //   console.error("Error parsing URL in redirect callback:", e);
+      // }
+
+      // return properBaseUrl;
     },
     async session({ session, token }) {
       // Add role to the session
