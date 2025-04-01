@@ -422,7 +422,7 @@ const Header: React.FC = () => {
                         <>
                           <Link
                             href="/saved-sites"
-                            className="flex items-center w-full px-4 h-10 w-[170px] text-sub-link text-dark-gray hover:text-black hover:bg-secondary rounded-md"
+                            className="flex items-center w-full px-4 h-10 w-[170px] text-button text-dark-gray hover:text-black hover:bg-secondary rounded-md"
                             role="menuitem"
                             onClick={() => setAccountNavbarOpen(false)}
                           >
@@ -430,7 +430,7 @@ const Header: React.FC = () => {
                           </Link>
                           <Link
                             href="/account-settings"
-                            className="flex items-center w-full px-4 h-10 w-[170px] text-sub-link text-dark-gray hover:text-black hover:bg-secondary rounded-md"
+                            className="flex items-center w-full px-4 h-10 w-[170px] text-button text-dark-gray hover:text-black hover:bg-secondary rounded-md"
                             role="menuitem"
                             onClick={() => setAccountNavbarOpen(false)}
                           >
@@ -448,7 +448,7 @@ const Header: React.FC = () => {
                         </>
                       ) : (
                         <button
-                          className="flex items-center w-full px-4 h-10 w-[170px] text-body font-normal text-dark-gray hover:text-black hover:bg-secondary rounded-md"
+                          className="flex items-center w-full px-4 h-10 w-[170px] text-button font-normal text-dark-gray hover:text-black hover:bg-secondary rounded-md"
                           role="menuitem"
                           onClick={() => {
                             setIsSignInOpen(true);

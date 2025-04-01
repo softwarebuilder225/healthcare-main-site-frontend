@@ -1,29 +1,234 @@
 "use client";
 
-import { useState } from "react";
+import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import Loader from "@/components/Common/Loader";
 import CustomButton from "@/components/SharedComponent/CustomButton";
+import CustomInput from "@/components/SharedComponent/CustomInput";
+import CustomTextarea from "@/components/SharedComponent/CustomTextarea";
+
+interface FormData {
+  name: string;
+  company_name: string;
+  email: string;
+  role: string;
+  message: string;
+}
+
+interface ErrorState {
+  error: boolean;
+  message: string;
+}
+
+interface ValidationErrors {
+  name: ErrorState;
+  company_name: ErrorState;
+  email: ErrorState;
+  role: ErrorState;
+  message: ErrorState;
+}
+
+interface TouchedFields {
+  name: boolean;
+  company_name: boolean;
+  email: boolean;
+  role: boolean;
+  message: boolean;
+}
 
 const GetInTouch = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: any) => {
+  const [formData, setFormData] = useState<FormData>({
+    name: "",
+    company_name: "",
+    email: "",
+    role: "",
+    message: "",
+  });
+
+  // Validation errors state
+  const [errors, setErrors] = useState<ValidationErrors>({
+    name: { error: false, message: "" },
+    company_name: { error: false, message: "" },
+    email: { error: false, message: "" },
+    role: { error: false, message: "" },
+    message: { error: false, message: "" },
+  });
+
+  // Touched fields tracking
+  const [touched, setTouched] = useState<TouchedFields>({
+    name: false,
+    company_name: false,
+    email: false,
+    role: false,
+    message: false,
+  });
+
+  // Validate email format
+  const validateEmail = (email: string): boolean => {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+  };
+
+  // Validate single field
+  const validateField = (
+    field: keyof ValidationErrors,
+    value: string
+  ): void => {
+    switch (field) {
+      case "name":
+        if (!value.trim()) {
+          setErrors((prev) => ({
+            ...prev,
+            name: { error: true, message: "Name is required" },
+          }));
+        } else if (value.trim().length < 2) {
+          setErrors((prev) => ({
+            ...prev,
+            name: {
+              error: true,
+              message: "Name must be at least 2 characters",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            name: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "company_name":
+        if (!value.trim()) {
+          setErrors((prev) => ({
+            ...prev,
+            company_name: { error: true, message: "Company name is required" },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            company_name: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "email":
+        if (!value.trim()) {
+          setErrors((prev) => ({
+            ...prev,
+            email: { error: true, message: "Email is required" },
+          }));
+        } else if (!validateEmail(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            email: {
+              error: true,
+              message: "Please enter a valid email address",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            email: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "role":
+        if (!value.trim()) {
+          setErrors((prev) => ({
+            ...prev,
+            role: { error: true, message: "Role is required" },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            role: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "message":
+        if (!value.trim()) {
+          setErrors((prev) => ({
+            ...prev,
+            message: { error: true, message: "Message is required" },
+          }));
+        } else if (value.trim().length < 10) {
+          setErrors((prev) => ({
+            ...prev,
+            message: {
+              error: true,
+              message: "Message must be at least 10 characters",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            message: { error: false, message: "" },
+          }));
+        }
+        break;
+    }
+  };
+
+  // Run validation on all fields
+  const validateFields = (): boolean => {
+    validateField("name", formData.name);
+    validateField("company_name", formData.company_name);
+    validateField("email", formData.email);
+    validateField("role", formData.role);
+    validateField("message", formData.message);
+
+    // Check if any errors exist
+    return !Object.values(errors).some((error) => error.error);
+  };
+
+  // Handle input blur
+  const handleBlur = (field: keyof TouchedFields): void => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    validateField(field as keyof ValidationErrors, formData[field]);
+  };
+
+  // Handle input change
+  const handleChange = (field: keyof FormData, value: string): void => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (touched[field]) {
+      validateField(field as keyof ValidationErrors, value);
+    }
+  };
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    // Mark all fields as touched
+    const allTouched: TouchedFields = {
+      name: true,
+      company_name: true,
+      email: true,
+      role: true,
+      message: true,
+    };
+    setTouched(allTouched);
+
+    // Validate all fields
+    const isValid = validateFields();
+
+    if (!isValid) {
+      toast.error("Please correct the errors before submitting.");
+      return;
+    }
+
     setLoading(true);
-    const data = new FormData(e.currentTarget);
-    const value = Object.fromEntries(data.entries());
-    const finalData = { ...value };
 
     fetch("/api/send-email", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(finalData),
+      body: JSON.stringify(formData),
     })
       .then((res) => res.json())
       .then((data) => {
@@ -44,13 +249,13 @@ const GetInTouch = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12">
             <div className="col-span-6">
               <div className="text-center lg:text-start">
-                <h2 className="text-h2 font-bold text-mid dark:text-white hidden sm:block">
-                  Get in Touch
-                </h2>
-                <h3 className="text-28 font-semibold text-mid dark:text-white block sm:hidden">
+                <h3 className="text-h3 font-semibold text-primary dark:text-white hidden sm:block">
                   Get in Touch
                 </h3>
-                <p className="text-base lg:text-body-lg font-normal text-mid mt-8 dark:text-white/50 ">
+                <h3 className="text-28 font-semibold text-primary dark:text-white block sm:hidden">
+                  Get in Touch
+                </h3>
+                <p className="text-base font-normal text-secondary mt-2 dark:text-white/50 ">
                   Start Transforming Clinical Trials Today!
                 </p>
               </div>
@@ -78,7 +283,7 @@ const GetInTouch = () => {
                   <div>
                     <a
                       href="mailto:contact@kitsa.com"
-                      className="text-body text-mid dark:text-white hover:no-underline"
+                      className="text-body font-bold text-secondary dark:text-white hover:no-underline"
                     >
                       contact@kitsa.com
                     </a>
@@ -108,7 +313,7 @@ const GetInTouch = () => {
                       href="tel:+19082802100"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-body text-mid dark:text-white hover:no-underline"
+                      className="text-body font-bold text-secondary dark:text-white hover:no-underline"
                     >
                       +1 908 280 2100
                     </a>
@@ -120,127 +325,109 @@ const GetInTouch = () => {
             <div className="col-span-6 flex flex-col justify-start mt-8 lg:mt-0">
               {/* First row: Name and Company */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-[22px]">
-                {/* Left column: Name fields */}
-                <div className="space-y-2">
-                  <div className="flex-1">
-                    <label className="text-label text-mid dark:text-gray-400 mb-1 block">
-                      Name <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Name"
-                      name="name"
-                      required
-                      className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 px-5 py-3 text-body-sm outline-none transition placeholder:text-gray-400 focus:border-primary focus-visible:shadow-none dark:focus:border-primary"
-                    />
-                  </div>
-                </div>
+                {/* Name field */}
+                <CustomInput
+                  label="Name"
+                  id="name"
+                  placeholder="Name"
+                  value={formData.name}
+                  onChange={(value) => handleChange("name", value)}
+                  onBlur={() => handleBlur("name")}
+                  error={touched.name && errors.name.error}
+                  helperText={touched.name ? errors.name.message : ""}
+                  required
+                />
 
-                {/* Right column: Company Name */}
-                <div className="relative">
-                  <label className="text-label text-mid dark:text-gray-400 mb-1 block">
-                    Company <span className="text-red-500">*</span>
-                  </label>
-                  <div className="absolute top-[46px] transform -translate-y-1/2 left-0 flex items-center pl-3 pointer-events-none">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5 text-gray-400"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </div>
-                  <input
-                    type="text"
-                    placeholder="Company Name"
-                    name="company_name"
-                    required
-                    className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 pl-10 pr-5 py-3 text-body-sm outline-none transition placeholder:text-gray-400 focus:border-primary focus-visible:shadow-none dark:focus:border-primary"
-                  />
-                </div>
+                {/* Company Name field */}
+                <CustomInput
+                  label="Company"
+                  id="company_name"
+                  placeholder="Company Name"
+                  value={formData.company_name}
+                  onChange={(value) => handleChange("company_name", value)}
+                  onBlur={() => handleBlur("company_name")}
+                  error={touched.company_name && errors.company_name.error}
+                  helperText={
+                    touched.company_name ? errors.company_name.message : ""
+                  }
+                  required
+                />
               </div>
 
               {/* Second row: Email and Role */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-[22px]">
-                {/* Left column: Email */}
-                <div className="relative">
-                  <label className="text-label text-mid dark:text-gray-400 mb-1 block">
-                    Email <span className="text-red-500">*</span>
-                  </label>
-                  <div className="absolute top-[46px] transform -translate-y-1/2 left-0 flex items-center pl-3 pointer-events-none">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5 text-gray-400"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                      <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-                    </svg>
-                  </div>
-                  <input
-                    type="email"
-                    placeholder="Email"
-                    name="email"
-                    required
-                    className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 pl-10 pr-5 py-3 text-body-sm outline-none transition placeholder:text-gray-400 focus:border-primary focus-visible:shadow-none dark:focus:border-primary"
-                  />
-                </div>
+                {/* Email field */}
+                <CustomInput
+                  label="Email"
+                  id="email"
+                  type="email"
+                  placeholder="Email"
+                  value={formData.email}
+                  onChange={(value) => handleChange("email", value)}
+                  onBlur={() => handleBlur("email")}
+                  error={touched.email && errors.email.error}
+                  helperText={touched.email ? errors.email.message : ""}
+                  required
+                />
 
-                {/* Right column: Role Dropdown */}
-                <div className="relative">
-                  <label className="text-label text-mid dark:text-gray-400 mb-1 block">
-                    Role <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    name="role"
-                    required
-                    defaultValue=""
-                    className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 px-5 py-3 text-body-sm outline-none transition focus:border-primary focus-visible:shadow-none appearance-none text-gray-700 dark:text-gray-300"
-                  >
-                    <option value="" disabled className="text-gray-400">
-                      Select your role
-                    </option>
-                    <option value="HealthcareProvider">
-                      Healthcare Provider
-                    </option>
-                    <option value="PI/Clinical Research Staff">
-                      PI/Clinical Research Staff
-                    </option>
-                    <option value="Pharma">Pharma</option>
-                    <option value="Patient">Patient</option>
-                    <option value="Other">Other</option>
-                  </select>
-                  <div className="pointer-events-none absolute top-[49px] transform -translate-y-1/2 right-0 flex items-center px-3 text-gray-400">
-                    <svg
-                      className="fill-current h-4 w-4"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
+                {/* Role dropdown */}
+                <div className="flex flex-col">
+                  <div className="relative border-[1.5px] border-secondary-300 rounded-lg h-14 transition-colors duration-300">
+                    <select
+                      id="role"
+                      name="role"
+                      value={formData.role}
+                      onChange={(e) => handleChange("role", e.target.value)}
+                      onBlur={() => handleBlur("role")}
+                      required
+                      className={`w-full h-full rounded-lg border-none bg-transparent px-3 py-0 text-secondary-900 focus:outline-none appearance-none ${
+                        touched.role && errors.role.error ? "border-error" : ""
+                      }`}
                     >
-                      <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                    </svg>
+                      <option value="" disabled>
+                        Select your role
+                      </option>
+                      <option value="HealthcareProvider">
+                        Healthcare Provider
+                      </option>
+                      <option value="PI/Clinical Research Staff">
+                        PI/Clinical Research Staff
+                      </option>
+                      <option value="Pharma">Pharma</option>
+                      <option value="Patient">Patient</option>
+                      <option value="Other">Other</option>
+                    </select>
+                    <div className="pointer-events-none absolute top-1/2 transform -translate-y-1/2 right-3 flex items-center text-gray-400">
+                      <svg
+                        className="fill-current h-4 w-4"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 20 20"
+                      >
+                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                      </svg>
+                    </div>
                   </div>
+                  {touched.role && errors.role.error && (
+                    <div className="text-caption h-4 mt-1 px-3 text-error">
+                      {errors.role.message}
+                    </div>
+                  )}
                 </div>
               </div>
 
               {/* Message Text Area */}
-              <div className="">
-                <label className="text-label text-mid dark:text-gray-400 mb-1 block">
-                  Message <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  placeholder="Write message"
-                  name="message"
-                  rows={4}
-                  required
-                  className="w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-white bg-opacity-10 px-5 py-3 text-body-sm outline-none transition placeholder:text-gray-400 focus:border-primary focus-visible:shadow-none dark:focus:border-primary resize-none"
-                />
-              </div>
+              <CustomTextarea
+                label="Message"
+                id="message"
+                placeholder="Write message"
+                value={formData.message}
+                onChange={(value) => handleChange("message", value)}
+                onBlur={() => handleBlur("message")}
+                error={touched.message && errors.message.error}
+                helperText={touched.message ? errors.message.message : ""}
+                required
+                rows={4}
+              />
 
               {/* Submit Button */}
               <div className="mt-4 flex justify-start sm:justify-start md:justify-start lg:justify-start">

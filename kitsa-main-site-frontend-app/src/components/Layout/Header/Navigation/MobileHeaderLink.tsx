@@ -34,7 +34,7 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
         {item.submenu ? (
           <button
             onClick={toggleSubmenu}
-            className={`text-link flex items-center justify-between w-full px-3 py-2 rounded-md transition-colors duration-200 ${
+            className={`text-button flex items-center justify-between w-full px-3 py-2 rounded-md transition-colors duration-200 ${
               pathname === item.href
                 ? "text-brand hover:bg-secondary"
                 : "text-secondary-900 dark:text-white hover:bg-secondary dark:hover:text-brand"
@@ -63,7 +63,7 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
         ) : (
           <Link
             href={item.href}
-            className={`text-base font-medium block w-full px-3 py-2 rounded-md transition-colors duration-200 ${
+            className={`text-button block w-full px-3 py-2 rounded-md transition-colors duration-200 ${
               pathname === item.href
                 ? "text-brand hover:bg-secondary"
                 : "text-secondary-900 dark:text-white hover:bg-secondary dark:hover:text-brand"
@@ -80,7 +80,7 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
             <Link
               key={index}
               href={subItem.href}
-              className={`text-sub-link font-medium block py-2 px-3 my-1 rounded-md ${
+              className={`text-button font-medium block py-2 px-3 my-1 rounded-md ${
                 pathname === subItem.href
                   ? "text-brand hover:bg-secondary"
                   : "text-secondary-900 dark:text-white hover:bg-secondary hover:text-brand"

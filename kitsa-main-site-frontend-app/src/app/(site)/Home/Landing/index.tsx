@@ -134,14 +134,14 @@ const Landing = () => {
       try {
         // Create a fallback input immediately to avoid blank space
         createFallbackInput();
-        
+
         // Try to get the geocoder from the service first
         let geocoder = getGeocoder();
 
         // If the service doesn't return a geocoder, create our own instance
         if (!geocoder) {
           const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-          
+
           if (!accessToken) {
             console.error("Mapbox access token not found");
             return; // Don't retry, we'll use the fallback instead
@@ -180,7 +180,7 @@ const Landing = () => {
         };
 
         // Use the app's map instance if available, otherwise use our mock
-        const mapInstance = (window._mapboxInstance) || mockMap;
+        const mapInstance = window._mapboxInstance || mockMap;
 
         // Add the geocoder to the container if ref is still valid
         if (geocoderContainerRef.current) {
@@ -188,16 +188,19 @@ const Landing = () => {
         }
 
         // When user selects a result, redirect to site finder with the location
-        geocoder.on("result", (e: { result: { center?: [number, number] } }) => {
-          if (e.result && e.result.center) {
-            const [lng, lat] = e.result.center;
-            window.location.href = `/site-finder?lng=${lng}&lat=${lat}`;
+        geocoder.on(
+          "result",
+          (e: { result: { center?: [number, number] } }) => {
+            if (e.result && e.result.center) {
+              const [lng, lat] = e.result.center;
+              window.location.href = `/site-finder?lng=${lng}&lat=${lat}`;
+            }
           }
-        });
+        );
 
         // Apply styling to geocoder elements
         styleGeocoderElements();
-        
+
         setGeocoderAdded(true);
       } catch (error) {
         console.warn("Error adding geocoder to landing page:", error);
@@ -208,13 +211,14 @@ const Landing = () => {
     // Create a fallback input that looks like the geocoder but is simpler
     const createFallbackInput = (): void => {
       if (!geocoderContainerRef.current) return;
-      
+
       // Only create fallback if container is empty
       if (!geocoderContainerRef.current.firstChild) {
         try {
           // Create a standalone DOM element for the geocoder
           const standaloneContainer = document.createElement("div");
-          standaloneContainer.className = "mapboxgl-ctrl-geocoder mapboxgl-ctrl";
+          standaloneContainer.className =
+            "mapboxgl-ctrl-geocoder mapboxgl-ctrl";
 
           // Create input field
           const inputEl = document.createElement("input");
@@ -243,12 +247,20 @@ const Landing = () => {
           });
 
           // Responsive border radius
-          if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+          if (typeof window !== "undefined" && window.innerWidth >= 768) {
             standaloneContainer.style.borderRadius = "12px";
-            standaloneContainer.style.setProperty("height", "64px", "important");
+            standaloneContainer.style.setProperty(
+              "height",
+              "64px",
+              "important"
+            );
           } else {
             standaloneContainer.style.borderRadius = "8px";
-            standaloneContainer.style.setProperty("height", "47px", "important");
+            standaloneContainer.style.setProperty(
+              "height",
+              "47px",
+              "important"
+            );
           }
 
           // Input styles
@@ -256,8 +268,14 @@ const Landing = () => {
           inputEl.style.width = "100%";
           inputEl.style.border = "none";
           inputEl.style.color = "#6B7280";
-          inputEl.style.fontSize = typeof window !== 'undefined' && window.innerWidth >= 768 ? "18px" : "16px";
-          inputEl.style.height = typeof window !== 'undefined' && window.innerWidth >= 768 ? "64px" : "47px";
+          inputEl.style.fontSize =
+            typeof window !== "undefined" && window.innerWidth >= 768
+              ? "18px"
+              : "16px";
+          inputEl.style.height =
+            typeof window !== "undefined" && window.innerWidth >= 768
+              ? "64px"
+              : "47px";
           inputEl.style.backgroundColor = "transparent";
 
           // Remove border on focus
@@ -333,7 +351,7 @@ const Landing = () => {
       const geocoderContainer = geocoderContainerRef.current?.querySelector(
         ".mapboxgl-ctrl-geocoder"
       ) as HTMLElement | null;
-      
+
       if (geocoderContainer) {
         // Container styles
         geocoderContainer.style.width = "100%";
@@ -361,7 +379,9 @@ const Landing = () => {
         }
 
         // Set placeholder text and style
-        const inputEl = geocoderContainer.querySelector("input") as HTMLInputElement | null;
+        const inputEl = geocoderContainer.querySelector(
+          "input"
+        ) as HTMLInputElement | null;
         if (inputEl) {
           inputEl.placeholder = "Enter an address, city or ZIP code";
           inputEl.style.padding = "20px";
@@ -378,7 +398,7 @@ const Landing = () => {
             geocoderContainer.style.border = "1px solid #e0e0e0";
           });
 
-          if (typeof window !== 'undefined' && window.innerWidth >= 768) {
+          if (typeof window !== "undefined" && window.innerWidth >= 768) {
             inputEl.style.setProperty("height", "64px", "important");
             inputEl.style.fontSize = "18px";
           } else {
@@ -388,7 +408,9 @@ const Landing = () => {
         }
 
         // Style the suggestions dropdown
-        const suggestionsEl = geocoderContainer.querySelector(".suggestions") as HTMLElement | null;
+        const suggestionsEl = geocoderContainer.querySelector(
+          ".suggestions"
+        ) as HTMLElement | null;
         if (suggestionsEl) {
           suggestionsEl.style.zIndex = "1000";
           suggestionsEl.style.width = "100%";
@@ -461,14 +483,14 @@ const Landing = () => {
     if (!geocoderAdded && geocoderContainerRef.current) {
       // Always create the fallback input first to ensure something is visible immediately
       createFallbackInput();
-      
+
       // Then try to initialize the actual geocoder
       initializeGeocoder();
-      
+
       // Set up all event listeners for potential later initialization
       window.addEventListener(MAP_READY_EVENT, initializeGeocoder);
       window.addEventListener("load", initializeGeocoder);
-      
+
       // Also try once more shortly after initial render
       // This shorter timeout is a backup in case the first attempt fails
       requestAnimationFrame(() => {
@@ -485,21 +507,37 @@ const Landing = () => {
   }, [geocoderAdded]);
 
   return (
-    <section id="home-section" className="pb-8 sm:pb-16">
+    <section
+      id="home-section"
+      className="pb-8 sm:pb-16"
+      style={{
+        background: "linear-gradient(to bottom, #F7F8FA 0%, #EFF6FF 100%)",
+      }}
+    >
       <div className="container mx-auto px-4 pt-0 sm:pt-10">
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <div
             className="col-span-6 flex flex-col justify-center"
             style={{ padding: "5.82% 0" }}
           >
-            <h2 className="text-h2 font-bold text-mid dark:text-white text-start hidden sm:block">
+            <h2 className="text-h2 font-bold text-primary dark:text-white text-start hidden sm:block">
               Find the <span className="text-brand">best sites</span> for your
               Clinical Trials!
             </h2>
-            <h3 className="text-28 font-semibold text-mid dark:text-white text-start mb-5 block sm:hidden">
+            <h3 className="text-28 font-semibold text-primary dark:text-white text-start mb-5 block sm:hidden">
               Find the <span className="text-brand">best sites</span> for your
               Clinical Trials!
             </h3>
+            <p className="text-body font-normal text-primary dark:text-white/50 mt-4 hidden sm:block">
+              Streamline site selection with our comprehensive database of trial
+              sites, featuring demographics, performance metrics, and AI-powered
+              matching.
+            </p>
+            <p className="text-body-sm font-normal text-primary dark:text-white/50 block sm:hidden">
+              Streamline site selection with our comprehensive database of trial
+              sites, featuring demographics, performance metrics, and AI-powered
+              matching.
+            </p>
 
             {/* Image shown only on small screens */}
             <div className="block sm:hidden">
@@ -516,7 +554,12 @@ const Landing = () => {
                 ref={geocoderContainerRef}
                 className="geocoder-container w-full"
                 style={{
-                  minHeight: typeof window !== 'undefined' ? (window.innerWidth >= 768 ? "64px" : "47px") : "47px",
+                  minHeight:
+                    typeof window !== "undefined"
+                      ? window.innerWidth >= 768
+                        ? "64px"
+                        : "47px"
+                      : "47px",
                 }}
               ></div>
             </div>
@@ -528,6 +571,10 @@ const Landing = () => {
               src="/images/Landing/banner-image.png"
               alt="Clinical trials illustration"
               className="w-auto h-auto max-w-full"
+              style={{
+                background:
+                  "linear-gradient(to bottom, #F7F8FA 0%, #EFF6FF 100%)",
+              }}
             />
           </div>
         </div>
