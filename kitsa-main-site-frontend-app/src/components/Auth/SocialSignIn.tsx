@@ -10,6 +10,11 @@ const SocialSignIn = () => {
   const redirectPath = searchParams.get("redirect") || window.location.pathname;
 
   const handleSocialSignIn = (provider: string) => {
+    // Log to see what values are actually being used
+    console.log('Current path:', window.location.pathname);
+    console.log('Redirect path:', redirectPath);
+    console.log('Window location:', window.location.href);
+
     signIn(provider, {
       callbackUrl: redirectPath.startsWith("/")
         ? redirectPath

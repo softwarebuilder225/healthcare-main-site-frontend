@@ -3,6 +3,11 @@ import NextAuth from "next-auth/next";
 import FacebookProvider from "next-auth/providers/facebook";
 import GoogleProvider from "next-auth/providers/google";
 
+// Log environment variables to verify they're loading
+console.log('Environment check in NextAuth:');
+console.log('NEXTAUTH_URL:', process.env.NEXTAUTH_URL);
+console.log('NODE_ENV:', process.env.NODE_ENV);
+
 const handler = NextAuth({
   providers: [
     FacebookProvider({
@@ -21,12 +26,22 @@ const handler = NextAuth({
   debug: true,
   callbacks: {
     async redirect({ url, baseUrl }) {
-      console.log("baseUrl in callback: ", baseUrl);
+      console.log('Redirect callback triggered:');
+      console.log('URL:', url);
+      console.log('Base URL:', baseUrl);
+      console.log('NEXTAUTH_URL:', process.env.NEXTAUTH_URL);
+
+      // Start with a proper baseUrl
+      const properBaseUrl = process.env.NEXTAUTH_URL || baseUrl;
+      console.log('Using base URL:', properBaseUrl);
 
       // Handle redirect URLs more effectively
       if (url.startsWith("/")) {
-        return `${baseUrl}${url}`;
-      } else if (url.startsWith(baseUrl)) {
+        const finalUrl = `${properBaseUrl}${url}`;
+        console.log('Redirecting to:', finalUrl);
+        return finalUrl;
+      } else if (url.startsWith(properBaseUrl)) {  // If the URL is already using the proper domain, return it as-is
+        console.log('URL already has correct base, keeping as:', url);
         return url;
       }
 
@@ -37,13 +52,13 @@ const handler = NextAuth({
 
         if (redirect) {
           const decodedRedirect = decodeURIComponent(redirect);
-          return `${baseUrl}${decodedRedirect}`;
+          return `${properBaseUrl}${decodedRedirect}`;
         }
       } catch (e) {
         console.error("Error parsing URL in redirect callback:", e);
       }
 
-      return baseUrl;
+      return properBaseUrl;
     },
     async session({ session, token }) {
       // Add role to the session
