@@ -12,7 +12,7 @@ import BenefitsSection from "./HowtoHelp";
 
 export default function Home() {
   console.log("ENV::: ", process.env.NODE_ENV);
-  console.log('$$$$$$$$$$$$$$$', process.env.NODE_ENV === "production", process.env.NEXTAUTH_URL)
+  console.log('$$$$$$$$$$$$$$$', process.env.NODE_ENV === "production", process.env.NEXT_PUBLIC_NEXTAUTH_URL)
   return (
     <main>
       <HomeSection />
