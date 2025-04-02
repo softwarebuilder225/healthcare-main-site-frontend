@@ -263,135 +263,145 @@ const BenefitsSection = () => {
   );
 
   return (
-    <section className="py-16 max-w-6xl mx-auto px-4">
-      <div className="text-center mb-12">
-        <h2 className="text-h2 font-bold text-primary mb-2">
-          How can we help you
-        </h2>
-        <p className="text-secondary max-w-2xl mx-auto">
-          Kitsa bridges the gap between sponsors and sites, making clinical
-          trials more accessible.
-        </p>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-8">
-        {/* Sponsor Benefits */}
-        <div className="border border-gray-200 rounded-lg p-8">
-          <div className="flex items-center mb-6">
-            <div className="w-10 h-10 flex items-center justify-center bg-blue-100 rounded-full mr-3">
-              {trophyIcon}
-            </div>
-            <div>
-              <h3 className="text-body-lg font-semibold">Sponsor Benefits</h3>
-              <p className="text-secondary text-sm">
-                Streamline your trial setup process
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-6">
-            {sponsorBenefits.map((benefit) => (
-              <div key={benefit.id} className="flex items-start">
-                <div className="mt-1 mr-3 flex-shrink-0">{benefit.icon}</div>
-                <div>
-                  <h4 className="text-body-sm font-medium text-primary">
-                    {benefit.title}
-                  </h4>
-                  <p className="text-body-sm text-tertiary">
-                    {benefit.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-6">
-            <a
-              href="#"
-              className="text-blue-600 font-medium inline-flex items-center hover:underline"
-            >
-              Learn More
-              <svg
-                className="ml-1 h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M5 12H19"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M12 5L19 12L12 19"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </a>
-          </div>
+    <section className="py-16">
+      <div className="container mx-auto px-4">
+        <div className="text-center mb-12">
+          <h2 className="text-h2 font-bold text-primary mb-2">
+            How can we help you
+          </h2>
+          <p className="text-secondary max-w-2xl mx-auto">
+            Kitsa bridges the gap between sponsors and sites, making clinical
+            trials more accessible.
+          </p>
         </div>
 
-        {/* Site Benefits */}
-        <div className="border border-gray-200 rounded-lg p-8">
-          <div className="flex items-center mb-6">
-            <div className="w-10 h-10 flex items-center justify-center bg-green-100 rounded-full mr-3">
-              {hospitalIcon}
-            </div>
-            <div>
-              <h3 className="text-body-lg font-semibold">Site Benefits</h3>
-              <p className="text-secondary text-sm">
-                Maximize your research potential
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-6">
-            {siteBenefits.map((benefit) => (
-              <div key={benefit.id} className="flex items-start">
-                <div className="mt-1 mr-3 flex-shrink-0">{benefit.icon}</div>
-                <div>
-                  <h4 className="text-body-sm font-medium text-primary">
-                    {benefit.title}
-                  </h4>
-                  <p className="text-sm text-tertiary">{benefit.description}</p>
-                </div>
+        <div className="grid md:grid-cols-2 gap-8">
+          {/* Sponsor Benefits */}
+          <div
+            className="border border-gray-200 rounded-lg p-8"
+            style={{ maxWidth: "584px", justifySelf: "end" }}
+          >
+            <div className="flex items-center mb-6">
+              <div className="w-10 h-10 flex items-center justify-center bg-blue-100 rounded-full mr-3">
+                {trophyIcon}
               </div>
-            ))}
+              <div>
+                <h3 className="text-body-lg font-semibold">Sponsor Benefits</h3>
+                <p className="text-secondary text-sm">
+                  Streamline your trial setup process
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              {sponsorBenefits.map((benefit) => (
+                <div key={benefit.id} className="flex items-start">
+                  <div className="mt-1 mr-3 flex-shrink-0">{benefit.icon}</div>
+                  <div>
+                    <h4 className="text-body-sm font-medium text-primary">
+                      {benefit.title}
+                    </h4>
+                    <p className="text-body-sm text-tertiary">
+                      {benefit.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6">
+              <a
+                href="#"
+                className="text-blue-600 font-medium inline-flex items-center hover:underline"
+              >
+                Learn More
+                <svg
+                  className="ml-1 h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M5 12H19"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M12 5L19 12L12 19"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </a>
+            </div>
           </div>
 
-          <div className="mt-6">
-            <a
-              href="#"
-              className="text-blue-600 font-medium inline-flex items-center hover:underline"
-            >
-              Learn More
-              <svg
-                className="ml-1 h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
+          {/* Site Benefits */}
+          <div
+            className="border border-gray-200 rounded-lg p-8"
+            style={{ maxWidth: "584px" }}
+          >
+            <div className="flex items-center mb-6">
+              <div className="w-10 h-10 flex items-center justify-center bg-green-100 rounded-full mr-3">
+                {hospitalIcon}
+              </div>
+              <div>
+                <h3 className="text-body-lg font-semibold">Site Benefits</h3>
+                <p className="text-secondary text-sm">
+                  Maximize your research potential
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              {siteBenefits.map((benefit) => (
+                <div key={benefit.id} className="flex items-start">
+                  <div className="mt-1 mr-3 flex-shrink-0">{benefit.icon}</div>
+                  <div>
+                    <h4 className="text-body-sm font-medium text-primary">
+                      {benefit.title}
+                    </h4>
+                    <p className="text-sm text-tertiary">
+                      {benefit.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-6">
+              <a
+                href="#"
+                className="text-blue-600 font-medium inline-flex items-center hover:underline"
               >
-                <path
-                  d="M5 12H19"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M12 5L19 12L12 19"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </a>
+                Learn More
+                <svg
+                  className="ml-1 h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M5 12H19"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M12 5L19 12L12 19"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </a>
+            </div>
           </div>
         </div>
       </div>

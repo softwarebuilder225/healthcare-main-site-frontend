@@ -23,13 +23,13 @@ const FeaturedSites = () => {
         },
       },
       {
-        breakpoint: 800,
+        breakpoint: 1080,
         settings: {
           slidesToShow: 2,
         },
       },
       {
-        breakpoint: 450,
+        breakpoint: 720,
         settings: {
           slidesToShow: 1,
         },
@@ -92,8 +92,8 @@ const FeaturedSites = () => {
   ];
 
   return (
-    <section id="featured-sites-section" className="py-8 px-4 md:py-16 md:px-8">
-      <div className="container mx-auto max-w-screen-xl">
+    <section id="featured-sites-section" className="py-8 md:py-16">
+      <div className="container mx-auto px-4">
         <div className="mb-10">
           <h2 className="text-h2 font-bold text-primary mb-2">
             Featured Sites
@@ -110,14 +110,14 @@ const FeaturedSites = () => {
                   className="bg-white overflow-hidden border border-gray-200"
                   style={{
                     height: "430px",
-                    width: "364px",
+                    maxWidth: "364px", // Changed from width: "364px" to maxWidth: "430px"
                     borderRadius: "8px",
                     margin: "0 auto",
                   }}
                 >
                   <div
                     className="relative"
-                    style={{ height: "170px", width: "364px" }}
+                    style={{ height: "170px", width: "100%" }} // Changed from width: "364px" to width: "100%"
                   >
                     <Image
                       src={site.imgSrc}
