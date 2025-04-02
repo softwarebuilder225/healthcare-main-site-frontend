@@ -22,7 +22,7 @@ const handler = NextAuth({
       }
     }),
   ],
-  secret: process.env.AUTH_SECRET,
+  secret: process.env.NEXT_PUBLIC_AUTH_SECRET,
   callbacks: {
     async session({ session, token }) {
       // Add role to the session
