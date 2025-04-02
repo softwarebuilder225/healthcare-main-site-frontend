@@ -78,6 +78,17 @@ const handler = NextAuth({
   pages: {
     signIn: "/", // Your sign-in modal is on the homepage
   },
+  logger: {
+    error: (code, ...message) => {
+      console.error(code, message)
+    },
+    warn(code) {
+      log.warn(code)
+    },
+    debug(code, metadata) {
+      log.debug(code, metadata)
+    }
+  }
 });
 
 export { handler as GET, handler as POST };
