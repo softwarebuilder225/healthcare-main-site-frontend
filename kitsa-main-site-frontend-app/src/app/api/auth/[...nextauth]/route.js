@@ -3,46 +3,38 @@ import NextAuth from "next-auth/next";
 import FacebookProvider from "next-auth/providers/facebook";
 import GoogleProvider from "next-auth/providers/google";
 
-// Log environment variables to verify they're loading
-console.log('Environment check in NextAuth:');
-console.log('NEXTAUTH_URL:', process.env.NEXTAUTH_URL);
-console.log('NODE_ENV:', process.env.NODE_ENV);
-
 const handler = NextAuth({
-  site: process.env.NEXTAUTH_URL,
   providers: [
     FacebookProvider({
       clientId: process.env.FACEBOOK_ID,
       clientSecret: process.env.FACEBOOK_SECRET,
     }),
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+      clientSecret: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET,
     }),
   ],
   // secret: process.env.NEXTAUTH_SECRET,
   // debug: process.env.NODE_ENV !== "production",
-  // secret: process.env.NEXTAUTH_SECRET || process.env.NEXT_PUBLIC_NEXTAUTH_SECRET,
-  secret: "brg9hPqwXtKAjFhTvMDVVdmTGupTHX6gKX7+BdHNvwM=",
+  secret:
+    process.env.NEXTAUTH_SECRET ||
+    "brg9hPqwXtKAjFhTvMDVVdmTGupTHX6gKX7+BdHNvwM=",
+  // secret: "brg9hPqwXtKAjFhTvMDVVdmTGupTHX6gKX7+BdHNvwM=",
   debug: true,
   callbacks: {
     async redirect({ url, baseUrl }) {
-      console.log('Redirect callback triggered:');
-      console.log('URL:', url);
-      console.log('Base URL:', baseUrl);
-      console.log('NEXTAUTH_URL:', process.env.NEXTAUTH_URL);
-
       // Start with a proper baseUrl
-      const properBaseUrl = process.env.NEXTAUTH_URL || baseUrl;
-      console.log('Using base URL:', properBaseUrl);
+      const properBaseUrl = process.env.NEXT_PUBLIC_NEXTAUTH_URL || baseUrl;
+      console.log("Using base URL:", properBaseUrl);
 
       // Handle redirect URLs more effectively
       if (url.startsWith("/")) {
         const finalUrl = `${properBaseUrl}${url}`;
-        console.log('Redirecting to:', finalUrl);
+        console.log("Redirecting to:", finalUrl);
         return finalUrl;
-      } else if (url.startsWith(properBaseUrl)) {  // If the URL is already using the proper domain, return it as-is
-        console.log('URL already has correct base, keeping as:', url);
+      } else if (url.startsWith(properBaseUrl)) {
+        // If the URL is already using the proper domain, return it as-is
+        console.log("URL already has correct base, keeping as:", url);
         return url;
       }
 

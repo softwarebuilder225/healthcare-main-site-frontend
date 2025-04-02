@@ -11,7 +11,6 @@ import GetInTouch from "@/app/(site)/Home/GetInTouch";
 import BenefitsSection from "./HowtoHelp";
 
 export default function Home() {
-  console.log("ENV::: ", process.env.NODE_ENV);
   return (
     <main>
       <HomeSection />
