@@ -7,13 +7,19 @@ const SocialSignIn = () => {
   const searchParams = useSearchParams();
 
   // Get the redirect path from the URL if it exists
-  const redirectPath = searchParams.get("redirect") || window.location.pathname;
+  const redirectPath = searchParams.get("redirect");
+
+  const baseUrl =
+    process.env.NODE_ENV === "production"
+      ? "https://dev.kitsa.site"
+      : "http://localhost:3000";
 
   const handleSocialSignIn = (provider: string) => {
     signIn(provider, {
-      callbackUrl: redirectPath.startsWith("/")
-        ? redirectPath
-        : `/${redirectPath}`,
+      callbackUrl:
+        redirectPath && redirectPath?.startsWith("/")
+          ? `${baseUrl}${redirectPath}`
+          : `${baseUrl}`,
     });
   };
 

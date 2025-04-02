@@ -33,8 +33,7 @@ const handler = NextAuth({
     },
     async redirect({ url, baseUrl }) {
       // Explicitly handle the redirect to ensure proper callback URLs
-      // return url.startsWith(baseUrl) ? url : baseUrl;
-      return "https://dev.kitsa.site";
+      return url.startsWith(baseUrl) ? url : baseUrl;
     }
   },
   pages: {
