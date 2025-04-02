@@ -9,7 +9,9 @@ phases:
       - npm install -g aws-cdk
       - pip install -r requirements.txt
       - cd kitsa-main-site-frontend-app
+      - rm -rf node_module
       - npm install --legacy-peer-deps
+      - npm list --depth=0
       - NODE_OPTIONS="--max-old-space-size=8192"
       - cd ..
   build:
