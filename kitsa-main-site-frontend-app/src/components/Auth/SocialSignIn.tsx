@@ -14,6 +14,14 @@ const SocialSignIn = () => {
       ? "https://dev.kitsa.site"
       : "http://localhost:3000";
 
+  console.log('baseUrl: ', baseUrl)
+  console.log('redirectPath: ', redirectPath)
+  const callbackUrl = redirectPath && redirectPath?.startsWith("/")
+  ? `${baseUrl}${redirectPath}`
+  : `${baseUrl}`;
+
+  console.log('callbackUrl: ', callbackUrl)
+
   const handleSocialSignIn = (provider: string) => {
     signIn(provider, {
       callbackUrl:
