@@ -13,6 +13,7 @@ import BenefitsSection from "./HowtoHelp";
 export default function Home() {
   console.log("ENV::: ", process.env.NODE_ENV);
   console.log('$$$$$$$$$$$$$$$', process.env.NODE_ENV === "production", process.env.NEXT_PUBLIC_NEXTAUTH_URL)
+  console.log('&&&&&&&&&&&', process.env.GOOGLE_CLIENT_SECRET, process.env.GOOGLE_CLIENT_ID)
   return (
     <main>
       <HomeSection />
