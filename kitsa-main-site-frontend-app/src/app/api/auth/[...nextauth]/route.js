@@ -69,10 +69,7 @@ const handler = NextAuth({
       
       // Always prioritize NEXTAUTH_URL when in production
       const environment = process.env.NODE_ENV;
-      const properBaseUrl = 
-        environment === "development" && process.env.NEXT_PUBLIC_NEXTAUTH_URL
-          ? process.env.NEXT_PUBLIC_NEXTAUTH_URL 
-          : baseUrl;
+      const properBaseUrl = process.env.NEXT_PUBLIC_NEXTAUTH_URL;
       
       console.log(`Environment: ${environment}, Using base URL: ${properBaseUrl}`);
     
