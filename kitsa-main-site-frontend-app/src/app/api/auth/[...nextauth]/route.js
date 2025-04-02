@@ -11,8 +11,8 @@ const handler = NextAuth({
       clientSecret: process.env.FACEBOOK_SECRET,
     }),
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID || "909069341921-okqvupjd40ssjknnmn5bkq8cjubokk8m.apps.googleusercontent.com",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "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",
+      clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
       authorization: {
         params: {
           prompt: "consent",
@@ -22,7 +22,7 @@ const handler = NextAuth({
       }
     }),
   ],
-  secret: process.env.AUTH_SECRET || process.env.NEXT_PUBLIC_AUTH_SECRET,
+  secret: process.env.AUTH_SECRET,
   callbacks: {
     async session({ session, token }) {
       // Add role to the session
