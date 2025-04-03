@@ -91,29 +91,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAuthenticated(true);
       setUser(userData);
       localStorage.setItem("user-data", JSON.stringify(userData));
-
+  
       // Check for redirect parameter
       const urlParams = new URLSearchParams(window.location.search);
       const redirectTo = urlParams.get("redirect");
-
+  
       if (redirectTo) {
         const decodedRedirect = decodeURIComponent(redirectTo);
         router.push(decodedRedirect);
       }
-
+  
       return;
     }
-
+  
     // Get any redirect path from the URL
     const urlParams = new URLSearchParams(window.location.search);
     const redirectTo = urlParams.get("redirect");
+    
+    // Use a hardcoded production URL for the deployed environment
+    const baseUrl = process.env.NODE_ENV === "production" 
+      ? "https://dev.kitsa.site" 
+      : window.location.origin;
+      
+    console.log("Using base URL:", baseUrl);
+    console.log('STAGE: ', process.env.STAGE)
+    
     const callbackUrl = redirectTo
-      ? `${window.location.origin}${decodeURIComponent(redirectTo)}`
-      : window.location.href;
-
+      ? `${baseUrl}${decodeURIComponent(redirectTo)}`
+      : baseUrl;
+  
+    console.log("Login with callbackUrl:", callbackUrl);
+  
     // Existing provider-based login
     try {
-      await signIn(tokenOrProvider, { callbackUrl });
+      await signIn(tokenOrProvider, { 
+        callbackUrl,
+        redirect: true
+      });
     } catch (error) {
       console.error("Sign in error:", error);
     }
