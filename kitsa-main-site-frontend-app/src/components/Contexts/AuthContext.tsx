@@ -112,9 +112,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const baseUrl = process.env.NODE_ENV === "production" 
       ? "https://dev.kitsa.site" 
       : window.location.origin;
-      
-    console.log("Using base URL:", baseUrl);
-    console.log('STAGE: ', process.env.STAGE)
     
     const callbackUrl = redirectTo
       ? `${baseUrl}${decodeURIComponent(redirectTo)}`
