@@ -15,11 +15,6 @@ project_name        = app.node.try_get_context("project_name")
 #Get runtime parameters from context option passed with cdk deploy
 stage = app.node.try_get_context("stage")
 
-nextauth_url_website_dev = app.node.try_get_context("nextauth_url_website_dev")
-nextauth_url_website_stg = app.node.try_get_context("nextauth_url_website_stg")
-nextauth_url_website_web = app.node.try_get_context("nextauth_url_website_web")
-
-
 if stage == "dev":
     allowed_origins = "'*'"
 elif stage == "stg":
@@ -39,7 +34,7 @@ if stage in ['dev', 'stg', 'web']:
                     env             = environment,
                     project_name    = project_name,
                     stage           = stage,
-                    nextauth_url    = f"nextauth_url_website_{stage}",
+                    nextauth_url    = app.node.try_get_context(f"nextauth_url_website_{stage}"),
                     )
 
 
