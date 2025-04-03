@@ -1,17 +1,22 @@
 import { Metadata } from "next";
 
-import PreScreeningMain from "./PreScreening/Main";
-import PreScreeningPatientRecruitment from "./PreScreening/PatientRecruitment";
-import PreScreeningDayZero from "./PreScreening/DayZero";
+import ClinicalTrialSites from "./ClinicalTrialSites";
+import SiteManagementPlatform from "./SiteManagementPlatform";
+import SiteSolutions from "./SiteSolutions";
 
-import ARKClinicalTrial from "./SiteStartup/Main";
-import ARKPatientCare from "./SiteStartup/ARKHelp";
-import ARKHelp from "./SiteStartup/IntegratePatientCare";
-import ARKOurExpertise from "./SiteStartup/OurExpertise";
+// import PreScreeningMain from "./PreScreening/Main";
+// import PreScreeningPatientRecruitment from "./PreScreening/PatientRecruitment";
+// import PreScreeningDayZero from "./PreScreening/DayZero";
+
+// import ARKClinicalTrial from "./SiteStartup/Main";
+// import ARKPatientCare from "./SiteStartup/ARKHelp";
+// import ARKHelp from "./SiteStartup/IntegratePatientCare";
+// import ARKOurExpertise from "./SiteStartup/OurExpertise";
 
 export const metadata: Metadata = {
   title: "Kitsa",
-  description: "Kitsa's AI-powered pre-screening platform connects to your EHR to identify eligible patients quickly, and kickstart your trials from day zero.",
+  description:
+    "Kitsa's AI-powered pre-screening platform connects to your EHR to identify eligible patients quickly, and kickstart your trials from day zero.",
   keywords: [
     "Pre-Screening",
     "Patient Recruitment",
@@ -25,7 +30,8 @@ export const metadata: Metadata = {
     url: "https://kitsa.site",
     type: "website",
     title: "Kitsa",
-    description: "Kitsa's AI-powered pre-screening platform connects to your EHR to identify eligible patients quickly, and kickstart your trials from day zero.",
+    description:
+      "Kitsa's AI-powered pre-screening platform connects to your EHR to identify eligible patients quickly, and kickstart your trials from day zero.",
     images: [],
   },
   alternates: {
@@ -36,14 +42,9 @@ export const metadata: Metadata = {
 function Sites() {
   return (
     <>
-      <PreScreeningMain />
-      <PreScreeningPatientRecruitment />
-      <PreScreeningDayZero />
-
-      <ARKClinicalTrial />
-      <ARKHelp />
-      <ARKPatientCare />
-      <ARKOurExpertise />
+      <ClinicalTrialSites />
+      <SiteManagementPlatform />
+      <SiteSolutions />
     </>
   );
 }

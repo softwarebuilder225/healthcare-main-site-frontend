@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import Home from "@/app/(site)/Home";
+import Home from "@/app/(site)/home";
 
 export const metadata: Metadata = {
   title: "Kitsa",

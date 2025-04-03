@@ -107,7 +107,7 @@ const FeaturedSites = () => {
             {sites.map((site) => (
               <div key={site.id} className="px-3">
                 <div
-                  className="bg-white overflow-hidden border border-gray-200"
+                  className="bg-white overflow-hidden border border-secondary-50 rounded-lg"
                   style={{
                     minHeight: "434px",
                     maxWidth: "364px",

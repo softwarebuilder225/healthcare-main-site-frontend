@@ -278,11 +278,11 @@ const BenefitsSection = () => {
         <div className="grid md:grid-cols-2 gap-8">
           {/* Sponsor Benefits */}
           <div
-            className="border border-gray-200 rounded-lg p-8"
+            className="border border-secondary-100 rounded-[16px] p-8"
             style={{ maxWidth: "584px", justifySelf: "end" }}
           >
             <div className="flex items-center mb-6">
-              <div className="w-10 h-10 flex items-center justify-center bg-blue-100 rounded-full mr-3">
+              <div className="w-10 h-10 flex items-center justify-center bg-primary-50 rounded-lg mr-3">
                 {trophyIcon}
               </div>
               <div>
@@ -295,7 +295,7 @@ const BenefitsSection = () => {
 
             <div className="space-y-6">
               {sponsorBenefits.map((benefit) => (
-                <div key={benefit.id} className="flex items-start">
+                <div key={benefit.id} className="flex items-start px-2">
                   <div className="mt-1 mr-3 flex-shrink-0">{benefit.icon}</div>
                   <div>
                     <h4 className="text-body-sm font-medium text-primary">
@@ -342,11 +342,11 @@ const BenefitsSection = () => {
 
           {/* Site Benefits */}
           <div
-            className="border border-gray-200 rounded-lg p-8"
+            className="border border-secondary-100 rounded-[16px] p-8"
             style={{ maxWidth: "584px" }}
           >
             <div className="flex items-center mb-6">
-              <div className="w-10 h-10 flex items-center justify-center bg-green-100 rounded-full mr-3">
+              <div className="w-10 h-10 flex items-center justify-center bg-primary-50 rounded-lg mr-3">
                 {hospitalIcon}
               </div>
               <div>
@@ -359,7 +359,7 @@ const BenefitsSection = () => {
 
             <div className="space-y-6">
               {siteBenefits.map((benefit) => (
-                <div key={benefit.id} className="flex items-start">
+                <div key={benefit.id} className="flex items-start px-2">
                   <div className="mt-1 mr-3 flex-shrink-0">{benefit.icon}</div>
                   <div>
                     <h4 className="text-body-sm font-medium text-primary">

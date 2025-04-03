@@ -1,9 +1,9 @@
 "use client";
 
-import HomeSection from "@/app/(site)/Home/Landing";
-// import OurApproach from "@/app/(site)/Home/OurApproach";
+import HomeSection from "@/app/(site)/home/Landing";
 import FeaturedSites from "./FeaturedSites";
-import GetInTouch from "@/app/(site)/Home/GetInTouch";
+import GetInTouch from "@/app/(site)/home/GetInTouch";
+// import OurApproach from "@/app/(site)/Home/OurApproach";
 // import Discover from "@/app/(site)/Home/Discover";
 // import OurTechnology from "./OurTechnology";
 // import ClinicalTrialRecruitment from "./ClinicalTrialRecruitment";
