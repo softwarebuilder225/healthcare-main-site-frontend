@@ -277,10 +277,7 @@ const BenefitsSection = () => {
 
         <div className="grid md:grid-cols-2 gap-8">
           {/* Sponsor Benefits */}
-          <div
-            className="border border-secondary-100 rounded-[16px] p-8"
-            style={{ maxWidth: "584px", justifySelf: "end" }}
-          >
+          <div className="border border-secondary-100 rounded-[16px] p-8">
             <div className="flex items-center mb-6">
               <div className="w-10 h-10 flex items-center justify-center bg-primary-50 rounded-lg mr-3">
                 {trophyIcon}
@@ -341,10 +338,7 @@ const BenefitsSection = () => {
           </div>
 
           {/* Site Benefits */}
-          <div
-            className="border border-secondary-100 rounded-[16px] p-8"
-            style={{ maxWidth: "584px" }}
-          >
+          <div className="border border-secondary-100 rounded-[16px] p-8 w-full">
             <div className="flex items-center mb-6">
               <div className="w-10 h-10 flex items-center justify-center bg-primary-50 rounded-lg mr-3">
                 {hospitalIcon}

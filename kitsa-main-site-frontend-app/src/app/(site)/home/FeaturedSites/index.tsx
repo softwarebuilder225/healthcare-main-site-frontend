@@ -9,7 +9,7 @@ const FeaturedSites = () => {
   const settings = {
     dots: false,
     infinite: true,
-    slidesToShow: 3,
+    slidesToShow: 4,
     slidesToScroll: 1,
     arrows: false,
     autoplay: true,
@@ -17,19 +17,25 @@ const FeaturedSites = () => {
     cssEase: "linear",
     responsive: [
       {
-        breakpoint: 1200,
+        breakpoint: 1400,
+        settings: {
+          slidesToShow: 4,
+        },
+      },
+      {
+        breakpoint: 1300,
         settings: {
           slidesToShow: 3,
         },
       },
       {
-        breakpoint: 1080,
+        breakpoint: 980,
         settings: {
           slidesToShow: 2,
         },
       },
       {
-        breakpoint: 720,
+        breakpoint: 500,
         settings: {
           slidesToShow: 1,
         },
@@ -102,10 +108,10 @@ const FeaturedSites = () => {
             Discover top-performing research facilities in your area
           </p>
         </div>
-        <div className="mx-auto md:mx-8">
+        <div className="mx-auto">
           <Slider ref={sliderRef} {...settings}>
             {sites.map((site) => (
-              <div key={site.id} className="px-3">
+              <div key={site.id}>
                 <div
                   className="bg-white overflow-hidden border border-secondary-50 rounded-lg"
                   style={{
