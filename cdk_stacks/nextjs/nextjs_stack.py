@@ -22,6 +22,7 @@ class nextjs_stack(Stack):
                  construct_id: str,
                  project_name: str,
                  stage: str,
+                 nextauth_url: str,
                  **kwargs) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
@@ -121,7 +122,8 @@ class nextjs_stack(Stack):
                                   "PORT": "3000",
                                   "PROJECT_NAME": project_name,
                                   "STAGE": stage,
-                                  "REGION": env_region
+                                  "REGION": env_region,
+                                  "NEXTAUTH_URL": nextauth_url
                                 },
             port_mappings   =   [
                                 _ecs.PortMapping(

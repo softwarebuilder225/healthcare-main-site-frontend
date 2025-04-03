@@ -31,9 +31,10 @@ if stage in ['dev', 'stg', 'web']:
 
     nextjs_stack = nextjs_stack(app,
                     project_name + "-main-site-frontend-nextjs-stack-" + stage,
-                    env             =environment,
+                    env             = environment,
                     project_name    = project_name,
                     stage           = stage,
+                    nextauth_url    = app.node.try_get_context(f"nextauth_url_website_{stage}"),
                     )
 
 
