@@ -1,12 +1,17 @@
 import { Metadata } from "next";
 
-import SiteSelectionMain from "./SiteSelection/Main";
-import FindRightSites from "./SiteSelection/FindRightSites";
-import SelectRightSite from "./SiteSelection/SelectRightSite";
-import ProtocolFeasibilityMain from "./ProtocolFeasibility/Main";
-import OptimizeTrial from "./ProtocolFeasibility/OptimizeTrial";
-import Kitsa from "./ProtocolFeasibility/Kitsa";
-import PartnerWithKitsa from "./PartnerWithKitsa";
+import Finds from "./Find";
+import InsightsByNumbers from "./Insights";
+import InSites from "./InSites";
+import Keys from "./Keys";
+
+// import SiteSelectionMain from "./SiteSelection/Main";
+// import FindRightSites from "./SiteSelection/FindRightSites";
+// import SelectRightSite from "./SiteSelection/SelectRightSite";
+// import ProtocolFeasibilityMain from "./ProtocolFeasibility/Main";
+// import OptimizeTrial from "./ProtocolFeasibility/OptimizeTrial";
+// import Kitsa from "./ProtocolFeasibility/Kitsa";
+// import PartnerWithKitsa from "./PartnerWithKitsa";
 
 export const metadata: Metadata = {
   title: "Kitsa",
@@ -34,13 +39,10 @@ export const metadata: Metadata = {
 function Sponsors() {
   return (
     <>
-      <SiteSelectionMain />
-      <FindRightSites />
-      <SelectRightSite />
-      <ProtocolFeasibilityMain />
-      <OptimizeTrial />
-      <Kitsa />
-      <PartnerWithKitsa />
+      <Finds />
+      <InsightsByNumbers />
+      <InSites />
+      <Keys />
     </>
   );
 }
