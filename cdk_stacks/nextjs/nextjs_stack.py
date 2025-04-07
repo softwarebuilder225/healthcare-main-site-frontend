@@ -41,17 +41,17 @@ class nextjs_stack(Stack):
             vpc_id  =   _ssm.StringParameter.value_from_lookup(self, f'/{project_name}/{stage}/cdk/kitsa_pre_cicd_infra/vpc_id'))
 
         # Security Group for accessing resources within VPC
-        next_js_fargate_alb_security_group = _ec2.SecurityGroup.from_security_group_id(
+        next_js_alb_fargate_security_group = _ec2.SecurityGroup.from_security_group_id(
             self,
-            f"{project_name}-msf-nextjs-ssm-fargate-alb-sg-id-{stage}",
+            f"{project_name}-msf-nextjs-ssm-alb-fargate-sg-id-{stage}",
             security_group_id=_ssm.StringParameter.value_for_string_parameter(
                 self, 
-                f'/{project_name}/{stage}/cdk/kitsa_pre_cicd_infra/sg/nextjs/fargate_alb')
+                f"/{project_name}/{stage}/{type}/sg/nextjs/alb_fargate/sg_id")
         )
 
         alb_arn         = _ssm.StringParameter.value_for_string_parameter(self, f'/{project_name}/{stage}/{type}/nextjs/alb/arn')
         alb_dns_name    = _ssm.StringParameter.value_for_string_parameter(self, f'/{project_name}/{stage}/{type}/nextjs/alb/dns_name')
-        alb_sg_id       = _ssm.StringParameter.value_for_string_parameter(self, f"/{project_name}/{stage}/cdk/kitsa_pre_cicd_infra/sg/alb_internet/sg_id")
+        alb_sg_id       = _ssm.StringParameter.value_for_string_parameter(self, f"/{project_name}/{stage}/{type}/sg/nextjs/alb/sg_id")
         acm_arn         = _ssm.StringParameter.value_for_string_parameter(self, f"/{project_name}/{stage}/{type}/acm/arn")
 
 
@@ -199,7 +199,7 @@ class nextjs_stack(Stack):
             cluster             =   kitsa_nextjs_cluster,
             task_definition     =   kitsa_nextjs_fargate_task,
             desired_count       =   2,  # Start with 2 instances
-            security_groups     =   [next_js_fargate_alb_security_group],
+            security_groups     =   [next_js_alb_fargate_security_group],
             assign_public_ip    =   False,
             vpc_subnets         =   _ec2.SubnetSelection(subnet_type=_ec2.SubnetType.PRIVATE_ISOLATED),
             service_name        =   f"{project_name}-msf-nextjs-fargate-service-{stage}",
