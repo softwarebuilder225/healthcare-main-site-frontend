@@ -22,7 +22,6 @@ class nextjs_stack(Stack):
                  construct_id: str,
                  project_name: str,
                  stage: str,
-                 nextauth_url: str,
                  **kwargs) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
@@ -39,6 +38,11 @@ class nextjs_stack(Stack):
             self,
             f"{project_name}-msf-nextjs-stack-vpc-{stage}",
             vpc_id  =   _ssm.StringParameter.value_from_lookup(self, f'/{project_name}/{stage}/cdk/kitsa_pre_cicd_infra/vpc_id'))
+
+        nextauth_url = _ssm.StringParameter.value_for_string_parameter(
+            self,
+            f"/{project_name}/{stage}/website/nextjs/url/auth",
+        )
 
         # Security Group for accessing resources within VPC
         next_js_alb_fargate_security_group = _ec2.SecurityGroup.from_security_group_id(

@@ -19,10 +19,10 @@ if stage == "dev":
     allowed_origins = "'*'"
 elif stage == "stg":
     allowed_origins = "'https://stg.kitsa.site'"
-elif stage == "web":
+elif stage == "prd":
     allowed_origins = "'https://kitsa.site'"
 
-if stage in ['dev', 'stg', 'web']:
+if stage in ['dev', 'stg', 'prd']:
 
     environment = Environment(account=app.node.try_get_context("account_id_" + stage)
                              ,region=app.node.try_get_context("default_region_" + stage)
@@ -33,8 +33,7 @@ if stage in ['dev', 'stg', 'web']:
                     project_name + "-main-site-frontend-nextjs-stack-" + stage,
                     env             = environment,
                     project_name    = project_name,
-                    stage           = stage,
-                    nextauth_url    = app.node.try_get_context(f"nextauth_url_website_{stage}"),
+                    stage           = stage
                     )
 
 

@@ -87,15 +87,12 @@
 
     "account_id_dev"            : "891377210361",
     "default_region_dev"        : "us-east-1",
-    "nextauth_url_website_dev"  : "https://dev.kitsa.site",
     
     "account_id_stg"            : "992382686364",
     "default_region_stg"        : "us-east-1",
-    "nextauth_url_website_stg"  : "https://stg.kitsa.site",
 
-    "account_id_web"            : "145023094903",
-    "default_region_web"        : "us-east-1",
-    "nextauth_url_website_web"  : "https://kitsa.site"
+    "account_id_prd"            : "211125438345",
+    "default_region_prd"        : "us-east-1"
 
   }
 }
