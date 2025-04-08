@@ -224,7 +224,7 @@ const GetInTouch = () => {
     setLoading(true);
 
     try {
-      // Call your Next.js API route
+      // Call your Next.js API route with proper error handling
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
@@ -233,7 +233,16 @@ const GetInTouch = () => {
         body: JSON.stringify(formData),
       });
 
-      const data = await response.json();
+      // Parse the response
+      let data;
+      const contentType = response.headers.get("content-type");
+      if (contentType && contentType.includes("application/json")) {
+        data = await response.json();
+      } else {
+        const text = await response.text();
+        console.log("Response text:", text);
+        data = { message: text };
+      }
 
       if (!response.ok) {
         throw new Error(
@@ -244,7 +253,6 @@ const GetInTouch = () => {
       }
 
       toast.success("Message sent successfully!");
-      setLoading(false);
 
       // Clear form data after successful submission
       setFormData({
@@ -255,12 +263,23 @@ const GetInTouch = () => {
         message: "",
       });
 
+      // Reset touched fields
+      setTouched({
+        name: false,
+        company_name: false,
+        email: false,
+        role: false,
+        message: false,
+      });
+
+      // Optionally redirect
       router.push("/");
     } catch (error) {
       console.error("Error sending message:", error);
       toast.error(
         error instanceof Error ? error.message : "Failed to send message"
       );
+    } finally {
       setLoading(false);
     }
   };
