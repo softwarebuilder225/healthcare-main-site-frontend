@@ -200,7 +200,7 @@ const GetInTouch = () => {
     }
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     // Mark all fields as touched
@@ -223,23 +223,46 @@ const GetInTouch = () => {
 
     setLoading(true);
 
-    fetch("/api/send-email", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(formData),
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        toast.success("Successfully sent!");
-        setLoading(false);
-        router.push("/");
-      })
-      .catch((err) => {
-        toast.error(err.message);
-        setLoading(false);
+    try {
+      // Call your Next.js API route
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
       });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error ||
+            data.message ||
+            "Failed to send message. Please try again later."
+        );
+      }
+
+      toast.success("Message sent successfully!");
+      setLoading(false);
+
+      // Clear form data after successful submission
+      setFormData({
+        name: "",
+        company_name: "",
+        email: "",
+        role: "",
+        message: "",
+      });
+
+      router.push("/");
+    } catch (error) {
+      console.error("Error sending message:", error);
+      toast.error(
+        error instanceof Error ? error.message : "Failed to send message"
+      );
+      setLoading(false);
+    }
   };
 
   return (
