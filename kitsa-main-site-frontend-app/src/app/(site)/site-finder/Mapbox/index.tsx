@@ -71,8 +71,9 @@ const Mapbox = ({
   const [selectedLayer, setSelectedLayer] = useState<string | null>(null);
   const [isLoadingFacilityData, setIsLoadingFacilityData] =
     useState<boolean>(false);
-  const [currentZoom, setCurrentZoom] = useState<number>(0);
   const [clusteringEnabled, setClusteringEnabled] = useState<boolean>(true);
+
+  const cachedFacilityDataRef = useRef<GeoJSON.FeatureCollection | null>(null);
 
   const handleOpenDrawer = useCallback(() => {
     // Set drawer to open (true) instead of toggling
@@ -125,33 +126,6 @@ const Mapbox = ({
     }
   }, []);
 
-  // Function to toggle clustering visibility without full reload
-  const toggleClusteringVisibility = useCallback(
-    (shouldEnableClustering: boolean) => {
-      if (!mapRef.current) return;
-
-      console.log(
-        `Setting cluster visibility: ${
-          shouldEnableClustering ? "visible" : "hidden"
-        }`
-      );
-
-      const clusterLayers = ["base_layer_clusters", "base_layer_cluster_count"];
-
-      // Update visibility of cluster layers
-      clusterLayers.forEach((layerId) => {
-        if (mapRef.current?.getLayer(layerId)) {
-          mapRef.current.setLayoutProperty(
-            layerId,
-            "visibility",
-            shouldEnableClustering ? "visible" : "none"
-          );
-        }
-      });
-    },
-    []
-  );
-
   // Load facility data and make sure it's visible
   const loadFacilityData = useCallback(async () => {
     if (!mapRef.current) return;
@@ -179,6 +153,8 @@ const Mapbox = ({
 
       // Fetch the facility data
       const facilityData = await fetchFacilityData();
+
+      console.log('#################', facilityData)
 
       if (!facilityData) {
         throw new Error("Failed to fetch facility data");
@@ -524,7 +500,6 @@ const Mapbox = ({
     const updateZoomDisplay = () => {
       if (zoomDisplayRef.current && mapRef.current) {
         const zoom = mapRef.current.getZoom();
-        setCurrentZoom(zoom);
         zoomDisplayRef.current.innerHTML = `Zoom: ${zoom.toFixed(2)}`;
       }
     };
@@ -647,7 +622,6 @@ const Mapbox = ({
 
           // Set initial zoom level
           const initialZoom = map.getZoom();
-          setCurrentZoom(initialZoom);
 
           // Set initial clustering state based on zoom level
           const shouldEnableClustering =

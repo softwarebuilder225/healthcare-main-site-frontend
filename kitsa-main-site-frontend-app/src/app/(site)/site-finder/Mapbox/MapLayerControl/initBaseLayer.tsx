@@ -28,6 +28,8 @@ const initBaseLayer = (
 ): void => {
   if (!map.current) return;
 
+  console.log('&&&&&&&&&&&&&&&&&&&&&&&::: ', enableClustering)
+
   // Define facility layer IDs for consistent reference
   const facilityLayerIds = [
     "base_layer",
@@ -469,12 +471,17 @@ const initBaseLayer = (
     // Click outside of features to deselect
     map.current.on("click", (e) => {
       if (!map.current) return;
-
+    
+      // Check if the base_layer exists before querying
+      if (!map.current.getLayer("base_layer")) {
+        return; // Exit early if layer doesn't exist yet
+      }
+    
       // Check if the click didn't hit a feature
       const features = map.current.queryRenderedFeatures(e.point, {
         layers: ["base_layer"],
       });
-
+    
       if (
         features.length === 0 &&
         selectedFeatureRef.current?.id !== undefined
@@ -654,12 +661,17 @@ const initBaseLayer = (
     // Ensure popup is closed and points reset when mouse moves away
     map.current.on("mousemove", (e) => {
       if (!map.current) return;
-
+    
+      // Check if the base_layer exists before querying
+      if (!map.current.getLayer("base_layer")) {
+        return; // Exit early if layer doesn't exist yet
+      }
+    
       // Check if we're hovering over a facility
       const features = map.current.queryRenderedFeatures(e.point, {
         layers: ["base_layer"],
       });
-
+    
       // If not hovering over a feature or cluster, ensure popup is closed
       if (features.length === 0) {
         popup.remove();
