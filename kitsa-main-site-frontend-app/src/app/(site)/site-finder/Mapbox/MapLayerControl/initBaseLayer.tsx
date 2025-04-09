@@ -335,8 +335,8 @@ const initBaseLayer = (
             // Zoom to the cluster
             map.current.easeTo({
               center: coordinates,
-              zoom: zoom + 3,
-              duration: 1500,
+              zoom: zoom + 0.5,
+              // duration: 1500,
               essential: true,
             });
           });

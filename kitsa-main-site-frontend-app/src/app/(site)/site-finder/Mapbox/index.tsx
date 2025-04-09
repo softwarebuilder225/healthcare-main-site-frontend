@@ -55,6 +55,7 @@ const Mapbox = ({
   const facilityDataLoadedRef = useRef<boolean>(false);
   const locationMarkerRef = useRef<mapboxgl.Marker | null>(null);
   const urlParamsProcessedRef = useRef<boolean>(false);
+  const zoomDisplayRef = useRef<HTMLDivElement | null>(null);
 
   const customLayers = useCustomLayers();
 
@@ -66,6 +67,7 @@ const Mapbox = ({
   const [selectedLayer, setSelectedLayer] = useState<string | null>(null);
   const [isLoadingFacilityData, setIsLoadingFacilityData] =
     useState<boolean>(false);
+  const [currentZoom, setCurrentZoom] = useState<number>(0);
 
   const handleOpenDrawer = useCallback(() => {
     // Set drawer to open (true) instead of toggling
@@ -375,6 +377,43 @@ const Mapbox = ({
     }
   }, [findNearbyFacilities]);
 
+  // Function to create zoom level display
+  const createZoomDisplay = useCallback(() => {
+    if (!mapRef.current) return;
+    
+    // Create zoom display container if it doesn't exist
+    if (!zoomDisplayRef.current) {
+      const zoomDisplay = document.createElement('div');
+      zoomDisplay.className = 'zoom-level-display';
+      zoomDisplay.style.position = 'absolute';
+      zoomDisplay.style.bottom = '10px';
+      zoomDisplay.style.left = '10px';
+      zoomDisplay.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
+      zoomDisplay.style.padding = '5px 10px';
+      zoomDisplay.style.borderRadius = '4px';
+      zoomDisplay.style.fontSize = '12px';
+      zoomDisplay.style.fontWeight = 'bold';
+      zoomDisplay.style.boxShadow = '0 1px 5px rgba(0,0,0,0.2)';
+      zoomDisplay.style.zIndex = '999';
+      zoomDisplay.innerHTML = `Zoom: ${mapRef.current.getZoom().toFixed(2)}`;
+      
+      // Append to map container
+      if (mapContainerRef.current) {
+        mapContainerRef.current.appendChild(zoomDisplay);
+        zoomDisplayRef.current = zoomDisplay;
+      }
+    }
+    
+    // Update zoom level display whenever zoom changes
+    mapRef.current.on('zoom', () => {
+      if (zoomDisplayRef.current && mapRef.current) {
+        const zoom = mapRef.current.getZoom();
+        zoomDisplayRef.current.innerHTML = `Zoom: ${zoom.toFixed(2)}`;
+        setCurrentZoom(zoom);
+      }
+    });
+  }, []);
+
   // Initial map setup
   useEffect(() => {
     if (!mapRef.current) {
@@ -443,6 +482,12 @@ const Mapbox = ({
           console.log("Map loaded event fired");
           setMapLoaded(true);
 
+          // Create zoom level display
+          createZoomDisplay();
+          
+          // Set initial zoom level
+          setCurrentZoom(map.getZoom());
+
           // Load facility data after a short delay to ensure map is ready
           setTimeout(() => {
             loadFacilityData();
@@ -464,6 +509,9 @@ const Mapbox = ({
       if (locationMarkerRef.current) {
         locationMarkerRef.current.remove();
       }
+      if (zoomDisplayRef.current && zoomDisplayRef.current.parentNode) {
+        zoomDisplayRef.current.parentNode.removeChild(zoomDisplayRef.current);
+      }
     };
   }, [
     customLayers,
@@ -475,6 +523,7 @@ const Mapbox = ({
     setLayerName,
     setLayerFullData,
     selectedCancerType,
+    createZoomDisplay,
   ]);
 
   // Handle URL changes during runtime
@@ -519,6 +568,9 @@ const Mapbox = ({
         // Reload facility data
         loadFacilityData();
 
+        // Re-create zoom display when style changes
+        createZoomDisplay();
+
         // Re-process URL parameters when style changes, if it hasn't been done
         if (!urlParamsProcessedRef.current) {
           setTimeout(() => {
@@ -538,7 +590,7 @@ const Mapbox = ({
         mapInstance.off("style.load", handleStyleLoad);
       }
     };
-  }, [loadFacilityData, processUrlParameters]);
+  }, [loadFacilityData, processUrlParameters, createZoomDisplay]);
 
   // Handle geocoder visibility when isMobile changes
   useEffect(() => {
