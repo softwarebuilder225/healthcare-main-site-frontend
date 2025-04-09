@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "tunnel": "ssh -i ../kitsa-bastion-host-dev.pem -L 8000:kitsa-fastapi-website-dev.kitsa-website-dev.local:8000 ubuntu@ec2-54-242-239-137.compute-1.amazonaws.com -N",
+    "tunnel": "ssh -i ../kitsa-bastion-host-dev.pem -L 8000:10.1.117.127:8000 ubuntu@ec2-54-242-239-137.compute-1.amazonaws.com -N",
     "dev:tunnel": "concurrently \"npm run tunnel\" \"npm run dev\"",
     "build": "next build",
     "start": "next start",

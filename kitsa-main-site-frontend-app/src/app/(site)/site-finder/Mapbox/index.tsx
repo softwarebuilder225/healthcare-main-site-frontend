@@ -47,7 +47,7 @@ const Mapbox = ({
 }: MapboxProps) => {
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
-  const popupRef = useRef<any>(null);
+  const popupRef = useRef<mapboxgl.Popup | null>(null);
   const selectedFeatureRef = useRef<Feature | null>(null);
   const prevIsMobileRef = useRef<boolean | undefined>(undefined);
   const styleElementRef = useRef<HTMLStyleElement | null>(null);
@@ -88,8 +88,8 @@ const Mapbox = ({
       const facilityJsonData = await response.json();
 
       // Transform the data into GeoJSON format
-      const geoJsonData = {
-        type: "FeatureCollection",
+      const geoJsonData: GeoJSON.FeatureCollection = {
+        type: "FeatureCollection" as const,
         features: (facilityJsonData as FacilityData[])?.map((item) => ({
           type: "Feature",
           id: item.geom_id.toString(),
@@ -181,20 +181,30 @@ const Mapbox = ({
       console.log("Adding facility data to map");
       initBaseLayer(
         mapRef,
-        selectedFeatureRef as any,
-        setSelectedFeature as any,
-        facilityData as any
+        selectedFeatureRef,
+        setSelectedFeature,
+        facilityData
       );
 
       // Additional check to ensure facility layer is visible
       setTimeout(() => {
-        if (mapRef.current && mapRef.current.getLayer("base_layer")) {
-          console.log("Ensuring base_layer is visible");
-          mapRef.current.setLayoutProperty(
-            "base_layer",
-            "visibility",
-            "visible"
-          );
+        if (mapRef.current) {
+          if (mapRef.current.getLayer("base_layer")) {
+            console.log("Ensuring base_layer is visible");
+            mapRef.current.setLayoutProperty(
+              "base_layer",
+              "visibility",
+              "visible"
+            );
+          }
+          if (mapRef.current.getLayer("base_layer_clusters")) {
+            console.log("Ensuring clusters are visible");
+            mapRef.current.setLayoutProperty(
+              "base_layer_clusters",
+              "visibility",
+              "visible"
+            );
+          }
         }
       }, 500);
 
@@ -209,51 +219,59 @@ const Mapbox = ({
   }, [fetchFacilityData]);
 
   // Find facilities near the given coordinates
-  const findNearbyFacilities = useCallback((coordinates: [number, number]) => {
-    if (!mapRef.current) return;
-    
-    try {
-      // Example implementation - you may need to adjust based on your needs
-      console.log(`Looking for facilities near [${coordinates[0]}, ${coordinates[1]}]`);
-      
-      // Check if there's a facility layer
-      if (mapRef.current.getLayer('base_layer')) {
-        // This is a simplistic approach - for a real implementation,
-        // you might want to use turf.js for distance calculations or
-        // make an API call to find nearby facilities
-        
-        // Get features within a radius (in screen pixels)
-        const screenPoint = mapRef.current.project(coordinates);
-        const features = mapRef.current.queryRenderedFeatures([
-          [screenPoint.x - 50, screenPoint.y - 50],
-          [screenPoint.x + 50, screenPoint.y + 50]
-        ], { layers: ['base_layer'] });
-        
-        console.log(`Found ${features.length} nearby facilities`);
-        
-        // If we found a feature, select the first one and open the drawer
-        if (features.length > 0) {
-          const feature = features[0];
-          
-          // Update selected feature
-          setSelectedFeature(feature as any);
-          selectedFeatureRef.current = feature as any;
-          
-          // Set data for the drawer
-          setLayerName(feature.properties?.name || "Nearby Facility");
-          setLayerData(feature.properties || {});
-          setLayerFullData(feature.properties || {});
-          
-          // Open the drawer
-          handleOpenDrawer();
+  const findNearbyFacilities = useCallback(
+    (coordinates: [number, number]) => {
+      if (!mapRef.current) return;
+
+      try {
+        // Example implementation - you may need to adjust based on your needs
+        console.log(
+          `Looking for facilities near [${coordinates[0]}, ${coordinates[1]}]`
+        );
+
+        // Check if there's a facility layer
+        if (mapRef.current.getLayer("base_layer")) {
+          // This is a simplistic approach - for a real implementation,
+          // you might want to use turf.js for distance calculations or
+          // make an API call to find nearby facilities
+
+          // Get features within a radius (in screen pixels)
+          const screenPoint = mapRef.current.project(coordinates);
+          const features = mapRef.current.queryRenderedFeatures(
+            [
+              [screenPoint.x - 50, screenPoint.y - 50],
+              [screenPoint.x + 50, screenPoint.y + 50],
+            ],
+            { layers: ["base_layer"] }
+          );
+
+          console.log(`Found ${features.length} nearby facilities`);
+
+          // If we found a feature, select the first one and open the drawer
+          if (features.length > 0) {
+            const feature = features[0];
+
+            // Update selected feature
+            setSelectedFeature(feature as Feature);
+            selectedFeatureRef.current = feature as Feature;
+
+            // Set data for the drawer
+            setLayerName(feature.properties?.name || "Nearby Facility");
+            setLayerData(feature.properties || {});
+            setLayerFullData(feature.properties || {});
+
+            // Open the drawer
+            handleOpenDrawer();
+          }
+        } else {
+          console.log("Base layer not yet available for querying");
         }
-      } else {
-        console.log("Base layer not yet available for querying");
+      } catch (error) {
+        console.error("Error finding nearby facilities:", error);
       }
-    } catch (error) {
-      console.error("Error finding nearby facilities:", error);
-    }
-  }, [handleOpenDrawer, setLayerData, setLayerFullData, setLayerName]);
+    },
+    [handleOpenDrawer, setLayerData, setLayerFullData, setLayerName]
+  );
 
   // Process URL parameters and update the map
   const processUrlParameters = useCallback(() => {
@@ -261,94 +279,95 @@ const Mapbox = ({
 
     try {
       console.log("Processing URL parameters");
-      
+
       // Get parameters from URL
       const params = new URLSearchParams(window.location.search);
-      const lngParam = params.get('lng');
-      const latParam = params.get('lat');
-      const query = params.get('q');
-      
+      const lngParam = params.get("lng");
+      const latParam = params.get("lat");
+      const query = params.get("q");
+
       // Clear any existing location marker
       if (locationMarkerRef.current) {
         locationMarkerRef.current.remove();
         locationMarkerRef.current = null;
       }
-      
+
       if (lngParam && latParam) {
         const lng = parseFloat(lngParam);
         const lat = parseFloat(latParam);
-        
+
         if (!isNaN(lng) && !isNaN(lat)) {
           console.log(`Found coordinates in URL: [${lng}, ${lat}]`);
-          
+
           // Fly to the location
           mapRef.current.flyTo({
             center: [lng, lat],
             zoom: 14,
-            essential: true
+            essential: true,
           });
-          
+
           // Add a marker
           locationMarkerRef.current = new mapboxgl.Marker()
             .setLngLat([lng, lat])
             .addTo(mapRef.current);
-            
+
           // Optionally look for facilities near this location
           const coordinates: [number, number] = [lng, lat];
           findNearbyFacilities(coordinates);
         }
-      } 
-      else if (query) {
+      } else if (query) {
         console.log(`Found query in URL: "${query}"`);
-        
+
         // Get the geocoder (either from map or service)
         const geocoder = getGeocoder();
-        
+
         if (geocoder) {
           // Set up an event listener for the geocoder result
           const resultListener = (e: any) => {
             // Remove the event listener once we get a result
-            geocoder.off('result', resultListener);
-            
+            geocoder.off("result", resultListener);
+
             if (e.result && e.result.center) {
               const coordinates: [number, number] = [
-                e.result.center[0], 
-                e.result.center[1]
+                e.result.center[0],
+                e.result.center[1],
               ];
-              
-              console.log(`Geocoded "${query}" to coordinates: [${coordinates[0]}, ${coordinates[1]}]`);
-              
+
+              console.log(
+                `Geocoded "${query}" to coordinates: [${coordinates[0]}, ${coordinates[1]}]`
+              );
+
               // Fly to the location
               mapRef.current?.flyTo({
                 center: coordinates,
                 zoom: 14,
-                essential: true
+                essential: true,
               });
-              
+
               // Add a marker
               if (locationMarkerRef.current) {
                 locationMarkerRef.current.remove();
               }
-              
+
               locationMarkerRef.current = new mapboxgl.Marker()
                 .setLngLat(coordinates)
                 .addTo(mapRef.current!);
-                
+
               // Find nearby facilities
               findNearbyFacilities(coordinates);
             }
           };
-          
+
           // Add the event listener
-          geocoder.on('result', resultListener);
-          
+          geocoder.on("result", resultListener);
+
           // Set the query to trigger the geocoding
           geocoder.query(query);
         } else {
           console.warn("Geocoder not available for query processing");
         }
       }
-      
+
       // Mark parameters as processed to avoid duplicate processing
       urlParamsProcessedRef.current = true;
     } catch (error) {
@@ -383,6 +402,20 @@ const Mapbox = ({
             margin-bottom: 10px;
             order: -1;
           }
+          .clustering-toggle {
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 8px 12px;
+            margin: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+          }
+          .clustering-toggle:hover {
+            background: #f8f8f8;
+          }
         `;
         document.head.appendChild(style);
         styleElementRef.current = style;
@@ -414,7 +447,7 @@ const Mapbox = ({
           setTimeout(() => {
             loadFacilityData();
           }, 500);
-          
+
           // Process URL parameters after map is loaded and facility data is initialized
           setTimeout(() => {
             processUrlParameters();
@@ -449,18 +482,18 @@ const Mapbox = ({
     const handleUrlChange = () => {
       // Reset the processed flag when URL changes
       urlParamsProcessedRef.current = false;
-      
+
       // Process the new URL parameters
       if (mapRef.current && mapLoaded) {
         processUrlParameters();
       }
     };
-    
+
     // Listen for popstate events (browser back/forward buttons)
-    window.addEventListener('popstate', handleUrlChange);
-    
+    window.addEventListener("popstate", handleUrlChange);
+
     return () => {
-      window.removeEventListener('popstate', handleUrlChange);
+      window.removeEventListener("popstate", handleUrlChange);
     };
   }, [mapLoaded, processUrlParameters]);
 
@@ -485,7 +518,7 @@ const Mapbox = ({
         facilityDataLoadedRef.current = false;
         // Reload facility data
         loadFacilityData();
-        
+
         // Re-process URL parameters when style changes, if it hasn't been done
         if (!urlParamsProcessedRef.current) {
           setTimeout(() => {
@@ -598,21 +631,21 @@ const Mapbox = ({
                   zoom: 12,
                   padding: { top: 50, bottom: 50, left: 50, right: 50 },
                 });
-                
+
                 // Add a marker at the geocoded location
                 if (locationMarkerRef.current) {
                   locationMarkerRef.current.remove();
                 }
-                
+
                 const coordinates: [number, number] = [
                   e.result.center[0],
-                  e.result.center[1]
+                  e.result.center[1],
                 ];
-                
+
                 locationMarkerRef.current = new mapboxgl.Marker()
                   .setLngLat(coordinates)
                   .addTo(mapRef.current);
-                  
+
                 // Find nearby facilities
                 findNearbyFacilities(coordinates);
               }
