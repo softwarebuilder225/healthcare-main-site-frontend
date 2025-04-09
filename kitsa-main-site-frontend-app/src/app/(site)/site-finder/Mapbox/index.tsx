@@ -86,6 +86,13 @@ const Mapbox = ({
       setIsLoadingFacilityData(true);
       console.log("Fetching facility data...");
 
+      // Check if we already have cached data
+      if (cachedFacilityDataRef.current) {
+        console.log("Using cached facility data...");
+        setIsLoadingFacilityData(false);
+        return cachedFacilityDataRef.current;
+      }
+
       // Use fetch to get the data from your local file
       const response = await fetch("/data/facility_geo_details.json");
 
@@ -117,6 +124,10 @@ const Mapbox = ({
       };
 
       console.log(`Fetched ${geoJsonData.features.length} facility features`);
+
+      // Store the data in cache for future use
+      cachedFacilityDataRef.current = geoJsonData;
+
       setIsLoadingFacilityData(false);
       return geoJsonData;
     } catch (error) {
@@ -154,8 +165,6 @@ const Mapbox = ({
       // Fetch the facility data
       const facilityData = await fetchFacilityData();
 
-      console.log('#################', facilityData)
-
       if (!facilityData) {
         throw new Error("Failed to fetch facility data");
       }
@@ -163,40 +172,6 @@ const Mapbox = ({
       console.log(
         `Successfully fetched ${facilityData.features.length} facilities`
       );
-
-      // Wait for the map style to be fully loaded before adding data
-      if (mapRef.current && !mapRef.current.isStyleLoaded()) {
-        console.log(
-          "Waiting for map style to load before adding facility data"
-        );
-        await new Promise<void>((resolve) => {
-          // Store map reference to avoid null checks inside the callback
-          const mapInstance = mapRef.current;
-
-          if (!mapInstance) {
-            // If map reference is suddenly null, just resolve and handle it outside
-            resolve();
-            return;
-          }
-
-          const styleLoadListener = () => {
-            console.log("Style loaded, now safe to add facility data");
-            // Check if mapInstance still exists before removing the listener
-            mapInstance.off("style.load", styleLoadListener);
-            resolve();
-          };
-
-          // Add the listener
-          mapInstance.on("style.load", styleLoadListener);
-
-          // Also resolve if style is already loaded
-          if (mapInstance.isStyleLoaded()) {
-            console.log("Style already loaded");
-            mapInstance.off("style.load", styleLoadListener);
-            resolve();
-          }
-        });
-      }
 
       if (!mapRef.current) {
         throw new Error("Map reference lost during facility data loading");
@@ -519,6 +494,7 @@ const Mapbox = ({
   const handleZoomEnd = useCallback(() => {
     if (mapRef.current) {
       const zoom = mapRef.current.getZoom();
+      console.log(`Zoom ended at: ${zoom}`);
       // Toggle clustering based on zoom threshold
       toggleClusteringBasedOnZoom(zoom);
     }

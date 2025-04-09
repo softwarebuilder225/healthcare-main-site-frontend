@@ -200,14 +200,41 @@ const dataLayers = (
     map.current.on("click", layerId, (e) => {
       // Check if click hit a facility point first
       if (map.current) {
-        // First check if we hit a cluster
-        const clusterFeatures = map.current.queryRenderedFeatures(e.point, {
-          layers: ["base_layer_clusters", "base_layer_cluster_count"]
-        });
+        // First check if we hit a cluster - BUT ONLY IF THESE LAYERS EXIST
+        const clusterFeatures: mapboxgl.MapboxGeoJSONFeature[] = [];
 
-        const facilityFeatures = map.current.queryRenderedFeatures(e.point, {
-          layers: ["base_layer"],
-        });
+        // Safely check if cluster layers exist before querying them
+        try {
+          if (map.current.getLayer("base_layer_clusters")) {
+            const clusterResults = map.current.queryRenderedFeatures(e.point, {
+              layers: ["base_layer_clusters"],
+            });
+            clusterFeatures.push(...clusterResults);
+          }
+
+          if (map.current.getLayer("base_layer_cluster_count")) {
+            const countResults = map.current.queryRenderedFeatures(e.point, {
+              layers: ["base_layer_cluster_count"],
+            });
+            clusterFeatures.push(...countResults);
+          }
+        } catch (error) {
+          console.warn("Error querying cluster layers:", error);
+          // Continue execution even if there's an error
+        }
+
+        // Check for facility features
+        let facilityFeatures: mapboxgl.MapboxGeoJSONFeature[] = [];
+        try {
+          if (map.current.getLayer("base_layer")) {
+            facilityFeatures = map.current.queryRenderedFeatures(e.point, {
+              layers: ["base_layer"],
+            });
+          }
+        } catch (error) {
+          console.warn("Error querying facility layer:", error);
+          // Continue execution even if there's an error
+        }
 
         // If we clicked on a facility or cluster, don't show popup for data layer
         if (clusterFeatures.length > 0 || facilityFeatures.length > 0) {

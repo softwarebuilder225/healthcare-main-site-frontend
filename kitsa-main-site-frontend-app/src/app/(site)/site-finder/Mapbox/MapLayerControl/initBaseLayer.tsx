@@ -28,8 +28,6 @@ const initBaseLayer = (
 ): void => {
   if (!map.current) return;
 
-  console.log('&&&&&&&&&&&&&&&&&&&&&&&::: ', enableClustering)
-
   // Define facility layer IDs for consistent reference
   const facilityLayerIds = [
     "base_layer",
@@ -310,6 +308,14 @@ const initBaseLayer = (
       map.current.on("click", "base_layer_clusters", (e) => {
         if (!map.current || !e.features || e.features.length === 0) return;
 
+        // Check if the layer actually exists before proceeding
+        if (!map.current.getLayer("base_layer_clusters")) {
+          console.warn(
+            "base_layer_clusters layer not found, aborting click handler"
+          );
+          return;
+        }
+
         // Stop propagation thoroughly
         if (e.originalEvent) {
           e.originalEvent.cancelBubble = true;
@@ -323,25 +329,38 @@ const initBaseLayer = (
         const clusterId = feature.properties?.cluster_id;
 
         if (clusterId) {
-          // Get the cluster expansion zoom
-          (
-            map.current.getSource("base_layer") as mapboxgl.GeoJSONSource
-          ).getClusterExpansionZoom(clusterId, (err, zoom) => {
-            if (err || !map.current || zoom == null) return;
+          try {
+            // Check if the source exists
+            if (!map.current.getSource("base_layer")) {
+              console.warn("base_layer source not found");
+              return;
+            }
 
-            // Get cluster coordinates
-            const coordinates = (
-              feature.geometry as GeoJSON.Point
-            ).coordinates.slice() as [number, number];
+            // Get the cluster expansion zoom
+            (
+              map.current.getSource("base_layer") as mapboxgl.GeoJSONSource
+            ).getClusterExpansionZoom(clusterId, (err, zoom) => {
+              if (err || !map.current || zoom == null) {
+                console.warn("Error getting cluster expansion zoom:", err);
+                return;
+              }
 
-            // Zoom to the cluster
-            map.current.easeTo({
-              center: coordinates,
-              zoom: zoom + 0.5,
-              // duration: 1500,
-              essential: true,
+              // Get cluster coordinates
+              const coordinates = (
+                feature.geometry as GeoJSON.Point
+              ).coordinates.slice() as [number, number];
+
+              // Zoom to the cluster
+              map.current.easeTo({
+                center: coordinates,
+                zoom: zoom + 0.5,
+                // duration: 1500,
+                essential: true,
+              });
             });
-          });
+          } catch (error) {
+            console.error("Error handling cluster click:", error);
+          }
         }
       });
 
@@ -471,17 +490,17 @@ const initBaseLayer = (
     // Click outside of features to deselect
     map.current.on("click", (e) => {
       if (!map.current) return;
-    
+
       // Check if the base_layer exists before querying
       if (!map.current.getLayer("base_layer")) {
         return; // Exit early if layer doesn't exist yet
       }
-    
+
       // Check if the click didn't hit a feature
       const features = map.current.queryRenderedFeatures(e.point, {
         layers: ["base_layer"],
       });
-    
+
       if (
         features.length === 0 &&
         selectedFeatureRef.current?.id !== undefined
@@ -661,17 +680,17 @@ const initBaseLayer = (
     // Ensure popup is closed and points reset when mouse moves away
     map.current.on("mousemove", (e) => {
       if (!map.current) return;
-    
+
       // Check if the base_layer exists before querying
       if (!map.current.getLayer("base_layer")) {
         return; // Exit early if layer doesn't exist yet
       }
-    
+
       // Check if we're hovering over a facility
       const features = map.current.queryRenderedFeatures(e.point, {
         layers: ["base_layer"],
       });
-    
+
       // If not hovering over a feature or cluster, ensure popup is closed
       if (features.length === 0) {
         popup.remove();
@@ -771,7 +790,7 @@ const initBaseLayer = (
   });
 
   // For cases where the map style is already loaded
-  if (map.current.isStyleLoaded() && processedData) {
+  if (processedData) {
     // Check if source exists
     if (!map.current.getSource("base_layer")) {
       try {
