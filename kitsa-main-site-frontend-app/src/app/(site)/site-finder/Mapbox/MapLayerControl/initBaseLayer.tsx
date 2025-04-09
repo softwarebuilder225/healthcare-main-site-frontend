@@ -661,12 +661,7 @@ const initBaseLayer = (
       });
 
       // If not hovering over a feature or cluster, ensure popup is closed
-      if (
-        features.length === 0 &&
-        !map.current.queryRenderedFeatures(e.point, {
-          layers: ["base_layer_clusters"],
-        }).length
-      ) {
+      if (features.length === 0) {
         popup.remove();
         currentCoordinateGroup = null;
       }
