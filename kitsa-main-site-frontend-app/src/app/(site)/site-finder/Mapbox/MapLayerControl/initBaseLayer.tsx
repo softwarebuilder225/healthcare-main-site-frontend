@@ -349,6 +349,14 @@ const initBaseLayer = (
       map.current.on("click", "base_layer_clusters", (e) => {
         if (!map.current || !e.features || e.features.length === 0) return;
 
+        // Stop propagation more thoroughly - same as unclustered points
+        if (e.originalEvent) {
+          e.originalEvent.cancelBubble = true;
+          if (e.originalEvent.stopPropagation) {
+            e.originalEvent.stopPropagation();
+          }
+        }
+
         // Get the cluster source from the clicked feature
         const feature = e.features[0];
         const clusterId = feature.properties?.cluster_id;
@@ -375,11 +383,6 @@ const initBaseLayer = (
               zoom: zoom + 0.5, // Zoom in a bit more for better visibility
             });
           });
-        }
-
-        // Stop the event from propagating
-        if (e.originalEvent) {
-          e.originalEvent.stopPropagation();
         }
       });
 

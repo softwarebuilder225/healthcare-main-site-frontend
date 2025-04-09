@@ -200,12 +200,17 @@ const dataLayers = (
     map.current.on("click", layerId, (e) => {
       // Check if click hit a facility point first
       if (map.current) {
+        // First check if we hit a cluster
+        const clusterFeatures = map.current.queryRenderedFeatures(e.point, {
+          layers: ["base_layer_clusters", "base_layer_cluster_count"]
+        });
+
         const facilityFeatures = map.current.queryRenderedFeatures(e.point, {
           layers: ["base_layer"],
         });
 
-        // If we clicked on a facility, don't show popup for data layer
-        if (facilityFeatures.length > 0) {
+        // If we clicked on a facility or cluster, don't show popup for data layer
+        if (clusterFeatures.length > 0 || facilityFeatures.length > 0) {
           return;
         }
       }
