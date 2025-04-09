@@ -15,7 +15,7 @@ interface MapSourceData {
   };
 }
 
-// New interface to track duplicates at the same location
+// Interface to track duplicates at the same location
 interface CoordinateGroup {
   coordinates: [number, number];
   features: Feature[];
@@ -56,8 +56,8 @@ const initBaseLayer = (
   const popup = new mapboxgl.Popup({
     closeButton: false,
     closeOnClick: false,
-    offset: 15, // Offset the popup from the point
-    className: "facility-popup", // Custom class for styling
+    offset: 15,
+    className: "facility-popup",
   });
 
   // Track the currently highlighted feature ID
@@ -72,7 +72,6 @@ const initBaseLayer = (
   ): GeoJSON.FeatureCollection | null {
     if (!data) return null;
 
-    // Clear existing coordinate groups
     coordinateGroups.clear();
 
     // Group features by their coordinates
@@ -96,10 +95,6 @@ const initBaseLayer = (
       }
     });
 
-    console.log(
-      `Grouped ${data.features.length} features into ${coordinateGroups.size} unique locations`
-    );
-
     // Create a new GeoJSON collection with one representative point for each coordinate
     const deduplicatedFeatures = Array.from(coordinateGroups.values()).map(
       (group) => {
@@ -110,7 +105,6 @@ const initBaseLayer = (
           ...repFeature.properties,
           _duplicateCount: group.features.length,
           _isMultiPoint: group.features.length > 1,
-          // Store all IDs for hit testing
           _relatedIds: group.features
             .map((f) => f.id)
             .filter((id) => id !== undefined),
@@ -130,34 +124,24 @@ const initBaseLayer = (
   const moveBaseLayerToTop = () => {
     if (!map.current) return;
 
-    // Get all layers
     try {
       const style = map.current.getStyle();
-      if (!style || !style.layers) {
-        console.warn("Map style or layers not available");
-        return;
-      }
+      if (!style || !style.layers) return;
 
       // Get all layer IDs to determine what's already on the map
       const existingLayers = style.layers.map((layer) => layer.id);
 
-      // Filter our facility layers to only those that actually exist
+      // Filter facility layers to only those that actually exist
       const layersToMove = facilityLayerIds.filter((id) =>
         existingLayers.includes(id)
       );
 
-      if (layersToMove.length === 0) {
-        // console.log("No facility layers found to move");
-        return;
-      }
+      if (layersToMove.length === 0) return;
 
-      // console.log(`Moving ${layersToMove.length} facility layers to top`);
-
-      // For each layer in our list, move it to the very top of all layers
+      // Move each layer to the top
       layersToMove.forEach((layerId) => {
         try {
           map.current?.moveLayer(layerId);
-          // console.log(`Moved ${layerId} to top`);
         } catch (err) {
           console.warn(`Error moving layer ${layerId} to top:`, err);
         }
@@ -178,6 +162,10 @@ const initBaseLayer = (
     // Update the index (cycle through points)
     if (increment) {
       group.currentIndex = (group.currentIndex + 1) % group.features.length;
+    } else {
+      group.currentIndex =
+        (group.currentIndex - 1 + group.features.length) %
+        group.features.length;
     }
 
     // Return the current feature
@@ -229,44 +217,28 @@ const initBaseLayer = (
     return content;
   };
 
-  // Ensure our layers stay on top of other layers
+  // Set up layer ordering when map is manipulated
   if (map.current) {
-    // Listen for when any layer is added to the map
+    // Override addLayer to ensure our layers stay on top
     const originalAddLayer = map.current.addLayer.bind(map.current);
     map.current.addLayer = function (layer, beforeId) {
-      // Call the original method first
       const result = originalAddLayer(layer, beforeId);
-
-      // After a slight delay (to let the layer finish adding)
-      setTimeout(() => {
-        // Move our layers back to the top
-        moveBaseLayerToTop();
-      }, 10);
-
+      setTimeout(() => moveBaseLayerToTop(), 10);
       return result;
     };
 
-    // Listen for map style changes
-    map.current.on("styledata", () => {
-      setTimeout(() => moveBaseLayerToTop(), 100);
-    });
-
-    // Handle new data being loaded
+    // Setup event listeners for keeping layers on top
+    map.current.on("styledata", () =>
+      setTimeout(() => moveBaseLayerToTop(), 100)
+    );
     map.current.on("sourcedata", (e) => {
-      if (e.isSourceLoaded) {
-        moveBaseLayerToTop();
-      }
+      if (e.isSourceLoaded) moveBaseLayerToTop();
     });
 
-    // Occasionally check during render
-    const renderHandler = () => {
-      // Check less frequently to avoid performance issues
-      if (Math.random() < 0.05) {
-        // 5% chance to check each render
-        moveBaseLayerToTop();
-      }
-    };
-    map.current.on("render", renderHandler);
+    // Occasional check during render (reduced frequency)
+    map.current.on("render", () => {
+      if (Math.random() < 0.05) moveBaseLayerToTop();
+    });
   }
 
   // Helper function to add layers and event listeners
@@ -278,12 +250,10 @@ const initBaseLayer = (
       map.current.addSource("base_layer", {
         type: "geojson",
         data: processedData,
-        cluster: enableClustering, // Enable/disable clustering based on parameter
-        clusterMaxZoom: 14, // Max zoom to cluster points
-        clusterRadius: 40, // Radius of each cluster when clustering points
-        // Use custom properties for cluster calculation
+        cluster: enableClustering,
+        clusterMaxZoom: 14,
+        clusterRadius: 40,
         clusterProperties: {
-          // Count unique points (use _duplicateCount property to accurately reflect the real count)
           point_count: ["+", ["get", "_duplicateCount"]],
         },
       });
@@ -301,7 +271,6 @@ const initBaseLayer = (
         source: "base_layer",
         filter: ["has", "point_count"],
         paint: {
-          // Color circles by point count
           "circle-color": [
             "step",
             ["get", "point_count"],
@@ -329,7 +298,7 @@ const initBaseLayer = (
         },
       });
 
-      // Add a layer for the cluster counts with accurate display
+      // Add a layer for the cluster counts
       map.current.addLayer({
         id: "base_layer_cluster_count",
         type: "symbol",
@@ -349,7 +318,7 @@ const initBaseLayer = (
       map.current.on("click", "base_layer_clusters", (e) => {
         if (!map.current || !e.features || e.features.length === 0) return;
 
-        // Stop propagation more thoroughly - same as unclustered points
+        // Stop propagation thoroughly
         if (e.originalEvent) {
           e.originalEvent.cancelBubble = true;
           if (e.originalEvent.stopPropagation) {
@@ -360,10 +329,7 @@ const initBaseLayer = (
         // Get the cluster source from the clicked feature
         const feature = e.features[0];
         const clusterId = feature.properties?.cluster_id;
-
-        // Get the accurate point count
         const pointCount = feature.properties?.point_count as number;
-        console.log(`Clicked cluster with ${pointCount} points`);
 
         if (clusterId) {
           // Get the cluster expansion zoom
@@ -380,13 +346,13 @@ const initBaseLayer = (
             // Zoom to the cluster
             map.current.easeTo({
               center: coordinates,
-              zoom: zoom + 0.5, // Zoom in a bit more for better visibility
+              zoom: zoom + 0.5,
             });
           });
         }
       });
 
-      // Show a popup when hovering over a cluster to display exact count
+      // Show a popup when hovering over a cluster
       map.current.on("mouseenter", "base_layer_clusters", (e) => {
         if (!map.current || !e.features || e.features.length === 0) return;
 
@@ -406,7 +372,6 @@ const initBaseLayer = (
           </div>
         `;
 
-        // Ensure coordinates are in the proper format
         popup.setLngLat(coordinates).setHTML(content).addTo(map.current);
       });
 
@@ -418,26 +383,26 @@ const initBaseLayer = (
       });
     }
 
-    // Add a layer for individual points (unclustered or when clustering disabled)
+    // Add a layer for individual points
     map.current.addLayer({
       id: "base_layer",
       source: "base_layer",
       type: "circle",
-      filter: enableClustering ? ["!", ["has", "point_count"]] : ["all"], // Only show unclustered points if clustering enabled
+      filter: enableClustering ? ["!", ["has", "point_count"]] : ["all"],
       paint: {
         "circle-color": [
           "case",
           ["boolean", ["feature-state", "selected"], false],
           "#f00",
-          "#4264fb", // Same color for all points
+          "#4264fb",
         ],
         "circle-radius": [
           "case",
           ["boolean", ["feature-state", "selected"], false],
-          6, // Slightly larger for selected
+          6,
           ["boolean", ["feature-state", "highlight"], false],
-          6, // Same size for hover
-          5, // Fixed size for all points
+          6,
+          5,
         ],
         "circle-stroke-width": 2,
         "circle-stroke-color": "#ffffff",
@@ -445,12 +410,11 @@ const initBaseLayer = (
       },
     });
 
-    // Set up interactions (click, mouseenter, mouseleave)
+    // Set up interactions for unclustered points
     map.current.on("click", "base_layer", (e) => {
       if (!map.current || !e.features || e.features.length === 0) return;
 
-      // Mapbox GL JS doesn't support stopPropagation directly
-      // Instead we'll use the originalEvent from the mouse event
+      // Stop event propagation
       if (e.originalEvent) {
         e.originalEvent.cancelBubble = true;
         if (e.originalEvent.stopPropagation) {
@@ -479,10 +443,7 @@ const initBaseLayer = (
       }
 
       // Clear previous selection
-      if (
-        selectedFeatureRef.current &&
-        selectedFeatureRef.current.id !== undefined
-      ) {
+      if (selectedFeatureRef.current?.id !== undefined) {
         try {
           map.current.setFeatureState(
             {
@@ -525,8 +486,7 @@ const initBaseLayer = (
 
       if (
         features.length === 0 &&
-        selectedFeatureRef.current &&
-        selectedFeatureRef.current.id !== undefined
+        selectedFeatureRef.current?.id !== undefined
       ) {
         try {
           map.current.setFeatureState(
@@ -561,14 +521,7 @@ const initBaseLayer = (
       if (action === "next") {
         nextFeature = cycleThroughDuplicates(key, true); // cycle forward
       } else if (action === "prev") {
-        // Cycle backward (need to move 2 steps backward and 1 forward)
-        const group = coordinateGroups.get(key);
-        if (group) {
-          group.currentIndex =
-            (group.currentIndex - 1 + group.features.length) %
-            group.features.length;
-          nextFeature = group.features[group.currentIndex];
-        }
+        nextFeature = cycleThroughDuplicates(key, false); // cycle backward
       }
 
       if (nextFeature) {
@@ -662,15 +615,13 @@ const initBaseLayer = (
         totalCount = group.features.length;
       }
 
-      // Create popup content
+      // Create and show popup
       const content = createPopupContent(
         featureToShow,
         isMultiPoint,
         currentIndex,
         totalCount
       );
-
-      // Set popup position and content, then add to map
       popup.setLngLat(coordinates).setHTML(content).addTo(map.current);
     });
 
@@ -709,7 +660,7 @@ const initBaseLayer = (
       map.current.getCanvas().style.cursor = "";
     });
 
-    // Ensure popup is closed and points reset when mouse moves away from any feature
+    // Ensure popup is closed and points reset when mouse moves away
     map.current.on("mousemove", (e) => {
       if (!map.current) return;
 
@@ -718,37 +669,7 @@ const initBaseLayer = (
         layers: ["base_layer"],
       });
 
-      // Get all features from the source to reset any that aren't under the cursor
-      const source = map.current.getSource(
-        "base_layer"
-      ) as unknown as MapSourceData;
-      const sourceFeatures = source?._data?.features || [];
-
-      // Get IDs of features under cursor
-      const cursorFeatureIds = features.map((f) => f.id);
-
-      // Reset all features that aren't under cursor and aren't selected
-      sourceFeatures.forEach((feature) => {
-        if (
-          feature.id !== undefined &&
-          !cursorFeatureIds.includes(feature.id) &&
-          feature.id !== selectedFeatureRef.current?.id
-        ) {
-          try {
-            map.current?.setFeatureState(
-              {
-                source: "base_layer",
-                id: feature.id,
-              },
-              { highlight: false }
-            );
-          } catch (err) {
-            // Silently ignore errors on mousemove to avoid console spam
-          }
-        }
-      });
-
-      // If not hovering over a feature, ensure popup is closed
+      // If not hovering over a feature or cluster, ensure popup is closed
       if (
         features.length === 0 &&
         !map.current.queryRenderedFeatures(e.point, {
@@ -760,7 +681,7 @@ const initBaseLayer = (
       }
     });
 
-    // Add a style tag to customize the popup
+    // Add popup styling
     const styleElement = document.createElement("style");
     styleElement.textContent = `
       .facility-popup, .cluster-popup {
@@ -832,68 +753,44 @@ const initBaseLayer = (
 
     // Only add facility data if it's provided
     if (processedData) {
-      // Check if the source already exists to prevent duplicate setup
+      // Check if the source already exists
       if (!map.current.getSource("base_layer")) {
-        console.log(
-          "Adding base_layer source with",
-          processedData.features.length,
-          "features"
-        );
-
         // Add layers and listeners
         addLayersAndListeners();
-      } else if (map.current.getSource("base_layer")) {
-        // Source exists, but we should update the data
-        console.log("Updating existing base_layer source");
+      } else {
+        // Update existing source with new data
         (map.current.getSource("base_layer") as mapboxgl.GeoJSONSource).setData(
           processedData
         );
 
-        // Make sure the layers exist
-        if (!map.current.getLayer("base_layer")) {
-          addLayersAndListeners();
-        }
-
         // Ensure layers are on top
         moveBaseLayerToTop();
       }
-    } else {
-      console.log("No facility data provided, skipping base_layer setup");
     }
 
-    // Always ensure our layers are on top, even if no new data was added
+    // Always ensure our layers are on top
     setTimeout(() => moveBaseLayerToTop(), 200);
   });
 
   // For cases where the map style is already loaded
   if (map.current.isStyleLoaded() && processedData) {
-    console.log("Style already loaded, adding layers immediately");
     // Check if source exists
     if (!map.current.getSource("base_layer")) {
       try {
-        // Add layers and listeners
         addLayersAndListeners();
       } catch (e) {
         console.warn("Error adding source/layer:", e);
       }
-    } else if (map.current.getSource("base_layer")) {
+    } else {
       // Update existing source with new data
       (map.current.getSource("base_layer") as mapboxgl.GeoJSONSource).setData(
         processedData
       );
-
-      // Make sure the layers exist
-      if (!map.current.getLayer("base_layer")) {
-        addLayersAndListeners();
-      }
-
-      // Ensure layers are on top
       moveBaseLayerToTop();
     }
   }
 
   // Make the layer stay on top when mapboxgl's internal _render function is called
-  // This ensures we always stay on top even if other operations affect layers
   if (map.current) {
     const originalRender = (map.current as any)._render;
     if (originalRender && typeof originalRender === "function") {
@@ -905,7 +802,6 @@ const initBaseLayer = (
         // Apply our logic, but not too frequently
         const now = Date.now();
         if (now - (this._lastRenderTime || 0) > 100) {
-          // Only every 100ms
           moveBaseLayerToTop();
           this._lastRenderTime = now;
         }
