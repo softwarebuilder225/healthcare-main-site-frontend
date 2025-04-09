@@ -5,16 +5,6 @@ import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { MutableRefObject, Dispatch, SetStateAction } from "react";
 
-interface MapboxFeature extends GeoJSON.Feature<GeoJSON.Geometry> {
-  id?: string | number;
-}
-
-interface MapSourceData {
-  _data?: {
-    features: MapboxFeature[];
-  };
-}
-
 // Interface to track duplicates at the same location
 interface CoordinateGroup {
   coordinates: [number, number];
@@ -264,41 +254,38 @@ const initBaseLayer = (
 
     // If clustering is enabled, add cluster layers
     if (enableClustering) {
-      // Add a layer for the clusters
+      // Add a layer for the clusters - MODIFIED TO MATCH REFERENCE IMAGE EXACTLY
       map.current.addLayer({
         id: "base_layer_clusters",
         type: "circle",
         source: "base_layer",
         filter: ["has", "point_count"],
         paint: {
-          "circle-color": [
-            "step",
-            ["get", "point_count"],
-            "#51bbd6", // 0-49 points
-            50,
-            "#f1f075", // 50-99 points
-            100,
-            "#f28cb1", // 100-499 points
-            500,
-            "#f55e5e", // 500+ points
-          ],
+          // Use a consistent orange color for all clusters with higher opacity
+          "circle-color": "#F6903E", // Orange color
+          "circle-opacity": 0.8,
+          // Use a consistent circle size with some subtle variation based on count
           "circle-radius": [
-            "step",
+            "interpolate",
+            ["linear"],
             ["get", "point_count"],
-            10, // radius for clusters with < 50 points
-            50, // point count threshold
-            12, // radius for clusters with < 100 points
-            100, // point count threshold
-            14, // radius for clusters with < 500 points
-            500, // point count threshold
-            16, // radius for clusters with >= 500 points
+            0,
+            10, // Minimum size
+            100,
+            15, // Medium size
+            1000,
+            25, // Maximum size
           ],
-          "circle-stroke-width": 2,
-          "circle-stroke-color": "#ffffff",
+          // Increased border width and adjusted opacity for the glow effect
+          "circle-stroke-width": 6,
+          "circle-stroke-color": "#FBA876",
+          "circle-stroke-opacity": 0.8,
+          // Adding blur to create a soft glow effect
+          "circle-blur": 0.15,
         },
       });
 
-      // Add a layer for the cluster counts
+      // Add a layer for the cluster counts - MODIFIED TEXT STYLING TO MATCH REFERENCE IMAGE
       map.current.addLayer({
         id: "base_layer_cluster_count",
         type: "symbol",
@@ -307,10 +294,13 @@ const initBaseLayer = (
         layout: {
           "text-field": "{point_count_abbreviated}",
           "text-font": ["DIN Offc Pro Medium", "Arial Unicode MS Bold"],
-          "text-size": 14,
+          "text-size": 14, // Larger text size to match reference
+          "text-allow-overlap": true, // Ensure numbers are always visible
         },
         paint: {
-          "text-color": "#ffffff",
+          "text-color": "#000000", // Black text for better readability
+          "text-halo-color": "rgba(255, 255, 255, 0.5)", // Subtle white halo
+          "text-halo-width": 0.5, // Thinner halo to match reference
         },
       });
 
@@ -329,7 +319,6 @@ const initBaseLayer = (
         // Get the cluster source from the clicked feature
         const feature = e.features[0];
         const clusterId = feature.properties?.cluster_id;
-        const pointCount = feature.properties?.point_count as number;
 
         if (clusterId) {
           // Get the cluster expansion zoom
@@ -346,7 +335,9 @@ const initBaseLayer = (
             // Zoom to the cluster
             map.current.easeTo({
               center: coordinates,
-              zoom: zoom + 0.5,
+              zoom: zoom + 3,
+              duration: 1500,
+              essential: true,
             });
           });
         }
@@ -358,28 +349,28 @@ const initBaseLayer = (
 
         map.current.getCanvas().style.cursor = "pointer";
 
-        const feature = e.features[0];
-        const pointCount = feature.properties?.point_count as number;
-        const coordinates = (
-          feature.geometry as GeoJSON.Point
-        ).coordinates.slice() as [number, number];
+        // const feature = e.features[0];
+        // const pointCount = feature.properties?.point_count as number;
+        // const coordinates = (
+        //   feature.geometry as GeoJSON.Point
+        // ).coordinates.slice() as [number, number];
 
-        // Create HTML content for popup
-        const content = `
-          <div class="cluster-popup-content">
-            <div class="cluster-count">${pointCount} facilities in this area</div>
-            <div class="cluster-hint">Click to zoom in</div>
-          </div>
-        `;
+        // // Create HTML content for popup
+        // const content = `
+        //   <div class="cluster-popup-content">
+        //     <div class="cluster-count">${pointCount} facilities in this area</div>
+        //     <div class="cluster-hint">Click to zoom in</div>
+        //   </div>
+        // `;
 
-        popup.setLngLat(coordinates).setHTML(content).addTo(map.current);
+        // popup.setLngLat(coordinates).setHTML(content).addTo(map.current);
       });
 
       // Remove popup when mouse leaves cluster
       map.current.on("mouseleave", "base_layer_clusters", () => {
         if (!map.current) return;
         map.current.getCanvas().style.cursor = "";
-        popup.remove();
+        // popup.remove();
       });
     }
 
