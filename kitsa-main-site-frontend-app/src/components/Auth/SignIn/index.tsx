@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, FormEvent, ChangeEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import toast from "react-hot-toast";
@@ -10,12 +10,19 @@ import SocialSignIn from "../SocialSignIn";
 import Logo from "@/components/Layout/Header/Logo";
 import Loader from "@/components/Common/Loader";
 
+interface LoginData {
+  email: string;
+  password: string;
+}
+
+interface LoginErrors {
+  email: boolean;
+  password: boolean;
+}
+
 const Signin = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { login, devLogin } = useAuth();
-  // const isDev = process.env.NODE_ENV === "development";
-  const isDev = true;
 
   // Get redirect path if it exists
   const [redirectPath, setRedirectPath] = useState<string | null>(null);
@@ -28,19 +35,18 @@ const Signin = () => {
     }
   }, [searchParams]);
 
-  const [loginData, setLoginData] = useState({
+  const [loginData, setLoginData] = useState<LoginData>({
     email: "",
     password: "",
-    checkboxToggle: false,
   });
-  const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState({
+  const [loading, setLoading] = useState<boolean>(false);
+  const [errors, setErrors] = useState<LoginErrors>({
     email: false,
     password: false,
   });
 
-  const validateForm = () => {
-    const newErrors = {
+  const validateForm = (): boolean => {
+    const newErrors: LoginErrors = {
       email: !loginData.email.trim(),
       password: !loginData.password.trim(),
     };
@@ -49,7 +55,22 @@ const Signin = () => {
     return !newErrors.email && !newErrors.password;
   };
 
-  const loginUser = (e: any) => {
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setLoginData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    if (errors[name as keyof LoginErrors]) {
+      setErrors((prev) => ({
+        ...prev,
+        [name]: false,
+      }));
+    }
+  };
+
+  const loginUser = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     // Validate the form first
@@ -60,101 +81,65 @@ const Signin = () => {
 
     setLoading(true);
 
-    // For development mode, use fake authentication
-    if (isDev) {
-      try {
-        // Create user data based on input
-        const userData = {
-          name: loginData.email
-            ? loginData.email.split("@")[0]
-            : "Development User",
-          email: loginData.email,
-          role: "admin",
-        };
+    try {
+      const result = await signIn("credentials", {
+        username: loginData.email,
+        password: loginData.password,
+        redirect: false,
+      });
 
-        // Use development login
-        devLogin(userData);
+      if (result?.error) {
+        console.error("Login error:", result.error);
+        toast.error(result.error);
+        setLoading(false);
+        return;
+      }
 
+      if (result?.ok) {
         toast.success("Login successful");
 
         // Close the modal
         const event = new CustomEvent("closeSignInModal");
         window.dispatchEvent(event);
 
-        // Redirect if a path was specified, otherwise stay on current page
-        if (redirectPath) {
-          // Navigate to the redirect path
-          router.push(redirectPath);
-
-          // Remove the redirect parameter from URL (do this after redirect to prevent flicker)
-          setTimeout(() => {
-            const newUrl = new URL(window.location.href);
-            newUrl.searchParams.delete("redirect");
-            window.history.replaceState({}, "", newUrl.toString());
-          }, 100);
-        } else {
-          // If no redirect path, just clean up the URL but stay on current page
-          const newUrl = new URL(window.location.href);
-          if (newUrl.searchParams.has("redirect")) {
-            newUrl.searchParams.delete("redirect");
-            window.history.replaceState({}, "", newUrl.toString());
-          }
-        }
-      } catch (error) {
-        console.error("Development login error:", error);
-        toast.error("Login failed");
-      } finally {
-        setLoading(false);
+        // Redirect if a path was specified
+        handleRedirect();
       }
-
-      return;
+    } catch (error) {
+      console.error(
+        "Login error:",
+        error instanceof Error ? error.message : String(error)
+      );
+      toast.error(error instanceof Error ? error.message : "Login failed");
+    } finally {
+      setLoading(false);
     }
+  };
 
-    // Regular authentication flow for production
-    signIn("credentials", { ...loginData, redirect: false })
-      .then((callback) => {
-        if (callback?.error) {
-          toast.error(callback?.error);
-          console.log(callback?.error);
-          setLoading(false);
-          return;
+  // Helper function to handle redirects
+  const handleRedirect = () => {
+    if (redirectPath) {
+      // Navigate to the redirect path
+      router.push(redirectPath);
+
+      // Remove the redirect parameter from URL (do this after redirect to prevent flicker)
+      if (typeof window !== "undefined") {
+        setTimeout(() => {
+          const newUrl = new URL(window.location.href);
+          newUrl.searchParams.delete("redirect");
+          window.history.replaceState({}, "", newUrl.toString());
+        }, 100);
+      }
+    } else {
+      // If no redirect path, just clean up the URL but stay on current page
+      if (typeof window !== "undefined") {
+        const newUrl = new URL(window.location.href);
+        if (newUrl.searchParams.has("redirect")) {
+          newUrl.searchParams.delete("redirect");
+          window.history.replaceState({}, "", newUrl.toString());
         }
-
-        if (callback?.ok && !callback?.error) {
-          toast.success("Login successful");
-
-          // Get user info from the input
-          const userData = {
-            name: loginData.email.split("@")[0],
-            email: loginData.email,
-            role: "user",
-          };
-
-          // Store in context/localStorage
-          login(callback.url || "fake-token", userData);
-
-          // Close the modal
-          const event = new CustomEvent("closeSignInModal");
-          window.dispatchEvent(event);
-
-          // Redirect if a path was specified, otherwise stay on current page
-          if (redirectPath) {
-            router.push(redirectPath);
-
-            // Remove the redirect parameter from URL
-            const newUrl = new URL(window.location.href);
-            newUrl.searchParams.delete("redirect");
-            window.history.replaceState({}, "", newUrl.toString());
-          }
-        }
-      })
-      .catch((err) => {
-        console.log(err.message);
-        toast.error(err.message);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+      }
+    }
   };
 
   return (
@@ -176,12 +161,9 @@ const Signin = () => {
           <input
             type="email"
             placeholder="Email"
-            onChange={(e) => {
-              setLoginData({ ...loginData, email: e.target.value });
-              if (errors.email) {
-                setErrors({ ...errors, email: false });
-              }
-            }}
+            name="email"
+            value={loginData.email}
+            onChange={handleInputChange}
             className={`w-full rounded-md border ${
               errors.email
                 ? "border-red-500"
@@ -196,12 +178,9 @@ const Signin = () => {
           <input
             type="password"
             placeholder="Password"
-            onChange={(e) => {
-              setLoginData({ ...loginData, password: e.target.value });
-              if (errors.password) {
-                setErrors({ ...errors, password: false });
-              }
-            }}
+            name="password"
+            value={loginData.password}
+            onChange={handleInputChange}
             className={`w-full rounded-md border ${
               errors.password
                 ? "border-red-500"
@@ -213,17 +192,21 @@ const Signin = () => {
           )}
         </div>
         <div className="mb-9">
+          {/* Using CustomButton implementation styling */}
           <button
             type="submit"
-            className="w-full py-3 rounded-lg text-18 text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700"
+            disabled={loading}
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${
+              loading ? "opacity-70 cursor-not-allowed" : ""
+            }`}
           >
-            Sign In {loading && <Loader />}
+            {loading ? <Loader /> : "Sign In"}
           </button>
         </div>
       </form>
 
       <Link
-        href="#"
+        href="/forgot-password"
         className="mb-2 inline-block text-body text-secondary-900 hover:text-brand dark:hover:text-brand"
       >
         Forgot Password?

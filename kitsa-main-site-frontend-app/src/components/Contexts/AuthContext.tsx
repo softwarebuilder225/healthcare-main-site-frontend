@@ -8,7 +8,7 @@ import {
   ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
-import { signIn, signOut, useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import PageLoader from "../Common/PageLoader";
 
 interface User {
@@ -16,13 +16,13 @@ interface User {
   email: string;
   role: string;
   image?: string | null;
+  id?: string;
 }
 
 interface AuthContextType {
   isAuthenticated: boolean;
   user: User | null;
-  login: (tokenOrProvider?: string, userData?: User) => Promise<void>;
-  devLogin: (userData?: User) => void;
+  token: string | null;
   logout: () => Promise<void>;
   openSignInModal: () => void;
   loading: boolean;
@@ -34,6 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { data: session, status } = useSession();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(null);
   const [sessionError, setSessionError] = useState(false);
   const loading = status === "loading" && !sessionError;
   const router = useRouter();
@@ -43,6 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (status === "authenticated" && session?.user) {
       // Transform NextAuth session user to your User type
       const nextAuthUser: User = {
+        id: (session.user as any).id || undefined,
         name: session.user.name || "",
         email: session.user.email || "",
         role: (session.user as any).role || "user",
@@ -51,109 +53,61 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setIsAuthenticated(true);
       setUser(nextAuthUser);
+      setToken((session as any).accessToken || null);
       setSessionError(false);
 
-      // Store user data in localStorage for persistence
+      // Store user data and token in localStorage for persistence
       localStorage.setItem("user-data", JSON.stringify(nextAuthUser));
+      if ((session as any).accessToken) {
+        localStorage.setItem("auth-token", (session as any).accessToken);
+      }
     } else if (status === "unauthenticated" && !sessionError) {
       // Only clear localStorage if there's no session error
       // (otherwise we still want to rely on local auth)
-      if (localStorage.getItem("user-data")) {
-        localStorage.removeItem("user-data");
-      }
+      const hasLocalAuth =
+        localStorage.getItem("user-data") && localStorage.getItem("auth-token");
 
-      setIsAuthenticated(false);
-      setUser(null);
+      if (!hasLocalAuth) {
+        setIsAuthenticated(false);
+        setUser(null);
+        setToken(null);
+      }
     }
   }, [session, status, sessionError]);
 
-  // Fallback to localStorage if session is loading
+  // Fallback to localStorage if session is loading or fails
   useEffect(() => {
-    if (status === "loading") {
+    if (status === "loading" || sessionError) {
       const userData = localStorage.getItem("user-data");
+      const storedToken = localStorage.getItem("auth-token");
 
-      if (userData) {
+      if (userData && storedToken) {
         try {
           const parsedUserData = JSON.parse(userData);
           setIsAuthenticated(true);
           setUser(parsedUserData);
+          setToken(storedToken);
         } catch (error) {
           console.error("Error parsing user data:", error);
           localStorage.removeItem("user-data");
+          localStorage.removeItem("auth-token");
         }
       }
     }
-  }, [status]);
-
-  const login = async (tokenOrProvider: string = "google", userData?: User) => {
-    if (userData) {
-      // Handle the case when userData is provided
-      setIsAuthenticated(true);
-      setUser(userData);
-      localStorage.setItem("user-data", JSON.stringify(userData));
-  
-      // Check for redirect parameter
-      const urlParams = new URLSearchParams(window.location.search);
-      const redirectTo = urlParams.get("redirect");
-  
-      if (redirectTo) {
-        const decodedRedirect = decodeURIComponent(redirectTo);
-        router.push(decodedRedirect);
-      }
-  
-      return;
-    }
-  
-    // Get any redirect path from the URL
-    const urlParams = new URLSearchParams(window.location.search);
-    const redirectTo = urlParams.get("redirect");
-    
-    // Use a hardcoded production URL for the deployed environment
-    const baseUrl = process.env.NODE_ENV === "production" 
-      ? "https://dev.kitsa.site" 
-      : window.location.origin;
-    
-    const callbackUrl = redirectTo
-      ? `${baseUrl}${decodeURIComponent(redirectTo)}`
-      : baseUrl;
-  
-    console.log("Login with callbackUrl:", callbackUrl);
-  
-    // Existing provider-based login
-    try {
-      await signIn(tokenOrProvider, { 
-        callbackUrl,
-        redirect: true
-      });
-    } catch (error) {
-      console.error("Sign in error:", error);
-    }
-  };
-
-  // Development-only login function (keep for testing)
-  const devLogin = (userData?: User) => {
-    const defaultUser = {
-      name: "Dev User",
-      email: "dev@example.com",
-      role: "admin",
-    };
-
-    const userToStore = userData || defaultUser;
-
-    localStorage.setItem("user-data", JSON.stringify(userToStore));
-
-    setIsAuthenticated(true);
-    setUser(userToStore);
-
-    console.log("Development login successful", userToStore);
-  };
+  }, [status, sessionError]);
 
   const logout = async () => {
     try {
+      // Clear all auth data from localStorage
       localStorage.removeItem("user-data");
+      localStorage.removeItem("auth-token");
+
+      // Reset state
       setIsAuthenticated(false);
       setUser(null);
+      setToken(null);
 
+      // Sign out of NextAuth session
       await signOut({ callbackUrl: "/" });
     } catch (error) {
       console.error("Logout error:", error);
@@ -171,8 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         isAuthenticated,
         user,
-        login,
-        devLogin,
+        token,
         logout,
         openSignInModal,
         loading,
