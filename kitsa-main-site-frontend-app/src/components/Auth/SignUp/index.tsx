@@ -151,14 +151,6 @@ const SignUp = () => {
         <Logo />
       </div>
 
-      <SocialSignUp />
-
-      <span className="z-1 relative my-8 block text-center before:content-[''] before:absolute before:h-px before:w-40% before:bg-dark_border before:bg-opacity-60 before:left-0 before:top-3 after:content-[''] after:absolute after:h-px after:w-40% after:bg-dark_border after:bg-opacity-60 after:top-3 after:right-0">
-        <span className="text-body-secondary relative z-10 inline-block px-3 text-base text-mid">
-          OR
-        </span>
-      </span>
-
       <form onSubmit={handleSubmit}>
         {/* User Type Selection */}
         <div className="mb-6">
@@ -285,6 +277,14 @@ const SignUp = () => {
             </p>
           )}
         </div>
+
+        <SocialSignUp />
+
+        <span className="z-1 relative my-8 block text-center before:content-[''] before:absolute before:h-px before:w-40% before:bg-dark_border before:bg-opacity-60 before:left-0 before:top-3 after:content-[''] after:absolute after:h-px after:w-40% after:bg-dark_border after:bg-opacity-60 after:top-3 after:right-0">
+          {/* <span className="text-body-secondary relative z-10 inline-block px-3 text-base text-mid">
+            OR
+          </span> */}
+        </span>
 
         {/* First Name and Last Name on the same line */}
         <div className="mb-[22px] grid grid-cols-2 gap-4">

@@ -126,7 +126,7 @@ export default function SavedSitesPage() {
   return (
     <RequireAuth>
       <AuthenticatedLayout>
-        <div className="container mx-auto mt-6 md:mt-14 py-4 md:py-8 px-4 md:px-6">
+        <div className="container mx-auto py-2 md:py-4 px-4 md:px-6">
           <h1 className="text-xl md:text-h4 text-secondary-900 font-semibold mb-4 md:mb-8">
             Saved Sites
           </h1>

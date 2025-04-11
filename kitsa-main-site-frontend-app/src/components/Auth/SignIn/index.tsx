@@ -2,7 +2,6 @@
 
 import { useState, useEffect, FormEvent, ChangeEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
 import toast from "react-hot-toast";
 import { signIn } from "next-auth/react";
 import { useAuth } from "@/components/Contexts/AuthContext";
@@ -20,7 +19,7 @@ interface LoginErrors {
   password: boolean;
 }
 
-const Signin = () => {
+const Signin: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -142,6 +141,25 @@ const Signin = () => {
     }
   };
 
+  // Function to handle Forgot Password click
+  const handleForgotPasswordClick = (
+    e: React.MouseEvent<HTMLButtonElement>
+  ) => {
+    e.preventDefault();
+    console.log("Forgot password button clicked");
+
+    // Close SignIn modal
+    const closeSignInEvent = new CustomEvent("closeSignInModal");
+    window.dispatchEvent(closeSignInEvent);
+
+    console.log("Opening forgot password modal");
+    // Open forgot password modal
+    const openForgotPasswordEvent = new CustomEvent("openForgotPasswordModal", {
+      detail: { closeSignIn: true },
+    });
+    window.dispatchEvent(openForgotPasswordEvent);
+  };
+
   return (
     <>
       <div className="mb-10 text-center mx-auto inline-block">
@@ -192,7 +210,6 @@ const Signin = () => {
           )}
         </div>
         <div className="mb-9">
-          {/* Using CustomButton implementation styling */}
           <button
             type="submit"
             disabled={loading}
@@ -205,12 +222,12 @@ const Signin = () => {
         </div>
       </form>
 
-      <Link
-        href="/forgot-password"
+      <button
+        onClick={handleForgotPasswordClick}
         className="mb-2 inline-block text-body text-secondary-900 hover:text-brand dark:hover:text-brand"
       >
         Forgot Password?
-      </Link>
+      </button>
       <p className="text-body text-secondary-900">
         Not a member yet?{" "}
         <button

@@ -38,6 +38,7 @@ export default function ClientMainContent({
     <main
       style={{
         minHeight: `calc(100vh - ${headerHeight}px)`,
+        marginTop: `${headerHeight}px`,
         overflow: "auto",
       }}
     >

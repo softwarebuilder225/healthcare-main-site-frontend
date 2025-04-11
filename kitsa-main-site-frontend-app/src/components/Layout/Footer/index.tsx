@@ -285,6 +285,13 @@ const Footer: FC = () => {
               >
                 Terms & Conditions
               </Link>
+              <Link
+                href="/data-deletion"
+                className="text-sm hover:text-blue-400 underline"
+                target="_blank"
+              >
+                Data Deletion
+              </Link>
             </div>
           </div>
         </div>
@@ -347,6 +354,12 @@ const Footer: FC = () => {
               className="block text-sm hover:text-blue-400 underline"
             >
               Terms & Conditions
+            </Link>
+            <Link
+              href="/data-deletion"
+              className="block text-sm hover:text-blue-400 underline"
+            >
+              Data Deletion
             </Link>
             <p className="text-sm">© 2025 Kitsa Inc. All Rights Reserved</p>
           </div>

@@ -55,9 +55,9 @@ export default function AccountSecurityPage() {
 
   return (
     <RequireAuth>
-      <div className="min-h-screen mt-14">
+      <div className="min-h-screen">
         {/* Breadcrumb */}
-        <div className="mx-auto max-w-screen-lg px-6 pt-6">
+        <div className="mx-auto max-w-screen-lg px-6">
           <nav className="flex py-3 text-sm">
             <Link
               href="/account-settings"

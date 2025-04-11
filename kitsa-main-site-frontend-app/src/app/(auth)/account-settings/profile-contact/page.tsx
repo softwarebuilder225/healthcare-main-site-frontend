@@ -386,9 +386,9 @@ export default function AccountProfileContactPage() {
 
   return (
     <RequireAuth>
-      <div className="bg-white min-h-screen mt-14">
+      <div className="bg-white min-h-screen">
         {/* Breadcrumb */}
-        <div className="mx-auto max-w-screen-lg px-4 pt-4">
+        <div className="mx-auto max-w-screen-lg px-4">
           <nav className="flex py-3 text-sm">
             <Link
               href="/account-settings"

@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import Image from "next/image";
 import { HeaderItem } from "@/types/menu";
 import Signin from "@/components/Auth/SignIn";
 import SignUp from "@/components/Auth/SignUp";
+import ForgotPassword from "@/components/Auth/ForgotPassword"; // Import the ForgotPassword component
 import CustomButton from "@/components/SharedComponent/CustomButton";
 import { headerMenuData, headerAuthMenuData } from "./Navigation/menuData";
 import Logo from "./Logo";
@@ -25,8 +27,10 @@ const Header: React.FC = () => {
   const router = useRouter();
   const [isSignInOpen, setIsSignInOpen] = useState(false);
   const [isSignUpOpen, setIsSignUpOpen] = useState(false);
+  const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
   const signInRef = useRef<HTMLDivElement>(null);
   const signUpRef = useRef<HTMLDivElement>(null);
+  const forgotPasswordRef = useRef<HTMLDivElement>(null);
 
   const [navbarOpen, setNavbarOpen] = useState(false);
   const [accountNavbarOpen, setAccountNavbarOpen] = useState(false);
@@ -50,7 +54,6 @@ const Header: React.FC = () => {
       (prevPathRef.current !== pathname && pathname === "/site-finder") ||
       (prevMobileRef.current !== isMobile && isSiteFinder)
     ) {
-      console.log("Path or screen size changed, resetting geocoder state");
       setGeocoderAdded(false);
     }
 
@@ -94,7 +97,6 @@ const Header: React.FC = () => {
   // Listen for map ready event
   useEffect(() => {
     const handleMapReady = () => {
-      console.log("Map ready event received");
       setMapReady(true);
       // Reset geocoder state to trigger re-add
       if (isMobileSiteFinder) {
@@ -122,7 +124,6 @@ const Header: React.FC = () => {
         return;
       }
 
-      console.log("Attempting to add geocoder to header");
       const geocoder = getGeocoder();
 
       // Only append if geocoder exists and container is empty
@@ -132,7 +133,6 @@ const Header: React.FC = () => {
           const mapInstance = (window as any)._mapboxInstance;
 
           if (mapInstance) {
-            console.log("Map instance found, adding geocoder to header");
             // First ensure any previous instance is removed
             while (geocoderContainerRef.current.firstChild) {
               geocoderContainerRef.current.removeChild(
@@ -183,7 +183,6 @@ const Header: React.FC = () => {
             }
 
             setGeocoderAdded(true);
-            console.log("Geocoder successfully added to header");
           } else {
             console.warn("Map instance not available for geocoder yet");
             // Try again after a delay if map isn't ready
@@ -231,6 +230,13 @@ const Header: React.FC = () => {
       }
 
       if (
+        forgotPasswordRef.current &&
+        !forgotPasswordRef.current.contains(event.target as Node)
+      ) {
+        setIsForgotPasswordOpen(false);
+      }
+
+      if (
         navbarOpen &&
         mobileMenuRef.current &&
         !mobileMenuRef.current.contains(event.target as Node)
@@ -251,13 +257,16 @@ const Header: React.FC = () => {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [navbarOpen, isSignInOpen, isSignUpOpen, accountNavbarOpen]);
+  }, [navbarOpen, isSignInOpen, isSignUpOpen, isForgotPasswordOpen, accountNavbarOpen]);
 
   // Listen for modal switch events
   useEffect(() => {
     const handleOpenSignIn = (e: any) => {
       if (e.detail?.closeSignUp) {
         setIsSignUpOpen(false);
+      }
+      if (e.detail?.closeForgotPassword) {
+        setIsForgotPasswordOpen(false);
       }
       setIsSignInOpen(true);
     };
@@ -269,6 +278,13 @@ const Header: React.FC = () => {
       setIsSignUpOpen(true);
     };
 
+    const handleOpenForgotPassword = (e: any) => {
+      if (e.detail?.closeSignIn) {
+        setIsSignInOpen(false);
+      }
+      setIsForgotPasswordOpen(true);
+    };
+
     const handleCloseSignIn = () => {
       setIsSignInOpen(false);
     };
@@ -277,26 +293,34 @@ const Header: React.FC = () => {
       setIsSignUpOpen(false);
     };
 
+    const handleCloseForgotPassword = () => {
+      setIsForgotPasswordOpen(false);
+    };
+
     window.addEventListener("openSignInModal", handleOpenSignIn);
     window.addEventListener("openSignUpModal", handleOpenSignUp);
+    window.addEventListener("openForgotPasswordModal", handleOpenForgotPassword);
     window.addEventListener("closeSignInModal", handleCloseSignIn);
     window.addEventListener("closeSignUpModal", handleCloseSignUp);
+    window.addEventListener("closeForgotPasswordModal", handleCloseForgotPassword);
 
     return () => {
       window.removeEventListener("openSignInModal", handleOpenSignIn);
       window.removeEventListener("openSignUpModal", handleOpenSignUp);
+      window.removeEventListener("openForgotPasswordModal", handleOpenForgotPassword);
       window.removeEventListener("closeSignInModal", handleCloseSignIn);
       window.removeEventListener("closeSignUpModal", handleCloseSignUp);
+      window.removeEventListener("closeForgotPasswordModal", handleCloseForgotPassword);
     };
   }, []);
 
   useEffect(() => {
-    if (isSignInOpen || isSignUpOpen || navbarOpen) {
+    if (isSignInOpen || isSignUpOpen || isForgotPasswordOpen || navbarOpen) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "";
     }
-  }, [isSignInOpen, isSignUpOpen, navbarOpen]);
+  }, [isSignInOpen, isSignUpOpen, isForgotPasswordOpen, navbarOpen]);
 
   const handleClickSiteFinder = () => {
     if (navbarOpen) {
@@ -309,6 +333,41 @@ const Header: React.FC = () => {
     logout();
     setAccountNavbarOpen(false);
     router.push("/");
+  };
+
+  // Function to render user avatar (image or initial)
+  const renderUserAvatar = () => {
+    if (isAuthenticated && user) {
+      if (user.image) {
+        return (
+          <div className="h-full w-full overflow-hidden">
+            <Image
+              src={user.image}
+              alt="User avatar"
+              width={32}
+              height={32}
+              className="h-full w-full object-cover"
+              priority
+              unoptimized={true} // Add this to prevent Next.js from trying to optimize external images
+            />
+          </div>
+        );
+      } else {
+        return <>{user?.name ? user.name.charAt(0).toUpperCase() : "U"}</>;
+      }
+    } else {
+      return (
+        <div className="h-8 w-8 overflow-hidden rounded-md bg-gray-400">
+          <svg
+            className="h-full w-full text-gray-200"
+            fill="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path>
+          </svg>
+        </div>
+      );
+    }
   };
 
   return (
@@ -343,7 +402,11 @@ const Header: React.FC = () => {
           ) : isMobile ? (
             <div className="flex items-center justify-between w-full">
               <Logo />
-              <CustomButton name={"Site Finder"} onClick={handleClickSiteFinder} size="small" />
+              <CustomButton
+                name={"Site Finder"}
+                onClick={handleClickSiteFinder}
+                size="small"
+              />
             </div>
           ) : (
             <div className="hidden md:block">
@@ -360,7 +423,10 @@ const Header: React.FC = () => {
                 ))}
               </nav>
               <div className="flex items-center gap-4">
-                <CustomButton name={"Site Finder"} onClick={handleClickSiteFinder} />
+                <CustomButton
+                  name={"Site Finder"}
+                  onClick={handleClickSiteFinder}
+                />
               </div>
               {/* Account Menu - Updated to show different options based on auth status */}
               <div className="relative" ref={accountMenuRef}>
@@ -388,21 +454,9 @@ const Header: React.FC = () => {
                   </svg>
 
                   {/* User Icon or Image - 32x32px with 6px border radius */}
-                  {isAuthenticated ? (
-                    <div className="h-8 w-8 overflow-hidden rounded-md bg-primary text-white flex items-center justify-center">
-                      {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
-                    </div>
-                  ) : (
-                    <div className="h-8 w-8 overflow-hidden rounded-md bg-gray-400">
-                      <svg
-                        className="h-full w-full text-gray-200"
-                        fill="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path>
-                      </svg>
-                    </div>
-                  )}
+                  <div className="h-8 w-8 overflow-hidden rounded-md bg-primary text-white flex items-center justify-center">
+                    {renderUserAvatar()}
+                  </div>
                 </button>
 
                 {/* Dropdown Menu with specified dimensions */}
@@ -582,6 +636,8 @@ const Header: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Sign Up Modal */}
       {isSignUpOpen && (
         <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 flex items-center justify-center z-[100]">
           <div
@@ -599,6 +655,28 @@ const Header: React.FC = () => {
               />
             </button>
             <SignUp />
+          </div>
+        </div>
+      )}
+
+      {/* Forgot Password Modal */}
+      {isForgotPasswordOpen && (
+        <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 flex items-center justify-center z-[100]">
+          <div
+            ref={forgotPasswordRef}
+            className="relative mx-auto w-full max-w-md overflow-hidden rounded-lg px-8 pt-14 pb-8 text-center bg-white dark:bg-gray-600 bg-opacity-90 backdrop-blur-md"
+          >
+            <button
+              onClick={() => setIsForgotPasswordOpen(false)}
+              className="absolute top-0 right-0 mr-8 mt-8 dark:invert"
+              aria-label="Close Forgot Password Modal"
+            >
+              <Icon
+                icon="tabler:currency-xrp"
+                className="text-black hover:text-brand text-24 inline-block me-2"
+              />
+            </button>
+            <ForgotPassword />
           </div>
         </div>
       )}
