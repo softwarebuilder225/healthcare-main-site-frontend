@@ -1,5 +1,11 @@
 import { useState, useRef, useEffect } from "react";
-import { ChevronDown, Search } from "lucide-react";
+import { Search } from "lucide-react";
+import Select from "react-select";
+
+interface Option {
+  value: string;
+  label: string;
+}
 
 interface FiltersProps {
   searchQuery: string;
@@ -19,12 +25,105 @@ const Filters = ({
   setStudyPhase,
 }: FiltersProps) => {
   // State for filter drawer
-  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
+  const [filterDrawerOpen, setFilterDrawerOpen] = useState<boolean>(false);
   const filterDrawerRef = useRef<HTMLDivElement | null>(null);
 
-  // Sample options
-  const conditionOptions = [{ id: 1, name: "All" }];
-  const studyPhaseOptions = [{ id: 1, name: "All" }];
+  // Sample options formatted for react-select
+  const conditionOptions: Option[] = [{ value: "All", label: "All" }];
+  const studyPhaseOptions: Option[] = [{ value: "All", label: "All" }];
+
+  // Current selected values for react-select
+  const selectedCondition =
+    conditionOptions.find((option) => option.value === condition) || null;
+  const selectedPhase =
+    studyPhaseOptions.find((option) => option.value === studyPhase) || null;
+
+  // Custom styles for desktop Select components
+  const customStyles = {
+    control: (base: any) => ({
+      ...base,
+      backgroundColor: "transparent",
+      boxShadow: "none",
+      border: "none",
+      minHeight: "30px",
+      height: "30px",
+      cursor: "pointer",
+      "&:hover": {
+        border: "none",
+      },
+    }),
+    valueContainer: (base: any) => ({
+      ...base,
+      padding: "0 0 0 2px",
+      height: "30px",
+    }),
+    indicatorsContainer: (base: any) => ({
+      ...base,
+      height: "30px",
+    }),
+    dropdownIndicator: (base: any) => ({
+      ...base,
+      padding: "0 8px 0 0",
+      color: "#9CA3AF",
+    }),
+    indicatorSeparator: () => ({
+      display: "none",
+    }),
+    menu: (base: any) => ({
+      ...base,
+      zIndex: 9999,
+      marginTop: "2px",
+    }),
+    menuPortal: (base: any) => ({
+      ...base,
+      zIndex: 9999,
+    }),
+    option: (base: any, state: any) => ({
+      ...base,
+      backgroundColor: state.isSelected
+        ? "#E5E7EB"
+        : state.isFocused
+        ? "#F3F4F6"
+        : "white",
+      color: "#4B5563",
+      cursor: "pointer",
+      "&:active": {
+        backgroundColor: "#E5E7EB",
+      },
+    }),
+    singleValue: (base: any) => ({
+      ...base,
+      color: "inherit",
+    }),
+    placeholder: (base: any) => ({
+      ...base,
+      color: "#9CA3AF",
+    }),
+  };
+
+  // Mobile styles
+  const mobileStyles = {
+    ...customStyles,
+    control: (base: any) => ({
+      ...base,
+      backgroundColor: "white",
+      borderColor: "#E5E7EB",
+      borderRadius: "6px",
+      boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+      minHeight: "36px",
+      cursor: "pointer",
+      "&:hover": {
+        borderColor: "#D1D5DB",
+      },
+    }),
+    valueContainer: (base: any) => ({
+      ...base,
+      padding: "0 8px",
+    }),
+    indicatorsContainer: (base: any) => ({
+      ...base,
+    }),
+  };
 
   // Close filter drawer when clicking outside
   useEffect(() => {
@@ -75,24 +174,17 @@ const Filters = ({
                   Conditions
                 </label>
               </div>
-              <div className="relative">
-                <select
-                  value={condition}
-                  onChange={(e) => setCondition(e.target.value)}
-                  className="appearance-none w-full outline-none text-gray-600 dark:text-gray-300 pr-8 bg-transparent"
-                >
-                  <option value="" disabled>
-                    Select
-                  </option>
-                  {conditionOptions.map((option) => (
-                    <option key={option.id} value={option.name}>
-                      {option.name}
-                    </option>
-                  ))}
-                </select>
-                <div className="absolute inset-y-0 right-0 flex items-center pointer-events-none">
-                  <ChevronDown size={16} className="text-gray-400" />
-                </div>
+              <div>
+                <Select
+                  value={selectedCondition}
+                  onChange={(option) => option && setCondition(option.value)}
+                  options={conditionOptions}
+                  placeholder="Select"
+                  styles={customStyles}
+                  menuPortalTarget={document.body}
+                  classNamePrefix="select"
+                  isSearchable={false}
+                />
               </div>
             </div>
 
@@ -103,30 +195,23 @@ const Filters = ({
                   Study Phase
                 </label>
               </div>
-              <div className="relative">
-                <select
-                  value={studyPhase}
-                  onChange={(e) => setStudyPhase(e.target.value)}
-                  className="appearance-none w-full outline-none text-gray-600 dark:text-gray-300 pr-8 bg-transparent"
-                >
-                  <option value="" disabled>
-                    Select
-                  </option>
-                  {studyPhaseOptions.map((option) => (
-                    <option key={option.id} value={option.name}>
-                      {option.name}
-                    </option>
-                  ))}
-                </select>
-                <div className="absolute inset-y-0 right-0 flex items-center pointer-events-none">
-                  <ChevronDown size={16} className="text-gray-400" />
-                </div>
+              <div>
+                <Select
+                  value={selectedPhase}
+                  onChange={(option) => option && setStudyPhase(option.value)}
+                  options={studyPhaseOptions}
+                  placeholder="Select"
+                  styles={customStyles}
+                  menuPortalTarget={document.body}
+                  classNamePrefix="select"
+                  isSearchable={false}
+                />
               </div>
             </div>
 
             {/* Search Button */}
             <div className="px-2 h-full flex items-center">
-              <button className="bg-blue-500 text-white p-3 rounded-lg flex items-center justify-center h-12 w-12">
+              <button className="text-white p-3 rounded-lg flex items-center justify-center h-12 w-12 transition-all duration-500 ease-in-out bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ">
                 <Search size={24} />
               </button>
             </div>
@@ -205,66 +290,40 @@ const Filters = ({
               </div>
 
               {/* Conditions dropdown for mobile */}
-              <div className="relative">
+              <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Conditions
                 </label>
-                <div className="relative">
-                  <select
-                    className="w-full px-3 pr-8 rounded-md focus:outline-none focus:text-gray-500 focus:ring-1 focus:ring-gray-300 focus:border-gray-200 bg-white dark:bg-gray-700 dark:text-white text-gray-500 appearance-none max-w-full hover:shadow-md h-9 shadow-md shadow-gray-200 transition-all duration-300 focus:shadow-sm"
-                    value={condition}
-                    onChange={(e) => setCondition(e.target.value)}
-                  >
-                    <option value="" disabled>
-                      Select Condition
-                    </option>
-                    {conditionOptions.map((option) => (
-                      <option
-                        key={option.id}
-                        value={option.name}
-                        className={
-                          condition === option.name ? "bg-primary-100" : ""
-                        }
-                      >
-                        {option.name}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="absolute inset-y-0 right-0 flex items-center pointer-events-none pr-2">
-                    <ChevronDown size={16} className="text-gray-400" />
-                  </div>
+                <div>
+                  <Select
+                    value={selectedCondition}
+                    onChange={(option) => option && setCondition(option.value)}
+                    options={conditionOptions}
+                    placeholder="Select Condition"
+                    styles={mobileStyles}
+                    menuPortalTarget={document.body}
+                    classNamePrefix="select"
+                    isSearchable={false}
+                  />
                 </div>
               </div>
 
               {/* Study Phase dropdown for mobile */}
-              <div className="relative">
+              <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Study Phase
                 </label>
-                <div className="relative">
-                  <select
-                    className="w-full px-3 pr-8 rounded-md focus:outline-none focus:text-gray-500 focus:ring-1 focus:ring-gray-300 bg-white dark:bg-gray-700 dark:text-white text-gray-500 appearance-none max-w-full hover:shadow-md h-9 shadow-md shadow-gray-200 transition-all duration-300 focus:shadow-sm"
-                    value={studyPhase}
-                    onChange={(e) => setStudyPhase(e.target.value)}
-                  >
-                    <option value="" disabled>
-                      Select Study Phase
-                    </option>
-                    {studyPhaseOptions.map((option) => (
-                      <option
-                        key={option.id}
-                        value={option.name}
-                        className={
-                          studyPhase === option.name ? "bg-primary-100" : ""
-                        }
-                      >
-                        {option.name}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="absolute inset-y-0 right-0 flex items-center pointer-events-none pr-2">
-                    <ChevronDown size={16} className="text-gray-400" />
-                  </div>
+                <div>
+                  <Select
+                    value={selectedPhase}
+                    onChange={(option) => option && setStudyPhase(option.value)}
+                    options={studyPhaseOptions}
+                    placeholder="Select Study Phase"
+                    styles={mobileStyles}
+                    menuPortalTarget={document.body}
+                    classNamePrefix="select"
+                    isSearchable={false}
+                  />
                 </div>
               </div>
             </div>
