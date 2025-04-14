@@ -130,11 +130,8 @@ const DataDeletionRequest: React.FC = () => {
 
             <div className="sm:col-span-6 flex flex-col justify-center items-center">
               <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white">
-                <span className="text-brand">KITSA</span>
-              </h2>
-              <h3 className="text-2xl lg:text-4xl font-semibold text-high dark:text-white mt-4">
                 Data <span className="text-brand">Deletion</span> Request
-              </h3>
+              </h2>
             </div>
 
             <div className="hidden sm:flex sm:col-span-3 justify-center md:justify-start">

@@ -30,6 +30,10 @@ export const headerMenuData: HeaderItem[] = [
   },
 ];
 
+export const siteFinderHeaderMenuData: HeaderItem[] = [
+  { label: "Home", href: "/", title: "Home", path: "/" },
+];
+
 export const headerAuthMenuData: HeaderItem[] = [
   { label: "Saved Sites", href: "/saved-sites", title: "Saved Sites", path: "/saved-sites" },
   { label: "Account Settings", href: "/account-settings", title: "Account Settings", path: "/account-settings" },

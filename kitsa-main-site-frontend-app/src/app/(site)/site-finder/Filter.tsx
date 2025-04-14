@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { ChevronDown, Search } from "lucide-react";
 
 interface FiltersProps {
   searchQuery: string;
@@ -23,8 +24,8 @@ const Filters = ({
 
   // Sample options
   const conditionOptions = [{ id: 1, name: "All" }];
-
   const studyPhaseOptions = [{ id: 1, name: "All" }];
+
   // Close filter drawer when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent): void {
@@ -43,105 +44,98 @@ const Filters = ({
     };
   }, []);
 
-  // Common styles for inputs and selects with 36px height and smooth appearance
-  const inputSelectStyle =
-    "h-9 shadow-md shadow-gray-200 transition-all duration-300 focus:shadow-sm"; // h-9 is 36px in Tailwind
-
   return (
     <>
-      {/* Main filter container visible on desktop */}
-      <div className="bg-white dark:bg-gray-800 p-0 mt-[64px] relative z-40 hidden md:block">
-        <div className="container mx-auto p-2">
-          <div className="grid grid-cols-12 gap-4 items-center">
-            {/* Search Form - visible on md and larger screens */}
-            <div className="col-span-12 md:col-span-6 lg:col-span-4 mb-4 md:mb-0">
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-5 w-5 text-gray-400"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                    />
-                  </svg>
-                </div>
+      {/* Main filter container visible on desktop only */}
+      <div className="relative hidden md:block" style={{ zIndex: 1000 }}>
+        <div className="absolute top-0 left-0 right-0 mx-auto px-4 max-w-lg lg:max-w-xl xl:max-w-4xl flex items-center h-16">
+          <div className="flex flex-row items-center w-full bg-white rounded-lg p-1 shadow-md border border-gray-100 overflow-hidden h-16 dark:bg-gray-800 dark:border-gray-700">
+            {/* Search Input */}
+            <div className="flex-1 border-r border-gray-200 dark:border-gray-700 px-4 h-full flex flex-col justify-center">
+              <div>
+                <label className="text-xs text-gray-500 dark:text-gray-400">
+                  Ask a question
+                </label>
+              </div>
+              <div>
                 <input
                   type="text"
-                  id="search-query-desktop"
-                  className={`w-full pl-10 pr-3 rounded-md focus:outline-none focus:text-gray-500 hover:bg-gray-50 dark:bg-gray-700 dark:text-white hover:shadow-sm ${inputSelectStyle}`}
-                  placeholder="Ask a question..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Type here..."
+                  className="w-full outline-none text-gray-600 dark:text-gray-300 placeholder-gray-400 dark:placeholder-gray-500 bg-transparent"
                 />
               </div>
             </div>
 
-            {/* Empty space - hidden on small screens, visible on medium and large */}
-            <div className="hidden lg:block lg:col-span-4"></div>
-
-            {/* Condition and Study Phase dropdowns - visible on md and larger screens */}
-            <div className="md:col-span-3 lg:col-span-2 mb-4 md:mb-0">
-              <select
-                id="conditions-desktop"
-                className={`w-full px-3 pr-8 rounded-md focus:outline-none focus:text-gray-500 bg-white hover:bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-white appearance-none hover:shadow-sm ${inputSelectStyle}`}
-                value={condition}
-                onChange={(e) => setCondition(e.target.value)}
-                style={{
-                  backgroundImage:
-                    'url(\'data:image/svg+xml;charset=US-ASCII,<svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd"><path d="M23.245 4l-11.245 14.374-11.219-14.374-.781.619 12 15.381 12-15.391-.755-.609z"/></svg>\')',
-                  backgroundRepeat: "no-repeat",
-                  backgroundPosition: "right 8px center",
-                  backgroundSize: "12px",
-                }}
-              >
-                <option value="" disabled>
+            {/* Condition Select */}
+            <div className="flex-1 border-r border-gray-200 dark:border-gray-700 px-4 h-full flex flex-col justify-center">
+              <div>
+                <label className="text-xs text-gray-500 dark:text-gray-400">
                   Conditions
-                </option>
-                {conditionOptions.map((option) => (
-                  <option key={option.id} value={option.name}>
-                    {option.name}
+                </label>
+              </div>
+              <div className="relative">
+                <select
+                  value={condition}
+                  onChange={(e) => setCondition(e.target.value)}
+                  className="appearance-none w-full outline-none text-gray-600 dark:text-gray-300 pr-8 bg-transparent"
+                >
+                  <option value="" disabled>
+                    Select
                   </option>
-                ))}
-              </select>
+                  {conditionOptions.map((option) => (
+                    <option key={option.id} value={option.name}>
+                      {option.name}
+                    </option>
+                  ))}
+                </select>
+                <div className="absolute inset-y-0 right-0 flex items-center pointer-events-none">
+                  <ChevronDown size={16} className="text-gray-400" />
+                </div>
+              </div>
             </div>
 
-            <div className="md:col-span-3 lg:col-span-2">
-              <select
-                id="study-phase-desktop"
-                className={`w-full px-3 pr-8 rounded-md focus:outline-none hover:bg-gray-50 bg-white dark:bg-gray-700 text-gray-500 dark:text-white appearance-none hover:shadow-sm ${inputSelectStyle}`}
-                value={studyPhase}
-                onChange={(e) => setStudyPhase(e.target.value)}
-                style={{
-                  backgroundImage:
-                    'url(\'data:image/svg+xml;charset=US-ASCII,<svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd"><path d="M23.245 4l-11.245 14.374-11.219-14.374-.781.619 12 15.381 12-15.391-.755-.609z"/></svg>\')',
-                  backgroundRepeat: "no-repeat",
-                  backgroundPosition: "right 8px center",
-                  backgroundSize: "12px",
-                }}
-              >
-                <option value="" disabled>
+            {/* Study Phase Select */}
+            <div className="flex-1 px-4 h-full flex flex-col justify-center">
+              <div>
+                <label className="text-xs text-gray-500 dark:text-gray-400">
                   Study Phase
-                </option>
-                {studyPhaseOptions.map((option) => (
-                  <option key={option.id} value={option.name}>
-                    {option.name}
+                </label>
+              </div>
+              <div className="relative">
+                <select
+                  value={studyPhase}
+                  onChange={(e) => setStudyPhase(e.target.value)}
+                  className="appearance-none w-full outline-none text-gray-600 dark:text-gray-300 pr-8 bg-transparent"
+                >
+                  <option value="" disabled>
+                    Select
                   </option>
-                ))}
-              </select>
+                  {studyPhaseOptions.map((option) => (
+                    <option key={option.id} value={option.name}>
+                      {option.name}
+                    </option>
+                  ))}
+                </select>
+                <div className="absolute inset-y-0 right-0 flex items-center pointer-events-none">
+                  <ChevronDown size={16} className="text-gray-400" />
+                </div>
+              </div>
+            </div>
+
+            {/* Search Button */}
+            <div className="px-2 h-full flex items-center">
+              <button className="bg-blue-500 text-white p-3 rounded-lg flex items-center justify-center h-12 w-12">
+                <Search size={24} />
+              </button>
             </div>
           </div>
         </div>
       </div>
 
       {/* Sticky top filter toggle button container - only visible on mobile */}
-      <div className="md:hidden fixed z-40 top-[45px] left-0 right-0 flex justify-center border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+      <div className="md:hidden fixed z-50 top-[45px] left-0 right-0 flex justify-center border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
         <button
           className="filter-toggle-button py-2 px-4 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white focus:outline-none"
           onClick={() => setFilterDrawerOpen(!filterDrawerOpen)}
@@ -171,7 +165,7 @@ const Filters = ({
       {/* Filter Drawer - Only visible when open on mobile */}
       {filterDrawerOpen && (
         <div
-          className="fixed top-[77px] left-0 right-0 md:hidden transition-all duration-300 ease-in-out bg-white dark:bg-gray-800 shadow-md p-3 border-b border-gray-200 dark:border-gray-700 z-40"
+          className="fixed top-[77px] left-0 right-0 md:hidden transition-all duration-300 ease-in-out bg-white dark:bg-gray-800 shadow-md p-3 border-b border-gray-200 dark:border-gray-700 z-50"
           ref={filterDrawerRef}
           id="filter-drawer"
         >
@@ -202,7 +196,7 @@ const Filters = ({
                   <input
                     type="text"
                     id="search-query-mobile"
-                    className={`w-full pl-10 pr-3 rounded-md focus:outline-none focus:text-gray-500 focus:ring-1 focus:ring-gray-300 focus:border-gray-200 bg-white dark:bg-gray-700 dark:text-white hover:shadow-md ${inputSelectStyle}`}
+                    className="w-full pl-10 pr-3 rounded-md focus:outline-none focus:text-gray-500 focus:ring-1 focus:ring-gray-300 focus:border-gray-200 bg-white dark:bg-gray-700 dark:text-white hover:shadow-md h-9 shadow-md shadow-gray-200 transition-all duration-300 focus:shadow-sm"
                     placeholder="Ask a question..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -210,23 +204,16 @@ const Filters = ({
                 </div>
               </div>
 
-              {/* Conditions dropdown for mobile - with constraints to fix overflow */}
+              {/* Conditions dropdown for mobile */}
               <div className="relative">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Conditions
                 </label>
                 <div className="relative">
                   <select
-                    className={`w-full px-3 pr-8 rounded-md focus:outline-none focus:text-gray-500 focus:ring-1 focus:ring-gray-300 focus:border-gray-200 bg-white dark:bg-gray-700 dark:text-white text-gray-500 appearance-none max-w-full hover:shadow-md ${inputSelectStyle}`}
+                    className="w-full px-3 pr-8 rounded-md focus:outline-none focus:text-gray-500 focus:ring-1 focus:ring-gray-300 focus:border-gray-200 bg-white dark:bg-gray-700 dark:text-white text-gray-500 appearance-none max-w-full hover:shadow-md h-9 shadow-md shadow-gray-200 transition-all duration-300 focus:shadow-sm"
                     value={condition}
                     onChange={(e) => setCondition(e.target.value)}
-                    style={{
-                      backgroundImage:
-                        'url(\'data:image/svg+xml;charset=US-ASCII,<svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd"><path d="M23.245 4l-11.245 14.374-11.219-14.374-.781.619 12 15.381 12-15.391-.755-.609z"/></svg>\')',
-                      backgroundRepeat: "no-repeat",
-                      backgroundPosition: "right 8px center",
-                      backgroundSize: "12px",
-                    }}
                   >
                     <option value="" disabled>
                       Select Condition
@@ -243,26 +230,22 @@ const Filters = ({
                       </option>
                     ))}
                   </select>
+                  <div className="absolute inset-y-0 right-0 flex items-center pointer-events-none pr-2">
+                    <ChevronDown size={16} className="text-gray-400" />
+                  </div>
                 </div>
               </div>
 
-              {/* Study Phase dropdown for mobile - with constraints to fix overflow */}
+              {/* Study Phase dropdown for mobile */}
               <div className="relative">
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   Study Phase
                 </label>
                 <div className="relative">
                   <select
-                    className={`w-full px-3 pr-8 rounded-md focus:outline-none focus:text-gray-500 focus:ring-1 focus:ring-gray-300 bg-white dark:bg-gray-700 dark:text-white text-gray-500 appearance-none max-w-full hover:shadow-md ${inputSelectStyle}`}
+                    className="w-full px-3 pr-8 rounded-md focus:outline-none focus:text-gray-500 focus:ring-1 focus:ring-gray-300 bg-white dark:bg-gray-700 dark:text-white text-gray-500 appearance-none max-w-full hover:shadow-md h-9 shadow-md shadow-gray-200 transition-all duration-300 focus:shadow-sm"
                     value={studyPhase}
                     onChange={(e) => setStudyPhase(e.target.value)}
-                    style={{
-                      backgroundImage:
-                        'url(\'data:image/svg+xml;charset=US-ASCII,<svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd"><path d="M23.245 4l-11.245 14.374-11.219-14.374-.781.619 12 15.381 12-15.391-.755-.609z"/></svg>\')',
-                      backgroundRepeat: "no-repeat",
-                      backgroundPosition: "right 8px center",
-                      backgroundSize: "12px",
-                    }}
                   >
                     <option value="" disabled>
                       Select Study Phase
@@ -279,6 +262,9 @@ const Filters = ({
                       </option>
                     ))}
                   </select>
+                  <div className="absolute inset-y-0 right-0 flex items-center pointer-events-none pr-2">
+                    <ChevronDown size={16} className="text-gray-400" />
+                  </div>
                 </div>
               </div>
             </div>

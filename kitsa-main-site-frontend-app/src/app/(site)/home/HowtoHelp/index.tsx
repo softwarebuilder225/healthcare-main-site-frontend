@@ -267,9 +267,9 @@ const BenefitsSection = () => {
       <div className="container mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="text-h2 font-bold text-primary mb-2">
-            How can we help you
+            How can we help you?
           </h2>
-          <p className="text-secondary max-w-2xl mx-auto">
+          <p className="text-secondary max-w-3xl mx-auto">
             Kitsa bridges the gap between sponsors and sites, making clinical
             trials more accessible.
           </p>
@@ -283,7 +283,7 @@ const BenefitsSection = () => {
                 {trophyIcon}
               </div>
               <div>
-                <h3 className="text-body-lg font-semibold">Sponsor Benefits</h3>
+                <h3 className="text-body-lg font-semibold">Sponsor</h3>
                 <p className="text-secondary text-sm">
                   Streamline your trial setup process
                 </p>
@@ -308,10 +308,10 @@ const BenefitsSection = () => {
 
             <div className="mt-6">
               <a
-                href="#"
-                className="text-blue-600 font-medium inline-flex items-center hover:underline"
+                href="/site-finder"
+                className="text-blue-600 font-medium inline-flex items-center underline"
               >
-                Learn More
+                Launch Your Search
                 <svg
                   className="ml-1 h-4 w-4"
                   viewBox="0 0 24 24"
@@ -344,7 +344,7 @@ const BenefitsSection = () => {
                 {hospitalIcon}
               </div>
               <div>
-                <h3 className="text-body-lg font-semibold">Site Benefits</h3>
+                <h3 className="text-body-lg font-semibold">Sites</h3>
                 <p className="text-secondary text-sm">
                   Maximize your research potential
                 </p>
@@ -369,10 +369,10 @@ const BenefitsSection = () => {
 
             <div className="mt-6">
               <a
-                href="#"
-                className="text-blue-600 font-medium inline-flex items-center hover:underline"
+                href="/site-finder"
+                className="text-blue-600 font-medium inline-flex items-center underline"
               >
-                Learn More
+                Find Your Site
                 <svg
                   className="ml-1 h-4 w-4"
                   viewBox="0 0 24 24"

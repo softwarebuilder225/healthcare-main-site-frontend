@@ -4,14 +4,14 @@ import { useState, useEffect, useRef } from "react";
 import Loader from "@/components/Common/Loader";
 import { LayerData } from "@/types/sitefinder";
 import InfoPanel from "./InfoPanel"; // Import the InfoPanel component
-import Filters from "./Filter";
+import Filters from "./Filter"; // Import the Filters component
 
 // Use dynamic import for Mapbox with a shorter loading timeout
 const Mapbox = dynamic(() => import("./Mapbox"), {
   loading: () => (
     <div
-      className="bg-gray-200 dark:bg-gray-700 fixed inset-0 top-[64px] z-30 flex items-center justify-center"
-      style={{ height: "calc(100vh - 64px)" }}
+      className="bg-gray-200 dark:bg-gray-700 fixed inset-0 z-30 flex items-center justify-center"
+      style={{ height: "100vh" }}
     >
       <div className="flex flex-col items-center justify-center">
         <Loader />
@@ -23,16 +23,16 @@ const Mapbox = dynamic(() => import("./Mapbox"), {
 });
 
 function SiteFinder() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<boolean>(false);
   const [layerName, setLayerName] = useState<string | undefined>("");
   const [layerData, setLayerData] = useState<LayerData>({});
   const [layerFullData, setLayerFullData] = useState<LayerData>({});
-  const [searchQuery, setSearchQuery] = useState("");
-  const [condition, setCondition] = useState("");
-  const [studyPhase, setStudyPhase] = useState("");
-  const [isMobile, setIsMobile] = useState(false);
-  const [mapReady, setMapReady] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [condition, setCondition] = useState<string>("");
+  const [studyPhase, setStudyPhase] = useState<string>("");
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+  const [mapReady, setMapReady] = useState<boolean>(false);
+  const [isVisible, setIsVisible] = useState<boolean>(false);
   const [animationState, setAnimationState] = useState<
     "initial" | "opening" | "open" | "closing"
   >("initial");
@@ -148,23 +148,14 @@ function SiteFinder() {
   }, []);
 
   return (
-    <>
-      <Filters
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        condition={condition}
-        setCondition={setCondition}
-        studyPhase={studyPhase}
-        setStudyPhase={setStudyPhase}
-      />
-
-      {/* Render Mapbox only when component is ready */}
+    <div className="relative h-full w-full">
+      {/* Render Mapbox with 64px top margin */}
       {mapReady && (
         <div
-          className={`relative z-30 ${isMobile ? "mt-82" : ""}`}
-          aria-labelledby="slide-over-title"
-          role="dialog"
-          aria-modal="true"
+          className="absolute inset-0 z-20"
+          aria-labelledby="map-title"
+          role="application"
+          style={{ top: "64px", height: "calc(100vh - 64px)" }}
         >
           <Mapbox
             setLayerName={setLayerName}
@@ -176,12 +167,24 @@ function SiteFinder() {
         </div>
       )}
 
+      {/* Filters component with fixed position */}
+      <div className="fixed top-8 left-0 right-0" style={{ zIndex: 1000 }}>
+        <Filters
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          condition={condition}
+          setCondition={setCondition}
+          studyPhase={studyPhase}
+          setStudyPhase={setStudyPhase}
+        />
+      </div>
+
       {/* Info Panel for desktop */}
       {isVisible && !isMobile && (
         <div
-          className={`fixed top-[122px] right-1.5 bottom-0 z-40 w-96 flex flex-col info-panel-desktop ${getAnimationClass()}`}
+          className={`fixed top-20 right-1.5 bottom-0 z-40 w-96 flex flex-col info-panel-desktop ${getAnimationClass()}`}
           role="presentation"
-          style={{ height: "calc(100vh - 128px)" }}
+          style={{ height: "calc(100vh - 80px)" }}
         >
           <InfoPanel
             fullData={layerFullData}
@@ -253,7 +256,7 @@ function SiteFinder() {
           opacity: 0;
         }
       `}</style>
-    </>
+    </div>
   );
 }
 

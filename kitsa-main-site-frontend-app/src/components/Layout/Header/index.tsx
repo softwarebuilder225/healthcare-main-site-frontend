@@ -9,7 +9,11 @@ import Signin from "@/components/Auth/SignIn";
 import SignUp from "@/components/Auth/SignUp";
 import ForgotPassword from "@/components/Auth/ForgotPassword"; // Import the ForgotPassword component
 import CustomButton from "@/components/SharedComponent/CustomButton";
-import { headerMenuData, headerAuthMenuData } from "./Navigation/menuData";
+import {
+  headerMenuData,
+  headerAuthMenuData,
+  siteFinderHeaderMenuData,
+} from "./Navigation/menuData";
 import Logo from "./Logo";
 import HeaderLink from "./Navigation/HeaderLink";
 import MobileHeaderLink from "./Navigation/MobileHeaderLink";
@@ -257,7 +261,13 @@ const Header: React.FC = () => {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [navbarOpen, isSignInOpen, isSignUpOpen, isForgotPasswordOpen, accountNavbarOpen]);
+  }, [
+    navbarOpen,
+    isSignInOpen,
+    isSignUpOpen,
+    isForgotPasswordOpen,
+    accountNavbarOpen,
+  ]);
 
   // Listen for modal switch events
   useEffect(() => {
@@ -299,18 +309,30 @@ const Header: React.FC = () => {
 
     window.addEventListener("openSignInModal", handleOpenSignIn);
     window.addEventListener("openSignUpModal", handleOpenSignUp);
-    window.addEventListener("openForgotPasswordModal", handleOpenForgotPassword);
+    window.addEventListener(
+      "openForgotPasswordModal",
+      handleOpenForgotPassword
+    );
     window.addEventListener("closeSignInModal", handleCloseSignIn);
     window.addEventListener("closeSignUpModal", handleCloseSignUp);
-    window.addEventListener("closeForgotPasswordModal", handleCloseForgotPassword);
+    window.addEventListener(
+      "closeForgotPasswordModal",
+      handleCloseForgotPassword
+    );
 
     return () => {
       window.removeEventListener("openSignInModal", handleOpenSignIn);
       window.removeEventListener("openSignUpModal", handleOpenSignUp);
-      window.removeEventListener("openForgotPasswordModal", handleOpenForgotPassword);
+      window.removeEventListener(
+        "openForgotPasswordModal",
+        handleOpenForgotPassword
+      );
       window.removeEventListener("closeSignInModal", handleCloseSignIn);
       window.removeEventListener("closeSignUpModal", handleCloseSignUp);
-      window.removeEventListener("closeForgotPasswordModal", handleCloseForgotPassword);
+      window.removeEventListener(
+        "closeForgotPasswordModal",
+        handleCloseForgotPassword
+      );
     };
   }, []);
 
@@ -418,16 +440,30 @@ const Header: React.FC = () => {
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center gap-8">
               <nav className="flex items-center gap-3">
-                {headerMenuData.map((item: HeaderItem, index: number) => (
-                  <HeaderLink key={index} item={item} />
-                ))}
+                {isSiteFinder ? (
+                  <>
+                    {siteFinderHeaderMenuData.map(
+                      (item: HeaderItem, index: number) => (
+                        <HeaderLink key={index} item={item} />
+                      )
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {headerMenuData.map((item: HeaderItem, index: number) => (
+                      <HeaderLink key={index} item={item} />
+                    ))}
+                  </>
+                )}
               </nav>
-              <div className="flex items-center gap-4">
-                <CustomButton
-                  name={"Site Finder"}
-                  onClick={handleClickSiteFinder}
-                />
-              </div>
+              {!isSiteFinder && (
+                <div className="flex items-center gap-4">
+                  <CustomButton
+                    name={"Site Finder"}
+                    onClick={handleClickSiteFinder}
+                  />
+                </div>
+              )}
               {/* Account Menu - Updated to show different options based on auth status */}
               <div className="relative" ref={accountMenuRef}>
                 <button

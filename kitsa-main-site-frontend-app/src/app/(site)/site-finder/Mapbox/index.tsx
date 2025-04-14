@@ -857,7 +857,7 @@ const Mapbox = ({
   );
 
   return (
-    <div className="relative" style={{ height: "calc(100vh - 117px)" }}>
+    <div className="relative" style={{ height: "calc(100vh - 64px)" }}>
       <div
         ref={mapContainerRef}
         className="map-container absolute top-0 w-full"
