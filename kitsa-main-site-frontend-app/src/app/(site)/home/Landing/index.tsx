@@ -9,13 +9,6 @@ import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import mapboxgl from "mapbox-gl";
 import MapboxGeocoder from "@mapbox/mapbox-gl-geocoder";
 
-interface Window {
-  _mapboxInstance?: any;
-  _geocoderRetries?: number;
-  addEventListener(event: string, callback: () => void): void;
-  removeEventListener(event: string, callback: () => void): void;
-}
-
 declare global {
   interface Window {
     _mapboxInstance?: any;
@@ -514,42 +507,36 @@ const Landing = () => {
         background: "linear-gradient(to bottom, #F7F8FA 0%, #EFF6FF 100%)",
       }}
     >
-      <div className="container mx-auto px-4 pt-0 sm:pt-10">
+      <div className="container mx-auto max-w-2xl px-4 pt-0 sm:pt-10">
         <div className="grid grid-cols-1 lg:grid-cols-12">
+          {/* Changed this div to center content */}
           <div
-            className="col-span-6 flex flex-col justify-center"
+            className="col-span-12 flex flex-col items-center justify-center"
             style={{ padding: "5.82% 0" }}
           >
-            <h2 className="text-h2 font-bold text-primary dark:text-white text-start hidden sm:block">
+            {/* Updated these heading classes to center text */}
+            <h2 className="text-h2 font-bold text-primary dark:text-white text-center hidden sm:block">
               Find the <span className="text-brand">best sites</span> for your
-              Clinical Trials!
+              Clinical Trials
             </h2>
-            <h3 className="text-28 font-semibold text-primary dark:text-white text-start mb-5 block sm:hidden">
+            <h3 className="text-28 font-semibold text-primary dark:text-white text-center mb-5 block sm:hidden">
               Find the <span className="text-brand">best sites</span> for your
-              Clinical Trials!
+              Clinical Trials
             </h3>
-            <p className="text-body font-normal text-primary dark:text-white/50 mt-4 hidden sm:block">
+            {/* Updated these paragraph classes to center text */}
+            <p className="text-body font-normal text-primary dark:text-white/50 mt-4 text-center hidden sm:block">
               Streamline site selection with our comprehensive database of trial
               sites, featuring demographics, performance metrics, and AI-powered
               matching.
             </p>
-            <p className="text-body-sm font-normal text-primary dark:text-white/50 block sm:hidden">
+            <p className="text-body-sm font-normal text-primary dark:text-white/50 text-center block sm:hidden">
               Streamline site selection with our comprehensive database of trial
               sites, featuring demographics, performance metrics, and AI-powered
               matching.
             </p>
 
-            {/* Image shown only on small screens */}
-            <div className="block sm:hidden">
-              <img
-                src="/images/Landing/banner-image.png"
-                alt="Clinical trials illustration"
-                className="w-auto h-auto max-w-full mx-auto"
-              />
-            </div>
-
-            {/* Geocoder Search Box */}
-            <div className="max-w-md relative mt-10">
+            {/* Geocoder Search Box - now centered with mx-auto */}
+            <div className="max-w-md relative mt-10 mx-auto w-full">
               <div
                 ref={geocoderContainerRef}
                 className="geocoder-container w-full"
@@ -563,19 +550,6 @@ const Landing = () => {
                 }}
               ></div>
             </div>
-          </div>
-
-          {/* Image for medium and large screens only */}
-          <div className="col-span-6 hidden sm:flex justify-center relative items-center">
-            <img
-              src="/images/Landing/banner-image.png"
-              alt="Clinical trials illustration"
-              className="w-auto h-auto max-w-full"
-              style={{
-                background:
-                  "linear-gradient(to bottom, #F7F8FA 0%, #EFF6FF 100%)",
-              }}
-            />
           </div>
         </div>
       </div>

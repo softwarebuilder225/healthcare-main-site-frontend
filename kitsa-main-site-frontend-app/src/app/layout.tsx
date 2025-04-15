@@ -13,7 +13,7 @@ import ClientProviders from "@/components/Contexts/ClientProviders";
 // Load Inter font
 const font = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "700", "900"],
+  variable: '--font-inter',
   display: "swap",
 });
 

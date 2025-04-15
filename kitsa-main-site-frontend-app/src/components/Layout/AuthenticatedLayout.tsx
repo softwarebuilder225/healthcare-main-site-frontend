@@ -3,12 +3,10 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useAuth } from "@/components/Contexts/AuthContext";
 
 const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const { user } = useAuth();
   const pathname = usePathname();
   const [isMobile, setIsMobile] = useState(false);
 
@@ -28,29 +26,14 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex" style={{ height: "calc(100vh - 64px)" }}>
       {/* Sidebar - Always expanded on desktop, collapsed on mobile */}
       <aside
-        className={`min-h-screen bg-white transform transition-all duration-300 ease-in-out ${
+        className={`bg-white transform transition-all duration-300 ease-in-out ${
           isMobile ? "w-16" : "w-64"
         } flex flex-col relative z-10`}
-        style={{ boxShadow: "rgb(0 0 0 / 8%) 1px 0 0" }}
+        style={{ boxShadow: "rgb(0 0 0 / 8%) 1px 0 0", height: "calc(100vh - 64px)" }}
       >
-        {/* Sidebar Header with Logo */}
-        <div
-          className={`border-b border-gray-200 transition-all duration-300 ${
-            isMobile ? "p-3 justify-center" : "p-4"
-          }`}
-        >
-          {isMobile ? (
-            <span className="text-xl font-semibold text-blue-600 flex justify-center">
-              K
-            </span>
-          ) : (
-            <span className="text-xl font-semibold text-blue-600">Kitsa</span>
-          )}
-        </div>
-
         {/* Navigation links */}
         <nav className="flex-1 px-2 py-4 overflow-y-auto">
           <div className="space-y-1">
@@ -113,21 +96,47 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
               </svg>
               {!isMobile && <span className="ml-3">Managed Sites</span>}
             </Link>
+
+            <Link
+              href="/site-agent"
+              className={`flex items-center py-3 rounded-md transition-colors ${
+                pathname === "/site-agent"
+                  ? "bg-secondary text-brand"
+                  : "text-secondary-900 hover:bg-secondary hover:text-black"
+              } ${isMobile ? "px-3 justify-center" : "px-4"}`}
+              title="Site Agent"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className={`${
+                  pathname === "/site-agent"
+                    ? "text-brand"
+                    : "text-secondary-900"
+                } ${isMobile ? "h-6 w-6" : "h-5 w-5"}`}
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
+              </svg>
+              {!isMobile && <span className="ml-3">Site Agent</span>}
+            </Link>
           </div>
         </nav>
       </aside>
 
       {/* Sidebar overlay for mobile - when sidebar is shown on mobile */}
-      {isMobile && (
-        <div
-          className="fixed inset-0 z-0"
-          aria-hidden="true"
-        />
-      )}
+      {isMobile && <div className="fixed inset-0 z-0" aria-hidden="true" />}
 
       {/* Main content - adjust margin to accommodate sidebar width */}
       <main
-        className={`flex-1 min-h-screen transition-all duration-300 ease-in-out`}
+        className={`flex-1 transition-all duration-300 ease-in-out`}
+        style={{ height: "calc(100vh - 64px)" }}
       >
         {children}
       </main>

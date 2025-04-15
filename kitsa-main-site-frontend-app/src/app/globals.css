@@ -4,11 +4,11 @@
 
 html {
   scroll-behavior: smooth;
-  font-family: 'Inter' !important;
+  font-family: var(--font-inter);
 }
 
 body {
-  font-family: 'Inter' !important;
+  font-family: var(--font-inter);
 }
 
 section {
@@ -16,5 +16,5 @@ section {
 }
 
 * {
-  font-family: 'Inter' !important;
+  font-family: var(--font-inter);
 }

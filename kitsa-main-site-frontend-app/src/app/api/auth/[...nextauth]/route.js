@@ -97,36 +97,42 @@ const handler = NextAuth({
 
       // Add user data to the token when signing in
       if (account && user) {
+        console.log('*********** debug console *************** account::::: ', account)
+        console.log('=========== debug console =============== user:::::', user)
         // If using OAuth
         if (account.provider === "google" || account.provider === "facebook") {
           try {
             // Create/link OAuth account in FastAPI backend
-            const response = await fetch(`${API_URL}/auth/oauth/account`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                user_id: user.id,
-                email: user.email,
-                name: user.name,
-                image: user.image,
-                type: account.type,
-                provider: account.provider,
-                provider_account_id: account.providerAccountId,
-                refresh_token: account.refresh_token,
-                access_token: account.access_token,
-                expires_at: account.expires_at,
-                token_type: account.token,
-                scope: account.scope,
-                id_token: account.id_token,
-                session_state: account.session_state,
-              }),
-            });
 
-            if (response.ok) {
-              const data = await response.json();
-              token.accessToken = data.access_token;
-              token.id = data.user.id;
-            }
+            // const response = await fetch(`${API_URL}/auth/oauth/account`, {
+            //   method: "POST",
+            //   headers: { "Content-Type": "application/json" },
+            //   body: JSON.stringify({
+            //     user_id: user.id,
+            //     email: user.email,
+            //     name: user.name,
+            //     image: user.image,
+            //     type: account.type,
+            //     provider: account.provider,
+            //     provider_account_id: account.providerAccountId,
+            //     refresh_token: account.refresh_token,
+            //     access_token: account.access_token,
+            //     expires_at: account.expires_at,
+            //     token_type: account.token,
+            //     scope: account.scope,
+            //     id_token: account.id_token,
+            //     session_state: account.session_state,
+            //   }),
+            // });
+
+            // if (response.ok) {
+            //   const data = await response.json();
+            //   token.accessToken = data.access_token;
+            //   token.id = data.user.id;
+            // }
+
+            token.accessToken = account.access_token;
+            token.id = account.providerAccountId;
           } catch (error) {
             console.error("Error linking OAuth account:", error);
           }

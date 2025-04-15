@@ -147,10 +147,10 @@ const Filters = ({
     <>
       {/* Main filter container visible on desktop only */}
       <div className="relative hidden md:block" style={{ zIndex: 1000 }}>
-        <div className="absolute top-0 left-0 right-0 mx-auto px-4 max-w-lg lg:max-w-xl xl:max-w-4xl flex items-center h-16">
+        <div className="absolute top-0 left-0 right-0 mx-auto px-4 max-w-lg lg:max-w-xl xl:max-w-5xl flex items-center h-16">
           <div className="flex flex-row items-center w-full bg-white rounded-lg p-1 shadow-md border border-gray-100 overflow-hidden h-16 dark:bg-gray-800 dark:border-gray-700">
-            {/* Search Input */}
-            <div className="flex-1 border-r border-gray-200 dark:border-gray-700 px-4 h-full flex flex-col justify-center">
+            {/* Search Input - 50% width */}
+            <div className="w-1/2 border-r border-gray-200 dark:border-gray-700 px-4 h-full flex flex-col justify-center">
               <div>
                 <label className="text-xs text-gray-500 dark:text-gray-400">
                   Ask a question
@@ -167,8 +167,8 @@ const Filters = ({
               </div>
             </div>
 
-            {/* Condition Select */}
-            <div className="flex-1 border-r border-gray-200 dark:border-gray-700 px-4 h-full flex flex-col justify-center">
+            {/* Condition Select - 25% width */}
+            <div className="w-1/4 border-r border-gray-200 dark:border-gray-700 px-4 h-full flex flex-col justify-center">
               <div>
                 <label className="text-xs text-gray-500 dark:text-gray-400">
                   Conditions
@@ -188,8 +188,8 @@ const Filters = ({
               </div>
             </div>
 
-            {/* Study Phase Select */}
-            <div className="flex-1 px-4 h-full flex flex-col justify-center">
+            {/* Study Phase Select - 25% width */}
+            <div className="w-1/4 px-4 h-full flex flex-col justify-center" style={{ minWidth: 120 }}>
               <div>
                 <label className="text-xs text-gray-500 dark:text-gray-400">
                   Study Phase

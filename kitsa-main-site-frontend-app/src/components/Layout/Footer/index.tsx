@@ -10,7 +10,7 @@ import { Icon } from "@iconify/react";
 const Footer: FC = () => {
   const pathname = usePathname();
 
-  if (pathname === "/site-finder") {
+  if (pathname === "/site-finder" || pathname === "/site-agent") {
     return null;
   }
 
