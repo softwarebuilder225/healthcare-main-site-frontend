@@ -1,7 +1,8 @@
 import React from "react";
-import { signIn } from "next-auth/react";
+// import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import { Icon } from "@iconify/react";
+import { toast } from "react-hot-toast";
 
 const SocialSignIn = () => {
   const searchParams = useSearchParams();
@@ -9,12 +10,38 @@ const SocialSignIn = () => {
   // Get the redirect path from the URL if it exists
   const redirectPath = searchParams.get("redirect") || window.location.pathname;
 
-  const handleSocialSignIn = (provider: string) => {
-    signIn(provider, {
-      callbackUrl: redirectPath.startsWith("/")
-        ? redirectPath
-        : `/${redirectPath}`,
-    });
+  const NEXTAUTH_URL = process.env.NEXT_PUBLIC_NEXTAUTH_URL;
+
+  const handleSocialSignIn = async (provider: string) => {
+    const redirectUri =
+      NEXTAUTH_URL +
+      (redirectPath.startsWith("/") ? redirectPath : `/${redirectPath}`);
+
+    // Call your custom API for Google OAuth
+    const response = await fetch(
+      `/api/auth/oauth/${provider}?redirect_uri=${encodeURIComponent(redirectUri)}`,
+      {
+        method: "GET",
+        headers: {
+          accept: "application/json",
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    // Assuming the API returns a URL to redirect to
+    if (response.ok && data.data.authorization_url) {
+      window.location.href = data.data.authorization_url;
+    } else {
+      toast.error(data.message || "Failed to initiate Google sign-in");
+    }
+
+    // signIn(provider, {
+    //   callbackUrl: redirectPath.startsWith("/")
+    //     ? redirectPath
+    //     : `/${redirectPath}`,
+    // });
   };
 
   return (

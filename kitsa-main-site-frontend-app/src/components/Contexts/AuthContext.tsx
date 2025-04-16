@@ -9,9 +9,10 @@ import {
   ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
-import { signOut, useSession } from "next-auth/react";
+import { signOut, useSession, signIn } from "next-auth/react";
 import PageLoader from "@/components/Common/PageLoader";
 import { jwtDecode } from "jwt-decode"; // You'll need to install this: npm install jwt-decode
+import toast from "react-hot-toast";
 
 interface User {
   name: string;
@@ -21,10 +22,16 @@ interface User {
   id?: string;
 }
 
+interface LoginData {
+  email: string;
+  password: string;
+}
+
 interface AuthContextType {
   isAuthenticated: boolean;
   user: User | null;
   token: string | null;
+  login: (loginData: LoginData) => Promise<boolean>;
   logout: () => Promise<void>;
   openSignInModal: () => void;
   loading: boolean;
@@ -159,6 +166,82 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [token]);
 
+  // Login function
+  const login = async (loginData: LoginData): Promise<boolean> => {
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(loginData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Login failed");
+      }
+
+      // Check for success flag in response
+      if (!data.success) {
+        throw new Error(data.message || "Login failed");
+      }
+
+      // Extract user data and token based on your API's response structure
+      const responseUser = data.user;
+
+      if (!responseUser) {
+        throw new Error("User data not found in response");
+      }
+
+      // Extract the nested user data and access token
+      const accessToken = responseUser.access_token;
+      const userInfo = responseUser.user;
+
+      if (!accessToken || !userInfo) {
+        throw new Error("Missing token or user information");
+      }
+
+      // Create user object from response
+      const userData: User = {
+        id: userInfo.id?.toString() || undefined,
+        name: userInfo.name || "",
+        email: userInfo.email || "",
+        role: "user", // Default role if not provided
+        image: null, // Default image if not provided
+      };
+
+      // Store user data and token in localStorage
+      localStorage.setItem("user-data", JSON.stringify(userData));
+      localStorage.setItem("auth-token", accessToken);
+
+      // Update state
+      setIsAuthenticated(true);
+      setUser(userData);
+      setToken(accessToken);
+
+      // Close all Signin modals
+      const event = new CustomEvent("closeSignInModal");
+      window.dispatchEvent(event);
+
+      toast.success("Successfully logged in!");
+
+      // Skip NextAuth sync for now as it's causing issues
+      // We already have our own authentication working
+
+      return true;
+    } catch (error) {
+      console.error("Login error:", error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Login failed. Please try again."
+      );
+      return false;
+    }
+  };
+
   const logout = async () => {
     try {
       // Clear all auth data from localStorage
@@ -195,6 +278,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated,
         user,
         token,
+        login,
         logout,
         openSignInModal,
         loading,

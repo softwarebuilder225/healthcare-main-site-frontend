@@ -1,33 +1,49 @@
 import React from "react";
-import { signIn } from "next-auth/react";
+import { useSearchParams } from "next/navigation";
+import { toast } from "react-hot-toast";
 import { Icon } from "@iconify/react";
 
 const SocialSignUp = () => {
-  const handleGoogleSignUp = () => {
-    // The "signup" parameter can be used to indicate this is a signup
-    signIn("google", {
-      callbackUrl: "/",
-      redirect: true,
-      // You can pass custom parameters to indicate this is a signup
-      authParams: { prompt: "select_account", access_type: "offline" },
-    });
-  };
+  const searchParams = useSearchParams();
 
-  const handleFacebookSignUp = () => {
-    // Similar approach for Facebook
-    signIn("facebook", {
-      callbackUrl: "/",
-      redirect: true,
-      // Facebook has different parameters
-      authParams: { auth_type: "rerequest" },
-    });
+  // Get the redirect path from the URL if it exists
+  const redirectPath = searchParams.get("redirect") || window.location.pathname;
+
+  const NEXTAUTH_URL = process.env.NEXT_PUBLIC_NEXTAUTH_URL;
+
+  const handleSocialSignIn = async (provider: string) => {
+    const redirectUri =
+      NEXTAUTH_URL +
+      (redirectPath.startsWith("/") ? redirectPath : `/${redirectPath}`);
+
+    // Call your custom API for Google OAuth
+    const response = await fetch(
+      `/api/auth/oauth/${provider}?redirect_uri=${encodeURIComponent(
+        redirectUri
+      )}`,
+      {
+        method: "GET",
+        headers: {
+          accept: "application/json",
+        },
+      }
+    );
+
+    const data = await response.json();
+
+    // Assuming the API returns a URL to redirect to
+    if (response.ok && data.data.authorization_url) {
+      window.location.href = data.data.authorization_url;
+    } else {
+      toast.error(data.message || "Failed to initiate Google sign-in");
+    }
   };
 
   return (
     <>
       <div className="flex gap-4">
         <button
-          onClick={handleGoogleSignUp}
+          onClick={() => handleSocialSignIn("google")}
           className="flex w-full items-center justify-center gap-2.5 rounded-lg p-3.5 bg-primary hover:bg-primary/40 text-white"
         >
           Sign Up
@@ -70,7 +86,7 @@ const SocialSignUp = () => {
         </button>
 
         <button
-          onClick={handleFacebookSignUp}
+          onClick={() => handleSocialSignIn("facebook")}
           className="flex w-full items-center justify-center gap-2.5 rounded-lg p-3.5 bg-primary hover:bg-primary/40 text-white"
         >
           Sign Up

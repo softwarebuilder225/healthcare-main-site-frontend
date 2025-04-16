@@ -3,11 +3,10 @@
 import { useState, useEffect, FormEvent, ChangeEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
-import { signIn } from "next-auth/react";
-import { useAuth } from "@/components/Contexts/AuthContext";
 import SocialSignIn from "../SocialSignIn";
 import Logo from "@/components/Layout/Header/Logo";
 import Loader from "@/components/Common/Loader";
+import { useAuth } from "@/components/Contexts/AuthContext";
 
 interface LoginData {
   email: string;
@@ -22,6 +21,8 @@ interface LoginErrors {
 const Signin: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  const { login } = useAuth();
 
   // Get redirect path if it exists
   const [redirectPath, setRedirectPath] = useState<string | null>(null);
@@ -81,63 +82,20 @@ const Signin: React.FC = () => {
     setLoading(true);
 
     try {
-      const result = await signIn("credentials", {
-        username: loginData.email,
+      // Use the login function from AuthContext
+      const success = await login({
+        email: loginData.email,
         password: loginData.password,
-        redirect: false,
       });
 
-      if (result?.error) {
-        console.error("Login error:", result.error);
-        toast.error(result.error);
-        setLoading(false);
-        return;
+      if (success && redirectPath) {
+        // If login was successful and there's a redirect path, redirect the user
+        router.push(redirectPath);
       }
-
-      if (result?.ok) {
-        toast.success("Login successful");
-
-        // Close the modal
-        const event = new CustomEvent("closeSignInModal");
-        window.dispatchEvent(event);
-
-        // Redirect if a path was specified
-        handleRedirect();
-      }
-    } catch (error) {
-      console.error(
-        "Login error:",
-        error instanceof Error ? error.message : String(error)
-      );
-      toast.error(error instanceof Error ? error.message : "Login failed");
+    } catch (err) {
+      console.error("Login error:", err);
     } finally {
       setLoading(false);
-    }
-  };
-
-  // Helper function to handle redirects
-  const handleRedirect = () => {
-    if (redirectPath) {
-      // Navigate to the redirect path
-      router.push(redirectPath);
-
-      // Remove the redirect parameter from URL (do this after redirect to prevent flicker)
-      if (typeof window !== "undefined") {
-        setTimeout(() => {
-          const newUrl = new URL(window.location.href);
-          newUrl.searchParams.delete("redirect");
-          window.history.replaceState({}, "", newUrl.toString());
-        }, 100);
-      }
-    } else {
-      // If no redirect path, just clean up the URL but stay on current page
-      if (typeof window !== "undefined") {
-        const newUrl = new URL(window.location.href);
-        if (newUrl.searchParams.has("redirect")) {
-          newUrl.searchParams.delete("redirect");
-          window.history.replaceState({}, "", newUrl.toString());
-        }
-      }
     }
   };
 
