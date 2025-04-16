@@ -1,12 +1,28 @@
 "use client";
 import { useRef } from "react";
 import Slider from "react-slick";
+import type { Settings } from "react-slick";
 import Image from "next/image";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 
+interface SiteStat {
+  currentlyRecruiting: number;
+  sponsorRelationships: number;
+  conditions: number;
+  pastTrials: number;
+}
+
+interface Site {
+  id: number;
+  name: string;
+  address: string;
+  imgSrc: string;
+  stats: SiteStat;
+}
+
 const FeaturedSites = () => {
-  const settings = {
+  const settings: Settings = {
     dots: false,
     infinite: true,
     slidesToShow: 4,
@@ -43,9 +59,22 @@ const FeaturedSites = () => {
     ],
   };
 
-  const sliderRef = useRef(null);
+  const sliderRef = useRef<Slider | null>(null);
 
-  const sites = [
+  // Add navigation functions
+  const goToPrevious = (): void => {
+    if (sliderRef.current) {
+      sliderRef.current.slickPrev();
+    }
+  };
+
+  const goToNext = (): void => {
+    if (sliderRef.current) {
+      sliderRef.current.slickNext();
+    }
+  };
+
+  const sites: Site[] = [
     {
       id: 1,
       name: "Memorial Research Center",
@@ -100,14 +129,63 @@ const FeaturedSites = () => {
   return (
     <section id="featured-sites-section" className="py-8 md:py-16">
       <div className="container mx-auto px-4">
-        <div className="mb-10">
-          <h2 className="text-h2 font-bold text-primary mb-2">
-            Featured Sites
-          </h2>
-          <p className="text-secondary">
-            Discover top-performing research facilities in your area
-          </p>
+        <div className="mb-10 flex justify-between items-center">
+          <div>
+            <h2 className="text-h2 font-bold text-primary mb-2">
+              Featured Sites
+            </h2>
+            <p className="text-secondary">
+              Discover top-performing research facilities in your area
+            </p>
+          </div>
+
+          {/* Navigation Buttons */}
+          <div className="flex space-x-2">
+            <button
+              onClick={goToPrevious}
+              className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-100"
+              aria-label="Previous slide"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M15 19L8 12L15 5"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            <button
+              onClick={goToNext}
+              className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-100"
+              aria-label="Next slide"
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M9 5L16 12L9 19"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
+
         <div className="mx-auto">
           <Slider ref={sliderRef} {...settings}>
             {sites.map((site) => (

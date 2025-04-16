@@ -14,6 +14,7 @@ import ClientProviders from "@/components/Contexts/ClientProviders";
 const font = Inter({
   subsets: ["latin"],
   variable: '--font-inter',
+  fallback: ['Helvetica', 'sans-serif'],
   display: "swap",
 });
 

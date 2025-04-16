@@ -10,7 +10,7 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-inter)"],
+        inter: ["var(--font-inter)"],
       },
       colors: {
         primary: {
