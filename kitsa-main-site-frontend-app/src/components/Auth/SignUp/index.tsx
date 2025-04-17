@@ -3,7 +3,7 @@
 import { useState, FormEvent, ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
-import toast from "react-hot-toast";
+import { toast } from "react-toastify";
 import Logo from "@/components/Layout/Header/Logo";
 import Loader from "@/components/Common/Loader";
 import { Icon } from "@iconify/react";
@@ -123,10 +123,10 @@ const SignUp = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Registration failed");
+        toast.success(data.error || "Registration failed");
       }
 
-      toast.success("Successfully registered! You can now sign in.");
+      toast.success("Successfully registered! Please verify your email address.");
 
       // Close SignUp modal and open SignIn modal
       if (typeof window !== "undefined") {

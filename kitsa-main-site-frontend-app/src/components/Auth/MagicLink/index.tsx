@@ -1,9 +1,8 @@
 "use client";
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-import toast from "react-hot-toast";
+import { toast } from "react-toastify";
 import { validateEmail } from "../../../utils/validateEmail";
-import Loader from "@/components/Common/Loader";
 
 const MagicLink = () => {
   const [email, setEmail] = useState("");

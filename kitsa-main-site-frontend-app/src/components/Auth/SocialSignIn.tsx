@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Icon } from "@iconify/react";
-import { toast } from "react-hot-toast";
+import { toast } from "react-toastify";
 import Loader from "@/components/Common/Loader";
 
 const SocialSignIn = () => {

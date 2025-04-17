@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, FormEvent } from "react";
-import toast from "react-hot-toast";
+import { toast } from "react-toastify";
 import axios from "axios";
 import Loader from "@/components/Common/Loader";
 import Logo from "@/components/Layout/Header/Logo";

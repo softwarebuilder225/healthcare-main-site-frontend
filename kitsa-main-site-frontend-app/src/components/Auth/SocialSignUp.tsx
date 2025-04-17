@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { toast } from "react-hot-toast";
+import { toast } from "react-toastify";
 import { Icon } from "@iconify/react";
 import Loader from "@/components/Common/Loader";
 

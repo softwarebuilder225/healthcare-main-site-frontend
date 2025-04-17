@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { toast } from "react-hot-toast";
+import { toast } from "react-toastify";
 
 export default function VerifyEmailPage() {
   const router = useRouter();
@@ -32,8 +32,17 @@ export default function VerifyEmailPage() {
         const data = await response.json();
 
         if (response.ok) {
-          toast.success("Email verified successfully");
+          toast.success("Email verified successfully, You can login");
           router.push("/");
+
+          // Set a timeout to trigger the sign-in modal after navigation
+          setTimeout(() => {
+            // Dispatch event to open the sign-in modal
+            if (typeof window !== "undefined") {
+              const event = new CustomEvent("openSignInModal");
+              window.dispatchEvent(event);
+            }
+          }, 500); // Give the router a moment to complete
         } else {
           toast.error(data.message || "Failed to verify email");
           router.push("/");

@@ -3,6 +3,9 @@ import "@fontsource/inter";
 import type { Viewport, Metadata } from "next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
 import "./globals.css";
 import "../Style/style.css";
 import Header from "@/components/Layout/Header";
@@ -44,6 +47,10 @@ export default function RootLayout({
           {children}
           <Footer />
           <ScrollToTop />
+          <ToastContainer 
+            position="bottom-right"
+            autoClose={5000}
+          />
         </ClientProviders>
 
         {process.env.NODE_ENV === "production" && (

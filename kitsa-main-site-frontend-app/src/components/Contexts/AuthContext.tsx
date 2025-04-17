@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 import { signOut, useSession, signIn } from "next-auth/react";
 import PageLoader from "@/components/Common/PageLoader";
 import { jwtDecode } from "jwt-decode";
-import toast from "react-hot-toast";
+import { toast } from "react-toastify";
 
 interface User {
   name: string;
