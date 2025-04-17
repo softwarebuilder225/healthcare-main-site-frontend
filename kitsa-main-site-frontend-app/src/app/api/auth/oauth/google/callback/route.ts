@@ -9,8 +9,6 @@ export async function GET(request: NextRequest) {
     const url = new URL(request.url);
     const code = decodeURIComponent(url.searchParams.get("code") || "");
     const state = decodeURIComponent(url.searchParams.get("state") || "");
-
-    console.log('GGGGGGGGGGGG', code, state)
     
     // Check if required parameters exist
     if (!code || !state) {

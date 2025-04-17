@@ -9,16 +9,14 @@ import Loader from "@/components/Common/Loader";
 import { Icon } from "@iconify/react";
 
 interface FormData {
-  firstName: string;
-  lastName: string;
+  name: string;
   email: string;
   password: string;
   userType: "patient" | "site-staff" | "sponsor-cro";
 }
 
 interface FormErrors {
-  firstName: boolean;
-  lastName: boolean;
+  name: boolean;
   email: boolean;
   password: boolean;
   userType: boolean;
@@ -31,15 +29,13 @@ const SignUp = () => {
   const [socialLoading, setSocialLoading] = useState<boolean>(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [formData, setFormData] = useState<FormData>({
-    firstName: "",
-    lastName: "",
+    name: "",
     email: "",
     password: "",
     userType: "patient",
   });
   const [errors, setErrors] = useState<FormErrors>({
-    firstName: false,
-    lastName: false,
+    name: false,
     email: false,
     password: false,
     userType: false,
@@ -51,8 +47,7 @@ const SignUp = () => {
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {
-      firstName: !formData.firstName.trim(),
-      lastName: !formData.lastName.trim(),
+      name: !formData.name.trim(),
       email: !formData.email.trim(),
       password: !formData.password.trim() || formData.password.length < 6,
       userType: !formData.userType,
@@ -60,8 +55,7 @@ const SignUp = () => {
 
     setErrors(newErrors);
     return (
-      !newErrors.firstName &&
-      !newErrors.lastName &&
+      !newErrors.name &&
       !newErrors.email &&
       !newErrors.password &&
       !newErrors.userType
@@ -112,7 +106,7 @@ const SignUp = () => {
     try {
       // Transform the data to match the expected backend format
       const registerFormData = {
-        name: `${formData.firstName} ${formData.lastName}`, // Combine first and last name
+        name: formData.name,
         email: formData.email,
         password: formData.password,
         userType: formData.userType,
@@ -409,29 +403,16 @@ const SignUp = () => {
           </span>
         </span>
 
-        {/* First Name and Last Name on the same line */}
-        <div className="mb-[22px] grid grid-cols-2 gap-4">
-          <div>
-            <input
-              type="text"
-              placeholder="First Name"
-              name="firstName"
-              value={formData.firstName}
-              onChange={handleChange}
-              className={`w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
-            />
-          </div>
-
-          <div>
-            <input
-              type="text"
-              placeholder="Last Name"
-              name="lastName"
-              value={formData.lastName}
-              onChange={handleChange}
-              className={`w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
-            />
-          </div>
+        {/* Single Name Field */}
+        <div className="mb-[22px]">
+          <input
+            type="text"
+            placeholder="Name"
+            name="name"
+            value={formData.name}
+            onChange={handleChange}
+            className={`w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
+          />
         </div>
 
         {/* Email Field */}

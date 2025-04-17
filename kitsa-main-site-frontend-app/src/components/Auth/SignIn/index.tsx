@@ -2,7 +2,7 @@
 
 import { useState, useEffect, FormEvent, ChangeEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import toast from "react-hot-toast";
+import toast, { Toaster } from "react-hot-toast";
 import SocialSignIn from "../SocialSignIn";
 import Logo from "@/components/Layout/Header/Logo";
 import Loader from "@/components/Common/Loader";
@@ -70,12 +70,73 @@ const Signin: React.FC = () => {
     }
   };
 
+  // Define toast styles
+  const toastStyles = {
+    error: {
+      style: {
+        background: '#F44336',
+        color: 'white',
+        padding: '12px 16px',
+        borderRadius: '4px',
+      },
+      duration: 3000,
+    },
+    success: {
+      style: {
+        background: '#4CAF50',
+        color: 'white',
+        padding: '12px 16px',
+        borderRadius: '4px',
+      },
+      duration: 3000,
+    },
+    warning: {
+      style: {
+        background: '#FF9800',
+        color: 'white',
+        padding: '12px 16px',
+        borderRadius: '4px',
+      },
+      duration: 3000,
+    },
+    info: {
+      style: {
+        background: '#00BCD4',
+        color: 'white',
+        padding: '12px 16px',
+        borderRadius: '4px',
+      },
+      duration: 3000,
+    },
+    primary: {
+      style: {
+        background: '#2196F3',
+        color: 'white',
+        padding: '12px 16px',
+        borderRadius: '4px',
+      },
+      duration: 3000,
+    },
+    secondary: {
+      style: {
+        background: '#9E9E9E',
+        color: 'white',
+        padding: '12px 16px',
+        borderRadius: '4px',
+      },
+      duration: 3000,
+    },
+  };
+
   const loginUser = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     // Validate the form first
     if (!validateForm()) {
-      toast.error("Email and password are required");
+      toast.error("Email and password are required", {
+        ...toastStyles.error,
+        position: "bottom-right",
+      });
       return;
     }
 
@@ -88,12 +149,36 @@ const Signin: React.FC = () => {
         password: loginData.password,
       });
 
-      if (success && redirectPath) {
-        // If login was successful and there's a redirect path, redirect the user
-        router.push(redirectPath);
+      if (success) {
+        toast.success("Successfully signed in!", {
+          ...toastStyles.success,
+          position: "bottom-right",
+        });
+        
+        if (redirectPath) {
+          // If login was successful and there's a redirect path, redirect the user
+          router.push(redirectPath);
+        }
+      } else {
+        // This handles the case where login returns false instead of throwing an error
+        toast("Invalid email or password", {
+          ...toastStyles.warning,
+          position: "bottom-right",
+        });
       }
     } catch (err) {
       console.error("Login error:", err);
+      
+      // Display error toast notification
+      let errorMsg = "An error occurred during sign in";
+      if (err instanceof Error) {
+        errorMsg = err.message || errorMsg;
+      }
+      
+      toast.error(errorMsg, {
+        ...toastStyles.error,
+        position: "bottom-right",
+      });
     } finally {
       setLoading(false);
     }
@@ -120,6 +205,9 @@ const Signin: React.FC = () => {
 
   return (
     <>
+      {/* Add Toaster component to render the toasts */}
+      <Toaster position="bottom-right" />
+      
       <div className="mb-10 text-center mx-auto inline-block">
         <Logo />
       </div>
