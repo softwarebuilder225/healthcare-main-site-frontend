@@ -31,7 +31,8 @@ export const headerMenuData: HeaderItem[] = [
 ];
 
 export const siteFinderHeaderMenuData: HeaderItem[] = [
-  { label: "Home", href: "/", title: "Home", path: "/" },
+  { label: "Saved Sites", href: "/saved-sites", title: "Saved Sites", path: "/saved-sites" },
+  { label: "Site Agent", href: "/site-agent", title: "Site Agent", path: "/site-agent" },
 ];
 
 export const headerAuthMenuData: HeaderItem[] = [

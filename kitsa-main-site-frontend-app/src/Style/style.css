@@ -58,6 +58,27 @@
   transform: translate(-50%, -50%) !important;
 }
 
+/* Ensure toast container doesn't take up space in document flow */
+.toast-container-custom {
+  position: fixed !important;
+  z-index: 9999;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+  box-sizing: border-box;
+  pointer-events: none; /* Allow clicking through the container to elements below */
+}
+
+/* But make sure the actual toast notifications are clickable */
+.toast-container-custom .Toastify__toast {
+  pointer-events: auto;
+}
+
+/* Hide any empty toast container */
+#toast-container:empty {
+  display: none;
+}
+
 .main-section {
   background-image: url("/images/Sites/ark-banner-bg.jpg");
   background-size: cover; /* Ensures the image covers the entire section */

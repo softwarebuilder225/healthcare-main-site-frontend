@@ -4,6 +4,7 @@ import RequireAuth from "@/components/Contexts/RequireAuth";
 import CustomButton from "@/components/SharedComponent/CustomButton";
 import CustomInput from "@/components/SharedComponent/CustomInput";
 import CustomTextarea from "@/components/SharedComponent/CustomTextarea";
+import { useAuth } from "@/components/Contexts/AuthContext";
 import Link from "next/link";
 import { useState, useEffect, FormEvent } from "react";
 
@@ -15,7 +16,7 @@ interface ErrorState {
 
 // Define our validation errors interface
 interface ValidationErrors {
-  fullName: ErrorState;
+  name: ErrorState;
   email: ErrorState;
   dateOfBirth: ErrorState;
   phoneNumber: ErrorState;
@@ -25,7 +26,7 @@ interface ValidationErrors {
 
 // Define our touched fields interface
 interface TouchedFields {
-  fullName: boolean;
+  name: boolean;
   email: boolean;
   dateOfBirth: boolean;
   phoneNumber: boolean;
@@ -33,9 +34,16 @@ interface TouchedFields {
   zipCode: boolean;
 }
 
+interface User {
+  name: string;
+  email: string;
+  dateOfBirth?: string; // Optional
+  company?: string; // Optional
+}
+
 // Define interfaces for our state objects
 interface PersonalInfo {
-  fullName: string;
+  name: string;
   email: string;
   dateOfBirth: string;
   company: string;
@@ -55,31 +63,48 @@ interface SponsorDetails {
 }
 
 export default function AccountProfileContactPage() {
-  // Sample data matching the design
-  const [personalInfo, setPersonalInfo] = useState<PersonalInfo>({
-    fullName: "John Doe",
-    email: "johndoe@example.com",
+  const { user } = useAuth();
+
+  console.log("FFFFFFFFFFFFFFFFFFFF", user);
+
+  const defaultPersonalInfo: PersonalInfo = {
+    name: "",
+    email: "",
     dateOfBirth: "",
-    company: "BioPharm Research",
-  });
+    company: "",
+  };
+
+  // Function to map User to PersonalInfo
+  const mapUserToPersonalInfo = (user: User | null): PersonalInfo => {
+    return {
+      name: user?.name || "",
+      email: user?.email || "",
+      dateOfBirth: user?.dateOfBirth || "",
+      company: user?.company || "",
+    };
+  };
+
+  // Use the mapping function to initialize personalInfo
+  const [personalInfo, setPersonalInfo] = useState<PersonalInfo>(
+    mapUserToPersonalInfo(user)
+  );
 
   const [contactInfo, setContactInfo] = useState<ContactInfo>({
-    phoneNumber: "(555) 123-4567",
-    address: "123 Main Street",
+    phoneNumber: "",
+    address: "",
     city: "",
-    state: "Oregon",
-    zipCode: "97201",
+    state: "",
+    zipCode: "",
   });
 
   const [sponsorDetails, setSponsorDetails] = useState<SponsorDetails>({
-    therapeuticFocusArea: "Oncology, Immunology, Rare Diseases",
-    sitePreferences:
-      "Academic medical centers with experience in oncology trials and minimum patient enrollment of 15 patients per month.",
+    therapeuticFocusArea: "",
+    sitePreferences: "",
   });
 
   // Validation errors state
   const [errors, setErrors] = useState<ValidationErrors>({
-    fullName: { error: false, message: "" },
+    name: { error: false, message: "" },
     email: { error: false, message: "" },
     dateOfBirth: { error: false, message: "" },
     phoneNumber: { error: false, message: "" },
@@ -89,7 +114,7 @@ export default function AccountProfileContactPage() {
 
   // Touched fields tracking
   const [touched, setTouched] = useState<TouchedFields>({
-    fullName: false,
+    name: false,
     email: false,
     dateOfBirth: false,
     phoneNumber: false,
@@ -148,20 +173,20 @@ export default function AccountProfileContactPage() {
     const newErrors = { ...errors };
 
     // Full Name validation
-    if (!personalInfo.fullName.trim()) {
-      newErrors.fullName = { error: true, message: "Full name is required" };
-    } else if (personalInfo.fullName.trim().length < 3) {
-      newErrors.fullName = {
+    if (!personalInfo.name.trim()) {
+      newErrors.name = { error: true, message: "Full name is required" };
+    } else if (personalInfo.name.trim().length < 3) {
+      newErrors.name = {
         error: true,
         message: "Full name must be at least 3 characters",
       };
-    } else if (!validateNoNumbers(personalInfo.fullName)) {
-      newErrors.fullName = {
+    } else if (!validateNoNumbers(personalInfo.name)) {
+      newErrors.name = {
         error: true,
         message: "Full name should not contain numbers",
       };
     } else {
-      newErrors.fullName = { error: false, message: "" };
+      newErrors.name = { error: false, message: "" };
     }
 
     // Email validation
@@ -228,16 +253,16 @@ export default function AccountProfileContactPage() {
     value: string
   ): void => {
     switch (field) {
-      case "fullName":
+      case "name":
         if (!value.trim()) {
           setErrors((prev) => ({
             ...prev,
-            fullName: { error: true, message: "Full name is required" },
+            name: { error: true, message: "Full name is required" },
           }));
         } else if (value.trim().length < 3) {
           setErrors((prev) => ({
             ...prev,
-            fullName: {
+            name: {
               error: true,
               message: "Full name must be at least 3 characters",
             },
@@ -245,7 +270,7 @@ export default function AccountProfileContactPage() {
         } else if (!validateNoNumbers(value)) {
           setErrors((prev) => ({
             ...prev,
-            fullName: {
+            name: {
               error: true,
               message: "Full name should not contain numbers",
             },
@@ -253,7 +278,7 @@ export default function AccountProfileContactPage() {
         } else {
           setErrors((prev) => ({
             ...prev,
-            fullName: { error: false, message: "" },
+            name: { error: false, message: "" },
           }));
         }
         break;
@@ -358,7 +383,7 @@ export default function AccountProfileContactPage() {
 
     // Mark all fields as touched
     const allTouched: TouchedFields = {
-      fullName: true,
+      name: true,
       email: true,
       dateOfBirth: true,
       phoneNumber: true,
@@ -425,21 +450,21 @@ export default function AccountProfileContactPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <CustomInput
                 label="Full Name"
-                id="fullName"
+                id="name"
                 placeholder="Enter your full name"
-                value={personalInfo.fullName}
+                value={personalInfo.name}
                 onChange={(value) => {
                   setPersonalInfo({
                     ...personalInfo,
-                    fullName: value,
+                    name: value,
                   });
-                  if (touched.fullName) {
-                    validateField("fullName", value);
+                  if (touched.name) {
+                    validateField("name", value);
                   }
                 }}
-                onBlur={() => handleBlur("fullName", personalInfo.fullName)}
-                error={touched.fullName && errors.fullName.error}
-                helperText={touched.fullName ? errors.fullName.message : ""}
+                onBlur={() => handleBlur("name", personalInfo.name)}
+                error={touched.name && errors.name.error}
+                helperText={touched.name ? errors.name.message : ""}
                 required
               />
 

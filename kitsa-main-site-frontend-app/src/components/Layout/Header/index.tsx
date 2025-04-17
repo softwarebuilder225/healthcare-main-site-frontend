@@ -431,22 +431,46 @@ const Header: React.FC = () => {
               />
             </div>
           ) : (
-            <div className="hidden md:block">
+            <div className="items-center gap-8 hidden md:flex">
               <Logo />
-            </div>
-          )}
-
-          <div className="flex items-center">
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-8">
-              <nav className="flex items-center gap-3">
-                {isSiteFinder ? (
+              <div className="flex items-center gap-3">
+                <CustomButton
+                  name={"Site Finder"}
+                  onClick={handleClickSiteFinder}
+                  size="small"
+                />
+                {isSiteFinder && isAuthenticated && (
                   <>
                     {siteFinderHeaderMenuData.map(
                       (item: HeaderItem, index: number) => (
                         <HeaderLink key={index} item={item} />
                       )
                     )}
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center">
+            {/* Desktop Navigation */}
+            <div className="hidden md:flex items-center gap-6">
+              <nav className="flex items-center gap-3">
+                {isSiteFinder ? (
+                  <>
+                    <a href="/" className="text-gray-800 hover:text-blue-600">
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-6 w-6"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.3"
+                      >
+                        <path d="M3 10.182V22h18V10.182L12 2L3 10.182Z" />
+                        <path d="M9 22V16h6v6" />
+                      </svg>
+                    </a>
                   </>
                 ) : (
                   <>
@@ -456,14 +480,6 @@ const Header: React.FC = () => {
                   </>
                 )}
               </nav>
-              {!isSiteFinder && (
-                <div className="flex items-center gap-4">
-                  <CustomButton
-                    name={"Site Finder"}
-                    onClick={handleClickSiteFinder}
-                  />
-                </div>
-              )}
               {/* Account Menu - Updated to show different options based on auth status */}
               <div className="relative" ref={accountMenuRef}>
                 <button
@@ -500,7 +516,7 @@ const Header: React.FC = () => {
                   <div
                     className="absolute right-0 mt-2 top-full w-[178px] rounded-lg bg-white shadow-lg focus:outline-none z-50 p-1"
                     style={
-                      isAuthenticated ? { height: "136px" } : { height: "52px" }
+                      isAuthenticated ? { height: "96px" } : { height: "52px" }
                     }
                   >
                     <div
@@ -510,14 +526,6 @@ const Header: React.FC = () => {
                     >
                       {isAuthenticated ? (
                         <>
-                          <Link
-                            href="/saved-sites"
-                            className="flex items-center w-full px-4 h-10 w-[170px] text-button text-dark-gray hover:text-black hover:bg-secondary rounded-md"
-                            role="menuitem"
-                            onClick={() => setAccountNavbarOpen(false)}
-                          >
-                            Saved Sites
-                          </Link>
                           <Link
                             href="/account-settings"
                             className="flex items-center w-full px-4 h-10 w-[170px] text-button text-dark-gray hover:text-black hover:bg-secondary rounded-md"

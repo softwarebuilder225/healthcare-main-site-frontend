@@ -147,7 +147,7 @@ const Filters = ({
     <>
       {/* Main filter container visible on desktop only */}
       <div className="relative hidden md:block" style={{ zIndex: 1000 }}>
-        <div className="absolute top-0 left-0 right-0 mx-auto px-4 max-w-lg lg:max-w-xl xl:max-w-5xl flex items-center h-16">
+        <div className="absolute top-0 left-0 right-0 mx-auto px-4 max-w-lg lg:max-w-xl xl:max-w-4xl flex items-center h-16">
           <div className="flex flex-row items-center w-full bg-white rounded-lg p-1 shadow-md border border-gray-100 overflow-hidden h-16 dark:bg-gray-800 dark:border-gray-700">
             {/* Search Input - 50% width */}
             <div className="w-1/2 border-r border-gray-200 dark:border-gray-700 px-4 h-full flex flex-col justify-center">

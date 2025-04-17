@@ -50,6 +50,8 @@ export default function RootLayout({
           <ToastContainer 
             position="bottom-right"
             autoClose={5000}
+            containerId="toast-container"
+            className="toast-container-custom"
           />
         </ClientProviders>
 
