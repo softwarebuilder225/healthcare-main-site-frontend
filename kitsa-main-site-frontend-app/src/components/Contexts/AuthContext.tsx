@@ -11,7 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import { signOut, useSession, signIn } from "next-auth/react";
 import PageLoader from "@/components/Common/PageLoader";
-import { jwtDecode } from "jwt-decode"; // You'll need to install this: npm install jwt-decode
+import { jwtDecode } from "jwt-decode";
 import toast from "react-hot-toast";
 
 interface User {
@@ -20,11 +20,29 @@ interface User {
   role: string;
   image?: string | null;
   id?: string;
+  is_email_verified?: boolean;
 }
 
 interface LoginData {
   email: string;
   password: string;
+}
+
+interface OAuthData {
+  access_token: string;
+  token_type: string;
+  expires_at: number;
+  user: {
+    id: number;
+    email: string;
+    name: string;
+    image?: string;
+    is_email_verified: boolean;
+  };
+  session_token: string;
+  is_new_user: boolean;
+  provider: string;
+  redirect_uri?: string;
 }
 
 interface AuthContextType {
@@ -35,6 +53,7 @@ interface AuthContextType {
   logout: () => Promise<void>;
   openSignInModal: () => void;
   loading: boolean;
+  handleOAuthSuccess: (oauthData: OAuthData) => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -242,11 +261,79 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // Handle OAuth login success
+  const handleOAuthSuccess = (oauthData: OAuthData) => {
+    try {
+      if (!oauthData || !oauthData.access_token || !oauthData.user) {
+        throw new Error("Invalid OAuth data");
+      }
+
+      const { access_token, user: oauthUser } = oauthData;
+
+      // Create user object from OAuth data
+      const userData: User = {
+        id: oauthUser.id?.toString(),
+        name: oauthUser.name || "",
+        email: oauthUser.email || "",
+        role: "user", // Default role
+        image: oauthUser.image || null,
+        is_email_verified: oauthUser.is_email_verified,
+      };
+
+      // Store session data in localStorage
+      localStorage.setItem("user-data", JSON.stringify(userData));
+      localStorage.setItem("auth-token", access_token);
+
+      // Store the session token if available
+      if (oauthData.session_token) {
+        localStorage.setItem("session-token", oauthData.session_token);
+      }
+
+      // Update state
+      setIsAuthenticated(true);
+      setUser(userData);
+      setToken(access_token);
+      setSessionError(false);
+
+      // Close all Signin modals
+      const event = new CustomEvent("closeSignInModal");
+      window.dispatchEvent(event);
+
+      // Attempt to sync with NextAuth session
+      try {
+        // You could call your backend to create a NextAuth session
+        // Or use signIn method with the credentials provider
+        signIn("credentials", {
+          redirect: false,
+          token: access_token,
+          userData: JSON.stringify(userData),
+        });
+      } catch (nextAuthError) {
+        console.error("Failed to sync with NextAuth:", nextAuthError);
+        // Continue anyway as we have local auth
+      }
+
+      toast.success(
+        "Successfully logged in with " + (oauthData.provider || "OAuth")
+      );
+      return true;
+    } catch (error) {
+      console.error("OAuth login error:", error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "OAuth login failed. Please try again."
+      );
+      return false;
+    }
+  };
+
   const logout = async () => {
     try {
       // Clear all auth data from localStorage
       localStorage.removeItem("user-data");
       localStorage.removeItem("auth-token");
+      localStorage.removeItem("session-token");
 
       // Reset state
       setIsAuthenticated(false);
@@ -282,6 +369,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         logout,
         openSignInModal,
         loading,
+        handleOAuthSuccess,
       }}
     >
       {loading && !user ? <PageLoader /> : children}
