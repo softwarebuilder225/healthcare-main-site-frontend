@@ -449,7 +449,7 @@ const Header: React.FC = () => {
                   />
                 ) : (
                   <>
-                    {isAuthenticated && (isSavedSites || isSiteAgent) && (
+                    {isAuthenticated && (
                       <>
                         {siteFinderHeaderMenuData.map(
                           (item: HeaderItem, index: number) => (
