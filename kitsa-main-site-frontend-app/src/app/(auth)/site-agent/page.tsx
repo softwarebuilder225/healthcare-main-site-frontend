@@ -1,6 +1,5 @@
 "use client";
 import RequireAuth from "@/components/Contexts/RequireAuth";
-import AuthenticatedLayout from "@/components/Layout/AuthenticatedLayout";
 import { useState, useRef, useEffect } from "react";
 
 // Define the data structure types
@@ -138,203 +137,24 @@ export default function SiteAgentPage() {
 
   return (
     <RequireAuth>
-      <AuthenticatedLayout>
-        <div className="flex flex-col h-full w-full">
-          <div className="px-4 md:px-6 pt-2 md:pt-4">
-            <h1 className="text-xl md:text-h4 text-secondary-900 font-semibold mb-4 md:mb-6">
-              Site Agent
-            </h1>
-          </div>
-          {chatHistory.length === 0 ? (
-            // Empty state with centered input
+      <div
+        className="container mx-auto py-2 md:py-4 px-4 md:px-6 flex flex-col"
+        style={{ height: "calc(100vh - 64px)" }}
+      >
+        {/* Sticky header */}
+        <div className="sticky top-0 z-10 bg-white py-2">
+          <h1 className="text-xl md:text-h4 text-secondary-900 font-semibold">
+            Site Agent
+          </h1>
+        </div>
 
-            <div className="flex-1 flex flex-col items-center justify-center px-4">
-              <h1 className="text-2xl font-medium mb-8">
-                What can I help with?
-              </h1>
+        {chatHistory.length === 0 ? (
+          // Empty state with centered input
+          <div className="flex-1 flex flex-col items-center justify-center px-4">
+            <h1 className="text-2xl font-medium mb-8">What can I help with?</h1>
 
-              {/* Chat input container - centered on page */}
-              <div className="w-full max-w-2xl">
-                <div className="border border-gray-200 rounded-3xl shadow-sm bg-white flex-shrink-0">
-                  <div className="px-4 pt-3">
-                    <input
-                      type="text"
-                      className="w-full border-none outline-none text-sm text-gray-700 placeholder-gray-400"
-                      placeholder="Ask anything"
-                      value={query}
-                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                        setQuery(e.target.value)
-                      }
-                      onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
-                        if (e.key === "Enter") {
-                          handleSubmit(e);
-                        }
-                      }}
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between px-4 py-2">
-                    <div className="flex items-center overflow-x-auto">
-                      <button className="text-gray-500 mr-3 text-xl">+</button>
-
-                      <button className="flex items-center text-gray-500 text-sm mr-2 whitespace-nowrap">
-                        <svg
-                          className="w-4 h-4 mr-1 opacity-80 flex-shrink-0"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <circle cx="11" cy="11" r="8"></circle>
-                          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                        </svg>
-                        Search
-                      </button>
-
-                      <button className="flex items-center text-gray-500 text-sm mr-2 whitespace-nowrap">
-                        <svg
-                          className="w-4 h-4 mr-1 opacity-80 flex-shrink-0"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"></path>
-                        </svg>
-                        Reason
-                      </button>
-
-                      <button className="text-gray-500">•••</button>
-                    </div>
-
-                    <div className="flex items-center flex-shrink-0 ml-2">
-                      <div className="w-1.5 h-1.5 bg-purple-500 rounded-full mr-3"></div>
-
-                      <button className="text-gray-500 mr-2">
-                        <svg
-                          className="w-4 h-4"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-                          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                          <line x1="12" y1="19" x2="12" y2="23"></line>
-                          <line x1="8" y1="23" x2="16" y2="23"></line>
-                        </svg>
-                      </button>
-
-                      <button
-                        className="bg-black text-white w-7 h-7 rounded-full flex items-center justify-center"
-                        onClick={(e: React.MouseEvent<HTMLButtonElement>) =>
-                          handleSubmit(e)
-                        }
-                      >
-                        <svg
-                          className="w-3.5 h-3.5"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="white"
-                          strokeWidth="2"
-                        >
-                          <circle cx="12" cy="12" r="10"></circle>
-                          <path d="M16 12l-6-4v8l6-4z"></path>
-                        </svg>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="flex-1 flex flex-col px-4 md:px-6 pb-4 overflow-hidden">
-              {/* Chat messages container - only this section is scrollable */}
-              <div
-                ref={chatContainerRef}
-                className="flex-1 overflow-y-auto bg-white p-4 rounded-lg"
-                style={{
-                  scrollbarWidth: "thin",
-                  WebkitOverflowScrolling: "touch",
-                  touchAction: "auto",
-                  position: "relative",
-                  zIndex: 1,
-                }}
-              >
-                <div className="space-y-6">
-                  {chatHistory.map((chat, chatIndex) => (
-                    <div key={chatIndex} className="mb-6">
-                      {/* Query section */}
-                      <div className="bg-gray-100 rounded-xl p-4 mb-4 text-sm text-gray-800">
-                        <div className="flex items-start">
-                          <div className="bg-red-500 rounded-full w-6 h-6 flex items-center justify-center text-white text-xs font-medium mr-2 flex-shrink-0">
-                            {getUserInitial(chat.userName)}
-                          </div>
-                          <div className="pt-0.5">
-                            {chat.query.split("\n").map((line, i) => (
-                              <span key={i}>
-                                {line}
-                                {i < chat.query.split("\n").length - 1 && (
-                                  <br />
-                                )}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Response section */}
-                      <div className="bg-gray-50 rounded-xl p-4">
-                        <div className="flex items-start">
-                          <div className="bg-blue-500 rounded-full w-6 h-6 flex items-center justify-center text-white text-xs font-medium mr-2 flex-shrink-0">
-                            {getAssistantInitial(chat.assistantInitial)}
-                          </div>
-                          <div>
-                            {chat.response.map((item, index) => {
-                              if (typeof item === "string") {
-                                return (
-                                  <p
-                                    key={index}
-                                    className={
-                                      index === chat.response.length - 1
-                                        ? "text-sm text-gray-500 mt-5"
-                                        : "mb-3"
-                                    }
-                                  >
-                                    {item}
-                                  </p>
-                                );
-                              } else if (item.type === "list") {
-                                return (
-                                  <ol
-                                    key={index}
-                                    className="list-decimal pl-6 my-3 space-y-3"
-                                  >
-                                    {item.items.map((listItem, i) => (
-                                      <li key={i} className="leading-relaxed">
-                                        <a
-                                          href="#"
-                                          className="text-blue-600 font-medium"
-                                        >
-                                          {listItem.name}
-                                        </a>
-                                        {" – " + listItem.description}
-                                      </li>
-                                    ))}
-                                  </ol>
-                                );
-                              }
-                              return null;
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Chat input container - fixed at bottom */}
+            {/* Chat input container - centered on page */}
+            <div className="w-full max-w-2xl">
               <div className="border border-gray-200 rounded-3xl shadow-sm bg-white flex-shrink-0">
                 <div className="px-4 pt-3">
                   <input
@@ -426,9 +246,186 @@ export default function SiteAgentPage() {
                 </div>
               </div>
             </div>
-          )}
-        </div>
-      </AuthenticatedLayout>
+          </div>
+        ) : (
+          <div className="flex-1 flex flex-col overflow-hidden">
+            {/* Chat messages container - scrollable content area */}
+            <div
+              ref={chatContainerRef}
+              className="flex-1 overflow-y-auto bg-white p-4 rounded-lg"
+              style={{
+                scrollbarWidth: "thin",
+                WebkitOverflowScrolling: "touch",
+                touchAction: "auto",
+                position: "relative",
+                zIndex: 1,
+              }}
+            >
+              <div className="space-y-6">
+                {chatHistory.map((chat, chatIndex) => (
+                  <div key={chatIndex} className="mb-6">
+                    {/* Query section */}
+                    <div className="bg-gray-100 rounded-xl p-4 mb-4 text-sm text-gray-800">
+                      <div className="flex items-start">
+                        <div className="bg-red-500 rounded-full w-6 h-6 flex items-center justify-center text-white text-xs font-medium mr-2 flex-shrink-0">
+                          {getUserInitial(chat.userName)}
+                        </div>
+                        <div className="pt-0.5">
+                          {chat.query.split("\n").map((line, i) => (
+                            <span key={i}>
+                              {line}
+                              {i < chat.query.split("\n").length - 1 && <br />}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Response section */}
+                    <div className="bg-gray-50 rounded-xl p-4">
+                      <div className="flex items-start">
+                        <div className="bg-blue-500 rounded-full w-6 h-6 flex items-center justify-center text-white text-xs font-medium mr-2 flex-shrink-0">
+                          {getAssistantInitial(chat.assistantInitial)}
+                        </div>
+                        <div>
+                          {chat.response.map((item, index) => {
+                            if (typeof item === "string") {
+                              return (
+                                <p
+                                  key={index}
+                                  className={
+                                    index === chat.response.length - 1
+                                      ? "text-sm text-gray-500 mt-5"
+                                      : "mb-3"
+                                  }
+                                >
+                                  {item}
+                                </p>
+                              );
+                            } else if (item.type === "list") {
+                              return (
+                                <ol
+                                  key={index}
+                                  className="list-decimal pl-6 my-3 space-y-3"
+                                >
+                                  {item.items.map((listItem, i) => (
+                                    <li key={i} className="leading-relaxed">
+                                      <a
+                                        href="#"
+                                        className="text-blue-600 font-medium"
+                                      >
+                                        {listItem.name}
+                                      </a>
+                                      {" – " + listItem.description}
+                                    </li>
+                                  ))}
+                                </ol>
+                              );
+                            }
+                            return null;
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Chat input container - fixed at bottom */}
+            <div className="border border-gray-200 rounded-3xl shadow-sm bg-white flex-shrink-0 mt-4">
+              <div className="px-4 pt-3">
+                <input
+                  type="text"
+                  className="w-full border-none outline-none text-sm text-gray-700 placeholder-gray-400"
+                  placeholder="Ask anything"
+                  value={query}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                    setQuery(e.target.value)
+                  }
+                  onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                    if (e.key === "Enter") {
+                      handleSubmit(e);
+                    }
+                  }}
+                />
+              </div>
+
+              <div className="flex items-center justify-between px-4 py-2">
+                <div className="flex items-center overflow-x-auto">
+                  <button className="text-gray-500 mr-3 text-xl">+</button>
+
+                  <button className="flex items-center text-gray-500 text-sm mr-2 whitespace-nowrap">
+                    <svg
+                      className="w-4 h-4 mr-1 opacity-80 flex-shrink-0"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    Search
+                  </button>
+
+                  <button className="flex items-center text-gray-500 text-sm mr-2 whitespace-nowrap">
+                    <svg
+                      className="w-4 h-4 mr-1 opacity-80 flex-shrink-0"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"></path>
+                    </svg>
+                    Reason
+                  </button>
+
+                  <button className="text-gray-500">•••</button>
+                </div>
+
+                <div className="flex items-center flex-shrink-0 ml-2">
+                  <div className="w-1.5 h-1.5 bg-purple-500 rounded-full mr-3"></div>
+
+                  <button className="text-gray-500 mr-2">
+                    <svg
+                      className="w-4 h-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                      <line x1="12" y1="19" x2="12" y2="23"></line>
+                      <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                  </button>
+
+                  <button
+                    className="bg-black text-white w-7 h-7 rounded-full flex items-center justify-center"
+                    onClick={(e: React.MouseEvent<HTMLButtonElement>) =>
+                      handleSubmit(e)
+                    }
+                  >
+                    <svg
+                      className="w-3.5 h-3.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="white"
+                      strokeWidth="2"
+                    >
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <path d="M16 12l-6-4v8l6-4z"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </RequireAuth>
   );
 }

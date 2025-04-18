@@ -49,6 +49,9 @@ const Header: React.FC = () => {
 
   const pathname = usePathname();
   const isSiteFinder = pathname === "/site-finder";
+  const isSiteAgent = pathname === "/site-agent";
+  const isSavedSites = pathname === "/saved-sites";
+
   const isMobileSiteFinder = isMobile && isSiteFinder;
 
   // Reset the geocoder state when either path changes or screen size changes
@@ -402,10 +405,12 @@ const Header: React.FC = () => {
     >
       <div className="h-full flex items-center">
         <div
-          className="container mx-auto flex items-center justify-between px-4 h-full"
+          className="container mx-auto flex items-center justify-between h-full"
           style={{
             paddingTop: isMobileSiteFinder ? "2px" : "0",
             paddingBottom: isMobileSiteFinder ? "2px" : "0",
+            paddingRight: isSiteFinder ? "23.5px" : "16px",
+            paddingLeft: isSiteFinder ? "8.5px" : "16px",
           }}
         >
           {/* Mobile Search Container - Only for site-finder */}
@@ -428,23 +433,30 @@ const Header: React.FC = () => {
                 name={"Site Finder"}
                 onClick={handleClickSiteFinder}
                 size="small"
+                color="white"
               />
             </div>
           ) : (
             <div className="items-center gap-8 hidden md:flex">
               <Logo />
               <div className="flex items-center gap-3">
-                <CustomButton
-                  name={"Site Finder"}
-                  onClick={handleClickSiteFinder}
-                  size="small"
-                />
-                {isSiteFinder && isAuthenticated && (
+                {(!isSiteFinder && !isSavedSites && !isSiteAgent) ? (
+                  <CustomButton
+                    name={"Site Finder"}
+                    onClick={handleClickSiteFinder}
+                    size="small"
+                    color="white"
+                  />
+                ) : (
                   <>
-                    {siteFinderHeaderMenuData.map(
-                      (item: HeaderItem, index: number) => (
-                        <HeaderLink key={index} item={item} />
-                      )
+                    {isAuthenticated && (isSavedSites || isSiteAgent) && (
+                      <>
+                        {siteFinderHeaderMenuData.map(
+                          (item: HeaderItem, index: number) => (
+                            <HeaderLink key={index} item={item} />
+                          )
+                        )}
+                      </>
                     )}
                   </>
                 )}
