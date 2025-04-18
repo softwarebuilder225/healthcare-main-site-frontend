@@ -168,7 +168,7 @@ function SiteFinder() {
       )}
 
       {/* Filters component with fixed position */}
-      <div className="fixed top-[72px] left-0 right-0" style={{ zIndex: 40 }}>
+      <div className="fixed top-[73px] left-[300px] right-[300px]" style={{ zIndex: 40 }}>
         <Filters
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}

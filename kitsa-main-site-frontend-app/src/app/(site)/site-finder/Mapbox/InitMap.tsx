@@ -86,7 +86,7 @@ const initMap = (
       ],
       compact: true,
     }),
-    "top-left"
+    "top-right"
   );
 
   // Add controls in the correct order for right side

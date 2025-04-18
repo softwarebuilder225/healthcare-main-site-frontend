@@ -58,6 +58,12 @@
   transform: translate(-50%, -50%) !important;
 }
 
+@media (max-width: 768px) {
+  .mapboxgl-ctrl-top-right {
+    margin-top: 10px;
+  }
+}
+
 /* Ensure toast container doesn't take up space in document flow */
 .toast-container-custom {
   position: fixed !important;
