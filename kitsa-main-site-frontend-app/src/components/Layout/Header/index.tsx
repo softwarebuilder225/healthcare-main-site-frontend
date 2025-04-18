@@ -440,7 +440,7 @@ const Header: React.FC = () => {
             <div className="items-center gap-8 hidden md:flex">
               <Logo />
               <div className="flex items-center gap-3">
-                {(!isSiteFinder && !isSavedSites && !isSiteAgent) ? (
+                {!isSiteFinder && !isSavedSites && !isSiteAgent ? (
                   <CustomButton
                     name={"Site Finder"}
                     onClick={handleClickSiteFinder}
@@ -495,7 +495,7 @@ const Header: React.FC = () => {
               {/* Account Menu - Updated to show different options based on auth status */}
               <div className="relative" ref={accountMenuRef}>
                 <button
-                  className="flex items-center gap-2 w-[76px] h-[40px] px-2 pl-2 rounded-lg border border-gray-300 bg-white shadow-sm hover:bg-secondary-50"
+                  className="flex items-center gap-2 w-[82px] h-[40px] px-2 pl-2 rounded-lg border border-gray-300 bg-white shadow-sm hover:bg-secondary-50"
                   onClick={() => setAccountNavbarOpen(!accountNavbarOpen)}
                   aria-label="Account menu"
                   aria-expanded={accountNavbarOpen}

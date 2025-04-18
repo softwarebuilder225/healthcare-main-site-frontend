@@ -5,7 +5,9 @@ import CustomButton from "@/components/SharedComponent/CustomButton";
 import CustomInput from "@/components/SharedComponent/CustomInput";
 import { useAuth } from "@/components/Contexts/AuthContext";
 import Link from "next/link";
-import { useState, useEffect, FormEvent } from "react";
+import { useState, useEffect, FormEvent, useMemo } from "react";
+import Select from "react-select";
+import countryList from "react-select-country-list";
 
 // Define our error state interface
 interface ErrorState {
@@ -50,6 +52,12 @@ interface PersonalInfo {
   company: string;
 }
 
+// Add country option interface
+interface CountryOption {
+  label: string;
+  value: string;
+}
+
 interface ContactInfo {
   phoneNumber: string;
   address1: string;
@@ -57,7 +65,7 @@ interface ContactInfo {
   city: string;
   state: string;
   zipCode: string;
-  country: string;
+  country: CountryOption | null;
 }
 
 export default function AccountProfileContactPage() {
@@ -85,8 +93,11 @@ export default function AccountProfileContactPage() {
     city: "",
     state: "",
     zipCode: "",
-    country: "",
+    country: null,
   });
+
+  // Get country options using countryList
+  const countryOptions = useMemo(() => countryList().getData(), []);
 
   // Validation errors state
   const [errors, setErrors] = useState<ValidationErrors>({
@@ -386,7 +397,13 @@ export default function AccountProfileContactPage() {
 
     if (isValid) {
       // Logic to save all information changes
-      console.log("Saving all changes");
+      console.log("Saving all changes", {
+        personalInfo,
+        contactInfo: {
+          ...contactInfo,
+          country: contactInfo.country?.label || ""
+        }
+      });
       // API call would go here
     } else {
       console.log("Form has errors. Please correct them before submitting.");
@@ -628,7 +645,7 @@ export default function AccountProfileContactPage() {
                 />
               </div>
               
-              {/* Zip Code and Country fields (on second line of location) */}
+              {/* ZIP Code and Country fields (on second line of location) */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <CustomInput
                   label="ZIP Code"
@@ -649,15 +666,75 @@ export default function AccountProfileContactPage() {
                   helperText={touched.zipCode ? errors.zipCode.message : ""}
                 />
                 
-                <CustomInput
-                  label="Country"
-                  id="country"
-                  placeholder="Enter your country"
-                  value={contactInfo.country}
-                  onChange={(value) =>
-                    setContactInfo({ ...contactInfo, country: value })
-                  }
-                />
+                <div className="flex flex-col">
+                  <Select
+                    id="country"
+                    options={countryOptions}
+                    value={contactInfo.country}
+                    onChange={(selectedOption) => 
+                      setContactInfo({
+                        ...contactInfo,
+                        country: selectedOption as CountryOption
+                      })
+                    }
+                    placeholder="Select your country"
+                    className="react-select-container"
+                    classNamePrefix="react-select"
+                    styles={{
+                      control: (baseStyles, state) => ({
+                        ...baseStyles,
+                        height: '56px',
+                        borderRadius: '8px',
+                        borderWidth: state.isFocused || state.menuIsOpen ? '0.25px' : '0.5px',
+                        boxShadow: state.isFocused ? '0 0 0 1px #111' : baseStyles.boxShadow,
+                        borderColor: state.isFocused ? '#111' : '#c4c4c4',
+                        '&:hover': {
+                          borderColor: state.isFocused ? '#111' : '#c4c4c4',
+                          borderWidth: state.menuIsOpen ? '0.25px' : '0.5px',
+                        }
+                      }),
+                      valueContainer: (baseStyles) => ({
+                        ...baseStyles,
+                        height: '56px',
+                        padding: '0 16px',
+                        display: 'flex',
+                        alignItems: 'center'
+                      }),
+                      placeholder: (baseStyles) => ({
+                        ...baseStyles,
+                        color: '#717171',
+                        fontSize: '14px',
+                        lineHeight: '130%'
+                      }),
+                      indicatorsContainer: (baseStyles) => ({
+                        ...baseStyles,
+                        height: '56px'
+                      }),
+                      menu: (baseStyles) => ({
+                        ...baseStyles,
+                        borderRadius: '8px',
+                        overflow: 'hidden',
+                        marginTop: '4px'
+                      }),
+                      menuList: (baseStyles) => ({
+                        ...baseStyles,
+                        padding: '4px 0',
+                        maxHeight: '200px'
+                      }),
+                      option: (baseStyles, state) => ({
+                        ...baseStyles,
+                        backgroundColor: state.isSelected 
+                          ? '#111' 
+                          : state.isFocused 
+                            ? 'rgba(0, 0, 0, 0.05)' 
+                            : 'transparent',
+                        color: state.isSelected ? 'white' : '#333',
+                        cursor: 'pointer',
+                        padding: '10px 16px'
+                      })
+                    }}
+                  />
+                </div>
               </div>
             </div>
           </div>
