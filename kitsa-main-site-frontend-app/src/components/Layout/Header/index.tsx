@@ -409,8 +409,8 @@ const Header: React.FC = () => {
           style={{
             paddingTop: isMobileSiteFinder ? "2px" : "0",
             paddingBottom: isMobileSiteFinder ? "2px" : "0",
-            paddingRight: isSiteFinder ? "23.5px" : "16px",
-            paddingLeft: isSiteFinder ? "8.5px" : "16px",
+            paddingRight: isSiteFinder || isSiteAgent ? "23.5px" : "16px",
+            paddingLeft: isSiteFinder || isSiteAgent ? "8.5px" : "16px",
           }}
         >
           {/* Mobile Search Container - Only for site-finder */}

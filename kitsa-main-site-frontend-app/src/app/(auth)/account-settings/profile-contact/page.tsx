@@ -3,7 +3,6 @@
 import RequireAuth from "@/components/Contexts/RequireAuth";
 import CustomButton from "@/components/SharedComponent/CustomButton";
 import CustomInput from "@/components/SharedComponent/CustomInput";
-import CustomTextarea from "@/components/SharedComponent/CustomTextarea";
 import { useAuth } from "@/components/Contexts/AuthContext";
 import Link from "next/link";
 import { useState, useEffect, FormEvent } from "react";
@@ -19,6 +18,7 @@ interface ValidationErrors {
   name: ErrorState;
   email: ErrorState;
   dateOfBirth: ErrorState;
+  company: ErrorState;
   phoneNumber: ErrorState;
   state: ErrorState;
   zipCode: ErrorState;
@@ -29,6 +29,7 @@ interface TouchedFields {
   name: boolean;
   email: boolean;
   dateOfBirth: boolean;
+  company: boolean;
   phoneNumber: boolean;
   state: boolean;
   zipCode: boolean;
@@ -51,28 +52,16 @@ interface PersonalInfo {
 
 interface ContactInfo {
   phoneNumber: string;
-  address: string;
+  address1: string;
+  address2: string;
   city: string;
   state: string;
   zipCode: string;
-}
-
-interface SponsorDetails {
-  therapeuticFocusArea: string;
-  sitePreferences: string;
+  country: string;
 }
 
 export default function AccountProfileContactPage() {
   const { user } = useAuth();
-
-  console.log("FFFFFFFFFFFFFFFFFFFF", user);
-
-  const defaultPersonalInfo: PersonalInfo = {
-    name: "",
-    email: "",
-    dateOfBirth: "",
-    company: "",
-  };
 
   // Function to map User to PersonalInfo
   const mapUserToPersonalInfo = (user: User | null): PersonalInfo => {
@@ -91,15 +80,12 @@ export default function AccountProfileContactPage() {
 
   const [contactInfo, setContactInfo] = useState<ContactInfo>({
     phoneNumber: "",
-    address: "",
+    address1: "",
+    address2: "",
     city: "",
     state: "",
     zipCode: "",
-  });
-
-  const [sponsorDetails, setSponsorDetails] = useState<SponsorDetails>({
-    therapeuticFocusArea: "",
-    sitePreferences: "",
+    country: "",
   });
 
   // Validation errors state
@@ -107,6 +93,7 @@ export default function AccountProfileContactPage() {
     name: { error: false, message: "" },
     email: { error: false, message: "" },
     dateOfBirth: { error: false, message: "" },
+    company: { error: false, message: "" },
     phoneNumber: { error: false, message: "" },
     state: { error: false, message: "" },
     zipCode: { error: false, message: "" },
@@ -117,6 +104,7 @@ export default function AccountProfileContactPage() {
     name: false,
     email: false,
     dateOfBirth: false,
+    company: false,
     phoneNumber: false,
     state: false,
     zipCode: false,
@@ -386,6 +374,7 @@ export default function AccountProfileContactPage() {
       name: true,
       email: true,
       dateOfBirth: true,
+      company: true,
       phoneNumber: true,
       state: true,
       zipCode: true,
@@ -465,7 +454,6 @@ export default function AccountProfileContactPage() {
                 onBlur={() => handleBlur("name", personalInfo.name)}
                 error={touched.name && errors.name.error}
                 helperText={touched.name ? errors.name.message : ""}
-                required
               />
 
               <div className="relative">
@@ -541,6 +529,10 @@ export default function AccountProfileContactPage() {
                     company: value,
                   })
                 }
+                onBlur={() => handleBlur("company", personalInfo.company)}
+                error={touched.company && errors.company.error}
+                helperText={touched.company ? errors.company.message : ""}
+                required
               />
             </div>
           </div>
@@ -550,7 +542,8 @@ export default function AccountProfileContactPage() {
             <h2 className="text-body-lg font-medium text-secondary-900 mb-4">
               Contact Information
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4">
+              {/* Phone Number (full width on one line) */}
               <CustomInput
                 label="Phone Number"
                 id="phoneNumber"
@@ -574,39 +567,37 @@ export default function AccountProfileContactPage() {
                 }
               />
 
-              <CustomInput
-                label="Address"
-                id="address"
-                placeholder="Enter your address"
-                value={contactInfo.address}
-                onChange={(value) =>
-                  setContactInfo({
-                    ...contactInfo,
-                    address: value,
-                  })
-                }
-              />
-
-              <CustomInput
-                label="State"
-                id="state"
-                placeholder="Enter your state"
-                value={contactInfo.state}
-                onChange={(value) => {
-                  setContactInfo({
-                    ...contactInfo,
-                    state: value,
-                  });
-                  if (touched.state) {
-                    validateField("state", value);
+              {/* Address fields (on their own line) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <CustomInput
+                  label="Address Line 1"
+                  id="address1"
+                  placeholder="Enter Street name and number"
+                  value={contactInfo.address1}
+                  onChange={(value) =>
+                    setContactInfo({
+                      ...contactInfo,
+                      address1: value,
+                    })
                   }
-                }}
-                onBlur={() => handleBlur("state", contactInfo.state)}
-                error={touched.state && errors.state.error}
-                helperText={touched.state ? errors.state.message : ""}
-              />
+                />
+                
+                <CustomInput
+                  label="Address Line 2 (optional)"
+                  id="address2"
+                  placeholder="Apt, Suite, Unit, etc. (optional)"
+                  value={contactInfo.address2}
+                  onChange={(value) =>
+                    setContactInfo({
+                      ...contactInfo,
+                      address2: value,
+                    })
+                  }
+                />
+              </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              {/* City and State fields (on first line of location) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <CustomInput
                   label="City"
                   id="city"
@@ -616,6 +607,29 @@ export default function AccountProfileContactPage() {
                     setContactInfo({ ...contactInfo, city: value })
                   }
                 />
+                
+                <CustomInput
+                  label="State"
+                  id="state"
+                  placeholder="Enter your state"
+                  value={contactInfo.state}
+                  onChange={(value) => {
+                    setContactInfo({
+                      ...contactInfo,
+                      state: value,
+                    });
+                    if (touched.state) {
+                      validateField("state", value);
+                    }
+                  }}
+                  onBlur={() => handleBlur("state", contactInfo.state)}
+                  error={touched.state && errors.state.error}
+                  helperText={touched.state ? errors.state.message : ""}
+                />
+              </div>
+              
+              {/* Zip Code and Country fields (on second line of location) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <CustomInput
                   label="ZIP Code"
                   id="zipCode"
@@ -634,43 +648,17 @@ export default function AccountProfileContactPage() {
                   error={touched.zipCode && errors.zipCode.error}
                   helperText={touched.zipCode ? errors.zipCode.message : ""}
                 />
+                
+                <CustomInput
+                  label="Country"
+                  id="country"
+                  placeholder="Enter your country"
+                  value={contactInfo.country}
+                  onChange={(value) =>
+                    setContactInfo({ ...contactInfo, country: value })
+                  }
+                />
               </div>
-            </div>
-          </div>
-
-          {/* Sponsor Details Section */}
-          <div>
-            <h2 className="text-body-lg font-medium text-secondary-900 mb-4">
-              Sponsor Details
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <CustomTextarea
-                label="Therapeutic Focus Area"
-                id="therapeuticFocusArea"
-                placeholder="Enter therapeutic focus areas"
-                value={sponsorDetails.therapeuticFocusArea}
-                onChange={(value) =>
-                  setSponsorDetails({
-                    ...sponsorDetails,
-                    therapeuticFocusArea: value,
-                  })
-                }
-                rows={4}
-              />
-
-              <CustomTextarea
-                label="Site Preferences"
-                id="sitePreferences"
-                placeholder="Enter site preferences"
-                value={sponsorDetails.sitePreferences}
-                onChange={(value) =>
-                  setSponsorDetails({
-                    ...sponsorDetails,
-                    sitePreferences: value,
-                  })
-                }
-                rows={4}
-              />
             </div>
           </div>
         </form>
