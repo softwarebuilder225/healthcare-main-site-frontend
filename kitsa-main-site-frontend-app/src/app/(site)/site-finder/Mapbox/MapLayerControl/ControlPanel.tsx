@@ -39,14 +39,15 @@ const MapLayerControlPanel = ({
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Convert cancer types to select options format
-  const cancerTypeOptions: SelectOption[] = cancerTypes.map(cancer => ({
+  const cancerTypeOptions: SelectOption[] = cancerTypes.map((cancer) => ({
     value: cancer,
-    label: cancer
+    label: cancer,
   }));
 
   // Current selected cancer type for react-select
-  const selectedCancerOption = 
-    cancerTypeOptions.find(option => option.value === selectedCancerType) || null;
+  const selectedCancerOption =
+    cancerTypeOptions.find((option) => option.value === selectedCancerType) ||
+    null;
 
   // Custom styles for Select component
   const selectStyles = {
@@ -64,11 +65,12 @@ const MapLayerControlPanel = ({
     menu: (base: any) => ({
       ...base,
       zIndex: 9999,
-      boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+      boxShadow:
+        "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
     }),
     menuPortal: (base: any) => ({
       ...base,
-      zIndex: 9999
+      zIndex: 9999,
     }),
     option: (base: any, state: any) => ({
       ...base,
@@ -170,7 +172,7 @@ const MapLayerControlPanel = ({
 
   const handleChangeCancerType = async (option: SelectOption | null) => {
     if (!option) return;
-    
+
     const newCancerType = option.value;
     setSelectedCancerType(newCancerType);
 
@@ -279,11 +281,14 @@ const MapLayerControlPanel = ({
   };
 
   return (
-    <div className="absolute top-5 md:top-2.5 left-2.5 z-10 w-64" ref={dropdownRef}>
+    <div
+      className="absolute top-5 md:top-2.5 left-2.5 z-10 w-64"
+      ref={dropdownRef}
+    >
       {/* Filters button */}
       <button
         onClick={toggleFilters}
-        className={`px-3 py-2 bg-white dark:bg-gray-700 rounded-md w-full flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition-all shadow-md ${
+        className={`px-3 py-2 bg-white dark:bg-gray-700 rounded-md w-32 flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition-all shadow-md ${
           !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
         }`}
         disabled={!mapLoaded || isLayerLoading}
@@ -386,7 +391,13 @@ const MapLayerControlPanel = ({
                               onChange={handleChangeCancerType}
                               options={cancerTypeOptions}
                               placeholder="Select cancer type"
-                              styles={document.documentElement.classList.contains('dark') ? darkSelectStyles : selectStyles}
+                              styles={
+                                document.documentElement.classList.contains(
+                                  "dark"
+                                )
+                                  ? darkSelectStyles
+                                  : selectStyles
+                              }
                               isDisabled={isLayerLoading}
                               menuPortalTarget={document.body}
                               classNamePrefix="cancer-select"
@@ -437,7 +448,11 @@ const MapLayerControlPanel = ({
                     className="text-sm"
                     classNamePrefix="country-select"
                     placeholder="Select a country"
-                    styles={document.documentElement.classList.contains('dark') ? darkSelectStyles : selectStyles}
+                    styles={
+                      document.documentElement.classList.contains("dark")
+                        ? darkSelectStyles
+                        : selectStyles
+                    }
                     menuPortalTarget={document.body}
                   />
                 </div>

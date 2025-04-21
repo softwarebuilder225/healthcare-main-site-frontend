@@ -182,8 +182,11 @@ const initBaseLayer = (
   ): string => {
     // Extract properties (with fallbacks)
     const name = feature.properties?.name || "Unknown Facility";
-    const facility_name_id =
-      feature.properties?.facility_name_id || "ID Not Available";
+    const facility_name_id = feature.properties?.facility_name_id || null;
+
+    const facilityNameId = facility_name_id.split(", ");
+    // Remove the last part (country name)
+    facilityNameId.pop();
 
     // Mock data for the statistics
     const currentlyRecruiting = Math.floor(Math.random() * 10) + 1; // Random number 1-10
@@ -201,17 +204,17 @@ const initBaseLayer = (
         <div class="facility-info">
           <h2 class="facility-name">${name}</h2>
           <div class="facility-address">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
               <circle cx="12" cy="10" r="3"></circle>
             </svg>
-            <span>${facility_name_id}</span>
+            <span>${facilityNameId || "ID Not Available"}</span>
           </div>
           
           <div class="facility-stats">
             <div class="stat-item">
               <div class="start-item-name">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                   <circle cx="8.5" cy="7" r="4"></circle>
                   <line x1="20" y1="8" x2="20" y2="14"></line>
@@ -224,7 +227,7 @@ const initBaseLayer = (
             
             <div class="stat-item">
               <div class="start-item-name">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                   <circle cx="9" cy="7" r="4"></circle>
                   <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
@@ -237,7 +240,7 @@ const initBaseLayer = (
             
             <div class="stat-item">
               <div class="start-item-name">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M8 2h8"></path>
                   <path d="M12 14v7"></path>
                   <path d="M8 9h8"></path>
@@ -250,7 +253,7 @@ const initBaseLayer = (
             
             <div class="stat-item">
               <div class="start-item-name">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                   <line x1="16" y1="2" x2="16" y2="6"></line>
                   <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -822,143 +825,142 @@ const initBaseLayer = (
     // Add popup styling
     const styleElement = document.createElement("style");
     styleElement.textContent = `
-  .facility-popup {
-    max-width: 350px !important;
-    z-index: 9999 !important;
-  }
-  
-  .facility-popup .mapboxgl-popup-content {
-    padding: 0;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    overflow: hidden;
-  }
-  
-  .facility-popup-card {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    display: flex;
-    flex-direction: column;
-  }
-  
-  .facility-image-container {
-    width: 100%;
-    height: 160px;
-    position: relative;
-    overflow: hidden;
-  }
-  
-  .facility-image {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  
-  .recruiting-banner {
-    position: absolute;
-    top: 0;
-    right: 0;
-    background-color: #ed8936;
-    color: white;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 8px 12px;
-    border-bottom-left-radius: 8px;
-    display: flex;
-    align-items: center;
-    height: 23px;
-  }
-  
-  .facility-info {
-    padding: 16px;
-  }
-  
-  .facility-name {
-    font-size: 18px;
-    font-weight: 600;
-    margin: 0 0 8px 0;
-    color: #2d3748;
-  }
-  
-  .facility-address {
-    display: flex;
-    align-items: start;
-    gap: 6px;
-    margin-bottom: 16px;
-    font-size: 14px;
-    color: #4a5568;
-  }
-  
-  .facility-address svg {
-    color: #718096;
-    flex-shrink: 0;
-    margin-top: 4px;
-  }
-  
-  .stat-item {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 8px 0;
-    justify-content: space-between;
-  }
+    .facility-popup {
+      max-width: 250px !important;
+      z-index: 9999 !important;
+    }
+    
+    .facility-popup .mapboxgl-popup-content {
+      padding: 0;
+      border-radius: 8px;
+      border: 2px solid #ed8936;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      overflow: hidden;
+    }
+    
+    .facility-popup-card {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .facility-image-container {
+      width: 100%;
+      height: 120px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .facility-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .recruiting-banner {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background-color: #ed8936;
+      color: white;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-bottom-left-radius: 8px;
+      display: flex;
+      align-items: center;
+      height: 20px;
+    }
+    
+    .facility-info {
+      padding: 16px;
+    }
+    
+    .facility-name {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 0 0 8px 0;
+      color: #2d3748;
+    }
+    
+    .facility-address {
+      display: flex;
+      align-items: start;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: #4a5568;
+    }
+    
+    .facility-address svg {
+      color: #718096;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+    
+    .stat-item {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-  .start-item-name {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-  
-  .stat-item span {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: #4a5568;
-    margin-bottom: 4px;
-  }
-  
-  .stat-item svg {
-    color: #4299e1;
-    flex-shrink: 0;
-  }
-  
-  .stat-item strong {
-    font-size: 16px;
-    color: #2d3748;
-    margin-left: 22px;
-  }
-  
-  .facility-duplication {
-    margin-top: 16px;
-    border-top: 1px solid #e2e8f0;
-    padding-top: 12px;
-  }
-  
-  .duplicate-count {
-    font-size: 13px;
-    color: #718096;
-    margin-bottom: 8px;
-  }
-  
-  .duplicate-controls {
-    display: flex;
-    justify-content: space-between;
-  }
-  
-  .duplicate-controls button {
-    background: #edf2f7;
-    border: none;
-    border-radius: 4px;
-    padding: 6px 12px;
-    font-size: 13px;
-    color: #4a5568;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-  
-  .duplicate-controls button:hover {
-    background: #e2e8f0;
-  }
+    .start-item-name {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    
+    .stat-item span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #4a5568;
+      margin-bottom: 2px;
+    }
+    
+    .stat-item svg {
+      color: #4299e1;
+      flex-shrink: 0;
+    }
+    
+    .stat-item strong {
+      font-size: 12px;
+      color: #2d3748;
+    }
+    
+    .facility-duplication {
+      margin-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 12px;
+    }
+    
+    .duplicate-count {
+      font-size: 13px;
+      color: #718096;
+      margin-bottom: 8px;
+    }
+    
+    .duplicate-controls {
+      display: flex;
+      justify-content: space-between;
+    }
+    
+    .duplicate-controls button {
+      background: #edf2f7;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 13px;
+      color: #4a5568;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .duplicate-controls button:hover {
+      background: #e2e8f0;
+    }
 `;
     document.head.appendChild(styleElement);
 
