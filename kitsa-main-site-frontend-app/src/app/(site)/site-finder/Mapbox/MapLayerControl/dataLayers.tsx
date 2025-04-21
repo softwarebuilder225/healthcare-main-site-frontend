@@ -547,7 +547,6 @@ const dataLayers = (
     // Method to update the current cancer type
     updateCancerType: (cancerType: string): void => {
       currentCancerType.current = cancerType;
-      console.log(`Cancer type updated to: ${cancerType}`);
     },
 
     removeLegend,

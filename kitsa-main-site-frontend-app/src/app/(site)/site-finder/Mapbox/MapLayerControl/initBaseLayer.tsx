@@ -3,28 +3,33 @@
 import { Feature } from "@/types/sitefinder";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { MutableRefObject, Dispatch, SetStateAction } from "react";
+import { MutableRefObject } from "react";
 
-// Interface to track duplicates at the same location
+// Interface for coordinate groups to track duplicates
 interface CoordinateGroup {
   coordinates: [number, number];
   features: Feature[];
   currentIndex: number;
 }
 
-// Type guard for point geometry
+// Function to check if geometry is a Point
 function isPointGeometry(
-  geometry: GeoJSON.Geometry
-): geometry is GeoJSON.Point {
+  geometry: any
+): geometry is { type: "Point"; coordinates: [number, number] } {
   return geometry.type === "Point";
+}
+
+// Type helper to convert GeoJSON Feature to app Feature
+function convertToAppFeature(feature: GeoJSON.Feature): Feature {
+  return feature as unknown as Feature;
 }
 
 const initBaseLayer = (
   map: MutableRefObject<mapboxgl.Map | null>,
   selectedFeatureRef: MutableRefObject<Feature | null>,
-  setSelectedFeature: Dispatch<SetStateAction<Feature | null>>,
+  setSelectedFeature: (feature: Feature | null) => void,
   data: GeoJSON.FeatureCollection | null,
-  enableClustering: boolean = true
+  enableClustering = true
 ): void => {
   if (!map.current) return;
 
@@ -37,7 +42,11 @@ const initBaseLayer = (
   ];
 
   // Store coordinate groups for handling duplicates
-  const coordinateGroups: Map<string, CoordinateGroup> = new Map();
+  const coordinateGroups = new Map<string, CoordinateGroup>();
+
+  // Add a ref to track if the popup is pinned (clicked)
+  const isPinned = { current: false };
+  let pinnedFeatureId: string | number | undefined = undefined;
 
   // Process the input data to handle duplicates
   const processedData = deduplicatePoints(data);
@@ -65,9 +74,11 @@ const initBaseLayer = (
     coordinateGroups.clear();
 
     // Group features by their coordinates
-    data.features.forEach((feature) => {
+    data.features.forEach((geoFeature) => {
+      const feature = convertToAppFeature(geoFeature);
+
       if (isPointGeometry(feature.geometry)) {
-        const coordinates = feature.geometry.coordinates as [number, number];
+        const coordinates = feature.geometry.coordinates;
         const key = `${coordinates[0]},${coordinates[1]}`;
 
         if (!coordinateGroups.has(key)) {
@@ -80,7 +91,7 @@ const initBaseLayer = (
 
         const group = coordinateGroups.get(key);
         if (group) {
-          group.features.push(feature as Feature);
+          group.features.push(feature);
         }
       }
     });
@@ -100,18 +111,18 @@ const initBaseLayer = (
             .filter((id) => id !== undefined),
         };
 
-        return repFeature;
+        return repFeature as unknown as GeoJSON.Feature;
       }
     );
 
     return {
-      type: "FeatureCollection",
+      type: "FeatureCollection" as const,
       features: deduplicatedFeatures,
     };
   }
 
   // Helper function to ensure base_layer stays on top
-  const moveBaseLayerToTop = () => {
+  const moveBaseLayerToTop = (): void => {
     if (!map.current) return;
 
     try {
@@ -144,7 +155,7 @@ const initBaseLayer = (
   // Function to cycle through duplicate points in a popup
   const cycleThroughDuplicates = (
     key: string,
-    increment: boolean = true
+    increment = true
   ): Feature | null => {
     const group = coordinateGroups.get(key);
     if (!group || group.features.length <= 1) return null;
@@ -165,45 +176,113 @@ const initBaseLayer = (
   // Helper function to create popup content
   const createPopupContent = (
     feature: Feature,
-    isMultiPoint: boolean = false,
-    currentIndex: number = 0,
-    totalCount: number = 1
+    isMultiPoint = false,
+    currentIndex = 0,
+    totalCount = 1
   ): string => {
     // Extract properties (with fallbacks)
     const name = feature.properties?.name || "Unknown Facility";
     const facility_name_id =
       feature.properties?.facility_name_id || "ID Not Available";
-    const city = feature.properties?.city || "";
-    const country = feature.properties?.country || "";
-    const location =
-      city && country
-        ? `${city}, ${country}`
-        : city || country || "Location Not Available";
 
-    // Create HTML content for popup
+    // Mock data for the statistics
+    const currentlyRecruiting = Math.floor(Math.random() * 10) + 1; // Random number 1-10
+    const sponsorRelationships = Math.floor(Math.random() * 20) + 5; // Random number 5-25
+    const conditions = Math.floor(Math.random() * 15) + 3; // Random number 3-18
+    const pastTrials = Math.floor(Math.random() * 30) + 10; // Random number 10-40
+
+    // Create HTML content for popup - styled as a card
     let content = `
-      <div class="facility-popup-content">
-        <div class="facility-name">${name}</div>
-        <div class="facility-id">${facility_name_id}</div>
-        <div class="facility-location">${location}</div>
+      <div class="facility-popup-card">
+        <div class="facility-image-container">
+          <img src="/images/FeaturedSites/sites-1.png" alt="${name}" class="facility-image" />
+          <div class="recruiting-banner">Actively Recruiting</div>
+        </div>
+        <div class="facility-info">
+          <h2 class="facility-name">${name}</h2>
+          <div class="facility-address">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span>${facility_name_id}</span>
+          </div>
+          
+          <div class="facility-stats">
+            <div class="stat-item">
+              <div class="start-item-name">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="8.5" cy="7" r="4"></circle>
+                  <line x1="20" y1="8" x2="20" y2="14"></line>
+                  <line x1="23" y1="11" x2="17" y2="11"></line>
+                </svg>
+                <span>Currently Recruiting</span>
+              </div>
+              <strong>${currentlyRecruiting}</strong>
+            </div>
+            
+            <div class="stat-item">
+              <div class="start-item-name">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span>Sponsor Relationships</span>
+              </div>
+              <strong>${sponsorRelationships}</strong>
+            </div>
+            
+            <div class="stat-item">
+              <div class="start-item-name">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 2h8"></path>
+                  <path d="M12 14v7"></path>
+                  <path d="M8 9h8"></path>
+                  <path d="M12 6a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5z"></path>
+                </svg>
+                <span>Conditions</span>
+              </div>
+              <strong>${conditions}</strong>
+            </div>
+            
+            <div class="stat-item">
+              <div class="start-item-name">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>Past Trials</span>
+              </div>
+              <strong>${pastTrials}</strong>
+            </div>
+          </div>
     `;
 
     // Add navigation controls if there are multiple points at this location
     if (isMultiPoint) {
       content += `
         <div class="facility-duplication">
-          <div class="duplicate-count">${
+          <div class="duplicate-count">Facility ${
             currentIndex + 1
-          } of ${totalCount} facilities at this location</div>
+          } of ${totalCount} at this location</div>
           <div class="duplicate-controls">
-            <button class="duplicate-prev" data-action="prev">◀ Prev</button>
+            <button class="duplicate-prev" data-action="prev">◀ Previous</button>
             <button class="duplicate-next" data-action="next">Next ▶</button>
           </div>
         </div>
       `;
     }
 
-    content += `</div>`;
+    content += `
+        </div>
+      </div>
+    `;
+
     return content;
   };
 
@@ -211,7 +290,10 @@ const initBaseLayer = (
   if (map.current) {
     // Override addLayer to ensure our layers stay on top
     const originalAddLayer = map.current.addLayer.bind(map.current);
-    map.current.addLayer = function (layer, beforeId) {
+    map.current.addLayer = function (
+      layer: mapboxgl.AnyLayer,
+      beforeId?: string
+    ) {
       const result = originalAddLayer(layer, beforeId);
       setTimeout(() => moveBaseLayerToTop(), 10);
       return result;
@@ -232,7 +314,7 @@ const initBaseLayer = (
   }
 
   // Helper function to add layers and event listeners
-  const addLayersAndListeners = () => {
+  const addLayersAndListeners = (): void => {
     if (!map.current || !processedData) return;
 
     // Add a GeoJSON source for the data
@@ -337,24 +419,37 @@ const initBaseLayer = (
             }
 
             // Get the cluster expansion zoom
-            (
-              map.current.getSource("base_layer") as mapboxgl.GeoJSONSource
-            ).getClusterExpansionZoom(clusterId, (err, zoom) => {
+            const source = map.current.getSource(
+              "base_layer"
+            ) as mapboxgl.GeoJSONSource;
+            source.getClusterExpansionZoom(clusterId, (err, zoom) => {
               if (err || !map.current || zoom == null) {
                 console.warn("Error getting cluster expansion zoom:", err);
                 return;
               }
 
-              // Get cluster coordinates
-              const coordinates = (
-                feature.geometry as GeoJSON.Point
-              ).coordinates.slice() as [number, number];
+              // Get cluster coordinates - FIXED TYPING ISSUE
+              let coordinates: [number, number];
+
+              // Safely handle the geometry type
+              if (feature.geometry.type === "Point") {
+                coordinates = (
+                  feature.geometry as GeoJSON.Point
+                ).coordinates.slice() as [number, number];
+              } else {
+                // Fallback for other geometry types - cluster should always be a point though
+                console.warn(
+                  "Unexpected geometry type for cluster:",
+                  feature.geometry.type
+                );
+                // Use a default location or calculate centroid if needed
+                coordinates = [0, 0]; // This should never happen with clusters
+              }
 
               // Zoom to the cluster
-              map.current.easeTo({
+              map.current?.easeTo({
                 center: coordinates,
                 zoom: zoom + 0.5,
-                // duration: 1500,
                 essential: true,
               });
             });
@@ -367,31 +462,13 @@ const initBaseLayer = (
       // Show a popup when hovering over a cluster
       map.current.on("mouseenter", "base_layer_clusters", (e) => {
         if (!map.current || !e.features || e.features.length === 0) return;
-
         map.current.getCanvas().style.cursor = "pointer";
-
-        // const feature = e.features[0];
-        // const pointCount = feature.properties?.point_count as number;
-        // const coordinates = (
-        //   feature.geometry as GeoJSON.Point
-        // ).coordinates.slice() as [number, number];
-
-        // // Create HTML content for popup
-        // const content = `
-        //   <div class="cluster-popup-content">
-        //     <div class="cluster-count">${pointCount} facilities in this area</div>
-        //     <div class="cluster-hint">Click to zoom in</div>
-        //   </div>
-        // `;
-
-        // popup.setLngLat(coordinates).setHTML(content).addTo(map.current);
       });
 
       // Remove popup when mouse leaves cluster
       map.current.on("mouseleave", "base_layer_clusters", () => {
         if (!map.current) return;
         map.current.getCanvas().style.cursor = "";
-        // popup.remove();
       });
     }
 
@@ -434,15 +511,12 @@ const initBaseLayer = (
         }
       }
 
-      const feature = e.features[0] as Feature;
+      const feature = convertToAppFeature(e.features[0]);
 
       // Get coordinate key to find the group
       if (!isPointGeometry(feature.geometry)) return;
 
-      const coordinates = feature.geometry.coordinates.slice() as [
-        number,
-        number
-      ];
+      const coordinates = feature.geometry.coordinates.slice();
       const key = `${coordinates[0]},${coordinates[1]}`;
 
       // Get the group of features at this location
@@ -484,6 +558,30 @@ const initBaseLayer = (
         }
       }
 
+      // Set the popup as pinned with this feature
+      isPinned.current = true;
+      pinnedFeatureId = feature.id;
+
+      // Create and show popup for the clicked feature
+      const isMultiPoint = group ? group.features.length > 1 : false;
+      const currentIndex = group ? group.currentIndex : 0;
+      const totalCount = group ? group.features.length : 1;
+
+      const content = createPopupContent(
+        selectedFeature,
+        isMultiPoint,
+        currentIndex,
+        totalCount
+      );
+
+      popup
+        .setLngLat(coordinates as [number, number])
+        .setHTML(content)
+        .addTo(map.current);
+
+      // Store the current coordinate group for navigation
+      currentCoordinateGroup = group || null;
+
       setSelectedFeature(selectedFeature);
     });
 
@@ -513,6 +611,12 @@ const initBaseLayer = (
             },
             { selected: false }
           );
+
+          // Reset pinned state and remove popup
+          isPinned.current = false;
+          pinnedFeatureId = undefined;
+          popup.remove();
+
           setSelectedFeature(null);
         } catch (err) {
           console.warn("Error clearing selection on map click:", err);
@@ -564,7 +668,7 @@ const initBaseLayer = (
     map.current.on("mouseenter", "base_layer", (e) => {
       if (!map.current || !e.features || e.features.length === 0) return;
 
-      const feature = e.features[0] as Feature;
+      const feature = convertToAppFeature(e.features[0]);
 
       // Set highlight state
       if (feature.id !== undefined) {
@@ -602,58 +706,70 @@ const initBaseLayer = (
       // Change cursor to pointer
       map.current.getCanvas().style.cursor = "pointer";
 
+      // If a popup is pinned, don't show hover popup for other features
+      if (isPinned.current && feature.id !== pinnedFeatureId) {
+        return;
+      }
+
       // Exit if not a point geometry
       if (!isPointGeometry(feature.geometry)) return;
 
-      const coordinates = feature.geometry.coordinates.slice() as [
-        number,
-        number
-      ];
+      // Only show popup if no popup is currently pinned
+      if (!isPinned.current) {
+        const coordinates = feature.geometry.coordinates.slice();
 
-      // Get the key for this coordinate
-      const key = `${coordinates[0]},${coordinates[1]}`;
+        // Get the key for this coordinate
+        const key = `${coordinates[0]},${coordinates[1]}`;
 
-      // Get the group of features at this location
-      const group = coordinateGroups.get(key);
+        // Get the group of features at this location
+        const group = coordinateGroups.get(key);
 
-      // Store current coordinate group for navigation
-      currentCoordinateGroup = group || null;
+        // Store current coordinate group for navigation
+        currentCoordinateGroup = group || null;
 
-      let featureToShow = feature;
-      let isMultiPoint = false;
-      let currentIndex = 0;
-      let totalCount = 1;
+        let featureToShow = feature;
+        let isMultiPoint = false;
+        let currentIndex = 0;
+        let totalCount = 1;
 
-      // If there are multiple features at this location, use the current one in rotation
-      if (group && group.features.length > 0) {
-        featureToShow = group.features[group.currentIndex];
-        isMultiPoint = group.features.length > 1;
-        currentIndex = group.currentIndex;
-        totalCount = group.features.length;
+        // If there are multiple features at this location, use the current one in rotation
+        if (group && group.features.length > 0) {
+          featureToShow = group.features[group.currentIndex];
+          isMultiPoint = group.features.length > 1;
+          currentIndex = group.currentIndex;
+          totalCount = group.features.length;
+        }
+
+        // Create and show popup
+        const content = createPopupContent(
+          featureToShow,
+          isMultiPoint,
+          currentIndex,
+          totalCount
+        );
+        popup
+          .setLngLat(coordinates as [number, number])
+          .setHTML(content)
+          .addTo(map.current);
       }
-
-      // Create and show popup
-      const content = createPopupContent(
-        featureToShow,
-        isMultiPoint,
-        currentIndex,
-        totalCount
-      );
-      popup.setLngLat(coordinates).setHTML(content).addTo(map.current);
     });
 
     // Remove highlight and popup on mouse leave
     map.current.on("mouseleave", "base_layer", (e) => {
       if (!map.current || !e.features) return;
 
-      // Remove popup
-      popup.remove();
+      // Only remove popup if it's not pinned
+      if (!isPinned.current) {
+        popup.remove();
+      }
 
-      // Reset current coordinate group
-      currentCoordinateGroup = null;
+      // Reset current coordinate group only if not pinned
+      if (!isPinned.current) {
+        currentCoordinateGroup = null;
+      }
 
       // Clear highlight state
-      const highlightedFeatureId = e.features[0]?.id;
+      const highlightedFeatureId = convertToAppFeature(e.features[0])?.id;
       if (highlightedFeatureId !== undefined) {
         try {
           map.current.setFeatureState(
@@ -677,13 +793,18 @@ const initBaseLayer = (
       map.current.getCanvas().style.cursor = "";
     });
 
-    // Ensure popup is closed and points reset when mouse moves away
+    // Modify the mousemove handler to respect pinned state
     map.current.on("mousemove", (e) => {
       if (!map.current) return;
 
       // Check if the base_layer exists before querying
       if (!map.current.getLayer("base_layer")) {
         return; // Exit early if layer doesn't exist yet
+      }
+
+      // If a popup is pinned, don't do anything
+      if (isPinned.current) {
+        return;
       }
 
       // Check if we're hovering over a facility
@@ -701,63 +822,144 @@ const initBaseLayer = (
     // Add popup styling
     const styleElement = document.createElement("style");
     styleElement.textContent = `
-      .facility-popup, .cluster-popup {
-        max-width: 300px;
-        z-index: 9999 !important;
-      }
-      .facility-popup .mapboxgl-popup-content, .cluster-popup .mapboxgl-popup-content {
-        padding: 12px;
-        border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-      }
-      .facility-popup-content, .cluster-popup-content {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      }
-      .facility-name, .cluster-title {
-        font-weight: 600;
-        font-size: 14px;
-        margin-bottom: 4px;
-        color: #000;
-      }
-      .facility-id, .cluster-count {
-        font-size: 13px;
-        color: #444;
-        margin-bottom: 4px;
-      }
-      .facility-location, .cluster-hint {
-        font-size: 12px;
-        color: #666;
-      }
-      .cluster-hint {
-        font-style: italic;
-        margin-top: 4px;
-      }
-      .facility-duplication {
-        margin-top: 8px;
-        border-top: 1px solid #eee;
-        padding-top: 8px;
-      }
-      .duplicate-count {
-        font-size: 12px;
-        color: #666;
-        margin-bottom: 4px;
-      }
-      .duplicate-controls {
-        display: flex;
-        justify-content: space-between;
-      }
-      .duplicate-controls button {
-        background: #f0f0f0;
-        border: 1px solid #ddd;
-        border-radius: 4px;
-        padding: 2px 8px;
-        font-size: 12px;
-        cursor: pointer;
-      }
-      .duplicate-controls button:hover {
-        background: #e0e0e0;
-      }
-    `;
+  .facility-popup {
+    max-width: 350px !important;
+    z-index: 9999 !important;
+  }
+  
+  .facility-popup .mapboxgl-popup-content {
+    padding: 0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    overflow: hidden;
+  }
+  
+  .facility-popup-card {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .facility-image-container {
+    width: 100%;
+    height: 160px;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .facility-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .recruiting-banner {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background-color: #ed8936;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 12px;
+    border-bottom-left-radius: 8px;
+    display: flex;
+    align-items: center;
+    height: 23px;
+  }
+  
+  .facility-info {
+    padding: 16px;
+  }
+  
+  .facility-name {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+    color: #2d3748;
+  }
+  
+  .facility-address {
+    display: flex;
+    align-items: start;
+    gap: 6px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: #4a5568;
+  }
+  
+  .facility-address svg {
+    color: #718096;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+  
+  .stat-item {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 0;
+    justify-content: space-between;
+  }
+
+  .start-item-name {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  
+  .stat-item span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #4a5568;
+    margin-bottom: 4px;
+  }
+  
+  .stat-item svg {
+    color: #4299e1;
+    flex-shrink: 0;
+  }
+  
+  .stat-item strong {
+    font-size: 16px;
+    color: #2d3748;
+    margin-left: 22px;
+  }
+  
+  .facility-duplication {
+    margin-top: 16px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 12px;
+  }
+  
+  .duplicate-count {
+    font-size: 13px;
+    color: #718096;
+    margin-bottom: 8px;
+  }
+  
+  .duplicate-controls {
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .duplicate-controls button {
+    background: #edf2f7;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: #4a5568;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  
+  .duplicate-controls button:hover {
+    background: #e2e8f0;
+  }
+`;
     document.head.appendChild(styleElement);
 
     // Move layers to top
@@ -776,9 +978,10 @@ const initBaseLayer = (
         addLayersAndListeners();
       } else {
         // Update existing source with new data
-        (map.current.getSource("base_layer") as mapboxgl.GeoJSONSource).setData(
-          processedData
-        );
+        const source = map.current.getSource(
+          "base_layer"
+        ) as mapboxgl.GeoJSONSource;
+        source.setData(processedData);
 
         // Ensure layers are on top
         moveBaseLayerToTop();
@@ -800,19 +1003,22 @@ const initBaseLayer = (
       }
     } else {
       // Update existing source with new data
-      (map.current.getSource("base_layer") as mapboxgl.GeoJSONSource).setData(
-        processedData
-      );
+      const source = map.current.getSource(
+        "base_layer"
+      ) as mapboxgl.GeoJSONSource;
+      source.setData(processedData);
       moveBaseLayerToTop();
     }
   }
 
   // Make the layer stay on top when mapboxgl's internal _render function is called
   if (map.current) {
-    const originalRender = (map.current as any)._render;
+    // Need to use 'any' here because we're accessing private APIs
+    const mapInstance = map.current as any;
+    const originalRender = mapInstance._render;
     if (originalRender && typeof originalRender === "function") {
-      (map.current as any)._lastRenderTime = 0;
-      (map.current as any)._render = function () {
+      mapInstance._lastRenderTime = 0;
+      mapInstance._render = function () {
         // Call the original render
         originalRender.apply(this, arguments);
 

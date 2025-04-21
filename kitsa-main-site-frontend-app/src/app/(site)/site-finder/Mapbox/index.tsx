@@ -863,7 +863,7 @@ const Mapbox = ({
         className="map-container absolute top-0 w-full"
       />
       {isLoadingFacilityData && (
-        <div className="absolute top-12 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 px-4 py-1 rounded shadow-md z-50">
+        <div className="absolute top-20 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 px-4 py-1 rounded shadow-md z-50">
           <span className="text-sm">Loading data...</span>
         </div>
       )}
