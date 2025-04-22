@@ -5,21 +5,7 @@ import type { Settings } from "react-slick";
 import Image from "next/image";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-
-interface SiteStat {
-  currentlyRecruiting: number;
-  sponsorRelationships: number;
-  conditions: number;
-  pastTrials: number;
-}
-
-interface Site {
-  id: number;
-  name: string;
-  address: string;
-  imgSrc: string;
-  stats: SiteStat;
-}
+import { Site } from "@/types/sitefinder";
 
 const FeaturedSites = () => {
   const settings: Settings = {

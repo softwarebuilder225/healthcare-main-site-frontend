@@ -2,6 +2,21 @@
 
 import { Dispatch, SetStateAction } from "react";
 
+export interface SiteState {
+  currentlyRecruiting: number;
+  sponsorRelationships: number;
+  conditions: number;
+  pastTrials: number;
+}
+
+export interface Site {
+  id: number;
+  name: string;
+  address: string;
+  imgSrc: string;
+  stats: SiteState;
+}
+
 export interface MapboxProps {
   setLayerName: Dispatch<SetStateAction<string | undefined>>;
   setLayerData: Dispatch<SetStateAction<LayerData>>;

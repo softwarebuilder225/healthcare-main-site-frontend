@@ -174,120 +174,124 @@ const initBaseLayer = (
   };
 
   // Helper function to create popup content
-  const createPopupContent = (
-    feature: Feature,
-    isMultiPoint = false,
-    currentIndex = 0,
-    totalCount = 1
-  ): string => {
-    // Extract properties (with fallbacks)
-    const name = feature.properties?.name || "Unknown Facility";
-    const facility_name_id = feature.properties?.facility_name_id || null;
+  // Function to create popup content
+const createPopupContent = (
+  feature: Feature,
+  isMultiPoint = false,
+  currentIndex = 0,
+  totalCount = 1
+): string => {
+  // Extract properties (with fallbacks)
+  const name = feature.properties?.name || "Unknown Facility";
+  const facility_name_id = feature.properties?.facility_name_id || null;
 
-    const facilityNameId = facility_name_id.split(", ");
-    // Remove the last part (country name)
-    facilityNameId.pop();
+  const facilityNameId = facility_name_id.split(", ");
+  // Remove the last part (country name)
+  facilityNameId.pop();
 
-    // Mock data for the statistics
-    const currentlyRecruiting = Math.floor(Math.random() * 10) + 1; // Random number 1-10
-    const sponsorRelationships = Math.floor(Math.random() * 20) + 5; // Random number 5-25
-    const conditions = Math.floor(Math.random() * 15) + 3; // Random number 3-18
-    const pastTrials = Math.floor(Math.random() * 30) + 10; // Random number 10-40
+  // Generate a URL for the facility (using the feature ID as a parameter)
+  const siteDetailUrl = `/site-finder/site-details/${feature.id}`;
 
-    // Create HTML content for popup - styled as a card
-    let content = `
-      <div class="facility-popup-card">
-        <div class="facility-image-container">
-          <img src="/images/FeaturedSites/sites-1.png" alt="${name}" class="facility-image" />
-          <div class="recruiting-banner">Actively Recruiting</div>
+  // Mock data for the statistics
+  const currentlyRecruiting = Math.floor(Math.random() * 10) + 1;
+  const sponsorRelationships = Math.floor(Math.random() * 20) + 5;
+  const conditions = Math.floor(Math.random() * 15) + 3;
+  const pastTrials = Math.floor(Math.random() * 30) + 10;
+
+  // Create HTML content for popup - styled as a card with an onclick handler
+  let content = `
+    <div class="facility-popup-card" data-facility-url="${siteDetailUrl}" onclick="window.location.href='${siteDetailUrl}'">
+      <div class="facility-image-container">
+        <img src="/images/FeaturedSites/sites-1.png" alt="${name}" class="facility-image" />
+        <div class="recruiting-banner">Actively Recruiting</div>
+      </div>
+      <div class="facility-info">
+        <h2 class="facility-name">${name}</h2>
+        <div class="facility-address">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span>${facilityNameId || "ID Not Available"}</span>
         </div>
-        <div class="facility-info">
-          <h2 class="facility-name">${name}</h2>
-          <div class="facility-address">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-              <circle cx="12" cy="10" r="3"></circle>
-            </svg>
-            <span>${facilityNameId || "ID Not Available"}</span>
+        
+        <div class="facility-stats">
+          <div class="stat-item">
+            <div class="start-item-name">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+                <line x1="20" y1="8" x2="20" y2="14"></line>
+                <line x1="23" y1="11" x2="17" y2="11"></line>
+              </svg>
+              <span>Currently Recruiting</span>
+            </div>
+            <strong>${currentlyRecruiting}</strong>
           </div>
           
-          <div class="facility-stats">
-            <div class="stat-item">
-              <div class="start-item-name">
-                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="8.5" cy="7" r="4"></circle>
-                  <line x1="20" y1="8" x2="20" y2="14"></line>
-                  <line x1="23" y1="11" x2="17" y2="11"></line>
-                </svg>
-                <span>Currently Recruiting</span>
-              </div>
-              <strong>${currentlyRecruiting}</strong>
+          <div class="stat-item">
+            <div class="start-item-name">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span>Sponsor Relationships</span>
             </div>
-            
-            <div class="stat-item">
-              <div class="start-item-name">
-                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="9" cy="7" r="4"></circle>
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                </svg>
-                <span>Sponsor Relationships</span>
-              </div>
-              <strong>${sponsorRelationships}</strong>
-            </div>
-            
-            <div class="stat-item">
-              <div class="start-item-name">
-                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M8 2h8"></path>
-                  <path d="M12 14v7"></path>
-                  <path d="M8 9h8"></path>
-                  <path d="M12 6a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5z"></path>
-                </svg>
-                <span>Conditions</span>
-              </div>
-              <strong>${conditions}</strong>
-            </div>
-            
-            <div class="stat-item">
-              <div class="start-item-name">
-                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
-                <span>Past Trials</span>
-              </div>
-              <strong>${pastTrials}</strong>
-            </div>
+            <strong>${sponsorRelationships}</strong>
           </div>
-    `;
-
-    // Add navigation controls if there are multiple points at this location
-    if (isMultiPoint) {
-      content += `
-        <div class="facility-duplication">
-          <div class="duplicate-count">Facility ${
-            currentIndex + 1
-          } of ${totalCount} at this location</div>
-          <div class="duplicate-controls">
-            <button class="duplicate-prev" data-action="prev">◀ Previous</button>
-            <button class="duplicate-next" data-action="next">Next ▶</button>
+          
+          <div class="stat-item">
+            <div class="start-item-name">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 2h8"></path>
+                <path d="M12 14v7"></path>
+                <path d="M8 9h8"></path>
+                <path d="M12 6a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5z"></path>
+              </svg>
+              <span>Conditions</span>
+            </div>
+            <strong>${conditions}</strong>
+          </div>
+          
+          <div class="stat-item">
+            <div class="start-item-name">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span>Past Trials</span>
+            </div>
+            <strong>${pastTrials}</strong>
           </div>
         </div>
-      `;
-    }
+  `;
 
+  // Add navigation controls if there are multiple points at this location
+  if (isMultiPoint) {
     content += `
+      <div class="facility-duplication">
+        <div class="duplicate-count">Facility ${
+          currentIndex + 1
+        } of ${totalCount} at this location</div>
+        <div class="duplicate-controls">
+          <button class="duplicate-prev" data-action="prev" onclick="event.stopPropagation()">◀ Previous</button>
+          <button class="duplicate-next" data-action="next" onclick="event.stopPropagation()">Next ▶</button>
         </div>
       </div>
     `;
+  }
 
-    return content;
-  };
+  content += `
+      </div>
+    </div>
+  `;
+
+  return content;
+};
 
   // Set up layer ordering when map is manipulated
   if (map.current) {
@@ -842,6 +846,12 @@ const initBaseLayer = (
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
       display: flex;
       flex-direction: column;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .facility-popup-card:hover {
+      background-color: #f7fafc;
     }
     
     .facility-image-container {
