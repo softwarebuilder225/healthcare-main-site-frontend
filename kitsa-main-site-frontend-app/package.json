@@ -17,6 +17,7 @@
     "@mapbox-controls/styles": "^3.0.0",
     "@mapbox/mapbox-gl-geocoder": "^5.0.3",
     "@next/third-parties": "^15.2.2",
+    "@tanstack/react-table": "^8.21.3",
     "aos": "^2.3.4",
     "axios": "^1.7.2",
     "date-fns": "^3.4.0",

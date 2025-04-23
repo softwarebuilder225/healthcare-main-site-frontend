@@ -6,6 +6,7 @@ import Image from "next/image";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { Site } from "@/types/sitefinder";
+import Link from "next/link";
 
 const FeaturedSites = () => {
   const settings: Settings = {
@@ -176,166 +177,168 @@ const FeaturedSites = () => {
           <Slider ref={sliderRef} {...settings}>
             {sites.map((site) => (
               <div key={site.id}>
-                <div
-                  className="bg-white overflow-hidden border border-secondary-50 rounded-lg"
-                  style={{
-                    minHeight: "434px",
-                    maxWidth: "364px",
-                    borderRadius: "8px",
-                    margin: "0 auto",
-                  }}
-                >
+                <Link href={`/sites/${site.id}`} className="block">
                   <div
-                    className="relative"
-                    style={{ height: "170px", width: "100%" }}
+                    className="bg-white overflow-hidden border border-secondary-50 rounded-lg hover:shadow-lg transition-shadow duration-300 cursor-pointer"
+                    style={{
+                      minHeight: "434px",
+                      maxWidth: "364px",
+                      borderRadius: "8px",
+                      margin: "0 auto",
+                    }}
                   >
-                    <Image
-                      src={site.imgSrc}
-                      alt={site.name}
-                      fill
-                      style={{ objectFit: "cover" }}
-                    />
-                  </div>
-                  <div style={{ padding: "24px" }} className="flex flex-col">
-                    <h3 className="text-xl font-semibold text-gray-800 mb-1">
-                      {site.name}
-                    </h3>
-                    <div className="flex items-start mb-2">
-                      <svg
-                        className="w-4 h-4 text-gray-500 mt-0.5 mr-1 flex-shrink-0"
-                        fill="currentColor"
-                        viewBox="0 0 20 20"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
-                          clipRule="evenodd"
-                        ></path>
-                      </svg>
-                      <p className="text-xs text-gray-600 line-clamp-2">
-                        {site.address}
-                      </p>
+                    <div
+                      className="relative"
+                      style={{ height: "170px", width: "100%" }}
+                    >
+                      <Image
+                        src={site.imgSrc}
+                        alt={site.name}
+                        fill
+                        style={{ objectFit: "cover" }}
+                      />
                     </div>
-
-                    <div className="mt-1">
-                      {/* Stats section with divider lines between items */}
-                      <div className="flex items-center justify-between py-2">
-                        <div className="flex items-center">
-                          <div
-                            className="mr-2"
-                            style={{
-                              width: "16px",
-                              height: "16px",
-                              flexShrink: 0,
-                            }}
-                          >
-                            <Image
-                              src="/images/FeaturedSites/recruiting_icon.png"
-                              alt="Currently Recruiting"
-                              width={16}
-                              height={16}
-                              style={{ width: "16px", height: "16px" }}
-                            />
-                          </div>
-                          <span className="text-sm text-gray-600">
-                            Currently Recruiting
-                          </span>
-                        </div>
-                        <span className="text-sm font-semibold text-gray-800">
-                          {site.stats.currentlyRecruiting}
-                        </span>
+                    <div style={{ padding: "24px" }} className="flex flex-col">
+                      <h3 className="text-xl font-semibold text-gray-800 mb-1">
+                        {site.name}
+                      </h3>
+                      <div className="flex items-start mb-2">
+                        <svg
+                          className="w-4 h-4 text-gray-500 mt-0.5 mr-1 flex-shrink-0"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
+                            clipRule="evenodd"
+                          ></path>
+                        </svg>
+                        <p className="text-xs text-gray-600 line-clamp-2">
+                          {site.address}
+                        </p>
                       </div>
 
-                      <div className="border-t border-secondary-50"></div>
-
-                      <div className="flex items-center justify-between py-2">
-                        <div className="flex items-center">
-                          <div
-                            className="mr-2"
-                            style={{
-                              width: "16px",
-                              height: "16px",
-                              flexShrink: 0,
-                            }}
-                          >
-                            <Image
-                              src="/images/FeaturedSites/sponsor_relationship_icon.png"
-                              alt="Sponsor Relationships"
-                              width={16}
-                              height={16}
-                              style={{ width: "16px", height: "16px" }}
-                            />
+                      <div className="mt-1">
+                        {/* Stats section with divider lines between items */}
+                        <div className="flex items-center justify-between py-2">
+                          <div className="flex items-center">
+                            <div
+                              className="mr-2"
+                              style={{
+                                width: "16px",
+                                height: "16px",
+                                flexShrink: 0,
+                              }}
+                            >
+                              <Image
+                                src="/images/FeaturedSites/recruiting_icon.png"
+                                alt="Currently Recruiting"
+                                width={16}
+                                height={16}
+                                style={{ width: "16px", height: "16px" }}
+                              />
+                            </div>
+                            <span className="text-sm text-gray-600">
+                              Currently Recruiting
+                            </span>
                           </div>
-                          <span className="text-sm text-gray-600">
-                            Sponsor Relationships
+                          <span className="text-sm font-semibold text-gray-800">
+                            {site.stats.currentlyRecruiting}
                           </span>
                         </div>
-                        <span className="text-sm font-semibold text-gray-800">
-                          {site.stats.sponsorRelationships}
-                        </span>
-                      </div>
 
-                      <div className="border-t border-secondary-50"></div>
+                        <div className="border-t border-secondary-50"></div>
 
-                      <div className="flex items-center justify-between py-2">
-                        <div className="flex items-center">
-                          <div
-                            className="mr-2"
-                            style={{
-                              width: "16px",
-                              height: "16px",
-                              flexShrink: 0,
-                            }}
-                          >
-                            <Image
-                              src="/images/FeaturedSites/condition_icon.png"
-                              alt="Conditions"
-                              width={16}
-                              height={16}
-                              style={{ width: "16px", height: "16px" }}
-                            />
+                        <div className="flex items-center justify-between py-2">
+                          <div className="flex items-center">
+                            <div
+                              className="mr-2"
+                              style={{
+                                width: "16px",
+                                height: "16px",
+                                flexShrink: 0,
+                              }}
+                            >
+                              <Image
+                                src="/images/FeaturedSites/sponsor_relationship_icon.png"
+                                alt="Sponsor Relationships"
+                                width={16}
+                                height={16}
+                                style={{ width: "16px", height: "16px" }}
+                              />
+                            </div>
+                            <span className="text-sm text-gray-600">
+                              Sponsor Relationships
+                            </span>
                           </div>
-                          <span className="text-sm text-gray-600">
-                            Conditions
+                          <span className="text-sm font-semibold text-gray-800">
+                            {site.stats.sponsorRelationships}
                           </span>
                         </div>
-                        <span className="text-sm font-semibold text-gray-800">
-                          {site.stats.conditions}
-                        </span>
-                      </div>
 
-                      <div className="border-t border-secondary-50"></div>
+                        <div className="border-t border-secondary-50"></div>
 
-                      <div className="flex items-center justify-between py-2">
-                        <div className="flex items-center">
-                          <div
-                            className="mr-2"
-                            style={{
-                              width: "16px",
-                              height: "16px",
-                              flexShrink: 0,
-                            }}
-                          >
-                            <Image
-                              src="/images/FeaturedSites/past_trials_icon.png"
-                              alt="Past Trials"
-                              width={16}
-                              height={16}
-                              style={{ width: "16px", height: "16px" }}
-                            />
+                        <div className="flex items-center justify-between py-2">
+                          <div className="flex items-center">
+                            <div
+                              className="mr-2"
+                              style={{
+                                width: "16px",
+                                height: "16px",
+                                flexShrink: 0,
+                              }}
+                            >
+                              <Image
+                                src="/images/FeaturedSites/condition_icon.png"
+                                alt="Conditions"
+                                width={16}
+                                height={16}
+                                style={{ width: "16px", height: "16px" }}
+                              />
+                            </div>
+                            <span className="text-sm text-gray-600">
+                              Conditions
+                            </span>
                           </div>
-                          <span className="text-sm text-gray-600">
-                            Past Trials
+                          <span className="text-sm font-semibold text-gray-800">
+                            {site.stats.conditions}
                           </span>
                         </div>
-                        <span className="text-sm font-semibold text-gray-800">
-                          {site.stats.pastTrials}
-                        </span>
+
+                        <div className="border-t border-secondary-50"></div>
+
+                        <div className="flex items-center justify-between py-2">
+                          <div className="flex items-center">
+                            <div
+                              className="mr-2"
+                              style={{
+                                width: "16px",
+                                height: "16px",
+                                flexShrink: 0,
+                              }}
+                            >
+                              <Image
+                                src="/images/FeaturedSites/past_trials_icon.png"
+                                alt="Past Trials"
+                                width={16}
+                                height={16}
+                                style={{ width: "16px", height: "16px" }}
+                              />
+                            </div>
+                            <span className="text-sm text-gray-600">
+                              Past Trials
+                            </span>
+                          </div>
+                          <span className="text-sm font-semibold text-gray-800">
+                            {site.stats.pastTrials}
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
+                </Link>
               </div>
             ))}
           </Slider>

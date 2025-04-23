@@ -4,6 +4,8 @@ import { Feature } from "@/types/sitefinder";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { MutableRefObject } from "react";
+import ReactDOM from "react-dom";
+import SiteCardDetailModal from "./SiteCardDetailModal";
 
 // Interface for coordinate groups to track duplicates
 interface CoordinateGroup {
@@ -22,6 +24,361 @@ function isPointGeometry(
 // Type helper to convert GeoJSON Feature to app Feature
 function convertToAppFeature(feature: GeoJSON.Feature): Feature {
   return feature as unknown as Feature;
+}
+
+// Global modal state to manage modal outside of React components
+const modalState = {
+  isOpen: false,
+  facilityId: null as string | number | null,
+  facilityName: null as string | null,
+  facilityData: null as any,
+  modalRoot: null as HTMLDivElement | null,
+  
+  // Initialize modal container
+  init: () => {
+    if (typeof window === 'undefined') return;
+    
+    // Check if modal root already exists
+    if (!modalState.modalRoot) {
+      const modalRootElement = document.createElement('div');
+      modalRootElement.id = 'facility-modal-root';
+      document.body.appendChild(modalRootElement);
+      modalState.modalRoot = modalRootElement;
+    }
+  },
+  
+  // Open modal with facility data
+  openModal: (id: string | number, name: string, data: any = {}) => {
+    modalState.facilityId = id;
+    modalState.facilityName = name;
+    modalState.facilityData = data;
+    modalState.isOpen = true;
+    modalState.renderModal();
+  },
+  
+  // Close modal
+  closeModal: () => {
+    modalState.isOpen = false;
+    modalState.renderModal();
+  },
+  
+  // Render modal with current state
+  renderModal: () => {
+    if (typeof window === 'undefined' || !modalState.modalRoot) return;
+    
+    ReactDOM.render(
+      <SiteCardDetailModal
+        isOpen={modalState.isOpen}
+        onClose={() => modalState.closeModal()}
+        facilityId={modalState.facilityId || undefined}
+        facilityName={modalState.facilityName || undefined}
+        facilityData={modalState.facilityData || {}}
+      />,
+      modalState.modalRoot
+    );
+  }
+};
+
+// Initialize modal container on load
+if (typeof window !== 'undefined') {
+  modalState.init();
+}
+
+// Make the modal opener available globally
+if (typeof window !== 'undefined') {
+  window.openFacilityModal = (facilityId: string | number, facilityName: string, facilityData: any = {}) => {
+    modalState.openModal(facilityId, facilityName, facilityData);
+  };
+}
+
+// Function to create popup content
+const createPopupContent = (
+  feature: Feature,
+  isMultiPoint = false,
+  currentIndex = 0,
+  totalCount = 1
+): string => {
+  // Extract properties (with fallbacks)
+  const name = feature.properties?.name || "Unknown Facility";
+  const facility_name_id = feature.properties?.facility_name_id || null;
+  const featureId = feature.id || "unknown";
+
+  const facilityNameId = facility_name_id ? facility_name_id.split(", ") : [];
+  // Remove the last part (country name)
+  if (facilityNameId.length > 0) {
+    facilityNameId.pop();
+  }
+
+  // Get all properties to pass to the modal
+  const featureProperties = JSON.stringify(feature.properties || {})
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, "\\'");
+
+  // Mock data for the statistics
+  const currentlyRecruiting = Math.floor(Math.random() * 10) + 1;
+  const sponsorRelationships = Math.floor(Math.random() * 20) + 5;
+  const conditions = Math.floor(Math.random() * 15) + 3;
+  const pastTrials = Math.floor(Math.random() * 30) + 10;
+
+  // Create HTML content for popup - styled as a card with a custom onclick handler to open modal
+  let content = `
+    <div class="facility-popup-card" data-facility-id="${featureId}" data-facility-name="${name}" onclick="window.openFacilityModal('${featureId}', '${name}', ${featureProperties})">
+      <div class="facility-image-container">
+        <img src="/images/FeaturedSites/sites-1.png" alt="${name}" class="facility-image" />
+        <div class="recruiting-banner">Actively Recruiting</div>
+      </div>
+      <div class="facility-info">
+        <h2 class="facility-name">${name}</h2>
+        <div class="facility-address">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span>${facilityNameId.join(", ") || "ID Not Available"}</span>
+        </div>
+        
+        <div class="facility-stats">
+          <div class="stat-item">
+            <div class="start-item-name">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+                <line x1="20" y1="8" x2="20" y2="14"></line>
+                <line x1="23" y1="11" x2="17" y2="11"></line>
+              </svg>
+              <span>Currently Recruiting</span>
+            </div>
+            <strong>${currentlyRecruiting}</strong>
+          </div>
+          
+          <div class="stat-item">
+            <div class="start-item-name">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span>Sponsor Relationships</span>
+            </div>
+            <strong>${sponsorRelationships}</strong>
+          </div>
+          
+          <div class="stat-item">
+            <div class="start-item-name">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 2h8"></path>
+                <path d="M12 14v7"></path>
+                <path d="M8 9h8"></path>
+                <path d="M12 6a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5z"></path>
+              </svg>
+              <span>Conditions</span>
+            </div>
+            <strong>${conditions}</strong>
+          </div>
+          
+          <div class="stat-item">
+            <div class="start-item-name">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span>Past Trials</span>
+            </div>
+            <strong>${pastTrials}</strong>
+          </div>
+        </div>
+  `;
+
+  // Add navigation controls if there are multiple points at this location
+  if (isMultiPoint) {
+    content += `
+      <div class="facility-duplication">
+        <div class="duplicate-count">Facility ${
+          currentIndex + 1
+        } of ${totalCount} at this location</div>
+        <div class="duplicate-controls">
+          <button class="duplicate-prev" data-action="prev" onclick="event.stopPropagation()">◀ Previous</button>
+          <button class="duplicate-next" data-action="next" onclick="event.stopPropagation()">Next ▶</button>
+        </div>
+      </div>
+    `;
+  }
+
+  content += `
+      </div>
+    </div>
+  `;
+
+  return content;
+};
+
+// Add popup CSS styles
+const addPopupStyles = () => {
+  const styleId = "facility-popup-styles";
+  if (document.getElementById(styleId)) return;
+  
+  const styleElement = document.createElement("style");
+  styleElement.id = styleId;
+  styleElement.textContent = `
+    .facility-popup {
+      max-width: 250px !important;
+      z-index: 9999 !important;
+    }
+    
+    .facility-popup .mapboxgl-popup-content {
+      padding: 0;
+      border-radius: 8px;
+      border: 2px solid #ed8936;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      overflow: hidden;
+    }
+    
+    .facility-popup-card {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .facility-popup-card:hover {
+      background-color: #f7fafc;
+    }
+    
+    .facility-image-container {
+      width: 100%;
+      height: 120px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .facility-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    .recruiting-banner {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background-color: #ed8936;
+      color: white;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-bottom-left-radius: 8px;
+      display: flex;
+      align-items: center;
+      height: 20px;
+    }
+    
+    .facility-info {
+      padding: 16px;
+    }
+    
+    .facility-name {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 0 0 8px 0;
+      color: #2d3748;
+    }
+    
+    .facility-address {
+      display: flex;
+      align-items: start;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: #4a5568;
+    }
+    
+    .facility-address svg {
+      color: #718096;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+    
+    .stat-item {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .start-item-name {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    
+    .stat-item span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #4a5568;
+      margin-bottom: 2px;
+    }
+    
+    .stat-item svg {
+      color: #4299e1;
+      flex-shrink: 0;
+    }
+    
+    .stat-item strong {
+      font-size: 12px;
+      color: #2d3748;
+    }
+    
+    .facility-duplication {
+      margin-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 12px;
+    }
+    
+    .duplicate-count {
+      font-size: 13px;
+      color: #718096;
+      margin-bottom: 8px;
+    }
+    
+    .duplicate-controls {
+      display: flex;
+      justify-content: space-between;
+    }
+    
+    .duplicate-controls button {
+      background: #edf2f7;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 13px;
+      color: #4a5568;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .duplicate-controls button:hover {
+      background: #e2e8f0;
+    }
+  `;
+  document.head.appendChild(styleElement);
+};
+
+// Add styles on load
+if (typeof window !== 'undefined') {
+  addPopupStyles();
+}
+
+// Type declaration for window object
+declare global {
+  interface Window {
+    openFacilityModal: (facilityId: string | number, facilityName: string, facilityData?: any) => void;
+  }
 }
 
 const initBaseLayer = (
@@ -172,126 +529,6 @@ const initBaseLayer = (
     // Return the current feature
     return group.features[group.currentIndex];
   };
-
-  // Helper function to create popup content
-  // Function to create popup content
-const createPopupContent = (
-  feature: Feature,
-  isMultiPoint = false,
-  currentIndex = 0,
-  totalCount = 1
-): string => {
-  // Extract properties (with fallbacks)
-  const name = feature.properties?.name || "Unknown Facility";
-  const facility_name_id = feature.properties?.facility_name_id || null;
-
-  const facilityNameId = facility_name_id.split(", ");
-  // Remove the last part (country name)
-  facilityNameId.pop();
-
-  // Generate a URL for the facility (using the feature ID as a parameter)
-  const siteDetailUrl = `/site-finder/site-details/${feature.id}`;
-
-  // Mock data for the statistics
-  const currentlyRecruiting = Math.floor(Math.random() * 10) + 1;
-  const sponsorRelationships = Math.floor(Math.random() * 20) + 5;
-  const conditions = Math.floor(Math.random() * 15) + 3;
-  const pastTrials = Math.floor(Math.random() * 30) + 10;
-
-  // Create HTML content for popup - styled as a card with an onclick handler
-  let content = `
-    <div class="facility-popup-card" data-facility-url="${siteDetailUrl}" onclick="window.location.href='${siteDetailUrl}'">
-      <div class="facility-image-container">
-        <img src="/images/FeaturedSites/sites-1.png" alt="${name}" class="facility-image" />
-        <div class="recruiting-banner">Actively Recruiting</div>
-      </div>
-      <div class="facility-info">
-        <h2 class="facility-name">${name}</h2>
-        <div class="facility-address">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-            <circle cx="12" cy="10" r="3"></circle>
-          </svg>
-          <span>${facilityNameId || "ID Not Available"}</span>
-        </div>
-        
-        <div class="facility-stats">
-          <div class="stat-item">
-            <div class="start-item-name">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="8.5" cy="7" r="4"></circle>
-                <line x1="20" y1="8" x2="20" y2="14"></line>
-                <line x1="23" y1="11" x2="17" y2="11"></line>
-              </svg>
-              <span>Currently Recruiting</span>
-            </div>
-            <strong>${currentlyRecruiting}</strong>
-          </div>
-          
-          <div class="stat-item">
-            <div class="start-item-name">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-              </svg>
-              <span>Sponsor Relationships</span>
-            </div>
-            <strong>${sponsorRelationships}</strong>
-          </div>
-          
-          <div class="stat-item">
-            <div class="start-item-name">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M8 2h8"></path>
-                <path d="M12 14v7"></path>
-                <path d="M8 9h8"></path>
-                <path d="M12 6a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5z"></path>
-              </svg>
-              <span>Conditions</span>
-            </div>
-            <strong>${conditions}</strong>
-          </div>
-          
-          <div class="stat-item">
-            <div class="start-item-name">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4299e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-              <span>Past Trials</span>
-            </div>
-            <strong>${pastTrials}</strong>
-          </div>
-        </div>
-  `;
-
-  // Add navigation controls if there are multiple points at this location
-  if (isMultiPoint) {
-    content += `
-      <div class="facility-duplication">
-        <div class="duplicate-count">Facility ${
-          currentIndex + 1
-        } of ${totalCount} at this location</div>
-        <div class="duplicate-controls">
-          <button class="duplicate-prev" data-action="prev" onclick="event.stopPropagation()">◀ Previous</button>
-          <button class="duplicate-next" data-action="next" onclick="event.stopPropagation()">Next ▶</button>
-        </div>
-      </div>
-    `;
-  }
-
-  content += `
-      </div>
-    </div>
-  `;
-
-  return content;
-};
 
   // Set up layer ordering when map is manipulated
   if (map.current) {
@@ -589,6 +826,7 @@ const createPopupContent = (
       // Store the current coordinate group for navigation
       currentCoordinateGroup = group || null;
 
+      // Update the selected feature in the parent component
       setSelectedFeature(selectedFeature);
     });
 
@@ -825,154 +1063,6 @@ const createPopupContent = (
         currentCoordinateGroup = null;
       }
     });
-
-    // Add popup styling
-    const styleElement = document.createElement("style");
-    styleElement.textContent = `
-    .facility-popup {
-      max-width: 250px !important;
-      z-index: 9999 !important;
-    }
-    
-    .facility-popup .mapboxgl-popup-content {
-      padding: 0;
-      border-radius: 8px;
-      border: 2px solid #ed8936;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-      overflow: hidden;
-    }
-    
-    .facility-popup-card {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-      display: flex;
-      flex-direction: column;
-      cursor: pointer;
-      transition: background-color 0.2s;
-    }
-
-    .facility-popup-card:hover {
-      background-color: #f7fafc;
-    }
-    
-    .facility-image-container {
-      width: 100%;
-      height: 120px;
-      position: relative;
-      overflow: hidden;
-    }
-    
-    .facility-image {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    
-    .recruiting-banner {
-      position: absolute;
-      top: 0;
-      right: 0;
-      background-color: #ed8936;
-      color: white;
-      font-size: 10px;
-      font-weight: 600;
-      padding: 6px 8px;
-      border-bottom-left-radius: 8px;
-      display: flex;
-      align-items: center;
-      height: 20px;
-    }
-    
-    .facility-info {
-      padding: 16px;
-    }
-    
-    .facility-name {
-      font-size: 14px;
-      font-weight: 600;
-      margin: 0 0 8px 0;
-      color: #2d3748;
-    }
-    
-    .facility-address {
-      display: flex;
-      align-items: start;
-      gap: 6px;
-      margin-bottom: 4px;
-      font-size: 12px;
-      color: #4a5568;
-    }
-    
-    .facility-address svg {
-      color: #718096;
-      flex-shrink: 0;
-      margin-top: 4px;
-    }
-    
-    .stat-item {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .start-item-name {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    
-    .stat-item span {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: #4a5568;
-      margin-bottom: 2px;
-    }
-    
-    .stat-item svg {
-      color: #4299e1;
-      flex-shrink: 0;
-    }
-    
-    .stat-item strong {
-      font-size: 12px;
-      color: #2d3748;
-    }
-    
-    .facility-duplication {
-      margin-top: 16px;
-      border-top: 1px solid #e2e8f0;
-      padding-top: 12px;
-    }
-    
-    .duplicate-count {
-      font-size: 13px;
-      color: #718096;
-      margin-bottom: 8px;
-    }
-    
-    .duplicate-controls {
-      display: flex;
-      justify-content: space-between;
-    }
-    
-    .duplicate-controls button {
-      background: #edf2f7;
-      border: none;
-      border-radius: 4px;
-      padding: 6px 12px;
-      font-size: 13px;
-      color: #4a5568;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-    
-    .duplicate-controls button:hover {
-      background: #e2e8f0;
-    }
-`;
-    document.head.appendChild(styleElement);
 
     // Move layers to top
     moveBaseLayerToTop();
