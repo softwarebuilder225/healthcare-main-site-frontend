@@ -583,11 +583,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                   <div className="flex flex-wrap gap-3 mt-6">
                     <a
                       href="#"
-                      className="inline-flex items-center px-4 py-2 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition duration-300"
+                      className="text-button inline-flex items-center px-4 h-9 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition duration-300"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        className="h-5 w-5 mr-2"
+                        className="h-4 w-4 mr-2"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -603,11 +603,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                     </a>
                     <a
                       href="#"
-                      className="inline-flex items-center px-4 py-2 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition duration-300"
+                      className="text-button inline-flex items-center px-4 h-9 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition duration-300"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
-                        className="h-5 w-5 mr-2"
+                        className="h-4 w-4 mr-2"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -634,10 +634,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
 
                   <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
                     <div className="flex items-center mb-4">
-                      <div className="bg-green-100 p-1 rounded-full mr-4">
+                      <div className="bg-green-100 p-1.5 rounded-full mr-4">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
-                          className="h-6 w-6 text-green-600"
+                          className="h-4 w-4 text-green-600"
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"
@@ -747,97 +747,88 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
               Site Capabilities
             </h2>
 
-            <div className="px-2.5">
-              <div className="bg-white rounded-xl shadow-md overflow-hidden border border-gray-100">
-                {/* Top Section - Equipment and Research Team */}
-                <div className="md:flex">
-                  {/* Equipment Card */}
-                  <div className="md:w-1/2 border-b md:border-b-0 md:border-r border-gray-200">
-                    <div className="bg-blue-500 py-3 px-5">
-                      <h2 className="text-xl font-bold text-white">
-                        Equipment
-                      </h2>
-                    </div>
-                    <div className="p-5">
-                      <ul className="space-y-2">
-                        {mockData.siteCapabilities.equipment.map(
-                          (item, index) => (
-                            <li key={index} className="flex items-start">
-                              <div className="min-w-6 h-6 flex items-center justify-center">
-                                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                              </div>
-                              <span className="ml-2 text-gray-700">{item}</span>
+            <div className="px-2.5 mb-10">
+              <div className="flex items-center mb-4">
+                <div className="w-1 h-4 bg-blue-600 mr-4"></div>
+                <h2 className="text-xl font-medium text-gray-800">Equipment</h2>
+              </div>
+              <div className="bg-gray-50 rounded-lg p-6 border border-gray-200">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {[0, 1, 2].map((colIndex) => (
+                    <div key={colIndex}>
+                      <ul className="space-y-3">
+                        {mockData.siteCapabilities.equipment
+                          .filter((_, index) => index % 3 === colIndex)
+                          .map((item, index) => (
+                            <li key={index} className="flex items-center">
+                              <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
+                              <span className="text-gray-700">{item}</span>
                             </li>
-                          )
-                        )}
+                          ))}
                       </ul>
                     </div>
-                  </div>
-
-                  {/* Research Team Card */}
-                  <div className="md:w-1/2">
-                    <div className="bg-green-500 py-3 px-5">
-                      <h2 className="text-xl font-bold text-white">
-                        Research Team
-                      </h2>
-                    </div>
-                    <div className="p-5">
-                      <ul className="space-y-2">
-                        {mockData.siteCapabilities.researchTeam.map(
-                          (item, index) => (
-                            <li key={index} className="flex items-start">
-                              <div className="min-w-6 h-6 flex items-center justify-center">
-                                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                              </div>
-                              <span className="ml-2 text-gray-700">
-                                <span className="font-medium text-gray-900">
-                                  2
-                                </span>{" "}
-                                {item}
-                              </span>
-                            </li>
-                          )
-                        )}
-                      </ul>
-                    </div>
-                  </div>
+                  ))}
                 </div>
+              </div>
+            </div>
 
-                {/* Bottom Section - Team Members */}
-                <div className="border-t border-gray-200">
-                  <div className="bg-purple-500 py-3 px-5">
-                    <h2 className="text-xl font-bold text-white">
-                      Team Members
-                    </h2>
-                  </div>
-                  <div className="p-5">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                      {mockData.siteCapabilities.investigators.map(
-                        (investigator, index) => (
-                          <div
-                            key={index}
-                            className="bg-purple-50 p-3 rounded-lg"
-                          >
-                            <h3 className="font-medium text-purple-800">
-                              {investigator.name}
-                            </h3>
-                            <p className="text-sm text-gray-600 mb-1">
-                              {investigator.role}
-                            </p>
-                            <p className="text-sm text-gray-600 mb-1">
-                              ({investigator.specialty})
-                            </p>
-                            <a
-                              href={`mailto:${investigator.email}`}
-                              className="text-sm text-blue-600 hover:underline"
-                            >
-                              {investigator.email}
-                            </a>
-                          </div>
-                        )
-                      )}
+            <div className="px-2.5 mb-10">
+              <div className="flex items-center mb-4">
+                <div className="w-1 h-4 bg-green-600 mr-4"></div>
+                <h2 className="text-xl font-medium text-gray-800">
+                  Research Team
+                </h2>
+              </div>
+              <div className="bg-gray-50 rounded-lg p-6 border border-gray-200">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {[0, 1, 2].map((colIndex) => (
+                    <div key={colIndex}>
+                      <ul className="space-y-3">
+                        {mockData.siteCapabilities.researchTeam
+                          .filter((_, index) => index % 3 === colIndex)
+                          .map((item, index) => (
+                            <li key={index} className="flex items-center">
+                              <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
+                              <span className="text-gray-700">{item}</span>
+                            </li>
+                          ))}
+                      </ul>
                     </div>
-                  </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="px-2.5 mb-10">
+              <div className="flex items-center mb-4">
+                <div className="w-1 h-4 bg-purple-600 mr-4"></div>
+                <h2 className="text-xl font-medium text-gray-800">
+                  Team Members
+                </h2>
+              </div>
+              <div className="bg-white rounded-lg p-3 border border-gray-200">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  {mockData.siteCapabilities.investigators.map(
+                    (investigator, index) => (
+                      <div key={index} className="bg-purple-50 p-3 rounded-lg">
+                        <h3 className="font-medium text-purple-800">
+                          {investigator.name}
+                        </h3>
+                        <p className="text-sm text-gray-600 mb-1">
+                          {investigator.role}
+                        </p>
+                        <p className="text-sm text-gray-600 mb-1">
+                          ({investigator.specialty})
+                        </p>
+                        <a
+                          href={`mailto:${investigator.email}`}
+                          className="text-sm text-blue-600 hover:underline"
+                        >
+                          {investigator.email}
+                        </a>
+                      </div>
+                    )
+                  )}
                 </div>
               </div>
             </div>
@@ -880,9 +871,9 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                     {trial.nctId}
                   </h3>
                   <p className="text-gray-600 mb-1">{trial.details.title}</p>
-                  <p className="mb-1">
+                  <div className="mb-1">
                     <ChipItems items={[trial.condition]} />
-                  </p>
+                  </div>
                   <div className="flex gap-4 text-sm text-gray-500 mb-4">
                     <span>{trial.investigatorName}</span>
                     <span>Principal Investigator</span>
