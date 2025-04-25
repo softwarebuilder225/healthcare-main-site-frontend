@@ -11,13 +11,13 @@ export const headerMenuButtonData: HeaderItem[] = [
 
 export const headerMenuData: HeaderItem[] = [
   { label: "Home", href: "/", title: "Home", path: "/" },
-  { label: "Sites", href: "/sites", title: "Sites", path: "/sites" },
-  {
-    label: "Sponsors",
-    href: "/sponsors",
-    title: "Sponsors",
-    path: "/sponsors",
-  },
+  // { label: "Sites", href: "/sites", title: "Sites", path: "/sites" },
+  // {
+  //   label: "Sponsors",
+  //   href: "/sponsors",
+  //   title: "Sponsors",
+  //   path: "/sponsors",
+  // },
   {
     label: "Company",
     href: "#",
@@ -33,11 +33,11 @@ export const headerMenuData: HeaderItem[] = [
 export const siteFinderHeaderMenuData: HeaderItem[] = [
   { label: "Site Finder", href: "/site-finder", title: "Site Finder", path: "/site-finder" },
   { label: "Saved Sites", href: "/saved-sites", title: "Saved Sites", path: "/saved-sites" },
-  { label: "Site Agent", href: "/site-agent", title: "Site Agent", path: "/site-agent" },
+  // { label: "Site Agent", href: "/site-agent", title: "Site Agent", path: "/site-agent" },
 ];
 
 export const headerAuthMenuData: HeaderItem[] = [
   { label: "Saved Sites", href: "/saved-sites", title: "Saved Sites", path: "/saved-sites" },
-  { label: "Site Agent", href: "/site-agent", title: "Site Agent", path: "/site-agent" },
+  // { label: "Site Agent", href: "/site-agent", title: "Site Agent", path: "/site-agent" },
   { label: "Account Settings", href: "/account-settings", title: "Account Settings", path: "/account-settings" },
 ];

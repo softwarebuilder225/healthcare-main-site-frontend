@@ -4,7 +4,7 @@ import { useRef, useEffect, useState, useCallback } from "react";
 import mapboxgl from "mapbox-gl";
 
 // project imports
-import { MapboxProps, FacilityData, Feature } from "@/types/sitefinder";
+import { MapboxProps, Feature } from "@/types/sitefinder";
 import useCustomLayers from "./MockupLayers";
 import initMap from "./InitMap";
 import dataLayers from "./MapLayerControl/dataLayers";
@@ -38,9 +38,6 @@ const cancerTypes = [
   "Uterus",
 ];
 
-// Zoom level threshold for toggling clustering
-const CLUSTERING_ZOOM_THRESHOLD = 6.5;
-
 const Mapbox = ({
   setLayerName,
   setLayerData,
@@ -59,7 +56,6 @@ const Mapbox = ({
   const locationMarkerRef = useRef<mapboxgl.Marker | null>(null);
   const urlParamsProcessedRef = useRef<boolean>(false);
   const zoomDisplayRef = useRef<HTMLDivElement | null>(null);
-  const clusteringEnabledRef = useRef<boolean>(true);
 
   const customLayers = useCustomLayers();
 
@@ -71,89 +67,26 @@ const Mapbox = ({
   const [selectedLayer, setSelectedLayer] = useState<string | null>(null);
   const [isLoadingFacilityData, setIsLoadingFacilityData] =
     useState<boolean>(false);
-  const [clusteringEnabled, setClusteringEnabled] = useState<boolean>(true);
 
-  const cachedFacilityDataRef = useRef<GeoJSON.FeatureCollection | null>(null);
+  // Configuration for vector tiles
+  const vectorTileEndpoint =`${process.env.NEXT_PUBLIC_BACKEND_API_URL}/map/site_list/{z}/{x}/{y}.pbf`;
+  const vectorTileSourceLayer = "sites";
 
   const handleOpenDrawer = useCallback(() => {
     // Set drawer to open (true) instead of toggling
     setDrawerOpen(true);
   }, [setDrawerOpen]);
 
-  // Function to fetch facility data from the file
-  const fetchFacilityData = useCallback(async () => {
-    try {
-      setIsLoadingFacilityData(true);
-      console.log("Fetching facility data...");
-
-      // Check if we already have cached data
-      if (cachedFacilityDataRef.current) {
-        console.log("Using cached facility data...");
-        setIsLoadingFacilityData(false);
-        return cachedFacilityDataRef.current;
-      }
-
-      // Use fetch to get the data from your local file
-      const response = await fetch("/data/facility_geo_details.json");
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch facility data: ${response.status}`);
-      }
-
-      const facilityJsonData = await response.json();
-
-      // Transform the data into GeoJSON format
-      const geoJsonData: GeoJSON.FeatureCollection = {
-        type: "FeatureCollection" as const,
-        features: (facilityJsonData as FacilityData[])?.map((item) => ({
-          type: "Feature",
-          id: item.geom_id.toString(),
-          properties: {
-            name: item.name,
-            facility_name_id: item.facility_name_id,
-            city: item.city,
-            zip: item.zip,
-            country: item.country,
-            ...(item.geocoding_details || {}),
-          },
-          geometry: {
-            type: "Point",
-            coordinates: [item.longitude, item.latitude],
-          },
-        })),
-      };
-
-      console.log(`Fetched ${geoJsonData.features.length} facility features`);
-
-      // Store the data in cache for future use
-      cachedFacilityDataRef.current = geoJsonData;
-
-      setIsLoadingFacilityData(false);
-      return geoJsonData;
-    } catch (error) {
-      console.error("Error fetching facility data:", error);
-      setIsLoadingFacilityData(false);
-      return null;
-    }
-  }, []);
-
-  // Load facility data and make sure it's visible
+  // Load facility data from vector tiles
   const loadFacilityData = useCallback(async () => {
     if (!mapRef.current) return;
 
-    // Skip if already loading or if already loaded (unless forced)
-    if (
-      isLoadingFacilityData ||
-      (facilityDataLoadedRef.current &&
-        clusteringEnabledRef.current === clusteringEnabled)
-    ) {
+    // Skip if already loading or if already loaded
+    if (isLoadingFacilityData || facilityDataLoadedRef.current) {
       return;
     }
 
-    console.log(
-      "Loading facility data with clustering:",
-      clusteringEnabledRef.current
-    );
+    console.log("Loading facility data from vector tiles");
 
     try {
       // Set loading state
@@ -162,17 +95,6 @@ const Mapbox = ({
       // Reset the loaded flag to force reload
       facilityDataLoadedRef.current = false;
 
-      // Fetch the facility data
-      const facilityData = await fetchFacilityData();
-
-      if (!facilityData) {
-        throw new Error("Failed to fetch facility data");
-      }
-
-      console.log(
-        `Successfully fetched ${facilityData.features.length} facilities`
-      );
-
       if (!mapRef.current) {
         throw new Error("Map reference lost during facility data loading");
       }
@@ -180,12 +102,7 @@ const Mapbox = ({
       // Check if the previous source exists and remove it
       if (mapRef.current.getSource("base_layer")) {
         // Remove all associated layers first
-        const layersToRemove = [
-          "base_layer",
-          "base_layer_clusters",
-          "base_layer_cluster_count",
-          "base_layer-outline",
-        ];
+        const layersToRemove = ["base_layer", "base_layer-outline"];
         layersToRemove.forEach((layerId) => {
           if (mapRef.current && mapRef.current.getLayer(layerId)) {
             mapRef.current.removeLayer(layerId);
@@ -196,17 +113,14 @@ const Mapbox = ({
         mapRef.current.removeSource("base_layer");
       }
 
-      // Now add the facility data to the map with the current clustering setting
-      console.log(
-        "Adding facility data to map with clustering:",
-        clusteringEnabledRef.current
-      );
+      // Now add the facility data to the map using vector tiles
+      console.log("Adding facility vector tile layer to map");
       initBaseLayer(
         mapRef,
         selectedFeatureRef,
         setSelectedFeature,
-        facilityData,
-        clusteringEnabledRef.current
+        vectorTileEndpoint,
+        vectorTileSourceLayer
       );
 
       // Additional check to ensure facility layer is visible
@@ -220,29 +134,6 @@ const Mapbox = ({
               "visible"
             );
           }
-
-          // Handle cluster layers based on the clustering setting
-          ["base_layer_clusters", "base_layer_cluster_count"].forEach(
-            (layerId) => {
-              if (mapRef.current?.getLayer(layerId)) {
-                if (clusteringEnabledRef.current) {
-                  console.log(`Showing cluster layer: ${layerId}`);
-                  mapRef.current.setLayoutProperty(
-                    layerId,
-                    "visibility",
-                    "visible"
-                  );
-                } else {
-                  console.log(`Hiding cluster layer: ${layerId}`);
-                  mapRef.current.setLayoutProperty(
-                    layerId,
-                    "visibility",
-                    "none"
-                  );
-                }
-              }
-            }
-          );
         }
       }, 500);
 
@@ -254,34 +145,12 @@ const Mapbox = ({
     } finally {
       setIsLoadingFacilityData(false);
     }
-  }, [fetchFacilityData, isLoadingFacilityData, clusteringEnabled]);
-
-  // Function to toggle clustering based on zoom level
-  const toggleClusteringBasedOnZoom = useCallback(
-    (zoom: number) => {
-      if (!mapRef.current) return;
-
-      const shouldEnableClustering = zoom <= CLUSTERING_ZOOM_THRESHOLD;
-
-      // Only update if the clustering state has changed
-      if (shouldEnableClustering !== clusteringEnabledRef.current) {
-        console.log(
-          `Toggling clustering: ${
-            shouldEnableClustering ? "enabled" : "disabled"
-          } at zoom ${zoom}`
-        );
-
-        // Update both the ref and state
-        clusteringEnabledRef.current = shouldEnableClustering;
-        setClusteringEnabled(shouldEnableClustering);
-
-        // Force a reload of facility data with the new clustering setting
-        facilityDataLoadedRef.current = false;
-        loadFacilityData();
-      }
-    },
-    [loadFacilityData]
-  );
+  }, [
+    isLoadingFacilityData,
+    setSelectedFeature,
+    vectorTileEndpoint,
+    vectorTileSourceLayer,
+  ]);
 
   // Find facilities near the given coordinates
   const findNearbyFacilities = useCallback(
@@ -440,90 +309,14 @@ const Mapbox = ({
     }
   }, [findNearbyFacilities]);
 
-  // Function to create zoom level display
-  const createZoomDisplay = useCallback(() => {
-    if (!mapRef.current) return;
-
-    // First, ensure any existing zoom display is removed to prevent duplicates
-    if (zoomDisplayRef.current && zoomDisplayRef.current.parentNode) {
-      zoomDisplayRef.current.parentNode.removeChild(zoomDisplayRef.current);
-      zoomDisplayRef.current = null;
-    }
-
-    // Create zoom display container
-    const zoomDisplay = document.createElement("div");
-    zoomDisplay.className = "zoom-level-display";
-    zoomDisplay.style.position = "absolute";
-    zoomDisplay.style.bottom = "10px";
-    zoomDisplay.style.left = "10px";
-    zoomDisplay.style.backgroundColor = "rgba(255, 255, 255, 0.8)";
-    zoomDisplay.style.padding = "5px 10px";
-    zoomDisplay.style.borderRadius = "4px";
-    zoomDisplay.style.fontSize = "12px";
-    zoomDisplay.style.fontWeight = "bold";
-    zoomDisplay.style.boxShadow = "0 1px 5px rgba(0,0,0,0.2)";
-    zoomDisplay.style.zIndex = "999";
-    zoomDisplay.innerHTML = `Zoom: ${mapRef.current.getZoom().toFixed(2)}`;
-
-    // Append to map container
-    if (mapContainerRef.current) {
-      mapContainerRef.current.appendChild(zoomDisplay);
-      zoomDisplayRef.current = zoomDisplay;
-    }
-
-    // Update zoom level display whenever zoom changes
-    const updateZoomDisplay = () => {
-      if (zoomDisplayRef.current && mapRef.current) {
-        const zoom = mapRef.current.getZoom();
-        zoomDisplayRef.current.innerHTML = `Zoom: ${zoom.toFixed(2)}`;
-      }
-    };
-
-    // Remove any existing zoom handlers to prevent duplicates
-    mapRef.current.off("zoom", updateZoomDisplay);
-
-    // Add zoom handler
-    mapRef.current.on("zoom", updateZoomDisplay);
-
-    // Also handle zoomend for clustering toggle
-    mapRef.current.off("zoomend", handleZoomEnd);
-    mapRef.current.on("zoomend", handleZoomEnd);
-  }, []);
-
-  // Add this function outside createZoomDisplay to handle zoom end
-  const handleZoomEnd = useCallback(() => {
-    if (mapRef.current) {
-      const zoom = mapRef.current.getZoom();
-      console.log(`Zoom ended at: ${zoom}`);
-      // Toggle clustering based on zoom threshold
-      toggleClusteringBasedOnZoom(zoom);
-    }
-  }, [toggleClusteringBasedOnZoom]);
-
   // Update the useEffect that watches for facility data loading needs
   useEffect(() => {
-    // Load facility data when map is loaded OR when clustering state changes
-    if (
-      mapRef.current &&
-      mapLoaded &&
-      (!facilityDataLoadedRef.current ||
-        clusteringEnabledRef.current !== clusteringEnabled)
-    ) {
-      console.log(
-        "Loading facility data due to clustering state change:",
-        clusteringEnabled
-      );
-
-      // Ensure ref and state are in sync before loading
-      clusteringEnabledRef.current = clusteringEnabled;
-
-      // Force reloading by marking as not loaded
-      facilityDataLoadedRef.current = false;
-
-      // Load the data with current clustering setting
+    // Load facility data when map is loaded
+    if (mapRef.current && mapLoaded && !facilityDataLoadedRef.current) {
+      console.log("Loading facility data after map load");
       loadFacilityData();
     }
-  }, [mapLoaded, loadFacilityData, clusteringEnabled]);
+  }, [mapLoaded, loadFacilityData]);
 
   // Initial map setup
   useEffect(() => {
@@ -552,20 +345,6 @@ const Mapbox = ({
             margin-bottom: 10px;
             order: -1;
           }
-          .clustering-toggle {
-            background: white;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            padding: 8px 12px;
-            margin: 10px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-          }
-          .clustering-toggle:hover {
-            background: #f8f8f8;
-          }
         `;
         document.head.appendChild(style);
         styleElementRef.current = style;
@@ -592,18 +371,6 @@ const Mapbox = ({
         map.on("load", () => {
           console.log("Map loaded event fired");
           setMapLoaded(true);
-
-          // Create zoom level display
-          createZoomDisplay();
-
-          // Set initial zoom level
-          const initialZoom = map.getZoom();
-
-          // Set initial clustering state based on zoom level
-          const shouldEnableClustering =
-            initialZoom <= CLUSTERING_ZOOM_THRESHOLD;
-          clusteringEnabledRef.current = shouldEnableClustering;
-          setClusteringEnabled(shouldEnableClustering);
 
           // Process URL parameters after map is loaded and facility data is initialized
           setTimeout(() => {
@@ -634,7 +401,6 @@ const Mapbox = ({
     setLayerName,
     setLayerFullData,
     selectedCancerType,
-    createZoomDisplay,
   ]);
 
   // Handle URL changes during runtime
@@ -671,13 +437,7 @@ const Mapbox = ({
     if (!mapInstance) return;
 
     const handleStyleLoad = () => {
-      console.log("Style load event detected");
-
-      // Re-create zoom display immediately when style changes
-      setTimeout(() => createZoomDisplay(), 100);
-
       if (facilityDataLoadedRef.current) {
-        console.log("Map style changed, reloading facility data");
         // Reset the loaded flag
         facilityDataLoadedRef.current = false;
         // Reload facility data
@@ -702,7 +462,7 @@ const Mapbox = ({
         mapInstance.off("style.load", handleStyleLoad);
       }
     };
-  }, [loadFacilityData, processUrlParameters, createZoomDisplay]);
+  }, [loadFacilityData, processUrlParameters]);
 
   // Handle geocoder visibility when isMobile changes
   useEffect(() => {

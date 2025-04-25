@@ -2,7 +2,6 @@
 import NextAuth from "next-auth/next";
 import FacebookProvider from "next-auth/providers/facebook";
 import GoogleProvider from "next-auth/providers/google";
-import CredentialsProvider from "next-auth/providers/credentials";
 
 const handler = NextAuth({
   debug: true,
@@ -22,8 +21,6 @@ const handler = NextAuth({
   secret: process.env.NEXTAUTH_SECRET || process.env.NEXT_PUBLIC_AUTH_SECRET,
   callbacks: {
     async jwt({ token, user, account }) {
-      const API_URL = process.env.NEXT_PUBLIC_BACKEND_API_URL;
-
       // Add user data to the token when signing in
       if (account && user) {
         if (user.accessToken) {

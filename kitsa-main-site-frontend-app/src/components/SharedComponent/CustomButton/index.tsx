@@ -43,7 +43,7 @@ const CustomButton: React.FC<CustomButtonProps> = ({
   // Determine color class based on prop
   const colorClass =
     color === "white"
-      ? "text-secondary-900 bg-white hover:bg-secondary-50 active:bg-secondary-100 border-2 border-secondary-300"
+      ? "text-secondary-900 bg-white hover:bg-secondary-50 active:bg-secondary-100 border-[1px] border-gray-300"
       : "text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700";
 
   // Add disabled styling

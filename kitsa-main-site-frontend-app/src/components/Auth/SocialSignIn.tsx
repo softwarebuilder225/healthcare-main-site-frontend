@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
 import Loader from "@/components/Common/Loader";
 
@@ -125,7 +124,7 @@ const SocialSignIn = () => {
           )}
         </button>
 
-        <button
+        {/* <button
           onClick={() => handleSocialSignIn("facebook")}
           disabled={isAuthenticating}
           className={`flex w-full items-center justify-center gap-2.5 rounded-lg p-3.5 text-white bg-primary hover:bg-primary/40 ${
@@ -134,7 +133,7 @@ const SocialSignIn = () => {
         >
           Sign In
           <Icon icon="fa6-brands:facebook-f" width="22" height="22" />
-        </button>
+        </button> */}
       </div>
     </>
   );

@@ -7,9 +7,8 @@ import Loader from "@/components/Common/Loader";
 const SocialSignUp = () => {
   const searchParams = useSearchParams();
 
+  const [socialLoading, setSocialLoading] = useState<boolean>(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
-
-  const [loading, setLoading] = useState<boolean>(false);
 
   // Get the redirect path from the URL if it exists
   const redirectPath = searchParams.get("redirect") || window.location.pathname;
@@ -17,7 +16,7 @@ const SocialSignUp = () => {
   const NEXTAUTH_URL = process.env.NEXT_PUBLIC_NEXTAUTH_URL;
 
   const handleSocialSignUp = async (provider: string) => {
-    setLoading(true);
+    setSocialLoading(true);
     // Prevent multiple calls
     if (isAuthenticating) {
       console.log("Authentication already in progress, ignoring click");
@@ -70,19 +69,20 @@ const SocialSignUp = () => {
       toast.error(`An error occurred during ${provider} sign-in`);
       setIsAuthenticating(false);
     } finally {
-      setLoading(false);
+      setSocialLoading(false);
     }
   };
 
   return (
     <>
-      <div className="flex gap-4">
+      <div className="flex gap-4 mb-8">
         <button
+          type="button" // Changed to button type to prevent form submission
           onClick={() => handleSocialSignUp("google")}
-          className="flex w-full items-center justify-center gap-2.5 rounded-lg p-3.5 bg-primary hover:bg-primary/40 text-white"
+          className="flex w-full h-13 items-center justify-center gap-2.5 rounded-lg p-3.5 bg-primary hover:bg-primary/40 text-white"
         >
-          {loading ? <Loader /> : "Sign Up"}
-          {!loading && (
+          {socialLoading ? <Loader /> : "Sign Up"}
+          {!socialLoading && (
             <svg
               width="23"
               height="22"
@@ -122,13 +122,14 @@ const SocialSignUp = () => {
           )}
         </button>
 
-        <button
+        {/* <button
+          type="button" // Changed to button type to prevent form submission
           onClick={() => handleSocialSignUp("facebook")}
           className="flex w-full items-center justify-center gap-2.5 rounded-lg p-3.5 bg-primary hover:bg-primary/40 text-white"
         >
           Sign Up
           <Icon icon="fa6-brands:facebook-f" width="22" height="22" />
-        </button>
+        </button> */}
       </div>
     </>
   );

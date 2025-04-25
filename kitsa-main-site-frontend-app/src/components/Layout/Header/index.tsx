@@ -549,7 +549,7 @@ const Header: React.FC = () => {
                           {/* Border divider with consistent spacing */}
                           <div className="border-t  border-[#E6E6E6] mt-[2px] mb-[2px]"></div>
                           <button
-                            className="flex items-center w-full px-4 h-10 w-[170px] text-body font-normal text-dark-gray hover:text-black hover:bg-secondary rounded-md"
+                            className="flex items-center w-full px-4 h-10 w-[170px] text-button text-dark-gray hover:text-black hover:bg-secondary rounded-md"
                             role="menuitem"
                             onClick={handleLogout}
                           >
@@ -558,7 +558,7 @@ const Header: React.FC = () => {
                         </>
                       ) : (
                         <button
-                          className="flex items-center w-full px-4 h-10 w-[170px] text-button font-normal text-dark-gray hover:text-black hover:bg-secondary rounded-md"
+                          className="flex items-center w-full px-4 h-10 w-[170px] text-button text-dark-gray hover:text-black hover:bg-secondary rounded-md"
                           role="menuitem"
                           onClick={() => {
                             setIsSignInOpen(true);

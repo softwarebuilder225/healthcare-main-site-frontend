@@ -63,7 +63,7 @@ export default function AccountSettingsPage() {
           </div>
 
           {/* Preferences Card */}
-          <div
+          {/* <div
             className="bg-white rounded-2xl shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05),0_8px_16px_-2px_rgba(0,0,0,0.3)] p-6 h-[188px] flex flex-col cursor-pointer hover:shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1),0_8px_16px_-2px_rgba(0,0,0,0.4)] transition-shadow"
             onClick={() => handleCardClick("/account-settings/preferences")}
           >
@@ -84,7 +84,7 @@ export default function AccountSettingsPage() {
               Customize your account experience, notifications, and display
               settings
             </p>
-          </div>
+          </div> */}
         </div>
       </div>
     </RequireAuth>
