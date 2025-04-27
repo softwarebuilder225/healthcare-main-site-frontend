@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "react-toastify";
 
@@ -8,9 +8,18 @@ export default function VerifyEmailPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isVerifying, setIsVerifying] = useState(true);
+  const requestSentRef = useRef(false);
 
   useEffect(() => {
+    // Using ref to track if request was sent across re-renders
+    if (requestSentRef.current) {
+      return; // Early return if request was already sent
+    }
+
     async function verifyEmail() {
+      // Set the ref immediately
+      requestSentRef.current = true;
+      
       try {
         const email = decodeURIComponent(searchParams.get("email") || "");
         const token = decodeURIComponent(searchParams.get("token") || "");
@@ -21,12 +30,16 @@ export default function VerifyEmailPage() {
           return;
         }
 
+        console.log("Sending verification request", { email, token }); // Debug log
+
         const response = await fetch("/api/auth/verify-email", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({ email, token }),
+          // Add cache control to prevent duplicate requests
+          cache: "no-store",
         });
 
         const data = await response.json();
@@ -57,6 +70,12 @@ export default function VerifyEmailPage() {
     }
 
     verifyEmail();
+    
+    // Add cleanup function
+    return () => {
+      // This ensures cleanup happens correctly
+      console.log("Cleanup effect");
+    };
   }, [searchParams, router]);
 
   return (

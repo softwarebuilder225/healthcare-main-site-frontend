@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
+import { ToastContainer, toast } from 'react-toastify';
+
 import { HeaderItem } from "@/types/menu";
 import Signin from "@/components/Auth/SignIn";
 import SignUp from "@/components/Auth/SignUp";
@@ -354,10 +356,9 @@ const Header: React.FC = () => {
     router.push("/site-finder");
   };
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     setAccountNavbarOpen(false);
-    router.push("/");
   };
 
   // Function to render user avatar (image or initial)
@@ -736,6 +737,7 @@ const Header: React.FC = () => {
           </div>
         </div>
       )}
+      <ToastContainer  autoClose={5000} limit={3}/>
     </header>
   );
 };

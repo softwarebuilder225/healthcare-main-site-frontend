@@ -244,19 +244,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const event = new CustomEvent("closeSignInModal");
       window.dispatchEvent(event);
 
-      toast.success("Successfully logged in!");
-
       // Skip NextAuth sync for now as it's causing issues
       // We already have our own authentication working
 
       return true;
     } catch (error) {
       console.error("Login error:", error);
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Login failed. Please try again."
-      );
       return false;
     }
   };
@@ -313,9 +306,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Continue anyway as we have local auth
       }
 
-      toast.success(
-        "Successfully logged in with " + (oauthData.provider || "OAuth")
-      );
       return true;
     } catch (error) {
       console.error("OAuth login error:", error);

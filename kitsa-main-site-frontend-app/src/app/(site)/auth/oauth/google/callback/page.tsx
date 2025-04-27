@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "react-toastify";
 import { useAuth } from "@/components/Contexts/AuthContext";
@@ -9,9 +9,18 @@ export default function OAuthGoogleCallbackPage() {
   const searchParams = useSearchParams();
   const [isVerifying, setIsVerifying] = useState(true);
   const { handleOAuthSuccess } = useAuth();
+  const requestSentRef = useRef(false);
 
   useEffect(() => {
+    // Skip if request was already sent
+    if (requestSentRef.current) {
+      return;
+    }
+
     async function OAuthCallback() {
+      // Set the ref immediately to prevent duplicate requests
+      requestSentRef.current = true;
+
       try {
         const code = searchParams.get("code");
         const state = searchParams.get("state");
@@ -32,6 +41,8 @@ export default function OAuthGoogleCallbackPage() {
           headers: {
             accept: "application/json",
           },
+          // Add cache control to prevent duplicate requests
+          cache: "no-store",
         });
 
         const responseData = await response.json();
@@ -59,26 +70,32 @@ export default function OAuthGoogleCallbackPage() {
           });
 
           if (success) {
+            router.push("/");
             toast.success("Successfully authenticated with Google");
-            router.push("/");
           } else {
-            // If the AuthContext handler returned false, show an error
-            toast.error("Failed to process authentication data");
             router.push("/");
+            toast.error("Failed to process authentication data");
           }
         } else {
-          toast.error(responseData.message || "OAuth Callback Failed");
           router.push("/");
+          toast.error(responseData.message || "OAuth Callback Failed");
         }
       } catch (error) {
         console.error("OAuth Callback Error:", error);
-        toast.error("An error occurred during OAuth Callback");
         router.push("/");
+        toast.error("An error occurred during OAuth Callback");
       } finally {
         setIsVerifying(false);
       }
     }
+    
     OAuthCallback();
+    
+    // Add cleanup function
+    return () => {
+      // This ensures cleanup happens correctly
+      console.log("Cleanup OAuth callback effect");
+    };
   }, [searchParams, router, handleOAuthSuccess]);
 
   return (

@@ -6,14 +6,14 @@ import GoogleProvider from "next-auth/providers/google";
 const handler = NextAuth({
   debug: true,
   providers: [
-    FacebookProvider({
-      clientId: process.env.FACEBOOK_ID,
-      clientSecret: process.env.FACEBOOK_SECRET,
-    }),
-    GoogleProvider({
-      clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
-      clientSecret: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET,
-    }),
+    // FacebookProvider({
+    //   clientId: process.env.FACEBOOK_ID,
+    //   clientSecret: process.env.FACEBOOK_SECRET,
+    // }),
+    // GoogleProvider({
+    //   clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+    //   clientSecret: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_SECRET,
+    // }),
   ],
   session: {
     strategy: "jwt",
@@ -45,6 +45,9 @@ const handler = NextAuth({
     },
     async redirect({ url, baseUrl }) {
       // Explicitly handle the redirect to ensure proper callback URLs
+      if (url.includes('error=')) {
+        return baseUrl;
+      }
       return url.startsWith(baseUrl) ? url : baseUrl;
     },
   },

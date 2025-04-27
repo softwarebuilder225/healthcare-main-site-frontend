@@ -6,7 +6,7 @@ import CustomInput from "@/components/SharedComponent/CustomInput";
 import Link from "next/link";
 import { useState } from "react";
 import { useAuth } from "@/components/Contexts/AuthContext";
-import { toast } from "react-toastify";
+import { ToastContainer, toast } from "react-toastify";
 
 export default function AccountSecurityPage() {
   const { token } = useAuth();
@@ -42,10 +42,13 @@ export default function AccountSecurityPage() {
   };
 
   // Handle password change API call
-  const changePassword = async (currentPassword: string, newPassword: string) => {
+  const changePassword = async (
+    currentPassword: string,
+    newPassword: string
+  ) => {
     try {
       setIsLoading(true);
-      
+
       if (!token) {
         throw new Error("Authentication token not found");
       }
@@ -64,7 +67,7 @@ export default function AccountSecurityPage() {
 
       // Get response as text first
       const responseText = await response.text();
-      
+
       // Try to parse as JSON, but don't fail if it's not JSON
       let data;
       try {
@@ -114,7 +117,10 @@ export default function AccountSecurityPage() {
     }
 
     // Call the API to change password
-    await changePassword(passwordForm.currentPassword, passwordForm.newPassword);
+    await changePassword(
+      passwordForm.currentPassword,
+      passwordForm.newPassword
+    );
   };
 
   return (
@@ -204,6 +210,12 @@ export default function AccountSecurityPage() {
           </div>
         </div>
       </div>
+      <ToastContainer
+        position="bottom-right"
+        autoClose={5000}
+        hideProgressBar={false}
+        newestOnTop={true}
+      />
     </RequireAuth>
   );
 }

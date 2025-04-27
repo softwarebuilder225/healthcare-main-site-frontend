@@ -26,12 +26,21 @@ export async function GET(request: NextRequest) {
         headers: {
           accept: "application/json",
         },
+        // Add cache: 'no-store' to prevent duplicate requests
+        cache: "no-store",
       }
     );
     
     // Return the response from the external API
     const data = await response.json();
-    return NextResponse.json(data);
+    return NextResponse.json(data, {
+      headers: {
+        // Add cache control headers to prevent caching
+        'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0',
+      }
+    });
     
   } catch (error) {
     console.error("OAuth callback error:", error);
