@@ -29,7 +29,7 @@ const Landing = () => {
         width: 100%;
         max-width: 100%;
         font-family: inherit;
-        border-radius: 12px;
+        border-radius: 10px;
         box-shadow: none;
         border: 1px solid #e0e0e0;
         height: 47px !important;
@@ -227,6 +227,7 @@ const Landing = () => {
           standaloneContainer.style.maxWidth = "100%";
           standaloneContainer.style.boxShadow = "none";
           standaloneContainer.style.border = "1px solid #e0e0e0";
+          standaloneContainer.style.borderRadius = "12px";
           standaloneContainer.style.transition = "background-color 0.3s ease";
           standaloneContainer.style.position = "relative";
 
@@ -352,6 +353,7 @@ const Landing = () => {
         geocoderContainer.style.boxShadow = "none";
         geocoderContainer.style.border = "1px solid #e0e0e0";
         geocoderContainer.style.transition = "background-color 0.3s ease";
+        geocoderContainer.style.borderRadius = "10px";
 
         // Add hover effect
         geocoderContainer.addEventListener("mouseenter", () => {

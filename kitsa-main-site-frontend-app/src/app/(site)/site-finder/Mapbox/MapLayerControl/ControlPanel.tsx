@@ -282,13 +282,14 @@ const MapLayerControlPanel = ({
 
   return (
     <div
-      className="absolute top-5 md:top-2.5 left-2.5 z-10 w-64"
+      className="absolute top-5 md:top-2.5 left-2.5 w-64"
       ref={dropdownRef}
+      style={{ zIndex: 999 }}
     >
       {/* Filters button */}
       <button
         onClick={toggleFilters}
-        className={`px-3 py-2 bg-white dark:bg-gray-700 rounded-md w-32 flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition-all shadow-md ${
+        className={`px-3 py-2 mb-2 bg-white dark:bg-gray-700 rounded-[10px] w-32 flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition-all shadow-md ${
           !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
         }`}
         disabled={!mapLoaded || isLayerLoading}
@@ -315,7 +316,7 @@ const MapLayerControlPanel = ({
 
       {/* Filters Panel */}
       {isFiltersOpen && (
-        <div className="absolute right-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20 w-full overflow-hidden">
+        <div className="absolute right-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-[16px] shadow-lg z-20 w-full overflow-hidden">
           <div className="p-3">
             {/* Map Layers Dropdown */}
             <div className="mb-3">

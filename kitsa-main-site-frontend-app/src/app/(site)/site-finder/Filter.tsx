@@ -73,12 +73,12 @@ const Filters = ({
     }),
     menu: (base: any) => ({
       ...base,
-      zIndex: 9999,
+      zIndex: 100,
       marginTop: "2px",
     }),
     menuPortal: (base: any) => ({
       ...base,
-      zIndex: 9999,
+      zIndex: 100,
     }),
     option: (base: any, state: any) => ({
       ...base,
@@ -179,9 +179,9 @@ const Filters = ({
   return (
     <>
       {/* Main filter container visible on large desktop only (>1000px) */}
-      <div className="relative hidden xl:block" style={{ zIndex: 1000 }}>
+      <div className="relative hidden xl:block" style={{ zIndex: 100 }}>
         <div className="absolute top-0 left-0 right-0 mx-auto px-4 max-w-lg lg:max-w-xl xl:max-w-5xl flex items-center h-16">
-          <div className="flex flex-row items-center w-full bg-white rounded-lg p-1 shadow-md border border-gray-100 overflow-hidden h-16 dark:bg-gray-800 dark:border-gray-700">
+          <div className="flex flex-row items-center w-full bg-white rounded-[16px] p-1 shadow-md border border-gray-100 overflow-hidden h-16 dark:bg-gray-800 dark:border-gray-700">
             {/* Search Input - 50% width */}
             <div className="w-1/2 border-r border-gray-200 dark:border-gray-700 px-4 h-full flex flex-col justify-center">
               <div>
@@ -248,7 +248,7 @@ const Filters = ({
             {/* Search Button */}
             <div className="px-2 h-full flex items-center">
               <button
-                className="text-white p-3 rounded-lg flex items-center justify-center h-12 w-12 transition-all duration-500 ease-in-out bg-primary-500 hover:bg-primary-600 active:bg-primary-700"
+                className="text-white p-3 rounded-[10px] flex items-center justify-center h-[42px] w-[42px] transition-all duration-500 ease-in-out bg-primary-500 hover:bg-primary-600 active:bg-primary-700"
                 onClick={handleSearch}
               >
                 <Search size={24} />

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
-import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer, toast } from "react-toastify";
 
 import { HeaderItem } from "@/types/menu";
 import Signin from "@/components/Auth/SignIn";
@@ -177,6 +177,7 @@ const Header: React.FC = () => {
               geocoderContainer.style.maxWidth = "100%";
               geocoderContainer.style.boxShadow = "none";
               geocoderContainer.style.border = "1px solid #e0e0e0";
+              geocoderContainer.style.borderRadius = "10px";
 
               // Ensure the suggestions appear properly
               geocoderContainer.style.position = "relative";
@@ -737,7 +738,7 @@ const Header: React.FC = () => {
           </div>
         </div>
       )}
-      <ToastContainer  autoClose={5000} limit={3}/>
+      {!isSiteFinder && <ToastContainer autoClose={5000} limit={3} />}
     </header>
   );
 };

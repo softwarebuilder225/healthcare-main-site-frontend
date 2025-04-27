@@ -188,7 +188,6 @@ if (typeof window !== "undefined") {
 }
 
 // Function to create popup content with Tailwind classes
-// Function to create popup content with Tailwind classes
 const createPopupContent = (
   feature: Feature,
   isMultiPoint = false,
@@ -227,7 +226,7 @@ const createPopupContent = (
   // Create HTML content for popup with Tailwind classes
   let content = `
     <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50" data-facility-id="${featureId}" data-facility-name="${name}" onclick="window.openFacilityModal('${featureId}', '${name}', ${featureProperties})">
-      <div class="relative w-full h-36 overflow-hidden rounded-t-2xl">
+      <div class="relative w-full h-32 overflow-hidden rounded-t-2xl">
         <img src="/images/FeaturedSites/sites-1.png" alt="${name}" class="w-full h-full object-cover" />
         <div class="absolute top-3 left-3 bg-orange-600 text-white text-xs font-bold px-2 py-1 rounded-lg flex items-center h-6">
           Actively Recruiting
@@ -246,8 +245,8 @@ const createPopupContent = (
           </button>
         </div>
       </div>
-      <h2 class="text-lg font-bold mx-4 mt-4 mb-3 text-secondary">${name}</h2>
-      <div class="flex items-center gap-2 mx-4 mb-4 text-sm font-medium text-secondary">
+      <h2 class="text-sm font-bold text-secondary mx-3 mt-2 mb-2">${name}</h2>
+      <div class="flex items-center text-xs font-medium text-secondary gap-2 mx-3 mb-3">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 text-gray-500">
           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
           <circle cx="12" cy="10" r="3"></circle>
@@ -255,8 +254,8 @@ const createPopupContent = (
         <span>${address}</span>
       </div>
       
-      <div class="flex flex-col gap-2 px-4 pb-4">
-        <div class="flex items-center pb-2 border-b border-secondary-50">
+      <div class="flex flex-col gap-2 px-2 pb-4">
+        <div class="flex items-center pb-1.5 border-b border-secondary-50">
           <div class="w-6 flex items-center justify-center mr-3">
             <img
               src="/images/FeaturedSites/recruiting_icon.png"
@@ -265,11 +264,11 @@ const createPopupContent = (
               height="16"
             />
           </div>
-          <div class="flex-1 text-sm font-medium text-primary">Currently Recruiting</div>
-          <div class="text-sm font-medium text-primary text-right">${currentlyRecruiting}</div>
+          <div class="flex-1 text-xs font-medium text-primary">Currently Recruiting</div>
+          <div class="text-xs font-semibold text-primary text-right">${currentlyRecruiting}</div>
         </div>
         
-        <div class="flex items-center pb-2 border-b border-secondary-50">
+        <div class="flex items-center pb-1.5 border-b border-secondary-50">
           <div class="w-6 flex items-center justify-center mr-3">
             <img
               src="/images/FeaturedSites/sponsor_relationship_icon.png"
@@ -278,11 +277,11 @@ const createPopupContent = (
               height="14"
             />
           </div>
-          <div class="flex-1 text-sm font-medium text-primary">Sponsor Relationships</div>
-          <div class="text-sm font-medium text-primary text-right">${sponsorRelationships}</div>
+          <div class="flex-1 text-xs font-medium text-primary">Sponsor Relationships</div>
+          <div class="text-xs font-semibold text-primary text-right">${sponsorRelationships}</div>
         </div>
         
-        <div class="flex items-center pb-2 border-b border-secondary-50">
+        <div class="flex items-center pb-1.5 border-b border-secondary-50">
           <div class="w-6 flex items-center justify-center mr-3">
             <img
               src="/images/FeaturedSites/condition_icon.png"
@@ -291,8 +290,8 @@ const createPopupContent = (
               height="16"
             />
           </div>
-          <div class="flex-1 text-sm font-medium text-primary">Conditions</div>
-          <div class="text-sm font-medium text-primary text-right">${conditions}</div>
+          <div class="flex-1 text-xs font-medium text-primary">Conditions</div>
+          <div class="text-xs font-semibold text-primary text-right">${conditions}</div>
         </div>
         
         <div class="flex items-center">
@@ -304,8 +303,8 @@ const createPopupContent = (
               <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
             </svg>
           </div>
-          <div class="flex-1 text-sm font-medium text-primary">Past Trials</div>
-          <div class="text-sm font-medium text-primary text-right">${pastTrials}</div>
+          <div class="flex-1 text-xs font-medium text-primary">Past Trials</div>
+          <div class="text-xs font-semibold text-primary text-right">${pastTrials}</div>
         </div>
       </div>
   `;
@@ -345,12 +344,13 @@ const addPopupStyles = () => {
   const styleElement = document.createElement("style");
   styleElement.id = styleId;
 
-  // Add minimal CSS needed for Mapbox popup functionality
+  // Add CSS with higher z-index values and improved positioning
   styleElement.textContent = `
-    /* Make popup wider */
+    /* Make popup wider and ensure it's above filters */
     .facility-popup {
-      max-width: 300px !important;
-      z-index: 50 !important;
+      max-width: 250px !important;
+      z-index: 999 !important;
+      pointer-events: none !important; /* Don't intercept events when not interacting with popup */
     }
     
     /* Ensure rounded corners for popup content */
@@ -358,26 +358,66 @@ const addPopupStyles = () => {
       padding: 0 !important;
       border-radius: 16px !important;
       overflow: hidden !important;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15) !important;
+      pointer-events: auto !important; /* Enable events ONLY for the content area */
     }
     
-    /* Override mapbox default styles to ensure rounded corners */
-    .mapboxgl-popup-content {
-      border-radius: 16px !important;
+    /* Adjust popup tip (arrow) to be more prominent and at origin point */
+    .facility-popup .mapboxgl-popup-tip {
+      border-width: 10px !important;
+      z-index: 999 !important;
+      pointer-events: none !important;
     }
     
-    /* Fix z-index issues */
+    /* Override mapbox default styles for all popup components */
     .mapboxgl-popup {
-      z-index: 10 !important;
+      z-index: 999 !important;
+      pointer-events: none !important;
+    }
+    
+    .mapboxgl-map .mapboxgl-popup {
+      z-index: 999 !important;
+    }
+    
+    .mapboxgl-map .mapboxgl-popup-content {
+      z-index: 999 !important;
+      pointer-events: auto !important;
     }
     
     /* Enable event handling */
     .facility-popup {
       pointer-events: auto !important;
     }
+
+    /* Make sure buttons inside popup capture events */
+    .facility-popup .mapboxgl-popup-content * {
+      pointer-events: auto !important; /* All elements inside content get events */
+    }
     
     /* Make sure buttons inside popup capture events */
     .popup-action-buttons button {
       pointer-events: auto !important;
+    }
+    
+    /* Fix for popup positioning - ensure it originates from the point */
+    .mapboxgl-popup-anchor-top .mapboxgl-popup-tip,
+    .mapboxgl-popup-anchor-top-left .mapboxgl-popup-tip,
+    .mapboxgl-popup-anchor-top-right .mapboxgl-popup-tip {
+      border-bottom-color: white !important;
+    }
+    
+    .mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip,
+    .mapboxgl-popup-anchor-bottom-left .mapboxgl-popup-tip,
+    .mapboxgl-popup-anchor-bottom-right .mapboxgl-popup-tip {
+      border-top-color: white !important;
+    }
+    
+    .mapboxgl-popup-anchor-left .mapboxgl-popup-tip {
+      border-right-color: white !important;
+    }
+    
+    .mapboxgl-popup-anchor-right .mapboxgl-popup-tip {
+      border-left-color: white !important;
     }
   `;
 
@@ -417,15 +457,13 @@ const initBaseLayer = (
   // Define facility layer IDs for consistent reference
   const facilityLayerIds = ["base_layer", "base_layer-outline"];
 
-  // Create popup outside of event handlers to reuse the same popup instance
+  // Create popup with proper offset and positioning
   const popup = new mapboxgl.Popup({
     closeButton: false,
     closeOnClick: false,
-    offset: 5,
+    offset: 5, // Set to 0 to ensure popup starts directly at the point
     className: "facility-popup",
-    // Add these options to ensure event propagation works properly
     focusAfterOpen: false,
-    anchor: "bottom",
   });
 
   // Store popup in global state for access from other functions
@@ -540,7 +578,7 @@ const initBaseLayer = (
       }
 
       // Set new selection
-      if (feature.properties.id !== undefined) {
+      if (feature.properties?.id !== undefined) {
         try {
           map.current.setFeatureState(
             {
@@ -557,14 +595,30 @@ const initBaseLayer = (
 
       // Set the popup as pinned with this feature
       popupState.isPinned = true;
-      popupState.pinnedFeatureId = feature.properties.id;
+      popupState.pinnedFeatureId = feature.properties?.id;
 
       // Extract coordinates from feature
-      const coordinates = e.lngLat;
+      let coordinates: mapboxgl.LngLat | [number, number];
+
+      // Try to get coordinates from the feature's geometry
+      if (
+        feature.geometry &&
+        feature.geometry.type === "Point" &&
+        Array.isArray(feature.geometry.coordinates)
+      ) {
+        coordinates = feature.geometry.coordinates.slice() as [number, number];
+      } else {
+        // Fallback to event coordinates
+        coordinates = e.lngLat;
+      }
 
       // Create and show popup for the clicked feature
       const content = createPopupContent(feature);
 
+      // Reset any existing popup
+      if (popup.isOpen()) popup.remove();
+
+      // Add popup at the exact point location
       popup.setLngLat(coordinates).setHTML(content).addTo(map.current);
 
       // Update the selected feature in the parent component
@@ -617,7 +671,7 @@ const initBaseLayer = (
       const feature = convertToAppFeature(e.features[0]);
 
       // Set highlight state
-      if (feature.properties.id !== undefined) {
+      if (feature.properties?.id !== undefined) {
         try {
           // Clear previous highlight if different feature
           if (
@@ -657,18 +711,37 @@ const initBaseLayer = (
       // If a popup is pinned, don't show hover popup for other features
       if (
         popupState.isPinned &&
-        feature.properties.id !== popupState.pinnedFeatureId
+        feature.properties?.id !== popupState.pinnedFeatureId
       ) {
         return;
       }
 
       // Only show popup if no popup is currently pinned
       if (!popupState.isPinned) {
-        // Extract coordinates from the event
-        const coordinates = e.lngLat;
+        // Extract coordinates from the feature
+        let coordinates: mapboxgl.LngLat | [number, number];
+
+        // Try to get coordinates from the feature's geometry
+        if (
+          feature.geometry &&
+          feature.geometry.type === "Point" &&
+          Array.isArray(feature.geometry.coordinates)
+        ) {
+          coordinates = feature.geometry.coordinates.slice() as [
+            number,
+            number
+          ];
+        } else {
+          // Fallback to event coordinates
+          coordinates = e.lngLat;
+        }
 
         // Create and show popup
         const content = createPopupContent(feature);
+
+        // Close any existing popup first
+        if (popup.isOpen()) popup.remove();
+
         popup.setLngLat(coordinates).setHTML(content).addTo(map.current);
       }
     });
@@ -683,7 +756,9 @@ const initBaseLayer = (
       }
 
       // Clear highlight state
-      const highlightedFeatureId = convertToAppFeature(e.features[0])?.id;
+      const feature = convertToAppFeature(e.features[0]);
+      const highlightedFeatureId = feature?.properties?.id;
+
       if (highlightedFeatureId !== undefined) {
         try {
           map.current.setFeatureState(

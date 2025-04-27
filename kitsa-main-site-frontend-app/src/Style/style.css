@@ -33,6 +33,10 @@
   border-radius: 8px;
 }
 
+.mapboxgl-map {
+  z-index: 1 !important;
+}
+
 .mapboxgl-ctrl-logo { display: none !important; }
 
 .mapboxgl-ctrl-icon {
@@ -56,6 +60,31 @@
   left: 50% !important;
   top: 50% !important;
   transform: translate(-50%, -50%) !important;
+}
+
+.mapboxgl-ctrl-top-right .mapboxgl-ctrl-geocoder {
+  border-radius: 10px !important;
+}
+
+.mapboxgl-ctrl-geocoder:focus-within {
+  border: none;
+  outline: none;
+}
+
+/* Additional z-index fixes */
+.mapboxgl-popup {
+  z-index: 999 !important;
+  pointer-events: none !important;
+}
+
+.mapboxgl-popup-content {
+  z-index: 999 !important;
+  pointer-events: none !important;
+}
+
+/* Interactive elements inside popup */
+.popup-interactive {
+  pointer-events: auto !important;
 }
 
 @media (max-width: 768px) {
