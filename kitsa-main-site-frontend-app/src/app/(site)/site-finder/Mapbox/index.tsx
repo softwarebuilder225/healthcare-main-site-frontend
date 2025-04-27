@@ -69,7 +69,14 @@ const Mapbox = ({
     useState<boolean>(false);
 
   // Configuration for vector tiles
-  const vectorTileEndpoint =`${process.env.NEXT_PUBLIC_BACKEND_API_URL}/map/site_list/{z}/{x}/{y}.pbf`;
+  const vectorTileEndpoint = (() => {
+    // Make sure we have a full URL by adding origin if we're in a browser environment
+    if (typeof window !== 'undefined') {
+      return `${window.location.origin}/api/map/site_list/{z}/{x}/{y}.pbf`;
+    }
+    // Fallback for SSR context
+    return `/api/map/site_list/{z}/{x}/{y}.pbf`;
+  })();
   const vectorTileSourceLayer = "sites";
 
   const handleOpenDrawer = useCallback(() => {

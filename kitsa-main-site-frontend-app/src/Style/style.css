@@ -64,7 +64,7 @@
   }
 }
 
-/* Ensure toast container doesn't take up space in document flow */
+/* Fix for toast container visibility */
 .toast-container-custom {
   position: fixed !important;
   z-index: 9999;
@@ -72,17 +72,45 @@
   padding: 0 !important;
   width: auto !important;
   box-sizing: border-box;
-  pointer-events: none; /* Allow clicking through the container to elements below */
+  pointer-events: auto; /* Changed from 'none' to allow interaction */
 }
 
-/* But make sure the actual toast notifications are clickable */
+/* Make sure the actual toast notifications are clickable */
 .toast-container-custom .Toastify__toast {
   pointer-events: auto;
+  opacity: 1 !important; /* Ensure toasts are fully visible */
 }
 
-/* Hide any empty toast container */
+/* Enhance toast appearance */
+.Toastify__toast {
+  min-height: 64px !important;
+  margin-bottom: 1rem !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Ensure toast container is always visible */
+#toast-container {
+  display: block !important;
+}
+
+/* Hide only empty toast container */
 #toast-container:empty {
-  display: none;
+  display: none !important;
+}
+
+/* Toast success styling */
+.Toastify__toast--success {
+  background-color: #e7f6e7 !important;
+  border-left: 4px solid #008A05 !important;
+  color: #008A05 !important;
+}
+
+/* Toast error styling */
+.Toastify__toast--error {
+  background-color: #fce8ec !important;
+  border-left: 4px solid #BE123C !important;
+  color: #BE123C !important;
 }
 
 .main-section {
