@@ -56,7 +56,7 @@ const MapLayerControlPanel = ({
       backgroundColor: "white",
       borderColor: "#D1D5DB",
       borderRadius: "0.375rem",
-      minHeight: "30px",
+      minHeight: "38px",
       boxShadow: "none",
       "&:hover": {
         borderColor: "#9CA3AF",
@@ -111,7 +111,7 @@ const MapLayerControlPanel = ({
       backgroundColor: "#374151",
       borderColor: "#4B5563",
       borderRadius: "0.375rem",
-      minHeight: "30px",
+      minHeight: "38px",
       boxShadow: "none",
       "&:hover": {
         borderColor: "#6B7280",
@@ -414,34 +414,12 @@ const MapLayerControlPanel = ({
 
             {/* Location Filters Section */}
             <div className="mb-3">
-              <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 px-2 mb-2">
+              <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 px-2">
                 Location Filters
               </h4>
 
               {/* Country Dropdown */}
-              <button
-                onClick={toggleCountry}
-                className="w-full flex justify-between items-center p-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-md"
-              >
-                <span>Country</span>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className={`h-4 w-4 text-gray-500 dark:text-gray-400 transition-transform duration-200 ${
-                    isCountryOpen ? "transform rotate-180" : ""
-                  }`}
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-
-              {isCountryOpen && (
-                <div className="pl-4 pr-2 py-2">
+              <div className="py-2">
                   <Select
                     options={countryOptions}
                     value={countryValue}
@@ -457,50 +435,30 @@ const MapLayerControlPanel = ({
                     menuPortalTarget={document.body}
                   />
                 </div>
-              )}
 
               {/* State Input */}
-              <button
-                onClick={toggleState}
-                className="w-full flex justify-between items-center p-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-md"
-              >
-                <span>State</span>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className={`h-4 w-4 text-gray-500 dark:text-gray-400 transition-transform duration-200 ${
-                    isStateOpen ? "transform rotate-180" : ""
-                  }`}
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-
-              {isStateOpen && (
-                <div className="pl-4 pr-2 py-2">
-                  <div className="mb-2">
-                    <input
-                      type="text"
-                      value={stateValue}
-                      onChange={handleStateChange}
-                      placeholder="Enter state name"
-                      className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-1.5 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-gray-500 dark:text-white"
-                    />
-                  </div>
+              <div className="py-2 mb-2">
+                <input
+                  type="text"
+                  value={stateValue}
+                  onChange={handleStateChange}
+                  placeholder="Enter state name"
+                  className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-gray-500 dark:text-white"
+                />
                 </div>
-              )}
             </div>
 
             {/* Filter Action Buttons */}
             <div className="flex gap-2 mt-4">
               <button
                 onClick={applyFilter}
-                className="flex-1 py-2 px-4 border border-transparent rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                className="flex-1 py-2 px-4 rounded-[10px] text-sm font-medium text-primary bg-white hover:bg-secondary-50 active:bg-secondary-100 focus:ring-2 focus:ring-offset-2 border-[1px] border-gray-300"
+              >
+                Clear Filter
+              </button>
+              <button
+                onClick={applyFilter}
+                className="flex-1 py-2 px-4 border border-transparent rounded-[10px] text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
               >
                 Apply Filter
               </button>
