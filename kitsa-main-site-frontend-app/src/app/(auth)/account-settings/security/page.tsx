@@ -5,8 +5,11 @@ import CustomButton from "@/components/SharedComponent/CustomButton";
 import CustomInput from "@/components/SharedComponent/CustomInput";
 import Link from "next/link";
 import { useState } from "react";
+import { useAuth } from "@/components/Contexts/AuthContext";
+import { toast } from "react-toastify";
 
 export default function AccountSecurityPage() {
+  const { token } = useAuth();
   // State for password form fields
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: "",
@@ -18,6 +21,9 @@ export default function AccountSecurityPage() {
   const [errors, setErrors] = useState({
     confirmPassword: false,
   });
+
+  // State for loading during API call
+  const [isLoading, setIsLoading] = useState(false);
 
   // Handle form input changes
   const handleInputChange = (name: string, value: string) => {
@@ -35,8 +41,67 @@ export default function AccountSecurityPage() {
     }
   };
 
+  // Handle password change API call
+  const changePassword = async (currentPassword: string, newPassword: string) => {
+    try {
+      setIsLoading(true);
+      
+      if (!token) {
+        throw new Error("Authentication token not found");
+      }
+
+      const response = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          current_password: currentPassword,
+          new_password: newPassword,
+        }),
+      });
+
+      // Get response as text first
+      const responseText = await response.text();
+      
+      // Try to parse as JSON, but don't fail if it's not JSON
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (e) {
+        console.error("Error parsing response:", e);
+        data = { message: responseText };
+      }
+
+      if (!response.ok) {
+        throw new Error(data?.message || "Failed to change password");
+      }
+
+      // Reset form after successful password change
+      setPasswordForm({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+
+      toast.success("Password changed successfully");
+      return true;
+    } catch (error) {
+      console.error("Password change error:", error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to change password. Please try again."
+      );
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   // Handle password form submission
-  const handleSaveChanges = (e: React.FormEvent) => {
+  const handleSaveChanges = async (e: React.FormEvent) => {
     e.preventDefault();
 
     // Validate passwords match
@@ -48,9 +113,8 @@ export default function AccountSecurityPage() {
       return;
     }
 
-    // Logic to save password changes
-    console.log("Saving password changes", passwordForm);
-    // Here you would typically call an API to update the password
+    // Call the API to change password
+    await changePassword(passwordForm.currentPassword, passwordForm.newPassword);
   };
 
   return (
@@ -133,6 +197,7 @@ export default function AccountSecurityPage() {
                   name="Save Changes"
                   type="submit"
                   onClick={() => {}}
+                  loading={isLoading}
                 />
               </div>
             </form>
