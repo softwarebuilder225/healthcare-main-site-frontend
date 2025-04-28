@@ -53,6 +53,7 @@ const Header: React.FC = () => {
   const isSiteFinder = pathname === "/site-finder";
   const isSiteAgent = pathname === "/site-agent";
   const isSavedSites = pathname === "/saved-sites";
+  const isAccountSettings = pathname.includes("account-settings");
 
   const isMobileSiteFinder = isMobile && isSiteFinder;
 
@@ -738,7 +739,9 @@ const Header: React.FC = () => {
           </div>
         </div>
       )}
-      {!isSiteFinder && <ToastContainer autoClose={5000} limit={3} />}
+      {!isSiteFinder && !isAccountSettings && !isSavedSites && (
+        <ToastContainer position="bottom-right" autoClose={5000} limit={3} />
+      )}
     </header>
   );
 };

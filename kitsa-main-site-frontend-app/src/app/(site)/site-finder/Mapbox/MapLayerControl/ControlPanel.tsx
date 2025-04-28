@@ -314,158 +314,169 @@ const MapLayerControlPanel = ({
         </span>
       </button>
 
-      {/* Filters Panel */}
-      {isFiltersOpen && (
-        <div className="absolute right-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-[16px] shadow-lg z-20 w-full overflow-hidden">
-          <div className="p-3">
-            {/* Map Layers Dropdown */}
-            <div className="mb-3">
-              <button
-                onClick={toggleMapLayers}
-                className="w-full flex justify-between items-center p-2 text-sm text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-md"
+      {/* Filters Panel with Animation */}
+      <div
+        className={`absolute right-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-[16px] shadow-lg z-20 w-full overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] ${
+          isFiltersOpen
+            ? "transform translate-x-0 opacity-100"
+            : "transform -translate-x-full opacity-0 pointer-events-none"
+        }`}
+        style={{ maxHeight: isFiltersOpen ? "1000px" : "0px" }}
+      >
+        <div className="p-3">
+          {/* Map Layers Dropdown */}
+          <div className="mb-3">
+            <button
+              onClick={toggleMapLayers}
+              className="w-full flex justify-between items-center p-2 text-sm text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-md"
+            >
+              <span className="font-medium">Map Layers</span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className={`h-4 w-4 text-gray-500 dark:text-gray-400 transition-transform duration-200 ${
+                  isMapLayersOpen ? "transform rotate-180" : ""
+                }`}
+                viewBox="0 0 20 20"
+                fill="currentColor"
               >
-                <span className="font-medium">Map Layers</span>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className={`h-4 w-4 text-gray-500 dark:text-gray-400 transition-transform duration-200 ${
-                    isMapLayersOpen ? "transform rotate-180" : ""
-                  }`}
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
+                <path
+                  fillRule="evenodd"
+                  d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </button>
 
-              {isMapLayersOpen && (
-                <div className="pl-2 pr-2 py-2">
-                  {layers.map((layer, index) => (
-                    <div
-                      key={index}
-                      className={`flex flex-col mb-1 ${
-                        selectedLayer === layer.id
-                          ? "bg-blue-50 dark:bg-gray-700/50 rounded-md"
-                          : ""
+            <div
+              className={`overflow-hidden transition-all duration-400 ease-[cubic-bezier(0.25,0.1,0.25,1)] ${
+                isMapLayersOpen
+                  ? "max-h-[500px] opacity-100"
+                  : "max-h-0 opacity-0"
+              }`}
+            >
+              <div className="pl-2 pr-2 py-2">
+                {layers.map((layer, index) => (
+                  <div
+                    key={index}
+                    className={`flex flex-col mb-1 ${
+                      selectedLayer === layer.id
+                        ? "bg-blue-50 dark:bg-gray-700/50 rounded-md"
+                        : ""
+                    }`}
+                  >
+                    <button
+                      onClick={() => handleLayerToggle(layer)}
+                      className={`flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 w-full text-left transition-colors duration-150 rounded-md ${
+                        isLayerLoading ? "opacity-60 cursor-wait" : ""
                       }`}
+                      disabled={isLayerLoading}
                     >
-                      <button
-                        onClick={() => handleLayerToggle(layer)}
-                        className={`flex items-center px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 w-full text-left transition-colors duration-150 rounded-md ${
-                          isLayerLoading ? "opacity-60 cursor-wait" : ""
-                        }`}
-                        disabled={isLayerLoading}
-                      >
-                        <div className="flex items-center mr-3">
-                          <div
-                            className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${
-                              selectedLayer === layer.id
-                                ? "border-blue-500 bg-white dark:bg-gray-800"
-                                : "border-gray-300 dark:border-gray-500"
-                            }`}
-                          >
-                            {selectedLayer === layer.id && (
-                              <div className="w-2 h-2 rounded-full bg-blue-500"></div>
-                            )}
-                          </div>
-                        </div>
-                        <span
-                          className={`${
-                            selectedLayer === layer.id ? "font-medium" : ""
+                      <div className="flex items-center mr-3">
+                        <div
+                          className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors ${
+                            selectedLayer === layer.id
+                              ? "border-blue-500 bg-white dark:bg-gray-800"
+                              : "border-gray-300 dark:border-gray-500"
                           }`}
                         >
-                          {layer.name}
-                        </span>
-                      </button>
+                          {selectedLayer === layer.id && (
+                            <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+                          )}
+                        </div>
+                      </div>
+                      <span
+                        className={`${
+                          selectedLayer === layer.id ? "font-medium" : ""
+                        }`}
+                      >
+                        {layer.name}
+                      </span>
+                    </button>
 
-                      {selectedLayer === layer.id &&
-                        selectedLayer === "2016-2020-county-cancer-profile" && (
-                          <div className="px-8 py-2 pb-3">
-                            <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1.5">
-                              Cancer Type
-                            </label>
-                            <Select
-                              value={selectedCancerOption}
-                              onChange={handleChangeCancerType}
-                              options={cancerTypeOptions}
-                              placeholder="Select cancer type"
-                              styles={
-                                document.documentElement.classList.contains(
-                                  "dark"
-                                )
-                                  ? darkSelectStyles
-                                  : selectStyles
-                              }
-                              isDisabled={isLayerLoading}
-                              menuPortalTarget={document.body}
-                              classNamePrefix="cancer-select"
-                              className="text-sm"
-                            />
-                          </div>
-                        )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Location Filters Section */}
-            <div className="mb-3">
-              <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 px-2">
-                Location Filters
-              </h4>
-
-              {/* Country Dropdown */}
-              <div className="py-2">
-                  <Select
-                    options={countryOptions}
-                    value={countryValue}
-                    onChange={handleCountryChange}
-                    className="text-sm"
-                    classNamePrefix="country-select"
-                    placeholder="Select a country"
-                    styles={
-                      document.documentElement.classList.contains("dark")
-                        ? darkSelectStyles
-                        : selectStyles
-                    }
-                    menuPortalTarget={document.body}
-                  />
-                </div>
-
-              {/* State Input */}
-              <div className="py-2 mb-2">
-                <input
-                  type="text"
-                  value={stateValue}
-                  onChange={handleStateChange}
-                  placeholder="Enter state name"
-                  className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-gray-500 dark:text-white"
-                />
-                </div>
-            </div>
-
-            {/* Filter Action Buttons */}
-            <div className="flex gap-2 mt-4">
-              <button
-                onClick={applyFilter}
-                className="flex-1 py-2 px-4 rounded-[10px] text-sm font-medium text-primary bg-white hover:bg-secondary-50 active:bg-secondary-100 focus:ring-2 focus:ring-offset-2 border-[1px] border-gray-300"
-              >
-                Clear Filter
-              </button>
-              <button
-                onClick={applyFilter}
-                className="flex-1 py-2 px-4 border border-transparent rounded-[10px] text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-              >
-                Apply Filter
-              </button>
+                    {selectedLayer === layer.id &&
+                      selectedLayer === "2016-2020-county-cancer-profile" && (
+                        <div className="px-8 py-2 pb-3">
+                          <label className="block text-xs font-medium text-gray-600 dark:text-gray-300 mb-1.5">
+                            Cancer Type
+                          </label>
+                          <Select
+                            value={selectedCancerOption}
+                            onChange={handleChangeCancerType}
+                            options={cancerTypeOptions}
+                            placeholder="Select cancer type"
+                            styles={
+                              document.documentElement.classList.contains(
+                                "dark"
+                              )
+                                ? darkSelectStyles
+                                : selectStyles
+                            }
+                            isDisabled={isLayerLoading}
+                            menuPortalTarget={document.body}
+                            classNamePrefix="cancer-select"
+                            className="text-sm"
+                          />
+                        </div>
+                      )}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
+
+          {/* Location Filters Section */}
+          <div className="mb-3">
+            <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 px-2">
+              Location Filters
+            </h4>
+
+            {/* Country Dropdown */}
+            <div className="py-2">
+              <Select
+                options={countryOptions}
+                value={countryValue}
+                onChange={handleCountryChange}
+                className="text-sm"
+                classNamePrefix="country-select"
+                placeholder="Select a country"
+                styles={
+                  document.documentElement.classList.contains("dark")
+                    ? darkSelectStyles
+                    : selectStyles
+                }
+                menuPortalTarget={document.body}
+              />
+            </div>
+
+            {/* State Input */}
+            <div className="py-2 mb-2">
+              <input
+                type="text"
+                value={stateValue}
+                onChange={handleStateChange}
+                placeholder="Enter state name"
+                className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-gray-500 dark:text-white"
+              />
+            </div>
+          </div>
+
+          {/* Filter Action Buttons */}
+          <div className="flex gap-2 mt-4">
+            <button
+              onClick={applyFilter}
+              className="flex-1 py-2 px-4 rounded-[10px] text-sm font-medium text-primary bg-white hover:bg-secondary-50 active:bg-secondary-100 focus:ring-2 focus:ring-offset-2 border-[1px] border-gray-300 transition-colors duration-300"
+            >
+              Clear Filter
+            </button>
+            <button
+              onClick={applyFilter}
+              className="flex-1 py-2 px-4 border border-transparent rounded-[10px] text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-300"
+            >
+              Apply Filter
+            </button>
+          </div>
         </div>
-      )}
+      </div>
 
       {/* Loading indicator */}
       {isLayerLoading && (

@@ -11,6 +11,7 @@ import Header from "@/components/Layout/Header";
 import Footer from "@/components/Layout/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import ClientProviders from "@/components/Contexts/ClientProviders";
+import PathErrorHandler from "@/components/Contexts/PathErrorHandler";
 
 // Load Inter font
 const font = Inter({
@@ -42,10 +43,12 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning className={font.className}>
       <body>
         <ClientProviders>
-          <Header />
-          {children}
-          <Footer />
-          <ScrollToTop />
+          <PathErrorHandler>
+            <Header />
+            {children}
+            <Footer />
+            <ScrollToTop />
+          </PathErrorHandler>
         </ClientProviders>
 
         {process.env.NODE_ENV === "production" && (

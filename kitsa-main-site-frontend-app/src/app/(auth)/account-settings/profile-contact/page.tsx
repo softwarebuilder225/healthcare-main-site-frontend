@@ -5,9 +5,15 @@ import CustomButton from "@/components/SharedComponent/CustomButton";
 import CustomInput from "@/components/SharedComponent/CustomInput";
 import { useAuth } from "@/components/Contexts/AuthContext";
 import Link from "next/link";
-import { useState, useEffect, FormEvent, useMemo } from "react";
+import { useState, useEffect, FormEvent, useMemo, useRef } from "react";
 import Select from "react-select";
 import countryList from "react-select-country-list";
+import { ToastContainer, toast } from "react-toastify";
+import countries from "i18n-iso-countries";
+import en from "i18n-iso-countries/langs/en.json";
+
+// Initialize the countries library
+countries.registerLocale(en);
 
 // Define our error state interface
 interface ErrorState {
@@ -38,6 +44,8 @@ interface TouchedFields {
 }
 
 interface User {
+  id?: string;
+  user_id?: string;
   name: string;
   email: string;
   dateOfBirth?: string; // Optional
@@ -46,6 +54,7 @@ interface User {
 
 // Define interfaces for our state objects
 interface PersonalInfo {
+  user_id: string;
   name: string;
   email: string;
   dateOfBirth: string;
@@ -68,12 +77,29 @@ interface ContactInfo {
   country: CountryOption | null;
 }
 
+// Define the complete user profile interface that matches the API response
+interface UserProfile {
+  user_id: string | number;
+  name: string;
+  email: string;
+  dateOfBirth?: string;
+  company?: string;
+  phoneNumber?: string;
+  address1?: string;
+  address2?: string;
+  city?: string;
+  state?: string;
+  zipCode?: string;
+  country?: string;
+}
+
 export default function AccountProfileContactPage() {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
 
   // Function to map User to PersonalInfo
   const mapUserToPersonalInfo = (user: User | null): PersonalInfo => {
     return {
+      user_id: user?.user_id || user?.id || "",
       name: user?.name || "",
       email: user?.email || "",
       dateOfBirth: user?.dateOfBirth || "",
@@ -95,6 +121,10 @@ export default function AccountProfileContactPage() {
     zipCode: "",
     country: null,
   });
+
+  // Add loading states
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isSaving, setIsSaving] = useState<boolean>(false);
 
   // Get country options using countryList
   const countryOptions = useMemo(() => countryList().getData(), []);
@@ -121,14 +151,129 @@ export default function AccountProfileContactPage() {
     zipCode: false,
   });
 
+  // Helper function to format date from YYYY-MM-DD to MM/DD/YYYY
+  const formatDateForDisplay = (dateString: string): string => {
+    try {
+      if (!dateString) return "";
+
+      const [year, month, day] = dateString.split("-");
+      return `${month}/${day}/${year}`;
+    } catch (error) {
+      console.warn("Error formatting date:", error);
+      return dateString;
+    }
+  };
+
+  // Function to fetch user profile data
+  const fetchUserProfile = async () => {
+    if (!token) return;
+
+    setIsLoading(true);
+    try {
+      const response = await fetch("/api/user/profile", {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch profile data");
+      }
+
+      const result = await response.json();
+
+      // Handle the response structure with data property
+      const data = result.data || {};
+
+      // Extract user data, handling the specific response format
+      const userData: Partial<UserProfile> = {
+        user_id: data.user_id || "",
+        name: data.name || "",
+        email: user?.email || "",
+        dateOfBirth: data.date_of_birth || "",
+        company: data.company_name || "",
+        phoneNumber: data.phone_primary || "",
+        address1: data.address_line1 || "",
+        address2: data.address_line2 || "",
+        city: data.city || "",
+        state: data.state || "",
+        zipCode: data.postal_code || "",
+        country: data.country || "",
+      };
+
+      // Update personal info
+      setPersonalInfo({
+        user_id: userData.user_id?.toString() || "",
+        name: userData.name || "",
+        email: userData.email || "",
+        dateOfBirth: userData.dateOfBirth
+          ? formatDateForDisplay(userData.dateOfBirth)
+          : "",
+        company: userData.company || "",
+      });
+
+      // Convert alpha-3 country code to alpha-2 if it exists
+      let countryValue = userData.country || "";
+      let countryObject: CountryOption | null = null;
+
+      if (countryValue && countryValue.length === 3) {
+        try {
+          // Convert alpha-3 code to alpha-2 for dropdown display
+          const alpha2Code = countries.alpha3ToAlpha2(countryValue);
+
+          if (alpha2Code) {
+            // Find country object that matches the alpha-2 code
+            const foundCountry = countryOptions.find(
+              (option) => option.value === alpha2Code
+            );
+
+            if (foundCountry) {
+              countryObject = foundCountry;
+            }
+          }
+        } catch (error) {
+          console.warn(
+            `Could not convert country code: ${countryValue}`,
+            error
+          );
+        }
+      }
+
+      // Update contact info
+      setContactInfo({
+        phoneNumber: userData.phoneNumber || "",
+        address1: userData.address1 || "",
+        address2: userData.address2 || "",
+        city: userData.city || "",
+        state: userData.state || "",
+        zipCode: userData.zipCode || "",
+        country: countryObject,
+      });
+    } catch (error) {
+      console.error("Error fetching user profile:", error);
+      toast.error(
+        "Could not load profile information. Please try again later."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   // Validate email format
   const validateEmail = (email: string): boolean => {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return re.test(email);
   };
 
-  // Validate phone number format
+  // Validate phone number format - Updated to handle empty values
   const validatePhoneNumber = (phone: string): boolean => {
+    // Skip validation if the field is empty
+    if (!phone || phone.trim() === "") {
+      return true;
+    }
+
     // Accept formats like (555) 123-4567, 555-123-4567, or 5551234567
     const re = /^(\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
     return re.test(phone);
@@ -210,8 +355,11 @@ export default function AccountProfileContactPage() {
       newErrors.dateOfBirth = { error: false, message: "" };
     }
 
-    // Phone Number validation
-    if (!validatePhoneNumber(contactInfo.phoneNumber)) {
+    // Phone Number validation - Modified to only validate if not empty
+    if (
+      contactInfo.phoneNumber &&
+      !validatePhoneNumber(contactInfo.phoneNumber)
+    ) {
       newErrors.phoneNumber = {
         error: true,
         message: "Please enter a valid phone number",
@@ -322,7 +470,8 @@ export default function AccountProfileContactPage() {
         break;
 
       case "phoneNumber":
-        if (!validatePhoneNumber(value)) {
+        // Updated to check if value exists before validating
+        if (value && !validatePhoneNumber(value)) {
           setErrors((prev) => ({
             ...prev,
             phoneNumber: {
@@ -374,11 +523,13 @@ export default function AccountProfileContactPage() {
     validateField(field as keyof ValidationErrors, value);
   };
 
-  // Handle form submission
-  const handleSaveChanges = (
+  // Handle form submission - Updated to use the API with country code conversion
+  const handleSaveChanges = async (
     e: FormEvent<HTMLFormElement> | React.MouseEvent
-  ): void => {
-    e.preventDefault();
+  ): Promise<void> => {
+    if (e) {
+      e.preventDefault();
+    }
 
     // Mark all fields as touched
     const allTouched: TouchedFields = {
@@ -395,25 +546,100 @@ export default function AccountProfileContactPage() {
     // Validate all fields
     const isValid = validateFields();
 
-    if (isValid) {
-      // Logic to save all information changes
-      console.log("Saving all changes", {
-        personalInfo,
-        contactInfo: {
-          ...contactInfo,
-          country: contactInfo.country?.label || ""
+    if (isValid && token) {
+      setIsSaving(true);
+
+      try {
+        // Convert date from MM/DD/YYYY to YYYY-MM-DD if exists
+        let formattedDate: string | undefined = undefined;
+        if (personalInfo.dateOfBirth) {
+          const parts = personalInfo.dateOfBirth.split("/");
+          if (parts.length === 3) {
+            formattedDate = `${parts[2]}-${parts[0]}-${parts[1]}`;
+          }
         }
-      });
-      // API call would go here
+
+        // Convert country code from alpha-2 to alpha-3 for API
+        let countryCode: string | undefined = undefined;
+        if (contactInfo.country?.value) {
+          countryCode = countries.alpha2ToAlpha3(contactInfo.country.value);
+        }
+
+        // Prepare data for API based on the schema
+        const profileData = {
+          user_id: parseInt(personalInfo.user_id) || 0,
+          name: personalInfo.name,
+          date_of_birth: formattedDate,
+          company_name: personalInfo.company || undefined,
+          phone_primary: contactInfo.phoneNumber || undefined,
+          address_line1: contactInfo.address1 || undefined,
+          address_line2: contactInfo.address2 || undefined,
+          city: contactInfo.city || undefined,
+          state: contactInfo.state || undefined,
+          postal_code: contactInfo.zipCode || undefined,
+          country: countryCode,
+        };
+        // Send data to API
+        const response = await fetch("/api/user/profile", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(profileData),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          console.error("API error response:", errorData);
+          throw new Error(
+            errorData.message || errorData.detail || "Failed to update profile"
+          );
+        }
+
+        const result = await response.json();
+        toast.success(result.message || "Profile updated successfully!");
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "Failed to update profile. Please try again."
+        );
+      } finally {
+        setIsSaving(false);
+      }
     } else {
-      console.log("Form has errors. Please correct them before submitting.");
+      toast.error("Please correct the errors in the form before submitting.");
     }
   };
+
+  const hasLoadedRef = useRef(false);
+
+  // Fetch user profile on component mount
+  useEffect(() => {
+    if (token && !hasLoadedRef.current) {
+      hasLoadedRef.current = true;
+      fetchUserProfile();
+    }
+  }, [token]);
 
   // Validate on initial load
   useEffect(() => {
     validateFields();
   }, []);
+
+  if (isLoading) {
+    return (
+      <RequireAuth>
+        <div className="bg-white min-h-screen flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-brand mx-auto mb-4"></div>
+            <p className="text-secondary-800">Loading profile information...</p>
+          </div>
+        </div>
+      </RequireAuth>
+    );
+  }
 
   return (
     <RequireAuth>
@@ -437,9 +663,10 @@ export default function AccountProfileContactPage() {
               Profile & Contact
             </h4>
             <CustomButton
-              name="Save Changes"
-              onClick={handleSaveChanges}
+              name={isSaving ? "Saving..." : "Save Changes"}
+              onClick={(e) => handleSaveChanges(e)}
               color="white"
+              loading={isSaving}
             />
           </div>
         </div>
@@ -562,7 +789,7 @@ export default function AccountProfileContactPage() {
             <div className="grid grid-cols-1 gap-4">
               {/* Phone Number (full width on one line) */}
               <CustomInput
-                label="Phone Number"
+                label="Phone Number (optional)"
                 id="phoneNumber"
                 placeholder="Enter your phone number"
                 value={contactInfo.phoneNumber}
@@ -598,7 +825,7 @@ export default function AccountProfileContactPage() {
                     })
                   }
                 />
-                
+
                 <CustomInput
                   label="Address Line 2 (optional)"
                   id="address2"
@@ -624,7 +851,7 @@ export default function AccountProfileContactPage() {
                     setContactInfo({ ...contactInfo, city: value })
                   }
                 />
-                
+
                 <CustomInput
                   label="State"
                   id="state"
@@ -644,7 +871,7 @@ export default function AccountProfileContactPage() {
                   helperText={touched.state ? errors.state.message : ""}
                 />
               </div>
-              
+
               {/* ZIP Code and Country fields (on second line of location) */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <CustomInput
@@ -665,16 +892,16 @@ export default function AccountProfileContactPage() {
                   error={touched.zipCode && errors.zipCode.error}
                   helperText={touched.zipCode ? errors.zipCode.message : ""}
                 />
-                
+
                 <div className="flex flex-col">
                   <Select
                     id="country"
                     options={countryOptions}
                     value={contactInfo.country}
-                    onChange={(selectedOption) => 
+                    onChange={(selectedOption) =>
                       setContactInfo({
                         ...contactInfo,
-                        country: selectedOption as CountryOption
+                        country: selectedOption as CountryOption,
                       })
                     }
                     placeholder="Select your country"
@@ -683,55 +910,60 @@ export default function AccountProfileContactPage() {
                     styles={{
                       control: (baseStyles, state) => ({
                         ...baseStyles,
-                        height: '56px',
-                        borderRadius: '8px',
-                        borderWidth: state.isFocused || state.menuIsOpen ? '0.25px' : '0.5px',
-                        boxShadow: state.isFocused ? '0 0 0 1px #111' : baseStyles.boxShadow,
-                        borderColor: state.isFocused ? '#111' : '#c4c4c4',
-                        '&:hover': {
-                          borderColor: state.isFocused ? '#111' : '#c4c4c4',
-                          borderWidth: state.menuIsOpen ? '0.25px' : '0.5px',
-                        }
+                        height: "56px",
+                        borderRadius: "8px",
+                        borderWidth:
+                          state.isFocused || state.menuIsOpen
+                            ? "0.25px"
+                            : "0.5px",
+                        boxShadow: state.isFocused
+                          ? "0 0 0 1px #111"
+                          : baseStyles.boxShadow,
+                        borderColor: state.isFocused ? "#111" : "#c4c4c4",
+                        "&:hover": {
+                          borderColor: state.isFocused ? "#111" : "#c4c4c4",
+                          borderWidth: state.menuIsOpen ? "0.25px" : "0.5px",
+                        },
                       }),
                       valueContainer: (baseStyles) => ({
                         ...baseStyles,
-                        height: '56px',
-                        padding: '0 16px',
-                        display: 'flex',
-                        alignItems: 'center'
+                        height: "56px",
+                        padding: "0 16px",
+                        display: "flex",
+                        alignItems: "center",
                       }),
                       placeholder: (baseStyles) => ({
                         ...baseStyles,
-                        color: '#717171',
-                        fontSize: '14px',
-                        lineHeight: '130%'
+                        color: "#717171",
+                        fontSize: "14px",
+                        lineHeight: "130%",
                       }),
                       indicatorsContainer: (baseStyles) => ({
                         ...baseStyles,
-                        height: '56px'
+                        height: "56px",
                       }),
                       menu: (baseStyles) => ({
                         ...baseStyles,
-                        borderRadius: '8px',
-                        overflow: 'hidden',
-                        marginTop: '4px'
+                        borderRadius: "8px",
+                        overflow: "hidden",
+                        marginTop: "4px",
                       }),
                       menuList: (baseStyles) => ({
                         ...baseStyles,
-                        padding: '4px 0',
-                        maxHeight: '200px'
+                        padding: "4px 0",
+                        maxHeight: "200px",
                       }),
                       option: (baseStyles, state) => ({
                         ...baseStyles,
-                        backgroundColor: state.isSelected 
-                          ? '#111' 
-                          : state.isFocused 
-                            ? 'rgba(0, 0, 0, 0.05)' 
-                            : 'transparent',
-                        color: state.isSelected ? 'white' : '#333',
-                        cursor: 'pointer',
-                        padding: '10px 16px'
-                      })
+                        backgroundColor: state.isSelected
+                          ? "#111"
+                          : state.isFocused
+                          ? "rgba(0, 0, 0, 0.05)"
+                          : "transparent",
+                        color: state.isSelected ? "white" : "#333",
+                        cursor: "pointer",
+                        padding: "10px 16px",
+                      }),
                     }}
                   />
                 </div>
@@ -740,6 +972,7 @@ export default function AccountProfileContactPage() {
           </div>
         </form>
       </div>
+      <ToastContainer position="bottom-right" autoClose={5000} limit={3} />
     </RequireAuth>
   );
 }

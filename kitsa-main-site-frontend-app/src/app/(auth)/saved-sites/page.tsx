@@ -1,19 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import RequireAuth from "@/components/Contexts/RequireAuth";
 import ChipItems from "@/components/SharedComponent/ChipItems";
 import Image from "next/image";
 import Link from "next/link";
+
+interface SiteProps {
+  id: number;
+  name: string;
+  location: string;
+  distance: string;
+  image: string;
+  activeTrials: number;
+  pastTrials: number;
+  activelyRecruiting: boolean;
+  conditions?: string[];
+  sponsors?: string[];
+  email?: string;
+  phone?: string;
+}
 
 export default function SavedSitesPage() {
   // State to track which cards are expanded
   const [expandedCards, setExpandedCards] = useState<number[]>([]);
   // State to track which dropdown menu is open
   const [openMenu, setOpenMenu] = useState<number | null>(null);
+  // Ref for dropdown menus
+  const dropdownRefs = useRef<Record<number, HTMLDivElement | null>>({});
+
+  // Effect to handle click outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      // Check if a dropdown is open
+      if (openMenu !== null) {
+        // Get the dropdown element for the open menu
+        const dropdownElement = dropdownRefs.current[openMenu];
+
+        // If dropdown exists and click is outside it, close the dropdown
+        if (
+          dropdownElement &&
+          event.target instanceof Node &&
+          !dropdownElement.contains(event.target)
+        ) {
+          setOpenMenu(null);
+        }
+      }
+    }
+
+    // Add event listener for clicks
+    document.addEventListener("mousedown", handleClickOutside);
+
+    // Clean up
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [openMenu]);
 
   // Sample data for saved sites
-  const savedSites = [
+  const savedSites: SiteProps[] = [
     {
       id: 1,
       name: "MD Anderson- North Colorado Medical Center",
@@ -114,12 +159,20 @@ export default function SavedSitesPage() {
   };
 
   // Toggle dropdown menu
-  const toggleMenu = (index: number) => {
+  const toggleMenu = (index: number, e: React.MouseEvent) => {
+    // Stop event propagation to prevent immediate closing
+    e.stopPropagation();
+
     if (openMenu === index) {
       setOpenMenu(null);
     } else {
       setOpenMenu(index);
     }
+  };
+
+  // Fixed ref callback function
+  const setDropdownRef = (index: number) => (el: HTMLDivElement | null) => {
+    dropdownRefs.current[index] = el;
   };
 
   return (
@@ -133,7 +186,7 @@ export default function SavedSitesPage() {
           {savedSites.map((site, index) => (
             <div
               key={site.id}
-              className="bg-white rounded-2xl shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out hover:shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.05),0_4px_10px_-2px_rgba(0,0,0,0.25)] hover:-translate-y-1 relative"
+              className="bg-white rounded-2xl shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out hover:shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.05),0_4px_12px_-2px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:z-10 relative"
             >
               {/* Card Content */}
               <div className="p-3 md:p-4 flex flex-col md:flex-row md:items-center">
@@ -151,7 +204,7 @@ export default function SavedSitesPage() {
                     {/* Mobile Actions - Displayed only on mobile */}
                     <div className="flex md:hidden ml-auto space-x-2 items-start">
                       {/* Heart/Favorite button */}
-                      <button className="text-blue-500 p-1">
+                      <button className="text-blue-500 p-1 mt-2">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           className="h-6 w-6"
@@ -169,10 +222,10 @@ export default function SavedSitesPage() {
                       </button>
 
                       {/* More options dropdown */}
-                      <div className="relative">
+                      <div className="relative mt-2">
                         <button
                           className="text-gray-500 p-1"
-                          onClick={() => toggleMenu(index)}
+                          onClick={(e) => toggleMenu(index, e)}
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -189,25 +242,24 @@ export default function SavedSitesPage() {
                             />
                           </svg>
                         </button>
-
-                        {/* Dropdown menu */}
-                        {openMenu === index && (
-                          <div
-                            className="absolute right-0 w-56 bg-white rounded-md shadow-lg z-50 py-1"
-                            style={{ top: "100%", marginTop: "0.5rem" }}
-                          >
-                            <button className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                              Claim this site
-                            </button>
-                            <button className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                              Add Site Information
-                            </button>
-                            <button className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                              Provide More Information
-                            </button>
-                          </div>
-                        )}
                       </div>
+                      {/* Dropdown menu - UPDATED WITH BORDER */}
+                      {openMenu === index && (
+                        <div
+                          ref={setDropdownRef(index)}
+                          className="absolute right-0 w-56 bg-white rounded-lg shadow-lg z-50 border-[1px] border-gray-50 mt-9"
+                        >
+                          <button className="w-full text-left px-4 py-2 rounded-t-lg text-sm text-gray-700 hover:bg-gray-100">
+                            Claim this site
+                          </button>
+                          <button className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                            Add Site Information
+                          </button>
+                          <button className="w-full text-left px-4 py-2 rounded-b-lg text-sm text-gray-700 hover:bg-gray-100">
+                            Provide More Information
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -322,7 +374,7 @@ export default function SavedSitesPage() {
                       <div className="relative">
                         <button
                           className="text-gray-500 p-1"
-                          onClick={() => toggleMenu(index)}
+                          onClick={(e) => toggleMenu(index, e)}
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -340,19 +392,20 @@ export default function SavedSitesPage() {
                           </svg>
                         </button>
 
-                        {/* Dropdown menu */}
+                        {/* Dropdown menu - UPDATED WITH BORDER */}
                         {openMenu === index && (
                           <div
-                            className="absolute right-0 w-56 bg-white rounded-md shadow-lg z-50 py-1"
-                            style={{ top: "100%", marginTop: "0.5rem" }}
+                            ref={setDropdownRef(index)}
+                            className="absolute right-0 w-52 bg-white rounded-lg shadow-lg z-50 border-[1px] border-gray-50"
+                            style={{ top: "100%" }}
                           >
-                            <button className="w-full text-left px-4 py-2 text-body font-medium text-secondary-900 hover:bg-gray-100">
+                            <button className="w-full text-left px-4 py-2 rounded-t-lg text-sm font-medium text-secondary-900 hover:bg-gray-100">
                               Claim this site
                             </button>
-                            <button className="w-full text-left px-4 py-2 text-body font-medium text-secondary-900 hover:bg-gray-100">
+                            <button className="w-full text-left px-4 py-2 text-sm font-medium text-secondary-900 hover:bg-gray-100">
                               Add Site Information
                             </button>
-                            <button className="w-full text-left px-4 py-2 text-body font-medium text-secondary-900 hover:bg-gray-100">
+                            <button className="w-full text-left px-4 py-2 rounded-b-lg text-sm font-medium text-secondary-900 hover:bg-gray-100">
                               Provide More Information
                             </button>
                           </div>
@@ -418,7 +471,7 @@ export default function SavedSitesPage() {
 
               {/* Actively Recruiting Ribbon - Adjusted for mobile */}
               {site.activelyRecruiting && (
-                <div className="absolute right-0 md:right-20 lg:right-28 top-0">
+                <div className="absolute right-0 md:right-20 lg:right-28 top-0 z-20">
                   <div
                     className="bg-orange-600 text-white text-label-xs text-bold px-3 py-2 mr-0 rounded-bl-lg rounded-br-lg h-[23px] flex items-center"
                     style={{ padding: "8px 12px" }}
@@ -500,7 +553,7 @@ export default function SavedSitesPage() {
                         <ChipItems items={site.conditions} />
                       ) : (
                         <p className="text-body-sm text-secondary-900">
-                          "No conditions specified"
+                          No conditions specified
                         </p>
                       )}
                     </div>
@@ -515,7 +568,7 @@ export default function SavedSitesPage() {
                         <ChipItems items={site.sponsors} chipColor="warning" />
                       ) : (
                         <p className="text-body-sm font-medium text-secondary-900 break-words">
-                          "No sponsors listed"
+                          No sponsors listed
                         </p>
                       )}
                     </div>
