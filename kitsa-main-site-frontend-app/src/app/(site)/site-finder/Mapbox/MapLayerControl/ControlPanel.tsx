@@ -5,12 +5,6 @@ import { useState, useEffect, useRef } from "react";
 import Select from "react-select";
 import countryList from "react-select-country-list";
 
-// Define interfaces for country option type
-interface CountryOption {
-  label: string;
-  value: string;
-}
-
 // Define interface for select options
 interface SelectOption {
   value: string;
@@ -30,8 +24,6 @@ const MapLayerControlPanel = ({
 }: MapLayerControlPanelProps) => {
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [isMapLayersOpen, setIsMapLayersOpen] = useState(false);
-  const [isCountryOpen, setIsCountryOpen] = useState(false);
-  const [isStateOpen, setIsStateOpen] = useState(false);
   const [isLayerLoading, setIsLayerLoading] = useState(false);
   const [countryValue, setCountryValue] = useState<any>(null);
   const [stateValue, setStateValue] = useState("");
@@ -205,14 +197,6 @@ const MapLayerControlPanel = ({
     setIsMapLayersOpen(!isMapLayersOpen);
   };
 
-  const toggleCountry = () => {
-    setIsCountryOpen(!isCountryOpen);
-  };
-
-  const toggleState = () => {
-    setIsStateOpen(!isStateOpen);
-  };
-
   const handleLayerToggle = async (layer: Layer) => {
     if (!map || !layerControls) return;
 
@@ -282,7 +266,7 @@ const MapLayerControlPanel = ({
 
   return (
     <div
-      className="absolute top-5 md:top-2.5 left-2.5 w-64"
+      className="absolute top-10 md:top-2.5 left-2.5 w-64"
       ref={dropdownRef}
       style={{ zIndex: 999 }}
     >
@@ -330,7 +314,7 @@ const MapLayerControlPanel = ({
               onClick={toggleMapLayers}
               className="w-full flex justify-between items-center p-2 text-sm text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-md"
             >
-              <span className="font-medium">Map Layers</span>
+              <span className="text-secondary-500">Map Layers</span>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className={`h-4 w-4 text-gray-500 dark:text-gray-400 transition-transform duration-200 ${
@@ -455,7 +439,7 @@ const MapLayerControlPanel = ({
                 value={stateValue}
                 onChange={handleStateChange}
                 placeholder="Enter state name"
-                className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-gray-500 dark:text-white"
+                className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none dark:text-white"
               />
             </div>
           </div>

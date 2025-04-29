@@ -3,8 +3,9 @@ import dynamic from "next/dynamic";
 import { useState, useEffect, useRef } from "react";
 import Loader from "@/components/Common/Loader";
 import { LayerData } from "@/types/sitefinder";
-import InfoPanel from "./InfoPanel"; // Import the InfoPanel component
-import Filters from "./Filter"; // Import the Filters component
+import InfoPanel from "./InfoPanel";
+import Filters from "./Filter";
+import ListView from "./ListView";
 
 // Use dynamic import for Mapbox with a shorter loading timeout
 const Mapbox = dynamic(() => import("./Mapbox"), {
@@ -33,15 +34,20 @@ function SiteFinder() {
   const [isMobile, setIsMobile] = useState<boolean>(false);
   const [mapReady, setMapReady] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean>(false);
+  const [showListModal, setShowListModal] = useState<boolean>(false);
+  const [listAnimationState, setListAnimationState] = useState<
+    "initial" | "opening" | "open" | "closing"
+  >("initial");
   const [animationState, setAnimationState] = useState<
     "initial" | "opening" | "open" | "closing"
   >("initial");
   const animationTimer = useRef<NodeJS.Timeout | null>(null);
+  const listAnimationTimer = useRef<NodeJS.Timeout | null>(null);
 
   // Initialize searchQuery from URL parameters if available
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const query = params.get('q');
+    const query = params.get("q");
     if (query) {
       setSearchQuery(query);
     }
@@ -101,6 +107,34 @@ function SiteFinder() {
     };
   }, [open]);
 
+  // Handle list modal animation
+  useEffect(() => {
+    // Clear any existing timers to prevent conflicts
+    if (listAnimationTimer.current) {
+      clearTimeout(listAnimationTimer.current);
+    }
+
+    if (showListModal) {
+      // For opening, skip the opening state and go directly to open
+      // This eliminates any delay while still maintaining the animation
+      setListAnimationState("open");
+    } else {
+      // Modal is being closed - start the closing animation
+      setListAnimationState("closing");
+
+      // Complete animation
+      listAnimationTimer.current = setTimeout(() => {
+        setListAnimationState("initial");
+      }, 300);
+    }
+
+    return () => {
+      if (listAnimationTimer.current) {
+        clearTimeout(listAnimationTimer.current);
+      }
+    };
+  }, [showListModal]);
+
   const closeDrawer = () => {
     setOpen(false);
   };
@@ -121,18 +155,26 @@ function SiteFinder() {
     }
   };
 
+  // Get the top position and height based on mobile status
+  const getPositionStyles = () => {
+    return {
+      top: isMobile ? "44px" : "64px",
+      height: isMobile ? "calc(100vh - 44px)" : "calc(100vh - 64px)"
+    };
+  };
+
   // Handle URL parameter changes during runtime (for deep linking)
   useEffect(() => {
     const handlePopState = () => {
       const params = new URLSearchParams(window.location.search);
-      const query = params.get('q');
-      const lng = params.get('lng');
-      const lat = params.get('lat');
-      
+      const query = params.get("q");
+      const lng = params.get("lng");
+      const lat = params.get("lat");
+
       if (query) {
         setSearchQuery(query);
       }
-      
+
       // Auto-open info panel if we have specific coordinates
       // This assumes the map component will handle plotting the marker
       if (lng && lat) {
@@ -140,22 +182,24 @@ function SiteFinder() {
         setOpen(true);
       }
     };
-    
-    window.addEventListener('popstate', handlePopState);
+
+    window.addEventListener("popstate", handlePopState);
     return () => {
-      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener("popstate", handlePopState);
     };
   }, []);
 
+  const positionStyles = getPositionStyles();
+
   return (
     <div className="relative h-full w-full">
-      {/* Render Mapbox with 64px top margin */}
+      {/* Render Mapbox */}
       {mapReady && (
         <div
           className="absolute inset-0 z-20"
           aria-labelledby="map-title"
           role="application"
-          style={{ top: "64px", height: "calc(100vh - 64px)" }}
+          style={positionStyles}
         >
           <Mapbox
             setLayerName={setLayerName}
@@ -167,8 +211,34 @@ function SiteFinder() {
         </div>
       )}
 
+      {/* List View Modal with immediate animation */}
+      <div
+        className={`fixed inset-0 z-30 bg-white dark:bg-gray-800 list-modal ${
+          showListModal ? "list-open" : "list-closed"
+        }`}
+        style={{
+          ...positionStyles,
+          display:
+            listAnimationState === "initial" && !showListModal
+              ? "none"
+              : "block",
+        }}
+      >
+        <ListView
+          searchQuery={searchQuery}
+          condition={condition}
+          studyPhase={studyPhase}
+          setSearchQuery={setSearchQuery}
+          setCondition={setCondition}
+          setStudyPhase={setStudyPhase}
+        />
+      </div>
+
       {/* Filters component with fixed position */}
-      <div className="fixed top-[73px] left-[300px] right-[300px]" style={{ zIndex: 20 }}>
+      <div
+        className="fixed top-[73px] left-[300px] right-[300px]"
+        style={{ zIndex: 20 }}
+      >
         <Filters
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
@@ -179,12 +249,66 @@ function SiteFinder() {
         />
       </div>
 
+      {/* Toggle component between map and list with fixed position */}
+      <div
+        className="fixed bottom-[48px] left-[100px] right-[100px]"
+        style={{ zIndex: 30 }}
+      >
+        <div className="flex justify-center">
+          <button
+            className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-full shadow-md transition-all duration-300 flex items-center"
+            onClick={() => {
+              // Toggle list modal
+              setShowListModal(!showListModal);
+            }}
+          >
+            {!showListModal ? (
+              <>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-5 w-5 mr-2"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 6h16M4 10h16M4 14h16M4 18h16"
+                  />
+                </svg>
+                Show List
+              </>
+            ) : (
+              <>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-5 w-5 mr-2"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
+                  />
+                </svg>
+                Show Map
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
       {/* Info Panel for desktop */}
       {isVisible && !isMobile && (
         <div
           className={`fixed top-20 right-1.5 bottom-0 z-40 w-96 flex flex-col info-panel-desktop ${getAnimationClass()}`}
           role="presentation"
-          style={{ height: "calc(100vh - 80px)" }}
+          style={{ height: positionStyles.height }}
         >
           <InfoPanel
             fullData={layerFullData}
@@ -202,6 +326,7 @@ function SiteFinder() {
           className={`fixed inset-0 z-50 overflow-hidden flex flex-col info-panel-mobile ${getAnimationClass()}`}
           role="dialog"
           aria-modal="true"
+          style={positionStyles}
         >
           <InfoPanel
             fullData={layerFullData}
@@ -253,6 +378,27 @@ function SiteFinder() {
 
         .info-panel-mobile.closed {
           transform: translateY(30%);
+          opacity: 0;
+        }
+
+        /* List modal animations */
+        .list-modal {
+          /* Set initial state before animation starts */
+          transform: translateY(100%);
+          opacity: 0;
+          /* Fast transition for responsive feel */
+          transition: transform 200ms ease-out, opacity 200ms ease-out;
+          /* Ensure animation starts immediately */
+          will-change: transform, opacity;
+        }
+
+        .list-modal.list-open {
+          transform: translateY(0);
+          opacity: 1;
+        }
+
+        .list-modal.list-closed {
+          transform: translateY(100%);
           opacity: 0;
         }
       `}</style>

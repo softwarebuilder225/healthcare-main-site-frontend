@@ -1,0 +1,1041 @@
+"use client";
+import { useState, useEffect, useRef } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import Filters from "./Filter";
+import ChipItems from "@/components/SharedComponent/ChipItems";
+import Select from "react-select";
+import countryList from "react-select-country-list";
+
+const mockSites = [
+  {
+    id: 1,
+    name: "MD Anderson- North Colorado Medical Center",
+    location: "Seattle, WA",
+    distance: ">120 mi",
+    image: "/images/mock-default.png",
+    activeTrials: 8,
+    pastTrials: 32,
+    activelyRecruiting: true,
+    conditions: [
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+    ],
+    sponsors: [
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+    ],
+    email: "md.anderson@gmail.com",
+    phone: "(555) 123 4567",
+  },
+  {
+    id: 2,
+    name: "MD Anderson- North Colorado Medical Center",
+    location: "Seattle, WA",
+    distance: ">120 mi",
+    image: "/images/mock-default.png",
+    activeTrials: 8,
+    pastTrials: 32,
+    activelyRecruiting: false,
+  },
+  {
+    id: 3,
+    name: "MD Anderson- North Colorado Medical Center",
+    location: "Seattle, WA",
+    distance: ">120 mi",
+    image: "/images/mock-default.png",
+    activeTrials: 8,
+    pastTrials: 32,
+    activelyRecruiting: false,
+    sponsors: [
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+    ],
+  },
+  {
+    id: 4,
+    name: "MD Anderson- North Colorado Medical Center",
+    location: "Seattle, WA",
+    distance: ">120 mi",
+    image: "/images/mock-default.png",
+    activeTrials: 8,
+    pastTrials: 32,
+    activelyRecruiting: true,
+  },
+  {
+    id: 5,
+    name: "MD Anderson- North Colorado Medical Center",
+    location: "Seattle, WA",
+    distance: ">120 mi",
+    image: "/images/mock-default.png",
+    activeTrials: 8,
+    pastTrials: 32,
+    activelyRecruiting: true,
+    conditions: [
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+      "HER2/Neu Negative",
+    ],
+    sponsors: [
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+    ],
+    email: "md.anderson@gmail.com",
+    phone: "(555) 123 4567",
+  },
+  {
+    id: 6,
+    name: "MD Anderson- North Colorado Medical Center",
+    location: "Seattle, WA",
+    distance: ">120 mi",
+    image: "/images/mock-default.png",
+    activeTrials: 8,
+    pastTrials: 32,
+    activelyRecruiting: false,
+  },
+  {
+    id: 7,
+    name: "MD Anderson- North Colorado Medical Center",
+    location: "Seattle, WA",
+    distance: ">120 mi",
+    image: "/images/mock-default.png",
+    activeTrials: 8,
+    pastTrials: 32,
+    activelyRecruiting: false,
+    sponsors: [
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
+    ],
+  },
+  {
+    id: 8,
+    name: "MD Anderson- North Colorado Medical Center",
+    location: "Seattle, WA",
+    distance: ">120 mi",
+    image: "/images/mock-default.png",
+    activeTrials: 8,
+    pastTrials: 32,
+    activelyRecruiting: true,
+  },
+];
+
+interface ListViewProps {
+  searchQuery: string;
+  condition: string;
+  studyPhase: string;
+  setSearchQuery: (query: string) => void;
+  setCondition: (condition: string) => void;
+  setStudyPhase: (phase: string) => void;
+}
+
+function ListView({
+  searchQuery,
+  condition,
+  studyPhase,
+  setSearchQuery,
+  setCondition,
+  setStudyPhase,
+}: ListViewProps) {
+  const [sites, setSites] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [countryValue, setCountryValue] = useState<any>(null);
+  const [stateValue, setStateValue] = useState("");
+  const countryOptions = useRef<any[]>(countryList().getData()).current;
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+
+  // State to track which cards are expanded
+  const [expandedCards, setExpandedCards] = useState<number[]>([]);
+  // State to track which dropdown menu is open
+  const [openMenu, setOpenMenu] = useState<number | null>(null);
+  // Ref for dropdown menus
+  const dropdownRefs = useRef<Record<number, HTMLDivElement | null>>({});
+
+  // Effect to handle click outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      // Check if a dropdown is open
+      if (openMenu !== null) {
+        // Get the dropdown element for the open menu
+        const dropdownElement = dropdownRefs.current[openMenu];
+
+        // If dropdown exists and click is outside it, close the dropdown
+        if (
+          dropdownElement &&
+          event.target instanceof Node &&
+          !dropdownElement.contains(event.target)
+        ) {
+          setOpenMenu(null);
+        }
+      }
+    }
+
+    // Add event listener for clicks
+    document.addEventListener("mousedown", handleClickOutside);
+
+    // Clean up
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [openMenu]);
+
+  // Custom styles for Select component
+  const selectStyles = {
+    control: (base: any) => ({
+      ...base,
+      backgroundColor: "white",
+      borderColor: "#D1D5DB",
+      borderRadius: "0.375rem",
+      minHeight: "38px",
+      boxShadow: "none",
+      "&:hover": {
+        borderColor: "#9CA3AF",
+      },
+    }),
+    menu: (base: any) => ({
+      ...base,
+      zIndex: 9999,
+      boxShadow:
+        "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+    }),
+    menuPortal: (base: any) => ({
+      ...base,
+      zIndex: 9999,
+    }),
+    option: (base: any, state: any) => ({
+      ...base,
+      backgroundColor: state.isSelected
+        ? "#EFF6FF"
+        : state.isFocused
+        ? "#F9FAFB"
+        : "white",
+      color: state.isSelected ? "#1E40AF" : "#4B5563",
+      "&:active": {
+        backgroundColor: "#EFF6FF",
+      },
+      fontSize: "0.875rem",
+      padding: "0.5rem 1rem",
+    }),
+    container: (base: any) => ({
+      ...base,
+      fontSize: "0.875rem",
+    }),
+    valueContainer: (base: any) => ({
+      ...base,
+      padding: "0 8px",
+    }),
+    dropdownIndicator: (base: any) => ({
+      ...base,
+      padding: "0 8px",
+    }),
+    indicatorSeparator: () => ({
+      display: "none",
+    }),
+  };
+
+  // Dark mode styles for Select
+  const darkSelectStyles = {
+    ...selectStyles,
+    control: (base: any) => ({
+      ...base,
+      backgroundColor: "#374151",
+      borderColor: "#4B5563",
+      borderRadius: "0.375rem",
+      minHeight: "38px",
+      boxShadow: "none",
+      "&:hover": {
+        borderColor: "#6B7280",
+      },
+    }),
+    menu: (base: any) => ({
+      ...base,
+      backgroundColor: "#374151",
+      zIndex: 9999,
+    }),
+    option: (base: any, state: any) => ({
+      ...base,
+      backgroundColor: state.isSelected
+        ? "#4B5563"
+        : state.isFocused
+        ? "#4B5563"
+        : "#374151",
+      color: state.isSelected ? "#F9FAFB" : "#D1D5DB",
+      "&:active": {
+        backgroundColor: "#4B5563",
+      },
+      fontSize: "0.875rem",
+      padding: "0.5rem 1rem",
+    }),
+    singleValue: (base: any) => ({
+      ...base,
+      color: "#F9FAFB",
+    }),
+    placeholder: (base: any) => ({
+      ...base,
+      color: "#9CA3AF",
+    }),
+  };
+
+  const handleCountryChange = (option: any) => {
+    setCountryValue(option);
+  };
+
+  const handleStateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setStateValue(e.target.value);
+  };
+
+  useEffect(() => {
+    // Here you would fetch the sites data based on the filters
+    // This is a placeholder implementation
+    const fetchSites = async () => {
+      setLoading(true);
+      try {
+        // Simulate API call with timeout
+        await new Promise((resolve) => setTimeout(resolve, 500));
+
+        // Placeholder data - in a real implementation, you would fetch from your API
+
+        // Filter sites based on searchQuery, condition, and studyPhase
+        let filteredSites = [...mockSites];
+        if (searchQuery) {
+          filteredSites = filteredSites.filter(
+            (site) =>
+              site.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+              site.location.toLowerCase().includes(searchQuery.toLowerCase())
+          );
+        }
+
+        if (condition) {
+          filteredSites = filteredSites.filter(
+            (site) =>
+              site.conditions &&
+              site.conditions.some((c: string) =>
+                c.toLowerCase().includes(condition.toLowerCase())
+              )
+          );
+        }
+
+        // Additional filter for studyPhase could be implemented here
+
+        setSites(filteredSites);
+      } catch (error) {
+        console.error("Error fetching sites:", error);
+        // You might want to show an error message here
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSites();
+  }, [searchQuery, condition, studyPhase]);
+
+  // Toggle card expansion
+  const toggleExpand = (index: number) => {
+    if (expandedCards.includes(index)) {
+      setExpandedCards(expandedCards.filter((i) => i !== index));
+    } else {
+      setExpandedCards([...expandedCards, index]);
+    }
+  };
+
+  // Toggle dropdown menu
+  const toggleMenu = (index: number, e: React.MouseEvent) => {
+    // Stop event propagation to prevent immediate closing
+    e.stopPropagation();
+
+    if (openMenu === index) {
+      setOpenMenu(null);
+    } else {
+      setOpenMenu(index);
+    }
+  };
+
+  // Fixed ref callback function
+  const setDropdownRef = (index: number) => (el: HTMLDivElement | null) => {
+    dropdownRefs.current[index] = el;
+  };
+
+  const clearFilters = () => {
+    setCountryValue(null);
+    setStateValue("");
+    // Add other filter clearing logic as needed
+  };
+
+  const applyFilters = () => {
+    // Implement filter application logic here
+    console.log("Applied filters:", {
+      country: countryValue,
+      state: stateValue,
+    });
+    // You might want to trigger fetching data with the new filters
+    setShowMobileFilters(false); // Close mobile filters after applying
+  };
+
+  // Filter sidebar content (reused for both desktop and mobile)
+  const renderFilterContent = () => (
+    <>
+      {/* Location Filters Section */}
+      {/* Country Dropdown */}
+      <div className="mb-4">
+        <Select
+          options={countryOptions}
+          value={countryValue}
+          onChange={handleCountryChange}
+          className="text-sm"
+          classNamePrefix="country-select"
+          placeholder="Select a country"
+          styles={
+            document.documentElement?.classList.contains("dark")
+              ? darkSelectStyles
+              : selectStyles
+          }
+          menuPortalTarget={document.body}
+        />
+      </div>
+
+      {/* State Input */}
+      <div className="mb-4">
+        <input
+          type="text"
+          value={stateValue}
+          onChange={handleStateChange}
+          placeholder="State"
+          className="w-full bg-white border border-gray-300 rounded-md py-2 px-3 text-sm focus:outline-none"
+        />
+      </div>
+
+      {/* Some Filters */}
+      {[1, 2, 3].map((i) => (
+        <div key={i} className="mb-4">
+          <Select
+            value={""}
+            onChange={() => {}}
+            options={[]}
+            placeholder="Some Filter"
+            styles={
+              document.documentElement.classList.contains("dark")
+                ? darkSelectStyles
+                : selectStyles
+            }
+            menuPortalTarget={document.body}
+            classNamePrefix="some-filter-select"
+            className="text-sm"
+          />
+        </div>
+      ))}
+
+      {/* Bottom buttons */}
+      <div className="flex space-x-2 mb-4">
+        <button
+          onClick={clearFilters}
+          className="flex-1 py-2 px-4 rounded-[10px] text-sm font-medium text-primary bg-white hover:bg-secondary-50 active:bg-secondary-100 focus:ring-2 focus:ring-offset-2 border-[1px] border-gray-300 transition-colors duration-300"
+        >
+          Clear Filters
+        </button>
+        <button
+          onClick={applyFilters}
+          className="flex-1 py-2 px-4 border border-transparent rounded-[10px] text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-300"
+        >
+          Apply Filter
+        </button>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="flex flex-col md:flex-row justify-center mx-auto p-0 md:p-4 bg-gray-100 h-full">
+      {/* Mobile Filter Toggle Button */}
+      <div className="md:hidden w-full mb-4 z-50">
+        <button
+          onClick={() => setShowMobileFilters(!showMobileFilters)}
+          className="w-full py-2 px-4 bg-white rounded-[10px] border border-gray-300 shadow-sm flex justify-between items-center"
+        >
+          <span className="text-gray-700 font-medium">Filters</span>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className={`h-5 w-5 text-gray-500 transform transition-transform ${
+              showMobileFilters ? "rotate-180" : ""
+            }`}
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M19 9l-7 7-7-7"
+            />
+          </svg>
+        </button>
+
+        {/* Mobile Filters Panel */}
+        {showMobileFilters && (
+          <div className="w-full bg-white rounded-[10px] p-4 mt-2 shadow-md">
+            {renderFilterContent()}
+          </div>
+        )}
+      </div>
+
+      {/* Left sidebar - Hidden on mobile */}
+      <div className="hidden md:block w-80 bg-white rounded-[10px] p-4 flex flex-col space-y-4">
+        {renderFilterContent()}
+      </div>
+
+      {/* Main content */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Top search filters */}
+        <div className="relative mb-4 bg-white z-10 rounded-[10px]">
+          <Filters
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            condition={condition}
+            setCondition={setCondition}
+            studyPhase={studyPhase}
+            setStudyPhase={setStudyPhase}
+            fullwidth={true}
+          />
+        </div>
+
+        {/* Main content area with scrolling */}
+        <div className="flex-1 overflow-hidden flex flex-col px-4 pt-4 mt-2 md:mt-12">
+          {/* Active filters */}
+          {countryValue && (
+            <div className="mb-4 px-2 md:px-0">
+              <div className="inline-flex items-center bg-red-100 text-red-800 rounded-md px-3 py-1 text-sm">
+                <span>Country: {countryValue.label}</span>
+                <button
+                  className="ml-2 text-red-800"
+                  onClick={() => setCountryValue(null)}
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          )}
+          {stateValue && (
+            <div className="mb-4 px-2 md:px-0">
+              <div className="inline-flex items-center bg-red-100 text-red-800 rounded-md px-3 py-1 text-sm">
+                <span>State: {stateValue}</span>
+                <button
+                  className="ml-2 text-red-800"
+                  onClick={() => setStateValue("")}
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Site cards */}
+          <div className="overflow-y-auto flex-1 pr-4 md:pr-0 pb-4">
+            {loading ? (
+              <div className="flex justify-center items-center h-64">
+                <svg
+                  className="animate-spin h-8 w-8 text-blue-500"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  ></circle>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+              </div>
+            ) : sites.length === 0 ? (
+              <div className="text-center py-8">
+                <p className="text-gray-500">
+                  No sites found matching your criteria.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {sites.map((site, index) => (
+                  <div
+                    key={site.id}
+                    className="md:mr-4 bg-white rounded-2xl shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out hover:shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.05),0_4px_12px_-2px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:z-10 relative"
+                  >
+                    {/* Card Content */}
+                    <div className="p-3 md:p-4 flex flex-col md:flex-row md:items-center">
+                      {/* Left side - Image - Vertically centered */}
+                      <div className="w-full md:w-24 h-20 mb-3 md:mb-0 md:mr-4 rounded-md overflow-hidden flex-shrink-0 flex items-center">
+                        <div className="flex md:block w-full">
+                          <Image
+                            src={site.image}
+                            alt={site.name}
+                            width={100}
+                            height={80}
+                            className="object-cover w-24 h-20 md:w-full md:h-full"
+                          />
+
+                          {/* Mobile Actions - Displayed only on mobile */}
+                          <div className="flex md:hidden ml-auto space-x-2 items-start">
+                            {/* Heart/Favorite button */}
+                            <button className="text-blue-500 p-1 mt-2">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-6 w-6"
+                                fill="currentColor"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={0.5}
+                                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                                />
+                              </svg>
+                            </button>
+
+                            {/* More options dropdown */}
+                            <div className="relative mt-2">
+                              <button
+                                className="text-gray-500 p-1"
+                                onClick={(e) => toggleMenu(index, e)}
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-6 w-6"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"
+                                  />
+                                </svg>
+                              </button>
+                            </div>
+                            {/* Dropdown menu - UPDATED WITH BORDER */}
+                            {openMenu === index && (
+                              <div
+                                ref={setDropdownRef(index)}
+                                className="absolute right-0 w-56 bg-white rounded-lg shadow-lg z-50 border-[1px] border-gray-50 mt-9"
+                              >
+                                <button className="w-full text-left px-4 py-2 rounded-t-lg text-sm text-gray-700 hover:bg-gray-100">
+                                  Claim this site
+                                </button>
+                                <button className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                                  Add Site Information
+                                </button>
+                                <button className="w-full text-left px-4 py-2 rounded-b-lg text-sm text-gray-700 hover:bg-gray-100">
+                                  Provide More Information
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Content wrapper for better mobile layout */}
+                      <div className="w-full flex flex-col md:flex-row">
+                        {/* Middle - Main content */}
+                        <div className="flex-grow pr-0 md:pr-4 flex flex-col justify-center mb-3 md:mb-0">
+                          {/* Title row */}
+                          <div className="mb-1">
+                            <h2 className="text-base md:text-body-lg font-bold text-secondary-900 md:pr-0 line-clamp-2">
+                              {site.name}
+                            </h2>
+                          </div>
+
+                          {/* Location */}
+                          <div className="flex items-center text-body-sm text-secondary-900">
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-4 w-4 mr-1 flex-shrink-0"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                              />
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                              />
+                            </svg>
+                            <span className="truncate">{site.location}</span>{" "}
+                            <span className="text-gray-500 ml-1 whitespace-nowrap">
+                              ({site.distance})
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Trial info - adjusted for mobile and desktop layout */}
+                        <div className="flex flex-row md:flex-col md:items-start justify-between md:justify-center md:space-y-2 md:mr-32 lg:mr-48 mb-3 md:mb-0">
+                          <div className="flex items-center text-brand">
+                            {/* Multiuser icon for Active Trials */}
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-4 w-4 mr-1 flex-shrink-0"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+                              />
+                            </svg>
+                            <span className="text-body-sm font-semibold whitespace-nowrap">
+                              {site.activeTrials} Active Trials
+                            </span>
+                          </div>
+                          <div className="flex items-center text-secondary-900">
+                            {/* Circle check icon for Past Trials */}
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="h-4 w-4 mr-1 flex-shrink-0"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                              />
+                            </svg>
+                            <span className="text-body-sm font-medium whitespace-nowrap">
+                              {site.pastTrials} Past Trials
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Right side - Actions - Desktop only */}
+                        <div className="hidden md:flex md:flex-col items-end space-y-4 ml-2">
+                          {/* Top row with heart button and dropdown menu */}
+                          <div className="flex items-start space-x-2">
+                            {/* Heart/Favorite button */}
+                            <button className="text-blue-500 p-1">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-6 w-6"
+                                fill="currentColor"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={0.5}
+                                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                                />
+                              </svg>
+                            </button>
+
+                            {/* More options dropdown */}
+                            <div className="relative">
+                              <button
+                                className="text-gray-500 p-1"
+                                onClick={(e) => toggleMenu(index, e)}
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-6 w-6"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"
+                                  />
+                                </svg>
+                              </button>
+
+                              {/* Dropdown menu - UPDATED WITH BORDER */}
+                              {openMenu === index && (
+                                <div
+                                  ref={setDropdownRef(index)}
+                                  className="absolute right-0 w-52 bg-white rounded-lg shadow-lg z-50 border-[1px] border-gray-50"
+                                  style={{ top: "100%" }}
+                                >
+                                  <button className="w-full text-left px-4 py-2 rounded-t-lg text-sm font-medium text-secondary-900 hover:bg-gray-100">
+                                    Claim this site
+                                  </button>
+                                  <button className="w-full text-left px-4 py-2 text-sm font-medium text-secondary-900 hover:bg-gray-100">
+                                    Add Site Information
+                                  </button>
+                                  <button className="w-full text-left px-4 py-2 rounded-b-lg text-sm font-medium text-secondary-900 hover:bg-gray-100">
+                                    Provide More Information
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Expand/Collapse button - Desktop */}
+                          <button
+                            className="text-gray-500 p-1"
+                            onClick={() => toggleExpand(index)}
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className={`h-6 w-6 transform ${
+                                expandedCards.includes(index)
+                                  ? "rotate-180"
+                                  : ""
+                              }`}
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M19 9l-7 7-7-7"
+                              />
+                            </svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Mobile Expand button - outside of main flex container */}
+                    <div className="flex md:hidden justify-center border-t border-gray-100 py-2">
+                      <button
+                        className="text-gray-500 flex items-center justify-center w-full"
+                        onClick={() => toggleExpand(index)}
+                      >
+                        <span className="mr-1 text-sm">
+                          {expandedCards.includes(index)
+                            ? "Hide Details"
+                            : "Show Details"}
+                        </span>
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className={`h-5 w-5 transform ${
+                            expandedCards.includes(index) ? "rotate-180" : ""
+                          }`}
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M19 9l-7 7-7-7"
+                          />
+                        </svg>
+                      </button>
+                    </div>
+
+                    {/* Actively Recruiting Ribbon - Adjusted for mobile */}
+                    {site.activelyRecruiting && (
+                      <div className="absolute right-0 md:right-20 lg:right-28 top-0" style={{ zIndex: 9 }}>
+                        <div
+                          className="bg-orange-600 text-white text-label-xs text-bold px-3 py-2 mr-0 rounded-bl-lg rounded-br-lg h-[23px] flex items-center"
+                          style={{ padding: "8px 12px" }}
+                        >
+                          Actively Recruiting
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Expanded details - Modified to be responsive */}
+                    {expandedCards.includes(index) && (
+                      <div className="px-3 md:px-4 pb-4 pt-2 border-t border-gray-100">
+                        <div className="space-y-4">
+                          {/* Contacts Section with Icons and View Details Button */}
+                          <div className="flex flex-col md:flex-row md:justify-between md:items-start">
+                            <div className="mb-4 md:mb-0">
+                              <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                                Contacts:
+                              </h3>
+                              {site.email && (
+                                <div className="flex items-center text-body-sm font-medium text-secondary-900 mb-2">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-4 w-4 mr-2 flex-shrink-0"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                                    />
+                                  </svg>
+                                  <span className="truncate">{site.email}</span>
+                                </div>
+                              )}
+                              {site.phone && (
+                                <div className="flex items-center text-body-sm font-medium text-secondary-900">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-4 w-4 mr-2 flex-shrink-0"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                                    />
+                                  </svg>
+                                  {site.phone}
+                                </div>
+                              )}
+                              {!site.email && !site.phone && (
+                                <p className="text-body-sm text-secondary-900">
+                                  No contact information available
+                                </p>
+                              )}
+                            </div>
+
+                            {/* View Details Button - Adjusted for mobile */}
+                            <Link href="#" className="block w-full md:w-auto">
+                              <button className="w-full md:w-auto py-2 md:py-1 px-4 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 text-sm font-medium transition-colors">
+                                View Site Details
+                              </button>
+                            </Link>
+                          </div>
+
+                          {/* Conditions Section */}
+                          <div>
+                            <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                              Conditions:
+                            </h3>
+                            {site.conditions && site.conditions.length > 0 ? (
+                              <div className="overflow-x-auto pb-2">
+                                <ChipItems items={site.conditions} />
+                              </div>
+                            ) : (
+                              <p className="text-body-sm text-secondary-900">
+                                No conditions specified
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Sponsors Section */}
+                          <div>
+                            <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                              Sponsors Worked for:
+                            </h3>
+
+                            {site.sponsors && site.sponsors.length > 0 ? (
+                              <div className="overflow-x-auto pb-2">
+                                <ChipItems
+                                  items={site.sponsors}
+                                  chipColor="warning"
+                                />
+                              </div>
+                            ) : (
+                              <p className="text-body-sm font-medium text-secondary-900 break-words">
+                                No sponsors listed
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default ListView;

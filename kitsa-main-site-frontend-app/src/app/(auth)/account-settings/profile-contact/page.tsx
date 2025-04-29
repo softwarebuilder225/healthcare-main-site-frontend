@@ -760,6 +760,7 @@ export default function AccountProfileContactPage() {
                 error={touched.email && errors.email.error}
                 helperText={touched.email ? errors.email.message : ""}
                 required
+                disabled={true}
               />
 
               <CustomInput
@@ -908,61 +909,55 @@ export default function AccountProfileContactPage() {
                     className="react-select-container"
                     classNamePrefix="react-select"
                     styles={{
-                      control: (baseStyles, state) => ({
-                        ...baseStyles,
+                      control: (base: any) => ({
+                        ...base,
+                        backgroundColor: "white",
+                        borderColor: "#D1D5DB",
+                        borderRadius: "0.375rem",
                         height: "56px",
-                        borderRadius: "8px",
-                        borderWidth:
-                          state.isFocused || state.menuIsOpen
-                            ? "0.25px"
-                            : "0.5px",
-                        boxShadow: state.isFocused
-                          ? "0 0 0 1px #111"
-                          : baseStyles.boxShadow,
-                        borderColor: state.isFocused ? "#111" : "#c4c4c4",
+                        boxShadow: "none",
                         "&:hover": {
-                          borderColor: state.isFocused ? "#111" : "#c4c4c4",
-                          borderWidth: state.menuIsOpen ? "0.25px" : "0.5px",
+                          borderColor: "#9CA3AF",
                         },
                       }),
-                      valueContainer: (baseStyles) => ({
-                        ...baseStyles,
-                        height: "56px",
-                        padding: "0 16px",
-                        display: "flex",
-                        alignItems: "center",
+                      menu: (base: any) => ({
+                        ...base,
+                        zIndex: 9999,
+                        boxShadow:
+                          "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
                       }),
-                      placeholder: (baseStyles) => ({
-                        ...baseStyles,
-                        color: "#717171",
-                        fontSize: "14px",
-                        lineHeight: "130%",
+                      menuPortal: (base: any) => ({
+                        ...base,
+                        zIndex: 9999,
                       }),
-                      indicatorsContainer: (baseStyles) => ({
-                        ...baseStyles,
-                        height: "56px",
-                      }),
-                      menu: (baseStyles) => ({
-                        ...baseStyles,
-                        borderRadius: "8px",
-                        overflow: "hidden",
-                        marginTop: "4px",
-                      }),
-                      menuList: (baseStyles) => ({
-                        ...baseStyles,
-                        padding: "4px 0",
-                        maxHeight: "200px",
-                      }),
-                      option: (baseStyles, state) => ({
-                        ...baseStyles,
+                      option: (base: any, state: any) => ({
+                        ...base,
                         backgroundColor: state.isSelected
-                          ? "#111"
+                          ? "#EFF6FF"
                           : state.isFocused
-                          ? "rgba(0, 0, 0, 0.05)"
-                          : "transparent",
-                        color: state.isSelected ? "white" : "#333",
-                        cursor: "pointer",
-                        padding: "10px 16px",
+                          ? "#F9FAFB"
+                          : "white",
+                        color: state.isSelected ? "#1E40AF" : "#4B5563",
+                        "&:active": {
+                          backgroundColor: "#EFF6FF",
+                        },
+                        fontSize: "0.875rem",
+                        padding: "0.5rem 1rem",
+                      }),
+                      container: (base: any) => ({
+                        ...base,
+                        fontSize: "0.875rem",
+                      }),
+                      valueContainer: (base: any) => ({
+                        ...base,
+                        padding: "0 8px",
+                      }),
+                      dropdownIndicator: (base: any) => ({
+                        ...base,
+                        padding: "0 8px",
+                      }),
+                      indicatorSeparator: () => ({
+                        display: "none",
                       }),
                     }}
                   />

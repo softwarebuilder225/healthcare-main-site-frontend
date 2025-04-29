@@ -71,7 +71,7 @@ const Mapbox = ({
   // Configuration for vector tiles
   const vectorTileEndpoint = (() => {
     // Make sure we have a full URL by adding origin if we're in a browser environment
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       return `${window.location.origin}/api/map/site_list/{z}/{x}/{y}.pbf`;
     }
     // Fallback for SSR context
@@ -219,8 +219,6 @@ const Mapbox = ({
     if (!mapRef.current || urlParamsProcessedRef.current) return;
 
     try {
-      console.log("Processing URL parameters");
-
       // Get parameters from URL
       const params = new URLSearchParams(window.location.search);
       const lngParam = params.get("lng");
@@ -238,8 +236,6 @@ const Mapbox = ({
         const lat = parseFloat(latParam);
 
         if (!isNaN(lng) && !isNaN(lat)) {
-          console.log(`Found coordinates in URL: [${lng}, ${lat}]`);
-
           // Fly to the location
           mapRef.current.flyTo({
             center: [lng, lat],
@@ -497,7 +493,6 @@ const Mapbox = ({
             try {
               mapRef.current.removeControl(geocoder);
               setGeocoderAttachedToMap(false);
-              console.log("Geocoder removed from map");
 
               // Update the window reference to make sure the map is available to the geocoder
               (window as any)._mapboxInstance = mapRef.current;
@@ -541,7 +536,6 @@ const Mapbox = ({
 
             if (headerGeocoderElement) {
               // If the geocoder is in the header, we should remove it first
-              console.log("Found geocoder in header, removing it first");
               const parent = headerGeocoderElement.parentElement;
               if (parent) {
                 while (parent.firstChild) {
@@ -550,7 +544,6 @@ const Mapbox = ({
               }
             }
 
-            console.log("Now adding geocoder to map");
             mapRef.current.addControl(geocoder, "top-right");
             setGeocoderAttachedToMap(true);
 
@@ -581,8 +574,6 @@ const Mapbox = ({
                 findNearbyFacilities(coordinates);
               }
             });
-
-            console.log("Geocoder successfully added to map");
           } catch (error) {
             console.warn("Error adding geocoder:", error);
           }
@@ -624,7 +615,7 @@ const Mapbox = ({
   );
 
   return (
-    <div className="relative" style={{ height: "calc(100vh - 64px)" }}>
+    <div className="relative h-full">
       <div
         ref={mapContainerRef}
         className="map-container absolute top-0 w-full"

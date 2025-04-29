@@ -15,12 +15,24 @@ interface CustomButtonProps {
   type?: "button" | "submit" | "reset";
 }
 
+interface LoaderProps {
+  /** Loader color based on button color */
+  color: "white" | "default";
+}
+
 /**
- * Loader Component
+ * Loader Component with color prop
  */
-const Loader: React.FC = () => (
-  <div className="w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin"></div>
-);
+const Loader: React.FC<LoaderProps> = ({ color }) => {
+  // Use primary color for border when button is white, white border otherwise
+  const borderColor = color === "white" ? "border-primary-500" : "border-white";
+
+  return (
+    <div
+      className={`w-5 h-5 border-2 border-t-transparent ${borderColor} rounded-full animate-spin mr-2`}
+    ></div>
+  );
+};
 
 /**
  * Custom Button Component
@@ -36,16 +48,13 @@ const CustomButton: React.FC<CustomButtonProps> = ({
   // Determine size class based on prop
   const sizeClass = size === "small" ? "h-8" : "h-10";
   const textClass = size === "small" ? "text-xs font-medium" : "text-button";
-
   // Determine padding based on size
   const paddingClass = size === "small" ? "px-3.5" : "px-6 py-3.5";
-
   // Determine color class based on prop
   const colorClass =
     color === "white"
       ? "text-secondary-900 bg-white hover:bg-secondary-50 active:bg-secondary-100 border-[1px] border-gray-300"
       : "text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700";
-
   // Add disabled styling
   const disabledClass = loading ? "opacity-70 cursor-not-allowed" : "";
 
@@ -56,7 +65,14 @@ const CustomButton: React.FC<CustomButtonProps> = ({
       type={type}
       className={`${textClass} rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out ${sizeClass} ${colorClass} ${paddingClass} ${disabledClass}`}
     >
-      {loading ? <Loader /> : name}
+      {loading ? (
+        <>
+          <Loader color={color} />
+          {name}
+        </>
+      ) : (
+        name
+      )}
     </button>
   );
 };

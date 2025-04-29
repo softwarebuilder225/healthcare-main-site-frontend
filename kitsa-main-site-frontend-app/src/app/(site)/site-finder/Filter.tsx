@@ -14,6 +14,7 @@ interface FiltersProps {
   setCondition: (condition: string) => void;
   studyPhase: string;
   setStudyPhase: (phase: string) => void;
+  fullwidth?: boolean; // New prop with default value of false
 }
 
 const Filters = ({
@@ -23,6 +24,7 @@ const Filters = ({
   setCondition,
   studyPhase,
   setStudyPhase,
+  fullwidth = false, // Set default value to false
 }: FiltersProps) => {
   // State for filter drawer (mobile) and dropdown (small desktop)
   const [filterDrawerOpen, setFilterDrawerOpen] = useState<boolean>(false);
@@ -180,7 +182,11 @@ const Filters = ({
     <>
       {/* Main filter container visible on large desktop only (>1000px) */}
       <div className="relative hidden xl:block" style={{ zIndex: 100 }}>
-        <div className="absolute top-0 left-0 right-0 mx-auto px-4 max-w-lg lg:max-w-xl xl:max-w-5xl flex items-center h-16">
+        <div
+          className={`absolute top-0 left-0 right-0 mx-auto px-4 ${
+            fullwidth ? "w-full" : "max-w-lg lg:max-w-xl xl:max-w-5xl"
+          } flex items-center h-16`}
+        >
           <div className="flex flex-row items-center w-full bg-white rounded-[16px] p-1 shadow-md border border-gray-100 overflow-hidden h-16 dark:bg-gray-800 dark:border-gray-700">
             {/* Search Input - 50% width */}
             <div className="w-1/2 border-r border-gray-200 dark:border-gray-700 px-4 h-full flex flex-col justify-center">
@@ -260,7 +266,9 @@ const Filters = ({
 
       {/* Small desktop filter layout (768px-1000px) */}
       <div
-        className="hidden md:block xl:hidden relative z-10 max-w-[300px] mx-auto"
+        className={`hidden md:block xl:hidden relative z-10 ${
+          fullwidth ? "w-full" : "max-w-[300px] mx-auto"
+        }`}
         ref={filterDropdownRef}
       >
         {/* Filter toggle button */}
@@ -308,7 +316,9 @@ const Filters = ({
         {/* Filter dropdown content */}
         {isFiltersOpen && (
           <div
-            className="absolute left-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20 w-full overflow-hidden"
+            className={`absolute left-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20 ${
+              fullwidth ? "w-full" : "w-full"
+            } overflow-hidden`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-3 space-y-4">
@@ -392,7 +402,11 @@ const Filters = ({
       </div>
 
       {/* Sticky top filter toggle button container - only visible on mobile (<768px) */}
-      <div className="md:hidden fixed z-50 top-[45px] left-0 right-0 flex justify-center border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+      <div
+        className={`md:hidden fixed z-50 top-[45px] left-0 right-0 flex justify-center border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm ${
+          fullwidth ? "w-full" : ""
+        }`}
+      >
         <button
           className="mobile-filter-toggle-button py-2 px-4 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white focus:outline-none"
           onClick={() => setFilterDrawerOpen(!filterDrawerOpen)}
@@ -422,12 +436,14 @@ const Filters = ({
       {/* Filter Drawer - Only visible when open on mobile (<768px) */}
       {filterDrawerOpen && (
         <div
-          className="fixed top-[77px] left-0 right-0 md:hidden transition-all duration-300 ease-in-out bg-white dark:bg-gray-800 shadow-md p-3 border-b border-gray-200 dark:border-gray-700 z-50"
+          className={`fixed top-[77px] left-0 right-0 md:hidden transition-all duration-300 ease-in-out bg-white dark:bg-gray-800 shadow-md p-3 border-b border-gray-200 dark:border-gray-700 z-50 ${
+            fullwidth ? "w-full" : ""
+          }`}
           ref={filterDrawerRef}
           id="filter-drawer"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="container mx-auto">
+          <div className={`${fullwidth ? "w-full" : "container mx-auto"}`}>
             <div className="space-y-4">
               {/* Search box for mobile */}
               <div>

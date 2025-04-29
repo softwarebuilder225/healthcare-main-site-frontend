@@ -38,7 +38,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
 
   // Determine styling based on state
   const getBorderColor = (): string => {
-    if (disabled) return "border-secondary-200 bg-secondary-100";
+    if (disabled) return "border-secondary-200 bg-secondary-50";
     if (error) return "border-error";
     if (isFocused) return "border-secondary-900";
     return "border-secondary-300";
