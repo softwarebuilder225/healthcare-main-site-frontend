@@ -75,10 +75,10 @@ const Mapbox = ({
   const vectorTileEndpoint = (() => {
     // Make sure we have a full URL by adding origin if we're in a browser environment
     if (typeof window !== "undefined") {
-      return `${window.location.origin}/api/map/site_list/{z}/{x}/{y}.pbf`;
+      return `${window.location.origin}/api/site/site_list_map/{z}/{x}/{y}.pbf`;
     }
     // Fallback for SSR context
-    return `/api/map/site_list/{z}/{x}/{y}.pbf`;
+    return `/api/site/site_list_map/{z}/{x}/{y}.pbf`;
   })();
   const vectorTileSourceLayer = "sites";
 
@@ -88,7 +88,7 @@ const Mapbox = ({
   }, [setDrawerOpen]);
 
   // Update the loadFacilityData function to add cache control
-  const loadFacilityData = useCallback(async () => {
+  const loadFacilityData = useCallback(async (searchQuery?: string) => {
     if (!mapRef.current) return;
 
     // Skip if already loading or if already loaded
@@ -96,7 +96,7 @@ const Mapbox = ({
       return;
     }
 
-    console.log("Loading facility data from vector tiles");
+    console.log(`Loading facility data from vector tiles${searchQuery ? ` with query: ${searchQuery}` : ''}`);
 
     try {
       // Set loading state
@@ -123,10 +123,23 @@ const Mapbox = ({
         mapRef.current.removeSource("base_layer");
       }
 
-      // Create a unique endpoint with timestamp to bust cache
-      const uniqueTileEndpoint = `${vectorTileEndpoint}${
-        vectorTileEndpoint.includes("?") ? "&" : "?"
+      // Create a base tile endpoint
+      let tileEndpoint = vectorTileEndpoint;
+      
+      // If we have a search query, add it to the URL
+      if (searchQuery) {
+        // Add as nlq parameter
+        tileEndpoint = tileEndpoint.includes('?') 
+          ? `${tileEndpoint}&nlq=${encodeURIComponent(searchQuery)}`
+          : `${tileEndpoint}?nlq=${encodeURIComponent(searchQuery)}`;
+      }
+      
+      // Add cache busting
+      const uniqueTileEndpoint = `${tileEndpoint}${
+        tileEndpoint.includes("?") ? "&" : "?"
       }_nocache=${Date.now()}`;
+
+      console.log(`Using tile endpoint: ${uniqueTileEndpoint}`);
 
       // Now add the facility data to the map using vector tiles with cache control
       console.log("Adding facility vector tile layer to map with cache busting");
@@ -134,7 +147,7 @@ const Mapbox = ({
         mapRef,
         selectedFeatureRef,
         setSelectedFeature,
-        uniqueTileEndpoint, // Use timestamp-appended endpoint
+        uniqueTileEndpoint, // Use endpoint with search query
         vectorTileSourceLayer,
         user?.id,
         token
@@ -228,97 +241,32 @@ const Mapbox = ({
 
   // Process URL parameters and update the map
   const processUrlParameters = useCallback(() => {
-    if (!mapRef.current || urlParamsProcessedRef.current) return;
-
     try {
-      // Get parameters from URL
       const params = new URLSearchParams(window.location.search);
-      const lngParam = params.get("lng");
-      const latParam = params.get("lat");
-      const query = params.get("q");
-
-      // Clear any existing location marker
-      if (locationMarkerRef.current) {
-        locationMarkerRef.current.remove();
-        locationMarkerRef.current = null;
-      }
-
+      const query = params.get("q"); // NLQ query
+      const lngParam = params.get("lng"); // Geocoder longitude
+      const latParam = params.get("lat"); // Geocoder latitude
+      
+      // Handle geographic coordinates if present
       if (lngParam && latParam) {
         const lng = parseFloat(lngParam);
         const lat = parseFloat(latParam);
-
+        
         if (!isNaN(lng) && !isNaN(lat)) {
-          // Fly to the location
-          mapRef.current.flyTo({
-            center: [lng, lat],
-            zoom: 14,
-            essential: true,
-          });
-
-          // Add a marker
-          locationMarkerRef.current = new mapboxgl.Marker()
-            .setLngLat([lng, lat])
-            .addTo(mapRef.current);
-
-          // Optionally look for facilities near this location
           const coordinates: [number, number] = [lng, lat];
-          findNearbyFacilities(coordinates);
+          // Zoom to the location and find nearby facilities
+          if (mapRef.current) {
+            mapRef.current.flyTo({
+              center: coordinates,
+              zoom: 14,
+              essential: true
+            });
+            findNearbyFacilities(coordinates);
+          }
         }
-      } else if (query) {
-        console.log(`Found query in URL: "${query}"`);
-
-        // Get the geocoder (either from map or service)
-        const geocoder = getGeocoder();
-
-        if (geocoder) {
-          // Set up an event listener for the geocoder result
-          const resultListener = (e: any) => {
-            // Remove the event listener once we get a result
-            geocoder.off("result", resultListener);
-
-            if (e.result && e.result.center) {
-              const coordinates: [number, number] = [
-                e.result.center[0],
-                e.result.center[1],
-              ];
-
-              console.log(
-                `Geocoded "${query}" to coordinates: [${coordinates[0]}, ${coordinates[1]}]`
-              );
-
-              // Fly to the location
-              mapRef.current?.flyTo({
-                center: coordinates,
-                zoom: 14,
-                essential: true,
-              });
-
-              // Add a marker
-              if (locationMarkerRef.current) {
-                locationMarkerRef.current.remove();
-              }
-
-              locationMarkerRef.current = new mapboxgl.Marker()
-                .setLngLat(coordinates)
-                .addTo(mapRef.current!);
-
-              // Find nearby facilities
-              findNearbyFacilities(coordinates);
-            }
-          };
-
-          // Add the event listener
-          geocoder.on("result", resultListener);
-
-          // Set the query to trigger the geocoding
-          geocoder.query(query);
-        } else {
-          console.warn("Geocoder not available for query processing");
-        }
-      }
-
-      // Mark parameters as processed to avoid duplicate processing
-      urlParamsProcessedRef.current = true;
+      } 
+      // Do NOT handle NLQ query here - that's done via the separate event handler
+      // This keeps the geocoder and NLQ search completely separate
     } catch (error) {
       console.error("Error processing URL parameters:", error);
     }
@@ -351,6 +299,47 @@ const Mapbox = ({
         "reload-facility-data",
         handleReloadFacilityData
       );
+    };
+  }, [loadFacilityData]);
+
+  // Add useEffect to listen for search events
+  useEffect(() => {
+    const handleSearchQuery = (event: CustomEvent) => {
+      const { searchQuery } = event.detail;
+      // Reset the loaded flag
+      facilityDataLoadedRef.current = false;
+      
+      // Load facility data with search query
+      loadFacilityData(searchQuery);
+    };
+    
+    // Add event listener
+    window.addEventListener('apply-search-query', handleSearchQuery as EventListener);
+    
+    // Clean up
+    return () => {
+      window.removeEventListener('apply-search-query', handleSearchQuery as EventListener);
+    };
+  }, [loadFacilityData]);
+
+  // Add this useEffect to handle NLQ search events separately from geocoder
+  useEffect(() => {
+    const handleNlqSearch = (event: CustomEvent) => {
+      const { nlq } = event.detail;
+      console.log(`Received NLQ search request: "${nlq}"`);
+      
+      // Do not update geocoder - keep searches separate
+      // Just reload the facility data with the NLQ search query
+      facilityDataLoadedRef.current = false;
+      loadFacilityData(nlq);
+    };
+    
+    // Add event listener
+    window.addEventListener('nlq-search-query', handleNlqSearch as EventListener);
+    
+    // Clean up
+    return () => {
+      window.removeEventListener('nlq-search-query', handleNlqSearch as EventListener);
     };
   }, [loadFacilityData]);
 

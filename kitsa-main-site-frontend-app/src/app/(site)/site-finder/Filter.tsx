@@ -4,25 +4,40 @@ import { Search } from "lucide-react";
 interface FiltersProps {
   searchQuery: string;
   setSearchQuery: (query: string) => void;
-  fullwidth?: boolean; // Default value of false
+  onSubmit?: (query: string) => void;
+  fullwidth?: boolean;
 }
 
 const Filters = ({
   searchQuery,
   setSearchQuery,
+  onSubmit,
   fullwidth = false,
 }: FiltersProps) => {
-  // State for mobile filter drawer
+  // State for filter drawer
   const [filterDrawerOpen, setFilterDrawerOpen] = useState<boolean>(false);
   const filterDrawerRef = useRef<HTMLDivElement | null>(null);
 
   // Handle search submission
   const handleSearch = () => {
-    // Implement search functionality here
-    console.log("Searching with:", { searchQuery });
+    if (!searchQuery.trim()) return;
 
-    // Close mobile filter drawer
+    console.log("Searching with NLQ:", { searchQuery });
+
+    // Close the filter drawer
     setFilterDrawerOpen(false);
+
+    // Call the onSubmit callback if provided
+    if (onSubmit) {
+      onSubmit(searchQuery);
+    }
+  };
+
+  // Add onKeyDown handler for Enter key
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
   };
 
   // Close filter drawer when clicking outside
@@ -69,11 +84,7 @@ const Filters = ({
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Type here..."
                   className="w-full outline-none text-gray-600 dark:text-gray-300 placeholder-gray-400 dark:placeholder-gray-500 bg-transparent"
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      handleSearch();
-                    }
-                  }}
+                  onKeyDown={handleKeyDown}
                 />
               </div>
             </div>
@@ -168,11 +179,7 @@ const Filters = ({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onClick={(e) => e.stopPropagation()}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        handleSearch();
-                      }
-                    }}
+                    onKeyDown={handleKeyDown}
                   />
                   {searchQuery && (
                     <button

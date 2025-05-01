@@ -43,15 +43,49 @@ function SiteFinder() {
   >("initial");
   const animationTimer = useRef<NodeJS.Timeout | null>(null);
   const listAnimationTimer = useRef<NodeJS.Timeout | null>(null);
+  const mapRef = useRef<any>(null);
 
-  // Initialize searchQuery from URL parameters if available
+  // Update the searchQuery initialization effect
   useEffect(() => {
+    // Only set search query from URL if it's explicitly provided
+    // This prevents maintaining state across refreshes if not intended
     const params = new URLSearchParams(window.location.search);
     const query = params.get("q");
-    if (query) {
+    
+    if (query && query.trim() !== "") {
       setSearchQuery(query);
+      
+      // Dispatch event for the search but after a slight delay to ensure map is ready
+      setTimeout(() => {
+        const searchEvent = new CustomEvent('nlq-search-query', {
+          detail: { nlq: query }
+        });
+        window.dispatchEvent(searchEvent);
+      }, 1500);
+    } else {
+      // Explicitly reset to empty string on page load if no query param
+      setSearchQuery("");
     }
   }, []);
+
+  // Update the effect for search query changes to avoid circular updates
+  useEffect(() => {
+    // Skip URL updating on initial mount/empty values to prevent unnecessary history entries
+    if (searchQuery.trim() === "") {
+      // If search query is empty, remove it from URL
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('q')) {
+        url.searchParams.delete('q');
+        window.history.replaceState({}, '', url.toString());
+      }
+      return;
+    }
+    
+    // Update URL without page navigation for non-empty queries
+    const url = new URL(window.location.href);
+    url.searchParams.set('q', searchQuery);
+    window.history.replaceState({}, '', url.toString());
+  }, [searchQuery]);
 
   // Check if the screen is mobile-sized
   useEffect(() => {
@@ -189,6 +223,23 @@ function SiteFinder() {
     };
   }, []);
 
+  // Update handleSearchSubmit to ensure clear separation from geocoder
+  const handleSearchSubmit = (query: string) => {
+    // Don't do anything if the query is empty
+    if (!query.trim()) {
+      return;
+    }
+    
+    // Set the search query in component state
+    setSearchQuery(query);
+
+    // Dispatch an event specifically for NLQ search (not related to geocoder)
+    const searchEvent = new CustomEvent('nlq-search-query', {
+      detail: { nlq: query }
+    });
+    window.dispatchEvent(searchEvent);
+  };
+
   const positionStyles = getPositionStyles();
 
   return (
@@ -239,7 +290,11 @@ function SiteFinder() {
         className="fixed top-[73px] left-[150px] right-[250px]"
         style={{ zIndex: 20 }}
       >
-        <Filters searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+        <Filters 
+          searchQuery={searchQuery} 
+          setSearchQuery={setSearchQuery} 
+          onSubmit={handleSearchSubmit}
+        />
       </div>
 
       {/* Toggle component between map and list */}

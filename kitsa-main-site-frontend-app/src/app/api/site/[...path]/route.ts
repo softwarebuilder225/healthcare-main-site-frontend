@@ -12,8 +12,14 @@ export async function GET(
     // Parse the request URL to extract query parameters
     const url = new URL(request.url);
     const authFromQuery = url.searchParams.get("auth");
+    
+    // Extract the NLQ search query if present
+    const nlqQuery = url.searchParams.get("nlq");
 
-    console.log(targetPath, '8888888888888888', authFromQuery)
+    console.log(`Processing request for: ${targetPath}`);
+    if (nlqQuery) {
+      console.log(`With NLQ query: ${nlqQuery}`);
+    }
 
     // Get backend URL from environment variables
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
@@ -25,8 +31,25 @@ export async function GET(
       );
     }
 
-    // Construct the full URL to the backend - remove the auth param
-    const backendUrl1 = `${backendUrl.replace(/\/+$/, "")}/map/${targetPath}`;
+    // Start building the backend URL
+    let backendPath = `${backendUrl.replace(/\/+$/, "")}/site/${targetPath}`;
+    
+    // Reconstruct query parameters for the backend request
+    // but exclude the auth parameter which will be sent as a header
+    const backendParams = new URLSearchParams();
+    
+    // Copy all original query parameters except "auth"
+    url.searchParams.forEach((value, key) => {
+      if (key !== "auth" && key !== "_nocache") {
+        backendParams.append(key, value);
+      }
+    });
+    
+    // Add params to the backend URL if we have any
+    const paramsString = backendParams.toString();
+    if (paramsString) {
+      backendPath += `?${paramsString}`;
+    }
     
     // Create headers for the backend request
     const headers = new Headers({
@@ -49,7 +72,7 @@ export async function GET(
       }
     }
 
-    console.log('headers:::', headers, backendUrl1)
+    console.log(`Proxying request to: ${backendPath}`);
 
     // Create fetch options with the headers
     const fetchOptions: RequestInit = {
@@ -58,10 +81,8 @@ export async function GET(
       cache: "no-store", // Don't cache the response
     };
 
-    console.log(`Proxying request to: ${backendUrl1}`);
-
     // Make the fetch request to the backend
-    const response = await fetch(backendUrl1, fetchOptions);
+    const response = await fetch(backendPath, fetchOptions);
 
     // If the response is not OK, return an error
     if (!response.ok) {

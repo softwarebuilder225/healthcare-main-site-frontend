@@ -555,10 +555,7 @@ function ListView({
           <Filters
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
-            condition={condition}
-            setCondition={setCondition}
-            studyPhase={studyPhase}
-            setStudyPhase={setStudyPhase}
+            onSubmit={() => {}}
             fullwidth={true}
           />
         </div>
