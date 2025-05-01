@@ -6,7 +6,7 @@ const Logo: React.FC = () => {
   return (
     <Link
       href="/"
-      className="flex items-center text-high dark:text-white text-2xl font-semibold gap-4"
+      className="flex flex-col items-start text-high dark:text-white text-2xl font-semibold"
     >
       <div className="w-auto h-auto">
         <Image
@@ -19,6 +19,9 @@ const Logo: React.FC = () => {
           priority
         />
       </div>
+      <span className="text-xs font-bold tracking-wider text-orange-500 mt-[2px]">
+        BETA
+      </span>
     </Link>
   );
 };

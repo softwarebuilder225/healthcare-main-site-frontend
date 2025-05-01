@@ -29,7 +29,6 @@ interface ValidationErrors {
   company: ErrorState;
   phoneNumber: ErrorState;
   state: ErrorState;
-  zipCode: ErrorState;
 }
 
 // Define our touched fields interface
@@ -40,7 +39,6 @@ interface TouchedFields {
   company: boolean;
   phoneNumber: boolean;
   state: boolean;
-  zipCode: boolean;
 }
 
 interface User {
@@ -129,7 +127,7 @@ export default function AccountProfileContactPage() {
   // Get country options using countryList
   const countryOptions = useMemo(() => countryList().getData(), []);
 
-  // Validation errors state
+  // Validation errors state - Removed zipCode from validation errors
   const [errors, setErrors] = useState<ValidationErrors>({
     name: { error: false, message: "" },
     email: { error: false, message: "" },
@@ -137,10 +135,9 @@ export default function AccountProfileContactPage() {
     company: { error: false, message: "" },
     phoneNumber: { error: false, message: "" },
     state: { error: false, message: "" },
-    zipCode: { error: false, message: "" },
   });
 
-  // Touched fields tracking
+  // Touched fields tracking - Removed zipCode from touched fields
   const [touched, setTouched] = useState<TouchedFields>({
     name: false,
     email: false,
@@ -148,7 +145,6 @@ export default function AccountProfileContactPage() {
     company: false,
     phoneNumber: false,
     state: false,
-    zipCode: false,
   });
 
   // Helper function to format date from YYYY-MM-DD to MM/DD/YYYY
@@ -267,15 +263,15 @@ export default function AccountProfileContactPage() {
     return re.test(email);
   };
 
-  // Validate phone number format - Updated to handle empty values
+  // Updated: Phone number validation to only allow numeric values
   const validatePhoneNumber = (phone: string): boolean => {
     // Skip validation if the field is empty
     if (!phone || phone.trim() === "") {
       return true;
     }
 
-    // Accept formats like (555) 123-4567, 555-123-4567, or 5551234567
-    const re = /^(\(\d{3}\)|\d{3})[-\s]?\d{3}[-\s]?\d{4}$/;
+    // Only allow numeric characters
+    const re = /^\d+$/;
     return re.test(phone);
   };
 
@@ -299,12 +295,6 @@ export default function AccountProfileContactPage() {
       year > 1900 &&
       year <= new Date().getFullYear()
     );
-  };
-
-  // Validate ZIP code format
-  const validateZipCode = (zip: string): boolean => {
-    const re = /^\d{5}(-\d{4})?$/;
-    return re.test(zip);
   };
 
   // Validate text to ensure it contains no numbers
@@ -355,14 +345,14 @@ export default function AccountProfileContactPage() {
       newErrors.dateOfBirth = { error: false, message: "" };
     }
 
-    // Phone Number validation - Modified to only validate if not empty
+    // Updated: Phone Number validation - Only allow numbers
     if (
       contactInfo.phoneNumber &&
       !validatePhoneNumber(contactInfo.phoneNumber)
     ) {
       newErrors.phoneNumber = {
         error: true,
-        message: "Please enter a valid phone number",
+        message: "Phone number should only contain numeric digits",
       };
     } else {
       newErrors.phoneNumber = { error: false, message: "" };
@@ -376,16 +366,6 @@ export default function AccountProfileContactPage() {
       };
     } else {
       newErrors.state = { error: false, message: "" };
-    }
-
-    // ZIP Code validation
-    if (contactInfo.zipCode && !validateZipCode(contactInfo.zipCode)) {
-      newErrors.zipCode = {
-        error: true,
-        message: "Please enter a valid ZIP code",
-      };
-    } else {
-      newErrors.zipCode = { error: false, message: "" };
     }
 
     setErrors(newErrors);
@@ -470,13 +450,13 @@ export default function AccountProfileContactPage() {
         break;
 
       case "phoneNumber":
-        // Updated to check if value exists before validating
+        // Updated to check if phone number contains only digits
         if (value && !validatePhoneNumber(value)) {
           setErrors((prev) => ({
             ...prev,
             phoneNumber: {
               error: true,
-              message: "Please enter a valid phone number",
+              message: "Phone number should only contain numeric digits",
             },
           }));
         } else {
@@ -497,20 +477,6 @@ export default function AccountProfileContactPage() {
           setErrors((prev) => ({
             ...prev,
             state: { error: false, message: "" },
-          }));
-        }
-        break;
-
-      case "zipCode":
-        if (value && !validateZipCode(value)) {
-          setErrors((prev) => ({
-            ...prev,
-            zipCode: { error: true, message: "Please enter a valid ZIP code" },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            zipCode: { error: false, message: "" },
           }));
         }
         break;
@@ -539,7 +505,6 @@ export default function AccountProfileContactPage() {
       company: true,
       phoneNumber: true,
       state: true,
-      zipCode: true,
     };
     setTouched(allTouched);
 
@@ -640,6 +605,24 @@ export default function AccountProfileContactPage() {
       </RequireAuth>
     );
   }
+
+  // Function to handle phone number input - only allow digits and limit to 15 characters
+  const handlePhoneNumberChange = (value: string) => {
+    // Filter out non-numeric characters
+    const numericValue = value.replace(/\D/g, '');
+    
+    // Limit to 15 digits
+    const limitedValue = numericValue.slice(0, 15);
+    
+    setContactInfo({
+      ...contactInfo,
+      phoneNumber: limitedValue,
+    });
+    
+    if (touched.phoneNumber) {
+      validateField("phoneNumber", limitedValue);
+    }
+  };
 
   return (
     <RequireAuth>
@@ -788,21 +771,13 @@ export default function AccountProfileContactPage() {
               Contact Information
             </h2>
             <div className="grid grid-cols-1 gap-4">
-              {/* Phone Number (full width on one line) */}
+              {/* Phone Number (full width on one line) - Updated to only accept numbers */}
               <CustomInput
                 label="Phone Number (optional)"
                 id="phoneNumber"
                 placeholder="Enter your phone number"
                 value={contactInfo.phoneNumber}
-                onChange={(value) => {
-                  setContactInfo({
-                    ...contactInfo,
-                    phoneNumber: value,
-                  });
-                  if (touched.phoneNumber) {
-                    validateField("phoneNumber", value);
-                  }
-                }}
+                onChange={handlePhoneNumberChange}
                 onBlur={() =>
                   handleBlur("phoneNumber", contactInfo.phoneNumber)
                 }
@@ -810,6 +785,8 @@ export default function AccountProfileContactPage() {
                 helperText={
                   touched.phoneNumber ? errors.phoneNumber.message : ""
                 }
+                type="tel" 
+                maxLength={15}
               />
 
               {/* Address fields (on their own line) */}
@@ -880,18 +857,12 @@ export default function AccountProfileContactPage() {
                   id="zipCode"
                   placeholder="Enter ZIP code"
                   value={contactInfo.zipCode}
-                  onChange={(value) => {
+                  onChange={(value) =>
                     setContactInfo({
                       ...contactInfo,
                       zipCode: value,
-                    });
-                    if (touched.zipCode) {
-                      validateField("zipCode", value);
-                    }
-                  }}
-                  onBlur={() => handleBlur("zipCode", contactInfo.zipCode)}
-                  error={touched.zipCode && errors.zipCode.error}
-                  helperText={touched.zipCode ? errors.zipCode.message : ""}
+                    })
+                  }
                 />
 
                 <div className="flex flex-col">

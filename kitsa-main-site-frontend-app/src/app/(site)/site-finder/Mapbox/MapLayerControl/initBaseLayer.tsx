@@ -273,7 +273,6 @@ const createPopupContent = (
   userId?: string | number
 ): string => {
   // Extract properties (with fallbacks)
-  console.log('FFFFFFFFFFFFF', feature.properties.f, feature.properties)
   const name = feature.properties?.n || "Unknown Facility";
   const address = [
     feature.properties?.c,
@@ -340,7 +339,7 @@ const createPopupContent = (
         </div>
       </div>
       <h2 class="text-sm font-bold text-secondary mx-3 mt-2 mb-2">${name}</h2>
-      <div class="flex items-center text-xs font-medium text-secondary gap-2 mx-3 mb-3">
+      <div class="flex items-center text-[10px] text-gray-600 gap-2 mx-3 mb-3">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 text-gray-500">
           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
           <circle cx="12" cy="10" r="3"></circle>
@@ -358,8 +357,8 @@ const createPopupContent = (
               height="16"
             />
           </div>
-          <div class="flex-1 text-xs font-medium text-primary">Currently Recruiting</div>
-          <div class="text-xs font-semibold text-primary text-right">${currentlyRecruiting}</div>
+          <div class="flex-1 text-xs font-medium text-gray-600">Currently Recruiting</div>
+          <div class="text-xs font-medium text-gray-600 text-right">${currentlyRecruiting}</div>
         </div>
         
         <div class="flex items-center pb-1.5 border-b border-secondary-50">
@@ -371,8 +370,8 @@ const createPopupContent = (
               height="14"
             />
           </div>
-          <div class="flex-1 text-xs font-medium text-primary">Sponsor Relationships</div>
-          <div class="text-xs font-semibold text-primary text-right">${sponsorRelationships}</div>
+          <div class="flex-1 text-xs font-medium text-gray-600">Sponsor Relationships</div>
+          <div class="text-xs font-medium text-gray-600 text-right">${sponsorRelationships}</div>
         </div>
         
         <div class="flex items-center pb-1.5 border-b border-secondary-50">
@@ -384,8 +383,8 @@ const createPopupContent = (
               height="16"
             />
           </div>
-          <div class="flex-1 text-xs font-medium text-primary">Conditions</div>
-          <div class="text-xs font-semibold text-primary text-right">${conditions}</div>
+          <div class="flex-1 text-xs font-medium text-gray-600">Conditions</div>
+          <div class="text-xs font-medium text-gray-600 text-right">${conditions}</div>
         </div>
         
         <div class="flex items-center">
@@ -397,8 +396,8 @@ const createPopupContent = (
               <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
             </svg>
           </div>
-          <div class="flex-1 text-xs font-medium text-primary">Past Trials</div>
-          <div class="text-xs font-semibold text-primary text-right">${pastTrials}</div>
+          <div class="flex-1 text-xs font-medium text-gray-600">Past Trials</div>
+          <div class="text-xs font-medium text-gray-600 text-right">${pastTrials}</div>
         </div>
       </div>
   `;
@@ -442,7 +441,7 @@ const addPopupStyles = () => {
   styleElement.textContent = `
     /* Make popup wider and ensure it's above filters */
     .facility-popup {
-      max-width: 250px !important;
+      max-width: 240px !important;
       z-index: 999 !important;
       pointer-events: none !important; /* Don't intercept events when not interacting with popup */
     }

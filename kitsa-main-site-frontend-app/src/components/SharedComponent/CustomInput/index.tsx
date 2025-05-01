@@ -1,4 +1,3 @@
-// CustomInput.tsx with onBlur support
 import React, { useState, ChangeEvent, FocusEvent } from "react";
 
 interface CustomInputProps {
@@ -10,10 +9,11 @@ interface CustomInputProps {
   helperText?: string;
   value?: string;
   onChange?: (value: string) => void;
-  onBlur?: () => void; // Added this prop
+  onBlur?: () => void;
   required?: boolean;
   disabled?: boolean;
   className?: string;
+  maxLength?: number; // Added maxLength prop
 }
 
 const CustomInput: React.FC<CustomInputProps> = ({
@@ -25,10 +25,11 @@ const CustomInput: React.FC<CustomInputProps> = ({
   helperText = "",
   value: propValue,
   onChange,
-  onBlur, // Added this prop
+  onBlur,
   required = false,
   disabled = false,
   className = "",
+  maxLength, // Added maxLength prop
 }) => {
   const [isFocused, setIsFocused] = useState<boolean>(false);
   const [internalValue, setInternalValue] = useState<string>(propValue || "");
@@ -109,6 +110,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
             required={required}
             aria-required={required}
             aria-invalid={error}
+            maxLength={maxLength} // Added maxLength attribute
             style={{
               opacity: value || isFocused ? 1 : 0,
               marginTop: isFocused || value ? "8px" : "0",

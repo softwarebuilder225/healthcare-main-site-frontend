@@ -103,7 +103,7 @@ export default function OAuthGoogleCallbackPage() {
       {isVerifying && (
         <div className="flex flex-col items-center space-y-4">
           <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-          <h2 className="text-xl font-medium">Processing OAuth Callback...</h2>
+          <h2 className="text-xl font-medium">Logging you to Kitsa...</h2>
           <p className="text-muted-foreground">Please wait a moment</p>
         </div>
       )}

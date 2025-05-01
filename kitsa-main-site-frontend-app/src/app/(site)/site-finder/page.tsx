@@ -159,7 +159,7 @@ function SiteFinder() {
   const getPositionStyles = () => {
     return {
       top: isMobile ? "44px" : "64px",
-      height: isMobile ? "calc(100vh - 44px)" : "calc(100vh - 64px)"
+      height: isMobile ? "calc(100vh - 44px)" : "calc(100vh - 64px)",
     };
   };
 
@@ -236,27 +236,19 @@ function SiteFinder() {
 
       {/* Filters component with fixed position */}
       <div
-        className="fixed top-[73px] left-[300px] right-[300px]"
+        className="fixed top-[73px] left-[150px] right-[250px]"
         style={{ zIndex: 20 }}
       >
-        <Filters
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          condition={condition}
-          setCondition={setCondition}
-          studyPhase={studyPhase}
-          setStudyPhase={setStudyPhase}
-        />
+        <Filters searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
       </div>
 
-      {/* Toggle component between map and list with fixed position */}
-      <div
-        className="fixed bottom-[48px] left-[100px] right-[100px]"
-        style={{ zIndex: 30 }}
+      {/* Toggle component between map and list */}
+      <div 
+        className="fixed bottom-6 md:bottom-12 left-0 right-0 z-50 pointer-events-none"
       >
         <div className="flex justify-center">
           <button
-            className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-4 rounded-full shadow-md transition-all duration-300 flex items-center"
+            className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-6 rounded-full shadow-lg transition-all duration-300 flex items-center pointer-events-auto"
             onClick={() => {
               // Toggle list modal
               setShowListModal(!showListModal);
