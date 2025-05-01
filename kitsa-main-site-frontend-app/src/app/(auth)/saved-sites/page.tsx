@@ -247,7 +247,7 @@ export default function SavedSitesPage() {
   return (
     <RequireAuth>
       <div className="container mx-auto py-2 md:py-4 px-4 md:px-6">
-        <h1 className="text-xl md:text-h4 text-secondary-900 font-semibold mb-4 md:mb-8">
+        <h1 className="text-xl md:text-h4 text-secondary-900 font-semibold mb-4">
           Saved Sites
         </h1>
 
@@ -696,7 +696,7 @@ export default function SavedSitesPage() {
               <div className="mt-6 text-center text-sm text-gray-600">
                 Showing {Math.min(currentPage * pageSize + 1, totalSites)} to{" "}
                 {Math.min((currentPage + 1) * pageSize, totalSites)} of{" "}
-                {totalSites} sites
+                {totalSites} Sites
               </div>
             )}
 
@@ -844,7 +844,6 @@ export default function SavedSitesPage() {
             {/* Page size selector */}
             {totalSites > 10 && (
               <div className="mt-4 flex justify-center items-center text-sm text-gray-600">
-                <span>Show</span>
                 <select
                   value={pageSize}
                   onChange={(e) => {
@@ -856,11 +855,11 @@ export default function SavedSitesPage() {
                 >
                   <option value="10">10</option>
                   <option value="20">20 (Default)</option>
-                  <option value="25">25</option>
+                  <option value="30">30</option>
                   <option value="50">50</option>
                   <option value="100">100</option>
                 </select>
-                <span>per page</span>
+                <span>Per Page</span>
               </div>
             )}
           </div>
