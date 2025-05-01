@@ -31,25 +31,25 @@ const valueRangeCache = new Map<string, { min: number; max: number }>();
 
 // Property name mapping
 const VALUE_PROPERTIES: ValuePropertyMap = {
-  "us-states_provinces": "density",
-  "2023-world-bank-indicators": "Population",
-  "2015-2019-acs-cbsa": "Pop per Square Mile",
+  // "us-states_provinces": "density",
+  // "2023-world-bank-indicators": "Population",
+  // "2015-2019-acs-cbsa": "Pop per Square Mile",
   "2015-2019-acs-counties": "Pop per Square Mile",
   "2016-2020-county-cancer-profile": (cancerType = "Breast") =>
     `${cancerType} per 100k`,
-  "2021-nvss-mortality": "Deaths",
-  "2022-nvss-natality": "Births",
+  // "2021-nvss-mortality": "Deaths",
+  // "2022-nvss-natality": "Births",
 };
 
 // Title property mapping
 const TITLE_PROPERTIES: TitlePropertyMap = {
-  "us-states_provinces": "name",
-  "2023-world-bank-indicators": "Country Name",
-  "2015-2019-acs-cbsa": "Name",
+  // "us-states_provinces": "name",
+  // "2023-world-bank-indicators": "Country Name",
+  // "2015-2019-acs-cbsa": "Name",
   "2015-2019-acs-counties": "Name",
   "2016-2020-county-cancer-profile": "NAME",
-  "2021-nvss-mortality": "County",
-  "2022-nvss-natality": "County of Residence",
+  // "2021-nvss-mortality": "County",
+  // "2022-nvss-natality": "County of Residence",
 };
 
 const dataLayers = (

@@ -9,24 +9,24 @@ import { Layer } from "@/types/sitefinder";
 const useCustomLayers = (): Layer[] =>
   useMemo(
     () => [
-      {
-        id: "us-states_provinces",
-        name: "US States Provinces",
-        type: "fill",
-        dataPath: "/data/us-states-population.json",
-      },
-      {
-        id: "2023-world-bank-indicators",
-        name: "2023 World Bank Indicators",
-        type: "fill",
-        dataPath: "/data/2023WorldBankIndicators.json",
-      },
-      {
-        id: "2015-2019-acs-cbsa",
-        name: "2015-2019 US CBSA-Level Demographic",
-        type: "fill",
-        dataPath: "/data/2015-2019-acs-cbsa.json",
-      },
+      // {
+      //   id: "us-states_provinces",
+      //   name: "US States Provinces",
+      //   type: "fill",
+      //   dataPath: "/data/us-states-population.json",
+      // },
+      // {
+      //   id: "2023-world-bank-indicators",
+      //   name: "2023 World Bank Indicators",
+      //   type: "fill",
+      //   dataPath: "/data/2023WorldBankIndicators.json",
+      // },
+      // {
+      //   id: "2015-2019-acs-cbsa",
+      //   name: "2015-2019 US CBSA-Level Demographic",
+      //   type: "fill",
+      //   dataPath: "/data/2015-2019-acs-cbsa.json",
+      // },
       {
         id: "2015-2019-acs-counties",
         name: "2015-2019 US County-Level Demographic",
@@ -39,18 +39,18 @@ const useCustomLayers = (): Layer[] =>
         type: "fill",
         dataPath: "/data/2016-2020-county-cancer-profiles.json",
       },
-      {
-        id: "2021-nvss-mortality",
-        name: "2021 NVSS Mortality",
-        type: "fill",
-        dataPath: "/data/2021-nvss-mortality.json",
-      },
-      {
-        id: "2022-nvss-natality",
-        name: "2022 NVSS Natality",
-        type: "fill",
-        dataPath: "/data/2022-nvss-natality.json",
-      },
+      // {
+      //   id: "2021-nvss-mortality",
+      //   name: "2021 NVSS Mortality",
+      //   type: "fill",
+      //   dataPath: "/data/2021-nvss-mortality.json",
+      // },
+      // {
+      //   id: "2022-nvss-natality",
+      //   name: "2022 NVSS Natality",
+      //   type: "fill",
+      //   dataPath: "/data/2022-nvss-natality.json",
+      // },
     ],
     []
   );
