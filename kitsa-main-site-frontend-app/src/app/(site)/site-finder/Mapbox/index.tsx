@@ -87,7 +87,7 @@ const Mapbox = ({
     setDrawerOpen(true);
   }, [setDrawerOpen]);
 
-  // Load facility data from vector tiles
+  // Update the loadFacilityData function to add cache control
   const loadFacilityData = useCallback(async () => {
     if (!mapRef.current) return;
 
@@ -123,13 +123,18 @@ const Mapbox = ({
         mapRef.current.removeSource("base_layer");
       }
 
-      // Now add the facility data to the map using vector tiles
-      console.log("Adding facility vector tile layer to map");
+      // Create a unique endpoint with timestamp to bust cache
+      const uniqueTileEndpoint = `${vectorTileEndpoint}${
+        vectorTileEndpoint.includes("?") ? "&" : "?"
+      }_nocache=${Date.now()}`;
+
+      // Now add the facility data to the map using vector tiles with cache control
+      console.log("Adding facility vector tile layer to map with cache busting");
       initBaseLayer(
         mapRef,
         selectedFeatureRef,
         setSelectedFeature,
-        vectorTileEndpoint,
+        uniqueTileEndpoint, // Use timestamp-appended endpoint
         vectorTileSourceLayer,
         user?.id,
         token

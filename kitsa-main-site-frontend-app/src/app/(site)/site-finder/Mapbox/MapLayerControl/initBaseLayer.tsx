@@ -83,6 +83,62 @@ const popupState = {
   },
 };
 
+// Add this near the top of the file with other global state objects
+const clientFavoritesCache = {
+  // Map of site IDs to favorite status
+  favorites: new Map<string|number, boolean>(),
+  
+  // Set a site's favorite status
+  setFavorite: (siteId: string|number, isFavorite: boolean) => {
+    clientFavoritesCache.favorites.set(siteId, isFavorite);
+    
+    // Store in localStorage for persistence between page refreshes (optional)
+    try {
+      const currentCache = clientFavoritesCache.getAllFavorites();
+      localStorage.setItem('client-favorites-cache', JSON.stringify(currentCache));
+    } catch (e) {
+      console.warn('Error saving favorites to localStorage:', e);
+    }
+  },
+  
+  // Get a site's favorite status
+  isFavorite: (siteId: string|number): boolean | undefined => {
+    return clientFavoritesCache.favorites.get(siteId);
+  },
+  
+  // Get all favorites as an object
+  getAllFavorites: () => {
+    const result: Record<string, boolean> = {};
+    clientFavoritesCache.favorites.forEach((value, key) => {
+      result[String(key)] = value;
+    });
+    return result;
+  },
+  
+  // Initialize from localStorage
+  init: () => {
+    if (typeof window === 'undefined') return;
+    
+    try {
+      const cached = localStorage.getItem('client-favorites-cache');
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        Object.entries(parsed).forEach(([key, value]) => {
+          clientFavoritesCache.favorites.set(key, value === true);
+        });
+        console.log(`Loaded ${clientFavoritesCache.favorites.size} cached favorites`);
+      }
+    } catch (e) {
+      console.warn('Error loading favorites from localStorage:', e);
+    }
+  }
+};
+
+// Initialize the cache when the module loads
+if (typeof window !== "undefined") {
+  clientFavoritesCache.init();
+}
+
 // Initialize modal container and other global state
 if (typeof window !== "undefined") {
   modalState.init();
@@ -109,9 +165,14 @@ if (typeof window !== "undefined") {
       `.favorite-button[data-facility-id="${facilityId}"]`
     );
 
-    // Get current favorite state from the first button's SVG fill attribute
-    const firstSvg = heartButtons[0]?.querySelector("svg");
-    const isFavorite = firstSvg && firstSvg.getAttribute("fill") !== "none";
+    // Check current favorite state from client cache FIRST, then fall back to UI
+    let isFavorite = clientFavoritesCache.isFavorite(facilityId);
+    
+    // If not found in cache, check the UI
+    if (isFavorite === undefined) {
+      const firstSvg = heartButtons[0]?.querySelector("svg");
+      isFavorite = firstSvg && firstSvg.getAttribute("fill") !== "none" ? true : undefined;
+    }
 
     // Show loading state
     heartButtons.forEach((button) => {
@@ -153,8 +214,9 @@ if (typeof window !== "undefined") {
         throw new Error("Failed to update favorite status");
       }
 
-      // Toggle the favorite status in the UI
+      // Toggle the favorite status in the client cache
       const newFavoriteState = !isFavorite;
+      clientFavoritesCache.setFavorite(siteId, newFavoriteState);
 
       // Update all heart icons for this facility
       heartButtons.forEach((button) => {
@@ -169,27 +231,6 @@ if (typeof window !== "undefined") {
           }
         }
       });
-
-      // Reload the base layer to reflect the updated favorite status
-      // This assumes mapRef is accessible, if not, you'll need to expose it globally
-      if (window._mapboxInstance) {
-        // Check if the source exists first
-        if (window._mapboxInstance.getSource("base_layer")) {
-          // Remove existing layers
-          const layersToRemove = ["base_layer", "base_layer-outline"];
-          layersToRemove.forEach((layerId) => {
-            if (window._mapboxInstance.getLayer(layerId)) {
-              window._mapboxInstance.removeLayer(layerId);
-            }
-          });
-
-          // Then remove the source
-          window._mapboxInstance.removeSource("base_layer");
-
-          // Dispatch a custom event to trigger reloading facility data
-          window.dispatchEvent(new CustomEvent("reload-facility-data"));
-        }
-      }
     } catch (error) {
       console.error("Error toggling favorite:", error);
       toast.error(
@@ -202,7 +243,7 @@ if (typeof window !== "undefined") {
       });
     }
 
-    return false; // Prevent default
+    return false;
   };
 
   window.closePopup = (event: Event) => {
@@ -219,7 +260,7 @@ if (typeof window !== "undefined") {
       popup.remove();
     });
 
-    return false; // Prevent default
+    return false;
   };
 }
 
@@ -232,6 +273,7 @@ const createPopupContent = (
   userId?: string | number
 ): string => {
   // Extract properties (with fallbacks)
+  console.log('FFFFFFFFFFFFF', feature.properties.f, feature.properties)
   const name = feature.properties?.n || "Unknown Facility";
   const address = [
     feature.properties?.c,
@@ -247,11 +289,20 @@ const createPopupContent = (
     .replace(/"/g, "&quot;")
     .replace(/'/g, "\\'");
 
-  // Default heart state (not favorite)
-  let heartFill = 'fill="none" stroke="currentColor"';
-  if (feature.properties.r && feature.properties.r !== "Unknown") {
-    heartFill = 'fill="#ed8936" stroke="#ed8936"';
+  // Check client cache first, then fall back to server data
+  let isFavorite = clientFavoritesCache.isFavorite(siteId);
+  
+  // If not in client cache, use server data
+  if (isFavorite === undefined && feature.properties.f && feature.properties.f !== "Unknown") {
+    isFavorite = true;
+    // Update cache with server data
+    clientFavoritesCache.setFavorite(siteId, true);
   }
+  
+  // Default heart state based on favorite status
+  const heartFill = isFavorite === true 
+    ? 'fill="#ed8936" stroke="#ed8936"' 
+    : 'fill="none" stroke="currentColor"';
 
   // Mock data for the statistics
   const currentlyRecruiting = feature.properties.x.split(",")[0];
@@ -268,7 +319,7 @@ const createPopupContent = (
           feature.properties.r &&
           feature.properties.r !== "Unknown" &&
           `<div class="absolute top-3 left-3 bg-orange-600 text-white text-xs font-bold px-2 py-1 rounded-lg flex items-center h-6">
-            ${feature.properties.r}
+            ${feature.properties.r === "Recruiting" ? "Actively Recruiting" : feature.properties.r}
           </div>`
         }
         <div class="absolute top-3 right-3 flex gap-2 items-center h-6">
@@ -555,11 +606,22 @@ const initBaseLayer = (
     // Add a vector tile source for the data
     try {
       let tileUrl = tileEndpoint;
+      
+      // Add auth token if available
       if (authToken) {
-        tileUrl = tileUrl.includes("?")
-          ? `${tileUrl}&auth=${encodeURIComponent(authToken)}`
+        tileUrl = tileUrl.includes("?") 
+          ? `${tileUrl}&auth=${encodeURIComponent(authToken)}` 
           : `${tileUrl}?auth=${encodeURIComponent(authToken)}`;
       }
+      
+      // Add cache-busting timestamp parameter to prevent browser caching
+      const timestamp = new Date().getTime();
+      tileUrl = tileUrl.includes("?") 
+        ? `${tileUrl}&_t=${timestamp}` 
+        : `${tileUrl}?_t=${timestamp}`;
+        
+      console.log("Adding base_layer source with no-cache endpoint:", tileUrl);
+      
       map.current.addSource("base_layer", {
         type: "vector",
         tiles: [tileUrl],

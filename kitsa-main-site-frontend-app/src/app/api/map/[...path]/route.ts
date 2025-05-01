@@ -105,6 +105,11 @@ export async function GET(
       responseHeaders.set("Content-Encoding", "identity");
     }
 
+    // Add no-cache headers to prevent caching
+    responseHeaders.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    responseHeaders.set("Pragma", "no-cache");
+    responseHeaders.set("Expires", "0");
+
     // Set the content length
     responseHeaders.set("Content-Length", data.byteLength.toString());
 
