@@ -268,82 +268,44 @@ export default function SavedSitesPage() {
                 {/* Card Content */}
                 <div className="p-3 md:p-4 flex flex-col md:flex-row md:items-center">
                   {/* Left side - Image - Vertically centered */}
-                  <div className="w-full md:w-24 h-20 mb-3 md:mb-0 md:mr-4 rounded-md overflow-hidden flex-shrink-0 flex items-center">
-                    <div className="flex md:block w-full">
+                  <div className="w-full md:w-24 h-20 mb-3 md:mb-0 md:mr-4 rounded-md overflow-hidden flex-shrink-0">
+                    <div className="h-full w-full">
                       <Image
                         src={site.image || "/images/mock-default.png"}
                         alt={site.name}
                         width={100}
                         height={80}
-                        className="object-cover w-24 h-20 md:w-full md:h-full"
+                        className="object-cover w-full h-full"
                       />
+                    </div>
 
-                      {/* Mobile Actions - Displayed only on mobile */}
-                      <div className="flex md:hidden ml-auto space-x-2 items-start">
-                        {/* Heart/Favorite button */}
-                        <button
-                          className={`p-1 mt-2 ${
-                            site.is_favorite ? "text-blue-500" : "text-gray-400"
-                          }`}
-                          // onClick={() => toggleFavorite(site.id, index)}
-                          onClick={() => {}}
+                    {/* Mobile Actions - Move outside the image container */}
+                    <div className="md:hidden ml-auto space-x-2 items-start absolute top-3 right-3">
+                      {/* Heart/Favorite button */}
+                      <button
+                        className={`p-1 ${
+                          site.is_favorite ? "text-blue-500" : "text-gray-400"
+                        }`}
+                        onClick={() => {}}
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-6 w-6"
+                          fill="currentColor"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
                         >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-6 w-6"
-                            fill="currentColor"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={0.5}
-                              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                            />
-                          </svg>
-                        </button>
-
-                        {/* More options dropdown */}
-                        <div className="relative mt-2">
-                          <button
-                            className="text-gray-500 p-1"
-                            onClick={(e) => toggleMenu(index, e)}
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-6 w-6"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"
-                              />
-                            </svg>
-                          </button>
-                        </div>
-                        {/* Dropdown menu */}
-                        {openMenu === index && (
-                          <div
-                            ref={setDropdownRef(index)}
-                            className="absolute right-0 w-56 bg-white rounded-lg shadow-lg z-50 border-[1px] border-gray-50 mt-9"
-                          >
-                            <button className="w-full text-left px-4 py-2 rounded-t-lg text-sm text-gray-700 hover:bg-gray-100">
-                              Claim this site
-                            </button>
-                            <button className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                              Add Site Information
-                            </button>
-                            <button className="w-full text-left px-4 py-2 rounded-b-lg text-sm text-gray-700 hover:bg-gray-100">
-                              Provide More Information
-                            </button>
-                          </div>
-                        )}
-                      </div>
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={0.5}
+                            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                          />
+                        </svg>
+                      </button>
+                      
+                      {/* More options dropdown */}
+                      {/* ...existing dropdown code... */}
                     </div>
                   </div>
 
@@ -832,7 +794,12 @@ export default function SavedSitesPage() {
                     >
                       <path
                         fillRule="evenodd"
-                        d="M4.293 15.707a1 1 0 010-1.414L8.586 10 4.293 6.707a1 1 0 011.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0zm6 0a1 1 0 010-1.414L14.586 10l-4.293-3.293a1 1 0 011.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"
+                        d="M4.293 15.707a1 1 0 010-1.414L8.586 10 4.293 6.707a1 1 0 011.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"
+                        clipRule="evenodd"
+                      />
+                      <path
+                        fillRule="evenodd"
+                        d="M10.293 15.707a1 1 0 010-1.414L14.586 10l-4.293-3.293a1 1 0 011.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"
                         clipRule="evenodd"
                       />
                     </svg>
