@@ -18,7 +18,6 @@ interface SiteProps {
   state?: string;
   zip?: string;
   location?: string;
-  distance?: string;
   image?: string;
   activeTrials?: number;
   pastTrials?: number;
@@ -28,6 +27,7 @@ interface SiteProps {
   email?: string;
   phone?: string;
   is_favorite?: boolean;
+  recruitment_status?: string;
 }
 
 export default function SavedSitesPage() {
@@ -38,6 +38,12 @@ export default function SavedSitesPage() {
   const [openMenu, setOpenMenu] = useState<number | null>(null);
   const dropdownRefs = useRef<Record<number, HTMLDivElement | null>>({});
   const initialFetchDone = useRef(false);
+
+  // Add pagination state
+  const [currentPage, setCurrentPage] = useState<number>(0);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(20);
+  const [totalSites, setTotalSites] = useState<number>(0);
 
   // Effect to handle click outside
   useEffect(() => {
@@ -60,8 +66,8 @@ export default function SavedSitesPage() {
     };
   }, [openMenu]);
 
-  // Fetch saved sites
-  const fetchSavedSites = async () => {
+  // Fetch saved sites with pagination
+  const fetchSavedSites = async (page = currentPage, limit = pageSize) => {
     if (!token) {
       setIsLoading(false);
       return;
@@ -70,7 +76,7 @@ export default function SavedSitesPage() {
     setIsLoading(true);
     try {
       const response = await fetch(
-        "/api/user/saved-sites?page=0&limit=100",
+        `/api/user/saved-sites?page=${page}&limit=${limit}`,
         {
           method: "GET",
           headers: {
@@ -86,35 +92,47 @@ export default function SavedSitesPage() {
 
       const result = await response.json();
 
-      if (result.success && result.data && Array.isArray(result.data.items)) {
+      if (
+        result.success &&
+        result.data &&
+        Array.isArray(result.data.saved_sites)
+      ) {
         // Transform API data to match our SiteProps interface
-        const sites = result.data.items.map((item: any) => ({
-          id: item.site_id || item.kitsa_id || item.id,
-          name: item.name || item.facility_name || "Unknown Site",
-          city: item.city,
-          state: item.state,
-          zip: item.zip,
-          location:
-            item.city && item.state
-              ? `${item.city}, ${item.state}`
-              : "Location unknown",
-          distance: item.distance || ">120 mi",
-          image: item.image || "/images/mock-default.png",
-          activeTrials:
-            item.active_trials || Math.floor(Math.random() * 10) + 1,
-          pastTrials: item.past_trials || Math.floor(Math.random() * 30) + 5,
-          activelyRecruiting:
-            item.is_recruiting === undefined
-              ? Math.random() > 0.5
-              : item.is_recruiting,
-          conditions: item.conditions || [],
-          sponsors: item.sponsors || [],
-          email: item.email,
-          phone: item.phone,
-          is_favorite: true,
-        }));
+        const sites = result.data.saved_sites.map((item: any) => {
+          const siteData = item.site || {};
+          const location = siteData.location || {};
+          const statistics = siteData.statistics || {};
+
+          return {
+            id: item.site_id || siteData.kitsa_id || siteData.id,
+            name: siteData.name || "Unknown Site",
+            city: location.city,
+            state: location.state,
+            zip: location.zip,
+            location: [location.city, location.state, location.zip]
+              .filter(Boolean)
+              .join(", "),
+            image: "/images/FeaturedSites/sites-1.png", // Default image
+            activeTrials: statistics.active_trials_count || 0,
+            pastTrials: statistics.total_trials_count || 0,
+            activelyRecruiting: statistics.recruitment_status === "Recruiting",
+            conditions: statistics.conditions || [],
+            sponsors: statistics.sponsors || [],
+            email: siteData.email,
+            phone: siteData.phone,
+            is_favorite: item.is_favorite || false,
+            recruitment_status: statistics.recruitment_status,
+          };
+        });
 
         setSavedSites(sites);
+
+        // Update pagination state
+        if (result.data.pagination) {
+          setTotalPages(result.data.pagination.total_pages || 1);
+          setCurrentPage(result.data.pagination.current_page || 0);
+          setTotalSites(result.data.pagination.total_sites || 0);
+        }
       } else {
         setSavedSites([]);
       }
@@ -123,6 +141,13 @@ export default function SavedSitesPage() {
       toast.error("Failed to load saved sites. Please try again later.");
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  // Handle page change
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 0 && newPage < totalPages) {
+      fetchSavedSites(newPage, pageSize);
     }
   };
 
@@ -136,10 +161,8 @@ export default function SavedSitesPage() {
     try {
       // Optimistic UI update
       const updatedSites = [...savedSites];
-      const currentFav = updatedSites[index].is_favorite;
       updatedSites[index] = {
         ...updatedSites[index],
-        is_favorite: !currentFav,
       };
       setSavedSites(updatedSites);
 
@@ -162,17 +185,24 @@ export default function SavedSitesPage() {
 
       // If this is removing from favorites and we're on the favorites page,
       // remove the item from the list after a small delay for better UX
-      if (currentFav) {
-        setTimeout(() => {
-          setSavedSites((prev) => prev.filter((site) => site.id !== siteId));
-        }, 300);
-      }
+      // if (currentFav) {
+      //   setTimeout(() => {
+      //     setSavedSites((prev) => prev.filter((site) => site.id !== siteId));
+      //     // Refresh current page if it becomes empty
+      //     if (savedSites.length === 1 && currentPage > 0) {
+      //       handlePageChange(currentPage - 1);
+      //     } else {
+      //       // Or just refresh current page to update counts
+      //       fetchSavedSites(currentPage, pageSize);
+      //     }
+      //   }, 300);
+      // }
     } catch (error) {
       console.error("Error toggling favorite:", error);
       toast.error("Failed to update favorite status");
 
       // Revert the optimistic update on error
-      fetchSavedSites();
+      fetchSavedSites(currentPage, pageSize);
     }
   };
 
@@ -203,14 +233,16 @@ export default function SavedSitesPage() {
   // Fetch saved sites on component mount and when auth state changes
   useEffect(() => {
     if (isAuthenticated && token && !initialFetchDone.current) {
-      fetchSavedSites();
+      fetchSavedSites(0, pageSize);
       initialFetchDone.current = true;
     } else if (!isAuthenticated) {
       setSavedSites([]);
       setIsLoading(false);
+      setCurrentPage(0);
+      setTotalPages(1);
       initialFetchDone.current = false; // Reset for future logins
     }
-  }, [isAuthenticated, token]);
+  }, [isAuthenticated, token, pageSize]);
 
   return (
     <RequireAuth>
@@ -253,7 +285,8 @@ export default function SavedSitesPage() {
                           className={`p-1 mt-2 ${
                             site.is_favorite ? "text-blue-500" : "text-gray-400"
                           }`}
-                          onClick={() => toggleFavorite(site.id, index)}
+                          // onClick={() => toggleFavorite(site.id, index)}
+                          onClick={() => {}}
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -347,12 +380,7 @@ export default function SavedSitesPage() {
                             d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                           />
                         </svg>
-                        {site.location}{" "}
-                        {site.distance && (
-                          <span style={{ color: "#9E9E9E" }}>
-                            ({site.distance})
-                          </span>
-                        )}
+                        {site.location}
                       </div>
                     </div>
 
@@ -409,7 +437,8 @@ export default function SavedSitesPage() {
                           className={`p-1 ${
                             site.is_favorite ? "text-blue-500" : "text-gray-400"
                           }`}
-                          onClick={() => toggleFavorite(site.id, index)}
+                          // onClick={() => toggleFavorite(site.id, index)}
+                          onClick={() => {}}
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -527,7 +556,7 @@ export default function SavedSitesPage() {
                 </div>
 
                 {/* Actively Recruiting Ribbon */}
-                {site.activelyRecruiting && (
+                {site.activelyRecruiting && !site.recruitment_status && (
                   <div className="absolute right-0 md:right-20 lg:right-28 top-0 z-20">
                     <div
                       className="bg-orange-600 text-white text-label-xs text-bold px-3 py-2 mr-0 rounded-bl-lg rounded-br-lg h-[23px] flex items-center"
@@ -537,6 +566,27 @@ export default function SavedSitesPage() {
                     </div>
                   </div>
                 )}
+
+                {/* Recruitment Status Badge */}
+                {site.recruitment_status &&
+                  site.recruitment_status !== "Unknown" && (
+                    <div className="absolute right-0 md:right-20 lg:right-28 top-0 z-20">
+                      <div
+                        className={`text-white text-label-xs text-bold px-3 py-2 mr-0 rounded-bl-lg rounded-br-lg h-[23px] flex items-center ${
+                          site.recruitment_status === "Recruiting"
+                            ? "bg-orange-600"
+                            : site.recruitment_status === "Not Recruiting"
+                            ? "bg-gray-600"
+                            : site.recruitment_status === "Completed"
+                            ? "bg-blue-600"
+                            : "bg-orange-600"
+                        }`}
+                        style={{ padding: "8px 12px" }}
+                      >
+                        {site.recruitment_status}
+                      </div>
+                    </div>
+                  )}
 
                 {/* Expanded details */}
                 {expandedCards.includes(index) && (
@@ -640,6 +690,179 @@ export default function SavedSitesPage() {
                 )}
               </div>
             ))}
+
+            {/* Pagination Status Indicator */}
+            {totalSites > 0 && (
+              <div className="mt-6 text-center text-sm text-gray-600">
+                Showing {Math.min(currentPage * pageSize + 1, totalSites)} to{" "}
+                {Math.min((currentPage + 1) * pageSize, totalSites)} of{" "}
+                {totalSites} sites
+              </div>
+            )}
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="mt-4 flex justify-center">
+                <div className="inline-flex items-center rounded-md shadow-sm bg-white">
+                  {/* First page button */}
+                  <button
+                    onClick={() => handlePageChange(0)}
+                    disabled={currentPage === 0}
+                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-l-md ${
+                      currentPage === 0
+                        ? "text-gray-300 cursor-not-allowed"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                    }`}
+                  >
+                    <span className="sr-only">First</span>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M15.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 010 1.414zm-6 0a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 011.414 1.414L5.414 10l4.293 4.293a1 1 0 010 1.414z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </button>
+
+                  {/* Previous page button */}
+                  <button
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 0}
+                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
+                      currentPage === 0
+                        ? "text-gray-300 cursor-not-allowed"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                    }`}
+                  >
+                    <span className="sr-only">Previous</span>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </button>
+
+                  {/* Page number buttons */}
+                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                    // Logic to show current page and neighbors
+                    let pageNum;
+
+                    if (totalPages <= 5) {
+                      // If 5 or fewer pages, show all
+                      pageNum = i;
+                    } else if (currentPage < 3) {
+                      // If near the start
+                      pageNum = i;
+                    } else if (currentPage > totalPages - 3) {
+                      // If near the end
+                      pageNum = totalPages - 5 + i;
+                    } else {
+                      // In the middle
+                      pageNum = currentPage - 2 + i;
+                    }
+
+                    return (
+                      <button
+                        key={pageNum}
+                        onClick={() => handlePageChange(pageNum)}
+                        className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${
+                          currentPage === pageNum
+                            ? "bg-brand text-white z-10"
+                            : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                        }`}
+                      >
+                        {pageNum + 1}
+                      </button>
+                    );
+                  })}
+
+                  {/* Next page button */}
+                  <button
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages - 1}
+                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
+                      currentPage === totalPages - 1
+                        ? "text-gray-300 cursor-not-allowed"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                    }`}
+                  >
+                    <span className="sr-only">Next</span>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </button>
+
+                  {/* Last page button */}
+                  <button
+                    onClick={() => handlePageChange(totalPages - 1)}
+                    disabled={currentPage === totalPages - 1}
+                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-r-md ${
+                      currentPage === totalPages - 1
+                        ? "text-gray-300 cursor-not-allowed"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                    }`}
+                  >
+                    <span className="sr-only">Last</span>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M4.293 15.707a1 1 0 010-1.414L8.586 10 4.293 6.707a1 1 0 011.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0zm6 0a1 1 0 010-1.414L14.586 10l-4.293-3.293a1 1 0 011.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Page size selector */}
+            {totalSites > 10 && (
+              <div className="mt-4 flex justify-center items-center text-sm text-gray-600">
+                <span>Show</span>
+                <select
+                  value={pageSize}
+                  onChange={(e) => {
+                    const newSize = Number(e.target.value);
+                    setPageSize(newSize);
+                    fetchSavedSites(0, newSize);
+                  }}
+                  className="mx-2 p-1 border rounded"
+                >
+                  <option value="10">10</option>
+                  <option value="20">20 (Default)</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+                <span>per page</span>
+              </div>
+            )}
           </div>
         ) : (
           // Empty state when no saved sites
