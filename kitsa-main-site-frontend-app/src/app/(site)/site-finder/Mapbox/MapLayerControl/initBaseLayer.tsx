@@ -3,6 +3,7 @@ import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { MutableRefObject } from "react";
 import { createRoot } from "react-dom/client";
+import { toast } from "react-toastify";
 import SiteCardDetailModal from "./SiteCardDetailModal";
 
 // Type helper to convert GeoJSON Feature to app Feature
@@ -82,54 +83,9 @@ const popupState = {
   },
 };
 
-// Global state to track favorites
-const favoriteState = {
-  favorites: new Set<string>(),
-
-  // Toggle favorite status
-  toggleFavorite: (facilityId: string | number) => {
-    const id = facilityId.toString();
-    if (favoriteState.favorites.has(id)) {
-      favoriteState.favorites.delete(id);
-    } else {
-      favoriteState.favorites.add(id);
-    }
-    // Save to localStorage if available
-    if (typeof window !== "undefined" && window.localStorage) {
-      // Convert Set to Array using Array.from instead of spread operator
-      window.localStorage.setItem(
-        "facilityFavorites",
-        JSON.stringify(Array.from(favoriteState.favorites))
-      );
-    }
-    return favoriteState.favorites.has(id);
-  },
-
-  // Check if facility is favorited
-  isFavorite: (facilityId: string | number) => {
-    return favoriteState.favorites.has(facilityId.toString());
-  },
-
-  // Load favorites from localStorage
-  loadFavorites: () => {
-    if (typeof window !== "undefined" && window.localStorage) {
-      try {
-        const saved = window.localStorage.getItem("facilityFavorites");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          favoriteState.favorites = new Set(parsed);
-        }
-      } catch (e) {
-        console.warn("Error loading favorites from localStorage:", e);
-      }
-    }
-  },
-};
-
 // Initialize modal container and other global state
 if (typeof window !== "undefined") {
   modalState.init();
-  favoriteState.loadFavorites();
 
   // Make global functions available
   window.openFacilityModal = (
@@ -140,31 +96,111 @@ if (typeof window !== "undefined") {
     modalState.openModal(facilityId, facilityName, facilityData);
   };
 
-  window.toggleFacilityFavorite = (
+  window.toggleFacilityFavorite = async (
     facilityId: string | number,
     event: Event
   ) => {
     if (event) {
       event.stopPropagation();
     }
-    const isFavorite = favoriteState.toggleFavorite(facilityId);
 
-    // Find and update all relevant heart icons for this facility
+    // Find all relevant heart icons for this facility
     const heartButtons = document.querySelectorAll(
       `.favorite-button[data-facility-id="${facilityId}"]`
     );
+
+    // Get current favorite state from the first button's SVG fill attribute
+    const firstSvg = heartButtons[0]?.querySelector("svg");
+    const isFavorite = firstSvg && firstSvg.getAttribute("fill") !== "none";
+
+    // Show loading state
     heartButtons.forEach((button) => {
-      const svg = button.querySelector("svg");
-      if (svg) {
-        if (isFavorite) {
-          svg.setAttribute("fill", "#ed8936");
-          svg.setAttribute("stroke", "#ed8936");
-        } else {
-          svg.setAttribute("fill", "none");
-          svg.setAttribute("stroke", "currentColor");
+      button.classList.add("opacity-50");
+    });
+
+    try {
+      const user = localStorage.getItem("user-data");
+      const token = localStorage.getItem("auth-token");
+
+      // Use the global auth token set by initBaseLayer
+      if (!token) {
+        throw new Error("Authentication required");
+      }
+
+      // Make sure facilityId is a string first
+      const facilityIdStr = String(facilityId);
+      // Then try to parse it to an integer, or use the original value as a fallback
+      let siteId: number | string = parseInt(facilityIdStr);
+      // If parsing fails (NaN), use the original value
+      if (isNaN(siteId)) {
+        siteId = facilityIdStr;
+      }
+
+      // Call API to toggle favorite status
+      const response = await fetch("/api/user/saved-sites", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          user_id: user ? parseInt(JSON.parse(user).id) || 0 : 0,
+          site_id: siteId,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to update favorite status");
+      }
+
+      // Toggle the favorite status in the UI
+      const newFavoriteState = !isFavorite;
+
+      // Update all heart icons for this facility
+      heartButtons.forEach((button) => {
+        const svg = button.querySelector("svg");
+        if (svg) {
+          if (newFavoriteState) {
+            svg.setAttribute("fill", "#ed8936");
+            svg.setAttribute("stroke", "#ed8936");
+          } else {
+            svg.setAttribute("fill", "none");
+            svg.setAttribute("stroke", "currentColor");
+          }
+        }
+      });
+
+      // Reload the base layer to reflect the updated favorite status
+      // This assumes mapRef is accessible, if not, you'll need to expose it globally
+      if (window._mapboxInstance) {
+        // Check if the source exists first
+        if (window._mapboxInstance.getSource("base_layer")) {
+          // Remove existing layers
+          const layersToRemove = ["base_layer", "base_layer-outline"];
+          layersToRemove.forEach((layerId) => {
+            if (window._mapboxInstance.getLayer(layerId)) {
+              window._mapboxInstance.removeLayer(layerId);
+            }
+          });
+
+          // Then remove the source
+          window._mapboxInstance.removeSource("base_layer");
+
+          // Dispatch a custom event to trigger reloading facility data
+          window.dispatchEvent(new CustomEvent("reload-facility-data"));
         }
       }
-    });
+    } catch (error) {
+      console.error("Error toggling favorite:", error);
+      toast.error(
+        String(error) || "An error occurred while toggling favorite status"
+      );
+    } finally {
+      // Remove loading state
+      heartButtons.forEach((button) => {
+        button.classList.remove("opacity-50");
+      });
+    }
 
     return false; // Prevent default
   };
@@ -192,47 +228,54 @@ const createPopupContent = (
   feature: Feature,
   isMultiPoint = false,
   currentIndex = 0,
-  totalCount = 1
+  totalCount = 1,
+  userId?: string | number
 ): string => {
   // Extract properties (with fallbacks)
-  const name = feature.properties?.name || "Unknown Facility";
+  const name = feature.properties?.n || "Unknown Facility";
   const address = [
-    feature.properties?.city,
-    feature.properties?.state,
-    feature.properties?.zip,
+    feature.properties?.c,
+    feature.properties?.s,
+    feature.properties?.z,
   ]
     .filter(Boolean)
     .join(", ");
-  const featureId = feature.properties.kitsa_id || "unknown";
+  const siteId = feature.properties.i || "unknown";
 
   // Get all properties to pass to the modal
   const featureProperties = JSON.stringify(feature.properties || {})
     .replace(/"/g, "&quot;")
     .replace(/'/g, "\\'");
 
-  // Check if this facility is favorited
-  const isFavorite =
-    typeof window !== "undefined" && favoriteState.isFavorite(featureId);
-  const heartFill = isFavorite
-    ? 'fill="#ed8936" stroke="#ed8936"'
-    : 'fill="none" stroke="currentColor"';
+  // Default heart state (not favorite)
+  let heartFill = 'fill="none" stroke="currentColor"';
+  if (feature.properties.r && feature.properties.r !== "Unknown") {
+    heartFill = 'fill="#ed8936" stroke="#ed8936"';
+  }
 
   // Mock data for the statistics
-  const currentlyRecruiting = Math.floor(Math.random() * 10) + 1;
-  const sponsorRelationships = Math.floor(Math.random() * 20) + 5;
-  const conditions = Math.floor(Math.random() * 15) + 3;
-  const pastTrials = Math.floor(Math.random() * 30) + 10;
+  const currentlyRecruiting = feature.properties.x.split(",")[0];
+  const sponsorRelationships = feature.properties.x.split(",")[1];
+  const conditions = feature.properties.x.split(",")[2];
+  const pastTrials = feature.properties.x.split(",")[3];
 
   // Create HTML content for popup with Tailwind classes
   let content = `
-    <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50" data-facility-id="${featureId}" data-facility-name="${name}" onclick="window.openFacilityModal('${featureId}', '${name}', ${featureProperties})">
+    <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50" data-facility-id="${siteId}" data-facility-name="${name}" onclick="window.openFacilityModal('${siteId}', '${name}', ${featureProperties})">
       <div class="relative w-full h-32 overflow-hidden rounded-t-2xl">
         <img src="/images/FeaturedSites/sites-1.png" alt="${name}" class="w-full h-full object-cover" />
-        <div class="absolute top-3 left-3 bg-orange-600 text-white text-xs font-bold px-2 py-1 rounded-lg flex items-center h-6">
-          Actively Recruiting
-        </div>
+        ${
+          feature.properties.r &&
+          feature.properties.r !== "Unknown" &&
+          `<div class="absolute top-3 left-3 bg-orange-600 text-white text-xs font-bold px-2 py-1 rounded-lg flex items-center h-6">
+            ${feature.properties.r}
+          </div>`
+        }
         <div class="absolute top-3 right-3 flex gap-2 items-center h-6">
-          <button class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer shadow transition-all hover:bg-gray-50 hover:scale-105 favorite-button" data-facility-id="${featureId}" onclick="window.toggleFacilityFavorite('${featureId}', event)">
+          <button class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer shadow transition-all hover:bg-gray-50 hover:scale-105 favorite-button" data-facility-id="${siteId}" data-user-id="${
+    userId || 0
+  }" onclick="window.toggleFacilityFavorite('${siteId}', event)"
+          >
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" ${heartFill} stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
             </svg>
@@ -440,7 +483,7 @@ declare global {
     toggleFacilityFavorite: (
       facilityId: string | number,
       event: Event
-    ) => boolean;
+    ) => Promise<boolean>;
     closePopup: (event: Event) => boolean;
   }
 }
@@ -450,7 +493,9 @@ const initBaseLayer = (
   selectedFeatureRef: MutableRefObject<Feature | null>,
   setSelectedFeature: (feature: Feature | null) => void,
   tileEndpoint: string,
-  sourceLayerName: string
+  sourceLayerName: string,
+  userId?: string | number,
+  authToken?: string | null
 ): void => {
   if (!map.current) return;
 
@@ -509,9 +554,15 @@ const initBaseLayer = (
 
     // Add a vector tile source for the data
     try {
+      let tileUrl = tileEndpoint;
+      if (authToken) {
+        tileUrl = tileUrl.includes("?")
+          ? `${tileUrl}&auth=${encodeURIComponent(authToken)}`
+          : `${tileUrl}?auth=${encodeURIComponent(authToken)}`;
+      }
       map.current.addSource("base_layer", {
         type: "vector",
-        tiles: [tileEndpoint],
+        tiles: [tileUrl],
         minzoom: 3,
         maxzoom: 14,
       });
@@ -578,12 +629,12 @@ const initBaseLayer = (
       }
 
       // Set new selection
-      if (feature.properties?.id !== undefined) {
+      if (feature.properties?.i !== undefined) {
         try {
           map.current.setFeatureState(
             {
               source: "base_layer",
-              id: feature.properties.id,
+              id: feature.properties.i,
               sourceLayer: sourceLayerName,
             },
             { selected: true }
@@ -595,7 +646,7 @@ const initBaseLayer = (
 
       // Set the popup as pinned with this feature
       popupState.isPinned = true;
-      popupState.pinnedFeatureId = feature.properties?.id;
+      popupState.pinnedFeatureId = feature.properties?.i;
 
       // Extract coordinates from feature
       let coordinates: mapboxgl.LngLat | [number, number];
@@ -612,8 +663,8 @@ const initBaseLayer = (
         coordinates = e.lngLat;
       }
 
-      // Create and show popup for the clicked feature
-      const content = createPopupContent(feature);
+      // Create and show popup for the clicked feature with user ID
+      const content = createPopupContent(feature, false, 0, 1, userId);
 
       // Reset any existing popup
       if (popup.isOpen()) popup.remove();
@@ -671,12 +722,12 @@ const initBaseLayer = (
       const feature = convertToAppFeature(e.features[0]);
 
       // Set highlight state
-      if (feature.properties?.id !== undefined) {
+      if (feature.properties?.i !== undefined) {
         try {
           // Clear previous highlight if different feature
           if (
             currentHighlightedId !== undefined &&
-            currentHighlightedId !== feature.properties.id
+            currentHighlightedId !== feature.properties.i
           ) {
             map.current.setFeatureState(
               {
@@ -692,14 +743,14 @@ const initBaseLayer = (
           map.current.setFeatureState(
             {
               source: "base_layer",
-              id: feature.properties.id,
+              id: feature.properties.i,
               sourceLayer: sourceLayerName,
             },
             { highlight: true }
           );
 
           // Update tracking variable
-          currentHighlightedId = feature.properties.id;
+          currentHighlightedId = feature.properties.i;
         } catch (err) {
           console.warn("Error setting feature state:", err);
         }
@@ -711,7 +762,7 @@ const initBaseLayer = (
       // If a popup is pinned, don't show hover popup for other features
       if (
         popupState.isPinned &&
-        feature.properties?.id !== popupState.pinnedFeatureId
+        feature.properties?.i !== popupState.pinnedFeatureId
       ) {
         return;
       }
@@ -736,8 +787,8 @@ const initBaseLayer = (
           coordinates = e.lngLat;
         }
 
-        // Create and show popup
-        const content = createPopupContent(feature);
+        // Create and show popup with user ID
+        const content = createPopupContent(feature, false, 0, 1, userId);
 
         // Close any existing popup first
         if (popup.isOpen()) popup.remove();

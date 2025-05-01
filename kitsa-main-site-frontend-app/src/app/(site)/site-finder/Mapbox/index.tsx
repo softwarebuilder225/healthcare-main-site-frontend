@@ -15,6 +15,7 @@ import {
   isGeocoderAttachedToMap,
   setGeocoderAttachedToMap,
 } from "./service";
+import { useAuth } from "@/components/Contexts/AuthContext";
 
 const cancerTypes = [
   "Breast",
@@ -45,6 +46,8 @@ const Mapbox = ({
   setDrawerOpen,
   isMobile,
 }: MapboxProps) => {
+  const { user, token } = useAuth();
+
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const popupRef = useRef<mapboxgl.Popup | null>(null);
@@ -127,7 +130,9 @@ const Mapbox = ({
         selectedFeatureRef,
         setSelectedFeature,
         vectorTileEndpoint,
-        vectorTileSourceLayer
+        vectorTileSourceLayer,
+        user?.id,
+        token
       );
 
       // Additional check to ensure facility layer is visible
@@ -157,6 +162,8 @@ const Mapbox = ({
     setSelectedFeature,
     vectorTileEndpoint,
     vectorTileSourceLayer,
+    user,
+    token,
   ]);
 
   // Find facilities near the given coordinates
@@ -320,6 +327,27 @@ const Mapbox = ({
       loadFacilityData();
     }
   }, [mapLoaded, loadFacilityData]);
+
+  useEffect(() => {
+    const handleReloadFacilityData = () => {
+      console.log("Reloading facility data after favorite toggle");
+      // Reset the loaded flag
+      facilityDataLoadedRef.current = false;
+      // Reload facility data
+      loadFacilityData();
+    };
+
+    // Add the event listener
+    window.addEventListener("reload-facility-data", handleReloadFacilityData);
+
+    // Cleanup function
+    return () => {
+      window.removeEventListener(
+        "reload-facility-data",
+        handleReloadFacilityData
+      );
+    };
+  }, [loadFacilityData]);
 
   // Initial map setup
   useEffect(() => {

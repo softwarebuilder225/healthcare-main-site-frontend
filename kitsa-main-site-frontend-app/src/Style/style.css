@@ -114,6 +114,10 @@
   display: none;
 }
 
+.Toastify {
+  padding: 0 !important;
+}
+
 .main-section {
   background-image: url("/images/Sites/ark-banner-bg.jpg");
   background-size: cover; /* Ensures the image covers the entire section */

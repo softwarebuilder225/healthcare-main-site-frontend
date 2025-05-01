@@ -739,7 +739,7 @@ const Header: React.FC = () => {
           </div>
         </div>
       )}
-      {!isSiteFinder && !isAccountSettings && !isSavedSites && (
+      {!isAccountSettings && !isSavedSites && (
         <ToastContainer position="bottom-right" autoClose={5000} limit={3} />
       )}
     </header>
