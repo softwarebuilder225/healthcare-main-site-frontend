@@ -727,6 +727,44 @@ const Mapbox = ({
     [selectedCancerType]
   );
 
+  // Add event listener for map movement
+  useEffect(() => {
+    if (mapRef.current) {
+      const map = mapRef.current;
+      
+      // Update URL with map coordinates when map moves or zooms
+      const updateCoordinates = () => {
+        const center = map.getCenter();
+        const zoom = map.getZoom();
+        
+        // Get tile coordinates for the current view
+        const z = Math.floor(zoom);
+        const x = Math.floor((center.lng + 180) / 360 * Math.pow(2, z));
+        const y = Math.floor((1 - Math.log(Math.tan(center.lat * Math.PI / 180) + 1 / Math.cos(center.lat * Math.PI / 180)) / Math.PI) / 2 * Math.pow(2, z));
+        
+        // Update URL with these coordinates
+        const url = new URL(window.location.href);
+        url.searchParams.set('lng', center.lng.toFixed(6));
+        url.searchParams.set('lat', center.lat.toFixed(6));
+        url.searchParams.set('zoom', zoom.toFixed(2));
+        url.searchParams.set('z', z.toString());
+        url.searchParams.set('x', x.toString());
+        url.searchParams.set('y', y.toString());
+        window.history.replaceState({}, '', url.toString());
+      };
+      
+      // Add event listeners
+      map.on('moveend', updateCoordinates);
+      map.on('zoomend', updateCoordinates);
+      
+      // Cleanup
+      return () => {
+        map.off('moveend', updateCoordinates);
+        map.off('zoomend', updateCoordinates);
+      };
+    }
+  }, [mapRef.current]);
+
   return (
     <div className="relative h-full">
       <div

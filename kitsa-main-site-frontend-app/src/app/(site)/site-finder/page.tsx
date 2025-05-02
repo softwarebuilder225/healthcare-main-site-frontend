@@ -439,6 +439,25 @@ function SiteFinder() {
     window.dispatchEvent(searchEvent);
   };
 
+  // Add this function to update URL with map coordinates
+  const updateURLWithCoordinates = (
+    lng: number,
+    lat: number,
+    zoom: number,
+    z: number,
+    x: number,
+    y: number
+  ) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("lng", lng.toFixed(6));
+    url.searchParams.set("lat", lat.toFixed(6));
+    url.searchParams.set("zoom", zoom.toFixed(2));
+    url.searchParams.set("z", z.toString());
+    url.searchParams.set("x", x.toString());
+    url.searchParams.set("y", y.toString());
+    window.history.replaceState({}, "", url.toString());
+  };
+
   const positionStyles = getPositionStyles();
 
   return (
@@ -510,15 +529,74 @@ function SiteFinder() {
             onClick={() => {
               // Toggle list modal
               const newShowListModal = !showListModal;
-              setShowListModal(newShowListModal);
 
-              // If we're showing the list modal, dispatch an event after a short delay
-              // to ensure the component is mounted and ready
+              console.log('RRRRRRRRRRRRRRRRRR', showListModal)
+              
+              // If we're showing the list modal (switching from map to list view)
               if (newShowListModal) {
+                // Update URL with current map view before switching to list view
+                if (mapRef.current) {
+                  const map = mapRef.current;
+                  const center = map.getCenter();
+                  const zoom = map.getZoom();
+
+                  // Get tile coordinates for the current view
+                  const z = Math.floor(zoom);
+                  const x = Math.floor(
+                    ((center.lng + 180) / 360) * Math.pow(2, z)
+                  );
+                  const y = Math.floor(
+                    (1 -
+                      Math.log(
+                        Math.tan(center.lat * Math.PI / 180) +
+                          1 / Math.cos(center.lat * Math.PI / 180)
+                      ) /
+                        Math.PI) /
+                      2 *
+                      Math.pow(2, z)
+                  );
+
+                  // Update URL with these coordinates
+                  updateURLWithCoordinates(
+                    center.lng,
+                    center.lat,
+                    zoom,
+                    z,
+                    x,
+                    y
+                  );
+                }
+
                 setTimeout(() => {
                   window.dispatchEvent(new CustomEvent("listview-shown"));
                 }, 100);
               }
+              // If we're showing the map view (switching from list to map)
+              else {
+                // Remove map coordinates from URL when switching to map view
+                const url = new URL(window.location.href);
+                url.searchParams.delete('lng');
+                url.searchParams.delete('lat');
+                url.searchParams.delete('zoom');
+                url.searchParams.delete('z');
+                url.searchParams.delete('x');
+                url.searchParams.delete('y');
+                window.history.replaceState({}, '', url.toString());
+                
+                console.log("Map coordinates removed from URL");
+              }
+              
+              // Set the state AFTER updating the URL
+              setShowListModal(newShowListModal);
+              
+              // Dispatch the appropriate event after a short delay
+              setTimeout(() => {
+                if (newShowListModal) {
+                  window.dispatchEvent(new CustomEvent('listview-shown'));
+                } else {
+                  window.dispatchEvent(new CustomEvent('mapview-shown'));
+                }
+              }, 100);
             }}
           >
             {!showListModal ? (

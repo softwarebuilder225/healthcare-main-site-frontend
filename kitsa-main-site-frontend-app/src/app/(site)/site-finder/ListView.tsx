@@ -219,19 +219,21 @@ function ListView({
   const [sites, setSites] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
-  const [expandedCards, setExpandedCards] = useState<number[]>([]);
   const [openMenu, setOpenMenu] = useState<number | null>(null);
   const dropdownRefs = useRef<Record<number, HTMLDivElement | null>>({});
-  const [countryValue, setCountryValue] = useState<any>(null);
-  const [stateValue, setStateValue] = useState<string>("");
 
   // Local state for form fields
-  const [localSearchQuery, setLocalSearchQuery] = useState(searchQuery);
   const [localCondition, setLocalCondition] = useState(condition);
   const [localSponsor, setLocalSponsor] = useState(sponsorFilter);
   const [localLocationType, setLocalLocationType] =
     useState(locationFilterType);
   const [localLocation, setLocalLocation] = useState(locationValue);
+
+  // Add pagination state variables
+  const [currentPage, setCurrentPage] = useState<number>(0);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(20);
+  const [totalSites, setTotalSites] = useState<number>(0);
 
   // Add useEffect to populate form fields from URL parameters when ListView opens
   useEffect(() => {
@@ -254,7 +256,6 @@ function ListView({
       url.searchParams.get("location_value") || locationValue;
 
     // Update local form state with URL values or prop values
-    setLocalSearchQuery(queryParam);
     setLocalCondition(conditionParam);
     setLocalSponsor(sponsorParam);
 
@@ -273,11 +274,13 @@ function ListView({
     if (queryParam || conditionParam || sponsorParam || locationValueParam) {
       console.log("Fetching sites with URL parameters");
     }
+
+    // Initial data fetch - only do this once on mount
+    fetchSites();
   }, []); // Run once when component mounts
 
   // Add an effect to sync props to local state when they change
   useEffect(() => {
-    setLocalSearchQuery(searchQuery);
     setLocalCondition(condition);
     setLocalSponsor(sponsorFilter);
     setLocalLocationType(locationFilterType);
@@ -306,7 +309,6 @@ function ListView({
         url.searchParams.get("location_value") || locationValue;
 
       // Update local form state
-      setLocalSearchQuery(queryParam);
       setLocalCondition(conditionParam);
       setLocalSponsor(sponsorParam);
 
@@ -320,7 +322,13 @@ function ListView({
       }
 
       setLocalLocation(locationValueParam);
-      // If we have any filter values, fetch sites with these filters
+      
+      // Clear any existing data to show loading state
+      setSites([]);
+      setLoading(true);
+      
+      // Fetch sites with these filters
+      fetchSites();
     };
 
     // Listen for the custom event that indicates the list view has been shown
@@ -337,96 +345,122 @@ function ListView({
     locationValue,
   ]);
 
-  // Effect to fetch sites based on filter props
-  useEffect(() => {
-    const fetchSites = async () => {
-      setLoading(true);
-      try {
-        // Build filters object based on props
-        const filters: any = {};
+  // Update the fetchSites function to include pagination
+  const fetchSites = async (page = currentPage, limit = pageSize) => {
+    setLoading(true);
+    try {
+      // Get current map coordinates from URL or props
+      const url = new URL(window.location.href);
+      const z = url.searchParams.get("z");
+      const x = url.searchParams.get("x");
+      const y = url.searchParams.get("y");
 
-        if (searchQuery) {
-          filters.nlq = searchQuery;
-        }
+      // Build API endpoint with all filter parameters
+      let apiUrl = `/api/sites/list?`;
+      const params = new URLSearchParams();
 
-        if (condition) {
-          filters.conditions = condition;
-        }
+      // Add pagination parameters
+      params.append("page", page.toString());
+      params.append("limit", limit.toString());
+      params.append("sort_by", "name");
+      params.append("sort_dir", "asc");
 
-        if (sponsorFilter) {
-          filters.sponsors = sponsorFilter;
-        }
-
-        if (locationValue) {
-          if (locationFilterType === "city") {
-            filters.city = locationValue;
-          } else if (locationFilterType === "state") {
-            filters.state = locationValue;
-          } else if (locationFilterType === "zip") {
-            filters.zip = locationValue;
-          }
-        }
-
-        // Here you would call your API with the filters
-        console.log("Fetching sites with filters:", filters);
-
-        // For now, simulate filtering on the mock data
-        let filteredSites = [...mockSites];
-
-        // Apply filters to the mock data
-        if (searchQuery) {
-          filteredSites = filteredSites.filter(
-            (site) =>
-              site.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-              site.location.toLowerCase().includes(searchQuery.toLowerCase())
-          );
-        }
-
-        if (condition) {
-          filteredSites = filteredSites.filter(
-            (site) =>
-              site.conditions &&
-              site.conditions.some((c: string) =>
-                c.toLowerCase().includes(condition.toLowerCase())
-              )
-          );
-        }
-
-        if (sponsorFilter) {
-          filteredSites = filteredSites.filter(
-            (site) =>
-              site.sponsors &&
-              site.sponsors.some((s: string) =>
-                s.toLowerCase().includes(sponsorFilter.toLowerCase())
-              )
-          );
-        }
-
-        if (locationValue) {
-          if (locationFilterType === "city") {
-            filteredSites = filteredSites.filter((site) =>
-              site.location.toLowerCase().includes(locationValue.toLowerCase())
-            );
-          }
-          // Add state and ZIP filters similarly
-        }
-
-        setSites(filteredSites);
-      } catch (error) {
-        console.error("Error fetching sites:", error);
-      } finally {
-        setLoading(false);
+      // Add current map coordinates if available
+      if (z && x && y) {
+        params.append("z", z);
+        params.append("x", x);
+        params.append("y", y);
       }
-    };
 
-    fetchSites();
-  }, [
-    searchQuery,
-    condition,
-    sponsorFilter,
-    locationFilterType,
-    locationValue,
-  ]);
+      // Add search query if it exists
+      if (searchQuery) {
+        params.append("nlq", searchQuery);
+      }
+
+      // Add condition if it exists
+      if (condition) {
+        params.append("conditions", condition);
+      }
+
+      // Add sponsor if it exists
+      if (sponsorFilter) {
+        params.append("sponsors", sponsorFilter);
+      }
+
+      // Add location filters if they exist
+      if (locationValue) {
+        if (locationFilterType === "city") {
+          params.append("city", locationValue);
+        } else if (locationFilterType === "state") {
+          params.append("state", locationValue);
+        } else if (locationFilterType === "zip") {
+          params.append("zip", locationValue);
+        }
+      }
+
+      // Complete the API URL
+      apiUrl += params.toString();
+
+      console.log("Fetching sites with URL:", apiUrl);
+
+      // Make the API request to our new endpoint
+      const response = await fetch(apiUrl);
+      const result = await response.json();
+
+      // Check if the request was successful (note: API returns lowercase "success", not "SUCCESS")
+      if (result.status === "success" && result.data) {
+        console.log("API returned data:", result.data);
+
+        // Extract sites from the response - use the formattedLocation if available
+        const fetchedSites = result.data.sites.map((site: any) => ({
+          id: site.id,
+          kitsa_id: site.kitsa_id,
+          name: site.name,
+          location: site.formattedLocation || `${site.city || ""}, ${site.state || ""}`,
+          distance: "N/A", // Calculate distance if needed
+          image: "/images/mock-default.png", // Default image
+          activeTrials: site.recruiting_trials_count || 0,
+          pastTrials: (site.total_trials_count || 0),
+          activelyRecruiting: site.recruitment_status === "Recruiting",
+          conditions: [], // API doesn't provide detailed conditions yet
+          sponsors: [], // API doesn't provide detailed sponsors yet
+          email: "", // Contact info not available yet
+          phone: "", // Contact info not available yet
+          address: site.address,
+          city: site.city,
+          state: site.state,
+          zip: site.zip,
+          country: site.country,
+          latitude: site.latitude,
+          longitude: site.longitude,
+        }));
+
+        setSites(fetchedSites);
+
+        // Save pagination info for later use
+        setTotalSites(result.data.total || 0);
+        setTotalPages(result.data.total_pages || 1);
+        setCurrentPage(result.data.page || 0);
+      } else {
+        // Handle error in response
+        console.error("API error:", result.message);
+        setSites([]);
+      }
+    } catch (error) {
+      console.error("Error fetching sites:", error);
+      setSites([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle page change
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 0 && newPage < totalPages) {
+      setCurrentPage(newPage);
+      fetchSites(newPage, pageSize);
+    }
+  };
 
   // Effect to handle click outside
   useEffect(() => {
@@ -551,23 +585,6 @@ function ListView({
       ...base,
       color: "#9CA3AF",
     }),
-  };
-
-  const handleCountryChange = (option: any) => {
-    setCountryValue(option);
-  };
-
-  const handleStateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setStateValue(e.target.value);
-  };
-
-  // Toggle card expansion
-  const toggleExpand = (index: number) => {
-    if (expandedCards.includes(index)) {
-      setExpandedCards(expandedCards.filter((i) => i !== index));
-    } else {
-      setExpandedCards([...expandedCards, index]);
-    }
   };
 
   // Toggle dropdown menu
@@ -714,10 +731,11 @@ function ListView({
             setSponsorFilter(localSponsor);
             setLocationFilterType(localLocationType);
             setLocationValue(localLocation);
-
-            // Then apply filters
+            
+            // Then apply filters - always reset to first page when applying new filters
+            setCurrentPage(0);
             applyFilters();
-
+            
             // Close filter drawer if on mobile
             if (typeof setShowMobileFilters === "function") {
               setShowMobileFilters(false);
@@ -778,7 +796,11 @@ function ListView({
           <NLQFilter
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
-            onSubmit={() => {}}
+            onSubmit={(query) => {
+              setSearchQuery(query);
+              setCurrentPage(0); // Reset to first page
+              applyFilters();
+            }}
             fullwidth={true}
           />
         </div>
@@ -912,7 +934,7 @@ function ListView({
                                 </svg>
                               </button>
                             </div>
-                            {/* Dropdown menu - UPDATED WITH BORDER */}
+                            {/* Dropdown menu */}
                             {openMenu === index && (
                               <div
                                 ref={setDropdownRef(index)}
@@ -970,6 +992,48 @@ function ListView({
                             <span className="text-gray-500 ml-1 whitespace-nowrap">
                               ({site.distance})
                             </span>
+                          </div>
+
+                          {/* Contacts Section - Always visible */}
+                          <div className="flex items-center space-x-4 mt-2">
+                            {site.email && (
+                              <div className="flex items-center text-body-sm text-secondary-900">
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-4 w-4 mr-1 flex-shrink-0"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                                  />
+                                </svg>
+                                <span className="truncate">{site.email}</span>
+                              </div>
+                            )}
+                            {site.phone && (
+                              <div className="flex items-center text-body-sm text-secondary-900">
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-4 w-4 mr-1 flex-shrink-0"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                                  />
+                                </svg>
+                                {site.phone}
+                              </div>
+                            )}
                           </div>
                         </div>
 
@@ -1061,7 +1125,7 @@ function ListView({
                                 </svg>
                               </button>
 
-                              {/* Dropdown menu - UPDATED WITH BORDER */}
+                              {/* Dropdown menu */}
                               {openMenu === index && (
                                 <div
                                   ref={setDropdownRef(index)}
@@ -1082,62 +1146,14 @@ function ListView({
                             </div>
                           </div>
 
-                          {/* Expand/Collapse button - Desktop */}
-                          <button
-                            className="text-gray-500 p-1"
-                            onClick={() => toggleExpand(index)}
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className={`h-6 w-6 transform ${
-                                expandedCards.includes(index)
-                                  ? "rotate-180"
-                                  : ""
-                              }`}
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M19 9l-7 7-7-7"
-                              />
-                            </svg>
-                          </button>
+                          {/* View Details Button - Desktop */}
+                          <Link href="#" className="block">
+                            <button className="py-1 px-4 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 text-sm font-medium transition-colors">
+                              View Site Details
+                            </button>
+                          </Link>
                         </div>
                       </div>
-                    </div>
-
-                    {/* Mobile Expand button - outside of main flex container */}
-                    <div className="flex md:hidden justify-center border-t border-gray-100 py-2">
-                      <button
-                        className="text-gray-500 flex items-center justify-center w-full"
-                        onClick={() => toggleExpand(index)}
-                      >
-                        <span className="mr-1 text-sm">
-                          {expandedCards.includes(index)
-                            ? "Hide Details"
-                            : "Show Details"}
-                        </span>
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className={`h-5 w-5 transform ${
-                            expandedCards.includes(index) ? "rotate-180" : ""
-                          }`}
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M19 9l-7 7-7-7"
-                          />
-                        </svg>
-                      </button>
                     </div>
 
                     {/* Actively Recruiting Ribbon - Adjusted for mobile */}
@@ -1154,110 +1170,189 @@ function ListView({
                         </div>
                       </div>
                     )}
-
-                    {/* Expanded details - Modified to be responsive */}
-                    {expandedCards.includes(index) && (
-                      <div className="px-3 md:px-4 pb-4 pt-2 border-t border-gray-100">
-                        <div className="space-y-4">
-                          {/* Contacts Section with Icons and View Details Button */}
-                          <div className="flex flex-col md:flex-row md:justify-between md:items-start">
-                            <div className="mb-4 md:mb-0">
-                              <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                                Contacts:
-                              </h3>
-                              {site.email && (
-                                <div className="flex items-center text-body-sm font-medium text-secondary-900 mb-2">
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-4 w-4 mr-2 flex-shrink-0"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                                    />
-                                  </svg>
-                                  <span className="truncate">{site.email}</span>
-                                </div>
-                              )}
-                              {site.phone && (
-                                <div className="flex items-center text-body-sm font-medium text-secondary-900">
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-4 w-4 mr-2 flex-shrink-0"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                                    />
-                                  </svg>
-                                  {site.phone}
-                                </div>
-                              )}
-                              {!site.email && !site.phone && (
-                                <p className="text-body-sm text-secondary-900">
-                                  No contact information available
-                                </p>
-                              )}
-                            </div>
-
-                            {/* View Details Button - Adjusted for mobile */}
-                            <Link href="#" className="block w-full md:w-auto">
-                              <button className="w-full md:w-auto py-2 md:py-1 px-4 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 text-sm font-medium transition-colors">
-                                View Site Details
-                              </button>
-                            </Link>
-                          </div>
-
-                          {/* Conditions Section */}
-                          <div>
-                            <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                              Conditions:
-                            </h3>
-                            {site.conditions && site.conditions.length > 0 ? (
-                              <div className="overflow-x-auto pb-2">
-                                <ChipItems items={site.conditions} />
-                              </div>
-                            ) : (
-                              <p className="text-body-sm text-secondary-900">
-                                No conditions specified
-                              </p>
-                            )}
-                          </div>
-
-                          {/* Sponsors Section */}
-                          <div>
-                            <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                              Sponsors Worked for:
-                            </h3>
-
-                            {site.sponsors && site.sponsors.length > 0 ? (
-                              <div className="overflow-x-auto pb-2">
-                                <ChipItems
-                                  items={site.sponsors}
-                                  chipColor="warning"
-                                />
-                              </div>
-                            ) : (
-                              <p className="text-body-sm font-medium text-secondary-900 break-words">
-                                No sponsors listed
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    )}
                   </div>
                 ))}
+              </div>
+            )}
+          </div>
+
+          {/* Pagination wrapper - positioned to the right */}
+          <div className="mt-4 mb-6 flex flex-col items-end">
+            {/* Pagination Status Indicator */}
+            {totalSites > 0 && (
+              <div className="mb-2 text-sm text-gray-600">
+                Showing {Math.min(currentPage * pageSize + 1, totalSites)} to{" "}
+                {Math.min((currentPage + 1) * pageSize, totalSites)} of{" "}
+                {totalSites} Sites
+              </div>
+            )}
+
+            {/* Pagination Controls */}
+            {totalPages > 1 && (
+              <div className="flex items-center">
+                {/* Page size selector */}
+                {totalSites > 10 && (
+                  <div className="flex items-center text-sm text-gray-600 mr-4">
+                    <span>Show</span>
+                    <select
+                      value={pageSize}
+                      onChange={(e) => {
+                        const newSize = Number(e.target.value);
+                        setPageSize(newSize);
+                        fetchSites(0, newSize);
+                      }}
+                      className="mx-2 p-1 border rounded"
+                    >
+                      <option value="10">10</option>
+                      <option value="20">20</option>
+                      <option value="30">30</option>
+                      <option value="50">50</option>
+                      <option value="100">100</option>
+                    </select>
+                    <span>per page</span>
+                  </div>
+                )}
+
+                <div className="inline-flex items-center rounded-md shadow-sm bg-white">
+                  {/* First page button */}
+                  <button
+                    onClick={() => handlePageChange(0)}
+                    disabled={currentPage === 0}
+                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-l-md ${
+                      currentPage === 0
+                        ? "text-gray-300 cursor-not-allowed"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                    }`}
+                  >
+                    <span className="sr-only">First</span>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M15.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 010 1.414zm-6 0a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 011.414 1.414L5.414 10l4.293 4.293a1 1 0 010 1.414z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </button>
+
+                  {/* Previous page button */}
+                  <button
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 0}
+                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
+                      currentPage === 0
+                        ? "text-gray-300 cursor-not-allowed"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                    }`}
+                  >
+                    <span className="sr-only">Previous</span>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </button>
+
+                  {/* Page number buttons */}
+                  {Array.from({ length: Math.min(3, totalPages) }, (_, i) => {
+                    // Logic to show current page and neighbors
+                    let pageNum;
+
+                    if (totalPages <= 3) {
+                      // If 3 or fewer pages, show all
+                      pageNum = i;
+                    } else if (currentPage < 2) {
+                      // If near the start
+                      pageNum = i;
+                    } else if (currentPage > totalPages - 2) {
+                      // If near the end
+                      pageNum = totalPages - 3 + i;
+                    } else {
+                      // In the middle
+                      pageNum = currentPage - 1 + i;
+                    }
+
+                    return (
+                      <button
+                        key={pageNum}
+                        onClick={() => handlePageChange(pageNum)}
+                        className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${
+                          currentPage === pageNum
+                            ? "bg-brand text-white z-10"
+                            : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                        }`}
+                      >
+                        {pageNum + 1}
+                      </button>
+                    );
+                  })}
+
+                  {/* Next page button */}
+                  <button
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages - 1}
+                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
+                      currentPage === totalPages - 1
+                        ? "text-gray-300 cursor-not-allowed"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                    }`}
+                  >
+                    <span className="sr-only">Next</span>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M7.293 14.707a1 1 0 010-1.414L10.586 10l-3.293-3.293a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </button>
+
+                  {/* Last page button */}
+                  <button
+                    onClick={() => handlePageChange(totalPages - 1)}
+                    disabled={currentPage === totalPages - 1}
+                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-r-md ${
+                      currentPage === totalPages - 1
+                        ? "text-gray-300 cursor-not-allowed"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                    }`}
+                  >
+                    <span className="sr-only">Last</span>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M4.293 15.707a1 1 0 010-1.414L8.586 10 4.293 6.707a1 1 0 011.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"
+                        clipRule="evenodd"
+                      />
+                      <path
+                        fillRule="evenodd"
+                        d="M10.293 15.707a1 1 0 010-1.414L14.586 10l-4.293-3.293a1 1 0 011.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </button>
+                </div>
               </div>
             )}
           </div>
