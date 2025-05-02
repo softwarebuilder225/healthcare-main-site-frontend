@@ -29,15 +29,16 @@ function SiteFinder() {
   const [layerName, setLayerName] = useState<string | undefined>("");
   const [layerData, setLayerData] = useState<LayerData>({});
   const [layerFullData, setLayerFullData] = useState<LayerData>({});
-  
+
   // Filter states - managed at parent level for synchronization
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [condition, setCondition] = useState<string>("");
   const [sponsorFilter, setSponsorFilter] = useState<string>("");
-  const [locationFilterType, setLocationFilterType] = useState<'city' | 'state' | 'zip'>('state');
+  const [locationFilterType, setLocationFilterType] = useState<
+    "city" | "state" | "zip"
+  >("state");
   const [locationValue, setLocationValue] = useState<string>("");
-  const [studyPhase, setStudyPhase] = useState<string>("");
-  
+
   // Other existing states
   const [isMobile, setIsMobile] = useState<boolean>(false);
   const [mapReady, setMapReady] = useState<boolean>(false);
@@ -57,39 +58,38 @@ function SiteFinder() {
   const loadFiltersFromURL = () => {
     // Get URL parameters
     const params = new URLSearchParams(window.location.search);
-    
+
     // Get filter values from URL
-    const queryParam = params.get('q');
-    const conditionParam = params.get('condition');
-    const sponsorParam = params.get('sponsor');
-    const locationTypeParam = params.get('location_type') as 'city' | 'state' | 'zip' | null;
-    const locationValueParam = params.get('location_value');
-    const studyPhaseParam = params.get('study_phase');
-    
+    const queryParam = params.get("q");
+    const conditionParam = params.get("condition");
+    const sponsorParam = params.get("sponsor");
+    const locationTypeParam = params.get("location_type") as
+      | "city"
+      | "state"
+      | "zip"
+      | null;
+    const locationValueParam = params.get("location_value");
+
     // Set state based on URL parameters if they exist
     if (queryParam) {
       setSearchQuery(queryParam);
     }
-    
+
     if (conditionParam) {
       setCondition(conditionParam);
     }
-    
+
     if (sponsorParam) {
       setSponsorFilter(sponsorParam);
     }
-    
+
     if (locationTypeParam && locationValueParam) {
-      setLocationFilterType(locationTypeParam as 'city' | 'state' | 'zip');
+      setLocationFilterType(locationTypeParam as "city" | "state" | "zip");
       setLocationValue(locationValueParam);
     }
-    
-    if (studyPhaseParam) {
-      setStudyPhase(studyPhaseParam);
-    }
-    
+
     // If any filter was applied, trigger the filter application
-    if (queryParam || conditionParam || sponsorParam || locationValueParam || studyPhaseParam) {
+    if (queryParam || conditionParam || sponsorParam || locationValueParam) {
       console.log("Loaded filters from URL parameters");
       // Use a slight delay to ensure the state has been updated
       setTimeout(() => {
@@ -110,10 +110,10 @@ function SiteFinder() {
       // Load filters from URL when user navigates with browser back/forward buttons
       loadFiltersFromURL();
     };
-    
-    window.addEventListener('popstate', handlePopState);
+
+    window.addEventListener("popstate", handlePopState);
     return () => {
-      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener("popstate", handlePopState);
     };
   }, []);
 
@@ -123,14 +123,14 @@ function SiteFinder() {
     // This prevents maintaining state across refreshes if not intended
     const params = new URLSearchParams(window.location.search);
     const query = params.get("q");
-    
+
     if (query && query.trim() !== "") {
       setSearchQuery(query);
-      
+
       // Dispatch event for the search but after a slight delay to ensure map is ready
       setTimeout(() => {
-        const searchEvent = new CustomEvent('nlq-search-query', {
-          detail: { nlq: query }
+        const searchEvent = new CustomEvent("nlq-search-query", {
+          detail: { nlq: query },
         });
         window.dispatchEvent(searchEvent);
       }, 1500);
@@ -146,17 +146,17 @@ function SiteFinder() {
     if (searchQuery.trim() === "") {
       // If search query is empty, remove it from URL
       const url = new URL(window.location.href);
-      if (url.searchParams.has('q')) {
-        url.searchParams.delete('q');
-        window.history.replaceState({}, '', url.toString());
+      if (url.searchParams.has("q")) {
+        url.searchParams.delete("q");
+        window.history.replaceState({}, "", url.toString());
       }
       return;
     }
-    
+
     // Update URL without page navigation for non-empty queries
     const url = new URL(window.location.href);
-    url.searchParams.set('q', searchQuery);
-    window.history.replaceState({}, '', url.toString());
+    url.searchParams.set("q", searchQuery);
+    window.history.replaceState({}, "", url.toString());
   }, [searchQuery]);
 
   // Check if the screen is mobile-sized
@@ -241,6 +241,18 @@ function SiteFinder() {
     };
   }, [showListModal]);
 
+  // Add an effect to synchronize filter values when toggling between views
+  useEffect(() => {
+    // This effect runs when showListModal changes (switching between map and list views)
+    if (showListModal) {
+      console.log("Switched to List View - synchronizing filters");
+      // Dispatch event to notify ListView to sync with current URL parameters
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent("listview-shown"));
+      }, 100);
+    }
+  }, [showListModal]);
+
   const closeDrawer = () => {
     setOpen(false);
   };
@@ -299,47 +311,40 @@ function SiteFinder() {
   const updateURLWithFilters = () => {
     // Create a new URL object from the current location
     const url = new URL(window.location.href);
-    
+
     // Update URL with search query if it exists
     if (searchQuery.trim()) {
-      url.searchParams.set('q', searchQuery);
+      url.searchParams.set("q", searchQuery);
     } else {
-      url.searchParams.delete('q');
+      url.searchParams.delete("q");
     }
-    
+
     // Update URL with condition if it exists
     if (condition.trim()) {
-      url.searchParams.set('condition', condition);
+      url.searchParams.set("condition", condition);
     } else {
-      url.searchParams.delete('condition');
+      url.searchParams.delete("condition");
     }
-    
+
     // Update URL with sponsor if it exists
     if (sponsorFilter.trim()) {
-      url.searchParams.set('sponsor', sponsorFilter);
+      url.searchParams.set("sponsor", sponsorFilter);
     } else {
-      url.searchParams.delete('sponsor');
+      url.searchParams.delete("sponsor");
     }
-    
+
     // Update URL with location information if it exists
     if (locationValue.trim()) {
-      url.searchParams.set('location_type', locationFilterType);
-      url.searchParams.set('location_value', locationValue);
+      url.searchParams.set("location_type", locationFilterType);
+      url.searchParams.set("location_value", locationValue);
     } else {
-      url.searchParams.delete('location_type');
-      url.searchParams.delete('location_value');
+      url.searchParams.delete("location_type");
+      url.searchParams.delete("location_value");
     }
-    
-    // Update URL with study phase if it exists
-    if (studyPhase.trim()) {
-      url.searchParams.set('study_phase', studyPhase);
-    } else {
-      url.searchParams.delete('study_phase');
-    }
-    
+
     // Update browser history without reloading the page
-    window.history.replaceState({}, '', url.toString());
-    
+    window.history.replaceState({}, "", url.toString());
+
     console.log("Updated URL with filters:", url.toString());
   };
 
@@ -347,47 +352,42 @@ function SiteFinder() {
   const applyFilters = () => {
     handleApplyFilters();
   };
-  
+
   // Modify the handleApplyFilters function to update URL parameters
   const handleApplyFilters = () => {
     // Create filter object
     const filterData: any = {};
-    
+
     // Add condition filter if provided
     if (condition.trim()) {
       filterData.conditions = condition.trim();
     }
-    
+
     // Add sponsor filter if provided
     if (sponsorFilter.trim()) {
       filterData.sponsors = sponsorFilter.trim();
     }
-    
+
     // Add location filter if provided
     if (locationValue.trim()) {
-      if (locationFilterType === 'city') {
+      if (locationFilterType === "city") {
         filterData.city = locationValue.trim();
-      } else if (locationFilterType === 'state') {
+      } else if (locationFilterType === "state") {
         filterData.state = locationValue.trim();
-      } else if (locationFilterType === 'zip') {
+      } else if (locationFilterType === "zip") {
         filterData.zip = locationValue.trim();
       }
     }
-    
-    // Add study phase if provided
-    if (studyPhase.trim()) {
-      filterData.study_phase = studyPhase.trim();
-    }
-    
+
     // Log the filters being applied
     console.log("Applying filters:", filterData);
-    
+
     // Update URL with current filter values
     updateURLWithFilters();
-    
+
     // Dispatch an event to apply all filters
-    const filterEvent = new CustomEvent('apply-filters', {
-      detail: filterData
+    const filterEvent = new CustomEvent("apply-filters", {
+      detail: filterData,
     });
     window.dispatchEvent(filterEvent);
   };
@@ -400,21 +400,20 @@ function SiteFinder() {
     setSponsorFilter("");
     setLocationFilterType("state");
     setLocationValue("");
-    setStudyPhase("");
-    
+
     // Update the URL to remove all filter parameters
     const url = new URL(window.location.href);
-    url.searchParams.delete('q');
-    url.searchParams.delete('condition');
-    url.searchParams.delete('sponsor');
-    url.searchParams.delete('location_type');
-    url.searchParams.delete('location_value');
-    url.searchParams.delete('study_phase');
-    window.history.replaceState({}, '', url.toString());
-    
+    url.searchParams.delete("q");
+    url.searchParams.delete("condition");
+    url.searchParams.delete("sponsor");
+    url.searchParams.delete("location_type");
+    url.searchParams.delete("location_value");
+    url.searchParams.delete("study_phase");
+    window.history.replaceState({}, "", url.toString());
+
     // Dispatch event to clear filters
-    window.dispatchEvent(new CustomEvent('filters-cleared'));
-    
+    window.dispatchEvent(new CustomEvent("filters-cleared"));
+
     console.log("Cleared all filters and URL parameters");
   };
 
@@ -424,18 +423,18 @@ function SiteFinder() {
     if (!query.trim()) {
       return;
     }
-    
+
     // Set the search query in component state
     setSearchQuery(query);
-    
+
     // Update the URL with the search query
     const url = new URL(window.location.href);
-    url.searchParams.set('q', query);
-    window.history.replaceState({}, '', url.toString());
+    url.searchParams.set("q", query);
+    window.history.replaceState({}, "", url.toString());
 
     // Dispatch an event specifically for NLQ search
-    const searchEvent = new CustomEvent('nlq-search-query', {
-      detail: { nlq: query }
+    const searchEvent = new CustomEvent("nlq-search-query", {
+      detail: { nlq: query },
     });
     window.dispatchEvent(searchEvent);
   };
@@ -481,7 +480,6 @@ function SiteFinder() {
           sponsorFilter={sponsorFilter}
           locationFilterType={locationFilterType}
           locationValue={locationValue}
-          studyPhase={studyPhase}
           setSearchQuery={setSearchQuery}
           setCondition={setCondition}
           setSponsorFilter={setSponsorFilter}
@@ -497,23 +495,30 @@ function SiteFinder() {
         className="fixed top-[73px] left-[150px] right-[250px]"
         style={{ zIndex: 20 }}
       >
-        <NLQFilter 
-          searchQuery={searchQuery} 
-          setSearchQuery={setSearchQuery} 
+        <NLQFilter
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
           onSubmit={handleQuerySearchSubmit}
         />
       </div>
 
       {/* Toggle component between map and list */}
-      <div 
-        className="fixed bottom-6 md:bottom-12 left-0 right-0 z-50 pointer-events-none"
-      >
+      <div className="fixed bottom-6 md:bottom-12 left-0 right-0 z-50 pointer-events-none">
         <div className="flex justify-center">
           <button
             className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-6 rounded-full shadow-lg transition-all duration-300 flex items-center pointer-events-auto"
             onClick={() => {
               // Toggle list modal
-              setShowListModal(!showListModal);
+              const newShowListModal = !showListModal;
+              setShowListModal(newShowListModal);
+
+              // If we're showing the list modal, dispatch an event after a short delay
+              // to ensure the component is mounted and ready
+              if (newShowListModal) {
+                setTimeout(() => {
+                  window.dispatchEvent(new CustomEvent("listview-shown"));
+                }, 100);
+              }
             }}
           >
             {!showListModal ? (

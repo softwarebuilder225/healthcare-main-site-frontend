@@ -82,6 +82,8 @@ const mockSites = [
       "Some Sponsors Name Here",
       "Ohio State University Comprehensive Cancer Center",
       "Some Sponsors Name Here",
+      "Ohio State University Comprehensive Cancer Center",
+      "Some Sponsors Name Here",
     ],
   },
   {
@@ -188,13 +190,12 @@ interface ListViewProps {
   searchQuery: string;
   condition: string;
   sponsorFilter: string;
-  locationFilterType: 'city' | 'state' | 'zip';
+  locationFilterType: "city" | "state" | "zip";
   locationValue: string;
-  studyPhase: string;
   setSearchQuery: (query: string) => void;
   setCondition: (condition: string) => void;
   setSponsorFilter: (sponsor: string) => void;
-  setLocationFilterType: (type: 'city' | 'state' | 'zip') => void;
+  setLocationFilterType: (type: "city" | "state" | "zip") => void;
   setLocationValue: (value: string) => void;
   applyFilters: () => void;
   clearFilters: () => void;
@@ -206,7 +207,6 @@ function ListView({
   sponsorFilter,
   locationFilterType,
   locationValue,
-  studyPhase,
   setSearchQuery,
   setCondition,
   setSponsorFilter,
@@ -225,6 +225,118 @@ function ListView({
   const [countryValue, setCountryValue] = useState<any>(null);
   const [stateValue, setStateValue] = useState<string>("");
 
+  // Local state for form fields
+  const [localSearchQuery, setLocalSearchQuery] = useState(searchQuery);
+  const [localCondition, setLocalCondition] = useState(condition);
+  const [localSponsor, setLocalSponsor] = useState(sponsorFilter);
+  const [localLocationType, setLocalLocationType] =
+    useState(locationFilterType);
+  const [localLocation, setLocalLocation] = useState(locationValue);
+
+  // Add useEffect to populate form fields from URL parameters when ListView opens
+  useEffect(() => {
+    console.log("ListView mounted with filter props:", {
+      searchQuery,
+      condition,
+      sponsorFilter,
+      locationFilterType,
+      locationValue,
+    });
+
+    // Get the current URL parameters to ensure we have the most up-to-date values
+    const url = new URL(window.location.href);
+    const queryParam = url.searchParams.get("q") || searchQuery;
+    const conditionParam = url.searchParams.get("condition") || condition;
+    const sponsorParam = url.searchParams.get("sponsor") || sponsorFilter;
+    const locationTypeParam =
+      url.searchParams.get("location_type") || locationFilterType;
+    const locationValueParam =
+      url.searchParams.get("location_value") || locationValue;
+
+    // Update local form state with URL values or prop values
+    setLocalSearchQuery(queryParam);
+    setLocalCondition(conditionParam);
+    setLocalSponsor(sponsorParam);
+
+    if (
+      locationTypeParam &&
+      (locationTypeParam === "city" ||
+        locationTypeParam === "state" ||
+        locationTypeParam === "zip")
+    ) {
+      setLocalLocationType(locationTypeParam);
+    }
+
+    setLocalLocation(locationValueParam);
+
+    // If we have filter values, use them to populate UI and fetch data
+    if (queryParam || conditionParam || sponsorParam || locationValueParam) {
+      console.log("Fetching sites with URL parameters");
+    }
+  }, []); // Run once when component mounts
+
+  // Add an effect to sync props to local state when they change
+  useEffect(() => {
+    setLocalSearchQuery(searchQuery);
+    setLocalCondition(condition);
+    setLocalSponsor(sponsorFilter);
+    setLocalLocationType(locationFilterType);
+    setLocalLocation(locationValue);
+  }, [
+    searchQuery,
+    condition,
+    sponsorFilter,
+    locationFilterType,
+    locationValue,
+  ]);
+
+  // Add a sync effect specifically for when the list view is shown
+  useEffect(() => {
+    const handleListViewShown = () => {
+      console.log("ListView shown - syncing filters from URL");
+
+      // Get the current URL parameters
+      const url = new URL(window.location.href);
+      const queryParam = url.searchParams.get("q") || searchQuery;
+      const conditionParam = url.searchParams.get("condition") || condition;
+      const sponsorParam = url.searchParams.get("sponsor") || sponsorFilter;
+      const locationTypeParam =
+        url.searchParams.get("location_type") || locationFilterType;
+      const locationValueParam =
+        url.searchParams.get("location_value") || locationValue;
+
+      // Update local form state
+      setLocalSearchQuery(queryParam);
+      setLocalCondition(conditionParam);
+      setLocalSponsor(sponsorParam);
+
+      if (
+        locationTypeParam &&
+        (locationTypeParam === "city" ||
+          locationTypeParam === "state" ||
+          locationTypeParam === "zip")
+      ) {
+        setLocalLocationType(locationTypeParam as "city" | "state" | "zip");
+      }
+
+      setLocalLocation(locationValueParam);
+      // If we have any filter values, fetch sites with these filters
+    };
+
+    // Listen for the custom event that indicates the list view has been shown
+    window.addEventListener("listview-shown", handleListViewShown);
+
+    return () => {
+      window.removeEventListener("listview-shown", handleListViewShown);
+    };
+  }, [
+    searchQuery,
+    condition,
+    sponsorFilter,
+    locationFilterType,
+    locationValue,
+  ]);
+
   // Effect to fetch sites based on filter props
   useEffect(() => {
     const fetchSites = async () => {
@@ -232,39 +344,35 @@ function ListView({
       try {
         // Build filters object based on props
         const filters: any = {};
-        
+
         if (searchQuery) {
           filters.nlq = searchQuery;
         }
-        
+
         if (condition) {
           filters.conditions = condition;
         }
-        
+
         if (sponsorFilter) {
           filters.sponsors = sponsorFilter;
         }
-        
+
         if (locationValue) {
-          if (locationFilterType === 'city') {
+          if (locationFilterType === "city") {
             filters.city = locationValue;
-          } else if (locationFilterType === 'state') {
+          } else if (locationFilterType === "state") {
             filters.state = locationValue;
-          } else if (locationFilterType === 'zip') {
+          } else if (locationFilterType === "zip") {
             filters.zip = locationValue;
           }
         }
-        
-        if (studyPhase) {
-          filters.study_phase = studyPhase;
-        }
-        
+
         // Here you would call your API with the filters
         console.log("Fetching sites with filters:", filters);
-        
+
         // For now, simulate filtering on the mock data
         let filteredSites = [...mockSites];
-        
+
         // Apply filters to the mock data
         if (searchQuery) {
           filteredSites = filteredSites.filter(
@@ -283,7 +391,7 @@ function ListView({
               )
           );
         }
-        
+
         if (sponsorFilter) {
           filteredSites = filteredSites.filter(
             (site) =>
@@ -293,13 +401,13 @@ function ListView({
               )
           );
         }
-        
+
         if (locationValue) {
-          if (locationFilterType === 'city') {
-            filteredSites = filteredSites.filter(
-              (site) => site.location.toLowerCase().includes(locationValue.toLowerCase())
+          if (locationFilterType === "city") {
+            filteredSites = filteredSites.filter((site) =>
+              site.location.toLowerCase().includes(locationValue.toLowerCase())
             );
-          } 
+          }
           // Add state and ZIP filters similarly
         }
 
@@ -312,7 +420,13 @@ function ListView({
     };
 
     fetchSites();
-  }, [searchQuery, condition, sponsorFilter, locationFilterType, locationValue, studyPhase]);
+  }, [
+    searchQuery,
+    condition,
+    sponsorFilter,
+    locationFilterType,
+    locationValue,
+  ]);
 
   // Effect to handle click outside
   useEffect(() => {
@@ -488,8 +602,8 @@ function ListView({
         </label>
         <input
           type="text"
-          value={condition}
-          onChange={(e) => setCondition(e.target.value)}
+          value={localCondition}
+          onChange={(e) => setLocalCondition(e.target.value)}
           placeholder="e.g. Breast Cancer, Diabetes"
           className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
         />
@@ -502,8 +616,8 @@ function ListView({
         </label>
         <input
           type="text"
-          value={sponsorFilter}
-          onChange={(e) => setSponsorFilter(e.target.value)}
+          value={localSponsor}
+          onChange={(e) => setLocalSponsor(e.target.value)}
           placeholder="e.g. Pfizer, NIH"
           className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
         />
@@ -525,31 +639,31 @@ function ListView({
         <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
           <button
             className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-              locationFilterType === 'city' 
-                ? 'bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400' 
-                : 'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white'
+              localLocationType === "city"
+                ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
             }`}
-            onClick={() => setLocationFilterType('city')}
+            onClick={() => setLocalLocationType("city")}
           >
             City
           </button>
           <button
             className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-              locationFilterType === 'state' 
-                ? 'bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400' 
-                : 'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white'
+              localLocationType === "state"
+                ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
             }`}
-            onClick={() => setLocationFilterType('state')}
+            onClick={() => setLocalLocationType("state")}
           >
             State
           </button>
           <button
             className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-              locationFilterType === 'zip' 
-                ? 'bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400' 
-                : 'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white'
+              localLocationType === "zip"
+                ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
             }`}
-            onClick={() => setLocationFilterType('zip')}
+            onClick={() => setLocalLocationType("zip")}
           >
             ZIP
           </button>
@@ -559,20 +673,26 @@ function ListView({
       {/* Location Value Input */}
       <div className="py-1 mb-2">
         <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
-          {locationFilterType === 'city' ? 'Enter city name' : 
-           locationFilterType === 'state' ? 'Enter state name' : 'Enter ZIP code'}
+          {localLocationType === "city"
+            ? "Enter city name"
+            : localLocationType === "state"
+            ? "Enter state name"
+            : "Enter ZIP code"}
         </label>
         <input
           type="text"
-          value={locationValue}
-          onChange={(e) => setLocationValue(e.target.value)}
+          value={localLocation}
+          onChange={(e) => setLocalLocation(e.target.value)}
           placeholder={
-            locationFilterType === 'city' ? 'e.g. San Francisco' : 
-            locationFilterType === 'state' ? 'e.g. California' : 'e.g. 94103'
+            localLocationType === "city"
+              ? "e.g. San Francisco"
+              : localLocationType === "state"
+              ? "e.g. California"
+              : "e.g. 94103"
           }
           className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
         />
-        {locationFilterType === 'zip' && (
+        {localLocationType === "zip" && (
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 px-2">
             Enter a 5-digit ZIP code
           </p>
@@ -588,7 +708,21 @@ function ListView({
           Clear Filter
         </button>
         <button
-          onClick={applyFilters}
+          onClick={() => {
+            // Update parent state with local values
+            setCondition(localCondition);
+            setSponsorFilter(localSponsor);
+            setLocationFilterType(localLocationType);
+            setLocationValue(localLocation);
+
+            // Then apply filters
+            applyFilters();
+
+            // Close filter drawer if on mobile
+            if (typeof setShowMobileFilters === "function") {
+              setShowMobileFilters(false);
+            }
+          }}
           className="flex-1 py-2 px-4 border border-transparent rounded-[10px] text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-300"
         >
           Apply Filter
@@ -652,7 +786,7 @@ function ListView({
         {/* Main content area with scrolling */}
         <div className="flex-1 overflow-hidden flex flex-col px-4 pt-4 mt-2 md:mt-12">
           {/* Active filters - Update to use the correct filter props */}
-          {locationValue && locationFilterType === 'state' && (
+          {locationValue && locationFilterType === "state" && (
             <div className="mb-4 px-2 md:px-0">
               <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
                 <span>State: {locationValue}</span>
@@ -668,7 +802,7 @@ function ListView({
               </div>
             </div>
           )}
-          {locationValue && locationFilterType === 'city' && (
+          {locationValue && locationFilterType === "city" && (
             <div className="mb-4 px-2 md:px-0">
               <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
                 <span>City: {locationValue}</span>
@@ -1008,7 +1142,10 @@ function ListView({
 
                     {/* Actively Recruiting Ribbon - Adjusted for mobile */}
                     {site.activelyRecruiting && (
-                      <div className="absolute right-0 md:right-20 lg:right-28 top-0" style={{ zIndex: 9 }}>
+                      <div
+                        className="absolute right-0 md:right-20 lg:right-28 top-0"
+                        style={{ zIndex: 9 }}
+                      >
                         <div
                           className="bg-orange-600 text-white text-label-xs text-bold px-3 py-2 mr-0 rounded-bl-lg rounded-br-lg h-[23px] flex items-center"
                           style={{ padding: "8px 12px" }}
