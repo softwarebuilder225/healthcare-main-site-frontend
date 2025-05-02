@@ -302,6 +302,35 @@ const MapLayerControlPanel = ({
     // Log the filters being applied
     console.log("Applying filters:", filterData);
     
+    // Update URL with current filter values
+    const url = new URL(window.location.href);
+    
+    // Update URL with condition if it exists
+    if (condition.trim()) {
+      url.searchParams.set('condition', condition.trim());
+    } else {
+      url.searchParams.delete('condition');
+    }
+    
+    // Update URL with sponsor if it exists
+    if (sponsor.trim()) {
+      url.searchParams.set('sponsor', sponsor.trim());
+    } else {
+      url.searchParams.delete('sponsor');
+    }
+    
+    // Update URL with location information if it exists
+    if (locationValue.trim()) {
+      url.searchParams.set('location_type', locationFilterType);
+      url.searchParams.set('location_value', locationValue.trim());
+    } else {
+      url.searchParams.delete('location_type');
+      url.searchParams.delete('location_value');
+    }
+    
+    // Update browser history without reloading the page
+    window.history.replaceState({}, '', url.toString());
+    
     // Dispatch an event to apply all filters
     const filterEvent = new CustomEvent('apply-filters', {
       detail: filterData
@@ -318,10 +347,18 @@ const MapLayerControlPanel = ({
     setSponsor("");
     setLocationValue("");
     
+    // Clear URL parameters
+    const url = new URL(window.location.href);
+    url.searchParams.delete('condition');
+    url.searchParams.delete('sponsor');
+    url.searchParams.delete('location_type');
+    url.searchParams.delete('location_value');
+    window.history.replaceState({}, '', url.toString());
+    
     // Dispatch an event to clear all filters
     window.dispatchEvent(new CustomEvent('filters-cleared'));
     
-    console.log("Cleared all filters");
+    console.log("Cleared all filters and URL parameters");
   };
 
   // Add event handlers to react to filter changes

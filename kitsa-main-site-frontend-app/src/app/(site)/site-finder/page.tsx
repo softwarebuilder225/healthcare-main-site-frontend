@@ -53,6 +53,70 @@ function SiteFinder() {
   const listAnimationTimer = useRef<NodeJS.Timeout | null>(null);
   const mapRef = useRef<any>(null);
 
+  // Add a function to load filters from URL parameters on page load
+  const loadFiltersFromURL = () => {
+    // Get URL parameters
+    const params = new URLSearchParams(window.location.search);
+    
+    // Get filter values from URL
+    const queryParam = params.get('q');
+    const conditionParam = params.get('condition');
+    const sponsorParam = params.get('sponsor');
+    const locationTypeParam = params.get('location_type') as 'city' | 'state' | 'zip' | null;
+    const locationValueParam = params.get('location_value');
+    const studyPhaseParam = params.get('study_phase');
+    
+    // Set state based on URL parameters if they exist
+    if (queryParam) {
+      setSearchQuery(queryParam);
+    }
+    
+    if (conditionParam) {
+      setCondition(conditionParam);
+    }
+    
+    if (sponsorParam) {
+      setSponsorFilter(sponsorParam);
+    }
+    
+    if (locationTypeParam && locationValueParam) {
+      setLocationFilterType(locationTypeParam as 'city' | 'state' | 'zip');
+      setLocationValue(locationValueParam);
+    }
+    
+    if (studyPhaseParam) {
+      setStudyPhase(studyPhaseParam);
+    }
+    
+    // If any filter was applied, trigger the filter application
+    if (queryParam || conditionParam || sponsorParam || locationValueParam || studyPhaseParam) {
+      console.log("Loaded filters from URL parameters");
+      // Use a slight delay to ensure the state has been updated
+      setTimeout(() => {
+        handleApplyFilters();
+      }, 100);
+    }
+  };
+
+  // Add useEffect to load filters from URL on initial page load
+  useEffect(() => {
+    loadFiltersFromURL();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Add or update popstate handler to load filters from URL
+  useEffect(() => {
+    const handlePopState = () => {
+      // Load filters from URL when user navigates with browser back/forward buttons
+      loadFiltersFromURL();
+    };
+    
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
+
   // Update the searchQuery initialization effect
   useEffect(() => {
     // Only set search query from URL if it's explicitly provided
@@ -231,42 +295,60 @@ function SiteFinder() {
     };
   }, []);
 
+  // Add/modify this function to update URL with all filter parameters
+  const updateURLWithFilters = () => {
+    // Create a new URL object from the current location
+    const url = new URL(window.location.href);
+    
+    // Update URL with search query if it exists
+    if (searchQuery.trim()) {
+      url.searchParams.set('q', searchQuery);
+    } else {
+      url.searchParams.delete('q');
+    }
+    
+    // Update URL with condition if it exists
+    if (condition.trim()) {
+      url.searchParams.set('condition', condition);
+    } else {
+      url.searchParams.delete('condition');
+    }
+    
+    // Update URL with sponsor if it exists
+    if (sponsorFilter.trim()) {
+      url.searchParams.set('sponsor', sponsorFilter);
+    } else {
+      url.searchParams.delete('sponsor');
+    }
+    
+    // Update URL with location information if it exists
+    if (locationValue.trim()) {
+      url.searchParams.set('location_type', locationFilterType);
+      url.searchParams.set('location_value', locationValue);
+    } else {
+      url.searchParams.delete('location_type');
+      url.searchParams.delete('location_value');
+    }
+    
+    // Update URL with study phase if it exists
+    if (studyPhase.trim()) {
+      url.searchParams.set('study_phase', studyPhase);
+    } else {
+      url.searchParams.delete('study_phase');
+    }
+    
+    // Update browser history without reloading the page
+    window.history.replaceState({}, '', url.toString());
+    
+    console.log("Updated URL with filters:", url.toString());
+  };
+
   // Function to apply filters
   const applyFilters = () => {
     handleApplyFilters();
   };
   
-  // Function to clear filters
-  const clearFilters = () => {
-    setSearchQuery("");
-    setCondition("");
-    setSponsorFilter("");
-    setLocationFilterType("state");
-    setLocationValue("");
-    setStudyPhase("");
-    
-    // Custom event to notify components that filters have been cleared
-    window.dispatchEvent(new CustomEvent("filters-cleared"));
-  };
-
-  // Handle search query submission
-  const handleQuerySearchSubmit = (query: string) => {
-    // Don't do anything if the query is empty
-    if (!query.trim()) {
-      return;
-    }
-    
-    // Set the search query in component state
-    setSearchQuery(query);
-
-    // Dispatch an event specifically for NLQ search (not related to geocoder)
-    const searchEvent = new CustomEvent('nlq-search-query', {
-      detail: { nlq: query }
-    });
-    window.dispatchEvent(searchEvent);
-  };
-
-  // Add a new function to apply filters for condition, sponsor, and location
+  // Modify the handleApplyFilters function to update URL parameters
   const handleApplyFilters = () => {
     // Create filter object
     const filterData: any = {};
@@ -292,14 +374,70 @@ function SiteFinder() {
       }
     }
     
+    // Add study phase if provided
+    if (studyPhase.trim()) {
+      filterData.study_phase = studyPhase.trim();
+    }
+    
     // Log the filters being applied
     console.log("Applying filters:", filterData);
+    
+    // Update URL with current filter values
+    updateURLWithFilters();
     
     // Dispatch an event to apply all filters
     const filterEvent = new CustomEvent('apply-filters', {
       detail: filterData
     });
     window.dispatchEvent(filterEvent);
+  };
+
+  // Modify the clearFilters function to also clear the URL
+  const clearFilters = () => {
+    // Clear all filter states
+    setSearchQuery("");
+    setCondition("");
+    setSponsorFilter("");
+    setLocationFilterType("state");
+    setLocationValue("");
+    setStudyPhase("");
+    
+    // Update the URL to remove all filter parameters
+    const url = new URL(window.location.href);
+    url.searchParams.delete('q');
+    url.searchParams.delete('condition');
+    url.searchParams.delete('sponsor');
+    url.searchParams.delete('location_type');
+    url.searchParams.delete('location_value');
+    url.searchParams.delete('study_phase');
+    window.history.replaceState({}, '', url.toString());
+    
+    // Dispatch event to clear filters
+    window.dispatchEvent(new CustomEvent('filters-cleared'));
+    
+    console.log("Cleared all filters and URL parameters");
+  };
+
+  // Modify the handleQuerySearchSubmit function to update both state and URL
+  const handleQuerySearchSubmit = (query: string) => {
+    // Don't do anything if the query is empty
+    if (!query.trim()) {
+      return;
+    }
+    
+    // Set the search query in component state
+    setSearchQuery(query);
+    
+    // Update the URL with the search query
+    const url = new URL(window.location.href);
+    url.searchParams.set('q', query);
+    window.history.replaceState({}, '', url.toString());
+
+    // Dispatch an event specifically for NLQ search
+    const searchEvent = new CustomEvent('nlq-search-query', {
+      detail: { nlq: query }
+    });
+    window.dispatchEvent(searchEvent);
   };
 
   const positionStyles = getPositionStyles();
