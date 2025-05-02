@@ -1,19 +1,19 @@
 import { useState, useRef, useEffect } from "react";
 import { Search } from "lucide-react";
 
-interface FiltersProps {
+interface NLQFilterProps {
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   onSubmit?: (query: string) => void;
   fullwidth?: boolean;
 }
 
-const Filters = ({
+const NLQFilter = ({
   searchQuery,
   setSearchQuery,
   onSubmit,
   fullwidth = false,
-}: FiltersProps) => {
+}: NLQFilterProps) => {
   // State for filter drawer
   const [filterDrawerOpen, setFilterDrawerOpen] = useState<boolean>(false);
   const filterDrawerRef = useRef<HTMLDivElement | null>(null);
@@ -242,4 +242,4 @@ const Filters = ({
   );
 };
 
-export default Filters;
+export default NLQFilter;

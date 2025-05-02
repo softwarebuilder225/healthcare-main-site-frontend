@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Loader from "@/components/Common/Loader";
 import { LayerData } from "@/types/sitefinder";
 import InfoPanel from "./InfoPanel";
-import Filters from "./Filter";
+import NLQFilter from "./NLQFilter";
 import ListView from "./ListView";
 
 // Use dynamic import for Mapbox with a shorter loading timeout
@@ -24,13 +24,21 @@ const Mapbox = dynamic(() => import("./Mapbox"), {
 });
 
 function SiteFinder() {
+  // Existing state variables
   const [open, setOpen] = useState<boolean>(false);
   const [layerName, setLayerName] = useState<string | undefined>("");
   const [layerData, setLayerData] = useState<LayerData>({});
   const [layerFullData, setLayerFullData] = useState<LayerData>({});
+  
+  // Filter states - managed at parent level for synchronization
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [condition, setCondition] = useState<string>("");
+  const [sponsorFilter, setSponsorFilter] = useState<string>("");
+  const [locationFilterType, setLocationFilterType] = useState<'city' | 'state' | 'zip'>('state');
+  const [locationValue, setLocationValue] = useState<string>("");
   const [studyPhase, setStudyPhase] = useState<string>("");
+  
+  // Other existing states
   const [isMobile, setIsMobile] = useState<boolean>(false);
   const [mapReady, setMapReady] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean>(false);
@@ -223,7 +231,46 @@ function SiteFinder() {
     };
   }, []);
 
-  // Update handleSearchSubmit to ensure clear separation from geocoder
+  // Function to apply filters
+  const applyFilters = () => {
+    console.log("Applying filters:", {
+      searchQuery,
+      condition,
+      sponsorFilter,
+      locationFilterType,
+      locationValue,
+      studyPhase
+    });
+    
+    // Custom event to notify components that filters have been applied
+    const event = new CustomEvent("filters-applied", {
+      detail: {
+        searchQuery,
+        condition,
+        sponsorFilter,
+        locationFilterType,
+        locationValue,
+        studyPhase
+      }
+    });
+    
+    window.dispatchEvent(event);
+  };
+  
+  // Function to clear filters
+  const clearFilters = () => {
+    setSearchQuery("");
+    setCondition("");
+    setSponsorFilter("");
+    setLocationFilterType("state");
+    setLocationValue("");
+    setStudyPhase("");
+    
+    // Custom event to notify components that filters have been cleared
+    window.dispatchEvent(new CustomEvent("filters-cleared"));
+  };
+
+  // Handle search query submission
   const handleSearchSubmit = (query: string) => {
     // Don't do anything if the query is empty
     if (!query.trim()) {
@@ -278,19 +325,26 @@ function SiteFinder() {
         <ListView
           searchQuery={searchQuery}
           condition={condition}
+          sponsorFilter={sponsorFilter}
+          locationFilterType={locationFilterType}
+          locationValue={locationValue}
           studyPhase={studyPhase}
           setSearchQuery={setSearchQuery}
           setCondition={setCondition}
-          setStudyPhase={setStudyPhase}
+          setSponsorFilter={setSponsorFilter}
+          setLocationFilterType={setLocationFilterType}
+          setLocationValue={setLocationValue}
+          applyFilters={applyFilters}
+          clearFilters={clearFilters}
         />
       </div>
 
-      {/* Filters component with fixed position */}
+      {/* NLQFilter component with fixed position */}
       <div
         className="fixed top-[73px] left-[150px] right-[250px]"
         style={{ zIndex: 20 }}
       >
-        <Filters 
+        <NLQFilter 
           searchQuery={searchQuery} 
           setSearchQuery={setSearchQuery} 
           onSubmit={handleSearchSubmit}

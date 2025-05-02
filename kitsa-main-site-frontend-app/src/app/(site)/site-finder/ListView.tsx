@@ -2,10 +2,8 @@
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import Filters from "./Filter";
+import NLQFilter from "./NLQFilter";
 import ChipItems from "@/components/SharedComponent/ChipItems";
-import Select from "react-select";
-import countryList from "react-select-country-list";
 
 const mockSites = [
   {
@@ -189,33 +187,132 @@ const mockSites = [
 interface ListViewProps {
   searchQuery: string;
   condition: string;
+  sponsorFilter: string;
+  locationFilterType: 'city' | 'state' | 'zip';
+  locationValue: string;
   studyPhase: string;
   setSearchQuery: (query: string) => void;
   setCondition: (condition: string) => void;
-  setStudyPhase: (phase: string) => void;
+  setSponsorFilter: (sponsor: string) => void;
+  setLocationFilterType: (type: 'city' | 'state' | 'zip') => void;
+  setLocationValue: (value: string) => void;
+  applyFilters: () => void;
+  clearFilters: () => void;
 }
 
 function ListView({
   searchQuery,
   condition,
+  sponsorFilter,
+  locationFilterType,
+  locationValue,
   studyPhase,
   setSearchQuery,
   setCondition,
-  setStudyPhase,
+  setSponsorFilter,
+  setLocationFilterType,
+  setLocationValue,
+  applyFilters,
+  clearFilters,
 }: ListViewProps) {
+  // Local state for UI
   const [sites, setSites] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [countryValue, setCountryValue] = useState<any>(null);
-  const [stateValue, setStateValue] = useState("");
-  const countryOptions = useRef<any[]>(countryList().getData()).current;
   const [showMobileFilters, setShowMobileFilters] = useState(false);
-
-  // State to track which cards are expanded
   const [expandedCards, setExpandedCards] = useState<number[]>([]);
-  // State to track which dropdown menu is open
   const [openMenu, setOpenMenu] = useState<number | null>(null);
-  // Ref for dropdown menus
   const dropdownRefs = useRef<Record<number, HTMLDivElement | null>>({});
+  const [countryValue, setCountryValue] = useState<any>(null);
+  const [stateValue, setStateValue] = useState<string>("");
+
+  // Effect to fetch sites based on filter props
+  useEffect(() => {
+    const fetchSites = async () => {
+      setLoading(true);
+      try {
+        // Build filters object based on props
+        const filters: any = {};
+        
+        if (searchQuery) {
+          filters.nlq = searchQuery;
+        }
+        
+        if (condition) {
+          filters.conditions = condition;
+        }
+        
+        if (sponsorFilter) {
+          filters.sponsors = sponsorFilter;
+        }
+        
+        if (locationValue) {
+          if (locationFilterType === 'city') {
+            filters.city = locationValue;
+          } else if (locationFilterType === 'state') {
+            filters.state = locationValue;
+          } else if (locationFilterType === 'zip') {
+            filters.zip = locationValue;
+          }
+        }
+        
+        if (studyPhase) {
+          filters.study_phase = studyPhase;
+        }
+        
+        // Here you would call your API with the filters
+        console.log("Fetching sites with filters:", filters);
+        
+        // For now, simulate filtering on the mock data
+        let filteredSites = [...mockSites];
+        
+        // Apply filters to the mock data
+        if (searchQuery) {
+          filteredSites = filteredSites.filter(
+            (site) =>
+              site.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+              site.location.toLowerCase().includes(searchQuery.toLowerCase())
+          );
+        }
+
+        if (condition) {
+          filteredSites = filteredSites.filter(
+            (site) =>
+              site.conditions &&
+              site.conditions.some((c: string) =>
+                c.toLowerCase().includes(condition.toLowerCase())
+              )
+          );
+        }
+        
+        if (sponsorFilter) {
+          filteredSites = filteredSites.filter(
+            (site) =>
+              site.sponsors &&
+              site.sponsors.some((s: string) =>
+                s.toLowerCase().includes(sponsorFilter.toLowerCase())
+              )
+          );
+        }
+        
+        if (locationValue) {
+          if (locationFilterType === 'city') {
+            filteredSites = filteredSites.filter(
+              (site) => site.location.toLowerCase().includes(locationValue.toLowerCase())
+            );
+          } 
+          // Add state and ZIP filters similarly
+        }
+
+        setSites(filteredSites);
+      } catch (error) {
+        console.error("Error fetching sites:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSites();
+  }, [searchQuery, condition, sponsorFilter, locationFilterType, locationValue, studyPhase]);
 
   // Effect to handle click outside
   useEffect(() => {
@@ -350,51 +447,6 @@ function ListView({
     setStateValue(e.target.value);
   };
 
-  useEffect(() => {
-    // Here you would fetch the sites data based on the filters
-    // This is a placeholder implementation
-    const fetchSites = async () => {
-      setLoading(true);
-      try {
-        // Simulate API call with timeout
-        await new Promise((resolve) => setTimeout(resolve, 500));
-
-        // Placeholder data - in a real implementation, you would fetch from your API
-
-        // Filter sites based on searchQuery, condition, and studyPhase
-        let filteredSites = [...mockSites];
-        if (searchQuery) {
-          filteredSites = filteredSites.filter(
-            (site) =>
-              site.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-              site.location.toLowerCase().includes(searchQuery.toLowerCase())
-          );
-        }
-
-        if (condition) {
-          filteredSites = filteredSites.filter(
-            (site) =>
-              site.conditions &&
-              site.conditions.some((c: string) =>
-                c.toLowerCase().includes(condition.toLowerCase())
-              )
-          );
-        }
-
-        // Additional filter for studyPhase could be implemented here
-
-        setSites(filteredSites);
-      } catch (error) {
-        console.error("Error fetching sites:", error);
-        // You might want to show an error message here
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchSites();
-  }, [searchQuery, condition, studyPhase]);
-
   // Toggle card expansion
   const toggleExpand = (index: number) => {
     if (expandedCards.includes(index)) {
@@ -421,82 +473,119 @@ function ListView({
     dropdownRefs.current[index] = el;
   };
 
-  const clearFilters = () => {
-    setCountryValue(null);
-    setStateValue("");
-    // Add other filter clearing logic as needed
-  };
-
-  const applyFilters = () => {
-    // Implement filter application logic here
-    console.log("Applied filters:", {
-      country: countryValue,
-      state: stateValue,
-    });
-    // You might want to trigger fetching data with the new filters
-    setShowMobileFilters(false); // Close mobile filters after applying
-  };
-
-  // Filter sidebar content (reused for both desktop and mobile)
+  // Render filter content using the props
   const renderFilterContent = () => (
-    <>
-      {/* Location Filters Section */}
-      {/* Country Dropdown */}
-      <div className="mb-4">
-        <Select
-          options={countryOptions}
-          value={countryValue}
-          onChange={handleCountryChange}
-          className="text-sm"
-          classNamePrefix="country-select"
-          placeholder="Select a country"
-          styles={
-            document.documentElement?.classList.contains("dark")
-              ? darkSelectStyles
-              : selectStyles
-          }
-          menuPortalTarget={document.body}
-        />
-      </div>
+    <div className="p-3">
+      {/* Search Filters Section */}
+      <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 px-2 mb-3">
+        Search Filters
+      </h4>
 
-      {/* State Input */}
-      <div className="mb-4">
+      {/* Condition Input */}
+      <div className="mb-3">
+        <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
+          Medical Condition
+        </label>
         <input
           type="text"
-          value={stateValue}
-          onChange={handleStateChange}
-          placeholder="State"
-          className="w-full bg-white border border-gray-300 rounded-md py-2 px-3 text-sm focus:outline-none"
+          value={condition}
+          onChange={(e) => setCondition(e.target.value)}
+          placeholder="e.g. Breast Cancer, Diabetes"
+          className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
         />
       </div>
 
-      {/* Some Filters */}
-      {[1, 2, 3].map((i) => (
-        <div key={i} className="mb-4">
-          <Select
-            value={""}
-            onChange={() => {}}
-            options={[]}
-            placeholder="Some Filter"
-            styles={
-              document.documentElement.classList.contains("dark")
-                ? darkSelectStyles
-                : selectStyles
-            }
-            menuPortalTarget={document.body}
-            classNamePrefix="some-filter-select"
-            className="text-sm"
-          />
-        </div>
-      ))}
+      {/* Sponsor Input */}
+      <div className="mb-4">
+        <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
+          Sponsor
+        </label>
+        <input
+          type="text"
+          value={sponsorFilter}
+          onChange={(e) => setSponsorFilter(e.target.value)}
+          placeholder="e.g. Pfizer, NIH"
+          className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
+        />
+      </div>
 
-      {/* Bottom buttons */}
-      <div className="flex space-x-2 mb-4">
+      {/* Divider */}
+      <div className="h-px bg-gray-200 dark:bg-gray-700 my-4"></div>
+
+      {/* Location Filters Section */}
+      <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 px-2 mb-2">
+        Location Filters
+      </h4>
+
+      {/* Location Type Selector */}
+      <div className="mb-3">
+        <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
+          Filter by
+        </label>
+        <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+          <button
+            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
+              locationFilterType === 'city' 
+                ? 'bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400' 
+                : 'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white'
+            }`}
+            onClick={() => setLocationFilterType('city')}
+          >
+            City
+          </button>
+          <button
+            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
+              locationFilterType === 'state' 
+                ? 'bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400' 
+                : 'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white'
+            }`}
+            onClick={() => setLocationFilterType('state')}
+          >
+            State
+          </button>
+          <button
+            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
+              locationFilterType === 'zip' 
+                ? 'bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400' 
+                : 'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white'
+            }`}
+            onClick={() => setLocationFilterType('zip')}
+          >
+            ZIP
+          </button>
+        </div>
+      </div>
+
+      {/* Location Value Input */}
+      <div className="py-1 mb-2">
+        <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
+          {locationFilterType === 'city' ? 'Enter city name' : 
+           locationFilterType === 'state' ? 'Enter state name' : 'Enter ZIP code'}
+        </label>
+        <input
+          type="text"
+          value={locationValue}
+          onChange={(e) => setLocationValue(e.target.value)}
+          placeholder={
+            locationFilterType === 'city' ? 'e.g. San Francisco' : 
+            locationFilterType === 'state' ? 'e.g. California' : 'e.g. 94103'
+          }
+          className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
+        />
+        {locationFilterType === 'zip' && (
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 px-2">
+            Enter a 5-digit ZIP code
+          </p>
+        )}
+      </div>
+
+      {/* Filter Action Buttons */}
+      <div className="flex gap-2 mt-4">
         <button
           onClick={clearFilters}
           className="flex-1 py-2 px-4 rounded-[10px] text-sm font-medium text-primary bg-white hover:bg-secondary-50 active:bg-secondary-100 focus:ring-2 focus:ring-offset-2 border-[1px] border-gray-300 transition-colors duration-300"
         >
-          Clear Filters
+          Clear Filter
         </button>
         <button
           onClick={applyFilters}
@@ -505,7 +594,7 @@ function ListView({
           Apply Filter
         </button>
       </div>
-    </>
+    </div>
   );
 
   return (
@@ -550,9 +639,9 @@ function ListView({
 
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Top search filters */}
+        {/* Top search NLQFilter */}
         <div className="relative mb-4 bg-white z-10 rounded-[10px]">
-          <Filters
+          <NLQFilter
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
             onSubmit={() => {}}
@@ -562,27 +651,33 @@ function ListView({
 
         {/* Main content area with scrolling */}
         <div className="flex-1 overflow-hidden flex flex-col px-4 pt-4 mt-2 md:mt-12">
-          {/* Active filters */}
-          {countryValue && (
+          {/* Active filters - Update to use the correct filter props */}
+          {locationValue && locationFilterType === 'state' && (
             <div className="mb-4 px-2 md:px-0">
-              <div className="inline-flex items-center bg-red-100 text-red-800 rounded-md px-3 py-1 text-sm">
-                <span>Country: {countryValue.label}</span>
+              <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
+                <span>State: {locationValue}</span>
                 <button
-                  className="ml-2 text-red-800"
-                  onClick={() => setCountryValue(null)}
+                  className="ml-2 text-blue-800"
+                  onClick={() => {
+                    setLocationValue("");
+                    applyFilters();
+                  }}
                 >
                   ×
                 </button>
               </div>
             </div>
           )}
-          {stateValue && (
+          {locationValue && locationFilterType === 'city' && (
             <div className="mb-4 px-2 md:px-0">
-              <div className="inline-flex items-center bg-red-100 text-red-800 rounded-md px-3 py-1 text-sm">
-                <span>State: {stateValue}</span>
+              <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
+                <span>City: {locationValue}</span>
                 <button
-                  className="ml-2 text-red-800"
-                  onClick={() => setStateValue("")}
+                  className="ml-2 text-blue-800"
+                  onClick={() => {
+                    setLocationValue("");
+                    applyFilters();
+                  }}
                 >
                   ×
                 </button>
