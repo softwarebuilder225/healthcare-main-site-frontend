@@ -271,7 +271,7 @@ function SiteFinder() {
   };
 
   // Handle search query submission
-  const handleSearchSubmit = (query: string) => {
+  const handleQuerySearchSubmit = (query: string) => {
     // Don't do anything if the query is empty
     if (!query.trim()) {
       return;
@@ -347,7 +347,7 @@ function SiteFinder() {
         <NLQFilter 
           searchQuery={searchQuery} 
           setSearchQuery={setSearchQuery} 
-          onSubmit={handleSearchSubmit}
+          onSubmit={handleQuerySearchSubmit}
         />
       </div>
 
