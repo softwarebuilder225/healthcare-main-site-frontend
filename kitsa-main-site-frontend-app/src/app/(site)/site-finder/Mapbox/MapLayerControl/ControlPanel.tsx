@@ -302,8 +302,11 @@ const MapLayerControlPanel = ({
     // Log the filters being applied
     console.log("Applying filters:", filterData);
     
-    // Here you would pass filterData to your map filtering logic
-    // ...
+    // Dispatch an event to apply all filters
+    const filterEvent = new CustomEvent('apply-filters', {
+      detail: filterData
+    });
+    window.dispatchEvent(filterEvent);
     
     // Close the filter panel
     setIsFiltersOpen(false);
@@ -315,9 +318,63 @@ const MapLayerControlPanel = ({
     setSponsor("");
     setLocationValue("");
     
-    // Additional reset logic as needed
+    // Dispatch an event to clear all filters
+    window.dispatchEvent(new CustomEvent('filters-cleared'));
+    
     console.log("Cleared all filters");
   };
+
+  // Add event handlers to react to filter changes
+  useEffect(() => {
+    const handleApplyFilters = (event: CustomEvent) => {
+      const filterData = event.detail;
+      console.log("ListView received filter data:", filterData);
+      
+      // Update local state based on the received filters
+      if (filterData.conditions) {
+        setCondition(filterData.conditions);
+      }
+      
+      if (filterData.sponsors) {
+        setSponsor(filterData.sponsors);
+      }
+      
+      if (filterData.city) {
+        setLocationFilterType('city');
+        setLocationValue(filterData.city);
+      } else if (filterData.state) {
+        setLocationFilterType('state');
+        setLocationValue(filterData.state);
+      } else if (filterData.zip) {
+        setLocationFilterType('zip');
+        setLocationValue(filterData.zip);
+      }
+      
+      // Trigger a data fetch with these filters
+      console.log("Fetching data with filters:", filterData);
+    };
+    
+    const handleClearFilters = () => {
+      // Reset all filter values
+      setCondition("");
+      setSponsor("");
+      setLocationFilterType('state');
+      setLocationValue("");
+      
+      // Refetch without filters
+      console.log("Cleared all filters");
+    };
+    
+    // Add event listeners
+    window.addEventListener('apply-filters', handleApplyFilters as EventListener);
+    window.addEventListener('filters-cleared', handleClearFilters as EventListener);
+    
+    // Cleanup
+    return () => {
+      window.removeEventListener('apply-filters', handleApplyFilters as EventListener);
+      window.removeEventListener('filters-cleared', handleClearFilters as EventListener);
+    };
+  }, []);
 
   return (
     <div

@@ -233,28 +233,7 @@ function SiteFinder() {
 
   // Function to apply filters
   const applyFilters = () => {
-    console.log("Applying filters:", {
-      searchQuery,
-      condition,
-      sponsorFilter,
-      locationFilterType,
-      locationValue,
-      studyPhase
-    });
-    
-    // Custom event to notify components that filters have been applied
-    const event = new CustomEvent("filters-applied", {
-      detail: {
-        searchQuery,
-        condition,
-        sponsorFilter,
-        locationFilterType,
-        locationValue,
-        studyPhase
-      }
-    });
-    
-    window.dispatchEvent(event);
+    handleApplyFilters();
   };
   
   // Function to clear filters
@@ -285,6 +264,42 @@ function SiteFinder() {
       detail: { nlq: query }
     });
     window.dispatchEvent(searchEvent);
+  };
+
+  // Add a new function to apply filters for condition, sponsor, and location
+  const handleApplyFilters = () => {
+    // Create filter object
+    const filterData: any = {};
+    
+    // Add condition filter if provided
+    if (condition.trim()) {
+      filterData.conditions = condition.trim();
+    }
+    
+    // Add sponsor filter if provided
+    if (sponsorFilter.trim()) {
+      filterData.sponsors = sponsorFilter.trim();
+    }
+    
+    // Add location filter if provided
+    if (locationValue.trim()) {
+      if (locationFilterType === 'city') {
+        filterData.city = locationValue.trim();
+      } else if (locationFilterType === 'state') {
+        filterData.state = locationValue.trim();
+      } else if (locationFilterType === 'zip') {
+        filterData.zip = locationValue.trim();
+      }
+    }
+    
+    // Log the filters being applied
+    console.log("Applying filters:", filterData);
+    
+    // Dispatch an event to apply all filters
+    const filterEvent = new CustomEvent('apply-filters', {
+      detail: filterData
+    });
+    window.dispatchEvent(filterEvent);
   };
 
   const positionStyles = getPositionStyles();

@@ -343,6 +343,97 @@ const Mapbox = ({
     };
   }, [loadFacilityData]);
 
+  // Add a new useEffect hook to listen for filter events
+  useEffect(() => {
+    const handleApplyFilters = (event: CustomEvent) => {
+      const filterData = event.detail;
+      console.log("Mapbox received filter data:", filterData);
+      
+      // Reset the loaded flag to force reload
+      facilityDataLoadedRef.current = false;
+      
+      // Build the endpoint URL with filter parameters
+      let tileEndpoint = vectorTileEndpoint;
+      let queryParams: string[] = [];
+      
+      // Add filters based on type
+      if (filterData.conditions) {
+        queryParams.push(`conditions=${encodeURIComponent(filterData.conditions)}`);
+      }
+      
+      if (filterData.sponsors) {
+        queryParams.push(`sponsors=${encodeURIComponent(filterData.sponsors)}`);
+      }
+      
+      if (filterData.city) {
+        queryParams.push(`city=${encodeURIComponent(filterData.city)}`);
+      }
+      
+      if (filterData.state) {
+        queryParams.push(`state=${encodeURIComponent(filterData.state)}`);
+      }
+      
+      if (filterData.zip) {
+        queryParams.push(`zip=${encodeURIComponent(filterData.zip)}`);
+      }
+      
+      // Add query parameters to endpoint
+      if (queryParams.length > 0) {
+        tileEndpoint = `${tileEndpoint}${tileEndpoint.includes('?') ? '&' : '?'}${queryParams.join('&')}`;
+      }
+      
+      // Add cache busting
+      tileEndpoint = `${tileEndpoint}${tileEndpoint.includes('?') ? '&' : '?'}_nocache=${Date.now()}`;
+      
+      console.log("Using tile endpoint with filters:", tileEndpoint);
+      
+      // Remove previous layers if they exist
+      if (mapRef.current) {
+        if (mapRef.current.getSource("base_layer")) {
+          const layersToRemove = ["base_layer", "base_layer-outline"];
+          layersToRemove.forEach(layerId => {
+            if (mapRef.current && mapRef.current.getLayer(layerId)) {
+              mapRef.current.removeLayer(layerId);
+            }
+          });
+          mapRef.current.removeSource("base_layer");
+        }
+        
+        // Add the new filtered layer
+        initBaseLayer(
+          mapRef,
+          selectedFeatureRef,
+          setSelectedFeature,
+          tileEndpoint,
+          vectorTileSourceLayer,
+          user?.id,
+          token
+        );
+      }
+    };
+    
+    // Handle filter clearing
+    const handleClearFilters = () => {
+      console.log("Clearing all filters in Mapbox");
+      
+      // Reset the loaded flag to force reload
+      facilityDataLoadedRef.current = false;
+      
+      // Load facility data without filters
+      loadFacilityData();
+    };
+    
+    // Add event listeners
+    window.addEventListener('apply-filters', handleApplyFilters as EventListener);
+    window.addEventListener('filters-cleared', handleClearFilters as EventListener);
+    
+    // Cleanup
+    return () => {
+      window.removeEventListener('apply-filters', handleApplyFilters as EventListener);
+      window.removeEventListener('filters-cleared', handleClearFilters as EventListener);
+    };
+  }, [loadFacilityData, vectorTileEndpoint, vectorTileSourceLayer, user, token]);
+
   // Initial map setup
   useEffect(() => {
     if (!mapRef.current) {

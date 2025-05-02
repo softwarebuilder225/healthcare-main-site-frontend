@@ -13,12 +13,38 @@ export async function GET(
     const url = new URL(request.url);
     const authFromQuery = url.searchParams.get("auth");
     
-    // Extract the NLQ search query if present
+    // Extract all filter parameters
     const nlqQuery = url.searchParams.get("nlq");
+    const conditions = url.searchParams.get("conditions");
+    const sponsors = url.searchParams.get("sponsors");
+    const city = url.searchParams.get("city");
+    const state = url.searchParams.get("state");
+    const zip = url.searchParams.get("zip");
+    const studyPhase = url.searchParams.get("study_phase");
 
     console.log(`Processing request for: ${targetPath}`);
+    
+    // Log all filter parameters when present
     if (nlqQuery) {
       console.log(`With NLQ query: ${nlqQuery}`);
+    }
+    if (conditions) {
+      console.log(`With conditions filter: ${conditions}`);
+    }
+    if (sponsors) {
+      console.log(`With sponsors filter: ${sponsors}`);
+    }
+    if (city) {
+      console.log(`With city filter: ${city}`);
+    }
+    if (state) {
+      console.log(`With state filter: ${state}`);
+    }
+    if (zip) {
+      console.log(`With ZIP filter: ${zip}`);
+    }
+    if (studyPhase) {
+      console.log(`With study phase filter: ${studyPhase}`);
     }
 
     // Get backend URL from environment variables
@@ -38,7 +64,7 @@ export async function GET(
     // but exclude the auth parameter which will be sent as a header
     const backendParams = new URLSearchParams();
     
-    // Copy all original query parameters except "auth"
+    // Copy all original query parameters except "auth" and "_nocache"
     url.searchParams.forEach((value, key) => {
       if (key !== "auth" && key !== "_nocache") {
         backendParams.append(key, value);
