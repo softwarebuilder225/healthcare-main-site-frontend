@@ -45,10 +45,10 @@ const Mapbox = ({
   setLayerFullData,
   setDrawerOpen,
   isMobile,
+  mapRef, // Receive the ref here
 }: MapboxProps) => {
   const { user, token } = useAuth();
 
-  const mapRef = useRef<mapboxgl.Map | null>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const popupRef = useRef<mapboxgl.Popup | null>(null);
   const selectedFeatureRef = useRef<Feature | null>(null);

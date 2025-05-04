@@ -23,6 +23,7 @@ export interface MapboxProps {
   setLayerFullData: Dispatch<SetStateAction<LayerData>>;
   setDrawerOpen: Dispatch<SetStateAction<boolean>>;
   isMobile: boolean;
+  mapRef: React.MutableRefObject<mapboxgl.Map | null>;
 }
 
 export interface FacilityData {

@@ -345,11 +345,11 @@ function ListView({
     locationValue,
   ]);
 
-  // Update the fetchSites function to include pagination
+  // Update the fetchSites function to correctly use map coordinates
   const fetchSites = async (page = currentPage, limit = pageSize) => {
     setLoading(true);
     try {
-      // Get current map coordinates from URL or props
+      // Get current map coordinates from URL
       const url = new URL(window.location.href);
       const z = url.searchParams.get("z");
       const x = url.searchParams.get("x");
@@ -365,11 +365,14 @@ function ListView({
       params.append("sort_by", "name");
       params.append("sort_dir", "asc");
 
-      // Add current map coordinates if available
+      // Add current map coordinates if available - these will be used for geographic filtering
       if (z && x && y) {
         params.append("z", z);
         params.append("x", x);
         params.append("y", y);
+        console.log(`Including map coordinates in API request: z=${z}, x=${x}, y=${y}`);
+      } else {
+        console.log("No map coordinates available for API request");
       }
 
       // Add search query if it exists
