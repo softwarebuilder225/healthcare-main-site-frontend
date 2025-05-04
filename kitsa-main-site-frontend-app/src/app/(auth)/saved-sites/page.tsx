@@ -442,21 +442,24 @@ export default function SavedSitesPage() {
 
                           {/* Dropdown menu */}
                           {openMenu === index && (
-                            <div
-                              ref={setDropdownRef(index)}
-                              className="absolute right-0 w-52 bg-white rounded-lg shadow-lg z-50 border-[1px] border-gray-50"
-                              style={{ top: "100%" }}
-                            >
-                              <button className="w-full text-left px-4 py-2 rounded-t-lg text-sm font-medium text-secondary-900 hover:bg-gray-100">
-                                Claim this site
-                              </button>
-                              <button className="w-full text-left px-4 py-2 text-sm font-medium text-secondary-900 hover:bg-gray-100">
-                                Add Site Information
-                              </button>
-                              <button className="w-full text-left px-4 py-2 rounded-b-lg text-sm font-medium text-secondary-900 hover:bg-gray-100">
-                                Provide More Information
-                              </button>
-                            </div>
+                            // <div
+                            //   ref={setDropdownRef(index)}
+                            //   className="absolute right-0 w-52 bg-white rounded-lg shadow-lg z-50 border-[1px] border-gray-50"
+                            //   style={{ top: "100%" }}
+                            // >
+                            //   <button className="w-full text-left px-4 py-2 rounded-t-lg text-sm font-medium text-secondary-900 hover:bg-gray-100">
+                            //     Claim this site
+                            //   </button>
+                            //   <button className="w-full text-left px-4 py-2 text-sm font-medium text-secondary-900 hover:bg-gray-100">
+                            //     Add Site Information
+                            //   </button>
+                            //   <button className="w-full text-left px-4 py-2 rounded-b-lg text-sm font-medium text-secondary-900 hover:bg-gray-100">
+                            //     Provide More Information
+                            //   </button>
+                            // </div>
+
+                            // Show Temporary instead of dropdown
+                            <div ref={setDropdownRef(index)}></div>
                           )}
                         </div>
                       </div>
