@@ -54,6 +54,9 @@ function SiteFinder() {
   const listAnimationTimer = useRef<NodeJS.Timeout | null>(null);
   const mapRef = useRef<any>(null);
 
+  // Add this to track if it's the initial mount
+  const isInitialMount = useRef(true);
+
   // Add this to maintain map coordinates at the page level
   const [mapCoordinates, setMapCoordinates] = useState({
     lng: 0,
@@ -61,7 +64,7 @@ function SiteFinder() {
     zoom: 0,
     z: 0,
     x: 0,
-    y: 0
+    y: 0,
   });
 
   // Add a function to load filters from URL parameters on page load
@@ -225,6 +228,12 @@ function SiteFinder() {
 
   // Handle list modal animation
   useEffect(() => {
+    // Skip the initial mount
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+
     // Clear any existing timers to prevent conflicts
     if (listAnimationTimer.current) {
       clearTimeout(listAnimationTimer.current);
@@ -234,9 +243,21 @@ function SiteFinder() {
       // For opening, skip the opening state and go directly to open
       // This eliminates any delay while still maintaining the animation
       setListAnimationState("open");
+
+      // Only dispatch event when actually showing the modal (not on initial mount)
+      console.log("Showing List View - dispatching listview-shown event");
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent("listview-shown"));
+      }, 100);
     } else {
       // Modal is being closed - start the closing animation
       setListAnimationState("closing");
+
+      // Dispatch mapview-shown event when closing
+      console.log("Hiding List View - dispatching mapview-shown event");
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent("mapview-shown"));
+      }, 100);
 
       // Complete animation
       listAnimationTimer.current = setTimeout(() => {
@@ -249,18 +270,6 @@ function SiteFinder() {
         clearTimeout(listAnimationTimer.current);
       }
     };
-  }, [showListModal]);
-
-  // Add an effect to synchronize filter values when toggling between views
-  useEffect(() => {
-    // This effect runs when showListModal changes (switching between map and list views)
-    if (showListModal) {
-      console.log("Switched to List View - synchronizing filters");
-      // Dispatch event to notify ListView to sync with current URL parameters
-      setTimeout(() => {
-        window.dispatchEvent(new CustomEvent("listview-shown"));
-      }, 100);
-    }
   }, [showListModal]);
 
   const closeDrawer = () => {
@@ -468,15 +477,6 @@ function SiteFinder() {
     window.history.replaceState({}, "", url.toString());
   };
 
-  // Pass this to Mapbox component
-  const updateMapCoordinates = (lng: number, lat: number, zoom: number) => {
-    const z = Math.floor(zoom);
-    const x = Math.floor((lng + 180) / 360 * Math.pow(2, z));
-    const y = Math.floor((1 - Math.log(Math.tan(lat * Math.PI / 180) + 1 / Math.cos(lat * Math.PI / 180)) / Math.PI) / 2 * Math.pow(2, z));
-    
-    setMapCoordinates({ lng, lat, zoom, z, x, y });
-  };
-
   const positionStyles = getPositionStyles();
 
   return (
@@ -549,62 +549,89 @@ function SiteFinder() {
             onClick={() => {
               // Toggle list modal - calculate new value before using it
               const newShowListModal = !showListModal;
-              
-              console.log(`Toggling view from ${showListModal ? 'list' : 'map'} to ${newShowListModal ? 'list' : 'map'}`);
-              
+
+              console.log(
+                `Toggling view from ${showListModal ? "list" : "map"} to ${
+                  newShowListModal ? "list" : "map"
+                }`
+              );
+
               // If we're SHOWING the list modal (switching FROM map TO list)
               if (newShowListModal) {
-                console.log("Switching to ListView - checking for map coordinates: ", mapRef.current);
-                
+                console.log(
+                  "Switching to ListView - checking for map coordinates: ",
+                  mapRef.current
+                );
+
                 // Update URL with current map view before switching to list view
-                if (mapRef.current && typeof mapRef.current.getCenter === 'function') {
+                if (
+                  mapRef.current &&
+                  typeof mapRef.current.getCenter === "function"
+                ) {
                   console.log("Map reference found, extracting coordinates");
                   try {
                     const map = mapRef.current;
                     const center = map.getCenter();
                     const zoom = map.getZoom();
-                    
+
                     // Get tile coordinates for the current view
                     const z = Math.floor(zoom);
-                    const x = Math.floor((center.lng + 180) / 360 * Math.pow(2, z));
-                    const y = Math.floor((1 - Math.log(Math.tan(center.lat * Math.PI / 180) + 1 / Math.cos(center.lat * Math.PI / 180)) / Math.PI) / 2 * Math.pow(2, z));
-                    
+                    const x = Math.floor(
+                      ((center.lng + 180) / 360) * Math.pow(2, z)
+                    );
+                    const y = Math.floor(
+                      ((1 -
+                        Math.log(
+                          Math.tan((center.lat * Math.PI) / 180) +
+                            1 / Math.cos((center.lat * Math.PI) / 180)
+                        ) /
+                          Math.PI) /
+                        2) *
+                        Math.pow(2, z)
+                    );
+
                     // Update URL with these coordinates
-                    updateURLWithCoordinates(center.lng, center.lat, zoom, z, x, y);
-                    console.log(`Added map coordinates to URL: z=${z}, x=${x}, y=${y}`);
+                    updateURLWithCoordinates(
+                      center.lng,
+                      center.lat,
+                      zoom,
+                      z,
+                      x,
+                      y
+                    );
+                    console.log(
+                      `Added map coordinates to URL: z=${z}, x=${x}, y=${y}`
+                    );
                   } catch (error) {
                     console.error("Error getting map coordinates:", error);
                   }
                 } else {
-                  console.warn("Map reference is not available - can't add coordinates to URL");
+                  console.warn(
+                    "Map reference is not available - can't add coordinates to URL"
+                  );
                 }
-              } 
+              }
               // If we're HIDING the list modal (switching FROM list TO map)
               else {
-                console.log("Switching to MapView - removing map coordinates from URL");
-                
+                console.log(
+                  "Switching to MapView - removing map coordinates from URL"
+                );
+
                 // Remove map coordinates from URL when switching to map view
                 const url = new URL(window.location.href);
-                url.searchParams.delete('lng');
-                url.searchParams.delete('lat');
-                url.searchParams.delete('zoom');
-                url.searchParams.delete('z');
-                url.searchParams.delete('x');
-                url.searchParams.delete('y');
-                window.history.replaceState({}, '', url.toString());
+                url.searchParams.delete("lng");
+                url.searchParams.delete("lat");
+                url.searchParams.delete("zoom");
+                url.searchParams.delete("z");
+                url.searchParams.delete("x");
+                url.searchParams.delete("y");
+                window.history.replaceState({}, "", url.toString());
               }
-              
+
               // Set the state AFTER updating the URL
               setShowListModal(newShowListModal);
-              
-              // Dispatch the appropriate event after a short delay
-              setTimeout(() => {
-                if (newShowListModal) {
-                  window.dispatchEvent(new CustomEvent('listview-shown'));
-                } else {
-                  window.dispatchEvent(new CustomEvent('mapview-shown'));
-                }
-              }, 100);
+
+              // The event will be dispatched in the useEffect for showListModal
             }}
           >
             {!showListModal ? (

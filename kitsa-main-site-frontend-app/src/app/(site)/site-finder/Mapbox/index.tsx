@@ -258,7 +258,7 @@ const Mapbox = ({
           if (mapRef.current) {
             mapRef.current.flyTo({
               center: coordinates,
-              zoom: 14,
+              zoom: 8,
               essential: true
             });
             findNearbyFacilities(coordinates);

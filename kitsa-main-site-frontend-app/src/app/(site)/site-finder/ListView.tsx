@@ -4,187 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import NLQFilter from "./NLQFilter";
 import ChipItems from "@/components/SharedComponent/ChipItems";
-
-const mockSites = [
-  {
-    id: 1,
-    name: "MD Anderson- North Colorado Medical Center",
-    location: "Seattle, WA",
-    distance: ">120 mi",
-    image: "/images/mock-default.png",
-    activeTrials: 8,
-    pastTrials: 32,
-    activelyRecruiting: true,
-    conditions: [
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-    ],
-    sponsors: [
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-    ],
-    email: "md.anderson@gmail.com",
-    phone: "(555) 123 4567",
-  },
-  {
-    id: 2,
-    name: "MD Anderson- North Colorado Medical Center",
-    location: "Seattle, WA",
-    distance: ">120 mi",
-    image: "/images/mock-default.png",
-    activeTrials: 8,
-    pastTrials: 32,
-    activelyRecruiting: false,
-  },
-  {
-    id: 3,
-    name: "MD Anderson- North Colorado Medical Center",
-    location: "Seattle, WA",
-    distance: ">120 mi",
-    image: "/images/mock-default.png",
-    activeTrials: 8,
-    pastTrials: 32,
-    activelyRecruiting: false,
-    sponsors: [
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-    ],
-  },
-  {
-    id: 4,
-    name: "MD Anderson- North Colorado Medical Center",
-    location: "Seattle, WA",
-    distance: ">120 mi",
-    image: "/images/mock-default.png",
-    activeTrials: 8,
-    pastTrials: 32,
-    activelyRecruiting: true,
-  },
-  {
-    id: 5,
-    name: "MD Anderson- North Colorado Medical Center",
-    location: "Seattle, WA",
-    distance: ">120 mi",
-    image: "/images/mock-default.png",
-    activeTrials: 8,
-    pastTrials: 32,
-    activelyRecruiting: true,
-    conditions: [
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-      "HER2/Neu Negative",
-    ],
-    sponsors: [
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-    ],
-    email: "md.anderson@gmail.com",
-    phone: "(555) 123 4567",
-  },
-  {
-    id: 6,
-    name: "MD Anderson- North Colorado Medical Center",
-    location: "Seattle, WA",
-    distance: ">120 mi",
-    image: "/images/mock-default.png",
-    activeTrials: 8,
-    pastTrials: 32,
-    activelyRecruiting: false,
-  },
-  {
-    id: 7,
-    name: "MD Anderson- North Colorado Medical Center",
-    location: "Seattle, WA",
-    distance: ">120 mi",
-    image: "/images/mock-default.png",
-    activeTrials: 8,
-    pastTrials: 32,
-    activelyRecruiting: false,
-    sponsors: [
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-      "Ohio State University Comprehensive Cancer Center",
-      "Some Sponsors Name Here",
-    ],
-  },
-  {
-    id: 8,
-    name: "MD Anderson- North Colorado Medical Center",
-    location: "Seattle, WA",
-    distance: ">120 mi",
-    image: "/images/mock-default.png",
-    activeTrials: 8,
-    pastTrials: 32,
-    activelyRecruiting: true,
-  },
-];
+import { toast } from "react-toastify";
 
 interface ListViewProps {
   searchQuery: string;
@@ -217,10 +37,13 @@ function ListView({
 }: ListViewProps) {
   // Local state for UI
   const [sites, setSites] = useState<any[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(false);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [openMenu, setOpenMenu] = useState<number | null>(null);
   const dropdownRefs = useRef<Record<number, HTMLDivElement | null>>({});
+
+  // Add this dataLoadedRef at the top level of the component
+  const dataLoadedRef = useRef(false);
 
   // Local state for form fields
   const [localCondition, setLocalCondition] = useState(condition);
@@ -244,6 +67,122 @@ function ListView({
       setExpandedCards(expandedCards.filter((i) => i !== index));
     } else {
       setExpandedCards([...expandedCards, index]);
+    }
+  };
+
+  // First, add a new state to track favorited sites
+  const [favoritedSites, setFavoritedSites] = useState<Set<number | string>>(
+    new Set()
+  );
+
+  // Add a useEffect to initialize favorites from localStorage/client cache when component mounts
+  useEffect(() => {
+    // Try to load favorites from localStorage cache
+    try {
+      const cached = localStorage.getItem("client-favorites-cache");
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        const favorites = new Set<number | string>();
+
+        Object.entries(parsed).forEach(([key, value]) => {
+          if (value === true) {
+            favorites.add(key);
+          }
+        });
+
+        setFavoritedSites(favorites);
+        console.log(`Loaded ${favorites.size} cached favorites`);
+      }
+    } catch (e) {
+      console.warn("Error loading favorites from localStorage:", e);
+    }
+  }, []);
+
+  // Add the toggleFavorite function
+  const toggleFavorite = async (
+    siteId: number | string,
+    event: React.MouseEvent
+  ) => {
+    // Prevent the click from propagating to parent elements
+    event.stopPropagation();
+
+    // Find all heart buttons for this site and apply loading state
+    const heartButtons = document.querySelectorAll(
+      `.favorite-button[data-site-id="${siteId}"]`
+    );
+
+    heartButtons.forEach((button) => {
+      button.classList.add("opacity-50");
+    });
+
+    try {
+      const user = localStorage.getItem("user-data");
+      const token = localStorage.getItem("auth-token");
+
+      if (!token) {
+        toast.error("You need to be logged in to save sites");
+        return;
+      }
+
+      // Make API request to toggle favorite status
+      const response = await fetch("/api/user/saved-sites", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          user_id: user ? parseInt(JSON.parse(user).id) || 0 : 0,
+          site_id: siteId,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to update favorite status");
+      }
+
+      // Update local state
+      setFavoritedSites((prev) => {
+        const updated = new Set(prev);
+        if (updated.has(siteId)) {
+          updated.delete(siteId);
+        } else {
+          updated.add(siteId);
+        }
+
+        // Update localStorage cache
+        try {
+          const cacheObject: Record<string, boolean> = {};
+          updated.forEach((id) => {
+            cacheObject[String(id)] = true;
+          });
+          localStorage.setItem(
+            "client-favorites-cache",
+            JSON.stringify(cacheObject)
+          );
+        } catch (e) {
+          console.warn("Error saving favorites to localStorage:", e);
+        }
+
+        return updated;
+      });
+
+      // Show success message
+      toast.success(
+        favoritedSites.has(siteId)
+          ? "Site removed from saved sites"
+          : "Site added to saved sites"
+      );
+    } catch (error) {
+      console.error("Error toggling favorite:", error);
+      toast.error(
+        String(error) || "An error occurred while updating saved sites"
+      );
+    } finally {
+      // Remove loading state from buttons
+      heartButtons.forEach((button) => {
+        button.classList.remove("opacity-50");
+      });
     }
   };
 
@@ -282,13 +221,8 @@ function ListView({
 
     setLocalLocation(locationValueParam);
 
-    // If we have filter values, use them to populate UI and fetch data
-    if (queryParam || conditionParam || sponsorParam || locationValueParam) {
-      console.log("Fetching sites with URL parameters");
-    }
-
-    // Initial data fetch - only do this once on mount
-    fetchSites();
+    // DO NOT fetch sites here - we'll let the listview-shown event handle it
+    // This prevents duplicate API calls
   }, []); // Run once when component mounts
 
   // Add an effect to sync props to local state when they change
@@ -308,7 +242,7 @@ function ListView({
   // Add a sync effect specifically for when the list view is shown
   useEffect(() => {
     const handleListViewShown = () => {
-      console.log("ListView shown - syncing filters from URL");
+      console.log("ListView shown event triggered");
 
       // Get the current URL parameters
       const url = new URL(window.location.href);
@@ -339,9 +273,18 @@ function ListView({
       setSites([]);
       setLoading(true);
 
+      console.log("Triggering API call from handleListViewShown");
       // Fetch sites with these filters
       fetchSites();
+
+      // Mark that we've loaded data
+      dataLoadedRef.current = true;
     };
+
+    console.log("Setting up listview-shown event listener");
+
+    // Don't load data initially - only when the listview-shown event is triggered
+    // This prevents API calls on page load
 
     // Listen for the custom event that indicates the list view has been shown
     window.addEventListener("listview-shown", handleListViewShown);
@@ -349,17 +292,29 @@ function ListView({
     return () => {
       window.removeEventListener("listview-shown", handleListViewShown);
     };
-  }, [
-    searchQuery,
-    condition,
-    sponsorFilter,
-    locationFilterType,
-    locationValue,
-  ]);
+  }, []); // Keep empty dependency array to avoid multiple event listeners
+
+  // Add event listener for when the modal is closed
+  useEffect(() => {
+    const handleMapViewShown = () => {
+      console.log("MapView shown event triggered - modal is being closed");
+      // Reset the data loaded flag when modal is closed
+      dataLoadedRef.current = false;
+    };
+
+    window.addEventListener("mapview-shown", handleMapViewShown);
+
+    return () => {
+      window.removeEventListener("mapview-shown", handleMapViewShown);
+    };
+  }, []);
 
   // Update the fetchSites function to correctly use map coordinates
   const fetchSites = async (page = currentPage, limit = pageSize) => {
+    console.log("fetchSites called with page:", page, "limit:", limit);
+
     setLoading(true);
+
     try {
       // Get current map coordinates from URL
       const url = new URL(window.location.href);
@@ -368,7 +323,6 @@ function ListView({
       const y = url.searchParams.get("y");
 
       // Build API endpoint with all filter parameters
-      let apiUrl = `/api/sites/list?`;
       const params = new URLSearchParams();
 
       // Add pagination parameters
@@ -377,52 +331,62 @@ function ListView({
       params.append("sort_by", "name");
       params.append("sort_dir", "asc");
 
-      // Add current map coordinates if available - these will be used for geographic filtering
+      // Add current map coordinates if available
       if (z && x && y) {
         params.append("z", z);
         params.append("x", x);
         params.append("y", y);
-        console.log(
-          `Including map coordinates in API request: z=${z}, x=${x}, y=${y}`
-        );
-      } else {
-        console.log("No map coordinates available for API request");
+        console.log(`Including map coordinates: z=${z}, x=${x}, y=${y}`);
       }
 
       // Add search query if it exists
       if (searchQuery) {
         params.append("nlq", searchQuery);
+        console.log("Adding search query:", searchQuery);
       }
 
       // Add condition if it exists
       if (condition) {
         params.append("conditions", condition);
+        console.log("Adding condition:", condition);
       }
 
       // Add sponsor if it exists
       if (sponsorFilter) {
         params.append("sponsors", sponsorFilter);
+        console.log("Adding sponsor:", sponsorFilter);
       }
 
       // Add location filters if they exist
       if (locationValue) {
         if (locationFilterType === "city") {
           params.append("city", locationValue);
+          console.log("Adding city:", locationValue);
         } else if (locationFilterType === "state") {
           params.append("state", locationValue);
+          console.log("Adding state:", locationValue);
         } else if (locationFilterType === "zip") {
           params.append("zip", locationValue);
+          console.log("Adding zip:", locationValue);
         }
       }
 
       // Complete the API URL
-      apiUrl += params.toString();
+      const apiUrl = `/api/sites/list?${params.toString()}`;
 
       console.log("Fetching sites with URL:", apiUrl);
 
-      // Make the API request to our new endpoint
+      // Make the API request
       const response = await fetch(apiUrl);
+
+      if (!response.ok) {
+        throw new Error(
+          `API returned ${response.status}: ${response.statusText}`
+        );
+      }
+
       const result = await response.json();
+      console.log("API response:", result);
 
       // Check if the request was successful (note: API returns lowercase "success", not "SUCCESS")
       if (result.status === "success" && result.data) {
@@ -750,9 +714,12 @@ function ListView({
             setLocationFilterType(localLocationType);
             setLocationValue(localLocation);
 
-            // Then apply filters - always reset to first page when applying new filters
+            // Reset to first page when applying new filters
             setCurrentPage(0);
             applyFilters();
+
+            // Directly load data instead of depending on event
+            loadData();
 
             // Close filter drawer if on mobile
             if (typeof setShowMobileFilters === "function") {
@@ -766,6 +733,18 @@ function ListView({
       </div>
     </div>
   );
+
+  // Add this function to handle data loading
+  const loadData = () => {
+    console.log("loadData called - fetching sites");
+    // Reset loaded flag to force refresh
+    dataLoadedRef.current = false;
+    setSites([]);
+    setLoading(true);
+    fetchSites(currentPage, pageSize);
+    // Set loaded flag after fetching
+    dataLoadedRef.current = true;
+  };
 
   return (
     <div className="flex flex-col md:flex-row justify-center mx-auto p-0 md:p-4 bg-gray-100 h-full">
@@ -913,13 +892,25 @@ function ListView({
                           {/* Mobile Actions - Displayed only on mobile */}
                           <div className="flex md:hidden ml-auto space-x-2 items-start">
                             {/* Heart/Favorite button */}
-                            <button className="text-blue-500 p-1 mt-2">
+                            <button
+                              className="text-blue-500 p-1 mt-2 favorite-button"
+                              data-site-id={site.id}
+                              onClick={(e) => toggleFavorite(site.id, e)}
+                            >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6"
-                                fill="currentColor"
+                                className="h-6 w-6 transition-colors"
+                                fill={
+                                  favoritedSites.has(site.id)
+                                    ? "#ed8936"
+                                    : "none"
+                                }
+                                stroke={
+                                  favoritedSites.has(site.id)
+                                    ? "#ed8936"
+                                    : "currentColor"
+                                }
                                 viewBox="0 0 24 24"
-                                stroke="currentColor"
                               >
                                 <path
                                   strokeLinecap="round"
@@ -1104,13 +1095,25 @@ function ListView({
                           {/* Top row with heart button and dropdown menu */}
                           <div className="flex items-start space-x-2">
                             {/* Heart/Favorite button */}
-                            <button className="text-blue-500 p-1">
+                            <button
+                              className="text-blue-500 p-1 favorite-button"
+                              data-site-id={site.id}
+                              onClick={(e) => toggleFavorite(site.id, e)}
+                            >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6"
-                                fill="currentColor"
+                                className="h-6 w-6 transition-colors"
+                                fill={
+                                  favoritedSites.has(site.id)
+                                    ? "#ed8936"
+                                    : "none"
+                                }
+                                stroke={
+                                  favoritedSites.has(site.id)
+                                    ? "#ed8936"
+                                    : "currentColor"
+                                }
                                 viewBox="0 0 24 24"
-                                stroke="currentColor"
                               >
                                 <path
                                   strokeLinecap="round"
@@ -1508,7 +1511,7 @@ function ListView({
                       />
                       <path
                         fillRule="evenodd"
-                        d="M10.293 15.707a1 1 0 010-1.414L14.586 10l-4.293-3.293a1 1 0 011.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"
+                        d="M10.293 15.707a1 1 0 010-1.414L14.586 10l-4.293-3.293a1 1 0 111.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"
                         clipRule="evenodd"
                       />
                     </svg>
