@@ -235,6 +235,18 @@ function ListView({
   const [pageSize, setPageSize] = useState<number>(20);
   const [totalSites, setTotalSites] = useState<number>(0);
 
+  // Add expandedCards state to the component
+  const [expandedCards, setExpandedCards] = useState<number[]>([]);
+
+  // Add toggle expand function
+  const toggleExpand = (index: number) => {
+    if (expandedCards.includes(index)) {
+      setExpandedCards(expandedCards.filter((i) => i !== index));
+    } else {
+      setExpandedCards([...expandedCards, index]);
+    }
+  };
+
   // Add useEffect to populate form fields from URL parameters when ListView opens
   useEffect(() => {
     console.log("ListView mounted with filter props:", {
@@ -1149,14 +1161,60 @@ function ListView({
                             </div>
                           </div>
 
-                          {/* View Details Button - Desktop */}
-                          <Link href="#" className="block">
-                            <button className="py-1 px-4 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 text-sm font-medium transition-colors">
-                              View Site Details
-                            </button>
-                          </Link>
+                          {/* Expand/Collapse button - Desktop */}
+                          <button
+                            className="text-gray-500 p-1"
+                            onClick={() => toggleExpand(index)}
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              className={`h-6 w-6 transform ${
+                                expandedCards.includes(index) ? "rotate-180" : ""
+                              }`}
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M19 9l-7 7-7-7"
+                              />
+                            </svg>
+                          </button>
                         </div>
                       </div>
+                    </div>
+
+                    {/* Mobile Expand button - outside of main flex container */}
+                    <div className="flex md:hidden justify-center border-t border-gray-100 py-2">
+                      <button
+                        className="text-gray-500 flex items-center justify-center w-full"
+                        onClick={() => toggleExpand(index)}
+                      >
+                        <span className="mr-1 text-sm">
+                          {expandedCards.includes(index)
+                            ? "Hide Details"
+                            : "Show Details"}
+                        </span>
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className={`h-5 w-5 transform ${
+                            expandedCards.includes(index) ? "rotate-180" : ""
+                          }`}
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M19 9l-7 7-7-7"
+                          />
+                        </svg>
+                      </button>
                     </div>
 
                     {/* Actively Recruiting Ribbon - Adjusted for mobile */}
@@ -1170,6 +1228,107 @@ function ListView({
                           style={{ padding: "8px 12px" }}
                         >
                           Actively Recruiting
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Expanded details - only shown when card is expanded */}
+                    {expandedCards.includes(index) && (
+                      <div className="px-3 md:px-4 pb-4 pt-2 border-t border-gray-100">
+                        <div className="space-y-4">
+                          {/* Contacts Section with Icons and View Details Button */}
+                          <div className="flex flex-col md:flex-row md:justify-between md:items-start">
+                            <div className="mb-4 md:mb-0">
+                              <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                                Contacts:
+                              </h3>
+                              {site.email && (
+                                <div className="flex items-center text-body-sm font-medium text-secondary-900 mb-2">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-4 w-4 mr-2"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                                    />
+                                  </svg>
+                                  {site.email}
+                                </div>
+                              )}
+                              {site.phone && (
+                                <div className="flex items-center text-body-sm font-medium text-secondary-900">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-4 w-4 mr-2"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                                    />
+                                  </svg>
+                                  {site.phone}
+                                </div>
+                              )}
+                              {!site.email && !site.phone && (
+                                <p className="text-body-sm text-secondary-900">
+                                  No contact information available
+                                </p>
+                              )}
+                            </div>
+
+                            {/* View Details Button */}
+                            <Link
+                              href={`/sites/${site.id}`}
+                              className="block w-full md:w-auto"
+                            >
+                              <button className="w-full md:w-auto py-2 md:py-1 px-4 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 text-sm font-medium transition-colors">
+                                View Site Details
+                              </button>
+                            </Link>
+                          </div>
+
+                          {/* Conditions Section */}
+                          <div>
+                            <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                              Conditions:
+                            </h3>
+                            {site.conditions && site.conditions.length > 0 ? (
+                              <ChipItems items={site.conditions} />
+                            ) : (
+                              <p className="text-body-sm text-secondary-900">
+                                No conditions specified
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Sponsors Section */}
+                          <div>
+                            <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                              Sponsors Worked for:
+                            </h3>
+
+                            {site.sponsors && site.sponsors.length > 0 ? (
+                              <ChipItems
+                                items={site.sponsors}
+                                chipColor="warning"
+                              />
+                            ) : (
+                              <p className="text-body-sm font-medium text-secondary-900 break-words">
+                                No sponsors listed
+                              </p>
+                            )}
+                          </div>
                         </div>
                       </div>
                     )}
