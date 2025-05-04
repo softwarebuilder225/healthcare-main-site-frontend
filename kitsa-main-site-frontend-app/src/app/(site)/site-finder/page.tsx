@@ -477,6 +477,112 @@ function SiteFinder() {
     window.history.replaceState({}, "", url.toString());
   };
 
+  // Add this to the SiteFinder component to sync filter values when switching back to map view
+  useEffect(() => {
+    // This effect handles synchronizing filters when returning from list view to map view
+    const handleMapViewShown = () => {
+      console.log("MapView shown - applying filters from URL to map components");
+
+      // Get current URL parameters
+      const url = new URL(window.location.href);
+
+      // Extract filter values from URL
+      const queryParam = url.searchParams.get("q") || "";
+      const conditionParam = url.searchParams.get("condition") || "";
+      const sponsorParam = url.searchParams.get("sponsor") || "";
+      const locationTypeParam = url.searchParams.get("location_type") as
+        | "city"
+        | "state"
+        | "zip" || "state";
+      const locationValueParam = url.searchParams.get("location_value") || "";
+
+      console.log("Retrieved filter values from URL:", {
+        q: queryParam,
+        condition: conditionParam,
+        sponsor: sponsorParam,
+        locationType: locationTypeParam,
+        locationValue: locationValueParam,
+      });
+
+      // Apply these values to map view filters if different from current state
+      if (queryParam !== searchQuery) {
+        setSearchQuery(queryParam);
+      }
+
+      if (conditionParam !== condition) {
+        setCondition(conditionParam);
+      }
+
+      if (sponsorParam !== sponsorFilter) {
+        setSponsorFilter(sponsorParam);
+      }
+
+      if (locationTypeParam && locationTypeParam !== locationFilterType) {
+        setLocationFilterType(locationTypeParam);
+      }
+
+      if (locationValueParam !== locationValue) {
+        setLocationValue(locationValueParam);
+      }
+
+      // Only dispatch events for non-empty values to prevent clearing existing filters
+      const filterData: any = {};
+
+      if (conditionParam) {
+        filterData.conditions = conditionParam;
+      }
+
+      if (sponsorParam) {
+        filterData.sponsors = sponsorParam;
+      }
+
+      if (locationValueParam) {
+        if (locationTypeParam === "city") {
+          filterData.city = locationValueParam;
+        } else if (locationTypeParam === "state") {
+          filterData.state = locationValueParam;
+        } else if (locationTypeParam === "zip") {
+          filterData.zip = locationValueParam;
+        }
+      }
+
+      // Apply filters to map view if any exist
+      if (Object.keys(filterData).length > 0) {
+        console.log("Applying filters to map:", filterData);
+
+        // Dispatch event for filters
+        const filterEvent = new CustomEvent("apply-filters", {
+          detail: filterData,
+        });
+        window.dispatchEvent(filterEvent);
+      }
+
+      // Apply search query if it exists
+      if (queryParam) {
+        console.log("Applying search query to map:", queryParam);
+
+        // Dispatch event for NLQ search
+        const searchEvent = new CustomEvent("nlq-search-query", {
+          detail: { nlq: queryParam },
+        });
+        window.dispatchEvent(searchEvent);
+      }
+    };
+
+    // Listen for the mapview-shown event
+    window.addEventListener("mapview-shown", handleMapViewShown);
+
+    return () => {
+      window.removeEventListener("mapview-shown", handleMapViewShown);
+    };
+  }, [
+    searchQuery,
+    condition,
+    sponsorFilter,
+    locationFilterType,
+    locationValue,
+  ]);
+
   const positionStyles = getPositionStyles();
 
   return (
@@ -535,8 +641,19 @@ function SiteFinder() {
         style={{ zIndex: 20 }}
       >
         <NLQFilter
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
+          searchQuery={searchQuery} // This will update automatically when searchQuery changes
+          setSearchQuery={(query) => {
+            setSearchQuery(query);
+            
+            // Update URL with search query
+            const url = new URL(window.location.href);
+            if (query) {
+              url.searchParams.set("q", query);
+            } else {
+              url.searchParams.delete("q");
+            }
+            window.history.replaceState({}, "", url.toString());
+          }}
           onSubmit={handleQuerySearchSubmit}
         />
       </div>

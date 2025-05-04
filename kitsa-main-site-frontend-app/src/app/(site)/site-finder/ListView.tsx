@@ -346,7 +346,6 @@ function ListView({
           name: site.name,
           location:
             site.formattedLocation || `${site.city || ""}, ${site.state || ""}`,
-          distance: "N/A", // Calculate distance if needed
           image: "/images/mock-default.png", // Default image
           activeTrials: site.recruiting_trials_count || 0,
           pastTrials: site.total_trials_count || 0,
@@ -662,15 +661,18 @@ function ListView({
             setLocationFilterType("city");
             setLocationValue("");
             
-            // Remove filter parameters from URL
+            // Update URL to remove filter parameters
             const url = new URL(window.location.href);
             url.searchParams.delete("condition");
             url.searchParams.delete("sponsor");
             url.searchParams.delete("location_type");
             url.searchParams.delete("location_value");
             
-            // Keep search query and map coordinates
+            // Preserve search query and map coordinates
+            
+            // Actually update the URL in browser history
             window.history.replaceState({}, "", url.toString());
+            console.log(`URL updated after clearing filters: ${url.toString()}`);
             
             // Reset to first page
             setCurrentPage(0);
@@ -703,8 +705,8 @@ function ListView({
             setSponsorFilter(localSponsor);
             setLocationFilterType(localLocationType);
             setLocationValue(localLocation);
-
-            // Update URL parameters
+          
+            // Update URL parameters more comprehensively
             const url = new URL(window.location.href);
             
             // Set or remove condition parameter
@@ -730,9 +732,21 @@ function ListView({
               url.searchParams.delete("location_value");
             }
             
-            // Update browser history
+            // Preserve existing query parameter if present
+            const queryParam = url.searchParams.get("q");
+            if (!queryParam && searchQuery) {
+              url.searchParams.set("q", searchQuery);
+            }
+            
+            // Preserve map coordinates if present
+            const z = url.searchParams.get("z");
+            const x = url.searchParams.get("x"); 
+            const y = url.searchParams.get("y");
+            
+            // Actually update the URL in browser history
             window.history.replaceState({}, "", url.toString());
-
+            console.log(`URL updated with filter params: ${url.toString()}`);
+          
             // Reset to first page when applying new filters
             setCurrentPage(0);
             
@@ -740,14 +754,14 @@ function ListView({
             if (typeof applyFilters === "function") {
               applyFilters();
             }
-
+          
             // Clear any existing data to show loading state
             setSites([]);
             setLoading(true);
             
             // Fetch sites with new filters
             fetchSites(0, pageSize);
-
+          
             // Close filter drawer if on mobile
             if (showMobileFilters) {
               setShowMobileFilters(false);
@@ -760,6 +774,25 @@ function ListView({
       </div>
     </div>
   );
+
+  // Add this helper function to log URL changes
+  const updateUrlParams = (params: Record<string, string | null>) => {
+    const url = new URL(window.location.href);
+    
+    Object.entries(params).forEach(([key, value]) => {
+      if (value === null) {
+        console.log(`Removing URL param: ${key}`);
+        url.searchParams.delete(key);
+      } else {
+        console.log(`Setting URL param: ${key}=${value}`);
+        url.searchParams.set(key, value);
+      }
+    });
+    
+    window.history.replaceState({}, "", url.toString());
+    console.log(`Updated URL: ${url.toString()}`);
+    return url;
+  };
 
   // Add this function to handle data loading
   const loadData = () => {
@@ -915,10 +948,17 @@ function ListView({
               const url = new URL(window.location.href);
               if (query) {
                 url.searchParams.set("q", query);
+                console.log(`Setting search query URL param: q=${query}`);
               } else {
                 url.searchParams.delete("q");
+                console.log("Removing search query URL param");
               }
+              
+              // Preserve other parameters
+              
+              // Update browser history
               window.history.replaceState({}, "", url.toString());
+              console.log(`URL updated with search query: ${url.toString()}`);
               
               // Reset to first page and fetch results
               setCurrentPage(0);
@@ -927,10 +967,9 @@ function ListView({
               fetchSites(0, pageSize);
             }}
             onSubmit={(query) => {
-              // Update the internal and parent state
+              // Similar implementation as setSearchQuery
               setSearchQuery(query);
               
-              // Update URL with search query
               const url = new URL(window.location.href);
               if (query) {
                 url.searchParams.set("q", query);
@@ -939,7 +978,6 @@ function ListView({
               }
               window.history.replaceState({}, "", url.toString());
               
-              // Reset to first page and fetch results
               setCurrentPage(0);
               setSites([]);
               setLoading(true);
@@ -1147,10 +1185,7 @@ function ListView({
                                 d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                               />
                             </svg>
-                            <span className="truncate">{site.location}</span>{" "}
-                            <span className="text-gray-500 ml-1 whitespace-nowrap">
-                              ({site.distance})
-                            </span>
+                            <span className="truncate">{site.location}</span>
                           </div>
 
                           {/* Contacts Section - Always visible */}
