@@ -334,11 +334,11 @@ function ListView({
       }
 
       setLocalLocation(locationValueParam);
-      
+
       // Clear any existing data to show loading state
       setSites([]);
       setLoading(true);
-      
+
       // Fetch sites with these filters
       fetchSites();
     };
@@ -382,7 +382,9 @@ function ListView({
         params.append("z", z);
         params.append("x", x);
         params.append("y", y);
-        console.log(`Including map coordinates in API request: z=${z}, x=${x}, y=${y}`);
+        console.log(
+          `Including map coordinates in API request: z=${z}, x=${x}, y=${y}`
+        );
       } else {
         console.log("No map coordinates available for API request");
       }
@@ -431,11 +433,12 @@ function ListView({
           id: site.id,
           kitsa_id: site.kitsa_id,
           name: site.name,
-          location: site.formattedLocation || `${site.city || ""}, ${site.state || ""}`,
+          location:
+            site.formattedLocation || `${site.city || ""}, ${site.state || ""}`,
           distance: "N/A", // Calculate distance if needed
           image: "/images/mock-default.png", // Default image
           activeTrials: site.recruiting_trials_count || 0,
-          pastTrials: (site.total_trials_count || 0),
+          pastTrials: site.total_trials_count || 0,
           activelyRecruiting: site.recruitment_status === "Recruiting",
           conditions: [], // API doesn't provide detailed conditions yet
           sponsors: [], // API doesn't provide detailed sponsors yet
@@ -746,11 +749,11 @@ function ListView({
             setSponsorFilter(localSponsor);
             setLocationFilterType(localLocationType);
             setLocationValue(localLocation);
-            
+
             // Then apply filters - always reset to first page when applying new filters
             setCurrentPage(0);
             applyFilters();
-            
+
             // Close filter drawer if on mobile
             if (typeof setShowMobileFilters === "function") {
               setShowMobileFilters(false);
@@ -1169,7 +1172,9 @@ function ListView({
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className={`h-6 w-6 transform ${
-                                expandedCards.includes(index) ? "rotate-180" : ""
+                                expandedCards.includes(index)
+                                  ? "rotate-180"
+                                  : ""
                               }`}
                               fill="none"
                               viewBox="0 0 24 24"
@@ -1239,51 +1244,50 @@ function ListView({
                           {/* Contacts Section with Icons and View Details Button */}
                           <div className="flex flex-col md:flex-row md:justify-between md:items-start">
                             <div className="mb-4 md:mb-0">
-                              <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                                Contacts:
-                              </h3>
-                              {site.email && (
-                                <div className="flex items-center text-body-sm font-medium text-secondary-900 mb-2">
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-4 w-4 mr-2"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                                    />
-                                  </svg>
-                                  {site.email}
-                                </div>
-                              )}
-                              {site.phone && (
-                                <div className="flex items-center text-body-sm font-medium text-secondary-900">
-                                  <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    className="h-4 w-4 mr-2"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                  >
-                                    <path
-                                      strokeLinecap="round"
-                                      strokeLinejoin="round"
-                                      strokeWidth={2}
-                                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                                    />
-                                  </svg>
-                                  {site.phone}
-                                </div>
-                              )}
-                              {!site.email && !site.phone && (
-                                <p className="text-body-sm text-secondary-900">
-                                  No contact information available
-                                </p>
+                              {site.email && site.phone && (
+                                <>
+                                  <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                                    Contacts:
+                                  </h3>
+                                  {site.email && (
+                                    <div className="flex items-center text-body-sm font-medium text-secondary-900 mb-2">
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        className="h-4 w-4 mr-2"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                      >
+                                        <path
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          strokeWidth={2}
+                                          d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                                        />
+                                      </svg>
+                                      {site.email}
+                                    </div>
+                                  )}
+                                  {site.phone && (
+                                    <div className="flex items-center text-body-sm font-medium text-secondary-900">
+                                      <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        className="h-4 w-4 mr-2"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                      >
+                                        <path
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                          strokeWidth={2}
+                                          d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                                        />
+                                      </svg>
+                                      {site.phone}
+                                    </div>
+                                  )}
+                                </>
                               )}
                             </div>
 
@@ -1300,33 +1304,28 @@ function ListView({
 
                           {/* Conditions Section */}
                           <div>
-                            <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                              Conditions:
-                            </h3>
-                            {site.conditions && site.conditions.length > 0 ? (
-                              <ChipItems items={site.conditions} />
-                            ) : (
-                              <p className="text-body-sm text-secondary-900">
-                                No conditions specified
-                              </p>
+                            {site.conditions && site.conditions.length > 0 && (
+                              <>
+                                <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                                  Conditions:
+                                </h3>
+                                <ChipItems items={site.conditions} />
+                              </>
                             )}
                           </div>
 
                           {/* Sponsors Section */}
                           <div>
-                            <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                              Sponsors Worked for:
-                            </h3>
-
-                            {site.sponsors && site.sponsors.length > 0 ? (
-                              <ChipItems
-                                items={site.sponsors}
-                                chipColor="warning"
-                              />
-                            ) : (
-                              <p className="text-body-sm font-medium text-secondary-900 break-words">
-                                No sponsors listed
-                              </p>
+                            {site.sponsors && site.sponsors.length > 0 && (
+                              <>
+                                <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                                  Sponsors Worked for:
+                                </h3>
+                                <ChipItems
+                                  items={site.sponsors}
+                                  chipColor="warning"
+                                />
+                              </>
                             )}
                           </div>
                         </div>
