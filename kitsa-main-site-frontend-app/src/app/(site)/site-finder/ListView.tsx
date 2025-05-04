@@ -42,8 +42,10 @@ function ListView({
   const [openMenu, setOpenMenu] = useState<number | null>(null);
   const dropdownRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
-  // Add this dataLoadedRef at the top level of the component
+  // Add refs to track data loading status and prevent double calls
   const dataLoadedRef = useRef(false);
+  const isFetchingRef = useRef(false);
+  const eventHandlerAttachedRef = useRef(false);
 
   // Local state for form fields
   const [localCondition, setLocalCondition] = useState(condition);
@@ -239,146 +241,91 @@ function ListView({
     locationValue,
   ]);
 
-  // Add a sync effect specifically for when the list view is shown
-  useEffect(() => {
-    const handleListViewShown = () => {
-      console.log("ListView shown event triggered");
-
-      // Get the current URL parameters
-      const url = new URL(window.location.href);
-      const queryParam = url.searchParams.get("q") || searchQuery;
-      const conditionParam = url.searchParams.get("condition") || condition;
-      const sponsorParam = url.searchParams.get("sponsor") || sponsorFilter;
-      const locationTypeParam =
-        url.searchParams.get("location_type") || locationFilterType;
-      const locationValueParam =
-        url.searchParams.get("location_value") || locationValue;
-
-      // Update local form state
-      setLocalCondition(conditionParam);
-      setLocalSponsor(sponsorParam);
-
-      if (
-        locationTypeParam &&
-        (locationTypeParam === "city" ||
-          locationTypeParam === "state" ||
-          locationTypeParam === "zip")
-      ) {
-        setLocalLocationType(locationTypeParam as "city" | "state" | "zip");
-      }
-
-      setLocalLocation(locationValueParam);
-
-      // Clear any existing data to show loading state
-      setSites([]);
-      setLoading(true);
-
-      console.log("Triggering API call from handleListViewShown");
-      // Fetch sites with these filters
-      fetchSites();
-
-      // Mark that we've loaded data
-      dataLoadedRef.current = true;
-    };
-
-    console.log("Setting up listview-shown event listener");
-
-    // Don't load data initially - only when the listview-shown event is triggered
-    // This prevents API calls on page load
-
-    // Listen for the custom event that indicates the list view has been shown
-    window.addEventListener("listview-shown", handleListViewShown);
-
-    return () => {
-      window.removeEventListener("listview-shown", handleListViewShown);
-    };
-  }, []); // Keep empty dependency array to avoid multiple event listeners
-
-  // Add event listener for when the modal is closed
-  useEffect(() => {
-    const handleMapViewShown = () => {
-      console.log("MapView shown event triggered - modal is being closed");
-      // Reset the data loaded flag when modal is closed
-      dataLoadedRef.current = false;
-    };
-
-    window.addEventListener("mapview-shown", handleMapViewShown);
-
-    return () => {
-      window.removeEventListener("mapview-shown", handleMapViewShown);
-    };
-  }, []);
-
-  // Update the fetchSites function to correctly use map coordinates
+  // Update the fetchSites function to prevent concurrent calls
   const fetchSites = async (page = currentPage, limit = pageSize) => {
+    // Prevent concurrent fetches
+    if (isFetchingRef.current) {
+      console.log("Already fetching, skipping duplicate call");
+      return;
+    }
+
     console.log("fetchSites called with page:", page, "limit:", limit);
-
+    isFetchingRef.current = true;
     setLoading(true);
-
+    
     try {
-      // Get current map coordinates from URL
-      const url = new URL(window.location.href);
-      const z = url.searchParams.get("z");
-      const x = url.searchParams.get("x");
-      const y = url.searchParams.get("y");
-
-      // Build API endpoint with all filter parameters
+      // Build URL parameters
       const params = new URLSearchParams();
-
+      
       // Add pagination parameters
       params.append("page", page.toString());
       params.append("limit", limit.toString());
       params.append("sort_by", "name");
       params.append("sort_dir", "asc");
-
-      // Add current map coordinates if available
+      
+      // Get map coordinates from URL
+      const url = new URL(window.location.href);
+      const z = url.searchParams.get("z");
+      const x = url.searchParams.get("x");
+      const y = url.searchParams.get("y");
+      
+      // Add map coordinates if available
       if (z && x && y) {
         params.append("z", z);
         params.append("x", x);
         params.append("y", y);
         console.log(`Including map coordinates: z=${z}, x=${x}, y=${y}`);
       }
-
+      
+      // Get current filter values from URL or component state
+      const currentQuery = url.searchParams.get("q") || searchQuery;
+      const currentCondition = url.searchParams.get("condition") || condition || localCondition;
+      const currentSponsor = url.searchParams.get("sponsor") || sponsorFilter || localSponsor;
+      const currentLocationType = 
+        (url.searchParams.get("location_type") as "city" | "state" | "zip") || 
+        locationFilterType || 
+        localLocationType;
+      const currentLocationValue = url.searchParams.get("location_value") || locationValue || localLocation;
+      
       // Add search query if it exists
-      if (searchQuery) {
-        params.append("nlq", searchQuery);
-        console.log("Adding search query:", searchQuery);
+      if (currentQuery) {
+        params.append("nlq", currentQuery);
+        console.log("Adding search query:", currentQuery);
       }
-
+      
       // Add condition if it exists
-      if (condition) {
-        params.append("conditions", condition);
-        console.log("Adding condition:", condition);
+      if (currentCondition) {
+        params.append("conditions", currentCondition);
+        console.log("Adding condition:", currentCondition);
       }
-
+      
       // Add sponsor if it exists
-      if (sponsorFilter) {
-        params.append("sponsors", sponsorFilter);
-        console.log("Adding sponsor:", sponsorFilter);
+      if (currentSponsor) {
+        params.append("sponsors", currentSponsor);
+        console.log("Adding sponsor:", currentSponsor);
       }
-
+      
       // Add location filters if they exist
-      if (locationValue) {
-        if (locationFilterType === "city") {
-          params.append("city", locationValue);
-          console.log("Adding city:", locationValue);
-        } else if (locationFilterType === "state") {
-          params.append("state", locationValue);
-          console.log("Adding state:", locationValue);
-        } else if (locationFilterType === "zip") {
-          params.append("zip", locationValue);
-          console.log("Adding zip:", locationValue);
+      if (currentLocationValue) {
+        if (currentLocationType === "city") {
+          params.append("city", currentLocationValue);
+          console.log("Adding city:", currentLocationValue);
+        } else if (currentLocationType === "state") {
+          params.append("state", currentLocationValue);
+          console.log("Adding state:", currentLocationValue);
+        } else if (currentLocationType === "zip") {
+          params.append("zip", currentLocationValue);
+          console.log("Adding zip:", currentLocationValue);
         }
       }
-
+      
       // Complete the API URL
       const apiUrl = `/api/sites/list?${params.toString()}`;
-
       console.log("Fetching sites with URL:", apiUrl);
-
-      // Make the API request
+      
+      // Make API request
       const response = await fetch(apiUrl);
-
+      
       if (!response.ok) {
         throw new Error(
           `API returned ${response.status}: ${response.statusText}`
@@ -433,6 +380,7 @@ function ListView({
       setSites([]);
     } finally {
       setLoading(false);
+      isFetchingRef.current = false;
     }
   };
 
@@ -701,7 +649,49 @@ function ListView({
       {/* Filter Action Buttons */}
       <div className="flex gap-2 mt-4">
         <button
-          onClick={clearFilters}
+          onClick={() => {
+            // Clear local form state
+            setLocalCondition("");
+            setLocalSponsor("");
+            setLocalLocationType("city");
+            setLocalLocation("");
+            
+            // Clear parent component state
+            setCondition("");
+            setSponsorFilter("");
+            setLocationFilterType("city");
+            setLocationValue("");
+            
+            // Remove filter parameters from URL
+            const url = new URL(window.location.href);
+            url.searchParams.delete("condition");
+            url.searchParams.delete("sponsor");
+            url.searchParams.delete("location_type");
+            url.searchParams.delete("location_value");
+            
+            // Keep search query and map coordinates
+            window.history.replaceState({}, "", url.toString());
+            
+            // Reset to first page
+            setCurrentPage(0);
+            
+            // Call parent's clearFilters if provided
+            if (typeof clearFilters === "function") {
+              clearFilters();
+            }
+            
+            // Clear any existing data to show loading state
+            setSites([]);
+            setLoading(true);
+            
+            // Fetch sites with cleared filters
+            fetchSites(0, pageSize);
+            
+            // Close filter drawer if on mobile
+            if (showMobileFilters) {
+              setShowMobileFilters(false);
+            }
+          }}
           className="flex-1 py-2 px-4 rounded-[10px] text-sm font-medium text-primary bg-white hover:bg-secondary-50 active:bg-secondary-100 focus:ring-2 focus:ring-offset-2 border-[1px] border-gray-300 transition-colors duration-300"
         >
           Clear Filter
@@ -714,15 +704,52 @@ function ListView({
             setLocationFilterType(localLocationType);
             setLocationValue(localLocation);
 
+            // Update URL parameters
+            const url = new URL(window.location.href);
+            
+            // Set or remove condition parameter
+            if (localCondition) {
+              url.searchParams.set("condition", localCondition);
+            } else {
+              url.searchParams.delete("condition");
+            }
+            
+            // Set or remove sponsor parameter
+            if (localSponsor) {
+              url.searchParams.set("sponsor", localSponsor);
+            } else {
+              url.searchParams.delete("sponsor");
+            }
+            
+            // Set or remove location parameters
+            if (localLocation) {
+              url.searchParams.set("location_type", localLocationType);
+              url.searchParams.set("location_value", localLocation);
+            } else {
+              url.searchParams.delete("location_type");
+              url.searchParams.delete("location_value");
+            }
+            
+            // Update browser history
+            window.history.replaceState({}, "", url.toString());
+
             // Reset to first page when applying new filters
             setCurrentPage(0);
-            applyFilters();
+            
+            // Call parent's applyFilters if provided
+            if (typeof applyFilters === "function") {
+              applyFilters();
+            }
 
-            // Directly load data instead of depending on event
-            loadData();
+            // Clear any existing data to show loading state
+            setSites([]);
+            setLoading(true);
+            
+            // Fetch sites with new filters
+            fetchSites(0, pageSize);
 
             // Close filter drawer if on mobile
-            if (typeof setShowMobileFilters === "function") {
+            if (showMobileFilters) {
               setShowMobileFilters(false);
             }
           }}
@@ -745,6 +772,94 @@ function ListView({
     // Set loaded flag after fetching
     dataLoadedRef.current = true;
   };
+
+  // Update the listview-shown event handler to properly use URL parameters
+  useEffect(() => {
+    // Prevent attaching event listener multiple times
+    if (eventHandlerAttachedRef.current) {
+      return;
+    }
+
+    const handleListViewShown = () => {
+      console.log("ListView shown event triggered - loading data with URL parameters");
+      
+      // Get the current URL parameters
+      const url = new URL(window.location.href);
+      
+      // Extract all relevant parameters
+      const queryParam = url.searchParams.get("q") || "";
+      const conditionParam = url.searchParams.get("condition") || "";
+      const sponsorParam = url.searchParams.get("sponsor") || "";
+      const locationTypeParam = url.searchParams.get("location_type") as "city" | "state" | "zip" || "city";
+      const locationValueParam = url.searchParams.get("location_value") || "";
+      
+      console.log("URL parameters found:", {
+        q: queryParam,
+        condition: conditionParam,
+        sponsor: sponsorParam,
+        locationType: locationTypeParam,
+        locationValue: locationValueParam
+      });
+      
+      // Update parent component state
+      if (queryParam) setSearchQuery(queryParam);
+      if (conditionParam) setCondition(conditionParam);
+      if (sponsorParam) setSponsorFilter(sponsorParam);
+      
+      if (locationTypeParam && ["city", "state", "zip"].includes(locationTypeParam)) {
+        setLocationFilterType(locationTypeParam as "city" | "state" | "zip");
+      }
+      
+      if (locationValueParam) setLocationValue(locationValueParam);
+      
+      // Update local form state
+      setLocalCondition(conditionParam);
+      setLocalSponsor(sponsorParam);
+      
+      if (locationTypeParam && ["city", "state", "zip"].includes(locationTypeParam)) {
+        setLocalLocationType(locationTypeParam as "city" | "state" | "zip");
+      }
+      
+      setLocalLocation(locationValueParam);
+      
+      // Clear existing data and show loading state
+      setSites([]);
+      setLoading(true);
+      
+      // Fetch sites with these parameters - ALWAYS fetch when the event fires
+      fetchSites(0, pageSize);
+      
+      // Mark that we've loaded data
+      dataLoadedRef.current = true;
+    };
+    
+    console.log("Setting up listview-shown event listener");
+    
+    // Listen for the custom event
+    window.addEventListener("listview-shown", handleListViewShown);
+    eventHandlerAttachedRef.current = true;
+    
+    return () => {
+      window.removeEventListener("listview-shown", handleListViewShown);
+      eventHandlerAttachedRef.current = false;
+    };
+  }, []); // Keep empty dependency array
+
+  // Add event listener for when the modal is closed
+  useEffect(() => {
+    const handleMapViewShown = () => {
+      console.log("MapView shown event triggered - modal is being closed");
+      // Reset the data loaded flag when modal is closed
+      dataLoadedRef.current = false;
+      isFetchingRef.current = false;
+    };
+
+    window.addEventListener("mapview-shown", handleMapViewShown);
+
+    return () => {
+      window.removeEventListener("mapview-shown", handleMapViewShown);
+    };
+  }, []);
 
   return (
     <div className="flex flex-col md:flex-row justify-center mx-auto p-0 md:p-4 bg-gray-100 h-full">
@@ -792,11 +907,43 @@ function ListView({
         <div className="relative mb-4 bg-white z-10 rounded-[10px]">
           <NLQFilter
             searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            onSubmit={(query) => {
+            setSearchQuery={(query) => {
+              // Update the internal and parent state
               setSearchQuery(query);
-              setCurrentPage(0); // Reset to first page
-              applyFilters();
+              
+              // Update URL with search query
+              const url = new URL(window.location.href);
+              if (query) {
+                url.searchParams.set("q", query);
+              } else {
+                url.searchParams.delete("q");
+              }
+              window.history.replaceState({}, "", url.toString());
+              
+              // Reset to first page and fetch results
+              setCurrentPage(0);
+              setSites([]);
+              setLoading(true);
+              fetchSites(0, pageSize);
+            }}
+            onSubmit={(query) => {
+              // Update the internal and parent state
+              setSearchQuery(query);
+              
+              // Update URL with search query
+              const url = new URL(window.location.href);
+              if (query) {
+                url.searchParams.set("q", query);
+              } else {
+                url.searchParams.delete("q");
+              }
+              window.history.replaceState({}, "", url.toString());
+              
+              // Reset to first page and fetch results
+              setCurrentPage(0);
+              setSites([]);
+              setLoading(true);
+              fetchSites(0, pageSize);
             }}
             fullwidth={true}
           />
