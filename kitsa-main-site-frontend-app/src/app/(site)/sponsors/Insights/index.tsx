@@ -37,7 +37,7 @@ const InsightsByNumbers = () => {
     {
       imgSrc: "/images/Sponsors/past trials.png",
       title: "3,500+",
-      description: "Past Trials Recruited",
+      description: "Total Trials Recruited",
     },
     {
       imgSrc: "/images/Sponsors/sponsors.png",

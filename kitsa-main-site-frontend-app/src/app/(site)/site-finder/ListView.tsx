@@ -348,7 +348,7 @@ function ListView({
             site.formattedLocation || `${site.city || ""}, ${site.state || ""}`,
           image: "/images/mock-default.png", // Default image
           activeTrials: site.recruiting_trials_count || 0,
-          pastTrials: site.total_trials_count || 0,
+          totalTrials: site.total_trials_count || 0,
           activelyRecruiting: site.recruitment_status === "Recruiting",
           conditions: [], // API doesn't provide detailed conditions yet
           sponsors: [], // API doesn't provide detailed sponsors yet
@@ -1254,7 +1254,7 @@ function ListView({
                             </span>
                           </div>
                           <div className="flex items-center text-secondary-900">
-                            {/* Circle check icon for Past Trials */}
+                            {/* Circle check icon for Total Trials */}
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className="h-4 w-4 mr-1 flex-shrink-0"
@@ -1270,7 +1270,7 @@ function ListView({
                               />
                             </svg>
                             <span className="text-body-sm font-medium whitespace-nowrap">
-                              {site.pastTrials} Past Trials
+                              {site.totalTrials} Total Trials
                             </span>
                           </div>
                         </div>

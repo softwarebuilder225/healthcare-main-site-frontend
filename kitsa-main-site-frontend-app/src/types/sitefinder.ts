@@ -6,7 +6,7 @@ export interface SiteState {
   currentlyRecruiting: number;
   sponsorRelationships: number;
   conditions: number;
-  pastTrials: number;
+  totalTrials: number;
 }
 
 export interface Site {

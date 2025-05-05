@@ -332,7 +332,7 @@ const createPopupContent = (
   const currentlyRecruiting = feature.properties.x.split(",")[0];
   const sponsorRelationships = feature.properties.x.split(",")[1];
   const conditions = feature.properties.x.split(",")[2];
-  const pastTrials = feature.properties.x.split(",")[3];
+  const totalTrials = feature.properties.x.split(",")[3];
 
   // Create HTML content for popup with Tailwind classes
   let content = `
@@ -421,8 +421,8 @@ const createPopupContent = (
               <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
             </svg>
           </div>
-          <div class="flex-1 text-xs font-medium text-gray-600">Past Trials</div>
-          <div class="text-xs font-medium text-gray-600 text-right">${pastTrials}</div>
+          <div class="flex-1 text-xs font-medium text-gray-600">Total Trials</div>
+          <div class="text-xs font-medium text-gray-600 text-right">${totalTrials}</div>
         </div>
       </div>
   `;

@@ -8,6 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import Loader from "@/components/Common/Loader";
 
 interface SiteProps {
   id: string | number;
@@ -20,7 +21,7 @@ interface SiteProps {
   location?: string;
   image?: string;
   activeTrials?: number;
-  pastTrials?: number;
+  totalTrials?: number;
   activelyRecruiting?: boolean;
   conditions?: string[];
   sponsors?: string[];
@@ -114,7 +115,7 @@ export default function SavedSitesPage() {
               .join(", "),
             image: "/images/FeaturedSites/sites-1.png", // Default image
             activeTrials: statistics.active_trials_count || 0,
-            pastTrials: statistics.total_trials_count || 0,
+            totalTrials: statistics.total_trials_count || 0,
             activelyRecruiting: statistics.recruitment_status === "Recruiting",
             conditions: statistics.conditions || [],
             sponsors: statistics.sponsors || [],
@@ -256,7 +257,7 @@ export default function SavedSitesPage() {
             className="flex justify-center items-center py-12"
             style={{ height: "calc(100vh - 180px)" }}
           >
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-brand"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"></div>
           </div>
         ) : savedSites.length > 0 ? (
           <div className="space-y-4">
@@ -369,7 +370,7 @@ export default function SavedSitesPage() {
                         </span>
                       </div>
                       <div className="flex items-center text-secondary-900">
-                        {/* Circle check icon for Past Trials */}
+                        {/* Circle check icon for Total Trials */}
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           className="h-4 w-4 mr-1"
@@ -385,7 +386,7 @@ export default function SavedSitesPage() {
                           />
                         </svg>
                         <span className="text-body-sm font-medium">
-                          {site.pastTrials} Past Trials
+                          {site.totalTrials} Total Trials
                         </span>
                       </div>
                     </div>

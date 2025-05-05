@@ -302,7 +302,7 @@ const trialColumns: ColumnDef<ClinicalTrials>[] = [
 
 const activeClinicalTrialData = mockData.trials.active;
 
-interface PastClinicalTrial {
+interface totalClinicalTrial {
   nctId: string;
   investigatorName: string;
   email: string;
@@ -317,7 +317,7 @@ interface PastClinicalTrial {
   };
 }
 
-const pastClinicalTrial = mockData.trials.past;
+const totalClinicalTrial = mockData.trials.past;
 
 const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   isOpen,
@@ -850,11 +850,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
             </div>
 
             <div className="px-2.5 mb-8">
-              <h3 className="font-medium mb-4">Past Trials</h3>
+              <h3 className="font-medium mb-4">Total Trials</h3>
               <Table
                 columns={trialColumns}
-                data={pastClinicalTrial}
-                totalColumns={pastClinicalTrial.length}
+                data={totalClinicalTrial}
+                totalColumns={totalClinicalTrial.length}
               />
             </div>
 

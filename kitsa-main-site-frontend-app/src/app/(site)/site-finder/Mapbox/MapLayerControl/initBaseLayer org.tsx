@@ -118,7 +118,7 @@ const createPopupContent = (
   const currentlyRecruiting = Math.floor(Math.random() * 10) + 1;
   const sponsorRelationships = Math.floor(Math.random() * 20) + 5;
   const conditions = Math.floor(Math.random() * 15) + 3;
-  const pastTrials = Math.floor(Math.random() * 30) + 10;
+  const totalTrials = Math.floor(Math.random() * 30) + 10;
 
   // Create HTML content for popup - styled as a card with a custom onclick handler to open modal
   let content = `
@@ -185,9 +185,9 @@ const createPopupContent = (
                 <line x1="8" y1="2" x2="8" y2="6"></line>
                 <line x1="3" y1="10" x2="21" y2="10"></line>
               </svg>
-              <span>Past Trials</span>
+              <span>Total Trials</span>
             </div>
-            <strong>${pastTrials}</strong>
+            <strong>${totalTrials}</strong>
           </div>
         </div>
   `;

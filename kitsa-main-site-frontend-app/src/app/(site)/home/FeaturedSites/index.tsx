@@ -71,7 +71,7 @@ const FeaturedSites = () => {
         currentlyRecruiting: 5,
         sponsorRelationships: 12,
         conditions: 8,
-        pastTrials: 24,
+        totalTrials: 24,
       },
     },
     {
@@ -79,36 +79,36 @@ const FeaturedSites = () => {
       name: "GSK Investigational Site",
       address:
         "Level 1, 2, 3, Luxor North, Bagmane Capital, Ashraya Layout, Garudachar Palya, Mahadevapura",
-      imgSrc: "/images/FeaturedSites/sites-2.png",
+      imgSrc: "/images/FeaturedSites/sites-1.png",
       stats: {
         currentlyRecruiting: 1,
         sponsorRelationships: 3,
         conditions: 12,
-        pastTrials: 54,
+        totalTrials: 54,
       },
     },
     {
       id: 3,
       name: "Cleveland Clinical Trials",
       address: "456 Innovation Way, Cleveland, OH, 44101",
-      imgSrc: "/images/FeaturedSites/sites-3.png",
+      imgSrc: "/images/FeaturedSites/sites-1.png",
       stats: {
         currentlyRecruiting: 4,
         sponsorRelationships: 8,
         conditions: 6,
-        pastTrials: 30,
+        totalTrials: 30,
       },
     },
     {
       id: 4,
       name: "Pioneer Clinical Research",
       address: "789 Discovery Rd, San Jose, CA, 94103",
-      imgSrc: "/images/FeaturedSites/sites-4.png",
+      imgSrc: "/images/FeaturedSites/sites-1.png",
       stats: {
         currentlyRecruiting: 3,
         sponsorRelationships: 5,
         conditions: 10,
-        pastTrials: 18,
+        totalTrials: 18,
       },
     },
   ];
@@ -321,18 +321,18 @@ const FeaturedSites = () => {
                             >
                               <Image
                                 src="/images/FeaturedSites/past_trials_icon.png"
-                                alt="Past Trials"
+                                alt="Total Trials"
                                 width={16}
                                 height={16}
                                 style={{ width: "16px", height: "16px" }}
                               />
                             </div>
                             <span className="text-sm text-gray-600">
-                              Past Trials
+                              Total Trials
                             </span>
                           </div>
                           <span className="text-sm font-semibold text-gray-800">
-                            {site.stats.pastTrials}
+                            {site.stats.totalTrials}
                           </span>
                         </div>
                       </div>
