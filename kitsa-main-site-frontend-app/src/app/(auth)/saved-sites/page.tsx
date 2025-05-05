@@ -29,6 +29,7 @@ interface SiteProps {
   phone?: string;
   is_favorite?: boolean;
   recruitment_status?: string;
+  isRemoving?: boolean;
 }
 
 export default function SavedSitesPage() {
@@ -152,7 +153,7 @@ export default function SavedSitesPage() {
     }
   };
 
-  // Toggle favorite status
+  // Update the toggleFavorite function to use the same pattern as SiteCardDetailModal
   const toggleFavorite = async (siteId: string | number, index: number) => {
     if (!token || !user) {
       toast.warning("Please log in to manage favorites");
@@ -160,12 +161,27 @@ export default function SavedSitesPage() {
     }
 
     try {
-      // Optimistic UI update
+      // Optimistic UI update - toggle the current state immediately
       const updatedSites = [...savedSites];
+      const currentFavoriteState = updatedSites[index].is_favorite;
       updatedSites[index] = {
         ...updatedSites[index],
+        is_favorite: !currentFavoriteState,
       };
       setSavedSites(updatedSites);
+
+      // Update client cache
+      try {
+        const cached = localStorage.getItem("client-favorites-cache") || "{}";
+        const favorites = JSON.parse(cached);
+        favorites[String(siteId)] = !currentFavoriteState;
+        localStorage.setItem(
+          "client-favorites-cache",
+          JSON.stringify(favorites)
+        );
+      } catch (e) {
+        console.warn("Error updating favorites cache:", e);
+      }
 
       // Call API to toggle favorite status
       const response = await fetch("/api/user/saved-sites", {
@@ -186,21 +202,99 @@ export default function SavedSitesPage() {
 
       // If this is removing from favorites and we're on the favorites page,
       // remove the item from the list after a small delay for better UX
-      // if (currentFav) {
-      //   setTimeout(() => {
-      //     setSavedSites((prev) => prev.filter((site) => site.id !== siteId));
-      //     // Refresh current page if it becomes empty
-      //     if (savedSites.length === 1 && currentPage > 0) {
-      //       handlePageChange(currentPage - 1);
-      //     } else {
-      //       // Or just refresh current page to update counts
-      //       fetchSavedSites(currentPage, pageSize);
-      //     }
-      //   }, 300);
-      // }
+      if (currentFavoriteState) {
+        setTimeout(() => {
+          setSavedSites((prev) => prev.filter((site, i) => i !== index));
+          // Refresh current page if it becomes empty
+          if (savedSites.length === 1 && currentPage > 0) {
+            handlePageChange(currentPage - 1);
+          } else if (savedSites.length === 1) {
+            // Just refresh current page
+            fetchSavedSites(currentPage, pageSize);
+          }
+        }, 500);
+      }
+
+      // Show success message
+      toast.success(
+        currentFavoriteState
+          ? "Site removed from saved sites"
+          : "Site added to saved sites"
+      );
     } catch (error) {
       console.error("Error toggling favorite:", error);
       toast.error("Failed to update favorite status");
+
+      // Revert the optimistic update on error
+      fetchSavedSites(currentPage, pageSize);
+    }
+  };
+
+  // Replace the toggleFavorite function with this removeFavorite function
+  const removeFavorite = async (siteId: string | number, index: number) => {
+    if (!token || !user) {
+      toast.warning("Please log in to manage favorites");
+      return;
+    }
+
+    try {
+      // Start animation to fade out the item
+      const updatedSites = [...savedSites];
+      // We don't toggle here - we're just applying a visual effect for removal
+      updatedSites[index] = {
+        ...updatedSites[index],
+        isRemoving: true, // Add a new property to track removal animation
+      };
+      setSavedSites(updatedSites);
+
+      // Update client cache to remove the favorite
+      try {
+        const cached = localStorage.getItem("client-favorites-cache") || "{}";
+        const favorites = JSON.parse(cached);
+        favorites[String(siteId)] = false; // Set to false since we're removing
+        localStorage.setItem(
+          "client-favorites-cache",
+          JSON.stringify(favorites)
+        );
+      } catch (e) {
+        console.warn("Error updating favorites cache:", e);
+      }
+
+      // Call API to remove the favorite
+      const response = await fetch("/api/user/saved-sites", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          user_id: Number(user.id),
+          site_id: Number(siteId),
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to remove from saved sites");
+      }
+
+      // Remove from UI after a brief delay for animation
+      setTimeout(() => {
+        setSavedSites((prev) => prev.filter((site, i) => i !== index));
+
+        // Refresh current page if it becomes empty
+        if (savedSites.length === 1 && currentPage > 0) {
+          handlePageChange(currentPage - 1);
+        } else if (savedSites.length === 1) {
+          // Just refresh current page
+          fetchSavedSites(currentPage, pageSize);
+        }
+      }, 300);
+
+      // Show success message
+      toast.success("Site removed from saved sites");
+    } catch (error) {
+      console.error("Error removing favorite:", error);
+      toast.error("Failed to remove site from favorites");
 
       // Revert the optimistic update on error
       fetchSavedSites(currentPage, pageSize);
@@ -264,7 +358,9 @@ export default function SavedSitesPage() {
             {savedSites.map((site, index) => (
               <div
                 key={site.id}
-                className="bg-white rounded-2xl shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out hover:shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.05),0_4px_12px_-2px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:z-10 relative"
+                className={`bg-white rounded-2xl shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out hover:shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.05),0_4px_12px_-2px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:z-10 relative ${
+                  site.isRemoving ? "opacity-50 scale-95" : ""
+                }`}
               >
                 {/* Card Content */}
                 <div className="p-3 md:p-4 flex flex-col md:flex-row md:items-center">
@@ -284,15 +380,17 @@ export default function SavedSitesPage() {
                     <div className="md:hidden ml-auto space-x-2 items-start absolute top-3 right-3">
                       {/* Heart/Favorite button */}
                       <button
-                        className={`p-1 ${
-                          site.is_favorite ? "text-blue-500" : "text-gray-400"
+                        className={`p-1 transition-all duration-200 transform hover:scale-110 text-blue-500 ${
+                          site.isRemoving ? "opacity-50" : ""
                         }`}
-                        onClick={() => {}}
+                        onClick={() => removeFavorite(site.id, index)}
+                        aria-label="Remove from saved sites"
+                        title="Remove from saved sites"
                       >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           className="h-6 w-6"
-                          fill="currentColor"
+                          fill="currentColor" // Always filled since it's in saved sites
                           viewBox="0 0 24 24"
                           stroke="currentColor"
                         >
@@ -397,16 +495,17 @@ export default function SavedSitesPage() {
                       <div className="flex items-start space-x-2">
                         {/* Heart/Favorite button */}
                         <button
-                          className={`p-1 ${
-                            site.is_favorite ? "text-blue-500" : "text-gray-400"
+                          className={`p-1 transition-all duration-200 transform hover:scale-110 text-blue-500 ${
+                            site.isRemoving ? "opacity-50" : ""
                           }`}
-                          // onClick={() => toggleFavorite(site.id, index)}
-                          onClick={() => {}}
+                          onClick={() => removeFavorite(site.id, index)}
+                          aria-label="Remove from saved sites"
+                          title="Remove from saved sites"
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
                             className="h-6 w-6"
-                            fill="currentColor"
+                            fill="currentColor" // Always filled since it's in saved sites
                             viewBox="0 0 24 24"
                             stroke="currentColor"
                           >
