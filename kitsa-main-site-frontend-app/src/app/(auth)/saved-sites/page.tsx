@@ -648,7 +648,7 @@ export default function SavedSitesPage() {
                         }`}
                         style={{ padding: "8px 12px" }}
                       >
-                        {site.recruitment_status}
+                        {site.recruitment_status === "Recruiting" ? "Actively Recruiting" : site.recruitment_status}
                       </div>
                     </div>
                   )}

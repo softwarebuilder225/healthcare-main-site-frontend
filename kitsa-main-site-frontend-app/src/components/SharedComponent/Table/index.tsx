@@ -73,6 +73,12 @@ const Table = ({ columns, data, totalColumns }: TableProps) => {
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    columnResizeDirection: "ltr", // Add this for left-to-right resizing
+    defaultColumn: {
+      minSize: 50,  // Minimum column width
+      maxSize: 1000, // Maximum column width
+      size: 150,    // Default column width if not specified
+    },
   });
 
   return (
@@ -96,7 +102,7 @@ const Table = ({ columns, data, totalColumns }: TableProps) => {
 
       {/* Table section */}
       <div className="overflow-auto max-w-full">
-        <table className="w-full border-none">
+        <table style={{ minWidth: "100%", width: table.getTotalSize() }} className="border-none">
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
@@ -105,7 +111,7 @@ const Table = ({ columns, data, totalColumns }: TableProps) => {
                     key={header.id}
                     colSpan={header.colSpan}
                     className="relative text-left text-sm p-2 border-b border-gray-200 bg-transparent group"
-                    style={{ width: header.getSize() }}
+                    style={{ width: header.getSize(), maxWidth: header.getSize() }}
                   >
                     {!header.isPlaceholder && (
                       <>
@@ -195,7 +201,7 @@ const Table = ({ columns, data, totalColumns }: TableProps) => {
                   <td
                     key={cell.id}
                     className="p-2 border-b border-gray-200"
-                    style={{ width: cell.column.getSize() }}
+                    style={{ width: cell.column.getSize(), maxWidth: cell.column.getSize() }}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>

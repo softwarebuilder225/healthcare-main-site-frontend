@@ -1,21 +1,31 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 
-// Add explicit type definition for the props
+// Update type definition to include size option
 interface ChipItemsProps {
   items: string[];
-  chipColor?: "default" | "warning"; // Added color option
+  chipColor?: "default" | "warning";
+  size?: "small" | "medium" | "large"; // Add size option
 }
 
-const ChipItems = ({ items = [], chipColor = "default" }: ChipItemsProps) => {
+const ChipItems = ({ 
+  items = [], 
+  chipColor = "default",
+  size = "medium" // Default to medium size
+}: ChipItemsProps) => {
   const [expanded, setExpanded] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
+  const [containerWidth, setContainerWidth] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  // Different max visible counts based on screen size
-  const mobileMaxVisible = 5;
-  const desktopMaxVisible = 10;
+  // Different max visible counts based on container width
+  const getVisibleCount = () => {
+    if (containerWidth < 400) return 3;
+    if (containerWidth < 600) return 5;
+    if (containerWidth < 900) return 8;
+    return 10;
+  };
 
-  // Get the appropriate maxVisible based on screen size
-  const maxVisible = isMobile ? mobileMaxVisible : desktopMaxVisible;
+  // Get the appropriate maxVisible based on container width
+  const maxVisible = getVisibleCount();
 
   // Determine which items to show based on expanded state
   const visibleItems = expanded ? items : items.slice(0, maxVisible);
@@ -23,33 +33,58 @@ const ChipItems = ({ items = [], chipColor = "default" }: ChipItemsProps) => {
 
   // Determine background color based on chipColor prop
   const bgColor = chipColor === "warning" ? "bg-[#FFECE5]" : "bg-[#F5F5F5]";
-  const textColor =
-    chipColor === "warning" ? "text-[#E64A19]" : "text-[#757575]";
+  const textColor = chipColor === "warning" ? "text-[#E64A19]" : "text-[#757575]";
+  
+  // Determine size-related styles
+  const sizeStyles = {
+    small: "px-2 py-0.5 text-xs",
+    medium: "px-2.5 py-1 text-xs sm:text-sm",
+    large: "px-3 py-1.5 text-sm"
+  };
 
-  // Check for mobile screen size on component mount and window resize
+  // Check for viewport changes
   useEffect(() => {
-    const checkIfMobile = () => {
-      setIsMobile(window.innerWidth < 768); // Common breakpoint for mobile
+    const checkViewport = () => {
+      if (containerRef.current) {
+        setContainerWidth(containerRef.current.clientWidth);
+      }
     };
 
     // Initial check
-    checkIfMobile();
+    checkViewport();
 
-    // Add event listener for window resize
-    window.addEventListener("resize", checkIfMobile);
+    // Set up ResizeObserver for more accurate container width tracking
+    const resizeObserver = new ResizeObserver(() => {
+      if (containerRef.current) {
+        setContainerWidth(containerRef.current.clientWidth);
+      }
+    });
+
+    if (containerRef.current) {
+      resizeObserver.observe(containerRef.current);
+    }
+
+    // Add window resize listener for general device changes
+    window.addEventListener("resize", checkViewport);
 
     // Clean up
-    return () => window.removeEventListener("resize", checkIfMobile);
+    return () => {
+      window.removeEventListener("resize", checkViewport);
+      resizeObserver.disconnect();
+    };
   }, []);
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div ref={containerRef} className="flex flex-wrap gap-1.5">
       {visibleItems.map((item, index) => (
         <div
           key={index}
-          className={`${bgColor} ${textColor} rounded px-[6px] sm:px-[10px] py-[3px] sm:py-[4px] text-xs sm:text-sm h-[20px] sm:h-[24px] flex items-center`}
+          title={item} // Add tooltip for truncated text
+          className={`${bgColor} ${textColor} rounded-full ${sizeStyles[size]} 
+                     flex items-center whitespace-nowrap overflow-hidden text-ellipsis 
+                     ${size === 'small' ? 'max-w-[120px]' : size === 'medium' ? 'max-w-[150px]' : 'max-w-[180px]'}`}
         >
-          {item}
+          <span className="truncate">{item}</span>
         </div>
       ))}
 
@@ -57,9 +92,12 @@ const ChipItems = ({ items = [], chipColor = "default" }: ChipItemsProps) => {
       {hasMoreItems && (
         <button
           onClick={() => setExpanded(!expanded)}
-          className="bg-blue-100 text-blue-600 rounded-full px-2 sm:px-3 py-0.5 sm:py-1 text-xs sm:text-sm font-medium hover:bg-blue-200 transition-colors"
+          className={`bg-blue-100 text-blue-600 rounded-full font-medium hover:bg-blue-200 transition-colors
+                    ${size === 'small' ? 'px-1.5 py-0.5 text-xs' : 
+                      size === 'medium' ? 'px-2 py-1 text-xs sm:text-sm' : 
+                      'px-3 py-1.5 text-sm'}`}
         >
-          {expanded ? "Show Less" : `+${items.length - maxVisible} More`}
+          {expanded ? "Show Less" : `+${items.length - maxVisible}`}
         </button>
       )}
     </div>
