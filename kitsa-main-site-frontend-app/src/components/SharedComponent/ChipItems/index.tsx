@@ -4,13 +4,15 @@ import React, { useState, useEffect, useRef } from "react";
 interface ChipItemsProps {
   items: string[];
   chipColor?: "default" | "warning";
-  size?: "small" | "medium" | "large"; // Add size option
+  size?: "small" | "medium" | "large"; 
+  truncate?: boolean; // Add option to control text truncation
 }
 
 const ChipItems = ({ 
   items = [], 
   chipColor = "default",
-  size = "medium" // Default to medium size
+  size = "medium",
+  truncate = false // Default to showing full text
 }: ChipItemsProps) => {
   const [expanded, setExpanded] = useState(false);
   const [containerWidth, setContainerWidth] = useState(0);
@@ -79,12 +81,14 @@ const ChipItems = ({
       {visibleItems.map((item, index) => (
         <div
           key={index}
-          title={item} // Add tooltip for truncated text
-          className={`${bgColor} ${textColor} rounded-full ${sizeStyles[size]} 
-                     flex items-center whitespace-nowrap overflow-hidden text-ellipsis 
-                     ${size === 'small' ? 'max-w-[120px]' : size === 'medium' ? 'max-w-[150px]' : 'max-w-[180px]'}`}
+          title={item} // Keep tooltip for accessibility
+          className={`${bgColor} ${textColor} rounded ${sizeStyles[size]} 
+                     flex items-center ${truncate ? 'whitespace-nowrap overflow-hidden text-ellipsis' : 'break-words'} 
+                     ${truncate ? 
+                       (size === 'small' ? 'max-w-[120px]' : size === 'medium' ? 'max-w-[150px]' : 'max-w-[180px]') 
+                       : ''}`}
         >
-          <span className="truncate">{item}</span>
+          <span className={truncate ? "truncate" : ""}>{item}</span>
         </div>
       ))}
 

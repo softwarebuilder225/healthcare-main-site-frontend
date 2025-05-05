@@ -1,11 +1,11 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import NLQFilter from "./NLQFilter";
 import ChipItems from "@/components/SharedComponent/ChipItems";
 import { toast } from "react-toastify";
 import Loader from "@/components/Common/Loader";
+import SiteCardDetailModal from "./Mapbox/MapLayerControl/SiteCardDetailModal";
 
 interface ListViewProps {
   searchQuery: string;
@@ -201,7 +201,6 @@ function ListView({
 
     // Get the current URL parameters to ensure we have the most up-to-date values
     const url = new URL(window.location.href);
-    const queryParam = url.searchParams.get("q") || searchQuery;
     const conditionParam = url.searchParams.get("condition") || condition;
     const sponsorParam = url.searchParams.get("sponsor") || sponsorFilter;
     const locationTypeParam =
@@ -253,23 +252,23 @@ function ListView({
     console.log("fetchSites called with page:", page, "limit:", limit);
     isFetchingRef.current = true;
     setLoading(true);
-    
+
     try {
       // Build URL parameters
       const params = new URLSearchParams();
-      
+
       // Add pagination parameters
       params.append("page", page.toString());
       params.append("limit", limit.toString());
       params.append("sort_by", "name");
       params.append("sort_dir", "asc");
-      
+
       // Get map coordinates from URL
       const url = new URL(window.location.href);
       const z = url.searchParams.get("z");
       const x = url.searchParams.get("x");
       const y = url.searchParams.get("y");
-      
+
       // Add map coordinates if available
       if (z && x && y) {
         params.append("z", z);
@@ -277,35 +276,40 @@ function ListView({
         params.append("y", y);
         console.log(`Including map coordinates: z=${z}, x=${x}, y=${y}`);
       }
-      
+
       // Get current filter values from URL or component state
       const currentQuery = url.searchParams.get("q") || searchQuery;
-      const currentCondition = url.searchParams.get("condition") || condition || localCondition;
-      const currentSponsor = url.searchParams.get("sponsor") || sponsorFilter || localSponsor;
-      const currentLocationType = 
-        (url.searchParams.get("location_type") as "city" | "state" | "zip") || 
-        locationFilterType || 
+      const currentCondition =
+        url.searchParams.get("condition") || condition || localCondition;
+      const currentSponsor =
+        url.searchParams.get("sponsor") || sponsorFilter || localSponsor;
+      const currentLocationType =
+        (url.searchParams.get("location_type") as "city" | "state" | "zip") ||
+        locationFilterType ||
         localLocationType;
-      const currentLocationValue = url.searchParams.get("location_value") || locationValue || localLocation;
-      
+      const currentLocationValue =
+        url.searchParams.get("location_value") ||
+        locationValue ||
+        localLocation;
+
       // Add search query if it exists
       if (currentQuery) {
         params.append("nlq", currentQuery);
         console.log("Adding search query:", currentQuery);
       }
-      
+
       // Add condition if it exists
       if (currentCondition) {
         params.append("conditions", currentCondition);
         console.log("Adding condition:", currentCondition);
       }
-      
+
       // Add sponsor if it exists
       if (currentSponsor) {
         params.append("sponsors", currentSponsor);
         console.log("Adding sponsor:", currentSponsor);
       }
-      
+
       // Add location filters if they exist
       if (currentLocationValue) {
         if (currentLocationType === "city") {
@@ -319,14 +323,14 @@ function ListView({
           console.log("Adding zip:", currentLocationValue);
         }
       }
-      
+
       // Complete the API URL
       const apiUrl = `/api/site/list?${params.toString()}`;
       console.log("Fetching sites with URL:", apiUrl);
-      
+
       // Make API request
       const response = await fetch(apiUrl);
-      
+
       if (!response.ok) {
         throw new Error(
           `API returned ${response.status}: ${response.statusText}`
@@ -474,49 +478,6 @@ function ListView({
     }),
   };
 
-  // Dark mode styles for Select
-  const darkSelectStyles = {
-    ...selectStyles,
-    control: (base: any) => ({
-      ...base,
-      backgroundColor: "#374151",
-      borderColor: "#4B5563",
-      borderRadius: "0.375rem",
-      minHeight: "38px",
-      boxShadow: "none",
-      "&:hover": {
-        borderColor: "#6B7280",
-      },
-    }),
-    menu: (base: any) => ({
-      ...base,
-      backgroundColor: "#374151",
-      zIndex: 9999,
-    }),
-    option: (base: any, state: any) => ({
-      ...base,
-      backgroundColor: state.isSelected
-        ? "#4B5563"
-        : state.isFocused
-        ? "#4B5563"
-        : "#374151",
-      color: state.isSelected ? "#F9FAFB" : "#D1D5DB",
-      "&:active": {
-        backgroundColor: "#4B5563",
-      },
-      fontSize: "0.875rem",
-      padding: "0.5rem 1rem",
-    }),
-    singleValue: (base: any) => ({
-      ...base,
-      color: "#F9FAFB",
-    }),
-    placeholder: (base: any) => ({
-      ...base,
-      color: "#9CA3AF",
-    }),
-  };
-
   // Toggle dropdown menu
   const toggleMenu = (index: number, e: React.MouseEvent) => {
     // Stop event propagation to prevent immediate closing
@@ -655,41 +616,43 @@ function ListView({
             setLocalSponsor("");
             setLocalLocationType("city");
             setLocalLocation("");
-            
+
             // Clear parent component state
             setCondition("");
             setSponsorFilter("");
             setLocationFilterType("city");
             setLocationValue("");
-            
+
             // Update URL to remove filter parameters
             const url = new URL(window.location.href);
             url.searchParams.delete("condition");
             url.searchParams.delete("sponsor");
             url.searchParams.delete("location_type");
             url.searchParams.delete("location_value");
-            
+
             // Preserve search query and map coordinates
-            
+
             // Actually update the URL in browser history
             window.history.replaceState({}, "", url.toString());
-            console.log(`URL updated after clearing filters: ${url.toString()}`);
-            
+            console.log(
+              `URL updated after clearing filters: ${url.toString()}`
+            );
+
             // Reset to first page
             setCurrentPage(0);
-            
+
             // Call parent's clearFilters if provided
             if (typeof clearFilters === "function") {
               clearFilters();
             }
-            
+
             // Clear any existing data to show loading state
             setSites([]);
             setLoading(true);
-            
+
             // Fetch sites with cleared filters
             fetchSites(0, pageSize);
-            
+
             // Close filter drawer if on mobile
             if (showMobileFilters) {
               setShowMobileFilters(false);
@@ -706,24 +669,24 @@ function ListView({
             setSponsorFilter(localSponsor);
             setLocationFilterType(localLocationType);
             setLocationValue(localLocation);
-          
+
             // Update URL parameters more comprehensively
             const url = new URL(window.location.href);
-            
+
             // Set or remove condition parameter
             if (localCondition) {
               url.searchParams.set("condition", localCondition);
             } else {
               url.searchParams.delete("condition");
             }
-            
+
             // Set or remove sponsor parameter
             if (localSponsor) {
               url.searchParams.set("sponsor", localSponsor);
             } else {
               url.searchParams.delete("sponsor");
             }
-            
+
             // Set or remove location parameters
             if (localLocation) {
               url.searchParams.set("location_type", localLocationType);
@@ -732,37 +695,32 @@ function ListView({
               url.searchParams.delete("location_type");
               url.searchParams.delete("location_value");
             }
-            
+
             // Preserve existing query parameter if present
             const queryParam = url.searchParams.get("q");
             if (!queryParam && searchQuery) {
               url.searchParams.set("q", searchQuery);
             }
-            
-            // Preserve map coordinates if present
-            const z = url.searchParams.get("z");
-            const x = url.searchParams.get("x"); 
-            const y = url.searchParams.get("y");
-            
+
             // Actually update the URL in browser history
             window.history.replaceState({}, "", url.toString());
             console.log(`URL updated with filter params: ${url.toString()}`);
-          
+
             // Reset to first page when applying new filters
             setCurrentPage(0);
-            
+
             // Call parent's applyFilters if provided
             if (typeof applyFilters === "function") {
               applyFilters();
             }
-          
+
             // Clear any existing data to show loading state
             setSites([]);
             setLoading(true);
-            
+
             // Fetch sites with new filters
             fetchSites(0, pageSize);
-          
+
             // Close filter drawer if on mobile
             if (showMobileFilters) {
               setShowMobileFilters(false);
@@ -776,37 +734,6 @@ function ListView({
     </div>
   );
 
-  // Add this helper function to log URL changes
-  const updateUrlParams = (params: Record<string, string | null>) => {
-    const url = new URL(window.location.href);
-    
-    Object.entries(params).forEach(([key, value]) => {
-      if (value === null) {
-        console.log(`Removing URL param: ${key}`);
-        url.searchParams.delete(key);
-      } else {
-        console.log(`Setting URL param: ${key}=${value}`);
-        url.searchParams.set(key, value);
-      }
-    });
-    
-    window.history.replaceState({}, "", url.toString());
-    console.log(`Updated URL: ${url.toString()}`);
-    return url;
-  };
-
-  // Add this function to handle data loading
-  const loadData = () => {
-    console.log("loadData called - fetching sites");
-    // Reset loaded flag to force refresh
-    dataLoadedRef.current = false;
-    setSites([]);
-    setLoading(true);
-    fetchSites(currentPage, pageSize);
-    // Set loaded flag after fetching
-    dataLoadedRef.current = true;
-  };
-
   // Update the listview-shown event handler to properly use URL parameters
   useEffect(() => {
     // Prevent attaching event listener multiple times
@@ -815,64 +742,74 @@ function ListView({
     }
 
     const handleListViewShown = () => {
-      console.log("ListView shown event triggered - loading data with URL parameters");
-      
+      console.log(
+        "ListView shown event triggered - loading data with URL parameters"
+      );
+
       // Get the current URL parameters
       const url = new URL(window.location.href);
-      
+
       // Extract all relevant parameters
       const queryParam = url.searchParams.get("q") || "";
       const conditionParam = url.searchParams.get("condition") || "";
       const sponsorParam = url.searchParams.get("sponsor") || "";
-      const locationTypeParam = url.searchParams.get("location_type") as "city" | "state" | "zip" || "city";
+      const locationTypeParam =
+        (url.searchParams.get("location_type") as "city" | "state" | "zip") ||
+        "city";
       const locationValueParam = url.searchParams.get("location_value") || "";
-      
+
       console.log("URL parameters found:", {
         q: queryParam,
         condition: conditionParam,
         sponsor: sponsorParam,
         locationType: locationTypeParam,
-        locationValue: locationValueParam
+        locationValue: locationValueParam,
       });
-      
+
       // Update parent component state
       if (queryParam) setSearchQuery(queryParam);
       if (conditionParam) setCondition(conditionParam);
       if (sponsorParam) setSponsorFilter(sponsorParam);
-      
-      if (locationTypeParam && ["city", "state", "zip"].includes(locationTypeParam)) {
+
+      if (
+        locationTypeParam &&
+        ["city", "state", "zip"].includes(locationTypeParam)
+      ) {
         setLocationFilterType(locationTypeParam as "city" | "state" | "zip");
       }
-      
+
       if (locationValueParam) setLocationValue(locationValueParam);
-      
+
       // Update local form state
       setLocalCondition(conditionParam);
       setLocalSponsor(sponsorParam);
-      
-      if (locationTypeParam && ["city", "state", "zip"].includes(locationTypeParam)) {
+
+      if (
+        locationTypeParam &&
+        ["city", "state", "zip"].includes(locationTypeParam)
+      ) {
         setLocalLocationType(locationTypeParam as "city" | "state" | "zip");
       }
-      
+
       setLocalLocation(locationValueParam);
-      
+
       // Clear existing data and show loading state
       setSites([]);
       setLoading(true);
-      
+
       // Fetch sites with these parameters - ALWAYS fetch when the event fires
       fetchSites(0, pageSize);
-      
+
       // Mark that we've loaded data
       dataLoadedRef.current = true;
     };
-    
+
     console.log("Setting up listview-shown event listener");
-    
+
     // Listen for the custom event
     window.addEventListener("listview-shown", handleListViewShown);
     eventHandlerAttachedRef.current = true;
-    
+
     return () => {
       window.removeEventListener("listview-shown", handleListViewShown);
       eventHandlerAttachedRef.current = false;
@@ -894,6 +831,31 @@ function ListView({
       window.removeEventListener("mapview-shown", handleMapViewShown);
     };
   }, []);
+
+  // Add these new states to manage the modal
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [selectedSiteId, setSelectedSiteId] = useState<string | number | null>(
+    null
+  );
+  const [selectedSiteName, setSelectedSiteName] = useState<string>("");
+  const [selectedSiteData, setSelectedSiteData] = useState<any>({});
+
+  // Add a function to handle opening the modal
+  const handleViewSiteDetails = (site: any) => {
+    setSelectedSiteId(site.id);
+    setSelectedSiteName(site.name);
+    setSelectedSiteData({
+      kitsa_id: site.kitsa_id || site.id,
+      // Add any other data you want to pass to the modal
+      name: site.name,
+      address: site.address,
+      city: site.city,
+      state: site.state,
+      zip: site.zip,
+      country: site.country,
+    });
+    setIsModalOpen(true);
+  };
 
   return (
     <div className="flex flex-col md:flex-row justify-center mx-auto p-0 md:p-4 bg-gray-100 h-full">
@@ -944,7 +906,7 @@ function ListView({
             setSearchQuery={(query) => {
               // Update the internal and parent state
               setSearchQuery(query);
-              
+
               // Update URL with search query
               const url = new URL(window.location.href);
               if (query) {
@@ -954,13 +916,13 @@ function ListView({
                 url.searchParams.delete("q");
                 console.log("Removing search query URL param");
               }
-              
+
               // Preserve other parameters
-              
+
               // Update browser history
               window.history.replaceState({}, "", url.toString());
               console.log(`URL updated with search query: ${url.toString()}`);
-              
+
               // Reset to first page and fetch results
               setCurrentPage(0);
               setSites([]);
@@ -970,7 +932,7 @@ function ListView({
             onSubmit={(query) => {
               // Similar implementation as setSearchQuery
               setSearchQuery(query);
-              
+
               const url = new URL(window.location.href);
               if (query) {
                 url.searchParams.set("q", query);
@@ -978,7 +940,7 @@ function ListView({
                 url.searchParams.delete("q");
               }
               window.history.replaceState({}, "", url.toString());
-              
+
               setCurrentPage(0);
               setSites([]);
               setLoading(true);
@@ -1030,10 +992,10 @@ function ListView({
               <div className="flex justify-center items-center h-[calc(100vh-300px)]">
                 <div className="flex flex-col items-center">
                   <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-                    <p className="mt-4 text-gray-600 font-medium">
-                      Loading sites...
-                    </p>
-                  </div>
+                  <p className="mt-4 text-gray-600 font-medium">
+                    Loading sites...
+                  </p>
+                </div>
               </div>
             ) : sites.length === 0 ? (
               <div className="text-center py-8">
@@ -1469,15 +1431,13 @@ function ListView({
                               )}
                             </div>
 
-                            {/* View Details Button */}
-                            <Link
-                              href={`/sites/${site.id}`}
-                              className="block w-full md:w-auto"
+                            {/* View Details Button - Replace Link with button */}
+                            <button
+                              onClick={() => handleViewSiteDetails(site)}
+                              className="w-full md:w-auto py-2 md:py-1 px-4 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 text-sm font-medium transition-colors"
                             >
-                              <button className="w-full md:w-auto py-2 md:py-1 px-4 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 text-sm font-medium transition-colors">
-                                View Site Details
-                              </button>
-                            </Link>
+                              View Site Details
+                            </button>
                           </div>
 
                           {/* Conditions Section */}
@@ -1696,6 +1656,13 @@ function ListView({
           </div>
         </div>
       </div>
+      <SiteCardDetailModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        facilityId={selectedSiteId || undefined}
+        facilityName={selectedSiteName}
+        facilityData={selectedSiteData}
+      />
     </div>
   );
 }

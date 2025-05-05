@@ -11,7 +11,6 @@ import type { Settings } from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { toast } from "react-toastify";
-import Loader from "@/components/Common/Loader";
 
 // Add loading state and API data interfaces
 // Add this helper function near the top of your component

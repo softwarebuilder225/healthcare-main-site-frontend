@@ -8,7 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import Loader from "@/components/Common/Loader";
+import SiteCardDetailModal from "@/app/(site)/site-finder/Mapbox/MapLayerControl/SiteCardDetailModal";
 
 interface SiteProps {
   id: string | number;
@@ -46,6 +46,14 @@ export default function SavedSitesPage() {
   const [totalPages, setTotalPages] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(20);
   const [totalSites, setTotalSites] = useState<number>(0);
+
+  // Inside the SavedSitesPage component, add these states to manage the modal
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [selectedSiteId, setSelectedSiteId] = useState<string | number | null>(
+    null
+  );
+  const [selectedSiteName, setSelectedSiteName] = useState<string>("");
+  const [selectedSiteData, setSelectedSiteData] = useState<any>({});
 
   // Effect to handle click outside
   useEffect(() => {
@@ -106,7 +114,7 @@ export default function SavedSitesPage() {
           const statistics = siteData.statistics || {};
 
           return {
-            id: item.site_id || siteData.kitsa_id || siteData.id,
+            id: siteData.kitsa_id || siteData.id,
             name: siteData.name || "Unknown Site",
             city: location.city,
             state: location.state,
@@ -338,6 +346,23 @@ export default function SavedSitesPage() {
       initialFetchDone.current = false; // Reset for future logins
     }
   }, [isAuthenticated, token, pageSize]);
+
+  // Add a function to handle opening the modal
+  const handleViewSiteDetails = (site: SiteProps) => {
+    setSelectedSiteId(site.kitsa_id || site.id || null);
+    setSelectedSiteName(site.name);
+    setSelectedSiteData({
+      kitsa_id: site.kitsa_id || site.id,
+      // Add any other data you want to pass to the modal
+      name: site.name,
+      // Use location data if available
+      city: site.city,
+      state: site.state,
+      zip: site.zip,
+      location: site.location,
+    });
+    setIsModalOpen(true);
+  };
 
   return (
     <RequireAuth>
@@ -648,7 +673,9 @@ export default function SavedSitesPage() {
                         }`}
                         style={{ padding: "8px 12px" }}
                       >
-                        {site.recruitment_status === "Recruiting" ? "Actively Recruiting" : site.recruitment_status}
+                        {site.recruitment_status === "Recruiting"
+                          ? "Actively Recruiting"
+                          : site.recruitment_status}
                       </div>
                     </div>
                   )}
@@ -713,14 +740,12 @@ export default function SavedSitesPage() {
                             ))}
                         </div>
                         {/* View Details Button */}
-                        <Link
-                          href={`/sites/${site.id}`}
-                          className="block w-full md:w-auto"
+                        <button
+                          onClick={() => handleViewSiteDetails(site)}
+                          className="w-full md:w-auto py-2 md:py-1 px-4 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 text-sm font-medium transition-colors"
                         >
-                          <button className="w-full md:w-auto py-2 md:py-1 px-4 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 text-sm font-medium transition-colors">
-                            View Site Details
-                          </button>
-                        </Link>
+                          View Site Details
+                        </button>
                       </div>
 
                       {/* Conditions Section */}
@@ -973,6 +998,13 @@ export default function SavedSitesPage() {
         )}
       </div>
       <ToastContainer position="bottom-right" autoClose={5000} limit={3} />
+      <SiteCardDetailModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        facilityId={selectedSiteId || undefined}
+        facilityName={selectedSiteName}
+        facilityData={selectedSiteData}
+      />
     </RequireAuth>
   );
 }
