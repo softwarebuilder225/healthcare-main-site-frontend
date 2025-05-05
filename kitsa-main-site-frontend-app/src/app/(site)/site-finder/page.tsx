@@ -57,16 +57,6 @@ function SiteFinder() {
   // Add this to track if it's the initial mount
   const isInitialMount = useRef(true);
 
-  // Add this to maintain map coordinates at the page level
-  const [mapCoordinates, setMapCoordinates] = useState({
-    lng: 0,
-    lat: 0,
-    zoom: 0,
-    z: 0,
-    x: 0,
-    y: 0,
-  });
-
   // Add a function to load filters from URL parameters on page load
   const loadFiltersFromURL = () => {
     // Get URL parameters

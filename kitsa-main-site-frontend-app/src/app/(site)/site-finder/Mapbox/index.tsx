@@ -71,6 +71,13 @@ const Mapbox = ({
   const [isLoadingFacilityData, setIsLoadingFacilityData] =
     useState<boolean>(false);
 
+  // Add a state to track tile loading
+  const [isTilesLoading, setIsTilesLoading] = useState<boolean>(false);
+  const activeRequestsRef = useRef<number>(0);
+
+  // Add a new state to track the visibility timing
+  const [showLoadingIndicator, setShowLoadingIndicator] = useState<boolean>(false);
+
   // Configuration for vector tiles
   const vectorTileEndpoint = (() => {
     // Make sure we have a full URL by adding origin if we're in a browser environment
@@ -703,6 +710,78 @@ const Mapbox = ({
     }
   }, [isMobile, findNearbyFacilities]);
 
+  // Add this effect to track tile loading events
+  useEffect(() => {
+    if (!mapRef.current) return;
+    
+    const map = mapRef.current;
+    
+    // Function to handle tile loading events
+    const handleTileDataLoading = () => {
+      activeRequestsRef.current += 1;
+      setIsTilesLoading(true);
+    };
+    
+    // Function to handle tile loaded events
+    const handleTileDataLoaded = () => {
+      activeRequestsRef.current -= 1;
+      
+      // Only set loading to false when all requests are complete
+      if (activeRequestsRef.current <= 0) {
+        activeRequestsRef.current = 0; // Ensure it doesn't go negative
+        setIsTilesLoading(false);
+      }
+    };
+    
+    // Function to handle errors
+    const handleTileError = () => {
+      activeRequestsRef.current -= 1;
+      
+      // Only set loading to false when all requests are complete
+      if (activeRequestsRef.current <= 0) {
+        activeRequestsRef.current = 0;
+        setIsTilesLoading(false);
+      }
+    };
+    
+    // Add event listeners
+    map.on('dataloading', handleTileDataLoading);
+    map.on('data', handleTileDataLoaded);
+    map.on('error', handleTileError);
+    
+    return () => {
+      // Remove event listeners on cleanup
+      if (map) {
+        map.off('dataloading', handleTileDataLoading);
+        map.off('data', handleTileDataLoaded);
+        map.off('error', handleTileError);
+      }
+    };
+  }, [mapRef.current]);
+
+  // Add this effect to handle the delayed hiding of the loading indicator
+  useEffect(() => {
+    let timeoutId: NodeJS.Timeout | undefined;
+    
+    // When loading starts, immediately show the indicator
+    if (isLoadingFacilityData || isTilesLoading) {
+      setShowLoadingIndicator(true);
+      // Clear any existing timeout
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+    } 
+    // When loading stops, delay hiding the indicator
+    else {
+      timeoutId = setTimeout(() => {
+        setShowLoadingIndicator(false);
+      }, 500); // 500ms delay before hiding
+    }
+    
+    // Cleanup function to clear the timeout
+    return () => {
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
+    };
+  }, [isLoadingFacilityData, isTilesLoading]);
+
   useEffect(() => {
     selectedFeatureRef.current = selectedFeature;
   }, [selectedFeature]);
@@ -727,17 +806,33 @@ const Mapbox = ({
     [selectedCancerType]
   );
 
+  // Update the return statement to include enhanced loading indicator
   return (
     <div className="relative h-full">
       <div
         ref={mapContainerRef}
         className="map-container absolute top-0 w-full"
       />
-      {isLoadingFacilityData && (
-        <div className="absolute top-20 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 px-4 py-1 rounded shadow-md z-50">
-          <span className="text-sm">Loading data...</span>
+      
+      {/* Refined loading indicator with smoother in-place animation */}
+      <div 
+        className={`absolute top-20 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
+          px-4 py-2 rounded-full shadow-lg z-50 flex items-center space-x-2
+          transition-all duration-400 ease-in-out
+          ${showLoadingIndicator 
+            ? 'opacity-100 scale-100' 
+            : 'opacity-0 scale-95 pointer-events-none'}`}
+      >
+        <div className="animate-spin h-4 w-4 text-blue-500">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
         </div>
-      )}
+        <span className="text-sm font-medium">
+          {isLoadingFacilityData ? "Loading data..." : "Loading map tiles..."}
+        </span>
+      </div>
+      
       <MapLayerControlPanel
         mapLoaded={mapLoaded}
         map={mapRef.current}
