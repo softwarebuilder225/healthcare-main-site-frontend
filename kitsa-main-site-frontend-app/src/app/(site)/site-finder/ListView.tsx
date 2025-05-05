@@ -320,7 +320,7 @@ function ListView({
       }
       
       // Complete the API URL
-      const apiUrl = `/api/sites/list?${params.toString()}`;
+      const apiUrl = `/api/site/list?${params.toString()}`;
       console.log("Fetching sites with URL:", apiUrl);
       
       // Make API request

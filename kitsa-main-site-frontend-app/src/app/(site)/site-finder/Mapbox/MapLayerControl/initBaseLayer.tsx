@@ -149,7 +149,27 @@ if (typeof window !== "undefined") {
     facilityName: string,
     facilityData: any = {}
   ) => {
-    modalState.openModal(facilityId, facilityName, facilityData);
+    console.log(`Opening facility modal for ID: ${facilityId}, Name: ${facilityName}`);
+    
+    // Validate the facility ID before opening the modal
+    if (!facilityId) {
+      console.error("Cannot open facility modal: Missing facility ID");
+      toast.error("Unable to display site details. Missing site ID.");
+      return;
+    }
+    
+    // Extract the Kitsa ID from the feature properties if available using key 'k'
+    const kitsaId = facilityData.k || facilityId;
+    console.log(`Using Kitsa ID: ${kitsaId} for modal`);
+
+    // Store Kitsa ID in the facility data for the modal
+    const enhancedFacilityData = {
+      ...facilityData,
+      kitsa_id: kitsaId,
+    };
+    
+    // Pass all data to the modal
+    modalState.openModal(facilityId, facilityName, enhancedFacilityData);
   };
 
   window.toggleFacilityFavorite = async (
@@ -264,7 +284,7 @@ if (typeof window !== "undefined") {
   };
 }
 
-// Function to create popup content with Tailwind classes
+// Update the createPopupContent function
 const createPopupContent = (
   feature: Feature,
   isMultiPoint = false,
@@ -282,6 +302,11 @@ const createPopupContent = (
     .filter(Boolean)
     .join(", ");
   const siteId = feature.properties.i || "unknown";
+  
+  // Use Kitsa ID (k) if available, otherwise fall back to internal ID (i)
+  const kitsaId = feature.properties.k || siteId;
+
+  console.log('Feature properties:', feature.properties, 'Site ID:', siteId, 'Kitsa ID:', kitsaId);
 
   // Get all properties to pass to the modal
   const featureProperties = JSON.stringify(feature.properties || {})
@@ -311,7 +336,7 @@ const createPopupContent = (
 
   // Create HTML content for popup with Tailwind classes
   let content = `
-    <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50" data-facility-id="${siteId}" data-facility-name="${name}" onclick="window.openFacilityModal('${siteId}', '${name}', ${featureProperties})">
+    <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50" data-facility-id="${siteId}" data-facility-name="${name}" data-kitsa-id="${kitsaId}" onclick="window.openFacilityModal('${siteId}', '${name}', ${featureProperties})">
       <div class="relative w-full h-32 overflow-hidden rounded-t-2xl">
         <img src="/images/FeaturedSites/sites-1.png" alt="${name}" class="w-full h-full object-cover" />
         ${
