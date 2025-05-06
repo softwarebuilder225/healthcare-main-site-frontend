@@ -29,13 +29,13 @@ const useCustomLayers = (): Layer[] =>
       // },
       {
         id: "2015-2019-acs-counties",
-        name: "2015-2019 US County-Level Demographic",
+        name: "US County-Level Demographic",
         type: "fill",
         dataPath: "/data/2015-2019-acs-counties.json",
       },
       {
         id: "2016-2020-county-cancer-profile",
-        name: "2016-2020 County Cancer Profile",
+        name: "County Cancer Profile",
         type: "fill",
         dataPath: "/data/2016-2020-county-cancer-profiles.json",
       },

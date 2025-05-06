@@ -288,17 +288,6 @@ const MapLayerControlPanel = ({
       filterData.sponsors = sponsor.trim();
     }
     
-    // Add location filter if provided
-    if (locationValue.trim()) {
-      if (locationFilterType === 'city') {
-        filterData.city = locationValue.trim();
-      } else if (locationFilterType === 'state') {
-        filterData.state = locationValue.trim();
-      } else if (locationFilterType === 'zip') {
-        filterData.zip = locationValue.trim();
-      }
-    }
-    
     // Log the filters being applied
     console.log("Applying filters:", filterData);
     
@@ -319,14 +308,9 @@ const MapLayerControlPanel = ({
       url.searchParams.delete('sponsor');
     }
     
-    // Update URL with location information if it exists
-    if (locationValue.trim()) {
-      url.searchParams.set('location_type', locationFilterType);
-      url.searchParams.set('location_value', locationValue.trim());
-    } else {
-      url.searchParams.delete('location_type');
-      url.searchParams.delete('location_value');
-    }
+    // Remove any location parameters that might exist in the URL
+    url.searchParams.delete('location_type');
+    url.searchParams.delete('location_value');
     
     // Update browser history without reloading the page
     window.history.replaceState({}, '', url.toString());
@@ -457,108 +441,37 @@ const MapLayerControlPanel = ({
           style={{ maxHeight: isFiltersOpen ? "1000px" : "0px" }}
         >
           <div className="p-3">
-            {/* Location Filters Section */}
+            {/* Search Filters Section */}
+            <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 px-2 mb-3">
+              Search Filters
+            </h4>
+
+            {/* Condition Input */}
             <div className="mb-3">
-              <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 px-2 mb-3">
-                Search Filters
-              </h4>
+              <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
+                Medical Condition
+              </label>
+              <input
+                type="text"
+                value={condition}
+                onChange={(e) => setCondition(e.target.value)}
+                placeholder="e.g. Breast Cancer, Diabetes"
+                className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
+              />
+            </div>
 
-              {/* Condition Input */}
-              <div className="mb-3">
-                <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
-                  Medical Condition
-                </label>
-                <input
-                  type="text"
-                  value={condition}
-                  onChange={(e) => setCondition(e.target.value)}
-                  placeholder="e.g. Breast Cancer, Diabetes"
-                  className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
-                />
-              </div>
-
-              {/* Sponsor Input */}
-              <div className="mb-4">
-                <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
-                  Sponsor
-                </label>
-                <input
-                  type="text"
-                  value={sponsor}
-                  onChange={(e) => setSponsor(e.target.value)}
-                  placeholder="e.g. Pfizer, NIH"
-                  className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
-                />
-              </div>
-
-              {/* Divider */}
-              <div className="h-px bg-gray-200 dark:bg-gray-700 my-4"></div>
-
-              <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 px-2 mb-2">
-                Location Filters
-              </h4>
-
-              {/* Location Type Selector */}
-              <div className="mb-3">
-                <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
-                  Filter by
-                </label>
-                <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
-                  <button
-                    className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-                      locationFilterType === 'city' 
-                        ? 'bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400' 
-                        : 'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white'
-                    }`}
-                    onClick={() => setLocationFilterType('city')}
-                  >
-                    City
-                  </button>
-                  <button
-                    className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-                      locationFilterType === 'state' 
-                        ? 'bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400' 
-                        : 'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white'
-                    }`}
-                    onClick={() => setLocationFilterType('state')}
-                  >
-                    State
-                  </button>
-                  <button
-                    className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-                      locationFilterType === 'zip' 
-                        ? 'bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400' 
-                        : 'text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white'
-                    }`}
-                    onClick={() => setLocationFilterType('zip')}
-                  >
-                    ZIP
-                  </button>
-                </div>
-              </div>
-
-              {/* Location Value Input */}
-              <div className="py-1 mb-2">
-                <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
-                  {locationFilterType === 'city' ? 'Enter city name' : 
-                  locationFilterType === 'state' ? 'Enter state name' : 'Enter ZIP code'}
-                </label>
-                <input
-                  type="text"
-                  value={locationValue}
-                  onChange={(e) => setLocationValue(e.target.value)}
-                  placeholder={
-                    locationFilterType === 'city' ? 'e.g. San Francisco' : 
-                    locationFilterType === 'state' ? 'e.g. California' : 'e.g. 94103'
-                  }
-                  className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
-                />
-                {locationFilterType === 'zip' && (
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 px-2">
-                    Enter a ZIP code
-                  </p>
-                )}
-              </div>
+            {/* Sponsor Input */}
+            <div className="mb-4">
+              <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
+                Sponsor
+              </label>
+              <input
+                type="text"
+                value={sponsor}
+                onChange={(e) => setSponsor(e.target.value)}
+                placeholder="e.g. Pfizer, NIH"
+                className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
+              />
             </div>
 
             {/* Filter Action Buttons */}
