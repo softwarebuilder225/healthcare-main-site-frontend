@@ -93,46 +93,69 @@ const Footer: FC = () => {
             </div>
 
             {/* Sites Column */}
-            <div>
+            {/* <div>
               <h4 className="text-blue-400 font-medium mb-4">Sites</h4>
               <ul className="space-y-2">
                 <li>
                   <Link
-                    href="/sites#pre-screening"
+                    href="/sites#site-management"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
-                    Pre-Screening
+                    Site Management
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/sites#ark-clinical-trials"
+                    href="/sites#site-solutions"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
-                    ARK Clinical Trials
+                    Site Solutions
                   </Link>
                 </li>
               </ul>
-            </div>
+            </div> */}
 
             {/* Sponsors Column */}
-            <div>
+            {/* <div>
               <h4 className="text-blue-400 font-medium mb-4">Sponsor Help</h4>
               <ul className="space-y-2">
                 <li>
                   <Link
-                    href="/sponsors#protocol-feasibility"
+                    href="/sponsors#find-best-site"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
-                    Protocol Feasibility
+                    Find the Best Sites
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/sponsors#site-selection"
+                    href="/sponsors#insights"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
-                    Site Selection
+                    Insights
+                  </Link>
+                </li>
+              </ul>
+            </div> */}
+
+            {/* Sites & Sponsors Column */}
+            <div>
+              <h4 className="text-blue-400 font-medium mb-4">Sites & Sponsor Help</h4>
+              <ul className="space-y-2">
+                <li>
+                  <Link
+                    href="/sites"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    Sites
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/sponsors"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    Sponsors
                   </Link>
                 </li>
               </ul>
@@ -207,24 +230,24 @@ const Footer: FC = () => {
               </ul>
             </div>
 
-            {/* Sites Column */}
+            {/* Sites & Sponsor Column */}
             <div>
-              <h4 className="text-blue-400 font-medium mb-3">Sites</h4>
+              <h4 className="text-blue-400 font-medium mb-3">Sites & Sponsor Help</h4>
               <ul className="space-y-2">
                 <li>
                   <Link
-                    href="/site#pre-screening"
+                    href="/site"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
-                    Pre-Screening
+                    Sites
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/site#ark-clinical-trials"
+                    href="/site#site-solutions"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
-                    ARK Clinical Trials
+                    Sponsors
                   </Link>
                 </li>
               </ul>
@@ -233,27 +256,27 @@ const Footer: FC = () => {
 
           <div className="grid grid-cols-2 gap-6 mt-6">
             {/* Sponsors Column */}
-            <div>
+            {/* <div>
               <h4 className="text-blue-400 font-medium mb-3">Sponsor Help</h4>
               <ul className="space-y-2">
                 <li>
                   <Link
-                    href="/sponsors#protocol-feasibility"
+                    href="/sponsors#find-best-site"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
-                    Protocol Feasibility
+                    Find the Best Sites
                   </Link>
                 </li>
                 <li>
                   <Link
-                    href="/sponsors#site-selection"
+                    href="/sponsors#insights"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
-                    Site Selection
+                    Insights
                   </Link>
                 </li>
               </ul>
-            </div>
+            </div> */}
 
             {/* Contact Us Column */}
             <div>

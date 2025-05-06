@@ -71,7 +71,7 @@ const SiteSolutions = () => {
 
   return (
     <>
-      <section className="relative sm:py-16">
+      <section className="relative sm:py-16" id="site-solutions">
         <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-4 sm:mb-14 mx-auto lg:max-w-60% px-6">
             <h2 className="text-h2 font-bold text-primary mb-2 hidden sm:block">

@@ -6,7 +6,7 @@ const Finds = () => {
   return (
     <section
       className="main-section"
-      id="site-selection"
+      id="find-best-site"
       style={{ backgroundColor: "#F8FAFF" }}
     >
       <div className="container mx-auto px-6 pt-10">

@@ -4,7 +4,7 @@ import CustomButton from "@/components/SharedComponent/CustomButton";
 
 const ClinicalTrialSites = () => {
   return (
-    <section className="main-section" id="pre-screening">
+    <section className="main-section" id="site-management">
       <div className="container mx-auto px-4 flex flex-col items-center mt-14">
         <div className="text-center mb-14 w-full max-w-4xl">
           <h2 className="text-h2 font-bold text-primary dark:text-white hidden sm:block">

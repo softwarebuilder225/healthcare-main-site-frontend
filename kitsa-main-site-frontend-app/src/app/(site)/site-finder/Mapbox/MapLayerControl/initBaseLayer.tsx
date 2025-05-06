@@ -328,11 +328,17 @@ const createPopupContent = (
     ? 'fill="#ed8936" stroke="#ed8936"' 
     : 'fill="none" stroke="currentColor"';
 
-  // Mock data for the statistics
-  const currentlyRecruiting = feature.properties.x.split(",")[0];
-  const sponsorRelationships = feature.properties.x.split(",")[1];
-  const conditions = feature.properties.x.split(",")[2];
-  const totalTrials = feature.properties.x.split(",")[3];
+  // Default value for feature.properties.x
+  const defaultX = "0,0,0,0";
+
+  // Split the string and provide default values if necessary
+  const values = (feature.properties.x || defaultX).split(",");
+
+  // Destructure the values with fallback to default if needed
+  const currentlyRecruiting = values[0] || "0";
+  const sponsorRelationships = values[1] || "0";
+  const conditions = values[2] || "0";
+  const totalTrials = values[3] || "0";
 
   // Create HTML content for popup with Tailwind classes
   let content = `
@@ -570,7 +576,7 @@ const initBaseLayer = (
   tileEndpoint: string,
   sourceLayerName: string,
   userId?: string | number,
-  authToken?: string | null
+  authToken?: string | null,
 ): void => {
   if (!map.current) return;
 

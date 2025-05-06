@@ -48,7 +48,7 @@ const InsightsByNumbers = () => {
 
   return (
     <>
-      <section className="relative pb-4 pt-12 sm:py-16">
+      <section className="relative pb-4 pt-12 sm:py-16" id="insights">
         <div className="container mx-auto">
           <div className="text-center mb-8 sm:mb-12 mx-auto lg:max-w-[60%] px-6">
             <h2 className="text-h2 font-bold text-primary dark:text-white mx-auto hidden sm:block">
