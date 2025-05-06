@@ -26,22 +26,22 @@ const InsightsByNumbers = () => {
   const expertiseCards = [
     {
       imgSrc: "/images/Sponsors/Group.png",
-      title: "15,000+",
+      title: "150,000+",
       description: "Clinical Trial Sites",
     },
     {
       imgSrc: "/images/Sponsors/patients.png",
-      title: "120M+",
+      title: "80M+",
       description: "Patient Lives Covered",
     },
     {
       imgSrc: "/images/Sponsors/past trials.png",
-      title: "3,500+",
+      title: "100+",
       description: "Total Trials Recruited",
     },
     {
       imgSrc: "/images/Sponsors/sponsors.png",
-      title: "200+",
+      title: "5+",
       description: "Sponsors worked with",
     },
   ];

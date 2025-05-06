@@ -53,117 +53,116 @@ const Footer: FC = () => {
           </div>
 
           <div className="flex gap-20">
+            {/* Links Column */}
+            <div>
+              <h4 className="text-blue-400 font-medium mb-4">Links</h4>
+              <ul className="space-y-2">
+                <li>
+                  <Link
+                    href="/"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    Home
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/site-finder"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    Site Finder
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/about-us"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    Team
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/contact"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    Contact Us
+                  </Link>
+                </li>
+              </ul>
+            </div>
 
-          {/* Links Column */}
-          <div>
-            <h4 className="text-blue-400 font-medium mb-4">Links</h4>
-            <ul className="space-y-2">
-              <li>
-                <Link
-                  href="/"
-                  className="text-body-sm text-white hover:text-blue-400"
-                >
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/site-finder"
-                  className="text-body-sm text-white hover:text-blue-400"
-                >
-                  Site Finder
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/about-us"
-                  className="text-body-sm text-white hover:text-blue-400"
-                >
-                  Team
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/contact"
-                  className="text-body-sm text-white hover:text-blue-400"
-                >
-                  Contact Us
-                </Link>
-              </li>
-            </ul>
+            {/* Sites Column */}
+            <div>
+              <h4 className="text-blue-400 font-medium mb-4">Sites</h4>
+              <ul className="space-y-2">
+                <li>
+                  <Link
+                    href="/sites#pre-screening"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    Pre-Screening
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/sites#ark-clinical-trials"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    ARK Clinical Trials
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Sponsors Column */}
+            <div>
+              <h4 className="text-blue-400 font-medium mb-4">Sponsor Help</h4>
+              <ul className="space-y-2">
+                <li>
+                  <Link
+                    href="/sponsors#protocol-feasibility"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    Protocol Feasibility
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/sponsors#site-selection"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    Site Selection
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Contact Us Column */}
+            <div>
+              <h4 className="text-blue-400 font-medium mb-4">Contact Us</h4>
+              <ul className="space-y-2">
+                <li className="flex items-center gap-2">
+                  <Icon icon="mdi:email-outline" width="20" height="20" />
+                  <a
+                    href="mailto:contact@kitsa.com"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    contact@kitsa.com
+                  </a>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Icon icon="mdi:phone-outline" width="20" height="20" />
+                  <a
+                    href="tel:+19082802100"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    +1 908 280 2100
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
-
-          {/* Sites Column */}
-          {/* <div>
-            <h4 className="text-blue-400 font-medium mb-4">Sites</h4>
-            <ul className="space-y-2">
-              <li>
-                <Link
-                  href="/sites#pre-screening"
-                  className="text-body-sm text-white hover:text-blue-400"
-                >
-                  Pre-Screening
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/sites#ark-clinical-trials"
-                  className="text-body-sm text-white hover:text-blue-400"
-                >
-                  ARK Clinical Trials
-                </Link>
-              </li>
-            </ul>
-          </div> */}
-
-          {/* Sponsors Column */}
-          {/* <div>
-            <h4 className="text-blue-400 font-medium mb-4">Sponsors</h4>
-            <ul className="space-y-2">
-              <li>
-                <Link
-                  href="/sponsors#protocol-feasibility"
-                  className="text-body-sm text-white hover:text-blue-400"
-                >
-                  Protocol Feasibility
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/sponsors#site-selection"
-                  className="text-body-sm text-white hover:text-blue-400"
-                >
-                  Site Selection
-                </Link>
-              </li>
-            </ul>
-          </div> */}
-
-          {/* Contact Us Column */}
-          <div>
-            <h4 className="text-blue-400 font-medium mb-4">Contact Us</h4>
-            <ul className="space-y-2">
-              <li className="flex items-center gap-2">
-                <Icon icon="mdi:email-outline" width="20" height="20" />
-                <a
-                  href="mailto:contact@kitsa.com"
-                  className="text-body-sm text-white hover:text-blue-400"
-                >
-                  contact@kitsa.com
-                </a>
-              </li>
-              <li className="flex items-center gap-2">
-                <Icon icon="mdi:phone-outline" width="20" height="20" />
-                <a
-                  href="tel:+19082802100"
-                  className="text-body-sm text-white hover:text-blue-400"
-                >
-                  +1 908 280 2100
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
         </div>
 
         {/* Mobile Navigation */}
@@ -208,6 +207,54 @@ const Footer: FC = () => {
               </ul>
             </div>
 
+            {/* Sites Column */}
+            <div>
+              <h4 className="text-blue-400 font-medium mb-3">Sites</h4>
+              <ul className="space-y-2">
+                <li>
+                  <Link
+                    href="/site#pre-screening"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    Pre-Screening
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/site#ark-clinical-trials"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    ARK Clinical Trials
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-6 mt-6">
+            {/* Sponsors Column */}
+            <div>
+              <h4 className="text-blue-400 font-medium mb-3">Sponsor Help</h4>
+              <ul className="space-y-2">
+                <li>
+                  <Link
+                    href="/sponsors#protocol-feasibility"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    Protocol Feasibility
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/sponsors#site-selection"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    Site Selection
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
             {/* Contact Us Column */}
             <div>
               <h4 className="text-blue-400 font-medium mb-3">Contact Us</h4>
@@ -232,79 +279,6 @@ const Footer: FC = () => {
                 </li>
               </ul>
             </div>
-
-            {/* Sites Column */}
-            {/* <div>
-              <h4 className="text-blue-400 font-medium mb-3">Sites</h4>
-              <ul className="space-y-2">
-                <li>
-                  <Link
-                    href="/site#pre-screening"
-                    className="text-body-sm text-white hover:text-blue-400"
-                  >
-                    Pre-Screening
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/site#ark-clinical-trials"
-                    className="text-body-sm text-white hover:text-blue-400"
-                  >
-                    ARK Clinical Trials
-                  </Link>
-                </li>
-              </ul>
-            </div> */}
-          </div>
-
-          <div className="grid grid-cols-2 gap-6 mt-6">
-            {/* Sponsors Column */}
-            {/* <div>
-              <h4 className="text-blue-400 font-medium mb-3">Sponsors</h4>
-              <ul className="space-y-2">
-                <li>
-                  <Link
-                    href="/sponsors#protocol-feasibility"
-                    className="text-body-sm text-white hover:text-blue-400"
-                  >
-                    Protocol Feasibility
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/sponsors#site-selection"
-                    className="text-body-sm text-white hover:text-blue-400"
-                  >
-                    Site Selection
-                  </Link>
-                </li>
-              </ul>
-            </div> */}
-
-            {/* Contact Us Column */}
-            {/* <div>
-              <h4 className="text-blue-400 font-medium mb-3">Contact Us</h4>
-              <ul className="space-y-2">
-                <li className="flex items-center gap-2">
-                  <Icon icon="mdi:email-outline" width="20" height="20" />
-                  <a
-                    href="mailto:contact@kitsa.com"
-                    className="text-body-sm text-white hover:text-blue-400"
-                  >
-                    contact@kitsa.com
-                  </a>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Icon icon="mdi:phone-outline" width="20" height="20" />
-                  <a
-                    href="tel:+19082802100"
-                    className="text-body-sm text-white hover:text-blue-400"
-                  >
-                    +1 908 280 2100
-                  </a>
-                </li>
-              </ul>
-            </div> */}
           </div>
         </div>
 

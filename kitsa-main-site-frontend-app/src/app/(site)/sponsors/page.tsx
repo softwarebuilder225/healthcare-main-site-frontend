@@ -2,7 +2,7 @@ import { Metadata } from "next";
 
 import Finds from "./Find";
 import InsightsByNumbers from "./Insights";
-import InSites from "./InSites";
+// import InSites from "./InSites";
 import Keys from "./Keys";
 
 // import SiteSelectionMain from "./SiteSelection/Main";
@@ -41,7 +41,7 @@ function Sponsors() {
     <>
       <Finds />
       <InsightsByNumbers />
-      <InSites />
+      {/* <InSites /> */}
       <Keys />
     </>
   );

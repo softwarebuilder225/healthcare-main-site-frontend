@@ -19,6 +19,12 @@ const LeadershipTeamsData: {
     bio: "Rohit is an experienced entrepreneur who led his own CRO and has over 18 years of experience in clinical trial research. Before co-founding Kitsa, he was a Clinical Trials products and consulting leader in Amazon Web Services.",
     imgSrc: "/images/AboutUs/Rohit.png",
   },
+  {
+    name: "Deepak Behera",
+    role: "Chief Medical Officer",
+    bio: "Physician-scientist with over 20 years of research experience in Radiopharmaceuticals. Co-founder of Adaptive Research which is bringing clinical research closer to community practices. Director, Molecular Imaging Society of India.",
+    imgSrc: "/images/AboutUs/Deepak.png",
+  },
 ];
 
 const AdvosoryTeamsData: {
@@ -38,12 +44,6 @@ const AdvosoryTeamsData: {
     role: "Owner @ Lake Charles Clinical Trials",
     bio: "Distinguished life fellow of the American Psychiatric Association. 40 years of experience in psychiatry & neuroscience. Conducted over 500 trials for various psychiatric and neurological disorders.",
     imgSrc: "/images/AboutUs/Kashinath.png",
-  },
-  {
-    name: "Deepak Behera",
-    role: "President & CEO @ Adaptive Research Inc",
-    bio: "Physician-scientist with over 20 years of research experience in Radiopharmaceuticals. Co-founder of Adaptive Research which is bringing clinical research closer to community practices. Director, Molecular Imaging Society of India.",
-    imgSrc: "/images/AboutUs/Deepak.png",
   },
 ];
 
