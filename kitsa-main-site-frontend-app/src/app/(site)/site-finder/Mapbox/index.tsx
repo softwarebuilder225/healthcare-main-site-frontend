@@ -60,6 +60,9 @@ const Mapbox = ({
   const urlParamsProcessedRef = useRef<boolean>(false);
   const zoomDisplayRef = useRef<HTMLDivElement | null>(null);
   const currentTileUrlRef = useRef<string | null>(null);
+  const searchButtonRef = useRef<HTMLButtonElement | null>(null);
+  const mapMovedRef = useRef<boolean>(false);
+  const initialLoadCompletedRef = useRef<boolean>(false);
 
   const customLayers = useCustomLayers();
 
@@ -71,6 +74,7 @@ const Mapbox = ({
   const [selectedLayer, setSelectedLayer] = useState<string | null>(null);
   const [isLoadingFacilityData, setIsLoadingFacilityData] =
     useState<boolean>(false);
+  const [showSearchAreaButton, setShowSearchAreaButton] = useState<boolean>(false);
 
   // Add a state to track tile loading
   const [isTilesLoading, setIsTilesLoading] = useState<boolean>(false);
@@ -95,11 +99,39 @@ const Mapbox = ({
     setDrawerOpen(true);
   }, [setDrawerOpen]);
 
-  // Update the loadFacilityData function to use caching
+  // Handle "Search this area" button click
+  const handleSearchArea = useCallback(() => {
+    if (!mapRef.current) return;
+    
+    // Get current map center and zoom
+    const center = mapRef.current.getCenter();
+    const zoom = mapRef.current.getZoom();
+    
+    console.log("Searching current area with center:", {
+      lat: center.lat,
+      lng: center.lng,
+      zoom: zoom
+    });
+    
+    // Hide the button while processing
+    setShowSearchAreaButton(false);
+    
+    // Reset the current tile URL to force reload
+    currentTileUrlRef.current = null;
+    
+    // Load facility data with current view parameters
+    // Since bbox isn't accepted, we'll just force a refresh of the current view
+    loadFacilityData();
+    
+    // Reset the map moved flag
+    mapMovedRef.current = false;
+  }, []);
+
+  // Update the loadFacilityData function
   const loadFacilityData = useCallback(async (searchQuery?: string) => {
     if (!mapRef.current) return;
 
-    // Skip if already loading or if already loaded with the same criteria
+    // Skip if already loading
     if (isLoadingFacilityData) return;
 
     // Create the tile endpoint with query parameters
@@ -113,8 +145,9 @@ const Mapbox = ({
     }
     
     // Compare with the current loaded endpoint
-    // Only reload if the tile URL is different
-    if (tileEndpoint === currentTileUrlRef.current && facilityDataLoadedRef.current) {
+    // Only reload if the tile URL is different or if we're explicitly forcing a refresh
+    const forceRefresh = currentTileUrlRef.current === null;
+    if (tileEndpoint === currentTileUrlRef.current && facilityDataLoadedRef.current && !forceRefresh) {
       console.log('Skipping facility data load - same query parameters and already loaded');
       return;
     }
@@ -157,7 +190,7 @@ const Mapbox = ({
         mapRef,
         selectedFeatureRef,
         setSelectedFeature,
-        tileEndpoint, // Use endpoint with search query
+        tileEndpoint,
         vectorTileSourceLayer,
         user?.id,
         token
@@ -180,6 +213,9 @@ const Mapbox = ({
       // Mark facility data as loaded
       facilityDataLoadedRef.current = true;
       console.log("Facility data loaded and added to map successfully");
+      
+      // Set initial load completed flag to true after first load
+      initialLoadCompletedRef.current = true;
     } catch (error) {
       console.error("Error in loadFacilityData:", error);
     } finally {
@@ -291,6 +327,33 @@ const Mapbox = ({
     }
   }, [mapLoaded, loadFacilityData]);
 
+  // Add this useEffect to create and manage the "Search this area" button
+  useEffect(() => {
+    if (!mapRef.current || !mapLoaded) return;
+
+    // Add event listeners for map movement
+    const handleMapMoved = () => {
+      // Don't show during initial load/interactions
+      if (!initialLoadCompletedRef.current) return;
+      
+      // Mark that the map has moved since last search
+      mapMovedRef.current = true;
+      
+      // Show the search area button if map has moved
+      setShowSearchAreaButton(true);
+    };
+
+    // Listen for map move events
+    mapRef.current.on('moveend', handleMapMoved);
+    
+    // Clean up event listeners
+    return () => {
+      if (mapRef.current) {
+        mapRef.current.off('moveend', handleMapMoved);
+      }
+    };
+  }, [mapLoaded]);
+
   useEffect(() => {
     const handleReloadFacilityData = () => {
       console.log("Reloading facility data after favorite toggle");
@@ -319,6 +382,10 @@ const Mapbox = ({
       const { searchQuery } = event.detail;
       // Reload facility data with search query
       loadFacilityData(searchQuery);
+      
+      // Reset map moved flag since we just searched
+      mapMovedRef.current = false;
+      setShowSearchAreaButton(false);
     };
     
     // Add event listener
@@ -338,6 +405,10 @@ const Mapbox = ({
       
       // Just reload the facility data with the NLQ search query
       loadFacilityData(nlq);
+      
+      // Reset map moved flag since we just searched
+      mapMovedRef.current = false;
+      setShowSearchAreaButton(false);
     };
     
     // Add event listener
@@ -392,6 +463,10 @@ const Mapbox = ({
         // Reset the tile URL to force a reload
         currentTileUrlRef.current = null;
         loadFacilityData(filterData.nlq);
+        
+        // Reset map moved flag and hide search area button
+        mapMovedRef.current = false;
+        setShowSearchAreaButton(false);
       }
     };
     
@@ -404,6 +479,10 @@ const Mapbox = ({
       
       // Load facility data without filters
       loadFacilityData();
+      
+      // Reset map moved flag and hide search area button
+      mapMovedRef.current = false;
+      setShowSearchAreaButton(false);
     };
     
     // Add event listeners
@@ -443,6 +522,43 @@ const Mapbox = ({
             z-index: 10;
             margin-bottom: 10px;
             order: -1;
+          }
+          
+          /* Search area button styles */
+          .search-area-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            color: #3b82f6;
+            font-weight: 600;
+            padding: 10px 16px;
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 10;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease-in-out;
+          }
+          
+          .search-area-button:hover {
+            background-color: #f9fafb;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+          }
+          
+          .search-area-button svg {
+            width: 18px;
+            height: 18px;
+          }
+          
+          .search-area-button-hidden {
+            transform: translate(-50%, calc(-50% + 20px));
+            opacity: 0;
+            pointer-events: none;
           }
         `;
         document.head.appendChild(style);
@@ -668,6 +784,10 @@ const Mapbox = ({
 
                 // Find nearby facilities
                 findNearbyFacilities(coordinates);
+                
+                // Reset map moved flag and hide search area button
+                mapMovedRef.current = false;
+                setShowSearchAreaButton(false);
               }
             });
           } catch (error) {
@@ -782,13 +902,35 @@ const Mapbox = ({
     [selectedCancerType]
   );
 
-  // Update the return statement to include enhanced loading indicator
+  // Update the return statement to include search area button and loading indicator
   return (
     <div className="relative h-full">
       <div
         ref={mapContainerRef}
         className="map-container absolute top-0 w-full"
       />
+      
+      {/* Search this area button - appears when map is moved */}
+      <button 
+        ref={searchButtonRef}
+        onClick={handleSearchArea}
+        className={`search-area-button transition-all duration-300 ${!showSearchAreaButton ? 'search-area-button-hidden' : ''}`}
+      >
+        <svg 
+          xmlns="http://www.w3.org/2000/svg" 
+          fill="none" 
+          viewBox="0 0 24 24" 
+          stroke="currentColor"
+        >
+          <path 
+            strokeLinecap="round" 
+            strokeLinejoin="round" 
+            strokeWidth={2} 
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" 
+          />
+        </svg>
+        Search this area
+      </button>
       
       {/* Refined loading indicator with smoother in-place animation */}
       <div 

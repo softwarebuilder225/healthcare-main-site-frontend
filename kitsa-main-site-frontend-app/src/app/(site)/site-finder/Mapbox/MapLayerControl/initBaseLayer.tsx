@@ -575,6 +575,7 @@ const initBaseLayer = (
   sourceLayerName: string,
   userId?: string | number,
   authToken?: string | null,
+  mapMovedRef?: boolean | false,
 ): void => {
   if (!map.current) return;
 
