@@ -126,7 +126,6 @@ const clientFavoritesCache = {
         Object.entries(parsed).forEach(([key, value]) => {
           clientFavoritesCache.favorites.set(key, value === true);
         });
-        console.log(`Loaded ${clientFavoritesCache.favorites.size} cached favorites`);
       }
     } catch (e) {
       console.warn('Error loading favorites from localStorage:', e);
@@ -149,8 +148,6 @@ if (typeof window !== "undefined") {
     facilityName: string,
     facilityData: any = {}
   ) => {
-    console.log(`Opening facility modal for ID: ${facilityId}, Name: ${facilityName}`);
-
     // Validate the facility ID before opening the modal
     if (!facilityId) {
       console.error("Cannot open facility modal: Missing facility ID");
@@ -160,7 +157,6 @@ if (typeof window !== "undefined") {
 
     // Extract the Kitsa ID from the feature properties if available using key 'k'
     const kitsaId = facilityData.k || facilityId;
-    console.log(`Using Kitsa ID: ${kitsaId} for modal`);
 
     // Store Kitsa ID in the facility data for the modal
     const enhancedFacilityData = {
@@ -305,8 +301,6 @@ const createPopupContent = (
 
   // Use Kitsa ID (k) if available, otherwise fall back to internal ID (i)
   const kitsaId = feature.properties.k || siteId;
-
-  console.log('Feature properties:', feature.properties, 'Site ID:', siteId, 'Kitsa ID:', kitsaId);
 
   // Get all properties to pass to the modal
   const featureProperties = JSON.stringify(feature.properties || {})
@@ -630,6 +624,8 @@ const initBaseLayer = (
 
   // Helper function to add layers and event listeners
   const addLayersAndListeners = (): void => {
+
+    console.log('Adding base_layer to map: ', mapMovedRef);
     if (!map.current) return;
 
     // Add a vector tile source for the data
