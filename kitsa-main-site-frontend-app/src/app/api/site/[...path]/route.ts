@@ -64,9 +64,9 @@ export async function GET(
     // but exclude the auth parameter which will be sent as a header
     const backendParams = new URLSearchParams();
     
-    // Copy all original query parameters except "auth" and "_nocache"
+    // Copy all original query parameters except "auth" (no _nocache because we removed it)
     url.searchParams.forEach((value, key) => {
-      if (key !== "auth" && key !== "_nocache") {
+      if (key !== "auth") {
         backendParams.append(key, value);
       }
     });
@@ -104,7 +104,8 @@ export async function GET(
     const fetchOptions: RequestInit = {
       method: "GET",
       headers,
-      cache: "no-store", // Don't cache the response
+      // Enable caching for vector tiles
+      cache: "force-cache", // Use cached data when available
     };
 
     // Make the fetch request to the backend
@@ -152,10 +153,16 @@ export async function GET(
       responseHeaders.set("Content-Encoding", "identity");
     }
 
-    // Add no-cache headers to prevent caching
-    responseHeaders.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-    responseHeaders.set("Pragma", "no-cache");
-    responseHeaders.set("Expires", "0");
+    // Set appropriate caching headers (1 hour for vector tiles)
+    if (targetPath.endsWith(".pbf")) {
+      // Enable caching for 1 hour (3600 seconds)
+      responseHeaders.set("Cache-Control", "public, max-age=3600");
+    } else {
+      // Don't cache API responses
+      responseHeaders.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+      responseHeaders.set("Pragma", "no-cache");
+      responseHeaders.set("Expires", "0");
+    }
 
     // Set the content length
     responseHeaders.set("Content-Length", data.byteLength.toString());

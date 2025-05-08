@@ -59,6 +59,7 @@ const Mapbox = ({
   const locationMarkerRef = useRef<mapboxgl.Marker | null>(null);
   const urlParamsProcessedRef = useRef<boolean>(false);
   const zoomDisplayRef = useRef<HTMLDivElement | null>(null);
+  const currentTileUrlRef = useRef<string | null>(null);
 
   const customLayers = useCustomLayers();
 
@@ -94,15 +95,30 @@ const Mapbox = ({
     setDrawerOpen(true);
   }, [setDrawerOpen]);
 
-  // Update the loadFacilityData function to add cache control
+  // Update the loadFacilityData function to use caching
   const loadFacilityData = useCallback(async (searchQuery?: string) => {
     if (!mapRef.current) return;
 
-    // Skip if already loading or if already loaded
-    if (isLoadingFacilityData || facilityDataLoadedRef.current) {
+    // Skip if already loading or if already loaded with the same criteria
+    if (isLoadingFacilityData) return;
+
+    // Create the tile endpoint with query parameters
+    let tileEndpoint = vectorTileEndpoint;
+    
+    // Add search query if provided
+    if (searchQuery) {
+      tileEndpoint = tileEndpoint.includes('?') 
+        ? `${tileEndpoint}&nlq=${encodeURIComponent(searchQuery)}`
+        : `${tileEndpoint}?nlq=${encodeURIComponent(searchQuery)}`;
+    }
+    
+    // Compare with the current loaded endpoint
+    // Only reload if the tile URL is different
+    if (tileEndpoint === currentTileUrlRef.current && facilityDataLoadedRef.current) {
+      console.log('Skipping facility data load - same query parameters and already loaded');
       return;
     }
-
+    
     console.log(`Loading facility data from vector tiles${searchQuery ? ` with query: ${searchQuery}` : ''}`);
 
     try {
@@ -130,31 +146,18 @@ const Mapbox = ({
         mapRef.current.removeSource("base_layer");
       }
 
-      // Create a base tile endpoint
-      let tileEndpoint = vectorTileEndpoint;
+      console.log(`Using tile endpoint: ${tileEndpoint}`);
       
-      // If we have a search query, add it to the URL
-      if (searchQuery) {
-        // Add as nlq parameter
-        tileEndpoint = tileEndpoint.includes('?') 
-          ? `${tileEndpoint}&nlq=${encodeURIComponent(searchQuery)}`
-          : `${tileEndpoint}?nlq=${encodeURIComponent(searchQuery)}`;
-      }
-      
-      // Add cache busting
-      const uniqueTileEndpoint = `${tileEndpoint}${
-        tileEndpoint.includes("?") ? "&" : "?"
-      }_nocache=${Date.now()}`;
+      // Store the current tile URL for future comparisons
+      currentTileUrlRef.current = tileEndpoint;
 
-      console.log(`Using tile endpoint: ${uniqueTileEndpoint}`);
-
-      // Now add the facility data to the map using vector tiles with cache control
-      console.log("Adding facility vector tile layer to map with cache busting");
+      // Now add the facility data to the map using vector tiles with proper caching
+      console.log("Adding facility vector tile layer to map with caching enabled");
       initBaseLayer(
         mapRef,
         selectedFeatureRef,
         setSelectedFeature,
-        uniqueTileEndpoint, // Use endpoint with search query
+        tileEndpoint, // Use endpoint with search query
         vectorTileSourceLayer,
         user?.id,
         token
@@ -293,6 +296,7 @@ const Mapbox = ({
       console.log("Reloading facility data after favorite toggle");
       // Reset the loaded flag
       facilityDataLoadedRef.current = false;
+      currentTileUrlRef.current = null; // Force refresh
       // Reload facility data
       loadFacilityData();
     };
@@ -313,10 +317,7 @@ const Mapbox = ({
   useEffect(() => {
     const handleSearchQuery = (event: CustomEvent) => {
       const { searchQuery } = event.detail;
-      // Reset the loaded flag
-      facilityDataLoadedRef.current = false;
-      
-      // Load facility data with search query
+      // Reload facility data with search query
       loadFacilityData(searchQuery);
     };
     
@@ -335,9 +336,7 @@ const Mapbox = ({
       const { nlq } = event.detail;
       console.log(`Received NLQ search request: "${nlq}"`);
       
-      // Do not update geocoder - keep searches separate
       // Just reload the facility data with the NLQ search query
-      facilityDataLoadedRef.current = false;
       loadFacilityData(nlq);
     };
     
@@ -355,9 +354,6 @@ const Mapbox = ({
     const handleApplyFilters = (event: CustomEvent) => {
       const filterData = event.detail;
       console.log("Mapbox received filter data:", filterData);
-      
-      // Reset the loaded flag to force reload
-      facilityDataLoadedRef.current = false;
       
       // Build the endpoint URL with filter parameters
       let tileEndpoint = vectorTileEndpoint;
@@ -389,33 +385,13 @@ const Mapbox = ({
         tileEndpoint = `${tileEndpoint}${tileEndpoint.includes('?') ? '&' : '?'}${queryParams.join('&')}`;
       }
       
-      // Add cache busting
-      tileEndpoint = `${tileEndpoint}${tileEndpoint.includes('?') ? '&' : '?'}_nocache=${Date.now()}`;
-      
       console.log("Using tile endpoint with filters:", tileEndpoint);
       
-      // Remove previous layers if they exist
-      if (mapRef.current) {
-        if (mapRef.current.getSource("base_layer")) {
-          const layersToRemove = ["base_layer", "base_layer-outline"];
-          layersToRemove.forEach(layerId => {
-            if (mapRef.current && mapRef.current.getLayer(layerId)) {
-              mapRef.current.removeLayer(layerId);
-            }
-          });
-          mapRef.current.removeSource("base_layer");
-        }
-        
-        // Add the new filtered layer
-        initBaseLayer(
-          mapRef,
-          selectedFeatureRef,
-          setSelectedFeature,
-          tileEndpoint,
-          vectorTileSourceLayer,
-          user?.id,
-          token
-        );
+      // If the endpoint is different, reload the data
+      if (tileEndpoint !== currentTileUrlRef.current) {
+        // Reset the tile URL to force a reload
+        currentTileUrlRef.current = null;
+        loadFacilityData(filterData.nlq);
       }
     };
     
@@ -423,8 +399,8 @@ const Mapbox = ({
     const handleClearFilters = () => {
       console.log("Clearing all filters in Mapbox");
       
-      // Reset the loaded flag to force reload
-      facilityDataLoadedRef.current = false;
+      // Reset the URL to force reload
+      currentTileUrlRef.current = null;
       
       // Load facility data without filters
       loadFacilityData();
@@ -439,7 +415,7 @@ const Mapbox = ({
       window.removeEventListener('apply-filters', handleApplyFilters as EventListener);
       window.removeEventListener('filters-cleared', handleClearFilters as EventListener);
     };
-  }, [loadFacilityData, vectorTileEndpoint, vectorTileSourceLayer, user, token]);
+  }, [loadFacilityData, vectorTileEndpoint]);
 
   // Initial map setup
   useEffect(() => {

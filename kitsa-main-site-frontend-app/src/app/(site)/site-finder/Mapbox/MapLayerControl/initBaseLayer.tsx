@@ -86,12 +86,12 @@ const popupState = {
 // Add this near the top of the file with other global state objects
 const clientFavoritesCache = {
   // Map of site IDs to favorite status
-  favorites: new Map<string|number, boolean>(),
-  
+  favorites: new Map<string | number, boolean>(),
+
   // Set a site's favorite status
-  setFavorite: (siteId: string|number, isFavorite: boolean) => {
+  setFavorite: (siteId: string | number, isFavorite: boolean) => {
     clientFavoritesCache.favorites.set(siteId, isFavorite);
-    
+
     // Store in localStorage for persistence between page refreshes (optional)
     try {
       const currentCache = clientFavoritesCache.getAllFavorites();
@@ -100,12 +100,12 @@ const clientFavoritesCache = {
       console.warn('Error saving favorites to localStorage:', e);
     }
   },
-  
+
   // Get a site's favorite status
-  isFavorite: (siteId: string|number): boolean | undefined => {
+  isFavorite: (siteId: string | number): boolean | undefined => {
     return clientFavoritesCache.favorites.get(siteId);
   },
-  
+
   // Get all favorites as an object
   getAllFavorites: () => {
     const result: Record<string, boolean> = {};
@@ -114,11 +114,11 @@ const clientFavoritesCache = {
     });
     return result;
   },
-  
+
   // Initialize from localStorage
   init: () => {
     if (typeof window === 'undefined') return;
-    
+
     try {
       const cached = localStorage.getItem('client-favorites-cache');
       if (cached) {
@@ -150,14 +150,14 @@ if (typeof window !== "undefined") {
     facilityData: any = {}
   ) => {
     console.log(`Opening facility modal for ID: ${facilityId}, Name: ${facilityName}`);
-    
+
     // Validate the facility ID before opening the modal
     if (!facilityId) {
       console.error("Cannot open facility modal: Missing facility ID");
       toast.error("Unable to display site details. Missing site ID.");
       return;
     }
-    
+
     // Extract the Kitsa ID from the feature properties if available using key 'k'
     const kitsaId = facilityData.k || facilityId;
     console.log(`Using Kitsa ID: ${kitsaId} for modal`);
@@ -167,7 +167,7 @@ if (typeof window !== "undefined") {
       ...facilityData,
       kitsa_id: kitsaId,
     };
-    
+
     // Pass all data to the modal
     modalState.openModal(facilityId, facilityName, enhancedFacilityData);
   };
@@ -187,7 +187,7 @@ if (typeof window !== "undefined") {
 
     // Check current favorite state from client cache FIRST, then fall back to UI
     let isFavorite = clientFavoritesCache.isFavorite(facilityId);
-    
+
     // If not found in cache, check the UI
     if (isFavorite === undefined) {
       const firstSvg = heartButtons[0]?.querySelector("svg");
@@ -302,7 +302,7 @@ const createPopupContent = (
     .filter(Boolean)
     .join(", ");
   const siteId = feature.properties.i || "unknown";
-  
+
   // Use Kitsa ID (k) if available, otherwise fall back to internal ID (i)
   const kitsaId = feature.properties.k || siteId;
 
@@ -315,17 +315,17 @@ const createPopupContent = (
 
   // Check client cache first, then fall back to server data
   let isFavorite = clientFavoritesCache.isFavorite(siteId);
-  
+
   // If not in client cache, use server data
   if (isFavorite === undefined && feature.properties.f && feature.properties.f !== "Unknown") {
     isFavorite = true;
     // Update cache with server data
     clientFavoritesCache.setFavorite(siteId, true);
   }
-  
+
   // Default heart state based on favorite status
-  const heartFill = isFavorite === true 
-    ? 'fill="#ed8936" stroke="#ed8936"' 
+  const heartFill = isFavorite === true
+    ? 'fill="#ed8936" stroke="#ed8936"'
     : 'fill="none" stroke="currentColor"';
 
   // Default value for feature.properties.x
@@ -345,17 +345,15 @@ const createPopupContent = (
     <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50" data-facility-id="${siteId}" data-facility-name="${name}" data-kitsa-id="${kitsaId}" onclick="window.openFacilityModal('${siteId}', '${name}', ${featureProperties})">
       <div class="relative w-full h-32 overflow-hidden rounded-t-2xl">
         <img src="/images/FeaturedSites/sites-1.png" alt="${name}" class="w-full h-full object-cover" />
-        ${
-          feature.properties.r &&
-          feature.properties.r !== "Unknown" &&
-          `<div class="absolute top-3 left-3 bg-orange-600 text-white text-xs font-bold px-2 py-1 rounded-lg flex items-center h-6">
+        ${feature.properties.r &&
+    feature.properties.r !== "Unknown" &&
+    `<div class="absolute top-3 left-3 bg-orange-600 text-white text-xs font-bold px-2 py-1 rounded-lg flex items-center h-6">
             ${feature.properties.r === "Recruiting" ? "Actively Recruiting" : feature.properties.r}
           </div>`
-        }
+    }
         <div class="absolute top-3 right-3 flex gap-2 items-center h-6">
-          <button class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer shadow transition-all hover:bg-gray-50 hover:scale-105 favorite-button" data-facility-id="${siteId}" data-user-id="${
-    userId || 0
-  }" onclick="window.toggleFacilityFavorite('${siteId}', event)"
+          <button class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer shadow transition-all hover:bg-gray-50 hover:scale-105 favorite-button" data-facility-id="${siteId}" data-user-id="${userId || 0
+    }" onclick="window.toggleFacilityFavorite('${siteId}', event)"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" ${heartFill} stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -636,22 +634,16 @@ const initBaseLayer = (
     // Add a vector tile source for the data
     try {
       let tileUrl = tileEndpoint;
-      
+
       // Add auth token if available
       if (authToken) {
-        tileUrl = tileUrl.includes("?") 
-          ? `${tileUrl}&auth=${encodeURIComponent(authToken)}` 
+        tileUrl = tileUrl.includes("?")
+          ? `${tileUrl}&auth=${encodeURIComponent(authToken)}`
           : `${tileUrl}?auth=${encodeURIComponent(authToken)}`;
       }
-      
-      // Add cache-busting timestamp parameter to prevent browser caching
-      const timestamp = new Date().getTime();
-      tileUrl = tileUrl.includes("?") 
-        ? `${tileUrl}&_t=${timestamp}` 
-        : `${tileUrl}?_t=${timestamp}`;
-        
-      console.log("Adding base_layer source with no-cache endpoint:", tileUrl);
-      
+
+      console.log("Adding base_layer source with endpoint:", tileUrl);
+
       map.current.addSource("base_layer", {
         type: "vector",
         tiles: [tileUrl],
