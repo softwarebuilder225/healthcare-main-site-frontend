@@ -12,27 +12,6 @@ import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { toast } from "react-toastify";
 
-// Add loading state and API data interfaces
-// Add this helper function near the top of your component
-const getAllSponsors = (trials: any[]): string[] => {
-  if (!trials || !trials.length) return [];
-
-  // Create a Set to automatically handle duplicates
-  const sponsorsSet = new Set<string>();
-
-  // Iterate through all trials and collect sponsors
-  trials.forEach((trial) => {
-    if (trial.sponsors && Array.isArray(trial.sponsors)) {
-      trial.sponsors.forEach((sponsor: string) => {
-        sponsorsSet.add(sponsor);
-      });
-    }
-  });
-
-  // Convert Set back to array and return
-  return Array.from(sponsorsSet);
-};
-
 // Updated trialColumns with more appealing styling and additional data
 const trialColumns: ColumnDef<any>[] = [
   // ID and Basic Info
@@ -912,15 +891,35 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                       </div>
                     )}
 
-                  {/* Sponsors Section - Optimized */}
+                  {/* Conditions Section - Updated to show trial counts with ChipItems */}
                   {(() => {
-                    if (!apiResponse?.clinical_trials?.length) return null;
+                    if (!apiResponse?.all_conditions?.length) return null;
 
-                    const sponsors = getAllSponsors(
-                      apiResponse.clinical_trials
+                    // Format conditions for ChipItems
+                    const formattedconditions = apiResponse.all_conditions.map((condition: { condition_name: string; trial_count: number }) => 
+                      `${condition.condition_name} (${condition.trial_count})`
                     );
 
-                    if (!sponsors.length) return null;
+                    return (
+                      <div className="mt-6 p-5 bg-white rounded-lg shadow-sm border border-gray-100">
+                        <h3 className="text-lg font-semibold text-gray-800 mb-4">
+                          Conditions
+                        </h3>
+                        <div className="flex flex-wrap gap-2">
+                          <ChipItems items={formattedconditions} size="small" />
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Sponsors Section - Updated to show trial counts with ChipItems */}
+                  {(() => {
+                    if (!apiResponse?.all_sponsors?.length) return null;
+
+                    // Format sponsors for ChipItems
+                    const formattedSponsors = apiResponse.all_sponsors.map((sponsor: { sponser_name: string; trial_count: number }) => 
+                      `${sponsor.sponser_name} (${sponsor.trial_count})`
+                    );
 
                     return (
                       <div className="mt-6 p-5 bg-white rounded-lg shadow-sm border border-gray-100">
@@ -928,7 +927,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                           Sponsors
                         </h3>
                         <div className="flex flex-wrap gap-2">
-                          <ChipItems items={sponsors} size="small" />
+                          <ChipItems items={formattedSponsors} size="small" />
                         </div>
                       </div>
                     );

@@ -143,7 +143,7 @@ const Mapbox = ({
         ? `${tileEndpoint}&nlq=${encodeURIComponent(searchQuery)}`
         : `${tileEndpoint}?nlq=${encodeURIComponent(searchQuery)}`;
     }
-    
+
     // Compare with the current loaded endpoint
     // Only reload if the tile URL is different or if we're explicitly forcing a refresh
     const forceRefresh = currentTileUrlRef.current === null;
@@ -156,6 +156,7 @@ const Mapbox = ({
 
     try {
       // Set loading state
+      console.log("Loading facility data...");
       setIsLoadingFacilityData(true);
 
       // Reset the loaded flag to force reload
@@ -219,6 +220,7 @@ const Mapbox = ({
     } catch (error) {
       console.error("Error in loadFacilityData:", error);
     } finally {
+      console.log("Facility data loading completed");
       setIsLoadingFacilityData(false);
     }
   }, [
