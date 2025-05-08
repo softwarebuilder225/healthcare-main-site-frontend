@@ -354,28 +354,6 @@ const Mapbox = ({
     };
   }, [mapLoaded]);
 
-  useEffect(() => {
-    const handleReloadFacilityData = () => {
-      console.log("Reloading facility data after favorite toggle");
-      // Reset the loaded flag
-      facilityDataLoadedRef.current = false;
-      currentTileUrlRef.current = null; // Force refresh
-      // Reload facility data
-      loadFacilityData();
-    };
-
-    // Add the event listener
-    window.addEventListener("reload-facility-data", handleReloadFacilityData);
-
-    // Cleanup function
-    return () => {
-      window.removeEventListener(
-        "reload-facility-data",
-        handleReloadFacilityData
-      );
-    };
-  }, [loadFacilityData]);
-
   // Add useEffect to listen for search events
   useEffect(() => {
     const handleSearchQuery = (event: CustomEvent) => {
@@ -644,40 +622,6 @@ const Mapbox = ({
       layerControlsRef.current.updateCancerType(selectedCancerType);
     }
   }, [selectedCancerType]);
-
-  // Handle map style changes - reload facilities if needed
-  useEffect(() => {
-    // Store the current map reference to avoid null check errors
-    const mapInstance = mapRef.current;
-    if (!mapInstance) return;
-
-    const handleStyleLoad = () => {
-      if (facilityDataLoadedRef.current) {
-        // Reset the loaded flag
-        facilityDataLoadedRef.current = false;
-        // Reload facility data
-        loadFacilityData();
-
-        // Re-process URL parameters when style changes, if it hasn't been done
-        if (!urlParamsProcessedRef.current) {
-          setTimeout(() => {
-            processUrlParameters();
-          }, 1000);
-        }
-      }
-    };
-
-    // Add the event listener
-    mapInstance.on("style.load", handleStyleLoad);
-
-    // Cleanup function
-    return () => {
-      // Check if mapInstance is still valid
-      if (mapInstance) {
-        mapInstance.off("style.load", handleStyleLoad);
-      }
-    };
-  }, [loadFacilityData, processUrlParameters]);
 
   // Handle geocoder visibility when isMobile changes
   useEffect(() => {
