@@ -9,7 +9,8 @@ import { ToastContainer, toast } from "react-toastify";
 import { HeaderItem } from "@/types/menu";
 import Signin from "@/components/Auth/SignIn";
 import SignUp from "@/components/Auth/SignUp";
-import ForgotPassword from "@/components/Auth/ForgotPassword"; // Import the ForgotPassword component
+import ForgotPassword from "@/components/Auth/ForgotPassword";
+import ResetPassword from "@/components/Auth/ResetPassword";
 import CustomButton from "@/components/SharedComponent/CustomButton";
 import {
   headerMenuData,
@@ -34,9 +35,13 @@ const Header: React.FC = () => {
   const [isSignInOpen, setIsSignInOpen] = useState(false);
   const [isSignUpOpen, setIsSignUpOpen] = useState(false);
   const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
+  const [isResetPasswordOpen, setIsResetPasswordOpen] = useState(false);
+  const [resetPasswordData, setResetPasswordData] = useState({ token: "", email: "" });
+
   const signInRef = useRef<HTMLDivElement>(null);
   const signUpRef = useRef<HTMLDivElement>(null);
   const forgotPasswordRef = useRef<HTMLDivElement>(null);
+  const resetPasswordRef = useRef<HTMLDivElement>(null);
 
   const [navbarOpen, setNavbarOpen] = useState(false);
   const [accountNavbarOpen, setAccountNavbarOpen] = useState(false);
@@ -248,6 +253,13 @@ const Header: React.FC = () => {
       }
 
       if (
+        resetPasswordRef.current &&
+        !resetPasswordRef.current.contains(event.target as Node)
+      ) {
+        setIsResetPasswordOpen(false);
+      }
+
+      if (
         navbarOpen &&
         mobileMenuRef.current &&
         !mobileMenuRef.current.contains(event.target as Node)
@@ -273,6 +285,7 @@ const Header: React.FC = () => {
     isSignInOpen,
     isSignUpOpen,
     isForgotPasswordOpen,
+    isResetPasswordOpen,
     accountNavbarOpen,
   ]);
 
@@ -284,6 +297,9 @@ const Header: React.FC = () => {
       }
       if (e.detail?.closeForgotPassword) {
         setIsForgotPasswordOpen(false);
+      }
+      if (e.detail?.closeResetPassword) {
+        setIsResetPasswordOpen(false);
       }
       setIsSignInOpen(true);
     };
@@ -302,6 +318,19 @@ const Header: React.FC = () => {
       setIsForgotPasswordOpen(true);
     };
 
+    const handleOpenResetPassword = (e: any) => {
+      if (e.detail?.closeForgotPassword) {
+        setIsForgotPasswordOpen(false);
+      }
+      if (e.detail?.token) {
+        setResetPasswordData({
+          token: e.detail.token,
+          email: e.detail.email || ""
+        });
+      }
+      setIsResetPasswordOpen(true);
+    };
+
     const handleCloseSignIn = () => {
       setIsSignInOpen(false);
     };
@@ -314,42 +343,38 @@ const Header: React.FC = () => {
       setIsForgotPasswordOpen(false);
     };
 
+    const handleCloseResetPassword = () => {
+      setIsResetPasswordOpen(false);
+    };
+
     window.addEventListener("openSignInModal", handleOpenSignIn);
     window.addEventListener("openSignUpModal", handleOpenSignUp);
-    window.addEventListener(
-      "openForgotPasswordModal",
-      handleOpenForgotPassword
-    );
+    window.addEventListener("openForgotPasswordModal", handleOpenForgotPassword);
+    window.addEventListener("openResetPasswordModal", handleOpenResetPassword);
     window.addEventListener("closeSignInModal", handleCloseSignIn);
     window.addEventListener("closeSignUpModal", handleCloseSignUp);
-    window.addEventListener(
-      "closeForgotPasswordModal",
-      handleCloseForgotPassword
-    );
+    window.addEventListener("closeForgotPasswordModal", handleCloseForgotPassword);
+    window.addEventListener("closeResetPasswordModal", handleCloseResetPassword);
 
     return () => {
       window.removeEventListener("openSignInModal", handleOpenSignIn);
       window.removeEventListener("openSignUpModal", handleOpenSignUp);
-      window.removeEventListener(
-        "openForgotPasswordModal",
-        handleOpenForgotPassword
-      );
+      window.removeEventListener("openForgotPasswordModal", handleOpenForgotPassword);
+      window.removeEventListener("openResetPasswordModal", handleOpenResetPassword);
       window.removeEventListener("closeSignInModal", handleCloseSignIn);
       window.removeEventListener("closeSignUpModal", handleCloseSignUp);
-      window.removeEventListener(
-        "closeForgotPasswordModal",
-        handleCloseForgotPassword
-      );
+      window.removeEventListener("closeForgotPasswordModal", handleCloseForgotPassword);
+      window.removeEventListener("closeResetPasswordModal", handleCloseResetPassword);
     };
   }, []);
 
   useEffect(() => {
-    if (isSignInOpen || isSignUpOpen || isForgotPasswordOpen || navbarOpen) {
+    if (isSignInOpen || isSignUpOpen || isForgotPasswordOpen || isResetPasswordOpen || navbarOpen) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "";
     }
-  }, [isSignInOpen, isSignUpOpen, isForgotPasswordOpen, navbarOpen]);
+  }, [isSignInOpen, isSignUpOpen, isForgotPasswordOpen, isResetPasswordOpen, navbarOpen]);
 
   const handleClickSiteFinder = () => {
     if (navbarOpen) {
@@ -601,9 +626,8 @@ const Header: React.FC = () => {
       {/* Mobile Menu Panel */}
       <div
         ref={mobileMenuRef}
-        className={`lg:hidden fixed top-0 right-0 w-full bg-darkmode shadow-lg transform transition-transform duration-300 max-w-xs ${
-          navbarOpen ? "translate-x-0" : "translate-x-full"
-        } z-50 bg-white pb-2 overflow-y-auto`}
+        className={`lg:hidden fixed top-0 right-0 w-full bg-darkmode shadow-lg transform transition-transform duration-300 max-w-xs ${navbarOpen ? "translate-x-0" : "translate-x-full"
+          } z-50 bg-white pb-2 overflow-y-auto`}
         style={{ maxHeight: "80vh" }}
       >
         <div className="flex justify-between items-center p-4 border-b">
@@ -739,6 +763,32 @@ const Header: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Reset Password Modal */}
+      {isResetPasswordOpen && (
+        <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 flex items-center justify-center z-[100]">
+          <div
+            ref={resetPasswordRef}
+            className="relative mx-auto w-full max-w-md overflow-hidden rounded-lg px-8 pt-14 pb-8 text-center bg-white dark:bg-gray-600 bg-opacity-90 backdrop-blur-md"
+          >
+            <button
+              onClick={() => setIsResetPasswordOpen(false)}
+              className="absolute top-0 right-0 mr-8 mt-8 dark:invert"
+              aria-label="Close Reset Password Modal"
+            >
+              <Icon
+                icon="tabler:currency-xrp"
+                className="text-black hover:text-brand text-24 inline-block me-2"
+              />
+            </button>
+            <ResetPassword
+              token={resetPasswordData.token}
+              email={resetPasswordData.email}
+            />
+          </div>
+        </div>
+      )}
+
       {!isAccountSettings && !isSavedSites && (
         <ToastContainer position="bottom-right" autoClose={5000} limit={3} />
       )}

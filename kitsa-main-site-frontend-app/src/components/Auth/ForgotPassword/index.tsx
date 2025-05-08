@@ -1,7 +1,6 @@
 "use client";
 import React, { useState, FormEvent } from "react";
 import { toast } from "react-toastify";
-import axios from "axios";
 import Loader from "@/components/Common/Loader";
 import Logo from "@/components/Layout/Header/Logo";
 
@@ -20,26 +19,44 @@ const ForgotPassword: React.FC = () => {
     setLoader(true);
 
     try {
-      const res = await axios.post<{ message: string }>(
-        "/api/forgot-password/reset",
-        {
+      const response = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
           email: email.toLowerCase(),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to send reset password link");
+      }
+
+      if (data.success && data.token) {
+        toast.success(data.message || "Password reset link has been sent to your email");
+
+        // Close the forgot password modal
+        if (typeof window !== "undefined") {
+          const closeEvent = new CustomEvent("closeForgotPasswordModal");
+          window.dispatchEvent(closeEvent);
+
+          // Open the reset password modal with the token
+          const openResetEvent = new CustomEvent("openResetPasswordModal", {
+            detail: {
+              token: data.token,
+              email: email
+            },
+          });
+          window.dispatchEvent(openResetEvent);
         }
-      );
-
-      if (res.status === 404) {
-        toast.error("User not found.");
-        return;
       }
-
-      if (res.status === 200) {
-        toast.success(res.data.message);
-        setEmail("");
-      }
-
-      setLoader(false);
     } catch (error) {
-      toast.error((error as any)?.response?.data || "An error occurred");
+      const errorMessage = error instanceof Error ? error.message : "Failed to send reset password link";
+      toast.error(errorMessage);
+    } finally {
       setLoader(false);
     }
   };
@@ -60,11 +77,11 @@ const ForgotPassword: React.FC = () => {
         <Logo />
       </div>
 
-      <h3 className="mb-5 text-center text-xl font-medium text-black dark:text-white">
+      <h3 className="mb-5 text-center text-xl font-medium text-primary dark:text-white">
         Reset Your Password
       </h3>
 
-      <p className="mb-8 text-center text-base text-body-color dark:text-body-color-dark">
+      <p className="mb-8 text-center text-base text-secondary dark:text-body-color-dark">
         Enter your email address and we'll send you a link to reset your
         password.
       </p>
@@ -85,9 +102,8 @@ const ForgotPassword: React.FC = () => {
           <button
             type="submit"
             disabled={loader}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${
-              loader ? "opacity-70 cursor-not-allowed" : ""
-            }`}
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${loader ? "opacity-70 cursor-not-allowed" : ""
+              }`}
           >
             {loader ? <Loader /> : "Continue"}
           </button>
