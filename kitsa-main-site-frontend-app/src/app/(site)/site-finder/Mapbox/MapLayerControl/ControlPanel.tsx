@@ -288,8 +288,10 @@ const MapLayerControlPanel = ({
       filterData.sponsors = sponsor.trim();
     }
     
-    // Log the filters being applied
-    console.log("Applying filters:", filterData);
+    // Add location filter if provided
+    if (locationValue.trim()) {
+      filterData[locationFilterType] = locationValue.trim();
+    }
     
     // Update URL with current filter values
     const url = new URL(window.location.href);
@@ -307,11 +309,7 @@ const MapLayerControlPanel = ({
     } else {
       url.searchParams.delete('sponsor');
     }
-    
-    // Remove any location parameters that might exist in the URL
-    url.searchParams.delete('location_type');
-    url.searchParams.delete('location_value');
-    
+
     // Update browser history without reloading the page
     window.history.replaceState({}, '', url.toString());
     

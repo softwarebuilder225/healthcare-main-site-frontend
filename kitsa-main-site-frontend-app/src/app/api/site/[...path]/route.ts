@@ -12,6 +12,7 @@ export async function GET(
     // Parse the request URL to extract query parameters
     const url = new URL(request.url);
     const authFromQuery = url.searchParams.get("auth");
+    const forceRefresh = url.searchParams.get("forceRefresh"); // Add new parameter
     
     // Extract all filter parameters
     const nlqQuery = url.searchParams.get("nlq");
@@ -46,6 +47,9 @@ export async function GET(
     if (studyPhase) {
       console.log(`With study phase filter: ${studyPhase}`);
     }
+    if (forceRefresh === "true") {
+      console.log("Forced refresh requested");
+    }
 
     // Get backend URL from environment variables
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
@@ -64,9 +68,9 @@ export async function GET(
     // but exclude the auth parameter which will be sent as a header
     const backendParams = new URLSearchParams();
     
-    // Copy all original query parameters except "auth" (no _nocache because we removed it)
+    // Copy all original query parameters except "auth" and "forceRefresh"
     url.searchParams.forEach((value, key) => {
-      if (key !== "auth") {
+      if (key !== "auth" && key !== "forceRefresh") {
         backendParams.append(key, value);
       }
     });
@@ -104,8 +108,8 @@ export async function GET(
     const fetchOptions: RequestInit = {
       method: "GET",
       headers,
-      // Enable caching for vector tiles
-      cache: "force-cache", // Use cached data when available
+      // Enable caching for vector tiles, but respect forceRefresh flag
+      cache: forceRefresh === "true" ? "no-cache" : "force-cache",
     };
 
     // Make the fetch request to the backend
@@ -153,10 +157,16 @@ export async function GET(
       responseHeaders.set("Content-Encoding", "identity");
     }
 
-    // Set appropriate caching headers (1 hour for vector tiles)
+    // Set appropriate caching headers based on forceRefresh flag
     if (targetPath.endsWith(".pbf")) {
-      // Enable caching for 1 hour (3600 seconds)
-      responseHeaders.set("Cache-Control", "public, max-age=3600");
+      if (forceRefresh === "true") {
+        // Don't cache when force refreshing
+        responseHeaders.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+        responseHeaders.set("Pragma", "no-cache");
+      } else {
+        // Enable caching for 1 hour (3600 seconds) in normal mode
+        responseHeaders.set("Cache-Control", "public, max-age=3600");
+      }
     } else {
       // Don't cache API responses
       responseHeaders.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");

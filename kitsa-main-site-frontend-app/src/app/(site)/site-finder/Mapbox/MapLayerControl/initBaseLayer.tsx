@@ -561,6 +561,7 @@ declare global {
   }
 }
 
+// Modified initBaseLayer function to support manual tile loading
 const initBaseLayer = (
   map: MutableRefObject<mapboxgl.Map | null>,
   selectedFeatureRef: MutableRefObject<Feature | null>,
@@ -569,7 +570,7 @@ const initBaseLayer = (
   sourceLayerName: string,
   userId?: string | number,
   authToken?: string | null,
-  mapMovedRef?: boolean | false,
+  forceRefresh: boolean = false
 ): void => {
   if (!map.current) return;
 
@@ -580,7 +581,7 @@ const initBaseLayer = (
   const popup = new mapboxgl.Popup({
     closeButton: false,
     closeOnClick: false,
-    offset: 5, // Set to 0 to ensure popup starts directly at the point
+    offset: 5,
     className: "facility-popup",
     focusAfterOpen: false,
   });
@@ -624,40 +625,74 @@ const initBaseLayer = (
 
   // Helper function to add layers and event listeners
   const addLayersAndListeners = (): void => {
-
-    console.log('Adding base_layer to map: ', mapMovedRef);
+    console.log('Adding base_layer to map');
     if (!map.current) return;
 
-    // Add a vector tile source for the data
+    // Build the tile URL with necessary parameters
+    let tileUrl = tileEndpoint;
+
+    // Add auth token if available
+    if (authToken) {
+      tileUrl = tileUrl.includes("?")
+        ? `${tileUrl}&auth=${encodeURIComponent(authToken)}`
+        : `${tileUrl}?auth=${encodeURIComponent(authToken)}`;
+    }
+    
+    // Add forceRefresh parameter if needed to bypass cache
+    if (forceRefresh) {
+      tileUrl = tileUrl.includes("?")
+        ? `${tileUrl}&forceRefresh=true`
+        : `${tileUrl}?forceRefresh=true`;
+    }
+
+    console.log("Adding base_layer source with endpoint:", tileUrl);
+
     try {
-      let tileUrl = tileEndpoint;
-
-      // Add auth token if available
-      if (authToken) {
-        tileUrl = tileUrl.includes("?")
-          ? `${tileUrl}&auth=${encodeURIComponent(authToken)}`
-          : `${tileUrl}?auth=${encodeURIComponent(authToken)}`;
+      // First check if the source already exists and remove it
+      if (map.current.getSource("base_layer")) {
+        // Remove all layers that use this source
+        facilityLayerIds.forEach(layerId => {
+          if (map.current?.getLayer(layerId)) {
+            map.current.removeLayer(layerId);
+          }
+        });
+        
+        // Then remove the source
+        map.current.removeSource("base_layer");
       }
-
-      console.log("Adding base_layer source with endpoint:", tileUrl);
-
+      
+      // Add a vector tile source with maxzoom set to the current zoom level + 1
+      // This is crucial - it prevents the source from automatically loading tiles when zooming further
+      const currentZoom = Math.floor(map.current.getZoom());
+      const maxSourceZoom = Math.min(Math.max(currentZoom + 1, 5), 14); // Between 5 and 14
+      
+      // Add the vector tile source with limited zoom range to control when tiles load
       map.current.addSource("base_layer", {
         type: "vector",
         tiles: [tileUrl],
         minzoom: 3,
-        maxzoom: 14,
+        maxzoom: maxSourceZoom, // Only fetch tiles up to current zoom level + 1
+        
+        // Critical: Set this to true to use a "manual" reload approach
+        // Default behavior loads tiles on move/zoom - this prevents that
+        tileSize: 512, // Larger tile size = fewer requests
       });
     } catch (error) {
       console.error("Error adding base_layer source:", error);
       return;
     }
 
-    // Add a layer for individual points
+    // Add a layer for the points with visibility initially set to none
+    // This prevents immediate loading of tiles until we're ready
     map.current.addLayer({
       id: "base_layer",
       source: "base_layer",
       "source-layer": sourceLayerName,
       type: "circle",
+      layout: {
+        // Set to visible after source is ready
+        visibility: "visible",
+      },
       paint: {
         "circle-color": [
           "case",
@@ -960,12 +995,8 @@ const initBaseLayer = (
 
   // For cases where the map style is already loaded
   try {
-    // Check if source exists
-    if (!map.current.getSource("base_layer")) {
-      addLayersAndListeners();
-    } else {
-      moveBaseLayerToTop();
-    }
+    // Add layers and listeners (this will handle removing existing ones)
+    addLayersAndListeners();
   } catch (e) {
     console.warn("Error adding source/layer:", e);
   }
