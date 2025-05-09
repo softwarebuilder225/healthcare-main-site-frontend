@@ -18,8 +18,6 @@ interface ListViewProps {
   setSponsorFilter: (sponsor: string) => void;
   setLocationFilterType: (type: "city" | "state" | "zip") => void;
   setLocationValue: (value: string) => void;
-  applyFilters: () => void;
-  clearFilters: () => void;
 }
 
 function ListView({
@@ -33,8 +31,6 @@ function ListView({
   setSponsorFilter,
   setLocationFilterType,
   setLocationValue,
-  applyFilters,
-  clearFilters,
 }: ListViewProps) {
   // Local state for UI
   const [sites, setSites] = useState<any[]>([]);
@@ -242,7 +238,7 @@ function ListView({
   ]);
 
   // Find and fix the fetchSites function by updating how the API response is processed
-  const fetchSites = async (page = currentPage, limit = pageSize) => {
+  const fetchSites = async (page = currentPage, limit = pageSize, isFilter = true) => {
     // Prevent concurrent fetches
     if (isFetchingRef.current) {
       console.log("Already fetching, skipping duplicate call");
@@ -298,29 +294,31 @@ function ListView({
         console.log("Adding search query:", currentQuery);
       }
 
-      // Add condition if it exists
-      if (currentCondition) {
-        params.append("conditions", currentCondition);
-        console.log("Adding condition:", currentCondition);
-      }
+      if (isFilter) {
+        // Add condition if it exists
+        if (currentCondition) {
+          params.append("conditions", currentCondition);
+          console.log("Adding condition:", currentCondition);
+        }
 
-      // Add sponsor if it exists
-      if (currentSponsor) {
-        params.append("sponsors", currentSponsor);
-        console.log("Adding sponsor:", currentSponsor);
-      }
+        // Add sponsor if it exists
+        if (currentSponsor) {
+          params.append("sponsors", currentSponsor);
+          console.log("Adding sponsor:", currentSponsor);
+        }
 
-      // Add location filters if they exist
-      if (currentLocationValue) {
-        if (currentLocationType === "city") {
-          params.append("city", currentLocationValue);
-          console.log("Adding city:", currentLocationValue);
-        } else if (currentLocationType === "state") {
-          params.append("state", currentLocationValue);
-          console.log("Adding state:", currentLocationValue);
-        } else if (currentLocationType === "zip") {
-          params.append("zip", currentLocationValue);
-          console.log("Adding zip:", currentLocationValue);
+        // Add location filters if they exist
+        if (currentLocationValue) {
+          if (currentLocationType === "city") {
+            params.append("city", currentLocationValue);
+            console.log("Adding city:", currentLocationValue);
+          } else if (currentLocationType === "state") {
+            params.append("state", currentLocationValue);
+            console.log("Adding state:", currentLocationValue);
+          } else if (currentLocationType === "zip") {
+            params.append("zip", currentLocationValue);
+            console.log("Adding zip:", currentLocationValue);
+          }
         }
       }
 
@@ -666,17 +664,12 @@ function ListView({
             // Reset to first page
             setCurrentPage(0);
 
-            // Call parent's clearFilters if provided
-            if (typeof clearFilters === "function") {
-              clearFilters();
-            }
-
             // Clear any existing data to show loading state
             setSites([]);
             setLoading(true);
 
             // Fetch sites with cleared filters
-            fetchSites(0, pageSize);
+            fetchSites(0, pageSize, false);
 
             // Close filter drawer if on mobile
             if (showMobileFilters) {

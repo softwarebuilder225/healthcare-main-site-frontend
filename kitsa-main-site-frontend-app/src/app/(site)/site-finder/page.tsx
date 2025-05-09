@@ -338,11 +338,6 @@ function SiteFinder() {
     console.log("Updated URL with filters:", url.toString());
   };
 
-  // Function to apply filters
-  const applyFilters = () => {
-    handleApplyFilters();
-  };
-
   // Modify the handleApplyFilters function to update URL parameters
   const handleApplyFilters = () => {
     // Create filter object
@@ -380,31 +375,6 @@ function SiteFinder() {
       detail: filterData,
     });
     window.dispatchEvent(filterEvent);
-  };
-
-  // Modify the clearFilters function to also clear the URL
-  const clearFilters = () => {
-    // Clear all filter states
-    setSearchQuery("");
-    setCondition("");
-    setSponsorFilter("");
-    setLocationFilterType("state");
-    setLocationValue("");
-
-    // Update the URL to remove all filter parameters
-    const url = new URL(window.location.href);
-    url.searchParams.delete("q");
-    url.searchParams.delete("condition");
-    url.searchParams.delete("sponsor");
-    url.searchParams.delete("location_type");
-    url.searchParams.delete("location_value");
-    url.searchParams.delete("study_phase");
-    window.history.replaceState({}, "", url.toString());
-
-    // Dispatch event to clear filters
-    window.dispatchEvent(new CustomEvent("filters-cleared"));
-
-    console.log("Cleared all filters and URL parameters");
   };
 
   // Modify the handleQuerySearchSubmit function to update both state and URL
@@ -601,8 +571,6 @@ function SiteFinder() {
           setSponsorFilter={setSponsorFilter}
           setLocationFilterType={setLocationFilterType}
           setLocationValue={setLocationValue}
-          applyFilters={applyFilters}
-          clearFilters={clearFilters}
         />
       </div>
 
