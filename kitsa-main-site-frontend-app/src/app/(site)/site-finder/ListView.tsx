@@ -389,6 +389,41 @@ function ListView({
     }
   };
 
+  useEffect(() => {
+    // Skip if no sites or during loading
+    if (!sites.length || loading) return;
+    
+    // Create a new Set that preserves existing favorites
+    const updatedFavorites = new Set(favoritedSites);
+    let favoritesChanged = false;
+    
+    // Check each site for is_saved property
+    sites.forEach(site => {
+      // If site has is_saved property and it's true
+      if (site.is_saved === true && !updatedFavorites.has(site.id)) {
+        updatedFavorites.add(site.id);
+        favoritesChanged = true;
+      }
+    });
+    
+    // Only update state if changes were made to avoid unnecessary renders
+    if (favoritesChanged) {
+      console.log(`Updated favorites based on site.is_saved property: ${updatedFavorites.size} favorites`);
+      setFavoritedSites(updatedFavorites);
+      
+      // Optionally sync with localStorage cache
+      try {
+        const cacheObject: Record<string, boolean> = {};
+        updatedFavorites.forEach((id) => {
+          cacheObject[String(id)] = true;
+        });
+        localStorage.setItem("client-favorites-cache", JSON.stringify(cacheObject));
+      } catch (e) {
+        console.warn("Error updating favorites localStorage cache:", e);
+      }
+    }
+  }, [sites, loading]);
+
   // Effect to handle click outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
