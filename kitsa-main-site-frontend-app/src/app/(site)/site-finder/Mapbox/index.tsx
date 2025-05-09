@@ -101,7 +101,10 @@ const Mapbox = ({
     // Reset the current tile URL to force reload
     mapStateRef.current.currentTileUrl = null;
     mapStateRef.current.mapMoved = false;
-    
+
+    // Temporarily mark data as not loaded to allow tile requests through transformRequest
+    mapStateRef.current.facilityDataLoaded = false;
+
     // Set explicit search flag to true to show loading indicator
     setLoadingState(prev => ({...prev, isExplicitSearch: true}));
     
@@ -195,7 +198,7 @@ const Mapbox = ({
       }, 500);
 
       // Mark facility data as loaded
-      mapStateRef.current.facilityDataLoaded = true;
+      // mapStateRef.current.facilityDataLoaded = false;
       mapStateRef.current.initialLoadCompleted = true;
     } catch (error) {
       console.error("Error in loadFacilityData:", error);
@@ -359,7 +362,8 @@ const Mapbox = ({
       initMap(mapRef, mapContainerRef, {
         isMobile,
         addGeocoderToMap: !isMobile,
-      });
+        mapStateRef: mapStateRef
+      });      
 
       prevIsMobileRef.current = isMobile;
 
