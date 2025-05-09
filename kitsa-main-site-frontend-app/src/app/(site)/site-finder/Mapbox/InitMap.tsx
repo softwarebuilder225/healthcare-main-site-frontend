@@ -23,6 +23,7 @@ interface MapContainerRef {
 interface InitMapOptions {
   isMobile?: boolean;
   addGeocoderToMap?: boolean;
+  mapStateRef?: any; // Add reference to your map state
 }
 
 // Keep a reference to the navigation control
@@ -33,7 +34,7 @@ const initMap = (
   mapContainer: MapContainerRef,
   options: InitMapOptions = {}
 ): MapboxGeocoder | null => {
-  const { isMobile = false, addGeocoderToMap = !isMobile } = options;
+  const { isMobile = false, addGeocoderToMap = !isMobile, mapStateRef } = options;
 
   // Set the access token
   const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "";
@@ -45,15 +46,53 @@ const initMap = (
     return null;
   }
 
-  // Create the map instance
+  // Create the map instance with transformRequest
   map.current = new mapboxgl.Map({
     container: mapContainer.current,
     style: "mapbox://styles/mapbox/streets-v9",
     center: [-101.47, 41.34],
     zoom: 4,
-    renderWorldCopies: false, // Prevents rendering multiple copies of the world
-    maxZoom: 15, // Limit max zoom to improve performance
-    attributionControl: false, // If attribution is added elsewhere
+    renderWorldCopies: false,
+    maxZoom: 15,
+    attributionControl: false,
+    transformRequest: (url, resourceType) => {
+      // Only intercept vector tile requests for your facility data
+      if (resourceType === 'Tile' && url.includes('/api/site/site_list_map/')) {
+        if (mapStateRef) {
+          console.log(`Tile request intercepted: ${url}`);
+          
+          // Allow tile loading in these cases:
+          // 1. Initial load (!facilityDataLoaded)
+          // 2. Explicit search (currentTileUrl === null)
+          // 3. The URL matches the explicitly set currentTileUrl
+          if (!mapStateRef.current.facilityDataLoaded || 
+              mapStateRef.current.currentTileUrl === null ||
+              url.includes(mapStateRef.current.currentTileUrl)) {
+                
+            console.log('Allowing facility tile request');
+
+            setTimeout(() => {
+              mapStateRef.current.facilityDataLoaded = true
+            }, 500);
+
+            return { url };
+          } else {
+            // Block this tile request - return a transparent tile or cancel
+            console.log('Blocking facility tile request - map moved but search not clicked');
+            
+            // Two options:
+            // 1. Return a blank transparent tile
+            return { url: `${window.location.origin}/api/image` };
+            
+            // 2. Or simply cancel the request entirely (may show missing tiles)
+            // return { cancel: true };
+          }
+        }
+      }
+
+      // For all other requests (base map tiles, etc.), proceed normally
+      return { url };
+    }
   });
 
   // Store map instance in window for access from other components
