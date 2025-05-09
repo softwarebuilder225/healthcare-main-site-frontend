@@ -143,25 +143,6 @@ function SiteFinder() {
     }
   }, []);
 
-  // Update the effect for search query changes to avoid circular updates
-  useEffect(() => {
-    // Skip URL updating on initial mount/empty values to prevent unnecessary history entries
-    if (searchQuery.trim() === "") {
-      // If search query is empty, remove it from URL
-      const url = new URL(window.location.href);
-      if (url.searchParams.has("q")) {
-        url.searchParams.delete("q");
-        window.history.replaceState({}, "", url.toString());
-      }
-      return;
-    }
-
-    // Update URL without page navigation for non-empty queries
-    const url = new URL(window.location.href);
-    url.searchParams.set("q", searchQuery);
-    window.history.replaceState({}, "", url.toString());
-  }, [searchQuery]);
-
   // Check if the screen is mobile-sized
   useEffect(() => {
     const checkIfMobile = () => {
@@ -634,15 +615,6 @@ function SiteFinder() {
           searchQuery={searchQuery} // This will update automatically when searchQuery changes
           setSearchQuery={(query) => {
             setSearchQuery(query);
-            
-            // Update URL with search query
-            const url = new URL(window.location.href);
-            if (query) {
-              url.searchParams.set("q", query);
-            } else {
-              url.searchParams.delete("q");
-            }
-            window.history.replaceState({}, "", url.toString());
           }}
           onSubmit={handleQuerySearchSubmit}
         />

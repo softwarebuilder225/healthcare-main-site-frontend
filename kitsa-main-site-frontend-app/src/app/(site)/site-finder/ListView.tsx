@@ -499,7 +499,7 @@ function ListView({
       {/* Condition Input */}
       <div className="mb-3">
         <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
-          Medical Condition
+          Condition
         </label>
         <input
           type="text"
@@ -540,8 +540,8 @@ function ListView({
         <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
           <button
             className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${localLocationType === "city"
-                ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+              ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+              : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
               }`}
             onClick={() => setLocalLocationType("city")}
           >
@@ -549,8 +549,8 @@ function ListView({
           </button>
           <button
             className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${localLocationType === "state"
-                ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+              ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+              : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
               }`}
             onClick={() => setLocalLocationType("state")}
           >
@@ -558,8 +558,8 @@ function ListView({
           </button>
           <button
             className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${localLocationType === "zip"
-                ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+              ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+              : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
               }`}
             onClick={() => setLocalLocationType("zip")}
           >
@@ -698,11 +698,6 @@ function ListView({
 
             // Reset to first page when applying new filters
             setCurrentPage(0);
-
-            // Call parent's applyFilters if provided
-            if (typeof applyFilters === "function") {
-              applyFilters();
-            }
 
             // Clear any existing data to show loading state
             setSites([]);
@@ -895,28 +890,6 @@ function ListView({
             setSearchQuery={(query) => {
               // Update the internal and parent state
               setSearchQuery(query);
-
-              // Update URL with search query
-              const url = new URL(window.location.href);
-              if (query) {
-                url.searchParams.set("q", query);
-                console.log(`Setting search query URL param: q=${query}`);
-              } else {
-                url.searchParams.delete("q");
-                console.log("Removing search query URL param");
-              }
-
-              // Preserve other parameters
-
-              // Update browser history
-              window.history.replaceState({}, "", url.toString());
-              console.log(`URL updated with search query: ${url.toString()}`);
-
-              // Reset to first page and fetch results
-              setCurrentPage(0);
-              setSites([]);
-              setLoading(true);
-              fetchSites(0, pageSize);
             }}
             onSubmit={(query) => {
               // Similar implementation as setSearchQuery
@@ -941,42 +914,92 @@ function ListView({
 
         {/* Main content area with scrolling */}
         <div className="flex-1 overflow-hidden flex flex-col px-4 pt-4 mt-2 md:mt-12">
-          {/* Active filters - Update to use the correct filter props */}
-          {locationValue && locationFilterType === "state" && (
-            <div className="mb-4 px-2 md:px-0">
-              <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
-                <span>State: {locationValue}</span>
-                <button
-                  className="ml-2 text-blue-800"
-                  onClick={() => {
-                    setLocationValue("");
-                    applyFilters();
-                  }}
-                >
-                  ×
-                </button>
+          <div className="flex gap-1">
+            {/* Active filters - Update to use the correct filter props */}
+            {locationValue && locationFilterType === "state" && (
+              <div className="mb-4 px-2 md:px-0">
+                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
+                  <span>State: {locationValue}</span>
+                  <button
+                    className="ml-2 text-blue-800"
+                    onClick={() => {
+                      setLocationValue("");
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
-          {locationValue && locationFilterType === "city" && (
-            <div className="mb-4 px-2 md:px-0">
-              <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
-                <span>City: {locationValue}</span>
-                <button
-                  className="ml-2 text-blue-800"
-                  onClick={() => {
-                    setLocationValue("");
-                    applyFilters();
-                  }}
-                >
-                  ×
-                </button>
+            )}
+            {locationValue && locationFilterType === "city" && (
+              <div className="mb-4 px-2 md:px-0">
+                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
+                  <span>City: {locationValue}</span>
+                  <button
+                    className="ml-2 text-blue-800"
+                    onClick={() => {
+                      setLocationValue("");
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+            {locationValue && locationFilterType === "zip" && (
+              <div className="mb-4 px-2 md:px-0">
+                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
+                  <span>ZIP: {locationValue}</span>
+                  <button
+                    className="ml-2 text-blue-800"
+                    onClick={() => {
+                      setLocationValue("");
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            )}
+            {condition && (
+              <div className="mb-4 px-2 md:px-0">
+                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
+                  <span>Condition: {condition}</span>
+                  <button
+                    className="ml-2 text-blue-800"
+                    onClick={() => {
+                      setCondition("");
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            )}
+            {sponsorFilter && (
+              <div className="mb-4 px-2 md:px-0">
+                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
+                  <span>Sponsor: {sponsorFilter}</span>
+                  <button
+                    className="ml-2 text-blue-800"
+                    onClick={() => {
+                      setSponsorFilter("");
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Site cards */}
-          <div className="overflow-y-auto flex-1 pr-4 md:pr-0 pb-4">
+          <div className="overflow-y-auto flex-1 pr-4 md:pr-0 pb-4"
+            style={{
+              scrollBehavior: 'smooth',
+              overscrollBehavior: 'auto',
+              WebkitOverflowScrolling: 'touch'
+            }}>
             {loading ? (
               <div className="flex justify-center items-center h-[calc(100vh-300px)]">
                 <div className="flex flex-col items-center">
@@ -997,7 +1020,7 @@ function ListView({
                 {sites?.map((site, index) => (
                   <div
                     key={site.id}
-                    className="md:mr-4 bg-white rounded-2xl shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out hover:shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.05),0_4px_12px_-2px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:z-10 relative"
+                    className="md:mr-1 bg-white rounded-2xl shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out hover:shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.05),0_4px_12px_-2px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:z-10 relative"
                   >
                     {/* Card Content */}
                     <div className="p-3 md:p-4 flex flex-col md:flex-row md:items-center">
@@ -1307,8 +1330,8 @@ function ListView({
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
                               className={`h-6 w-6 transform ${expandedCards.includes(index)
-                                  ? "rotate-180"
-                                  : ""
+                                ? "rotate-180"
+                                : ""
                                 }`}
                               fill="none"
                               viewBox="0 0 24 24"
@@ -1511,8 +1534,8 @@ function ListView({
                     onClick={() => handlePageChange(0)}
                     disabled={currentPage === 0}
                     className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-l-md ${currentPage === 0
-                        ? "text-gray-300 cursor-not-allowed"
-                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                      ? "text-gray-300 cursor-not-allowed"
+                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
                       }`}
                   >
                     <span className="sr-only">First</span>
@@ -1534,8 +1557,8 @@ function ListView({
                     onClick={() => handlePageChange(currentPage - 1)}
                     disabled={currentPage === 0}
                     className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${currentPage === 0
-                        ? "text-gray-300 cursor-not-allowed"
-                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                      ? "text-gray-300 cursor-not-allowed"
+                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
                       }`}
                   >
                     <span className="sr-only">Previous</span>
@@ -1577,8 +1600,8 @@ function ListView({
                         key={pageNum}
                         onClick={() => handlePageChange(pageNum)}
                         className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${currentPage === pageNum
-                            ? "bg-brand text-white z-10"
-                            : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                          ? "bg-brand text-white z-10"
+                          : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
                           }`}
                       >
                         {pageNum + 1}
@@ -1591,8 +1614,8 @@ function ListView({
                     onClick={() => handlePageChange(currentPage + 1)}
                     disabled={currentPage === totalPages - 1}
                     className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${currentPage === totalPages - 1
-                        ? "text-gray-300 cursor-not-allowed"
-                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                      ? "text-gray-300 cursor-not-allowed"
+                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
                       }`}
                   >
                     <span className="sr-only">Next</span>
@@ -1615,8 +1638,8 @@ function ListView({
                     onClick={() => handlePageChange(totalPages - 1)}
                     disabled={currentPage === totalPages - 1}
                     className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-r-md ${currentPage === totalPages - 1
-                        ? "text-gray-300 cursor-not-allowed"
-                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                      ? "text-gray-300 cursor-not-allowed"
+                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
                       }`}
                   >
                     <span className="sr-only">Last</span>
