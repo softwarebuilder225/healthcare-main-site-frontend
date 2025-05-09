@@ -241,7 +241,7 @@ function ListView({
     locationValue,
   ]);
 
-  // Update the fetchSites function to prevent concurrent calls
+  // Find and fix the fetchSites function by updating how the API response is processed
   const fetchSites = async (page = currentPage, limit = pageSize) => {
     // Prevent concurrent fetches
     if (isFetchingRef.current) {
@@ -344,31 +344,24 @@ function ListView({
       if (result.status === "success" && result.data) {
         console.log("API returned data:", result.data);
 
-        // Extract sites from the response - use the formattedLocation if available
-        const fetchedSites = result.data.sites.map((site: any) => ({
-          id: site.id,
-          kitsa_id: site.kitsa_id,
-          name: site.name,
-          location:
-            site.formattedLocation || `${site.city || ""}, ${site.state || ""}`,
-          image: "/images/mock-default.png", // Default image
-          activeTrials: site.recruiting_trials_count || 0,
-          totalTrials: site.total_trials_count || 0,
-          activelyRecruiting: site.recruitment_status === "Recruiting",
-          conditions: [], // API doesn't provide detailed conditions yet
-          sponsors: [], // API doesn't provide detailed sponsors yet
-          email: "", // Contact info not available yet
-          phone: "", // Contact info not available yet
-          address: site.address,
-          city: site.city,
-          state: site.state,
-          zip: site.zip,
-          country: site.country,
-          latitude: site.latitude,
-          longitude: site.longitude,
-        }));
-
-        setSites(fetchedSites);
+        // FIX: Handle different possible API response structures
+        if (Array.isArray(result.data)) {
+          // If result.data is directly an array of sites
+          setSites(result.data);
+        }
+        else if (result.data.sites && Array.isArray(result.data.sites)) {
+          // If result.data contains a 'sites' array property
+          setSites(result.data.sites);
+        }
+        else if (result.data.data && Array.isArray(result.data.data)) {
+          // If result.data contains a 'data' array property (common in paginated APIs)
+          setSites(result.data.data);
+        }
+        else {
+          // If we can't find a suitable array, log error and set empty array
+          console.error("Could not find sites array in API response:", result.data);
+          setSites([]);
+        }
 
         // Save pagination info for later use
         setTotalSites(result.data.total || 0);
@@ -452,8 +445,8 @@ function ListView({
       backgroundColor: state.isSelected
         ? "#EFF6FF"
         : state.isFocused
-        ? "#F9FAFB"
-        : "white",
+          ? "#F9FAFB"
+          : "white",
       color: state.isSelected ? "#1E40AF" : "#4B5563",
       "&:active": {
         backgroundColor: "#EFF6FF",
@@ -546,31 +539,28 @@ function ListView({
         </label>
         <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
           <button
-            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-              localLocationType === "city"
+            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${localLocationType === "city"
                 ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
                 : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-            }`}
+              }`}
             onClick={() => setLocalLocationType("city")}
           >
             City
           </button>
           <button
-            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-              localLocationType === "state"
+            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${localLocationType === "state"
                 ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
                 : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-            }`}
+              }`}
             onClick={() => setLocalLocationType("state")}
           >
             State
           </button>
           <button
-            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-              localLocationType === "zip"
+            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${localLocationType === "zip"
                 ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
                 : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-            }`}
+              }`}
             onClick={() => setLocalLocationType("zip")}
           >
             ZIP
@@ -584,8 +574,8 @@ function ListView({
           {localLocationType === "city"
             ? "Enter city name"
             : localLocationType === "state"
-            ? "Enter state name"
-            : "Enter ZIP code"}
+              ? "Enter state name"
+              : "Enter ZIP code"}
         </label>
         <input
           type="text"
@@ -595,8 +585,8 @@ function ListView({
             localLocationType === "city"
               ? "e.g. San Francisco"
               : localLocationType === "state"
-              ? "e.g. California"
-              : "e.g. 94103"
+                ? "e.g. California"
+                : "e.g. 94103"
           }
           className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
         />
@@ -868,9 +858,8 @@ function ListView({
           <span className="text-gray-700 font-medium">Filters</span>
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            className={`h-5 w-5 text-gray-500 transform transition-transform ${
-              showMobileFilters ? "rotate-180" : ""
-            }`}
+            className={`h-5 w-5 text-gray-500 transform transition-transform ${showMobileFilters ? "rotate-180" : ""
+              }`}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -1005,7 +994,7 @@ function ListView({
               </div>
             ) : (
               <div className="space-y-4">
-                {sites.map((site, index) => (
+                {sites?.map((site, index) => (
                   <div
                     key={site.id}
                     className="md:mr-4 bg-white rounded-2xl shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out hover:shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.05),0_4px_12px_-2px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:z-10 relative"
@@ -1016,7 +1005,7 @@ function ListView({
                       <div className="w-full md:w-24 h-20 mb-3 md:mb-0 md:mr-4 rounded-md overflow-hidden flex-shrink-0 flex items-center">
                         <div className="flex md:block w-full">
                           <Image
-                            src={site.image}
+                            src={site.image || "/images/mock-default.png"}
                             alt={site.name}
                             width={100}
                             height={80}
@@ -1134,7 +1123,13 @@ function ListView({
                                 d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                               />
                             </svg>
-                            <span className="truncate">{site.location}</span>
+                            <span className="truncate"> {[
+                              site.city,
+                              site.zip,
+                              site.state,
+                            ]
+                              .filter(Boolean)
+                              .join(", ")}</span>
                           </div>
 
                           {/* Contacts Section - Always visible */}
@@ -1199,7 +1194,7 @@ function ListView({
                               />
                             </svg>
                             <span className="text-body-sm font-semibold whitespace-nowrap">
-                              {site.activeTrials} Active Trials
+                              {site.recruiting_trials_count || 0} Active Trials
                             </span>
                           </div>
                           <div className="flex items-center text-secondary-900">
@@ -1219,7 +1214,7 @@ function ListView({
                               />
                             </svg>
                             <span className="text-body-sm font-medium whitespace-nowrap">
-                              {site.totalTrials} Total Trials
+                              {site.total_trials_count || 0} Total Trials
                             </span>
                           </div>
                         </div>
@@ -1311,11 +1306,10 @@ function ListView({
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              className={`h-6 w-6 transform ${
-                                expandedCards.includes(index)
+                              className={`h-6 w-6 transform ${expandedCards.includes(index)
                                   ? "rotate-180"
                                   : ""
-                              }`}
+                                }`}
                               fill="none"
                               viewBox="0 0 24 24"
                               stroke="currentColor"
@@ -1345,9 +1339,8 @@ function ListView({
                         </span>
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
-                          className={`h-5 w-5 transform ${
-                            expandedCards.includes(index) ? "rotate-180" : ""
-                          }`}
+                          className={`h-5 w-5 transform ${expandedCards.includes(index) ? "rotate-180" : ""
+                            }`}
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"
@@ -1442,25 +1435,25 @@ function ListView({
 
                           {/* Conditions Section */}
                           <div>
-                            {site.conditions && site.conditions.length > 0 && (
+                            {site.all_conditions && site.all_conditions.length > 0 && (
                               <>
                                 <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
                                   Conditions:
                                 </h3>
-                                <ChipItems items={site.conditions} />
+                                <ChipItems items={site.all_conditions} />
                               </>
                             )}
                           </div>
 
                           {/* Sponsors Section */}
                           <div>
-                            {site.sponsors && site.sponsors.length > 0 && (
+                            {site.all_sponsors && site.all_sponsors.length > 0 && (
                               <>
                                 <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
                                   Sponsors Worked for:
                                 </h3>
                                 <ChipItems
-                                  items={site.sponsors}
+                                  items={site.all_sponsors}
                                   chipColor="warning"
                                 />
                               </>
@@ -1517,11 +1510,10 @@ function ListView({
                   <button
                     onClick={() => handlePageChange(0)}
                     disabled={currentPage === 0}
-                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-l-md ${
-                      currentPage === 0
+                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-l-md ${currentPage === 0
                         ? "text-gray-300 cursor-not-allowed"
                         : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                    }`}
+                      }`}
                   >
                     <span className="sr-only">First</span>
                     <svg
@@ -1541,11 +1533,10 @@ function ListView({
                   <button
                     onClick={() => handlePageChange(currentPage - 1)}
                     disabled={currentPage === 0}
-                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
-                      currentPage === 0
+                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${currentPage === 0
                         ? "text-gray-300 cursor-not-allowed"
                         : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                    }`}
+                      }`}
                   >
                     <span className="sr-only">Previous</span>
                     <svg
@@ -1585,11 +1576,10 @@ function ListView({
                       <button
                         key={pageNum}
                         onClick={() => handlePageChange(pageNum)}
-                        className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${
-                          currentPage === pageNum
+                        className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${currentPage === pageNum
                             ? "bg-brand text-white z-10"
                             : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                        }`}
+                          }`}
                       >
                         {pageNum + 1}
                       </button>
@@ -1600,11 +1590,10 @@ function ListView({
                   <button
                     onClick={() => handlePageChange(currentPage + 1)}
                     disabled={currentPage === totalPages - 1}
-                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
-                      currentPage === totalPages - 1
+                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${currentPage === totalPages - 1
                         ? "text-gray-300 cursor-not-allowed"
                         : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                    }`}
+                      }`}
                   >
                     <span className="sr-only">Next</span>
                     <svg
@@ -1625,11 +1614,10 @@ function ListView({
                   <button
                     onClick={() => handlePageChange(totalPages - 1)}
                     disabled={currentPage === totalPages - 1}
-                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-r-md ${
-                      currentPage === totalPages - 1
+                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-r-md ${currentPage === totalPages - 1
                         ? "text-gray-300 cursor-not-allowed"
                         : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                    }`}
+                      }`}
                   >
                     <span className="sr-only">Last</span>
                     <svg

@@ -212,75 +212,6 @@ const Mapbox = ({
     }
   }, [vectorTileEndpoint, vectorTileSourceLayer, user, token, loadingState.isLoadingFacilityData]);
 
-  const findNearbyFacilities = useCallback((coordinates: [number, number]) => {
-    if (!mapRef.current) return;
-
-    try {
-      console.log(`Looking for facilities near [${coordinates[0]}, ${coordinates[1]}]`);
-
-      if ((mapRef.current as mapboxgl.Map).getLayer("base_layer")) {
-        // Get features within a radius (in screen pixels)
-        const screenPoint = (mapRef.current as mapboxgl.Map).project(coordinates);
-        const features = (mapRef.current as mapboxgl.Map).queryRenderedFeatures(
-          [
-            [screenPoint.x - 50, screenPoint.y - 50],
-            [screenPoint.x + 50, screenPoint.y + 50],
-          ],
-          { layers: ["base_layer"] }
-        );
-
-        console.log(`Found ${features.length} nearby facilities`);
-
-        // If we found a feature, select the first one and open the drawer
-        if (features.length > 0) {
-          const feature = features[0] as Feature;
-          
-          setSelectedFeature(feature);
-          selectedFeatureRef.current = feature;
-
-          // Set data for the drawer
-          setLayerName(feature.properties?.name || "Nearby Facility");
-          setLayerData(feature.properties || {});
-          setLayerFullData(feature.properties || {});
-
-          // Open the drawer
-          handleOpenDrawer();
-        }
-      } else {
-        console.log("Base layer not yet available for querying");
-      }
-    } catch (error) {
-      console.error("Error finding nearby facilities:", error);
-    }
-  }, [handleOpenDrawer, setLayerData, setLayerFullData, setLayerName]);
-
-  const processUrlParameters = useCallback(() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const lngParam = params.get("lng");
-      const latParam = params.get("lat");
-      
-      if (lngParam && latParam) {
-        const lng = parseFloat(lngParam);
-        const lat = parseFloat(latParam);
-        
-        if (!isNaN(lng) && !isNaN(lat)) {
-          const coordinates: [number, number] = [lng, lat];
-          if (mapRef.current) {
-            (mapRef.current as mapboxgl.Map).flyTo({
-              center: coordinates,
-              zoom: 8,
-              essential: true
-            });
-            findNearbyFacilities(coordinates);
-          }
-        }
-      }
-    } catch (error) {
-      console.error("Error processing URL parameters:", error);
-    }
-  }, [findNearbyFacilities]);
-
   const handleLayerToggle = useCallback((layer: string | null) => {
     setSelectedLayer(layer);
 
@@ -385,9 +316,6 @@ const Mapbox = ({
         (mapRef.current as mapboxgl.Map).on("load", () => {
           console.log("Map loaded event fired");
           setMapLoaded(true);
-
-          // Process URL parameters after map is loaded
-          setTimeout(processUrlParameters, 1000);
         });
       }
     }
@@ -401,7 +329,6 @@ const Mapbox = ({
     customLayers,
     handleOpenDrawer,
     isMobile,
-    processUrlParameters,
     setLayerData,
     setLayerName,
     setLayerFullData,
@@ -569,9 +496,6 @@ const Mapbox = ({
                 locationMarkerRef.current = new mapboxgl.Marker()
                   .setLngLat(coordinates)
                   .addTo(mapRef.current as mapboxgl.Map);
-
-                // Find nearby facilities
-                findNearbyFacilities(coordinates);
                 
                 // Reset map moved flag
                 mapStateRef.current.mapMoved = false;
@@ -587,7 +511,7 @@ const Mapbox = ({
       // Update the ref
       prevIsMobileRef.current = isMobile;
     }
-  }, [isMobile, findNearbyFacilities]);
+  }, [isMobile]);
 
   // Track tile loading events and user navigation
   useEffect(() => {
@@ -686,21 +610,6 @@ const Mapbox = ({
     setDrawerOpen(false);
   }, [selectedLayer, selectedCancerType, setDrawerOpen]);
 
-  // Handle URL changes
-  useEffect(() => {
-    const handleUrlChange = () => {
-      if (mapRef.current && mapLoaded) {
-        processUrlParameters();
-      }
-    };
-
-    window.addEventListener("popstate", handleUrlChange);
-    
-    return () => {
-      window.removeEventListener("popstate", handleUrlChange);
-    };
-  }, [mapLoaded, processUrlParameters]);
-
   // Update cancer type in layer controls
   useEffect(() => {
     if (layerControlsRef.current?.updateCancerType) {
@@ -715,43 +624,23 @@ const Mapbox = ({
         className="map-container absolute top-0 w-full"
       />
       
-      {/* Search this area button */}
-      <button 
-        onClick={handleSearchArea}
-        className={`search-area-button transition-all duration-300 ${!showSearchAreaButton ? 'search-area-button-hidden' : ''}`}
-      >
-        <svg 
-          xmlns="http://www.w3.org/2000/svg" 
-          fill="none" 
-          viewBox="0 0 24 24" 
-          stroke="currentColor"
-        >
-          <path 
-            strokeLinecap="round" 
-            strokeLinejoin="round" 
-            strokeWidth={2} 
-            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" 
-          />
-        </svg>
-        Search this area
-      </button>
-      
-      {/* Loading indicator - only shown for data loading or non-navigation tile loading */}
+      {/* Loading indicator repurposed as Search this area button */}
       <div 
+        onClick={handleSearchArea}
         className={`absolute top-20 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
-          px-4 py-2 rounded-full shadow-lg z-50 flex items-center space-x-2
+          px-4 py-2 rounded-full shadow-lg z-50 flex items-center space-x-2 cursor-pointer
           transition-all duration-400 ease-in-out
-          ${loadingState.showLoadingIndicator 
+          ${showSearchAreaButton 
             ? 'opacity-100 scale-100' 
             : 'opacity-0 scale-95 pointer-events-none'}`}
       >
-        <div className="animate-spin h-4 w-4 text-blue-500">
+        <div className="h-4 w-4 text-blue-500">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </div>
         <span className="text-sm font-medium">
-          {loadingState.isLoadingFacilityData ? "Loading data..." : "Loading map tiles..."}
+          Search this area
         </span>
       </div>
       
