@@ -401,17 +401,11 @@ function SiteFinder() {
 
   // Add this function to update URL with map coordinates
   const updateURLWithCoordinates = (
-    lng: number,
-    lat: number,
-    zoom: number,
     z: number,
     x: number,
     y: number
   ) => {
     const url = new URL(window.location.href);
-    url.searchParams.set("lng", lng.toFixed(6));
-    url.searchParams.set("lat", lat.toFixed(6));
-    url.searchParams.set("zoom", zoom.toFixed(2));
     url.searchParams.set("z", z.toString());
     url.searchParams.set("x", x.toString());
     url.searchParams.set("y", y.toString());
@@ -622,7 +616,7 @@ function SiteFinder() {
                     const zoom = map.getZoom();
 
                     // Get tile coordinates for the current view
-                    const z = Math.floor(zoom);
+                    const z = Math.floor(zoom - 2);
                     const x = Math.floor(
                       ((center.lng + 180) / 360) * Math.pow(2, z)
                     );
@@ -639,9 +633,6 @@ function SiteFinder() {
 
                     // Update URL with these coordinates
                     updateURLWithCoordinates(
-                      center.lng,
-                      center.lat,
-                      zoom,
                       z,
                       x,
                       y
@@ -666,9 +657,6 @@ function SiteFinder() {
 
                 // Remove map coordinates from URL when switching to map view
                 const url = new URL(window.location.href);
-                url.searchParams.delete("lng");
-                url.searchParams.delete("lat");
-                url.searchParams.delete("zoom");
                 url.searchParams.delete("z");
                 url.searchParams.delete("x");
                 url.searchParams.delete("y");

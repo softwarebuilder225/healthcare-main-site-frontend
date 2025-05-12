@@ -518,65 +518,14 @@ const Mapbox = ({
     if (!mapRef.current) return;
     
     const map = mapRef.current as mapboxgl.Map;
-    
-    // Detect start of user navigation (drag/zoom)
-    const handleMoveStart = () => {
-      setLoadingState(prev => ({...prev, isUserNavigation: true}));
-    };
-    
-    // Detect end of user navigation
-    const handleMoveEnd = () => {
-      // Delay resetting the flag to allow for any final tile loads
-      setTimeout(() => {
-        setLoadingState(prev => ({...prev, isUserNavigation: false}));
-      }, 300);
-    };
-    
-    const handleTileDataLoading = () => {
-      mapStateRef.current.activeRequests += 1;
-      setLoadingState(prev => ({...prev, isTilesLoading: true}));
-    };
-    
-    const handleTileDataLoaded = () => {
-      mapStateRef.current.activeRequests -= 1;
-      
-      if (mapStateRef.current.activeRequests <= 0) {
-        mapStateRef.current.activeRequests = 0;
-        setLoadingState(prev => ({...prev, isTilesLoading: false}));
-      }
-    };
-    
-    const handleTileError = handleTileDataLoaded;
-    
-    // Add listeners for user movement
-    map.on('movestart', handleMoveStart);
-    map.on('dragstart', handleMoveStart);
-    map.on('zoomstart', handleMoveStart);
-    
-    map.on('moveend', handleMoveEnd);
-    map.on('dragend', handleMoveEnd);
-    map.on('zoomend', handleMoveEnd);
-    
+
     // Add listeners for tile loading
-    map.on('dataloading', handleTileDataLoading);
-    map.on('data', handleTileDataLoaded);
-    map.on('error', handleTileError);
-    
-    return () => {
-      // Remove user movement listeners
-      map.off('movestart', handleMoveStart);
-      map.off('dragstart', handleMoveStart);
-      map.off('zoomstart', handleMoveStart);
-      
-      map.off('moveend', handleMoveEnd);
-      map.off('dragend', handleMoveEnd);
-      map.off('zoomend', handleMoveEnd);
-      
-      // Remove tile loading listeners
-      map.off('dataloading', handleTileDataLoading);
-      map.off('data', handleTileDataLoaded);
-      map.off('error', handleTileError);
-    };
+    map.on('sourcedata', (e) => {
+      if (e.sourceId === 'base_layer') {
+        console.log("Source data event::::::::", e.isSourceLoaded);
+        setLoadingState(prev => ({...prev, isTilesLoading: !e.isSourceLoaded}));
+      }
+    });
   }, []);
 
   // Handle loading indicator visibility
