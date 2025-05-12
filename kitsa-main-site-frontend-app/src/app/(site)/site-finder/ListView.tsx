@@ -259,20 +259,24 @@ function ListView({
       params.append("sort_by", "name");
       params.append("sort_dir", "asc");
 
-      // Get map coordinates from URL
       const url = new URL(window.location.href);
-      const z = url.searchParams.get("z");
-      const x = url.searchParams.get("x");
-      const y = url.searchParams.get("y");
 
-      // Add map coordinates if available
-      if (z && x && y) {
-        params.append("z", z);
-        params.append("x", x);
-        params.append("y", y);
-        console.log(`Including map coordinates: z=${z}, x=${x}, y=${y}`);
+      // Only include map coordinates during initial load (when data hasn't been loaded yet)
+      if (!dataLoadedRef.current) {
+        // Get map coordinates from URL
+        const z = url.searchParams.get("z");
+        const x = url.searchParams.get("x");
+        const y = url.searchParams.get("y");
+
+        // Add map coordinates if available
+        if (z && x && y) {
+          params.append("z", z);
+          params.append("x", x);
+          params.append("y", y);
+          console.log(`Including map coordinates: z=${z}, x=${x}, y=${y}`);
+        }
       }
-
+      
       // Get current filter values from URL or component state
       const currentQuery = url.searchParams.get("q") || searchQuery;
       const currentCondition =
@@ -376,6 +380,12 @@ function ListView({
     } finally {
       setLoading(false);
       isFetchingRef.current = false;
+      
+      // Mark that data has been loaded so future fetches won't include map coordinates
+      if (!dataLoadedRef.current) {
+        dataLoadedRef.current = true;
+        console.log("Initial data loaded, future requests won't include map coordinates");
+      }
     }
   };
 
