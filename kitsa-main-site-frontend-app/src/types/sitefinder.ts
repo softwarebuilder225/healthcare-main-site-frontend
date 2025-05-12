@@ -75,6 +75,8 @@ export interface MapLayerControlPanelProps {
   selectedCancerType: string;
   setSelectedCancerType: Dispatch<SetStateAction<string>>;
   layerControls: LayerControls | null;
+  isMapLoading?: boolean;
+  loadingSource?: 'filter' | 'search' | null;
 }
 
 export interface MapInitOptions {
