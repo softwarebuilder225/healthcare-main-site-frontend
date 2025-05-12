@@ -49,7 +49,6 @@ const Mapbox = ({
     initialLoadCompleted: false,
     mapMoved: false,
     currentTileUrl: null as string | null,
-    activeRequests: 0,
   });
 
   // State
@@ -61,12 +60,11 @@ const Mapbox = ({
   // UI State
   const [loadingState, setLoadingState] = useState({
     isLoadingFacilityData: false,
-    isTilesLoading: false,
-    showLoadingIndicator: false,
-    isUserNavigation: false,
     isExplicitSearch: false // Track if loading is from explicit user search action
   });
   const [showSearchAreaButton, setShowSearchAreaButton] = useState<boolean>(false);
+  // New state to control when to show the loading message
+  const [showLoadingMessage, setShowLoadingMessage] = useState<boolean>(false);
 
   // Memoized vector tile endpoint
   const vectorTileEndpoint = useMemo(() => {
@@ -97,6 +95,8 @@ const Mapbox = ({
     });
     
     setShowSearchAreaButton(false);
+    // Show loading message when search is initiated
+    setShowLoadingMessage(true);
     
     // Reset the current tile URL to force reload
     mapStateRef.current.currentTileUrl = null;
@@ -157,6 +157,9 @@ const Mapbox = ({
         // This ensures we maintain the flag from handleSearchArea
         isExplicitSearch: forceRefresh || prev.isExplicitSearch
       }));
+      
+      // Show loading message during facility data loading
+      setShowLoadingMessage(true);
       
       // Reset the loaded flag
       mapStateRef.current.facilityDataLoaded = false;
@@ -276,6 +279,40 @@ const Mapbox = ({
         opacity: 0;
         pointer-events: none;
       }
+      
+      /* Loading message styles */
+      .loading-message {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: white;
+        color: #3b82f6;
+        font-weight: 600;
+        padding: 10px 16px;
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease-in-out;
+      }
+      
+      .loading-message .spinner {
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(59, 130, 246, 0.25);
+        border-top: 2px solid #3b82f6;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
     `;
     document.head.appendChild(style);
     
@@ -288,6 +325,9 @@ const Mapbox = ({
   useEffect(() => {
     if (!mapRef.current) {
       console.log("Initializing map for the first time, isMobile:", isMobile);
+
+      // Show loading message during initial load
+      setShowLoadingMessage(true);
 
       // Initialize map
       initMap(mapRef, mapContainerRef, {
@@ -519,35 +559,34 @@ const Mapbox = ({
     
     const map = mapRef.current as mapboxgl.Map;
 
-    // Add listeners for tile loading
     map.on('sourcedata', (e) => {
-      if (e.sourceId === 'base_layer') {
-        console.log("Source data event::::::::", e.isSourceLoaded);
-        setLoadingState(prev => ({...prev, isTilesLoading: !e.isSourceLoaded}));
+      if (e.sourceId === 'base_layer') {        
+        // Update the loading message visibility based on tile loading status
+        if (e.isSourceLoaded) {
+          // Delay hiding the loading message to ensure it's visible long enough
+          setTimeout(() => {
+            setShowLoadingMessage(false);
+          }, 500);
+        } else {
+          setShowLoadingMessage(true);
+        }
       }
     });
-  }, []);
-
-  // Handle loading indicator visibility
-  useEffect(() => {
-    let timeoutId: NodeJS.Timeout | undefined;
     
-    // Only show loading indicator for actual data loading or non-user-navigation tile loading
-    const shouldShowIndicator = loadingState.isLoadingFacilityData || 
-                               (loadingState.isTilesLoading && !loadingState.isUserNavigation);
-    
-    if (shouldShowIndicator) {
-      setLoadingState(prev => ({...prev, showLoadingIndicator: true}));
-      clearTimeout(timeoutId);
-    } else {
-      // Delay hiding the indicator
-      timeoutId = setTimeout(() => {
-        setLoadingState(prev => ({...prev, showLoadingIndicator: false}));
+    const handleTileDataLoaded = () => {
+      // Hide loading message when tiles are loaded
+      setTimeout(() => {
+        setShowLoadingMessage(false);
       }, 500);
-    }
+    };
     
-    return () => clearTimeout(timeoutId);
-  }, [loadingState.isLoadingFacilityData, loadingState.isTilesLoading, loadingState.isUserNavigation]);
+    const handleTileError = handleTileDataLoaded;
+    map.on('error', handleTileError);
+    
+    return () => {
+      map.off('error', handleTileError);
+    };
+  }, []);
 
   // Keep selectedFeatureRef in sync with state
   useEffect(() => {
@@ -573,25 +612,32 @@ const Mapbox = ({
         className="map-container absolute top-0 w-full"
       />
       
-      {/* Loading indicator repurposed as Search this area button */}
-      <div 
-        onClick={handleSearchArea}
-        className={`absolute top-20 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
-          px-4 py-2 rounded-full shadow-lg z-50 flex items-center space-x-2 cursor-pointer
-          transition-all duration-400 ease-in-out
-          ${showSearchAreaButton 
-            ? 'opacity-100 scale-100' 
-            : 'opacity-0 scale-95 pointer-events-none'}`}
-      >
-        <div className="h-4 w-4 text-blue-500">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
+      {/* Loading message - shown during tile loading */}
+      {showLoadingMessage && (
+        <div className="loading-message">
+          <div className="spinner"></div>
+          <span className="text-sm font-medium">
+            Map tile layer loading...
+          </span>
         </div>
-        <span className="text-sm font-medium">
-          Search this area
-        </span>
-      </div>
+      )}
+      
+      {/* Search this area button - shown after map movement when not loading */}
+      {showSearchAreaButton && !showLoadingMessage && (
+        <div 
+          onClick={handleSearchArea}
+          className="search-area-button"
+        >
+          <div className="h-4 w-4 text-blue-500">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <span className="text-sm font-medium">
+            Search this area
+          </span>
+        </div>
+      )}
       
       <MapLayerControlPanel
         mapLoaded={mapLoaded}
