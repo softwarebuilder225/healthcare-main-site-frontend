@@ -41,7 +41,7 @@ const Mapbox = ({
   const prevIsMobileRef = useRef<boolean | undefined>(undefined);
   const layerControlsRef = useRef<any>(null);
   const locationMarkerRef = useRef<mapboxgl.Marker | null>(null);
-
+  
   // Consolidated refs into a single mapState ref
   const mapStateRef = useRef({
     facilityDataLoaded: false,
@@ -49,6 +49,7 @@ const Mapbox = ({
     initialLoadCompleted: false,
     mapMoved: false,
     currentTileUrl: null as string | null,
+    activeRequests: 0,
   });
 
   // State
@@ -56,17 +57,16 @@ const Mapbox = ({
   const [selectedCancerType, setSelectedCancerType] = useState<string>(CANCER_TYPES[0]);
   const [mapLoaded, setMapLoaded] = useState<boolean>(false);
   const [selectedLayer, setSelectedLayer] = useState<string | null>(null);
-
+  
   // UI State
   const [loadingState, setLoadingState] = useState({
     isLoadingFacilityData: false,
+    isTilesLoading: false,
+    showLoadingIndicator: false,
+    isUserNavigation: false,
     isExplicitSearch: false // Track if loading is from explicit user search action
   });
   const [showSearchAreaButton, setShowSearchAreaButton] = useState<boolean>(false);
-  // State to control when to show the loading message
-  const [showLoadingMessage, setShowLoadingMessage] = useState<boolean>(false);
-  // Track the source of the current loading (filter, search, or null)
-  const [loadingSource, setLoadingSource] = useState<'filter' | 'search' | null>(null);
 
   // Memoized vector tile endpoint
   const vectorTileEndpoint = useMemo(() => {
@@ -75,7 +75,7 @@ const Mapbox = ({
     }
     return `/api/site/site_list_map/{z}/{x}/{y}.pbf`;
   }, []);
-
+  
   const vectorTileSourceLayer = "sites";
 
   // Handler callbacks
@@ -83,36 +83,21 @@ const Mapbox = ({
     setDrawerOpen(true);
   }, [setDrawerOpen]);
 
-  // Broadcast loading state changes to other components
-  useEffect(() => {
-    // Create a custom event to broadcast the loading state
-    window.dispatchEvent(new CustomEvent('map-loading-state-changed', {
-      detail: {
-        isLoading: showLoadingMessage,
-        source: loadingSource
-      }
-    }));
-  }, [showLoadingMessage, loadingSource]);
-
   // This is the critical function we need to update
   const handleSearchArea = useCallback(() => {
     if (!mapRef.current) return;
-
+    
     const center = (mapRef.current as mapboxgl.Map).getCenter();
     const zoom = (mapRef.current as mapboxgl.Map).getZoom();
-
+    
     console.log("Searching current area with center:", {
       lat: center.lat,
       lng: center.lng,
       zoom: zoom
     });
-
+    
     setShowSearchAreaButton(false);
-    // Show loading message when search is initiated
-    setShowLoadingMessage(true);
-    // Set loading source to search since this is a map search
-    setLoadingSource('search');
-
+    
     // Reset the current tile URL to force reload
     mapStateRef.current.currentTileUrl = null;
     mapStateRef.current.mapMoved = false;
@@ -121,8 +106,8 @@ const Mapbox = ({
     mapStateRef.current.facilityDataLoaded = false;
 
     // Set explicit search flag to true to show loading indicator
-    setLoadingState(prev => ({ ...prev, isExplicitSearch: true }));
-
+    setLoadingState(prev => ({...prev, isExplicitSearch: true}));
+    
     // Load facility data with force refresh set to true
     loadFacilityData(undefined, true);
   }, []);
@@ -133,59 +118,46 @@ const Mapbox = ({
     // Create the tile endpoint with query parameters
     let tileEndpoint = vectorTileEndpoint;
     const queryParams: string[] = [];
-
+    
     // Add search query if provided
     if (searchQuery) {
       queryParams.push(`nlq=${encodeURIComponent(searchQuery)}`);
-      // If search query is provided, set loading source to 'search'
-      setLoadingSource('search');
     }
-
+    
     // Get URL parameters for filters
     const url = new URL(window.location.href);
     const condition = url.searchParams.get('condition');
     const sponsor = url.searchParams.get('sponsor');
-
+    
     // Add filter parameters if they exist
-    if (condition) {
-      queryParams.push(`conditions=${encodeURIComponent(condition)}`);
-      // If condition filter is applied, set loading source to 'filter'
-      if (!searchQuery) setLoadingSource('filter');
-    }
-    if (sponsor) {
-      queryParams.push(`sponsors=${encodeURIComponent(sponsor)}`);
-      // If sponsor filter is applied, set loading source to 'filter'
-      if (!searchQuery) setLoadingSource('filter');
-    }
-
+    if (condition) queryParams.push(`conditions=${encodeURIComponent(condition)}`);
+    if (sponsor) queryParams.push(`sponsors=${encodeURIComponent(sponsor)}`);
+    
     // Add query parameters to endpoint
     if (queryParams.length > 0) {
       tileEndpoint = `${tileEndpoint}${tileEndpoint.includes('?') ? '&' : '?'}${queryParams.join('&')}`;
     }
 
     // Only reload if the tile URL is different or if we're explicitly forcing a refresh
-    if (!forceRefresh &&
-      tileEndpoint === mapStateRef.current.currentTileUrl &&
-      mapStateRef.current.facilityDataLoaded) {
+    if (!forceRefresh && 
+        tileEndpoint === mapStateRef.current.currentTileUrl && 
+        mapStateRef.current.facilityDataLoaded) {
       console.log('Skipping facility data load - same query parameters and already loaded');
       return;
     }
-
+    
     console.log(`Loading facility data from vector tiles: ${tileEndpoint}`);
 
     try {
       // Set loading state
       setLoadingState(prev => ({
-        ...prev,
+        ...prev, 
         isLoadingFacilityData: true,
         // Only set isExplicitSearch if forceRefresh is true or if it was already true
         // This ensures we maintain the flag from handleSearchArea
         isExplicitSearch: forceRefresh || prev.isExplicitSearch
       }));
-
-      // Show loading message during facility data loading
-      setShowLoadingMessage(true);
-
+      
       // Reset the loaded flag
       mapStateRef.current.facilityDataLoaded = false;
 
@@ -226,12 +198,13 @@ const Mapbox = ({
       }, 500);
 
       // Mark facility data as loaded
+      // mapStateRef.current.facilityDataLoaded = false;
       mapStateRef.current.initialLoadCompleted = true;
     } catch (error) {
       console.error("Error in loadFacilityData:", error);
     } finally {
       setLoadingState(prev => ({
-        ...prev,
+        ...prev, 
         isLoadingFacilityData: false,
         // Reset isExplicitSearch to false if we were doing a forced refresh
         isExplicitSearch: forceRefresh ? false : prev.isExplicitSearch
@@ -303,43 +276,9 @@ const Mapbox = ({
         opacity: 0;
         pointer-events: none;
       }
-      
-      /* Loading message styles */
-      .loading-message {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        background-color: white;
-        color: #3b82f6;
-        font-weight: 600;
-        padding: 10px 16px;
-        border-radius: 20px;
-        border: none;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        z-index: 10;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        transition: all 0.2s ease-in-out;
-      }
-      
-      .loading-message .spinner {
-        width: 18px;
-        height: 18px;
-        border: 2px solid rgba(59, 130, 246, 0.25);
-        border-top: 2px solid #3b82f6;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-      }
-      
-      @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-      }
     `;
     document.head.appendChild(style);
-
+    
     return () => {
       document.head.removeChild(style);
     };
@@ -350,15 +289,12 @@ const Mapbox = ({
     if (!mapRef.current) {
       console.log("Initializing map for the first time, isMobile:", isMobile);
 
-      // Show loading message during initial load
-      setShowLoadingMessage(true);
-
       // Initialize map
       initMap(mapRef, mapContainerRef, {
         isMobile,
         addGeocoderToMap: !isMobile,
         mapStateRef: mapStateRef
-      });
+      });      
 
       prevIsMobileRef.current = isMobile;
 
@@ -414,13 +350,13 @@ const Mapbox = ({
     const handleMapMoved = () => {
       // Don't show during initial load
       if (!mapStateRef.current.initialLoadCompleted) return;
-
+      
       mapStateRef.current.mapMoved = true;
       setShowSearchAreaButton(true);
     };
 
     (mapRef.current as mapboxgl.Map).on('moveend', handleMapMoved);
-
+    
     return () => {
       if (mapRef.current) {
         (mapRef.current as mapboxgl.Map).off('moveend', handleMapMoved);
@@ -433,46 +369,39 @@ const Mapbox = ({
     // Handle NLQ search
     const handleNlqSearch = (event: CustomEvent) => {
       const { nlq } = event.detail;
-      // Set loading source to 'search'
-      setLoadingSource('search');
       // Always force refresh on explicit search actions
       loadFacilityData(nlq, true);
       mapStateRef.current.mapMoved = false;
       setShowSearchAreaButton(false);
     };
-
+    
     // Handle search query
     const handleSearchQuery = (event: CustomEvent) => {
       const { searchQuery } = event.detail;
-      // Set loading source to 'search'
-      setLoadingSource('search');
       // Always force refresh on explicit search actions
       loadFacilityData(searchQuery, true);
       mapStateRef.current.mapMoved = false;
       setShowSearchAreaButton(false);
     };
-
+    
     // Handle filter events
     const handleApplyFilters = (event: CustomEvent) => {
       const filterData = event.detail;
-
-      // Set loading source to 'filter'
-      setLoadingSource('filter');
-
+      
       // Build endpoint with filter parameters
       let tileEndpoint = vectorTileEndpoint;
       const queryParams: string[] = [];
-
+      
       if (filterData.conditions) queryParams.push(`conditions=${encodeURIComponent(filterData.conditions)}`);
       if (filterData.sponsors) queryParams.push(`sponsors=${encodeURIComponent(filterData.sponsors)}`);
       if (filterData.city) queryParams.push(`city=${encodeURIComponent(filterData.city)}`);
       if (filterData.state) queryParams.push(`state=${encodeURIComponent(filterData.state)}`);
       if (filterData.zip) queryParams.push(`zip=${encodeURIComponent(filterData.zip)}`);
-
+      
       if (queryParams.length > 0) {
         tileEndpoint = `${tileEndpoint}${tileEndpoint.includes('?') ? '&' : '?'}${queryParams.join('&')}`;
       }
-
+      
       // If endpoint is different, reload data with force refresh
       if (tileEndpoint !== mapStateRef.current.currentTileUrl) {
         mapStateRef.current.currentTileUrl = null;
@@ -481,23 +410,21 @@ const Mapbox = ({
         setShowSearchAreaButton(false);
       }
     };
-
+    
     // Handle filter clearing
     const handleClearFilters = () => {
-      // Reset loading source
-      setLoadingSource(null);
       mapStateRef.current.currentTileUrl = null;
       loadFacilityData(undefined, true);
       mapStateRef.current.mapMoved = false;
       setShowSearchAreaButton(false);
     };
-
+    
     // Add event listeners
     window.addEventListener('nlq-search-query', handleNlqSearch as EventListener);
     window.addEventListener('apply-search-query', handleSearchQuery as EventListener);
     window.addEventListener('apply-filters', handleApplyFilters as EventListener);
     window.addEventListener('filters-cleared', handleClearFilters as EventListener);
-
+    
     // Clean up listeners
     return () => {
       window.removeEventListener('nlq-search-query', handleNlqSearch as EventListener);
@@ -569,7 +496,7 @@ const Mapbox = ({
                 locationMarkerRef.current = new mapboxgl.Marker()
                   .setLngLat(coordinates)
                   .addTo(mapRef.current as mapboxgl.Map);
-
+                
                 // Reset map moved flag
                 mapStateRef.current.mapMoved = false;
                 setShowSearchAreaButton(false);
@@ -589,41 +516,89 @@ const Mapbox = ({
   // Track tile loading events and user navigation
   useEffect(() => {
     if (!mapRef.current) return;
-
+    
     const map = mapRef.current as mapboxgl.Map;
-
-    map.on('sourcedata', (e) => {
-      if (e.sourceId === 'base_layer') {
-        // Update the loading message visibility based on tile loading status
-        if (e.isSourceLoaded) {
-          // Delay hiding the loading message to ensure it's visible long enough
-          setTimeout(() => {
-            setShowLoadingMessage(false);
-            // Reset loading source when loading finishes
-            setLoadingSource(null);
-          }, 1000);
-        } else {
-          setShowLoadingMessage(true);
-        }
-      }
-    });
-
-    const handleTileDataLoaded = () => {
-      // Hide loading message when tiles are loaded
-      setTimeout(() => {
-        setShowLoadingMessage(false);
-        // Reset loading source when loading finishes
-        setLoadingSource(null);
-      }, 500);
+    
+    // Detect start of user navigation (drag/zoom)
+    const handleMoveStart = () => {
+      setLoadingState(prev => ({...prev, isUserNavigation: true}));
     };
-
+    
+    // Detect end of user navigation
+    const handleMoveEnd = () => {
+      // Delay resetting the flag to allow for any final tile loads
+      setTimeout(() => {
+        setLoadingState(prev => ({...prev, isUserNavigation: false}));
+      }, 300);
+    };
+    
+    const handleTileDataLoading = () => {
+      mapStateRef.current.activeRequests += 1;
+      setLoadingState(prev => ({...prev, isTilesLoading: true}));
+    };
+    
+    const handleTileDataLoaded = () => {
+      mapStateRef.current.activeRequests -= 1;
+      
+      if (mapStateRef.current.activeRequests <= 0) {
+        mapStateRef.current.activeRequests = 0;
+        setLoadingState(prev => ({...prev, isTilesLoading: false}));
+      }
+    };
+    
     const handleTileError = handleTileDataLoaded;
+    
+    // Add listeners for user movement
+    map.on('movestart', handleMoveStart);
+    map.on('dragstart', handleMoveStart);
+    map.on('zoomstart', handleMoveStart);
+    
+    map.on('moveend', handleMoveEnd);
+    map.on('dragend', handleMoveEnd);
+    map.on('zoomend', handleMoveEnd);
+    
+    // Add listeners for tile loading
+    map.on('dataloading', handleTileDataLoading);
+    map.on('data', handleTileDataLoaded);
     map.on('error', handleTileError);
-
+    
     return () => {
+      // Remove user movement listeners
+      map.off('movestart', handleMoveStart);
+      map.off('dragstart', handleMoveStart);
+      map.off('zoomstart', handleMoveStart);
+      
+      map.off('moveend', handleMoveEnd);
+      map.off('dragend', handleMoveEnd);
+      map.off('zoomend', handleMoveEnd);
+      
+      // Remove tile loading listeners
+      map.off('dataloading', handleTileDataLoading);
+      map.off('data', handleTileDataLoaded);
       map.off('error', handleTileError);
     };
   }, []);
+
+  // Handle loading indicator visibility
+  useEffect(() => {
+    let timeoutId: NodeJS.Timeout | undefined;
+    
+    // Only show loading indicator for actual data loading or non-user-navigation tile loading
+    const shouldShowIndicator = loadingState.isLoadingFacilityData || 
+                               (loadingState.isTilesLoading && !loadingState.isUserNavigation);
+    
+    if (shouldShowIndicator) {
+      setLoadingState(prev => ({...prev, showLoadingIndicator: true}));
+      clearTimeout(timeoutId);
+    } else {
+      // Delay hiding the indicator
+      timeoutId = setTimeout(() => {
+        setLoadingState(prev => ({...prev, showLoadingIndicator: false}));
+      }, 500);
+    }
+    
+    return () => clearTimeout(timeoutId);
+  }, [loadingState.isLoadingFacilityData, loadingState.isTilesLoading, loadingState.isUserNavigation]);
 
   // Keep selectedFeatureRef in sync with state
   useEffect(() => {
@@ -648,34 +623,27 @@ const Mapbox = ({
         ref={mapContainerRef}
         className="map-container absolute top-0 w-full"
       />
-
-      {/* Loading message - shown during tile loading */}
-      {showLoadingMessage && (
-        <div className="loading-message">
-          <div className="spinner"></div>
-          <span className="text-sm font-medium">
-            Map tile layer loading...
-          </span>
+      
+      {/* Loading indicator repurposed as Search this area button */}
+      <div 
+        onClick={handleSearchArea}
+        className={`absolute top-20 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
+          px-4 py-2 rounded-full shadow-lg z-50 flex items-center space-x-2 cursor-pointer
+          transition-all duration-400 ease-in-out
+          ${showSearchAreaButton 
+            ? 'opacity-100 scale-100' 
+            : 'opacity-0 scale-95 pointer-events-none'}`}
+      >
+        <div className="h-4 w-4 text-blue-500">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
         </div>
-      )}
-
-      {/* Search this area button - shown after map movement when not loading */}
-      {showSearchAreaButton && !showLoadingMessage && (
-        <div
-          onClick={handleSearchArea}
-          className="search-area-button"
-        >
-          <div className="h-4 w-4 text-blue-500">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </div>
-          <span className="text-sm font-medium">
-            Search this area
-          </span>
-        </div>
-      )}
-
+        <span className="text-sm font-medium">
+          Search this area
+        </span>
+      </div>
+      
       <MapLayerControlPanel
         mapLoaded={mapLoaded}
         map={mapRef.current}
@@ -686,8 +654,6 @@ const Mapbox = ({
         selectedCancerType={selectedCancerType}
         setSelectedCancerType={setSelectedCancerType}
         layerControls={layerControlsRef.current}
-        isMapLoading={showLoadingMessage}
-        loadingSource={loadingSource}
       />
     </div>
   );

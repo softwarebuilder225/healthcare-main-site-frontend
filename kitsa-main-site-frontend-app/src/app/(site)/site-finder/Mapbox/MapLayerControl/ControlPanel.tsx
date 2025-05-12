@@ -3,6 +3,7 @@
 import { Layer, MapLayerControlPanelProps } from "@/types/sitefinder";
 import { useState, useEffect, useRef } from "react";
 import Select from "react-select";
+import countryList from "react-select-country-list";
 
 // Define interface for select options
 interface SelectOption {
@@ -20,55 +21,19 @@ const MapLayerControlPanel = ({
   selectedCancerType,
   setSelectedCancerType,
   layerControls,
-  isMapLoading = false,
-  loadingSource = null,
 }: MapLayerControlPanelProps) => {
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
   const [isLayerLoading, setIsLayerLoading] = useState(false);
+  const [countryValue, setCountryValue] = useState<any>(null);
+  const [stateValue, setStateValue] = useState("");
   const [locationFilterType, setLocationFilterType] = useState<'city' | 'state' | 'zip'>('state');
   const [locationValue, setLocationValue] = useState("");
   const [condition, setCondition] = useState("");
   const [sponsor, setSponsor] = useState("");
+  const countryOptions = useRef<any[]>(countryList().getData()).current;
   const filterDropdownRef = useRef<HTMLDivElement>(null);
   const dataLayersDropdownRef = useRef<HTMLDivElement>(null);
-
-  // State to track loading state from map
-  const [filterLoading, setFilterLoading] = useState<boolean>(false);
-
-  // Listen for loading state changes from Mapbox component
-  useEffect(() => {
-    const handleMapLoadingStateChanged = (event: CustomEvent) => {
-      const { isLoading, source } = event.detail;
-
-      if (source === 'filter' && isLoading) {
-        setFilterLoading(true);
-      } else {
-        setTimeout(() => {
-          setFilterLoading(false);
-        }, 3500);
-      }
-    };
-
-    window.addEventListener('map-loading-state-changed', handleMapLoadingStateChanged as EventListener);
-
-    return () => {
-      window.removeEventListener('map-loading-state-changed', handleMapLoadingStateChanged as EventListener);
-    };
-  }, []);
-
-  // Update loading states from props if available
-  useEffect(() => {
-    if (loadingSource !== undefined) {
-      if (loadingSource === 'filter' && isMapLoading) {
-        setFilterLoading(true);
-      } else {
-        setTimeout(() => {
-          setFilterLoading(false);
-        }, 3500);
-      }
-    }
-  }, [isMapLoading, loadingSource]);
 
   // Convert cancer types to select options format
   const cancerTypeOptions: SelectOption[] = cancerTypes.map((cancer) => ({
@@ -109,8 +74,8 @@ const MapLayerControlPanel = ({
       backgroundColor: state.isSelected
         ? "#EFF6FF"
         : state.isFocused
-          ? "#F9FAFB"
-          : "white",
+        ? "#F9FAFB"
+        : "white",
       color: state.isSelected ? "#1E40AF" : "#4B5563",
       "&:active": {
         backgroundColor: "#EFF6FF",
@@ -159,8 +124,8 @@ const MapLayerControlPanel = ({
       backgroundColor: state.isSelected
         ? "#4B5563"
         : state.isFocused
-          ? "#4B5563"
-          : "#374151",
+        ? "#4B5563"
+        : "#374151",
       color: state.isSelected ? "#F9FAFB" : "#D1D5DB",
       "&:active": {
         backgroundColor: "#4B5563",
@@ -194,7 +159,8 @@ const MapLayerControlPanel = ({
         }
       } catch (error) {
         console.warn(
-          `Error change cancer layer visibility: ${error instanceof Error ? error.message : "Unknown error"
+          `Error change cancer layer visibility: ${
+            error instanceof Error ? error.message : "Unknown error"
           }`
         );
       }
@@ -218,6 +184,14 @@ const MapLayerControlPanel = ({
     } else {
       setIsLayerLoading(false);
     }
+  };
+
+  const handleCountryChange = (option: any) => {
+    setCountryValue(option);
+  };
+
+  const handleStateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setStateValue(e.target.value);
   };
 
   const toggleFilters = () => {
@@ -303,32 +277,32 @@ const MapLayerControlPanel = ({
   const applyFilter = () => {
     // Apply the selected filters
     const filterData: any = {};
-
+    
     // Add condition filter if provided
     if (condition.trim()) {
       filterData.conditions = condition.trim();
     }
-
+    
     // Add sponsor filter if provided
     if (sponsor.trim()) {
       filterData.sponsors = sponsor.trim();
     }
-
+    
     // Add location filter if provided
     if (locationValue.trim()) {
       filterData[locationFilterType] = locationValue.trim();
     }
-
+    
     // Update URL with current filter values
     const url = new URL(window.location.href);
-
+    
     // Update URL with condition if it exists
     if (condition.trim()) {
       url.searchParams.set('condition', condition.trim());
     } else {
       url.searchParams.delete('condition');
     }
-
+    
     // Update URL with sponsor if it exists
     if (sponsor.trim()) {
       url.searchParams.set('sponsor', sponsor.trim());
@@ -338,13 +312,13 @@ const MapLayerControlPanel = ({
 
     // Update browser history without reloading the page
     window.history.replaceState({}, '', url.toString());
-
+    
     // Dispatch an event to apply all filters
     const filterEvent = new CustomEvent('apply-filters', {
       detail: filterData
     });
     window.dispatchEvent(filterEvent);
-
+    
     // Close the filter panel
     setIsFiltersOpen(false);
   };
@@ -354,7 +328,7 @@ const MapLayerControlPanel = ({
     setCondition("");
     setSponsor("");
     setLocationValue("");
-
+    
     // Clear URL parameters
     const url = new URL(window.location.href);
     url.searchParams.delete('condition');
@@ -362,10 +336,10 @@ const MapLayerControlPanel = ({
     url.searchParams.delete('location_type');
     url.searchParams.delete('location_value');
     window.history.replaceState({}, '', url.toString());
-
+    
     // Dispatch an event to clear all filters
     window.dispatchEvent(new CustomEvent('filters-cleared'));
-
+    
     console.log("Cleared all filters and URL parameters");
   };
 
@@ -374,16 +348,16 @@ const MapLayerControlPanel = ({
     const handleApplyFilters = (event: CustomEvent) => {
       const filterData = event.detail;
       console.log("ListView received filter data:", filterData);
-
+      
       // Update local state based on the received filters
       if (filterData.conditions) {
         setCondition(filterData.conditions);
       }
-
+      
       if (filterData.sponsors) {
         setSponsor(filterData.sponsors);
       }
-
+      
       if (filterData.city) {
         setLocationFilterType('city');
         setLocationValue(filterData.city);
@@ -394,26 +368,26 @@ const MapLayerControlPanel = ({
         setLocationFilterType('zip');
         setLocationValue(filterData.zip);
       }
-
+      
       // Trigger a data fetch with these filters
       console.log("Fetching data with filters:", filterData);
     };
-
+    
     const handleClearFilters = () => {
       // Reset all filter values
       setCondition("");
       setSponsor("");
       setLocationFilterType('state');
       setLocationValue("");
-
+      
       // Refetch without filters
       console.log("Cleared all filters");
     };
-
+    
     // Add event listeners
     window.addEventListener('apply-filters', handleApplyFilters as EventListener);
     window.addEventListener('filters-cleared', handleClearFilters as EventListener);
-
+    
     // Cleanup
     return () => {
       window.removeEventListener('apply-filters', handleApplyFilters as EventListener);
@@ -426,32 +400,30 @@ const MapLayerControlPanel = ({
       className="absolute top-10 md:top-2.5 left-2.5 flex flex-col gap-2 z-40"
       style={{ zIndex: 999 }}
     >
-      {/* Filters button with loading spinner when filter is being applied */}
+      {/* Filters button */}
       <div ref={filterDropdownRef}>
         <button
           onClick={toggleFilters}
-          className={`px-3 py-2 mb-2 bg-white dark:bg-gray-700 rounded-[10px] w-[132px] flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition-all shadow-md ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-            }`}
+          className={`px-3 py-2 mb-2 bg-white dark:bg-gray-700 rounded-[10px] w-[132px] flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition-all shadow-md ${
+            !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+          }`}
           disabled={!mapLoaded || isLayerLoading}
         >
-          {filterLoading ? (
-            <div className="h-5 w-5 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
-          ) : (
-            <svg
-              className="h-5 w-5 text-gray-700 dark:text-gray-200"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <line x1="4" y1="6" x2="20" y2="6"></line>
-              <line x1="4" y1="12" x2="20" y2="12"></line>
-              <line x1="4" y1="18" x2="20" y2="18"></line>
-            </svg>
-          )}
+          {/* Hamburger Icon - 24x24px */}
+          <svg
+            className="h-5 w-5 text-gray-700 dark:text-gray-200"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+          </svg>
           <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
             Filters
           </span>
@@ -459,10 +431,11 @@ const MapLayerControlPanel = ({
 
         {/* Filters Panel with Animation */}
         <div
-          className={`absolute left-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-[16px] shadow-lg z-20 w-64 overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] ${isFiltersOpen
+          className={`absolute left-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-[16px] shadow-lg z-20 w-64 overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] ${
+            isFiltersOpen
               ? "transform translate-x-0 opacity-100"
               : "transform -translate-x-full opacity-0 pointer-events-none"
-            }`}
+          }`}
           style={{ maxHeight: isFiltersOpen ? "1000px" : "0px" }}
         >
           <div className="p-3">
@@ -522,8 +495,9 @@ const MapLayerControlPanel = ({
       <div ref={dataLayersDropdownRef}>
         <button
           onClick={toggleDataLayers}
-          className={`px-3 py-2 mb-2 bg-white dark:bg-gray-700 rounded-[10px] w-33 flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition-all shadow-md ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-            }`}
+          className={`px-3 py-2 mb-2 bg-white dark:bg-gray-700 rounded-[10px] w-33 flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition-all shadow-md ${
+            !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+          }`}
           disabled={!mapLoaded || isLayerLoading}
         >
           {/* Layers Icon */}
@@ -548,10 +522,11 @@ const MapLayerControlPanel = ({
 
         {/* DataLayers Panel with Animation - Enhanced Design */}
         <div
-          className={`absolute left-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-[16px] shadow-lg z-20 w-64 overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] ${isDataLayersOpen
+          className={`absolute left-0 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-[16px] shadow-lg z-20 w-64 overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] ${
+            isDataLayersOpen
               ? "transform translate-x-0 opacity-100"
               : "transform -translate-x-full opacity-0 pointer-events-none"
-            }`}
+          }`}
           style={{ maxHeight: isDataLayersOpen ? "1000px" : "0px" }}
         >
           <div className="p-4">
@@ -606,26 +581,30 @@ const MapLayerControlPanel = ({
               {layers.map((layer, index) => (
                 <div
                   key={index}
-                  className={`mb-2 rounded-lg transition-all duration-200 ${selectedLayer === layer.id
+                  className={`mb-2 rounded-lg transition-all duration-200 ${
+                    selectedLayer === layer.id
                       ? "bg-blue-50 dark:bg-gray-700/50 shadow-sm"
                       : "hover:bg-gray-50 dark:hover:bg-gray-700/30"
-                    }`}
+                  }`}
                 >
                   <button
                     onClick={() => handleLayerToggle(layer)}
-                    className={`flex items-center px-3 py-2.5 text-sm w-full text-left transition-colors duration-200 rounded-lg ${isLayerLoading ? "opacity-60 cursor-wait" : ""
-                      } ${selectedLayer === layer.id
+                    className={`flex items-center px-3 py-2.5 text-sm w-full text-left transition-colors duration-200 rounded-lg ${
+                      isLayerLoading ? "opacity-60 cursor-wait" : ""
+                    } ${
+                      selectedLayer === layer.id
                         ? "text-blue-700 dark:text-blue-300"
                         : "text-gray-700 dark:text-gray-200"
-                      }`}
+                    }`}
                     disabled={isLayerLoading}
                   >
                     <div className="flex items-center mr-3 relative">
                       <div
-                        className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${selectedLayer === layer.id
+                        className={`w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors ${
+                          selectedLayer === layer.id
                             ? "border-blue-500 bg-white dark:bg-gray-800"
                             : "border-gray-300 dark:border-gray-500"
-                          }`}
+                        }`}
                       >
                         {selectedLayer === layer.id && (
                           <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse-subtle"></div>
@@ -633,8 +612,9 @@ const MapLayerControlPanel = ({
                       </div>
                     </div>
                     <span
-                      className={`${selectedLayer === layer.id ? "font-medium" : ""
-                        }`}
+                      className={`${
+                        selectedLayer === layer.id ? "font-medium" : ""
+                      }`}
                     >
                       {layer.name}
                     </span>

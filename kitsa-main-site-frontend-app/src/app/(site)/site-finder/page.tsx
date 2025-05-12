@@ -616,7 +616,7 @@ function SiteFinder() {
                     const zoom = map.getZoom();
 
                     // Get tile coordinates for the current view
-                    const z = Math.floor(zoom - 2);
+                    const z = Math.floor(zoom);
                     const x = Math.floor(
                       ((center.lng + 180) / 360) * Math.pow(2, z)
                     );
@@ -657,6 +657,9 @@ function SiteFinder() {
 
                 // Remove map coordinates from URL when switching to map view
                 const url = new URL(window.location.href);
+                url.searchParams.delete("lng");
+                url.searchParams.delete("lat");
+                url.searchParams.delete("zoom");
                 url.searchParams.delete("z");
                 url.searchParams.delete("x");
                 url.searchParams.delete("y");

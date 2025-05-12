@@ -18,31 +18,6 @@ const NLQFilter = ({
   const [filterDrawerOpen, setFilterDrawerOpen] = useState<boolean>(false);
   const filterDrawerRef = useRef<HTMLDivElement | null>(null);
 
-  // State to track loading state for showing spinner
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [isSearchLoading, setIsSearchLoading] = useState<boolean>(false);
-
-  // Listen for loading state changes from Mapbox component
-  useEffect(() => {
-    const handleMapLoadingStateChanged = (event: CustomEvent) => {
-      const { isLoading, source } = event.detail;
-      setIsLoading(isLoading);
-      if (source === 'search' && isLoading) {
-        setIsSearchLoading(true);
-      } else {
-        setTimeout(() => {
-          setIsSearchLoading(false);
-        }, 3500);
-      }
-    };
-
-    window.addEventListener('map-loading-state-changed', handleMapLoadingStateChanged as EventListener);
-
-    return () => {
-      window.removeEventListener('map-loading-state-changed', handleMapLoadingStateChanged as EventListener);
-    };
-  }, []);
-
   // Handle search submission
   const handleSearch = () => {
     if (!searchQuery.trim()) return;
@@ -85,20 +60,14 @@ const NLQFilter = ({
     };
   }, [filterDrawerOpen]);
 
-  // Loading spinner component
-  const LoadingSpinner = () => (
-    <div className="animate-spin h-5 w-5">
-      <div className="h-full w-full rounded-full border-2 border-gray-300 border-t-blue-500"></div>
-    </div>
-  );
-
   return (
     <>
       {/* Universal search bar for all desktop sizes */}
       <div className="relative hidden md:block" style={{ zIndex: 100 }}>
         <div
-          className={`absolute top-0 left-0 right-0 mx-auto px-4 ${fullwidth ? "w-full" : "max-w-lg lg:max-w-xl xl:max-w-4xl"
-            } flex items-center h-16`}
+          className={`absolute top-0 left-0 right-0 mx-auto px-4 ${
+            fullwidth ? "w-full" : "max-w-lg lg:max-w-xl xl:max-w-4xl"
+          } flex items-center h-16`}
         >
           <div className="flex flex-row items-center w-full bg-white rounded-[16px] p-1 shadow-md border border-gray-100 overflow-hidden h-16 dark:bg-gray-800 dark:border-gray-700">
             {/* Search Input */}
@@ -116,19 +85,17 @@ const NLQFilter = ({
                   placeholder="Type here..."
                   className="w-full outline-none text-gray-600 dark:text-gray-300 placeholder-gray-400 dark:placeholder-gray-500 bg-transparent"
                   onKeyDown={handleKeyDown}
-                  disabled={isLoading}
                 />
               </div>
             </div>
 
-            {/* Search Button with Loading State */}
+            {/* Search Button */}
             <div className="px-2 h-full flex items-center">
               <button
                 className="text-white p-3 rounded-[10px] flex items-center justify-center h-[42px] w-[42px] transition-all duration-500 ease-in-out bg-primary-500 hover:bg-primary-600 active:bg-primary-700"
                 onClick={handleSearch}
-                disabled={isLoading}
               >
-                {isSearchLoading ? <LoadingSpinner /> : <Search size={24} />}
+                <Search size={24} />
               </button>
             </div>
           </div>
@@ -137,8 +104,9 @@ const NLQFilter = ({
 
       {/* Sticky top filter toggle button container - only visible on mobile (<768px) */}
       <div
-        className={`md:hidden fixed z-50 top-[45px] left-0 right-0 flex justify-center border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm ${fullwidth ? "w-full" : ""
-          }`}
+        className={`md:hidden fixed z-50 top-[45px] left-0 right-0 flex justify-center border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm ${
+          fullwidth ? "w-full" : ""
+        }`}
       >
         <button
           className="mobile-filter-toggle-button py-2 px-4 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-white focus:outline-none"
@@ -212,13 +180,11 @@ const NLQFilter = ({
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onClick={(e) => e.stopPropagation()}
                     onKeyDown={handleKeyDown}
-                    disabled={isLoading}
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery("")}
                       className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-                      disabled={isLoading}
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -239,18 +205,13 @@ const NLQFilter = ({
                 </div>
               </div>
 
-              {/* Search Button with beautiful animation and loading state */}
+              {/* Search Button with beautiful animation */}
               <button
                 className="w-full py-3 px-4 rounded-xl flex items-center justify-center transition-all duration-300 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-medium shadow-md hover:shadow-lg transform hover:-translate-y-0.5 active:translate-y-0"
                 onClick={handleSearch}
-                disabled={isLoading}
               >
-                {isSearchLoading ? (
-                  <LoadingSpinner />
-                ) : (
-                  <Search size={18} className="mr-2" />
-                )}
-                <span>{isSearchLoading ? "Searching..." : "Search Sites"}</span>
+                <Search size={18} className="mr-2 animate-pulse" />
+                <span>Search Sites</span>
               </button>
             </div>
           </div>
