@@ -59,6 +59,13 @@ function ListView({
   // Add expandedCards state to the component
   const [expandedCards, setExpandedCards] = useState<number[]>([]);
 
+  // Add state for map coordinates
+  const [mapCoordinates, setMapCoordinates] = useState<{
+    x: string | null;
+    y: string | null;
+    z: string | null;
+  }>({ x: null, y: null, z: null });
+
   // Add toggle expand function
   const toggleExpand = (index: number) => {
     if (expandedCards.includes(index)) {
@@ -194,6 +201,18 @@ function ListView({
       url.searchParams.get("location_type") || locationFilterType;
     const locationValueParam =
       url.searchParams.get("location_value") || locationValue;
+    
+    // Get map coordinates
+    const xParam = url.searchParams.get("x");
+    const yParam = url.searchParams.get("y");
+    const zParam = url.searchParams.get("z");
+    
+    // Save map coordinates to state
+    setMapCoordinates({
+      x: xParam,
+      y: yParam,
+      z: zParam
+    });
 
     // Update local form state with URL values or prop values
     setLocalCondition(conditionParam);
@@ -229,7 +248,7 @@ function ListView({
   ]);
 
   // Find and fix the fetchSites function by updating how the API response is processed
-  const fetchSites = async (page = currentPage, limit = pageSize, isFilter = true) => {
+  const fetchSites = async (page = currentPage, limit = pageSize, isFilter = true, includeMapCoords = true) => {
     // Prevent concurrent fetches
     if (isFetchingRef.current) {
       console.log("Already fetching, skipping duplicate call");
@@ -252,20 +271,12 @@ function ListView({
 
       const url = new URL(window.location.href);
 
-      // Only include map coordinates during initial load (when data hasn't been loaded yet)
-      if (!dataLoadedRef.current) {
-        // Get map coordinates from URL
-        const z = url.searchParams.get("z");
-        const x = url.searchParams.get("x");
-        const y = url.searchParams.get("y");
-
-        // Add map coordinates if available
-        if (z && x && y) {
-          params.append("z", z);
-          params.append("x", x);
-          params.append("y", y);
-          console.log(`Including map coordinates: z=${z}, x=${x}, y=${y}`);
-        }
+      // Include map coordinates if specified and available
+      if (includeMapCoords && mapCoordinates.x && mapCoordinates.y && mapCoordinates.z) {
+        params.append("z", mapCoordinates.z);
+        params.append("x", mapCoordinates.x);
+        params.append("y", mapCoordinates.y);
+        console.log(`Including map coordinates: z=${mapCoordinates.z}, x=${mapCoordinates.x}, y=${mapCoordinates.y}`);
       }
 
       // Get current filter values from URL or component state
@@ -647,12 +658,18 @@ function ListView({
             setLocationFilterType("city");
             setLocationValue("");
 
+            // Clear map coordinates
+            setMapCoordinates({ x: null, y: null, z: null });
+
             // Update URL to remove filter parameters
             const url = new URL(window.location.href);
             url.searchParams.delete("condition");
             url.searchParams.delete("sponsor");
             url.searchParams.delete("location_type");
             url.searchParams.delete("location_value");
+            url.searchParams.delete("x");
+            url.searchParams.delete("y");
+            url.searchParams.delete("z");
 
             // Preserve search query if it exists
             // (No need to modify the q parameter)
@@ -668,8 +685,8 @@ function ListView({
             setSites([]);
             setLoading(true);
 
-            // Fetch sites with cleared filters
-            fetchSites(0, pageSize, false);
+            // Fetch sites with cleared filters and WITHOUT map coordinates
+            fetchSites(0, pageSize, false, false);
 
             // Close filter drawer if on mobile
             if (showMobileFilters) {
@@ -770,6 +787,18 @@ function ListView({
         (url.searchParams.get("location_type") as "city" | "state" | "zip") ||
         "city";
       const locationValueParam = url.searchParams.get("location_value") || "";
+      
+      // Extract map coordinates
+      const xParam = url.searchParams.get("x");
+      const yParam = url.searchParams.get("y");
+      const zParam = url.searchParams.get("z");
+      
+      // Update map coordinates state
+      setMapCoordinates({
+        x: xParam,
+        y: yParam,
+        z: zParam
+      });
 
       console.log("URL parameters found:", {
         q: queryParam,
@@ -777,6 +806,9 @@ function ListView({
         sponsor: sponsorParam,
         locationType: locationTypeParam,
         locationValue: locationValueParam,
+        x: xParam,
+        y: yParam,
+        z: zParam
       });
 
       // Update parent component state
@@ -964,7 +996,35 @@ function ListView({
 
         {/* Main content area with scrolling */}
         <div className="flex-1 overflow-hidden flex flex-col px-4 pt-4 mt-2 md:mt-12">
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-1">
+            {/* Display map coordinates if available */}
+            {mapCoordinates.x && mapCoordinates.y && mapCoordinates.z && (
+              <div className="mb-4 px-2 md:px-0">
+                <div className="inline-flex items-center bg-purple-100 text-purple-800 rounded-md px-3 py-1 text-sm">
+                  <span>Map Area (x:{mapCoordinates.x.slice(0,4)}..., y:{mapCoordinates.y.slice(0,4)}..., z:{mapCoordinates.z})</span>
+                  <button
+                    className="ml-2 text-purple-800"
+                    onClick={() => {
+                      // Clear map coordinates
+                      setMapCoordinates({ x: null, y: null, z: null });
+                      
+                      // Update URL
+                      const url = new URL(window.location.href);
+                      url.searchParams.delete("x");
+                      url.searchParams.delete("y");
+                      url.searchParams.delete("z");
+                      window.history.replaceState({}, "", url.toString());
+                      
+                      // Refetch without coordinates
+                      fetchSites(currentPage, pageSize, true, false);
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Active filters - Update to use the correct filter props */}
             {locationValue && locationFilterType === "state" && (
               <div className="mb-4 px-2 md:px-0">
