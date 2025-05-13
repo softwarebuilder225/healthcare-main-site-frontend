@@ -1,3 +1,4 @@
+// MapLoadingOverlay.tsx
 import React from "react";
 
 interface MapLoadingOverlayProps {
@@ -101,14 +102,6 @@ const MapLoadingOverlay: React.FC<MapLoadingOverlayProps> = ({
     }
   };
 
-  // Default spinner animation
-  const Spinner = () => (
-    <div className="spinner absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-      <div className="double-bounce1"></div>
-      <div className="double-bounce2"></div>
-    </div>
-  );
-
   return (
     <div className="absolute inset-0 bg-black bg-opacity-20 z-50 backdrop-blur-sm flex items-center justify-center overflow-hidden transition-all duration-300">
       {/* Pulse circles animation */}
@@ -117,7 +110,7 @@ const MapLoadingOverlay: React.FC<MapLoadingOverlayProps> = ({
         <div className="pulse-circle absolute animation-delay-500"></div>
         <div className="pulse-circle absolute animation-delay-1000"></div>
       </div>
-
+      
       {/* Loading card */}
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 z-10 min-w-[280px] flex flex-col items-center animate-fadeIn">
         <div className="mb-4 relative">
@@ -127,7 +120,7 @@ const MapLoadingOverlay: React.FC<MapLoadingOverlayProps> = ({
         <div className="text-gray-800 dark:text-gray-200 font-medium text-center">
           {message || getDefaultMessage()}
         </div>
-
+        
         {/* Loading dots */}
         <div className="loading-dots mt-2">
           <span></span>
@@ -135,39 +128,9 @@ const MapLoadingOverlay: React.FC<MapLoadingOverlayProps> = ({
           <span></span>
         </div>
       </div>
-
+      
       {/* Styles */}
       <style jsx>{`
-        .spinner {
-          width: 40px;
-          height: 40px;
-          position: relative;
-        }
-        
-        .double-bounce1, .double-bounce2 {
-          width: 100%;
-          height: 100%;
-          border-radius: 50%;
-          background-color: rgba(255, 255, 255, 0.7);
-          opacity: 0.6;
-          position: absolute;
-          top: 0;
-          left: 0;
-          animation: sk-bounce 2.0s infinite ease-in-out;
-        }
-        
-        .double-bounce2 {
-          animation-delay: -1.0s;
-        }
-        
-        @keyframes sk-bounce {
-          0%, 100% { 
-            transform: scale(0.0);
-          } 50% { 
-            transform: scale(1.0);
-          }
-        }
-        
         .pulse-circle {
           width: 100px;
           height: 100px;

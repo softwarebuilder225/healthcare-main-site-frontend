@@ -21,7 +21,8 @@ const MapLayerControlPanel = ({
   selectedCancerType,
   setSelectedCancerType,
   layerControls,
-  filterMetadata, // NEW: Added filter metadata prop
+  filterMetadata,
+  isFiltersLoading = false,
 }: MapLayerControlPanelProps) => {
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
@@ -196,6 +197,9 @@ const MapLayerControlPanel = ({
   };
 
   const toggleFilters = () => {
+    // Don't toggle if loading
+    if (isFiltersLoading) return;
+    
     setIsFiltersOpen(!isFiltersOpen);
     setIsDataLayersOpen(false); // Close DataLayers dropdown when opening Filters
   };
@@ -275,7 +279,7 @@ const MapLayerControlPanel = ({
     };
   }, []);
 
-  // NEW: Update condition and sponsor from filter metadata when it changes
+  // Update condition and sponsor from filter metadata when it changes
   useEffect(() => {
     if (filterMetadata) {
       // If there are applied filters in the metadata, update the filter inputs
@@ -428,12 +432,12 @@ const MapLayerControlPanel = ({
     };
   }, []);
 
-  // NEW: Helper function to check if there are active filters
+  // Helper function to check if there are active filters
   const hasActiveFilters = () => {
     return condition.trim() !== "" || sponsor.trim() !== "" || locationValue.trim() !== "";
   };
 
-  // NEW: Helper function to get the number of active filters
+  // Helper function to get the number of active filters
   const getActiveFiltersCount = () => {
     let count = 0;
     if (condition.trim() !== "") count++;
@@ -447,33 +451,45 @@ const MapLayerControlPanel = ({
       className="absolute top-10 md:top-2.5 left-2.5 flex flex-col gap-2 z-40"
       style={{ zIndex: 999 }}
     >
-      {/* Filters button with active filters indicator */}
+      {/* Filters button with inline loading state */}
       <div ref={filterDropdownRef}>
         <button
-          onClick={toggleFilters}
+          onClick={isFiltersLoading ? undefined : toggleFilters}
+          disabled={!mapLoaded || isFiltersLoading}
           className={`px-3 py-2 mb-2 bg-white dark:bg-gray-700 rounded-[10px] w-[132px] flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition-all shadow-md ${
-            !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+            !mapLoaded ? "opacity-75 cursor-wait" : isFiltersLoading ? "opacity-80 cursor-wait" : ""
           } ${hasActiveFilters() ? "border-blue-500 border" : "border border-transparent"}`}
-          disabled={!mapLoaded || isLayerLoading}
         >
-          {/* Hamburger Icon - 24x24px */}
-          <svg
-            className={`h-5 w-5 ${hasActiveFilters() ? "text-blue-500" : "text-gray-700 dark:text-gray-200"}`}
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <line x1="4" y1="6" x2="20" y2="6"></line>
-            <line x1="4" y1="12" x2="20" y2="12"></line>
-            <line x1="4" y1="18" x2="20" y2="18"></line>
-          </svg>
+          {/* Show spinner when loading, otherwise hamburger icon */}
+          {isFiltersLoading ? (
+            <svg
+              className="animate-spin h-5 w-5 text-blue-500"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+          ) : (
+            <svg
+              className={`h-5 w-5 ${hasActiveFilters() ? "text-blue-500" : "text-gray-700 dark:text-gray-200"}`}
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="18" x2="20" y2="18"></line>
+            </svg>
+          )}
           <span className={`text-sm font-medium ${hasActiveFilters() ? "text-blue-500" : "text-gray-700 dark:text-gray-200"}`}>
-            Filters
-            {hasActiveFilters() && (
+            {isFiltersLoading ? "Filtering..." : "Filters"}
+            {hasActiveFilters() && !isFiltersLoading && (
               <span className="ml-1 inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-500 rounded-full">
                 {getActiveFiltersCount()}
               </span>
@@ -497,7 +513,7 @@ const MapLayerControlPanel = ({
                 Search Filters
               </h4>
               
-              {/* NEW: Active Filters Count */}
+              {/* Active Filters Count */}
               {hasActiveFilters() && (
                 <span className="inline-flex items-center justify-center px-2 py-1 text-xs font-medium text-blue-600 bg-blue-100 rounded-full dark:bg-blue-900 dark:text-blue-200">
                   {getActiveFiltersCount()} active
@@ -505,7 +521,7 @@ const MapLayerControlPanel = ({
               )}
             </div>
 
-            {/* NEW: Applied Filters Display */}
+            {/* Applied Filters Display */}
             {filterMetadata && filterMetadata.applied_filters && (
               <div className="mb-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3">
                 <h5 className="text-xs font-medium text-gray-600 dark:text-gray-300 mb-2">
@@ -594,14 +610,22 @@ const MapLayerControlPanel = ({
               <button
                 onClick={clearFilter}
                 className="flex-1 py-2 px-4 rounded-[10px] text-sm font-medium text-primary bg-white hover:bg-secondary-50 active:bg-secondary-100 focus:ring-2 focus:ring-offset-2 border-[1px] border-gray-300 transition-colors duration-300"
+                disabled={isFiltersLoading}
               >
                 Clear Filter
               </button>
               <button
                 onClick={applyFilter}
-                className="flex-1 py-2 px-4 border border-transparent rounded-[10px] text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-300"
+                disabled={isFiltersLoading}
+                className="flex-1 py-2 px-4 border border-transparent rounded-[10px] text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-300 flex items-center justify-center gap-2"
               >
-                Apply Filter
+                {isFiltersLoading && (
+                  <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                )}
+                {isFiltersLoading ? "Applying..." : "Apply Filter"}
               </button>
             </div>
           </div>

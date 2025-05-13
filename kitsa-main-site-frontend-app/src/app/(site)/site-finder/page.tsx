@@ -617,7 +617,7 @@ function SiteFinder() {
                     const zoom = map.getZoom();
 
                     // Get tile coordinates for the current view
-                    const z = Math.floor(zoom);
+                    const z = Math.floor(zoom - 2);
                     const x = Math.floor(
                       ((center.lng + 180) / 360) * Math.pow(2, z)
                     );

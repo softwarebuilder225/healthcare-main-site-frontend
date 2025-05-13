@@ -147,12 +147,6 @@ export async function GET(
       }
     });
 
-    const xFilters = response.headers.get("X-Filters");
-    console.log("X-Filters header:", xFilters);
-    if (xFilters) {
-      responseHeaders.set("X-Filters", xFilters);
-    }
-
     // Make sure to set the content-type correctly for PBF files
     if (targetPath.endsWith(".pbf")) {
       responseHeaders.set("Content-Type", "application/x-protobuf");

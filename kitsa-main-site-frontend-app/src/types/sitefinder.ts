@@ -24,6 +24,7 @@ export interface MapboxProps {
   setDrawerOpen: Dispatch<SetStateAction<boolean>>;
   isMobile: boolean;
   mapRef: React.MutableRefObject<mapboxgl.Map | null>;
+  onLoadingStateChange?: (loadingState: any) => void;
 }
 
 export interface FacilityData {
@@ -75,7 +76,8 @@ export interface MapLayerControlPanelProps {
   selectedCancerType: string;
   setSelectedCancerType: (cancerType: string) => void;
   layerControls: any;
-  filterMetadata?: any; // New prop for filter metadata
+  filterMetadata?: any;
+  isFiltersLoading?: boolean;
 }
 
 export interface MapInitOptions {
