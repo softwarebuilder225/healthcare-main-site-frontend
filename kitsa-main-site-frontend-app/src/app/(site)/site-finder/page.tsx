@@ -39,6 +39,9 @@ function SiteFinder() {
   >("state");
   const [locationValue, setLocationValue] = useState<string>("");
 
+  // NLQ search loading state
+  const [isNlqSearchLoading, setIsNlqSearchLoading] = useState<boolean>(false);
+
   // Other existing states
   const [isMobile, setIsMobile] = useState<boolean>(false);
   const [mapReady, setMapReady] = useState<boolean>(false);
@@ -160,6 +163,45 @@ function SiteFinder() {
 
     // Clean up
     return () => window.removeEventListener("resize", checkIfMobile);
+  }, []);
+
+  // Handle NLQ search loading state
+  useEffect(() => {
+    // Handle when search starts
+    const handleNlqSearchStart = (event: CustomEvent) => {
+      console.log("NLQ search started");
+      setIsNlqSearchLoading(true);
+    };
+
+    // Handle when search ends - triggered when Mapbox finishes loading
+    const handleSearchComplete = () => {
+      console.log("Search loading complete");
+      setIsNlqSearchLoading(false);
+    };
+
+    // Listen for search start
+    window.addEventListener('nlq-search-query', handleNlqSearchStart as EventListener);
+
+    // Listen for events that indicate search has completed
+    window.addEventListener('search-results-loaded', handleSearchComplete);
+    
+    // Alternatively, detect the Mapbox loading state changes
+    window.addEventListener('mapbox-loading-state-changed', (event: any) => {
+      const { isSearchLoading } = event.detail;
+      setIsNlqSearchLoading(isSearchLoading);
+    });
+
+    // As a fallback, ensure loading state is cleared after a reasonable timeout
+    const clearLoadingStateTimeout = setTimeout(() => {
+      setIsNlqSearchLoading(false);
+    }, 7000); // 7 seconds should be enough for most searches
+
+    return () => {
+      window.removeEventListener('nlq-search-query', handleNlqSearchStart as EventListener);
+      window.removeEventListener('search-results-loaded', handleSearchComplete);
+      window.removeEventListener('mapbox-loading-state-changed', handleSearchComplete as EventListener);
+      clearTimeout(clearLoadingStateTimeout);
+    };
   }, []);
 
   // Handle panel visibility with smooth animation for both opening and closing
@@ -379,11 +421,14 @@ function SiteFinder() {
 
   // Modify the handleQuerySearchSubmit function to update both state and URL
   const handleQuerySearchSubmit = (query: string) => {
-    console.log('"Submitting NLQ search:", query);')
+    console.log("Submitting NLQ search:", query);
     // Don't do anything if the query is empty
     if (!query.trim()) {
       return;
     }
+
+    // Set loading state
+    setIsNlqSearchLoading(true);
 
     // Set the search query in component state
     setSearchQuery(query);
@@ -575,11 +620,12 @@ function SiteFinder() {
         style={{ zIndex: 20 }}
       >
         <NLQFilter
-          searchQuery={searchQuery} // This will update automatically when searchQuery changes
+          searchQuery={searchQuery}
           setSearchQuery={(query) => {
             setSearchQuery(query);
           }}
           onSubmit={handleQuerySearchSubmit}
+          isSearchLoading={isNlqSearchLoading}
         />
       </div>
 

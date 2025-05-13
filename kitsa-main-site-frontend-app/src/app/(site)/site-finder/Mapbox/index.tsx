@@ -98,6 +98,15 @@ const Mapbox = ({
     if (onLoadingStateChange) {
       onLoadingStateChange(loadingState);
     }
+    
+    // Dispatch loading state change events
+    window.dispatchEvent(new CustomEvent('mapbox-loading-state-changed', {
+      detail: { 
+        isSearchLoading: loadingState.isSearchLoading,
+        isAnyLoading: loadingState.isAnyLoading,
+        loadingType: loadingState.loadingType
+      }
+    }));
   }, [loadingState, onLoadingStateChange]);
 
   // Function to fetch filter metadata
@@ -246,6 +255,15 @@ const Mapbox = ({
       
       return newState;
     });
+    
+    // Dispatch loading state change event
+    window.dispatchEvent(new CustomEvent('mapbox-loading-state-changed', {
+      detail: { 
+        isSearchLoading: loadingSource === "search" || !!searchQuery,
+        isAnyLoading: true,
+        loadingType: loadingSource
+      }
+    }));
     
     // Record the time we started loading
     mapStateRef.current.lastLoadTime = Date.now();
@@ -594,6 +612,20 @@ const Mapbox = ({
               setShowSearchAreaButton(true);
             }
             
+            // Dispatch event when search loading completes
+            if (loadingState.isSearchLoading) {
+              console.log("Search results loaded, dispatching event");
+              window.dispatchEvent(new CustomEvent('search-results-loaded'));
+              
+              // Also dispatch loading state change event
+              window.dispatchEvent(new CustomEvent('mapbox-loading-state-changed', {
+                detail: { 
+                  isSearchLoading: false,
+                  isAnyLoading: false
+                }
+              }));
+            }
+            
             clearAllLoadingStates();
           }
         }, 200);
@@ -622,7 +654,7 @@ const Mapbox = ({
       map.off('sourcedata', handleSourceDataLoaded);
       map.off('error', handleError);
     };
-  }, [clearAllLoadingStates, loadingState.isAreaSearchLoading]);
+  }, [clearAllLoadingStates, loadingState.isAreaSearchLoading, loadingState.isSearchLoading]);
 
   // Listen for search and filter events
   useEffect(() => {
@@ -638,6 +670,15 @@ const Mapbox = ({
         isTilesLoading: true,
         loadingType: "search",
         loadingMessage: `Searching for "${nlq}"...`
+      }));
+      
+      // Dispatch loading state change event
+      window.dispatchEvent(new CustomEvent('mapbox-loading-state-changed', {
+        detail: { 
+          isSearchLoading: true,
+          isAnyLoading: true,
+          loadingType: "search"
+        }
       }));
       
       mapStateRef.current.facilityDataLoaded = false;

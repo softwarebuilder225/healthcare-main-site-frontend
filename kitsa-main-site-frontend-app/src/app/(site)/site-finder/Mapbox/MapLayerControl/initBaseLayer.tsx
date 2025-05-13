@@ -792,7 +792,7 @@ const initBaseLayer = (
       setSelectedFeature(feature);
     });
 
-    // Click outside of features to deselect
+    // Click outside of features to deselect and close popup
     map.current.on("click", (e) => {
       if (!map.current) return;
 
@@ -806,27 +806,73 @@ const initBaseLayer = (
         layers: ["base_layer"],
       });
 
-      if (
-        features.length === 0 &&
-        selectedFeatureRef.current?.id !== undefined
-      ) {
-        try {
-          map.current.setFeatureState(
-            {
-              source: "base_layer",
-              id: selectedFeatureRef.current.id,
-              sourceLayer: sourceLayerName,
-            },
-            { selected: false }
+      // If click is outside features, clear selection and close popup
+      if (features.length === 0) {
+        // Check if we have a popup open and it's pinned
+        if (popupState.isPinned && popup.isOpen()) {
+          // Get the popup DOM element
+          const popupElement = document.querySelector('.facility-popup');
+          if (!popupElement) {
+            // If popup element doesn't exist but state says it's open,
+            // reset the state (fail-safe)
+            popupState.resetPinned();
+            return;
+          }
+
+          // Get popup element's rect
+          const popupRect = popupElement.getBoundingClientRect();
+          
+          // Check if click is outside popup
+          const isClickOutsidePopup = (
+            e.point.x < popupRect.left ||
+            e.point.x > popupRect.right ||
+            e.point.y < popupRect.top ||
+            e.point.y > popupRect.bottom
           );
 
-          // Reset pinned state and remove popup
-          popupState.resetPinned();
-          popup.remove();
+          // If click is outside popup, close it
+          if (isClickOutsidePopup) {
+            // Reset pinned state
+            popupState.resetPinned();
+            
+            // Remove popup
+            popup.remove();
+            
+            // Clear feature state if we have a selected feature
+            if (selectedFeatureRef.current?.id !== undefined) {
+              try {
+                map.current.setFeatureState(
+                  {
+                    source: "base_layer",
+                    id: selectedFeatureRef.current.id,
+                    sourceLayer: sourceLayerName,
+                  },
+                  { selected: false }
+                );
+                
+                // Clear selected feature in parent component
+                setSelectedFeature(null);
+              } catch (err) {
+                console.warn("Error clearing selection:", err);
+              }
+            }
+          }
+        } else if (selectedFeatureRef.current?.id !== undefined) {
+          // If no popup is open but we have a selected feature, clear it
+          try {
+            map.current.setFeatureState(
+              {
+                source: "base_layer",
+                id: selectedFeatureRef.current.id,
+                sourceLayer: sourceLayerName,
+              },
+              { selected: false }
+            );
 
-          setSelectedFeature(null);
-        } catch (err) {
-          console.warn("Error clearing selection on map click:", err);
+            setSelectedFeature(null);
+          } catch (err) {
+            console.warn("Error clearing selection on map click:", err);
+          }
         }
       }
     });
