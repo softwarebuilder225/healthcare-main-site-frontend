@@ -24,6 +24,7 @@ export interface MapboxProps {
   setDrawerOpen: Dispatch<SetStateAction<boolean>>;
   isMobile: boolean;
   mapRef: React.MutableRefObject<mapboxgl.Map | null>;
+  onLoadingStateChange?: (loadingState: any) => void;
 }
 
 export interface FacilityData {
@@ -73,8 +74,10 @@ export interface MapLayerControlPanelProps {
   onToggleLayer: (layer: string | null) => void;
   cancerTypes: string[];
   selectedCancerType: string;
-  setSelectedCancerType: Dispatch<SetStateAction<string>>;
-  layerControls: LayerControls | null;
+  setSelectedCancerType: (cancerType: string) => void;
+  layerControls: any;
+  filterMetadata?: any;
+  isFiltersLoading?: boolean;
 }
 
 export interface MapInitOptions {

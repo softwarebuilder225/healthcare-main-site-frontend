@@ -13,43 +13,6 @@ export async function GET(
     const url = new URL(request.url);
     const authFromQuery = url.searchParams.get("auth");
     const forceRefresh = url.searchParams.get("forceRefresh"); // Add new parameter
-    
-    // Extract all filter parameters
-    const nlqQuery = url.searchParams.get("nlq");
-    const conditions = url.searchParams.get("conditions");
-    const sponsors = url.searchParams.get("sponsors");
-    const city = url.searchParams.get("city");
-    const state = url.searchParams.get("state");
-    const zip = url.searchParams.get("zip");
-    const studyPhase = url.searchParams.get("study_phase");
-
-    console.log(`Processing request for: ${targetPath}`);
-    
-    // Log all filter parameters when present
-    if (nlqQuery) {
-      console.log(`With NLQ query: ${nlqQuery}`);
-    }
-    if (conditions) {
-      console.log(`With conditions filter: ${conditions}`);
-    }
-    if (sponsors) {
-      console.log(`With sponsors filter: ${sponsors}`);
-    }
-    if (city) {
-      console.log(`With city filter: ${city}`);
-    }
-    if (state) {
-      console.log(`With state filter: ${state}`);
-    }
-    if (zip) {
-      console.log(`With ZIP filter: ${zip}`);
-    }
-    if (studyPhase) {
-      console.log(`With study phase filter: ${studyPhase}`);
-    }
-    if (forceRefresh === "true") {
-      console.log("Forced refresh requested");
-    }
 
     // Get backend URL from environment variables
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;

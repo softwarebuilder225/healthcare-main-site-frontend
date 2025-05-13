@@ -59,8 +59,6 @@ const initMap = (
       // Only intercept vector tile requests for your facility data
       if (resourceType === 'Tile' && url.includes('/api/site/site_list_map/')) {
         if (mapStateRef) {
-          console.log(`Tile request intercepted: ${url}`);
-          
           // Allow tile loading in these cases:
           // 1. Initial load (!facilityDataLoaded)
           // 2. Explicit search (currentTileUrl === null)
@@ -68,8 +66,6 @@ const initMap = (
           if (!mapStateRef.current.facilityDataLoaded || 
               mapStateRef.current.currentTileUrl === null ||
               url.includes(mapStateRef.current.currentTileUrl)) {
-                
-            console.log('Allowing facility tile request');
 
             setTimeout(() => {
               mapStateRef.current.facilityDataLoaded = true

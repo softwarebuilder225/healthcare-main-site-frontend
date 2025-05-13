@@ -4,7 +4,6 @@ import Image from "next/image";
 import NLQFilter from "./NLQFilter";
 import ChipItems from "@/components/SharedComponent/ChipItems";
 import { toast } from "react-toastify";
-import Loader from "@/components/Common/Loader";
 import SiteCardDetailModal from "./Mapbox/MapLayerControl/SiteCardDetailModal";
 
 interface ListViewProps {
@@ -60,6 +59,13 @@ function ListView({
   // Add expandedCards state to the component
   const [expandedCards, setExpandedCards] = useState<number[]>([]);
 
+  // Add state for map coordinates
+  const [mapCoordinates, setMapCoordinates] = useState<{
+    x: string | null;
+    y: string | null;
+    z: string | null;
+  }>({ x: null, y: null, z: null });
+
   // Add toggle expand function
   const toggleExpand = (index: number) => {
     if (expandedCards.includes(index)) {
@@ -90,7 +96,6 @@ function ListView({
         });
 
         setFavoritedSites(favorites);
-        console.log(`Loaded ${favorites.size} cached favorites`);
       }
     } catch (e) {
       console.warn("Error loading favorites from localStorage:", e);
@@ -187,14 +192,6 @@ function ListView({
 
   // Add useEffect to populate form fields from URL parameters when ListView opens
   useEffect(() => {
-    console.log("ListView mounted with filter props:", {
-      searchQuery,
-      condition,
-      sponsorFilter,
-      locationFilterType,
-      locationValue,
-    });
-
     // Get the current URL parameters to ensure we have the most up-to-date values
     const url = new URL(window.location.href);
     const conditionParam = url.searchParams.get("condition") || condition;
@@ -203,6 +200,18 @@ function ListView({
       url.searchParams.get("location_type") || locationFilterType;
     const locationValueParam =
       url.searchParams.get("location_value") || locationValue;
+    
+    // Get map coordinates
+    const xParam = url.searchParams.get("x");
+    const yParam = url.searchParams.get("y");
+    const zParam = url.searchParams.get("z");
+    
+    // Save map coordinates to state
+    setMapCoordinates({
+      x: xParam,
+      y: yParam,
+      z: zParam
+    });
 
     // Update local form state with URL values or prop values
     setLocalCondition(conditionParam);
@@ -238,14 +247,12 @@ function ListView({
   ]);
 
   // Find and fix the fetchSites function by updating how the API response is processed
-  const fetchSites = async (page = currentPage, limit = pageSize, isFilter = true) => {
+  const fetchSites = async (page = currentPage, limit = pageSize, isFilter = true, includeMapCoords = true) => {
     // Prevent concurrent fetches
     if (isFetchingRef.current) {
-      console.log("Already fetching, skipping duplicate call");
       return;
     }
 
-    console.log("fetchSites called with page:", page, "limit:", limit);
     isFetchingRef.current = true;
     setLoading(true);
 
@@ -259,18 +266,13 @@ function ListView({
       params.append("sort_by", "name");
       params.append("sort_dir", "asc");
 
-      // Get map coordinates from URL
       const url = new URL(window.location.href);
-      const z = url.searchParams.get("z");
-      const x = url.searchParams.get("x");
-      const y = url.searchParams.get("y");
 
-      // Add map coordinates if available
-      if (z && x && y) {
-        params.append("z", z);
-        params.append("x", x);
-        params.append("y", y);
-        console.log(`Including map coordinates: z=${z}, x=${x}, y=${y}`);
+      // Include map coordinates if specified and available
+      if (includeMapCoords && mapCoordinates.x && mapCoordinates.y && mapCoordinates.z) {
+        params.append("z", mapCoordinates.z);
+        params.append("x", mapCoordinates.x);
+        params.append("y", mapCoordinates.y);
       }
 
       // Get current filter values from URL or component state
@@ -291,40 +293,33 @@ function ListView({
       // Add search query if it exists
       if (currentQuery) {
         params.append("nlq", currentQuery);
-        console.log("Adding search query:", currentQuery);
       }
 
       if (isFilter) {
         // Add condition if it exists
         if (currentCondition) {
           params.append("conditions", currentCondition);
-          console.log("Adding condition:", currentCondition);
         }
 
         // Add sponsor if it exists
         if (currentSponsor) {
           params.append("sponsors", currentSponsor);
-          console.log("Adding sponsor:", currentSponsor);
         }
 
         // Add location filters if they exist
         if (currentLocationValue) {
           if (currentLocationType === "city") {
             params.append("city", currentLocationValue);
-            console.log("Adding city:", currentLocationValue);
           } else if (currentLocationType === "state") {
             params.append("state", currentLocationValue);
-            console.log("Adding state:", currentLocationValue);
           } else if (currentLocationType === "zip") {
             params.append("zip", currentLocationValue);
-            console.log("Adding zip:", currentLocationValue);
           }
         }
       }
 
       // Complete the API URL
       const apiUrl = `/api/site/list?${params.toString()}`;
-      console.log("Fetching sites with URL:", apiUrl);
 
       // Make API request
       const response = await fetch(apiUrl);
@@ -336,12 +331,9 @@ function ListView({
       }
 
       const result = await response.json();
-      console.log("API response:", result);
 
       // Check if the request was successful (note: API returns lowercase "success", not "SUCCESS")
       if (result.status === "success" && result.data) {
-        console.log("API returned data:", result.data);
-
         // FIX: Handle different possible API response structures
         if (Array.isArray(result.data)) {
           // If result.data is directly an array of sites
@@ -376,6 +368,11 @@ function ListView({
     } finally {
       setLoading(false);
       isFetchingRef.current = false;
+
+      // Mark that data has been loaded so future fetches won't include map coordinates
+      if (!dataLoadedRef.current) {
+        dataLoadedRef.current = true;
+      }
     }
   };
 
@@ -390,11 +387,11 @@ function ListView({
   useEffect(() => {
     // Skip if no sites or during loading
     if (!sites.length || loading) return;
-    
+
     // Create a new Set that preserves existing favorites
     const updatedFavorites = new Set(favoritedSites);
     let favoritesChanged = false;
-    
+
     // Check each site for is_saved property
     sites.forEach(site => {
       // If site has is_saved property and it's true
@@ -403,12 +400,11 @@ function ListView({
         favoritesChanged = true;
       }
     });
-    
+
     // Only update state if changes were made to avoid unnecessary renders
     if (favoritesChanged) {
-      console.log(`Updated favorites based on site.is_saved property: ${updatedFavorites.size} favorites`);
       setFavoritedSites(updatedFavorites);
-      
+
       // Optionally sync with localStorage cache
       try {
         const cacheObject: Record<string, boolean> = {};
@@ -646,20 +642,24 @@ function ListView({
             setLocationFilterType("city");
             setLocationValue("");
 
+            // Clear map coordinates
+            setMapCoordinates({ x: null, y: null, z: null });
+
             // Update URL to remove filter parameters
             const url = new URL(window.location.href);
             url.searchParams.delete("condition");
             url.searchParams.delete("sponsor");
             url.searchParams.delete("location_type");
             url.searchParams.delete("location_value");
+            url.searchParams.delete("x");
+            url.searchParams.delete("y");
+            url.searchParams.delete("z");
 
-            // Preserve search query and map coordinates
+            // Preserve search query if it exists
+            // (No need to modify the q parameter)
 
             // Actually update the URL in browser history
             window.history.replaceState({}, "", url.toString());
-            console.log(
-              `URL updated after clearing filters: ${url.toString()}`
-            );
 
             // Reset to first page
             setCurrentPage(0);
@@ -668,8 +668,8 @@ function ListView({
             setSites([]);
             setLoading(true);
 
-            // Fetch sites with cleared filters
-            fetchSites(0, pageSize, false);
+            // Fetch sites with cleared filters and WITHOUT map coordinates
+            fetchSites(0, pageSize, false, false);
 
             // Close filter drawer if on mobile
             if (showMobileFilters) {
@@ -687,6 +687,9 @@ function ListView({
             setSponsorFilter(localSponsor);
             setLocationFilterType(localLocationType);
             setLocationValue(localLocation);
+
+            // Clear search query when applying filters
+            setSearchQuery("");
 
             // Update URL parameters more comprehensively
             const url = new URL(window.location.href);
@@ -714,15 +717,11 @@ function ListView({
               url.searchParams.delete("location_value");
             }
 
-            // Preserve existing query parameter if present
-            const queryParam = url.searchParams.get("q");
-            if (!queryParam && searchQuery) {
-              url.searchParams.set("q", searchQuery);
-            }
+            // Remove the search query parameter when applying filters
+            url.searchParams.delete("q");
 
             // Actually update the URL in browser history
             window.history.replaceState({}, "", url.toString());
-            console.log(`URL updated with filter params: ${url.toString()}`);
 
             // Reset to first page when applying new filters
             setCurrentPage(0);
@@ -755,10 +754,6 @@ function ListView({
     }
 
     const handleListViewShown = () => {
-      console.log(
-        "ListView shown event triggered - loading data with URL parameters"
-      );
-
       // Get the current URL parameters
       const url = new URL(window.location.href);
 
@@ -770,13 +765,17 @@ function ListView({
         (url.searchParams.get("location_type") as "city" | "state" | "zip") ||
         "city";
       const locationValueParam = url.searchParams.get("location_value") || "";
-
-      console.log("URL parameters found:", {
-        q: queryParam,
-        condition: conditionParam,
-        sponsor: sponsorParam,
-        locationType: locationTypeParam,
-        locationValue: locationValueParam,
+      
+      // Extract map coordinates
+      const xParam = url.searchParams.get("x");
+      const yParam = url.searchParams.get("y");
+      const zParam = url.searchParams.get("z");
+      
+      // Update map coordinates state
+      setMapCoordinates({
+        x: xParam,
+        y: yParam,
+        z: zParam
       });
 
       // Update parent component state
@@ -817,8 +816,6 @@ function ListView({
       dataLoadedRef.current = true;
     };
 
-    console.log("Setting up listview-shown event listener");
-
     // Listen for the custom event
     window.addEventListener("listview-shown", handleListViewShown);
     eventHandlerAttachedRef.current = true;
@@ -832,7 +829,6 @@ function ListView({
   // Add event listener for when the modal is closed
   useEffect(() => {
     const handleMapViewShown = () => {
-      console.log("MapView shown event triggered - modal is being closed");
       // Reset the data loaded flag when modal is closed
       dataLoadedRef.current = false;
       isFetchingRef.current = false;
@@ -912,6 +908,7 @@ function ListView({
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top search NLQFilter */}
+        {/* Top search NLQFilter */}
         <div className="relative mb-4 bg-white z-10 rounded-[10px]">
           <NLQFilter
             searchQuery={searchQuery}
@@ -920,17 +917,40 @@ function ListView({
               setSearchQuery(query);
             }}
             onSubmit={(query) => {
-              // Similar implementation as setSearchQuery
+              // Update the search query
               setSearchQuery(query);
 
+              // Clear all filters when submitting a search query
+              setCondition("");
+              setSponsorFilter("");
+              setLocationFilterType("city");
+              setLocationValue("");
+
+              // Also clear the local filter state
+              setLocalCondition("");
+              setLocalSponsor("");
+              setLocalLocationType("city");
+              setLocalLocation("");
+
+              // Update URL parameters
               const url = new URL(window.location.href);
+
+              // Set or remove search query
               if (query) {
                 url.searchParams.set("q", query);
               } else {
                 url.searchParams.delete("q");
               }
+
+              // Clear all filter parameters
+              url.searchParams.delete("condition");
+              url.searchParams.delete("sponsor");
+              url.searchParams.delete("location_type");
+              url.searchParams.delete("location_value");
+
               window.history.replaceState({}, "", url.toString());
 
+              // Reset page and fetch with new query
               setCurrentPage(0);
               setSites([]);
               setLoading(true);
@@ -942,7 +962,35 @@ function ListView({
 
         {/* Main content area with scrolling */}
         <div className="flex-1 overflow-hidden flex flex-col px-4 pt-4 mt-2 md:mt-12">
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-1">
+            {/* Display map coordinates if available */}
+            {mapCoordinates.x && mapCoordinates.y && mapCoordinates.z && (
+              <div className="mb-4 px-2 md:px-0">
+                <div className="inline-flex items-center bg-purple-100 text-purple-800 rounded-md px-3 py-1 text-sm">
+                  <span>Map Area (x:{mapCoordinates.x.slice(0,4)}..., y:{mapCoordinates.y.slice(0,4)}..., z:{mapCoordinates.z})</span>
+                  <button
+                    className="ml-2 text-purple-800"
+                    onClick={() => {
+                      // Clear map coordinates
+                      setMapCoordinates({ x: null, y: null, z: null });
+                      
+                      // Update URL
+                      const url = new URL(window.location.href);
+                      url.searchParams.delete("x");
+                      url.searchParams.delete("y");
+                      url.searchParams.delete("z");
+                      window.history.replaceState({}, "", url.toString());
+                      
+                      // Refetch without coordinates
+                      fetchSites(currentPage, pageSize, true, false);
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Active filters - Update to use the correct filter props */}
             {locationValue && locationFilterType === "state" && (
               <div className="mb-4 px-2 md:px-0">
@@ -1405,21 +1453,6 @@ function ListView({
                         </svg>
                       </button>
                     </div>
-
-                    {/* Actively Recruiting Ribbon - Adjusted for mobile */}
-                    {site.activelyRecruiting && (
-                      <div
-                        className="absolute right-0 md:right-20 lg:right-28 top-0"
-                        style={{ zIndex: 9 }}
-                      >
-                        <div
-                          className="bg-orange-600 text-white text-label-xs text-bold px-3 py-2 mr-0 rounded-bl-lg rounded-br-lg h-[23px] flex items-center"
-                          style={{ padding: "8px 12px" }}
-                        >
-                          Actively Recruiting
-                        </div>
-                      </div>
-                    )}
 
                     {/* Expanded details - only shown when card is expanded */}
                     {expandedCards.includes(index) && (

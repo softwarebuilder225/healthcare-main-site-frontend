@@ -240,7 +240,6 @@ const GetInTouch = () => {
         data = await response.json();
       } else {
         const text = await response.text();
-        console.log("Response text:", text);
         data = { message: text };
       }
 
