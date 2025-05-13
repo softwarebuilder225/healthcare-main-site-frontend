@@ -325,6 +325,8 @@ const createPopupContent = (
   // Default value for feature.properties.x
   const defaultX = "0,0,0,0";
 
+  console.log('GGGGGGGGGGGGG', feature.properties)
+
   // Split the string and provide default values if necessary
   const values = (feature.properties.x || defaultX).split(",");
 
@@ -339,12 +341,6 @@ const createPopupContent = (
     <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50" data-facility-id="${siteId}" data-facility-name="${name}" data-kitsa-id="${kitsaId}" onclick="window.openFacilityModal('${siteId}', '${name}', ${featureProperties})">
       <div class="relative w-full h-32 overflow-hidden rounded-t-2xl">
         <img src="/images/FeaturedSites/sites-1.png" alt="${name}" class="w-full h-full object-cover" />
-        ${feature.properties.r &&
-    feature.properties.r !== "Unknown" &&
-    `<div class="absolute top-3 left-3 bg-orange-600 text-white text-xs font-bold px-2 py-1 rounded-lg flex items-center h-6">
-            ${feature.properties.r === "Recruiting" ? "Actively Recruiting" : feature.properties.r}
-          </div>`
-    }
         <div class="absolute top-3 right-3 flex gap-2 items-center h-6">
           <button class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer shadow transition-all hover:bg-gray-50 hover:scale-105 favorite-button" data-facility-id="${siteId}" data-user-id="${userId || 0
     }" onclick="window.toggleFacilityFavorite('${siteId}', event)"

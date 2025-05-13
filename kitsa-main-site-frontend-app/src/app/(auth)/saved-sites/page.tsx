@@ -23,7 +23,6 @@ interface SiteProps {
   image?: string;
   activeTrials?: number;
   totalTrials?: number;
-  activelyRecruiting?: boolean;
   conditions?: string[];
   sponsors?: string[];
   email?: string;
@@ -205,7 +204,6 @@ export default function SavedSitesPage() {
             image: "/images/FeaturedSites/sites-1.png", // Default image
             activeTrials: statistics.active_trials_count || 0,
             totalTrials: statistics.total_trials_count || 0,
-            activelyRecruiting: statistics.recruitment_status === "Recruiting",
             conditions: statistics.conditions || [],
             sponsors: statistics.sponsors || [],
             email: siteData.email,
@@ -724,7 +722,7 @@ export default function SavedSitesPage() {
             </div>
 
             {/* Site cards - This is the scrollable container */}
-            <div 
+            <div
               className="overflow-y-auto flex-1 pr-4 md:pr-0 pb-4"
               style={{
                 scrollBehavior: 'smooth',
@@ -1048,45 +1046,6 @@ export default function SavedSitesPage() {
                           </svg>
                         </button>
                       </div>
-
-                      {/* Recruitment Status Badge */}
-                      {site.recruitment_status && site.recruitment_status !== "Unknown" && (
-                        <div className="absolute right-0 md:right-20 lg:right-28 top-0 z-10">
-                          <div
-                            className={`text-white text-label-xs text-bold px-3 py-2 mr-0 rounded-bl-lg rounded-br-lg h-[23px] flex items-center ${site.recruitment_status === "Recruiting"
-                              ? "bg-orange-600"
-                              : site.recruitment_status === "Not Recruiting"
-                                ? "bg-gray-600"
-                                : site.recruitment_status === "Completed"
-                                  ? "bg-blue-600"
-                                  : site.recruitment_status === "Withdrawn"
-                                    ? "bg-red-600"
-                                    : site.recruitment_status === "Suspended"
-                                      ? "bg-yellow-600"
-                                      : site.recruitment_status === "Terminated"
-                                        ? "bg-red-700"
-                                        : "bg-orange-600"
-                              }`}
-                            style={{ padding: "8px 12px" }}
-                          >
-                            {site.recruitment_status === "Recruiting"
-                              ? "Actively Recruiting"
-                              : site.recruitment_status}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Actively Recruiting Ribbon - if no recruitment_status */}
-                      {site.activelyRecruiting && !site.recruitment_status && (
-                        <div className="absolute right-0 md:right-20 lg:right-28 top-0 z-10">
-                          <div
-                            className="bg-orange-600 text-white text-label-xs text-bold px-3 py-2 mr-0 rounded-bl-lg rounded-br-lg h-[23px] flex items-center"
-                            style={{ padding: "8px 12px" }}
-                          >
-                            Actively Recruiting
-                          </div>
-                        </div>
-                      )}
 
                       {/* Expanded details - only shown when card is expanded */}
                       {expandedCards.includes(index) && (

@@ -1428,21 +1428,6 @@ function ListView({
                       </button>
                     </div>
 
-                    {/* Actively Recruiting Ribbon - Adjusted for mobile */}
-                    {site.activelyRecruiting && (
-                      <div
-                        className="absolute right-0 md:right-20 lg:right-28 top-0"
-                        style={{ zIndex: 9 }}
-                      >
-                        <div
-                          className="bg-orange-600 text-white text-label-xs text-bold px-3 py-2 mr-0 rounded-bl-lg rounded-br-lg h-[23px] flex items-center"
-                          style={{ padding: "8px 12px" }}
-                        >
-                          Actively Recruiting
-                        </div>
-                      </div>
-                    )}
-
                     {/* Expanded details - only shown when card is expanded */}
                     {expandedCards.includes(index) && (
                       <div className="px-3 md:px-4 pb-4 pt-2 border-t border-gray-100">
