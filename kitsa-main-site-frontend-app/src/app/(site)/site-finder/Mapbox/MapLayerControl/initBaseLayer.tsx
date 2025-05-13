@@ -156,12 +156,12 @@ if (typeof window !== "undefined") {
     }
 
     // Extract the Kitsa ID from the feature properties if available using key 'k'
-    const kitsaId = facilityData.k || facilityId;
+    const profileId = facilityData.p || facilityId;
 
     // Store Kitsa ID in the facility data for the modal
     const enhancedFacilityData = {
       ...facilityData,
-      kitsa_id: kitsaId,
+      profile_id: profileId,
     };
 
     // Pass all data to the modal

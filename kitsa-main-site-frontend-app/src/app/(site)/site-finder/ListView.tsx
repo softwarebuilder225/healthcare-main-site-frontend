@@ -858,7 +858,7 @@ function ListView({
     setSelectedSiteId(site.id);
     setSelectedSiteName(site.name);
     setSelectedSiteData({
-      kitsa_id: site.kitsa_id || site.id,
+      profile_id: site.profile_id || site.id,
       // Add any other data you want to pass to the modal
       name: site.name,
       address: site.address,
