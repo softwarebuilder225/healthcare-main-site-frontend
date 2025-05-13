@@ -634,7 +634,6 @@ const Mapbox = ({
     
     // Handle error case
     const handleError = (e: any) => {
-      console.error("Map error:", e);
       clearAllLoadingStates();
       
       // Also restore search button after error
