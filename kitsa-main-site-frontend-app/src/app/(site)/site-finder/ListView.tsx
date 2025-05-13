@@ -96,7 +96,6 @@ function ListView({
         });
 
         setFavoritedSites(favorites);
-        console.log(`Loaded ${favorites.size} cached favorites`);
       }
     } catch (e) {
       console.warn("Error loading favorites from localStorage:", e);
@@ -251,11 +250,9 @@ function ListView({
   const fetchSites = async (page = currentPage, limit = pageSize, isFilter = true, includeMapCoords = true) => {
     // Prevent concurrent fetches
     if (isFetchingRef.current) {
-      console.log("Already fetching, skipping duplicate call");
       return;
     }
 
-    console.log("fetchSites called with page:", page, "limit:", limit);
     isFetchingRef.current = true;
     setLoading(true);
 
@@ -276,7 +273,6 @@ function ListView({
         params.append("z", mapCoordinates.z);
         params.append("x", mapCoordinates.x);
         params.append("y", mapCoordinates.y);
-        console.log(`Including map coordinates: z=${mapCoordinates.z}, x=${mapCoordinates.x}, y=${mapCoordinates.y}`);
       }
 
       // Get current filter values from URL or component state
@@ -297,40 +293,33 @@ function ListView({
       // Add search query if it exists
       if (currentQuery) {
         params.append("nlq", currentQuery);
-        console.log("Adding search query:", currentQuery);
       }
 
       if (isFilter) {
         // Add condition if it exists
         if (currentCondition) {
           params.append("conditions", currentCondition);
-          console.log("Adding condition:", currentCondition);
         }
 
         // Add sponsor if it exists
         if (currentSponsor) {
           params.append("sponsors", currentSponsor);
-          console.log("Adding sponsor:", currentSponsor);
         }
 
         // Add location filters if they exist
         if (currentLocationValue) {
           if (currentLocationType === "city") {
             params.append("city", currentLocationValue);
-            console.log("Adding city:", currentLocationValue);
           } else if (currentLocationType === "state") {
             params.append("state", currentLocationValue);
-            console.log("Adding state:", currentLocationValue);
           } else if (currentLocationType === "zip") {
             params.append("zip", currentLocationValue);
-            console.log("Adding zip:", currentLocationValue);
           }
         }
       }
 
       // Complete the API URL
       const apiUrl = `/api/site/list?${params.toString()}`;
-      console.log("Fetching sites with URL:", apiUrl);
 
       // Make API request
       const response = await fetch(apiUrl);
@@ -342,12 +331,9 @@ function ListView({
       }
 
       const result = await response.json();
-      console.log("API response:", result);
 
       // Check if the request was successful (note: API returns lowercase "success", not "SUCCESS")
       if (result.status === "success" && result.data) {
-        console.log("API returned data:", result.data);
-
         // FIX: Handle different possible API response structures
         if (Array.isArray(result.data)) {
           // If result.data is directly an array of sites
@@ -386,7 +372,6 @@ function ListView({
       // Mark that data has been loaded so future fetches won't include map coordinates
       if (!dataLoadedRef.current) {
         dataLoadedRef.current = true;
-        console.log("Initial data loaded, future requests won't include map coordinates");
       }
     }
   };
@@ -418,7 +403,6 @@ function ListView({
 
     // Only update state if changes were made to avoid unnecessary renders
     if (favoritesChanged) {
-      console.log(`Updated favorites based on site.is_saved property: ${updatedFavorites.size} favorites`);
       setFavoritedSites(updatedFavorites);
 
       // Optionally sync with localStorage cache
@@ -676,7 +660,6 @@ function ListView({
 
             // Actually update the URL in browser history
             window.history.replaceState({}, "", url.toString());
-            console.log(`URL updated after clearing filters: ${url.toString()}`);
 
             // Reset to first page
             setCurrentPage(0);
@@ -739,7 +722,6 @@ function ListView({
 
             // Actually update the URL in browser history
             window.history.replaceState({}, "", url.toString());
-            console.log(`URL updated with filter params: ${url.toString()}`);
 
             // Reset to first page when applying new filters
             setCurrentPage(0);
@@ -772,10 +754,6 @@ function ListView({
     }
 
     const handleListViewShown = () => {
-      console.log(
-        "ListView shown event triggered - loading data with URL parameters"
-      );
-
       // Get the current URL parameters
       const url = new URL(window.location.href);
 
@@ -795,17 +773,6 @@ function ListView({
       
       // Update map coordinates state
       setMapCoordinates({
-        x: xParam,
-        y: yParam,
-        z: zParam
-      });
-
-      console.log("URL parameters found:", {
-        q: queryParam,
-        condition: conditionParam,
-        sponsor: sponsorParam,
-        locationType: locationTypeParam,
-        locationValue: locationValueParam,
         x: xParam,
         y: yParam,
         z: zParam
@@ -862,7 +829,6 @@ function ListView({
   // Add event listener for when the modal is closed
   useEffect(() => {
     const handleMapViewShown = () => {
-      console.log("MapView shown event triggered - modal is being closed");
       // Reset the data loaded flag when modal is closed
       dataLoadedRef.current = false;
       isFetchingRef.current = false;

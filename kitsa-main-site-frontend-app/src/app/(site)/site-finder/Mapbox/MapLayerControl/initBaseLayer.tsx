@@ -325,8 +325,6 @@ const createPopupContent = (
   // Default value for feature.properties.x
   const defaultX = "0,0,0,0";
 
-  console.log('GGGGGGGGGGGGG', feature.properties)
-
   // Split the string and provide default values if necessary
   const values = (feature.properties.x || defaultX).split(",");
 

@@ -154,7 +154,6 @@ export default function SiteAgentPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Submitted query:", query);
     // Handle query submission logic here
     setQuery("");
   };

@@ -30,8 +30,6 @@ const NLQFilter = ({
   const handleSearch = () => {
     if (!searchQuery.trim()) return;
 
-    console.log("Searching with NLQ:", { searchQuery });
-
     // Close the filter drawer
     setFilterDrawerOpen(false);
     

@@ -128,39 +128,32 @@ export default function SavedSitesPage() {
       // Add search query if it exists
       if (searchQuery) {
         params.append("q", searchQuery);
-        console.log("Adding search query:", searchQuery);
       }
 
       // Add condition if it exists
       if (condition) {
         params.append("condition", condition);
-        console.log("Adding condition:", condition);
       }
 
       // Add sponsor if it exists
       if (sponsorFilter) {
         params.append("sponsor", sponsorFilter);
-        console.log("Adding sponsor:", sponsorFilter);
       }
 
       // Add location filters if they exist
       if (locationValue) {
         if (locationFilterType === "city") {
           params.append("city", locationValue);
-          console.log("Adding city:", locationValue);
         } else if (locationFilterType === "state") {
           params.append("state", locationValue);
-          console.log("Adding state:", locationValue);
         } else if (locationFilterType === "zip") {
           params.append("zip", locationValue);
-          console.log("Adding zip:", locationValue);
         }
       }
 
       // Add recruitment status if it exists
       if (recruitmentStatus) {
         params.append("recruitment_status", recruitmentStatus);
-        console.log("Adding recruitment status:", recruitmentStatus);
       }
 
       const response = await fetch(
