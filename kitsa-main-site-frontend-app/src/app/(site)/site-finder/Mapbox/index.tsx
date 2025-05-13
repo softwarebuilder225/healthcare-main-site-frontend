@@ -58,6 +58,9 @@ const Mapbox = ({
   const [mapLoaded, setMapLoaded] = useState<boolean>(false);
   const [selectedLayer, setSelectedLayer] = useState<string | null>(null);
   
+  // NEW: Add filter metadata state
+  const [filterMetadata, setFilterMetadata] = useState<any>(null);
+  
   // UI State
   const [loadingState, setLoadingState] = useState({
     isLoadingFacilityData: false,
@@ -82,6 +85,51 @@ const Mapbox = ({
   const handleOpenDrawer = useCallback(() => {
     setDrawerOpen(true);
   }, [setDrawerOpen]);
+
+  // NEW: Add function to fetch filter metadata
+  const fetchFilterMetadata = useCallback(async (endpoint: string) => {
+    try {
+      // Extract the base URL and query parameters
+      const originalUrl = new URL(endpoint.replace(/{z}\/{x}\/{y}\.pbf/, ""), window.location.origin);
+      
+      // Keep just the query parameters
+      const filterEndpoint = `/api/site/filter-metadata${originalUrl.search}`;
+      
+      console.log("Fetching filter metadata from:", filterEndpoint);
+      
+      const response = await fetch(filterEndpoint, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+        },
+        cache: 'no-cache'
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Failed to fetch filter metadata: ${response.status}`);
+      }
+      
+      // Parse the response JSON
+      const data = await response.json();
+      
+      // Check if we received filter metadata
+      if (data && data.filters) {
+        console.log("Received filter metadata:", data.filters);
+        setFilterMetadata(data.filters);
+        
+        // Optionally dispatch an event with the filter metadata
+        window.dispatchEvent(new CustomEvent('filter-metadata-updated', {
+          detail: data.filters
+        }));
+      } else {
+        console.log("No filter metadata available in response");
+        setFilterMetadata(null);
+      }
+    } catch (error) {
+      console.error("Error fetching filter metadata:", error);
+      setFilterMetadata(null);
+    }
+  }, []);
 
   // This is the critical function we need to update
   const handleSearchArea = useCallback(() => {
@@ -190,6 +238,9 @@ const Mapbox = ({
         forceRefresh // Pass the forceRefresh flag to initBaseLayer
       );
 
+      // NEW: Fetch filter metadata
+      await fetchFilterMetadata(tileEndpoint);
+
       // Ensure layer visibility
       setTimeout(() => {
         if (mapRef.current && (mapRef.current as mapboxgl.Map).getLayer("base_layer")) {
@@ -210,7 +261,7 @@ const Mapbox = ({
         isExplicitSearch: forceRefresh ? false : prev.isExplicitSearch
       }));
     }
-  }, [vectorTileEndpoint, vectorTileSourceLayer, user, token, loadingState.isLoadingFacilityData]);
+  }, [vectorTileEndpoint, vectorTileSourceLayer, user, token, loadingState.isLoadingFacilityData, fetchFilterMetadata]);
 
   const handleLayerToggle = useCallback((layer: string | null) => {
     setSelectedLayer(layer);
@@ -654,7 +705,15 @@ const Mapbox = ({
         selectedCancerType={selectedCancerType}
         setSelectedCancerType={setSelectedCancerType}
         layerControls={layerControlsRef.current}
+        filterMetadata={filterMetadata} // Pass filter metadata to the control panel
       />
+      
+      {/* Results count display */}
+      {filterMetadata && filterMetadata.total_count !== undefined && (
+        <div className="absolute bottom-4 left-4 bg-white dark:bg-gray-800 px-3 py-2 rounded-lg shadow-md z-40 text-sm font-medium text-gray-700 dark:text-gray-200">
+          {filterMetadata.total_count.toLocaleString()} sites found
+        </div>
+      )}
     </div>
   );
 };

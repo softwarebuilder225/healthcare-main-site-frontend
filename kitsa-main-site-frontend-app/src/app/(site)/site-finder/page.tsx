@@ -379,6 +379,7 @@ function SiteFinder() {
 
   // Modify the handleQuerySearchSubmit function to update both state and URL
   const handleQuerySearchSubmit = (query: string) => {
+    console.log('"Submitting NLQ search:", query);')
     // Don't do anything if the query is empty
     if (!query.trim()) {
       return;

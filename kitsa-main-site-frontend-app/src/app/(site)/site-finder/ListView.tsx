@@ -186,14 +186,6 @@ function ListView({
 
   // Add useEffect to populate form fields from URL parameters when ListView opens
   useEffect(() => {
-    console.log("ListView mounted with filter props:", {
-      searchQuery,
-      condition,
-      sponsorFilter,
-      locationFilterType,
-      locationValue,
-    });
-
     // Get the current URL parameters to ensure we have the most up-to-date values
     const url = new URL(window.location.href);
     const conditionParam = url.searchParams.get("condition") || condition;
@@ -824,8 +816,6 @@ function ListView({
       // Mark that we've loaded data
       dataLoadedRef.current = true;
     };
-
-    console.log("Setting up listview-shown event listener");
 
     // Listen for the custom event
     window.addEventListener("listview-shown", handleListViewShown);

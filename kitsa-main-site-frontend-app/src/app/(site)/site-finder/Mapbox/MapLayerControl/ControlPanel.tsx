@@ -21,6 +21,7 @@ const MapLayerControlPanel = ({
   selectedCancerType,
   setSelectedCancerType,
   layerControls,
+  filterMetadata, // NEW: Added filter metadata prop
 }: MapLayerControlPanelProps) => {
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
@@ -274,6 +275,38 @@ const MapLayerControlPanel = ({
     };
   }, []);
 
+  // NEW: Update condition and sponsor from filter metadata when it changes
+  useEffect(() => {
+    if (filterMetadata) {
+      // If there are applied filters in the metadata, update the filter inputs
+      if (filterMetadata.applied_filters) {
+        const { applied_filters } = filterMetadata;
+        
+        // Update condition if it exists in applied filters
+        if (applied_filters.conditions) {
+          setCondition(applied_filters.conditions);
+        }
+        
+        // Update sponsor if it exists in applied filters
+        if (applied_filters.sponsors) {
+          setSponsor(applied_filters.sponsors);
+        }
+        
+        // Update location filter if it exists
+        if (applied_filters.city) {
+          setLocationFilterType('city');
+          setLocationValue(applied_filters.city);
+        } else if (applied_filters.state) {
+          setLocationFilterType('state');
+          setLocationValue(applied_filters.state);
+        } else if (applied_filters.zip) {
+          setLocationFilterType('zip');
+          setLocationValue(applied_filters.zip);
+        }
+      }
+    }
+  }, [filterMetadata]);
+
   const applyFilter = () => {
     // Apply the selected filters
     const filterData: any = {};
@@ -347,7 +380,7 @@ const MapLayerControlPanel = ({
   useEffect(() => {
     const handleApplyFilters = (event: CustomEvent) => {
       const filterData = event.detail;
-      console.log("ListView received filter data:", filterData);
+      console.log("Map Filter received filter data:", filterData);
       
       // Update local state based on the received filters
       if (filterData.conditions) {
@@ -395,23 +428,37 @@ const MapLayerControlPanel = ({
     };
   }, []);
 
+  // NEW: Helper function to check if there are active filters
+  const hasActiveFilters = () => {
+    return condition.trim() !== "" || sponsor.trim() !== "" || locationValue.trim() !== "";
+  };
+
+  // NEW: Helper function to get the number of active filters
+  const getActiveFiltersCount = () => {
+    let count = 0;
+    if (condition.trim() !== "") count++;
+    if (sponsor.trim() !== "") count++;
+    if (locationValue.trim() !== "") count++;
+    return count;
+  };
+
   return (
     <div
       className="absolute top-10 md:top-2.5 left-2.5 flex flex-col gap-2 z-40"
       style={{ zIndex: 999 }}
     >
-      {/* Filters button */}
+      {/* Filters button with active filters indicator */}
       <div ref={filterDropdownRef}>
         <button
           onClick={toggleFilters}
           className={`px-3 py-2 mb-2 bg-white dark:bg-gray-700 rounded-[10px] w-[132px] flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition-all shadow-md ${
             !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-          }`}
+          } ${hasActiveFilters() ? "border-blue-500 border" : "border border-transparent"}`}
           disabled={!mapLoaded || isLayerLoading}
         >
           {/* Hamburger Icon - 24x24px */}
           <svg
-            className="h-5 w-5 text-gray-700 dark:text-gray-200"
+            className={`h-5 w-5 ${hasActiveFilters() ? "text-blue-500" : "text-gray-700 dark:text-gray-200"}`}
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
             fill="none"
@@ -424,8 +471,13 @@ const MapLayerControlPanel = ({
             <line x1="4" y1="12" x2="20" y2="12"></line>
             <line x1="4" y1="18" x2="20" y2="18"></line>
           </svg>
-          <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+          <span className={`text-sm font-medium ${hasActiveFilters() ? "text-blue-500" : "text-gray-700 dark:text-gray-200"}`}>
             Filters
+            {hasActiveFilters() && (
+              <span className="ml-1 inline-flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-blue-500 rounded-full">
+                {getActiveFiltersCount()}
+              </span>
+            )}
           </span>
         </button>
 
@@ -440,9 +492,74 @@ const MapLayerControlPanel = ({
         >
           <div className="p-3">
             {/* Search Filters Section */}
-            <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 px-2 mb-3">
-              Search Filters
-            </h4>
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 px-2">
+                Search Filters
+              </h4>
+              
+              {/* NEW: Active Filters Count */}
+              {hasActiveFilters() && (
+                <span className="inline-flex items-center justify-center px-2 py-1 text-xs font-medium text-blue-600 bg-blue-100 rounded-full dark:bg-blue-900 dark:text-blue-200">
+                  {getActiveFiltersCount()} active
+                </span>
+              )}
+            </div>
+
+            {/* NEW: Applied Filters Display */}
+            {filterMetadata && filterMetadata.applied_filters && (
+              <div className="mb-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3">
+                <h5 className="text-xs font-medium text-gray-600 dark:text-gray-300 mb-2">
+                  Applied Filters
+                </h5>
+                <div className="flex flex-wrap gap-2">
+                  {filterMetadata.applied_filters.conditions && (
+                    <div className="flex items-center bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 text-xs font-medium px-2 py-1 rounded-full">
+                      <span className="truncate max-w-[150px]">
+                        {filterMetadata.applied_filters.conditions}
+                      </span>
+                    </div>
+                  )}
+                  {filterMetadata.applied_filters.sponsors && (
+                    <div className="flex items-center bg-green-100 dark:bg-green-900/60 text-green-800 dark:text-green-200 text-xs font-medium px-2 py-1 rounded-full">
+                      <span className="truncate max-w-[150px]">
+                        {filterMetadata.applied_filters.sponsors}
+                      </span>
+                    </div>
+                  )}
+                  {filterMetadata.applied_filters.city && (
+                    <div className="flex items-center bg-purple-100 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200 text-xs font-medium px-2 py-1 rounded-full">
+                      <span>City: </span>
+                      <span className="truncate max-w-[120px] ml-1">
+                        {filterMetadata.applied_filters.city}
+                      </span>
+                    </div>
+                  )}
+                  {filterMetadata.applied_filters.state && (
+                    <div className="flex items-center bg-purple-100 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200 text-xs font-medium px-2 py-1 rounded-full">
+                      <span>State: </span>
+                      <span className="truncate max-w-[120px] ml-1">
+                        {filterMetadata.applied_filters.state}
+                      </span>
+                    </div>
+                  )}
+                  {filterMetadata.applied_filters.zip && (
+                    <div className="flex items-center bg-purple-100 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200 text-xs font-medium px-2 py-1 rounded-full">
+                      <span>ZIP: </span>
+                      <span className="truncate max-w-[120px] ml-1">
+                        {filterMetadata.applied_filters.zip}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                
+                {/* Result count if available */}
+                {filterMetadata.total_count !== undefined && (
+                  <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                    Found {filterMetadata.total_count.toLocaleString()} sites
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Condition Input */}
             <div className="mb-3">
@@ -497,12 +614,12 @@ const MapLayerControlPanel = ({
           onClick={toggleDataLayers}
           className={`px-3 py-2 mb-2 bg-white dark:bg-gray-700 rounded-[10px] w-33 flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none transition-all shadow-md ${
             !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-          }`}
+          } ${selectedLayer ? "border-blue-500 border" : "border border-transparent"}`}
           disabled={!mapLoaded || isLayerLoading}
         >
           {/* Layers Icon */}
           <svg
-            className="h-5 w-5 text-gray-700 dark:text-gray-200"
+            className={`h-5 w-5 ${selectedLayer ? "text-blue-500" : "text-gray-700 dark:text-gray-200"}`}
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
             fill="none"
@@ -515,7 +632,7 @@ const MapLayerControlPanel = ({
             <polyline points="2 17 12 22 22 17"></polyline>
             <polyline points="2 12 12 17 22 12"></polyline>
           </svg>
-          <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+          <span className={`text-sm font-medium ${selectedLayer ? "text-blue-500" : "text-gray-700 dark:text-gray-200"}`}>
             Data Layers
           </span>
         </button>
