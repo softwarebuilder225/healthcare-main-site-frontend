@@ -10,7 +10,6 @@ import initMap from "./InitMap";
 import dataLayers from "./MapLayerControl/dataLayers";
 import MapLayerControlPanel from "./MapLayerControl/ControlPanel";
 import initBaseLayer from "./MapLayerControl/initBaseLayer";
-import MapLoadingOverlay from "./MapLoadingOverlay";
 import {
   getGeocoder,
   isGeocoderAttachedToMap,
@@ -957,15 +956,6 @@ const Mapbox = ({
         ref={mapContainerRef}
         className="map-container absolute top-0 w-full"
       />
-      
-      {/* Use global loading overlay only for initial loading */}
-      {loadingState.isAnyLoading && loadingState.loadingType === "initial" && (
-        <MapLoadingOverlay 
-          isVisible={true}
-          loadingType="initial"
-          message="Loading map data..."
-        />
-      )}
       
       {/* Search this area button with inline loading state */}
       {(showSearchAreaButton || loadingState.isAreaSearchLoading) && (
