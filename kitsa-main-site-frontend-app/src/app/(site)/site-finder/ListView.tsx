@@ -4,7 +4,6 @@ import Image from "next/image";
 import NLQFilter from "./NLQFilter";
 import ChipItems from "@/components/SharedComponent/ChipItems";
 import { toast } from "react-toastify";
-import Loader from "@/components/Common/Loader";
 import SiteCardDetailModal from "./Mapbox/MapLayerControl/SiteCardDetailModal";
 
 interface ListViewProps {
@@ -276,7 +275,7 @@ function ListView({
           console.log(`Including map coordinates: z=${z}, x=${x}, y=${y}`);
         }
       }
-      
+
       // Get current filter values from URL or component state
       const currentQuery = url.searchParams.get("q") || searchQuery;
       const currentCondition =
@@ -380,7 +379,7 @@ function ListView({
     } finally {
       setLoading(false);
       isFetchingRef.current = false;
-      
+
       // Mark that data has been loaded so future fetches won't include map coordinates
       if (!dataLoadedRef.current) {
         dataLoadedRef.current = true;
@@ -400,11 +399,11 @@ function ListView({
   useEffect(() => {
     // Skip if no sites or during loading
     if (!sites.length || loading) return;
-    
+
     // Create a new Set that preserves existing favorites
     const updatedFavorites = new Set(favoritedSites);
     let favoritesChanged = false;
-    
+
     // Check each site for is_saved property
     sites.forEach(site => {
       // If site has is_saved property and it's true
@@ -413,12 +412,12 @@ function ListView({
         favoritesChanged = true;
       }
     });
-    
+
     // Only update state if changes were made to avoid unnecessary renders
     if (favoritesChanged) {
       console.log(`Updated favorites based on site.is_saved property: ${updatedFavorites.size} favorites`);
       setFavoritedSites(updatedFavorites);
-      
+
       // Optionally sync with localStorage cache
       try {
         const cacheObject: Record<string, boolean> = {};
@@ -663,13 +662,12 @@ function ListView({
             url.searchParams.delete("location_type");
             url.searchParams.delete("location_value");
 
-            // Preserve search query and map coordinates
+            // Preserve search query if it exists
+            // (No need to modify the q parameter)
 
             // Actually update the URL in browser history
             window.history.replaceState({}, "", url.toString());
-            console.log(
-              `URL updated after clearing filters: ${url.toString()}`
-            );
+            console.log(`URL updated after clearing filters: ${url.toString()}`);
 
             // Reset to first page
             setCurrentPage(0);
@@ -698,6 +696,9 @@ function ListView({
             setLocationFilterType(localLocationType);
             setLocationValue(localLocation);
 
+            // Clear search query when applying filters
+            setSearchQuery("");
+
             // Update URL parameters more comprehensively
             const url = new URL(window.location.href);
 
@@ -724,11 +725,8 @@ function ListView({
               url.searchParams.delete("location_value");
             }
 
-            // Preserve existing query parameter if present
-            const queryParam = url.searchParams.get("q");
-            if (!queryParam && searchQuery) {
-              url.searchParams.set("q", searchQuery);
-            }
+            // Remove the search query parameter when applying filters
+            url.searchParams.delete("q");
 
             // Actually update the URL in browser history
             window.history.replaceState({}, "", url.toString());
@@ -922,6 +920,7 @@ function ListView({
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top search NLQFilter */}
+        {/* Top search NLQFilter */}
         <div className="relative mb-4 bg-white z-10 rounded-[10px]">
           <NLQFilter
             searchQuery={searchQuery}
@@ -930,17 +929,40 @@ function ListView({
               setSearchQuery(query);
             }}
             onSubmit={(query) => {
-              // Similar implementation as setSearchQuery
+              // Update the search query
               setSearchQuery(query);
 
+              // Clear all filters when submitting a search query
+              setCondition("");
+              setSponsorFilter("");
+              setLocationFilterType("city");
+              setLocationValue("");
+
+              // Also clear the local filter state
+              setLocalCondition("");
+              setLocalSponsor("");
+              setLocalLocationType("city");
+              setLocalLocation("");
+
+              // Update URL parameters
               const url = new URL(window.location.href);
+
+              // Set or remove search query
               if (query) {
                 url.searchParams.set("q", query);
               } else {
                 url.searchParams.delete("q");
               }
+
+              // Clear all filter parameters
+              url.searchParams.delete("condition");
+              url.searchParams.delete("sponsor");
+              url.searchParams.delete("location_type");
+              url.searchParams.delete("location_value");
+
               window.history.replaceState({}, "", url.toString());
 
+              // Reset page and fetch with new query
               setCurrentPage(0);
               setSites([]);
               setLoading(true);
