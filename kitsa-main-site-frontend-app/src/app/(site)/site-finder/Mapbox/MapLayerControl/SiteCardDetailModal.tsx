@@ -15,7 +15,6 @@ interface SiteCardDetailModalProps {
   onClose: () => void;
   facilityId?: string | number;
   facilityName?: string;
-  facilityData?: any;
 }
 
 const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
@@ -23,7 +22,6 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   onClose,
   facilityId,
   facilityName,
-  facilityData = {},
 }) => {
   // Add state for loading and site data
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -118,10 +116,35 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     if (!isOpen) return;
 
     // Get Profile ID from facility data, or fall back to facilityId
-    const profileId =
-      facilityData?.profile_id || facilityData?.id || facilityId;
+    const profileId = facilityId;
+    if (profileId) {
     fetchSiteDetails(profileId);
-  }, [isOpen, facilityData, facilityId]);
+    }
+  }, [isOpen, facilityId]);
+
+  // useEffect(() => {
+  //   // When modal opens, update URL with profile_id
+  //   if (isOpen && facilityId) {
+  //     const profileId = facilityId;
+  //     const url = new URL(window.location.href);
+
+  //     // Set the ID parameter
+  //     url.searchParams.set("id", String(profileId));
+
+  //     // Update URL without page reload
+  //     window.history.replaceState({}, "", url.toString());
+  //   }
+
+  //   // When modal closes, remove the ID parameter
+  //   return () => {
+  //     if (isOpen) {
+  //       // Only run on unmount if it was previously open
+  //       const url = new URL(window.location.href);
+  //       url.searchParams.delete("id");
+  //       window.history.replaceState({}, "", url.toString());
+  //     }
+  //   };
+  // }, [isOpen, facilityId]);
 
   // Check if site is favorited on load
   useEffect(() => {
@@ -382,10 +405,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                       setError(null);
 
                       // Call fetchSiteDetails again
-                      const profileId =
-                        facilityData?.profile_id ||
-                        facilityData?.id ||
-                        facilityId;
+                      const profileId = facilityId;
                       if (profileId) {
                         fetchSiteDetails(profileId);
                       }
@@ -904,7 +924,16 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                     {trial.central_contacts &&
                                     trial.central_contacts.length > 0 ? (
                                       <ChipItems
-                                        items={trial.central_contacts}
+                                        items={
+                                          // Make sure we're passing an array of strings, not objects
+                                          trial.central_contacts.map(
+                                            (contact: any) =>
+                                              typeof contact === "string"
+                                                ? contact
+                                                : contact.name ||
+                                                  "Unknown Contact"
+                                          )
+                                        }
                                         chipColor={"sponsor"}
                                       />
                                     ) : (
@@ -920,7 +949,16 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                     {trial.investigators &&
                                     trial.investigators.length > 0 ? (
                                       <ChipItems
-                                        items={trial.investigators}
+                                        items={
+                                          // Make sure we're passing an array of strings, not objects
+                                          trial.investigators.map(
+                                            (investigator: any) =>
+                                              typeof investigator === "string"
+                                                ? investigator
+                                                : investigator.name ||
+                                                  "Unknown Investigator"
+                                          )
+                                        }
                                         chipColor={"sponsor"}
                                       />
                                     ) : (

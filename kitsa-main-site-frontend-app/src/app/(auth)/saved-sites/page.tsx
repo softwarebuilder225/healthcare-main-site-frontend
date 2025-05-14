@@ -1309,7 +1309,6 @@ export default function SavedSitesPage() {
         onClose={() => setIsModalOpen(false)}
         facilityId={selectedSiteId || undefined}
         facilityName={selectedSiteName}
-        facilityData={selectedSiteData}
       />
     </RequireAuth>
   );

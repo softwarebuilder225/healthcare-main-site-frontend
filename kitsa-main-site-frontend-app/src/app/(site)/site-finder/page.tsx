@@ -6,6 +6,7 @@ import { LayerData } from "@/types/sitefinder";
 import InfoPanel from "./InfoPanel";
 import NLQFilter from "./NLQFilter";
 import ListView from "./ListView";
+import SiteCardDetailModal from "./Mapbox/MapLayerControl/SiteCardDetailModal";
 
 // Use dynamic import for Mapbox with a shorter loading timeout
 const Mapbox = dynamic(() => import("./Mapbox"), {
@@ -24,6 +25,12 @@ const Mapbox = dynamic(() => import("./Mapbox"), {
 });
 
 function SiteFinder() {
+  // Add state for modal control
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [selectedProfileId, setSelectedProfileId] = useState<string | null>(
+    null
+  );
+
   // Existing state variables
   const [open, setOpen] = useState<boolean>(false);
   const [layerName, setLayerName] = useState<string | undefined>("");
@@ -104,6 +111,51 @@ function SiteFinder() {
     }
   };
 
+  // Add this to track if we've processed the ID
+  const processedIdRef = useRef(false);
+
+  // Check URL for site ID on mount and URL changes
+  useEffect(() => {
+    const checkUrlForProfileId = () => {
+      const params = new URLSearchParams(window.location.search);
+      const profileId = params.get("id");
+
+      // Only process if there's an ID and we haven't processed it already
+      if (profileId && !processedIdRef.current) {
+        setSelectedProfileId(profileId);
+        setIsDetailModalOpen(true);
+        processedIdRef.current = true; // Mark as processed
+      }
+    };
+
+    // Check on mount
+    checkUrlForProfileId();
+
+    // Also listen for browser navigation events
+    window.addEventListener("popstate", checkUrlForProfileId);
+    return () => {
+      window.removeEventListener("popstate", checkUrlForProfileId);
+    };
+  }, []);
+
+  // Add this to reset the processed flag when the modal is closed
+  useEffect(() => {
+    if (!isDetailModalOpen) {
+      processedIdRef.current = false;
+    }
+  }, [isDetailModalOpen]);
+
+  // Add a close handler that updates URL
+  const handleCloseDetailModal = () => {
+    // Remove the ID parameter from URL
+    const url = new URL(window.location.href);
+    url.searchParams.delete("id");
+    window.history.replaceState({}, "", url.toString());
+
+    // Close the modal
+    setIsDetailModalOpen(false);
+  };
+
   // Add useEffect to load filters from URL on initial page load
   useEffect(() => {
     loadFiltersFromURL();
@@ -180,13 +232,16 @@ function SiteFinder() {
     };
 
     // Listen for search start
-    window.addEventListener('nlq-search-query', handleNlqSearchStart as EventListener);
+    window.addEventListener(
+      "nlq-search-query",
+      handleNlqSearchStart as EventListener
+    );
 
     // Listen for events that indicate search has completed
-    window.addEventListener('search-results-loaded', handleSearchComplete);
-    
+    window.addEventListener("search-results-loaded", handleSearchComplete);
+
     // Alternatively, detect the Mapbox loading state changes
-    window.addEventListener('mapbox-loading-state-changed', (event: any) => {
+    window.addEventListener("mapbox-loading-state-changed", (event: any) => {
       const { isSearchLoading } = event.detail;
       setIsNlqSearchLoading(isSearchLoading);
     });
@@ -197,9 +252,15 @@ function SiteFinder() {
     }, 7000); // 7 seconds should be enough for most searches
 
     return () => {
-      window.removeEventListener('nlq-search-query', handleNlqSearchStart as EventListener);
-      window.removeEventListener('search-results-loaded', handleSearchComplete);
-      window.removeEventListener('mapbox-loading-state-changed', handleSearchComplete as EventListener);
+      window.removeEventListener(
+        "nlq-search-query",
+        handleNlqSearchStart as EventListener
+      );
+      window.removeEventListener("search-results-loaded", handleSearchComplete);
+      window.removeEventListener(
+        "mapbox-loading-state-changed",
+        handleSearchComplete as EventListener
+      );
       clearTimeout(clearLoadingStateTimeout);
     };
   }, []);
@@ -446,11 +507,7 @@ function SiteFinder() {
   };
 
   // Add this function to update URL with map coordinates
-  const updateURLWithCoordinates = (
-    z: number,
-    x: number,
-    y: number
-  ) => {
+  const updateURLWithCoordinates = (z: number, x: number, y: number) => {
     const url = new URL(window.location.href);
     url.searchParams.set("z", z.toString());
     url.searchParams.set("x", x.toString());
@@ -462,7 +519,9 @@ function SiteFinder() {
   useEffect(() => {
     // This effect handles synchronizing filters when returning from list view to map view
     const handleMapViewShown = () => {
-      console.log("MapView shown - applying filters from URL to map components");
+      console.log(
+        "MapView shown - applying filters from URL to map components"
+      );
 
       // Get current URL parameters
       const url = new URL(window.location.href);
@@ -471,10 +530,9 @@ function SiteFinder() {
       const queryParam = url.searchParams.get("q") || "";
       const conditionParam = url.searchParams.get("condition") || "";
       const sponsorParam = url.searchParams.get("sponsor") || "";
-      const locationTypeParam = url.searchParams.get("location_type") as
-        | "city"
-        | "state"
-        | "zip" || "state";
+      const locationTypeParam =
+        (url.searchParams.get("location_type") as "city" | "state" | "zip") ||
+        "state";
       const locationValueParam = url.searchParams.get("location_value") || "";
 
       console.log("Retrieved filter values from URL:", {
@@ -679,11 +737,7 @@ function SiteFinder() {
                     );
 
                     // Update URL with these coordinates
-                    updateURLWithCoordinates(
-                      z,
-                      x,
-                      y
-                    );
+                    updateURLWithCoordinates(z, x, y);
                     console.log(
                       `Added map coordinates to URL: z=${z}, x=${x}, y=${y}`
                     );
@@ -793,6 +847,14 @@ function SiteFinder() {
             isMobile={isMobile}
           />
         </div>
+      )}
+
+      {isDetailModalOpen && (
+        <SiteCardDetailModal
+          isOpen={isDetailModalOpen}
+          onClose={handleCloseDetailModal}
+          facilityId={selectedProfileId || undefined}
+        />
       )}
 
       {/* Add CSS for smooth animations */}
