@@ -1,7 +1,33 @@
-export const blogPosts = [
+interface BlogSection {
+  title: string;
+  content: string;
+}
+
+interface BlogContent {
+  introduction: string;
+  sections: BlogSection[];
+  conclusion: string;
+}
+
+export interface BlogPost {
+  id: number;
+  title: string;
+  slug?: string;
+  date: string;
+  readTime: string;
+  author: string;
+  authorRole?: string;
+  summary: string;
+  image: string;
+  tags: string[];
+  content: BlogContent;
+}
+
+export const blogPosts: BlogPost[] = [
   {
     id: 1,
     title: "How AI is Transforming Clinical Trials: Revolutionizing Healthcare with Kitsa",
+    slug: "how-ai-is-transforming-clinical-trials-revolutionizing-healthcare-with-kitsa",
     date: "Jan 9, 2025",
     summary: "The world of clinical trials is undergoing a significant transformation, thanks to the integration of Artificial Intelligence (AI) into every aspect of the process. From patient recruitment to data analysis, AI is enhancing the efficiency, accuracy, and accessibility of clinical trials.",
     image: "/images/Blogs/ai-healthcare.jpg",
@@ -43,6 +69,7 @@ export const blogPosts = [
   {
     id: 2,
     title: "How AI is Revolutionizing Patient Recruitment in Clinical Trials",
+    slug: "how-ai-is-revolutionizing-patient-recruitment-in-clinical-trials",
     date: "Jan 8, 2025",
     summary: "In the complex world of clinical trials, patient recruitment has always been a major challenge. The process of finding the right candidates for clinical studies can be time-consuming, inefficient, and costly. However, with the rise of Artificial Intelligence, this challenge is being tackled head-on.",
     image: "/images/Blogs/patient-recruitment.jpg",
@@ -84,6 +111,7 @@ export const blogPosts = [
   {
     id: 3,
     title: "Optimizing Clinical Trial Budget Management: Key Strategies",
+    slug: "optimizing-clinical-trial-budget-management-key-strategies",
     date: "Jan 5, 2025",
     summary: "Clinical trials represent a significant investment for research organizations and pharmaceutical companies. Effective budget management is crucial to ensure that resources are allocated efficiently while maintaining the quality and integrity of the research.",
     image: "/images/Blogs/budget-management.jpg",
@@ -140,10 +168,11 @@ export const blogPosts = [
   },
   {
     id: 4,
-    title: "The Future of LLMs in Clinical Trial Matching",
+    title: "The Future is not ai innovations in the pharmaceutical industry",
+    slug: "the-future-is-now-ai-innovations-in-the-pharmaceutical-industry",
     date: "Dec 28, 2024",
     summary: "Large Language Models (LLMs) are rapidly changing how we approach patient-trial matching. By analyzing complex medical records, understanding eligibility criteria, and processing vast amounts of unstructured data, these AI models are creating more precise matches.",
-    image: "/images/blog/llm-matching.jpg",
+    image: "/images/Blogs/llm-matching.jpg",
     author: "Dr. Alex Johnson",
     authorRole: "AI Research Lead",
     readTime: "7 min read",
@@ -182,9 +211,10 @@ export const blogPosts = [
   {
     id: 5,
     title: "Ensuring Diversity and Inclusion in AI-Powered Clinical Trials",
+    slug: "ensuring-diversity-and-inclusion-in-ai-powered-clinical-trials",
     date: "Dec 20, 2024",
     summary: "As AI becomes increasingly integrated into clinical trial processes, ensuring diversity and inclusion in both data sets and participant selection is more important than ever. Diverse clinical trials lead to more robust research outcomes and help address healthcare disparities.",
-    image: "/images/blog/diversity-trials.jpg",
+    image: "/images/Blogs/diversity-trials.jpg",
     author: "Maya Williams",
     authorRole: "Diversity & Inclusion Specialist",
     readTime: "6 min read",
@@ -227,9 +257,10 @@ export const blogPosts = [
   {
     id: 6,
     title: "Step-by-Step Guide to Becoming a Principal Investigator in Clinical Trials",
+    slug: "step-by-step-guide-to-becoming-a-principal-investigator-in-clinical-trials",
     date: "Dec 15, 2024",
     summary: "Becoming a Principal Investigator (PI) in clinical trials requires education, experience, and a thorough understanding of regulatory requirements. This comprehensive guide outlines the steps to become a successful PI and lead important medical research.",
-    image: "/images/blog/principal-investigator.jpg",
+    image: "/images/Blogs/principal-investigator.jpg",
     author: "Dr. Robert Miller",
     authorRole: "Clinical Research Director",
     readTime: "9 min read",
@@ -275,10 +306,11 @@ export const blogPosts = [
   },
   {
     id: 7,
-    title: "The Future is Now: AI Innovations in the Pharmaceutical Industry",
-    date: "Dec 10, 2024",
-    summary: "The pharmaceutical industry is witnessing unprecedented transformation with the rapid rise of Artificial Intelligence. From drug discovery to clinical trials and patient care, AI is streamlining processes and making healthcare more efficient and effective.",
-    image: "/images/blog/pharma-ai.jpg",
+    title: "Unlocking New Treatment Options for Patients Through Clinical Trials",
+    slug: "unlocking-new-treatment-options-for-patients-through-clinical-trials",
+    date: "Jan 2, 2025",
+    summary: "Clinical trials are essential for advancing medical research and providing patients with access to innovative treatments. This article explores the importance of clinical trials, their role in drug development, and how they can unlock new treatment options for patients.",
+    image: "/images/Blogs/pharma-ai.jpg",
     author: "Dr. Emily Wong",
     authorRole: "Pharmaceutical Innovation Lead",
     readTime: "5 min read",
@@ -310,65 +342,4 @@ export const blogPosts = [
       conclusion: "The integration of AI in the pharmaceutical industry is transforming how drugs are discovered, tested, and produced. From speeding up drug discovery to personalizing treatment plans and optimizing clinical trials, AI is revolutionizing healthcare.\n\nAs AI continues to evolve, its impact on the pharmaceutical industry will only grow, potentially saving millions of lives and improving the quality of care worldwide."
     }
   },
-  {
-    id: 8,
-    title: "Unlocking New Treatment Options for Patients Through Clinical Trials",
-    date: "Dec 5, 2024",
-    summary: "Clinical trials offer patients access to cutting-edge treatments while contributing to scientific advancement. Learn about the different types of trials, how to participate, and the benefits for both patients and medical research.",
-    image: "/images/blog/treatment-options.jpg",
-    author: "Dr. James Wilson",
-    authorRole: "Clinical Research Coordinator",
-    readTime: "7 min read",
-    tags: ["Clinical Trials", "Patient Care", "Medical Research", "Treatment Options"],
-    content: {
-      introduction: "Clinical trials are the backbone of medical advancements, offering patients access to new and potentially life-saving treatments while contributing to scientific knowledge and healthcare improvement. They play a crucial role in developing therapies and medical devices, ensuring these innovations are safe and effective before they become widely available. This blog post explores the importance of clinical trials, patient benefits, and how to get involved in these groundbreaking studies.",
-      sections: [
-        {
-          title: "Understanding Clinical Trials",
-          content: "Clinical trials are research studies conducted with human participants to evaluate the safety and efficacy of new medical interventions. Their primary goals include discovering new treatments, improving existing therapies, and advancing our understanding of health and disease.\n\nThese trials are conducted in different phases, each designed to answer specific questions:\n\n- Phase I: Focuses on safety and dosage in a small group of participants.\n- Phase II: Evaluate the effectiveness of the treatment while continuing to monitor safety.\n- Phase III: Involves large-scale testing to confirm effectiveness, monitor side effects, and compare the treatment with standard options.\n- Phase IV: Conducted after regulatory approval to monitor long-term effectiveness and adverse effects."
-        },
-        {
-          title: "Types of Clinical Trials",
-          content: "There are several types of clinical trials, each serving a distinct purpose:\n\n- Interventional Trials: Participants receive specific medical interventions, such as drugs, devices, procedures, or behavior modifications (e.g., diet changes).\n\n- Observational Trials: Investigators assess health outcomes in participants without assigning specific interventions."
-        },
-        {
-          title: "Regulation and Safety in Clinical Trials",
-          content: "Clinical trials are strictly regulated to ensure the safety and rights of participants. Regulatory bodies like the FDA in the United States set stringent guidelines, including requirements for Institutional Review Board (IRB) approval and informed consent from participants."
-        },
-        {
-          title: "The Process of Clinical Trials",
-          content: "Before a new treatment reaches human trials, it undergoes extensive pre-clinical research. Once a clinical trial begins, participants go through the following steps:\n\n- Screening & Enrollment: The research team explains the trial and gathers participant information. Eligible participants sign an informed consent form.\n\n- Trial Participation: Participants may be randomly assigned to a treatment or control group, undergo various tests, and receive close monitoring.\n\n- Monitoring & Follow-Up: Researchers continuously assess participant safety, treatment effectiveness, and potential side effects."
-        },
-        {
-          title: "Participant Involvement in Clinical Trials",
-          content: "Participants play a crucial role in clinical trials, from determining safe dosages to identifying side effects and assessing treatment effectiveness. Their involvement benefits their health and contributes to medical advancements for future patients."
-        },
-        {
-          title: "Benefits of Clinical Trials for Patients",
-          content: "- Access to Cutting-Edge Treatments: Clinical trials provide patients access to new treatments before they are widely available, which is especially beneficial for conditions with limited existing therapies.\n\n- Enhanced Medical Care: Participants receive frequent and thorough medical attention, leading to better health outcomes and early detection of potential side effects.\n\n- Contribution to Science: By participating, patients help researchers advance medical knowledge, benefiting future treatments and healthcare solutions.\n\n- Financial Compensation: Some trials offer compensation for time and travel expenses."
-        },
-        {
-          title: "How to Get Involved in Clinical Trials with the Help of Kitsa",
-          content: "Kitsa is a platform that connects patients with clinical trials that match their specific health conditions and eligibility criteria. Using Kitsa, patients can easily search for and find clinical trials relevant to their needs. The platform also provides information and resources to help patients understand the clinical trial process and make informed decisions."
-        },
-        {
-          title: "Finding a Trial",
-          content: "Patients can find clinical trials through various resources such as ClinicalTrials.gov, the National Institutes of Health (NIH) website, and patient advocacy groups. Kitsa offers a comprehensive database of ongoing trials, making it easier for patients to find suitable studies."
-        },
-        {
-          title: "Eligibility and Enrollment",
-          content: "Eligibility criteria vary depending on the study to ensure participant safety and data integrity. The enrollment process typically involves a medical evaluation to determine if a patient meets these criteria."
-        },
-        {
-          title: "Questions to Ask Before Enrolling",
-          content: "Before joining a clinical trial, patients should ask important questions, including:\n\n- What is the purpose of the study?\n- What are the potential risks and benefits?\n- What treatments or procedures will be involved?\n- How long will the study last?\n- What are the possible side effects?"
-        },
-        {
-          title: "Addressing Concerns and Misconceptions",
-          content: "Many misconceptions surround clinical trials, such as the belief that they are unsafe or that participants are treated like \"guinea pigs.\" However, trials are conducted under strict ethical guidelines to ensure participant safety and respect.\n\nInformed consent is a process that provides potential participants with detailed information about the study, including its purpose, duration, required procedures, risks, benefits, and alternatives. This ensures participants can make an informed decision about their involvement.\n\nWhile clinical trials carry some risks, they also offer potential benefits. Participants may gain access to new treatments and receive high-quality medical care while contributing to medical research advancements."
-        }
-      ],
-      conclusion: "Clinical trials are vital to medical research, offering patients access to new treatments and advancing healthcare. By participating in clinical trials, patients benefit from cutting-edge treatments, receive enhanced medical care, and contribute to the scientific understanding of diseases and their treatments.\n\nFor more information on finding and enrolling in clinical trials, visit https://kitsa.ai/."
-    }
-  }
 ];
