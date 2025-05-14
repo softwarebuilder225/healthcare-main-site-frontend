@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Search } from "lucide-react";
+import { Search, Loader2 } from "lucide-react";
 
 interface NLQFilterProps {
   searchQuery: string;
@@ -83,6 +83,24 @@ const NLQFilter = ({
     };
   }, [filterDrawerOpen]);
 
+  // NEW: Add useEffect to listen for search completion and clear input field
+  useEffect(() => {
+    const handleSearchComplete = () => {
+      // This will ensure the input field is visually cleared
+      // even if the parent component doesn't update its state immediately
+      const searchInputs = document.querySelectorAll('input[type="text"][placeholder*="Ask a question"]');
+      searchInputs.forEach(input => {
+        (input as HTMLInputElement).value = "";
+      });
+    };
+
+    window.addEventListener('search-results-loaded', handleSearchComplete);
+    
+    return () => {
+      window.removeEventListener('search-results-loaded', handleSearchComplete);
+    };
+  }, []);
+
   return (
     <>
       {/* Universal search bar for all desktop sizes */}
@@ -94,13 +112,13 @@ const NLQFilter = ({
         >
           <div className="flex flex-row items-center w-full bg-white rounded-[16px] p-1 shadow-md border border-gray-100 overflow-hidden h-16 dark:bg-gray-800 dark:border-gray-700">
             {/* Search Input */}
-            <div className="flex-grow px-4 h-full flex flex-col justify-center">
+            <div className="flex-grow px-4 h-full flex flex-col justify-center relative">
               <div>
                 <label className="text-xs text-gray-500 dark:text-gray-400">
                   Ask a question
                 </label>
               </div>
-              <div>
+              <div className="flex items-center">
                 <input
                   type="text"
                   value={searchQuery}
@@ -125,17 +143,8 @@ const NLQFilter = ({
                 disabled={isLoading}
               >
                 {isLoading ? (
-                  <div className="search-loading-container">
-                    {/* Animated Outer Ring */}
-                    <div className="search-loading-ring-outer"></div>
-                    
-                    {/* Animated Middle Ring */}
-                    <div className="search-loading-ring-middle"></div>
-                    
-                    {/* Animated Inner Ring with Icon */}
-                    <div className="search-loading-ring-inner">
-                      <Search size={16} className="search-icon-animated" />
-                    </div>
+                  <div className="flex-shrink-0 mr-1 flex items-center justify-center">
+                    <Loader2 size={16} className="animate-spin text-white" />
                   </div>
                 ) : (
                   <Search size={24} />
@@ -218,7 +227,7 @@ const NLQFilter = ({
                   <input
                     type="text"
                     id="search-query-mobile"
-                    className="w-full pl-12 pr-4 py-3 rounded-xl focus:outline-none text-gray-700 dark:text-white bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 focus:border-blue-500 dark:focus:border-blue-400 focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-800 shadow-sm transition-all duration-300"
+                    className="w-full pl-12 pr-12 py-3 rounded-xl focus:outline-none text-gray-700 dark:text-white bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 focus:border-blue-500 dark:focus:border-blue-400 focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-800 shadow-sm transition-all duration-300"
                     placeholder="Ask a question..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -226,28 +235,39 @@ const NLQFilter = ({
                     onKeyDown={handleKeyDown}
                     disabled={isLoading}
                   />
-                  {searchQuery && (
-                    <button
-                      onClick={() => setSearchQuery("")}
-                      className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-                      disabled={isLoading}
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-5 w-5"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
+                  {/* Right side buttons container - improved vertical alignment */}
+                  <div className="absolute inset-y-0 right-3 flex items-center">
+                    {/* UPDATED: Loading spinner (shown during loading) - increased size */}
+                    {isLoading && (
+                      <div className="flex items-center justify-center h-full">
+                        <Loader2 size={24} className="animate-spin text-blue-500 mr-2" />
+                      </div>
+                    )}
+                    
+                    {/* Clear button (shown when text exists) */}
+                    {searchQuery && !isLoading && (
+                      <button
+                        onClick={() => setSearchQuery("")}
+                        className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 h-full flex items-center"
+                        disabled={isLoading}
                       >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
-                    </button>
-                  )}
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-5 w-5"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M6 18L18 6M6 6l12 12"
+                          />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 

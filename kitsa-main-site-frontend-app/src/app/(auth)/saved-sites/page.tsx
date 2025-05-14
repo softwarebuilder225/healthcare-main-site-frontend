@@ -125,11 +125,6 @@ export default function SavedSitesPage() {
       params.append("page", page.toString());
       params.append("limit", limit.toString());
 
-      // Add search query if it exists
-      if (searchQuery) {
-        params.append("q", searchQuery);
-      }
-
       // Add condition if it exists
       if (condition) {
         params.append("condition", condition);
