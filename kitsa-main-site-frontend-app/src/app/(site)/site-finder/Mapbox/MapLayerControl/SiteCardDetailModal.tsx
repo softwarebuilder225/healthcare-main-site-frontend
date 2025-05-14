@@ -31,6 +31,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   // Add state for favorite status
   const [isFavorite, setIsFavorite] = useState<boolean>(false);
 
+  // Add pagination state for trials
+  const [currentTrialPage, setCurrentTrialPage] = useState<number>(0);
+  const [trialPageSize, setTrialPageSize] = useState<number>(5);
+
   // Create refs for each section
   const contentContainerRef = useRef<HTMLDivElement>(null);
 
@@ -46,8 +50,12 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     return date.toLocaleDateString("en-US", options);
   };
 
-  // Fetch site details function
-  const fetchSiteDetails = async (profileId: string | number) => {
+  // Fetch site details function with proper pageSize parameter
+  const fetchSiteDetails = async (
+    profileId: string | number,
+    page: number = 0,
+    pageSize: number = trialPageSize
+  ) => {
     if (!profileId) {
       setError("Missing Profile ID required to fetch site details");
       return;
@@ -57,7 +65,9 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     setError(null);
 
     try {
-      console.log(`Fetching details for site with Profile ID: ${profileId}`);
+      console.log(
+        `Fetching details for site with Profile ID: ${profileId}, page: ${page}, pageSize: ${pageSize}`
+      );
 
       // Get auth token from localStorage
       const token = localStorage.getItem("auth-token");
@@ -69,11 +79,14 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
         headers["Authorization"] = `Bearer ${token}`;
       }
 
-      // Call the API endpoint with profile_id parameter
-      const response = await fetch(`/api/site/detail?profile_id=${profileId}`, {
-        method: "GET",
-        headers,
-      });
+      // Call the API endpoint with profile_id parameter and pagination
+      const response = await fetch(
+        `/api/site/detail?profile_id=${profileId}&page=${page}&limit=${pageSize}`,
+        {
+          method: "GET",
+          headers,
+        }
+      );
 
       if (!response.ok) {
         // Parse error message from API if available
@@ -97,6 +110,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
 
         // Store the raw API response
         setApiResponse(result.data);
+
+        // Update current page from API response
+        if (result.data.clinical_trials_page !== undefined) {
+          setCurrentTrialPage(result.data.clinical_trials_page);
+        }
       } else {
         throw new Error(result.message || "Failed to fetch site details");
       }
@@ -111,6 +129,25 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     }
   };
 
+  // Handle page change for trials
+  const handleTrialPageChange = (newPage: number) => {
+    if (!apiResponse || !facilityId) return;
+
+    // Make sure the page is within valid bounds
+    if (newPage >= 0 && newPage < apiResponse.clinical_trials_pages) {
+      setCurrentTrialPage(newPage);
+      fetchSiteDetails(facilityId, newPage, trialPageSize);
+
+      // Scroll to trials section
+      setTimeout(() => {
+        const trialsSection = document.getElementById("trials");
+        if (trialsSection) {
+          trialsSection.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 100);
+    }
+  };
+
   // Fetch site details when modal opens
   useEffect(() => {
     if (!isOpen) return;
@@ -118,33 +155,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     // Get Profile ID from facility data, or fall back to facilityId
     const profileId = facilityId;
     if (profileId) {
-    fetchSiteDetails(profileId);
+      setCurrentTrialPage(0); // Reset to first page when modal opens
+      fetchSiteDetails(profileId, 0, trialPageSize);
     }
   }, [isOpen, facilityId]);
-
-  // useEffect(() => {
-  //   // When modal opens, update URL with profile_id
-  //   if (isOpen && facilityId) {
-  //     const profileId = facilityId;
-  //     const url = new URL(window.location.href);
-
-  //     // Set the ID parameter
-  //     url.searchParams.set("id", String(profileId));
-
-  //     // Update URL without page reload
-  //     window.history.replaceState({}, "", url.toString());
-  //   }
-
-  //   // When modal closes, remove the ID parameter
-  //   return () => {
-  //     if (isOpen) {
-  //       // Only run on unmount if it was previously open
-  //       const url = new URL(window.location.href);
-  //       url.searchParams.delete("id");
-  //       window.history.replaceState({}, "", url.toString());
-  //     }
-  //   };
-  // }, [isOpen, facilityId]);
 
   // Check if site is favorited on load
   useEffect(() => {
@@ -311,8 +325,6 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
 
   if (!isOpen) return null;
 
-  console.log("apiResponse: ", apiResponse);
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center w-full h-full overflow-hidden bg-black bg-opacity-40 animate-fadeIn"
@@ -404,10 +416,14 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                       // Reset error and retry fetching data
                       setError(null);
 
-                      // Call fetchSiteDetails again
+                      // Call fetchSiteDetails again with current parameters
                       const profileId = facilityId;
                       if (profileId) {
-                        fetchSiteDetails(profileId);
+                        fetchSiteDetails(
+                          profileId,
+                          currentTrialPage,
+                          trialPageSize
+                        );
                       }
                     }}
                     className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
@@ -431,7 +447,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
             >
               {/* Site Details Section */}
               <div className="p-5" id="site-details">
-                <h2 className="text-2xl font-semibold text-gray-800 mb-4 pb-2 border-b border-gray-200">
+                <h2 className="text-2xl font-semibold text-text-brand1 mb-4 pb-2 border-b border-gray-200 px-2.5">
                   Site Details
                 </h2>
 
@@ -440,7 +456,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                     {/* Left Column - Organization Info */}
                     <CustomBox>
                       <div className="border-l-4 border-blue-600 pl-4 mb-6">
-                        <h2 className="text-xl font-semibold text-gray-800 mb-2">
+                        <h2 className="text-xl font-semibold text-text-brand1 mb-2">
                           {apiResponse?.locations?.[0]?.name ||
                             apiResponse?.profile_id ||
                             "Unknown Site"}
@@ -513,7 +529,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                     {apiResponse?.contacts?.length > 0 && (
                       <CustomBox>
                         <div className="border-l-4 border-green-500 pl-4 mb-4">
-                          <h2 className="text-xl font-semibold text-gray-800 mb-2">
+                          <h2 className="text-xl font-semibold text-text-brand1 mb-2">
                             Primary Contact
                           </h2>
                         </div>
@@ -571,7 +587,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                   {apiResponse?.therapeutic_areas &&
                     apiResponse.therapeutic_areas.length > 0 && (
                       <CustomBox className="mt-8">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-4">
+                        <h3 className="text-lg font-semibold text-text-brand1 mb-4">
                           Therapeutic Areas
                         </h3>
                         <div className="flex flex-wrap gap-2">
@@ -598,7 +614,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
 
                     return (
                       <CustomBox className="mt-4">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-4">
+                        <h3 className="text-lg font-semibold text-text-brand1 mb-4">
                           Conditions
                         </h3>
                         <div className="flex flex-wrap gap-2">
@@ -622,7 +638,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
 
                     return (
                       <CustomBox className="mt-4">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-4">
+                        <h3 className="text-lg font-semibold text-text-brand1 mb-4">
                           Sponsors
                         </h3>
                         <div className="flex flex-wrap gap-2">
@@ -636,7 +652,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                   {apiResponse?.statistics &&
                     Object.keys(apiResponse.statistics).length > 0 && (
                       <CustomBox className="mt-4">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-4">
+                        <h3 className="text-lg font-semibold text-text-brand1 mb-4">
                           Site Statistics
                         </h3>
 
@@ -804,14 +820,28 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                 </div>
               </div>
 
-              {/* Trials Section */}
+              {/* Trials Section - With Enhanced Pagination */}
               {apiResponse?.clinical_trials &&
                 apiResponse.clinical_trials.length > 0 && (
                   <div className="p-5 mb-8" id="trials">
-                    <h2 className="text-2xl font-semibold text-gray-800 mb-6 pb-2 border-b border-gray-200">
+                    <h2 className="text-2xl font-semibold mb-2 text-text-brand1 pb-2 border-gray-200 px-2.5">
                       Trials
                     </h2>
-
+                    <div className="flex justify-between items-center mb-2 px-2.5">
+                      <h3 className="text-text-brand1 font-semibold text-xl">
+                        Clinical Trials
+                      </h3>
+                      {apiResponse.clinical_trials_total > 0 && (
+                        <div className="text-sm text-gray-600">
+                          Showing {currentTrialPage * trialPageSize + 1} to{" "}
+                          {Math.min(
+                            (currentTrialPage + 1) * trialPageSize,
+                            apiResponse.clinical_trials_total
+                          )}{" "}
+                          of {apiResponse.clinical_trials_total} Trials
+                        </div>
+                      )}
+                    </div>
                     <div>
                       <div className="flex flex-col gap-4 px-2.5">
                         {apiResponse.clinical_trials.map(
@@ -822,7 +852,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                             >
                               <div className="p-5">
                                 <div
-                                  className={`absolute top-4 right-4 px-3 py-1 rounded-full text-xs font-medium
+                                  className={`absolute top-4 right-0 rounded-br-none rounded-tr-none px-3 py-1 rounded-full text-xs font-medium
                           ${
                             trial.overall_status === "RECRUITING"
                               ? "bg-green-100 text-green-800"
@@ -979,6 +1009,172 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                           )
                         )}
                       </div>
+
+                      {/* Enhanced Pagination Controls for Trials */}
+                      {apiResponse.clinical_trials_pages > 0 && (
+                        <div className="mt-6">
+                          {/* Pagination wrapper - positioned to the center */}
+                          <div className="flex flex-col items-center mt-4 mb-6">
+                            {/* Pagination Controls */}
+                            <div className="flex items-center">
+                              {/* Page size selector */}
+                              {apiResponse.clinical_trials_total > 0 && (
+                                <div className="flex items-center text-sm text-gray-600 mr-4">
+                                  <span>Show</span>
+                                  <select
+                                    value={trialPageSize}
+                                    onChange={(e) => {
+                                      const newSize = Number(e.target.value);
+                                      setTrialPageSize(newSize);
+                                      // Pass new size directly to fetch function
+                                      if (facilityId) {
+                                        fetchSiteDetails(
+                                          facilityId,
+                                          0,
+                                          newSize
+                                        );
+                                      }
+                                    }}
+                                    className="mx-2 p-1 border rounded"
+                                  >
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="20">20</option>
+                                    <option value="50">50</option>
+                                  </select>
+                                  <span>per page</span>
+                                </div>
+                              )}
+
+                              <div className="inline-flex items-center rounded-md shadow-sm bg-white">
+                                {/* First page button */}
+                                <button
+                                  onClick={() => handleTrialPageChange(0)}
+                                  disabled={currentTrialPage === 0}
+                                  className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-l-md ${
+                                    currentTrialPage === 0
+                                      ? "text-gray-300 cursor-not-allowed"
+                                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                                  }`}
+                                >
+                                  <span className="sr-only">First</span>
+                                  <Icon icon="tabler:chevrons-left" width="20" height="20" />
+                                </button>
+
+                                {/* Previous page button */}
+                                <button
+                                  onClick={() =>
+                                    handleTrialPageChange(currentTrialPage - 1)
+                                  }
+                                  disabled={currentTrialPage === 0}
+                                  className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
+                                    currentTrialPage === 0
+                                      ? "text-gray-300 cursor-not-allowed"
+                                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                                  }`}
+                                >
+                                  <span className="sr-only">Previous</span>
+                                  <Icon icon="tabler:chevron-left" width="20" height="20" />
+                                </button>
+
+                                {/* Page number buttons */}
+                                {Array.from(
+                                  {
+                                    length: Math.min(
+                                      3,
+                                      apiResponse.clinical_trials_pages
+                                    ),
+                                  },
+                                  (_, i) => {
+                                    // Logic to show current page and neighbors
+                                    let pageNum;
+
+                                    if (
+                                      apiResponse.clinical_trials_pages <= 3
+                                    ) {
+                                      // If 3 or fewer pages, show all
+                                      pageNum = i;
+                                    } else if (currentTrialPage < 2) {
+                                      // If near the start
+                                      pageNum = i;
+                                    } else if (
+                                      currentTrialPage >
+                                      apiResponse.clinical_trials_pages - 2
+                                    ) {
+                                      // If near the end
+                                      pageNum =
+                                        apiResponse.clinical_trials_pages -
+                                        3 +
+                                        i;
+                                    } else {
+                                      // In the middle
+                                      pageNum = currentTrialPage - 1 + i;
+                                    }
+
+                                    return (
+                                      <button
+                                        key={pageNum}
+                                        onClick={() =>
+                                          handleTrialPageChange(pageNum)
+                                        }
+                                        className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${
+                                          currentTrialPage === pageNum
+                                            ? "bg-brand text-white z-10"
+                                            : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                                        }`}
+                                      >
+                                        {pageNum + 1}
+                                      </button>
+                                    );
+                                  }
+                                )}
+
+                                {/* Next page button */}
+                                <button
+                                  onClick={() =>
+                                    handleTrialPageChange(currentTrialPage + 1)
+                                  }
+                                  disabled={
+                                    currentTrialPage ===
+                                    apiResponse.clinical_trials_pages - 1
+                                  }
+                                  className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
+                                    currentTrialPage ===
+                                    apiResponse.clinical_trials_pages - 1
+                                      ? "text-gray-300 cursor-not-allowed"
+                                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                                  }`}
+                                >
+                                  <span className="sr-only">Next</span>
+                                  <Icon icon="tabler:chevron-right" width="20" height="20" />
+                                </button>
+
+                                {/* Last page button */}
+                                <button
+                                  onClick={() =>
+                                    handleTrialPageChange(
+                                      apiResponse.clinical_trials_pages - 1
+                                    )
+                                  }
+                                  disabled={
+                                    currentTrialPage ===
+                                    apiResponse.clinical_trials_pages - 1
+                                  }
+                                  className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-r-md ${
+                                    currentTrialPage ===
+                                    apiResponse.clinical_trials_pages - 1
+                                      ? "text-gray-300 cursor-not-allowed"
+                                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                                  }`}
+                                >
+                                  <span className="sr-only">Last</span>
+                                  <Icon icon="tabler:chevrons-right" width="20" height="20" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
