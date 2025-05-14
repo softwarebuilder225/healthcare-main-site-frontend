@@ -44,6 +44,11 @@ const modalState = {
 
   // Close modal
   closeModal: () => {
+    // Remove ID from URL when modal closes
+    const url = new URL(window.location.href);
+    url.searchParams.delete("id");
+    window.history.replaceState({}, "", url.toString());
+
     modalState.isOpen = false;
     modalState.renderModal();
   },
@@ -64,7 +69,6 @@ const modalState = {
         onClose={() => modalState.closeModal()}
         facilityId={modalState.facilityId || undefined}
         facilityName={modalState.facilityName || undefined}
-        facilityData={modalState.facilityData || {}}
       />
     );
   },
@@ -95,9 +99,12 @@ const clientFavoritesCache = {
     // Store in localStorage for persistence between page refreshes (optional)
     try {
       const currentCache = clientFavoritesCache.getAllFavorites();
-      localStorage.setItem('client-favorites-cache', JSON.stringify(currentCache));
+      localStorage.setItem(
+        "client-favorites-cache",
+        JSON.stringify(currentCache)
+      );
     } catch (e) {
-      console.warn('Error saving favorites to localStorage:', e);
+      console.warn("Error saving favorites to localStorage:", e);
     }
   },
 
@@ -117,10 +124,10 @@ const clientFavoritesCache = {
 
   // Initialize from localStorage
   init: () => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
 
     try {
-      const cached = localStorage.getItem('client-favorites-cache');
+      const cached = localStorage.getItem("client-favorites-cache");
       if (cached) {
         const parsed = JSON.parse(cached);
         Object.entries(parsed).forEach(([key, value]) => {
@@ -128,9 +135,9 @@ const clientFavoritesCache = {
         });
       }
     } catch (e) {
-      console.warn('Error loading favorites from localStorage:', e);
+      console.warn("Error loading favorites from localStorage:", e);
     }
-  }
+  },
 };
 
 // Initialize the cache when the module loads
@@ -155,14 +162,19 @@ if (typeof window !== "undefined") {
       return;
     }
 
-    // Extract the Kitsa ID from the feature properties if available using key 'k'
-    const kitsaId = facilityData.k || facilityId;
+    // Extract the Profile ID from the feature properties if available using key 'p'
+    const profileId = facilityData.p || facilityId;
 
-    // Store Kitsa ID in the facility data for the modal
+    // Store Profile ID in the facility data for the modal
     const enhancedFacilityData = {
       ...facilityData,
-      kitsa_id: kitsaId,
+      profile_id: profileId,
     };
+
+    // Update URL with profile_id
+    const url = new URL(window.location.href);
+    url.searchParams.set("id", String(profileId));
+    window.history.replaceState({}, "", url.toString());
 
     // Pass all data to the modal
     modalState.openModal(facilityId, facilityName, enhancedFacilityData);
@@ -187,7 +199,8 @@ if (typeof window !== "undefined") {
     // If not found in cache, check the UI
     if (isFavorite === undefined) {
       const firstSvg = heartButtons[0]?.querySelector("svg");
-      isFavorite = firstSvg && firstSvg.getAttribute("fill") !== "none" ? true : undefined;
+      isFavorite =
+        firstSvg && firstSvg.getAttribute("fill") !== "none" ? true : undefined;
     }
 
     // Show loading state
@@ -299,8 +312,8 @@ const createPopupContent = (
     .join(", ");
   const siteId = feature.properties.i || "unknown";
 
-  // Use Kitsa ID (k) if available, otherwise fall back to internal ID (i)
-  const kitsaId = feature.properties.k || siteId;
+  // Use Profile ID (k) if available, otherwise fall back to internal ID (i)
+  const profileId = feature.properties.p || siteId;
 
   // Get all properties to pass to the modal
   const featureProperties = JSON.stringify(feature.properties || {})
@@ -311,16 +324,21 @@ const createPopupContent = (
   let isFavorite = clientFavoritesCache.isFavorite(siteId);
 
   // If not in client cache, use server data
-  if (isFavorite === undefined && feature.properties.f && feature.properties.f !== "Unknown") {
+  if (
+    isFavorite === undefined &&
+    feature.properties.f &&
+    feature.properties.f !== "Unknown"
+  ) {
     isFavorite = true;
     // Update cache with server data
     clientFavoritesCache.setFavorite(siteId, true);
   }
 
   // Default heart state based on favorite status
-  const heartFill = isFavorite === true
-    ? 'fill="#ed8936" stroke="#ed8936"'
-    : 'fill="none" stroke="currentColor"';
+  const heartFill =
+    isFavorite === true
+      ? 'fill="#ed8936" stroke="#ed8936"'
+      : 'fill="none" stroke="currentColor"';
 
   // Default value for feature.properties.x
   const defaultX = "0,0,0,0";
@@ -336,12 +354,13 @@ const createPopupContent = (
 
   // Create HTML content for popup with Tailwind classes
   let content = `
-    <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50" data-facility-id="${siteId}" data-facility-name="${name}" data-kitsa-id="${kitsaId}" onclick="window.openFacilityModal('${siteId}', '${name}', ${featureProperties})">
+    <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50" data-facility-id="${siteId}" data-facility-name="${name}" data-profile-id="${profileId}" onclick="window.openFacilityModal('${profileId}', '${name}', ${featureProperties})">
       <div class="relative w-full h-32 overflow-hidden rounded-t-2xl">
         <img src="/images/FeaturedSites/sites-1.png" alt="${name}" class="w-full h-full object-cover" />
         <div class="absolute top-3 right-3 flex gap-2 items-center h-6">
-          <button class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer shadow transition-all hover:bg-gray-50 hover:scale-105 favorite-button" data-facility-id="${siteId}" data-user-id="${userId || 0
-    }" onclick="window.toggleFacilityFavorite('${siteId}', event)"
+          <button class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer shadow transition-all hover:bg-gray-50 hover:scale-105 favorite-button" data-facility-id="${siteId}" data-user-id="${
+    userId || 0
+  }" onclick="window.toggleFacilityFavorite('${siteId}', event)"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" ${heartFill} stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -619,7 +638,7 @@ const initBaseLayer = (
 
   // Helper function to add layers and event listeners
   const addLayersAndListeners = (): void => {
-    console.log('Adding base_layer to map');
+    console.log("Adding base_layer to map");
     if (!map.current) return;
 
     // Build the tile URL with necessary parameters
@@ -631,7 +650,7 @@ const initBaseLayer = (
         ? `${tileUrl}&auth=${encodeURIComponent(authToken)}`
         : `${tileUrl}?auth=${encodeURIComponent(authToken)}`;
     }
-    
+
     // Add forceRefresh parameter if needed to bypass cache
     if (forceRefresh) {
       tileUrl = tileUrl.includes("?")
@@ -645,28 +664,28 @@ const initBaseLayer = (
       // First check if the source already exists and remove it
       if (map.current.getSource("base_layer")) {
         // Remove all layers that use this source
-        facilityLayerIds.forEach(layerId => {
+        facilityLayerIds.forEach((layerId) => {
           if (map.current?.getLayer(layerId)) {
             map.current.removeLayer(layerId);
           }
         });
-        
+
         // Then remove the source
         map.current.removeSource("base_layer");
       }
-      
+
       // Add a vector tile source with maxzoom set to the current zoom level + 1
       // This is crucial - it prevents the source from automatically loading tiles when zooming further
       const currentZoom = Math.floor(map.current.getZoom());
       const maxSourceZoom = Math.min(Math.max(currentZoom + 1, 5), 14); // Between 5 and 14
-      
+
       // Add the vector tile source with limited zoom range to control when tiles load
       map.current.addSource("base_layer", {
         type: "vector",
         tiles: [tileUrl],
         minzoom: 3,
         maxzoom: maxSourceZoom, // Only fetch tiles up to current zoom level + 1
-        
+
         // Critical: Set this to true to use a "manual" reload approach
         // Default behavior loads tiles on move/zoom - this prevents that
         tileSize: 512, // Larger tile size = fewer requests
@@ -805,7 +824,7 @@ const initBaseLayer = (
         // Check if we have a popup open and it's pinned
         if (popupState.isPinned && popup.isOpen()) {
           // Get the popup DOM element
-          const popupElement = document.querySelector('.facility-popup');
+          const popupElement = document.querySelector(".facility-popup");
           if (!popupElement) {
             // If popup element doesn't exist but state says it's open,
             // reset the state (fail-safe)
@@ -815,23 +834,22 @@ const initBaseLayer = (
 
           // Get popup element's rect
           const popupRect = popupElement.getBoundingClientRect();
-          
+
           // Check if click is outside popup
-          const isClickOutsidePopup = (
+          const isClickOutsidePopup =
             e.point.x < popupRect.left ||
             e.point.x > popupRect.right ||
             e.point.y < popupRect.top ||
-            e.point.y > popupRect.bottom
-          );
+            e.point.y > popupRect.bottom;
 
           // If click is outside popup, close it
           if (isClickOutsidePopup) {
             // Reset pinned state
             popupState.resetPinned();
-            
+
             // Remove popup
             popup.remove();
-            
+
             // Clear feature state if we have a selected feature
             if (selectedFeatureRef.current?.id !== undefined) {
               try {
@@ -843,7 +861,7 @@ const initBaseLayer = (
                   },
                   { selected: false }
                 );
-                
+
                 // Clear selected feature in parent component
                 setSelectedFeature(null);
               } catch (err) {

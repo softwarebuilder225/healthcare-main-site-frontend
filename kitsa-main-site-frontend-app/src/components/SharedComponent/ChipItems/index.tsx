@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 
-// Update type definition to include size option
+// Update type definition to include new color options
 interface ChipItemsProps {
   items: string[];
-  chipColor?: "default" | "warning";
+  chipColor?: "default" | "warning" | "condition" | "sponsor";
   size?: "small" | "medium" | "large"; 
   truncate?: boolean; // Add option to control text truncation
 }
@@ -34,8 +34,26 @@ const ChipItems = ({
   const hasMoreItems = items.length > maxVisible;
 
   // Determine background color based on chipColor prop
-  const bgColor = chipColor === "warning" ? "bg-[#FFECE5]" : "bg-[#F5F5F5]";
-  const textColor = chipColor === "warning" ? "text-[#E64A19]" : "text-[#757575]";
+  const getBgColor = () => {
+    switch(chipColor) {
+      case "warning": return "bg-[#FFECE5]";
+      case "condition": return "bg-[#FFEDDC]";
+      case "sponsor": return "bg-[#E8EFFF]";
+      default: return "bg-[#F5F5F5]";
+    }
+  };
+
+  const getTextColor = () => {
+    switch(chipColor) {
+      case "warning": return "text-[#E64A19]";
+      case "condition": return "text-[#803E00]";
+      case "sponsor": return "text-[#133882]";
+      default: return "text-[#757575]";
+    }
+  };
+  
+  const bgColor = getBgColor();
+  const textColor = getTextColor();
   
   // Determine size-related styles
   const sizeStyles = {
@@ -82,7 +100,7 @@ const ChipItems = ({
         <div
           key={index}
           title={item} // Keep tooltip for accessibility
-          className={`${bgColor} ${textColor} rounded ${sizeStyles[size]} 
+          className={`${bgColor} ${textColor} rounded-[4px] ${sizeStyles[size]} 
                      flex items-center ${truncate ? 'whitespace-nowrap overflow-hidden text-ellipsis' : 'break-words'} 
                      ${truncate ? 
                        (size === 'small' ? 'max-w-[120px]' : size === 'medium' ? 'max-w-[150px]' : 'max-w-[180px]') 
@@ -96,7 +114,7 @@ const ChipItems = ({
       {hasMoreItems && (
         <button
           onClick={() => setExpanded(!expanded)}
-          className={`bg-blue-100 text-blue-600 rounded-full font-medium hover:bg-blue-200 transition-colors
+          className={`bg-blue-100 text-blue-600 rounded-[4px] font-medium hover:bg-blue-200 transition-colors
                     ${size === 'small' ? 'px-1.5 py-0.5 text-xs' : 
                       size === 'medium' ? 'px-2 py-1 text-xs sm:text-sm' : 
                       'px-3 py-1.5 text-sm'}`}

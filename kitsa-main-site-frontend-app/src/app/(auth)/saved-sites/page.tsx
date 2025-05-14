@@ -14,7 +14,7 @@ import NLQFilter from "@/app/(site)/site-finder/NLQFilter";
 interface SiteProps {
   id: string | number;
   site_id?: string | number;
-  kitsa_id?: string | number;
+  profile_id?: string | number;
   name: string;
   city?: string;
   state?: string;
@@ -180,8 +180,9 @@ export default function SavedSitesPage() {
           const statistics = siteData.statistics || {};
 
           return {
-            id: siteData.kitsa_id || siteData.id,
+            id: siteData.profile_id || siteData.id,
             site_id: siteData.id,
+            profile_id: siteData.profile_id,
             name: siteData.name || "Unknown Site",
             city: location.city,
             state: location.state,
@@ -373,10 +374,10 @@ export default function SavedSitesPage() {
 
   // Add a function to handle opening the modal
   const handleViewSiteDetails = (site: SiteProps) => {
-    setSelectedSiteId(site.kitsa_id || site.id || null);
+    setSelectedSiteId(site.profile_id || site.id || null);
     setSelectedSiteName(site.name);
     setSelectedSiteData({
-      kitsa_id: site.kitsa_id || site.id,
+      profile_id: site.profile_id || site.id,
       // Add any other data you want to pass to the modal
       name: site.name,
       // Use location data if available
@@ -1303,7 +1304,6 @@ export default function SavedSitesPage() {
         onClose={() => setIsModalOpen(false)}
         facilityId={selectedSiteId || undefined}
         facilityName={selectedSiteName}
-        facilityData={selectedSiteData}
       />
     </RequireAuth>
   );

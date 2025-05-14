@@ -7,22 +7,22 @@ import { cookies } from "next/headers";
  */
 export async function GET(request: NextRequest) {
   try {
-    // Get site_id from query parameters
+    // Get profile_id from query parameters
     const { searchParams } = new URL(request.url);
-    const siteId = searchParams.get("site_id");
+    const profileId = searchParams.get("profile_id");
 
     // Validate required parameters
-    if (!siteId) {
+    if (!profileId) {
       return NextResponse.json(
         {
           status: "error",
-          message: "Missing required parameter: site_id",
+          message: "Missing required parameter: profile_id",
         },
         { status: 400 }
       );
     }
 
-    console.log(`Fetching site details for Kitsa ID: ${siteId}`);
+    console.log(`Fetching site details for Profile ID: ${profileId}`);
 
     // Get authorization token from cookies or request header
     const cookieStore = cookies();
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
     const apiBaseUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL || "https://api.kitsa.ai";
     
     // The backend endpoint is just "/detail" (not "/api/site/detail")
-    const apiUrl = `${apiBaseUrl}/site/detail?site_id=${siteId}`;
+    const apiUrl = `${apiBaseUrl}/site/detail?profile_id=${profileId}`;
 
     console.log(`Proxying request to backend API: ${apiUrl}`);
 

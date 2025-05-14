@@ -267,7 +267,7 @@ function ListView({
     setMapCoordinates({
       x: xParam,
       y: yParam,
-      z: zParam
+      z: zParam,
     });
 
     // Update local form state with URL values or prop values
@@ -304,7 +304,12 @@ function ListView({
   ]);
 
   // Find and fix the fetchSites function by updating how the API response is processed
-  const fetchSites = async (page = currentPage, limit = pageSize, isFilter = true, includeMapCoords = true) => {
+  const fetchSites = async (
+    page = currentPage,
+    limit = pageSize,
+    isFilter = true,
+    includeMapCoords = true
+  ) => {
     // Prevent concurrent fetches
     if (isFetchingRef.current) {
       return;
@@ -452,7 +457,7 @@ function ListView({
     let favoritesChanged = false;
 
     // Check each site for is_saved property
-    sites.forEach(site => {
+    sites.forEach((site) => {
       // If site has is_saved property and it's true
       if (site.is_saved === true && !updatedFavorites.has(site.id)) {
         updatedFavorites.add(site.id);
@@ -470,7 +475,10 @@ function ListView({
         updatedFavorites.forEach((id) => {
           cacheObject[String(id)] = true;
         });
-        localStorage.setItem("client-favorites-cache", JSON.stringify(cacheObject));
+        localStorage.setItem(
+          "client-favorites-cache",
+          JSON.stringify(cacheObject)
+        );
       } catch (e) {
         console.warn("Error updating favorites localStorage cache:", e);
       }
@@ -573,28 +581,31 @@ function ListView({
         </label>
         <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
           <button
-            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${localLocationType === "city"
-              ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-              : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-              }`}
+            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
+              localLocationType === "city"
+                ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+            }`}
             onClick={() => setLocalLocationType("city")}
           >
             City
           </button>
           <button
-            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${localLocationType === "state"
-              ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-              : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-              }`}
+            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
+              localLocationType === "state"
+                ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+            }`}
             onClick={() => setLocalLocationType("state")}
           >
             State
           </button>
           <button
-            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${localLocationType === "zip"
-              ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-              : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-              }`}
+            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
+              localLocationType === "zip"
+                ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+            }`}
             onClick={() => setLocalLocationType("zip")}
           >
             ZIP
@@ -608,8 +619,8 @@ function ListView({
           {localLocationType === "city"
             ? "Enter city name"
             : localLocationType === "state"
-              ? "Enter state name"
-              : "Enter ZIP code"}
+            ? "Enter state name"
+            : "Enter ZIP code"}
         </label>
         <input
           type="text"
@@ -619,8 +630,8 @@ function ListView({
             localLocationType === "city"
               ? "e.g. San Francisco"
               : localLocationType === "state"
-                ? "e.g. California"
-                : "e.g. 94103"
+              ? "e.g. California"
+              : "e.g. 94103"
           }
           className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
         />
@@ -778,7 +789,7 @@ function ListView({
       setMapCoordinates({
         x: xParam,
         y: yParam,
-        z: zParam
+        z: zParam,
       });
 
       // Update parent component state
@@ -853,10 +864,10 @@ function ListView({
 
   // Add a function to handle opening the modal
   const handleViewSiteDetails = (site: any) => {
-    setSelectedSiteId(site.id);
+    setSelectedSiteId(site.profile_id);
     setSelectedSiteName(site.name);
     setSelectedSiteData({
-      kitsa_id: site.kitsa_id || site.id,
+      profile_id: site.profile_id || site.id,
       // Add any other data you want to pass to the modal
       name: site.name,
       address: site.address,
@@ -866,7 +877,27 @@ function ListView({
       country: site.country,
     });
     setIsModalOpen(true);
+
+    // Update URL with profile_id
+    const profileId = site.profile_id || site.id;
+    const url = new URL(window.location.href);
+    url.searchParams.set("id", String(profileId));
+
+    // Update URL without page reload
+    window.history.replaceState({}, "", url.toString());
   };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    
+    // Remove profile_id from URL
+    const url = new URL(window.location.href);
+    url.searchParams.delete("id");
+    
+    // Preserve other query parameters
+    window.history.replaceState({}, "", url.toString());
+  };
+  
 
   return (
     <div className="flex flex-col md:flex-row justify-center mx-auto p-0 md:p-4 bg-gray-100 h-full">
@@ -879,8 +910,9 @@ function ListView({
           <span className="text-gray-700 font-medium">Filters</span>
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            className={`h-5 w-5 text-gray-500 transform transition-transform ${showMobileFilters ? "rotate-180" : ""
-              }`}
+            className={`h-5 w-5 text-gray-500 transform transition-transform ${
+              showMobileFilters ? "rotate-180" : ""
+            }`}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -1067,12 +1099,14 @@ function ListView({
           </div>
 
           {/* Site cards */}
-          <div className="overflow-y-auto flex-1 pr-4 md:pr-0 pb-4"
+          <div
+            className="overflow-y-auto flex-1 pr-4 md:pr-0 pb-4"
             style={{
-              scrollBehavior: 'smooth',
-              overscrollBehavior: 'auto',
-              WebkitOverflowScrolling: 'touch'
-            }}>
+              scrollBehavior: "smooth",
+              overscrollBehavior: "auto",
+              WebkitOverflowScrolling: "touch",
+            }}
+          >
             {loading ? (
               <div className="flex justify-center items-center h-[calc(100vh-300px)]">
                 <div className="flex flex-col items-center">
@@ -1219,13 +1253,12 @@ function ListView({
                                 d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                               />
                             </svg>
-                            <span className="truncate"> {[
-                              site.city,
-                              site.zip,
-                              site.state,
-                            ]
-                              .filter(Boolean)
-                              .join(", ")}</span>
+                            <span className="truncate">
+                              {" "}
+                              {[site.city, site.zip, site.state]
+                                .filter(Boolean)
+                                .join(", ")}
+                            </span>
                           </div>
 
                           {/* Contacts Section - Always visible */}
@@ -1402,10 +1435,11 @@ function ListView({
                           >
                             <svg
                               xmlns="http://www.w3.org/2000/svg"
-                              className={`h-6 w-6 transform ${expandedCards.includes(index)
-                                ? "rotate-180"
-                                : ""
-                                }`}
+                              className={`h-6 w-6 transform ${
+                                expandedCards.includes(index)
+                                  ? "rotate-180"
+                                  : ""
+                              }`}
                               fill="none"
                               viewBox="0 0 24 24"
                               stroke="currentColor"
@@ -1435,8 +1469,9 @@ function ListView({
                         </span>
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
-                          className={`h-5 w-5 transform ${expandedCards.includes(index) ? "rotate-180" : ""
-                            }`}
+                          className={`h-5 w-5 transform ${
+                            expandedCards.includes(index) ? "rotate-180" : ""
+                          }`}
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"
@@ -1516,29 +1551,31 @@ function ListView({
 
                           {/* Conditions Section */}
                           <div>
-                            {site.all_conditions && site.all_conditions.length > 0 && (
-                              <>
-                                <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                                  Conditions:
-                                </h3>
-                                <ChipItems items={site.all_conditions} />
-                              </>
-                            )}
+                            {site.all_conditions &&
+                              site.all_conditions.length > 0 && (
+                                <>
+                                  <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                                    Conditions:
+                                  </h3>
+                                  <ChipItems items={site.all_conditions} />
+                                </>
+                              )}
                           </div>
 
                           {/* Sponsors Section */}
                           <div>
-                            {site.all_sponsors && site.all_sponsors.length > 0 && (
-                              <>
-                                <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                                  Sponsors Worked for:
-                                </h3>
-                                <ChipItems
-                                  items={site.all_sponsors}
-                                  chipColor="warning"
-                                />
-                              </>
-                            )}
+                            {site.all_sponsors &&
+                              site.all_sponsors.length > 0 && (
+                                <>
+                                  <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                                    Sponsors Worked for:
+                                  </h3>
+                                  <ChipItems
+                                    items={site.all_sponsors}
+                                    chipColor="warning"
+                                  />
+                                </>
+                              )}
                           </div>
                         </div>
                       </div>
@@ -1591,10 +1628,11 @@ function ListView({
                   <button
                     onClick={() => handlePageChange(0)}
                     disabled={currentPage === 0}
-                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-l-md ${currentPage === 0
-                      ? "text-gray-300 cursor-not-allowed"
-                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                      }`}
+                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-l-md ${
+                      currentPage === 0
+                        ? "text-gray-300 cursor-not-allowed"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                    }`}
                   >
                     <span className="sr-only">First</span>
                     <svg
@@ -1614,10 +1652,11 @@ function ListView({
                   <button
                     onClick={() => handlePageChange(currentPage - 1)}
                     disabled={currentPage === 0}
-                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${currentPage === 0
-                      ? "text-gray-300 cursor-not-allowed"
-                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                      }`}
+                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
+                      currentPage === 0
+                        ? "text-gray-300 cursor-not-allowed"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                    }`}
                   >
                     <span className="sr-only">Previous</span>
                     <svg
@@ -1657,10 +1696,11 @@ function ListView({
                       <button
                         key={pageNum}
                         onClick={() => handlePageChange(pageNum)}
-                        className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${currentPage === pageNum
-                          ? "bg-brand text-white z-10"
-                          : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                          }`}
+                        className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${
+                          currentPage === pageNum
+                            ? "bg-brand text-white z-10"
+                            : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                        }`}
                       >
                         {pageNum + 1}
                       </button>
@@ -1671,10 +1711,11 @@ function ListView({
                   <button
                     onClick={() => handlePageChange(currentPage + 1)}
                     disabled={currentPage === totalPages - 1}
-                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${currentPage === totalPages - 1
-                      ? "text-gray-300 cursor-not-allowed"
-                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                      }`}
+                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
+                      currentPage === totalPages - 1
+                        ? "text-gray-300 cursor-not-allowed"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                    }`}
                   >
                     <span className="sr-only">Next</span>
                     <svg
@@ -1695,10 +1736,11 @@ function ListView({
                   <button
                     onClick={() => handlePageChange(totalPages - 1)}
                     disabled={currentPage === totalPages - 1}
-                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-r-md ${currentPage === totalPages - 1
-                      ? "text-gray-300 cursor-not-allowed"
-                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                      }`}
+                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-r-md ${
+                      currentPage === totalPages - 1
+                        ? "text-gray-300 cursor-not-allowed"
+                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                    }`}
                   >
                     <span className="sr-only">Last</span>
                     <svg
@@ -1727,10 +1769,9 @@ function ListView({
       </div>
       <SiteCardDetailModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={handleCloseModal}
         facilityId={selectedSiteId || undefined}
         facilityName={selectedSiteName}
-        facilityData={selectedSiteData}
       />
     </div>
   );
