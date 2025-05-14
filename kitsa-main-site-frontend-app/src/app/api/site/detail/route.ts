@@ -10,6 +10,10 @@ export async function GET(request: NextRequest) {
     // Get profile_id from query parameters
     const { searchParams } = new URL(request.url);
     const profileId = searchParams.get("profile_id");
+    const page = searchParams.get("page") || "0";
+    const limit = searchParams.get("limit") || "20";
+    const sortBy = searchParams.get("sort_by") || "name";
+    const sortDir = searchParams.get("sort_dir") || "asc";
 
     // Validate required parameters
     if (!profileId) {
@@ -43,9 +47,17 @@ export async function GET(request: NextRequest) {
 
     // Set up backend API URL from environment variables or use default
     const apiBaseUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL || "https://api.kitsa.ai";
+
+    // Construct backend URL with all parameters
+    const backendParams = new URLSearchParams();
+    backendParams.append("profile_id", profileId);
+    backendParams.append("trials_page", page);
+    backendParams.append("trials_limit", limit);
+    backendParams.append("trials_sort_by", sortBy);
+    backendParams.append("trials_sort_dir", sortDir);
     
-    // The backend endpoint is just "/detail" (not "/api/site/detail")
-    const apiUrl = `${apiBaseUrl}/site/detail?profile_id=${profileId}`;
+    // Build the complete API URL
+    const apiUrl = `${apiBaseUrl}/site/detail?${backendParams.toString()}`;
 
     console.log(`Proxying request to backend API: ${apiUrl}`);
 
