@@ -49,9 +49,9 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   };
 
   // Fetch site details function
-  const fetchSiteDetails = async (kitsaId: string | number) => {
-    if (!kitsaId) {
-      setError("Missing Kitsa ID required to fetch site details");
+  const fetchSiteDetails = async (profileId: string | number) => {
+    if (!profileId) {
+      setError("Missing Profile ID required to fetch site details");
       return;
     }
 
@@ -59,7 +59,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     setError(null);
 
     try {
-      console.log(`Fetching details for site with Kitsa ID: ${kitsaId}`);
+      console.log(`Fetching details for site with Profile ID: ${profileId}`);
 
       // Get auth token from localStorage
       const token = localStorage.getItem("auth-token");
@@ -72,7 +72,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       }
 
       // Call the API endpoint with profile_id parameter
-      const response = await fetch(`/api/site/detail?profile_id=${kitsaId}`, {
+      const response = await fetch(`/api/site/detail?profile_id=${profileId}`, {
         method: "GET",
         headers,
       });
@@ -117,7 +117,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
 
-    // Get Kitsa ID from facility data, or fall back to facilityId
+    // Get Profile ID from facility data, or fall back to facilityId
     const profileId =
       facilityData?.profile_id || facilityData?.id || facilityId;
     fetchSiteDetails(profileId);

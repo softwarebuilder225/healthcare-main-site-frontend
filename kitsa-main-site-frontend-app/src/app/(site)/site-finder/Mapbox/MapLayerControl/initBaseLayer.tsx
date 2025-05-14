@@ -155,10 +155,10 @@ if (typeof window !== "undefined") {
       return;
     }
 
-    // Extract the Kitsa ID from the feature properties if available using key 'k'
+    // Extract the Profile ID from the feature properties if available using key 'p'
     const profileId = facilityData.p || facilityId;
 
-    // Store Kitsa ID in the facility data for the modal
+    // Store Profile ID in the facility data for the modal
     const enhancedFacilityData = {
       ...facilityData,
       profile_id: profileId,
@@ -299,8 +299,8 @@ const createPopupContent = (
     .join(", ");
   const siteId = feature.properties.i || "unknown";
 
-  // Use Kitsa ID (k) if available, otherwise fall back to internal ID (i)
-  const kitsaId = feature.properties.k || siteId;
+  // Use Profile ID (k) if available, otherwise fall back to internal ID (i)
+  const profileId = feature.properties.p || siteId;
 
   // Get all properties to pass to the modal
   const featureProperties = JSON.stringify(feature.properties || {})
@@ -336,7 +336,7 @@ const createPopupContent = (
 
   // Create HTML content for popup with Tailwind classes
   let content = `
-    <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50" data-facility-id="${siteId}" data-facility-name="${name}" data-kitsa-id="${kitsaId}" onclick="window.openFacilityModal('${siteId}', '${name}', ${featureProperties})">
+    <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50" data-facility-id="${siteId}" data-facility-name="${name}" data-profile-id="${profileId}" onclick="window.openFacilityModal('${profileId}', '${name}', ${featureProperties})">
       <div class="relative w-full h-32 overflow-hidden rounded-t-2xl">
         <img src="/images/FeaturedSites/sites-1.png" alt="${name}" class="w-full h-full object-cover" />
         <div class="absolute top-3 right-3 flex gap-2 items-center h-6">
