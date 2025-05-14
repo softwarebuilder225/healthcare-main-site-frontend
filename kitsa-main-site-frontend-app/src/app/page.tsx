@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     "get in touch",
   ],
   openGraph: {
-    url: "https://kitsa.site",
+    url: "https://kitsa.com",
     type: "website",
     title: "Kitsa",
     description: "Making clinical trials accessible to anyone, anywhere!",
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   //   ]
   // },
   alternates: {
-    canonical: "https://kitsa.site",
+    canonical: "https://kitsa.com",
   },
 };
 

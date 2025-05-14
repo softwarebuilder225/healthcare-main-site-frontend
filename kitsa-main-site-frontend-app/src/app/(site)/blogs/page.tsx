@@ -22,14 +22,14 @@ const metadata: Metadata = {
     "Clinical Research",
   ],
   openGraph: {
-    url: "https://kitsa.site/blog",
+    url: "https://kitsa.com/blog",
     type: "website",
     title: "Kitsa Blog",
     description: "Stay updated with the latest insights on clinical trials and AI in healthcare",
     images: [],
   },
   alternates: {
-    canonical: "https://kitsa.site/blog",
+    canonical: "https://kitsa.com/blog",
   },
 };
 

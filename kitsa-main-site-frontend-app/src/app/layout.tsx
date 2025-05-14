@@ -29,7 +29,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Kitsa",
   description: "Making clinical trials accessible to anyone, anywhere!",
-  metadataBase: new URL("https://kitsa.site"),
+  metadataBase: new URL("https://kitsa.com"),
   applicationName: "Kitsa | Clinical trials recruitment AI",
   // ... rest of your metadata
 };
