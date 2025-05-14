@@ -66,7 +66,6 @@ function SiteFinder() {
     const params = new URLSearchParams(window.location.search);
 
     // Get filter values from URL
-    const queryParam = params.get("q");
     const conditionParam = params.get("condition");
     const sponsorParam = params.get("sponsor");
     const locationTypeParam = params.get("location_type") as
@@ -75,11 +74,6 @@ function SiteFinder() {
       | "zip"
       | null;
     const locationValueParam = params.get("location_value");
-
-    // Set state based on URL parameters if they exist
-    if (queryParam) {
-      setSearchQuery(queryParam);
-    }
 
     if (conditionParam) {
       setCondition(conditionParam);
@@ -95,7 +89,7 @@ function SiteFinder() {
     }
 
     // If any filter was applied, trigger the filter application
-    if (queryParam || conditionParam || sponsorParam || locationValueParam) {
+    if (conditionParam || sponsorParam || locationValueParam) {
       console.log("Loaded filters from URL parameters");
       // Use a slight delay to ensure the state has been updated
       setTimeout(() => {
@@ -123,27 +117,18 @@ function SiteFinder() {
     };
   }, []);
 
-  // Update the searchQuery initialization effect
+  // UPDATE: Add effect to clear search query when search completes
   useEffect(() => {
-    // Only set search query from URL if it's explicitly provided
-    // This prevents maintaining state across refreshes if not intended
-    const params = new URLSearchParams(window.location.search);
-    const query = params.get("q");
-
-    if (query && query.trim() !== "") {
-      setSearchQuery(query);
-
-      // Dispatch event for the search but after a slight delay to ensure map is ready
-      setTimeout(() => {
-        const searchEvent = new CustomEvent("nlq-search-query", {
-          detail: { nlq: query },
-        });
-        window.dispatchEvent(searchEvent);
-      }, 1500);
-    } else {
-      // Explicitly reset to empty string on page load if no query param
+    const handleSearchCompleted = () => {
+      // Clear the search query when search results are loaded
       setSearchQuery("");
-    }
+    };
+    
+    window.addEventListener('search-results-loaded', handleSearchCompleted);
+    
+    return () => {
+      window.removeEventListener('search-results-loaded', handleSearchCompleted);
+    };
   }, []);
 
   // Check if the screen is mobile-sized
@@ -317,13 +302,8 @@ function SiteFinder() {
   useEffect(() => {
     const handlePopState = () => {
       const params = new URLSearchParams(window.location.search);
-      const query = params.get("q");
       const lng = params.get("lng");
       const lat = params.get("lat");
-
-      if (query) {
-        setSearchQuery(query);
-      }
 
       // Auto-open info panel if we have specific coordinates
       // This assumes the map component will handle plotting the marker
@@ -343,13 +323,6 @@ function SiteFinder() {
   const updateURLWithFilters = () => {
     // Create a new URL object from the current location
     const url = new URL(window.location.href);
-
-    // Update URL with search query if it exists
-    if (searchQuery.trim()) {
-      url.searchParams.set("q", searchQuery);
-    } else {
-      url.searchParams.delete("q");
-    }
 
     // Update URL with condition if it exists
     if (condition.trim()) {
@@ -429,14 +402,7 @@ function SiteFinder() {
 
     // Set loading state
     setIsNlqSearchLoading(true);
-
-    // Set the search query in component state
-    setSearchQuery(query);
-
-    // Update the URL with the search query
-    const url = new URL(window.location.href);
-    url.searchParams.set("q", query);
-    window.history.replaceState({}, "", url.toString());
+    setSearchQuery("");
 
     // Dispatch an event specifically for NLQ search
     const searchEvent = new CustomEvent("nlq-search-query", {
@@ -467,8 +433,6 @@ function SiteFinder() {
       // Get current URL parameters
       const url = new URL(window.location.href);
 
-      // Extract filter values from URL
-      const queryParam = url.searchParams.get("q") || "";
       const conditionParam = url.searchParams.get("condition") || "";
       const sponsorParam = url.searchParams.get("sponsor") || "";
       const locationTypeParam = url.searchParams.get("location_type") as
@@ -476,19 +440,6 @@ function SiteFinder() {
         | "state"
         | "zip" || "state";
       const locationValueParam = url.searchParams.get("location_value") || "";
-
-      console.log("Retrieved filter values from URL:", {
-        q: queryParam,
-        condition: conditionParam,
-        sponsor: sponsorParam,
-        locationType: locationTypeParam,
-        locationValue: locationValueParam,
-      });
-
-      // Apply these values to map view filters if different from current state
-      if (queryParam !== searchQuery) {
-        setSearchQuery(queryParam);
-      }
 
       if (conditionParam !== condition) {
         setCondition(conditionParam);
@@ -536,17 +487,6 @@ function SiteFinder() {
           detail: filterData,
         });
         window.dispatchEvent(filterEvent);
-      }
-
-      // Apply search query if it exists
-      if (queryParam) {
-        console.log("Applying search query to map:", queryParam);
-
-        // Dispatch event for NLQ search
-        const searchEvent = new CustomEvent("nlq-search-query", {
-          detail: { nlq: queryParam },
-        });
-        window.dispatchEvent(searchEvent);
       }
     };
 
@@ -662,8 +602,10 @@ function SiteFinder() {
                     const center = map.getCenter();
                     const zoom = map.getZoom();
 
+                    console.log("Map center coordinates:", zoom);
+
                     // Get tile coordinates for the current view
-                    const z = Math.floor(zoom - 2);
+                    const z = Math.floor(zoom - 1.5);
                     const x = Math.floor(
                       ((center.lng + 180) / 360) * Math.pow(2, z)
                     );

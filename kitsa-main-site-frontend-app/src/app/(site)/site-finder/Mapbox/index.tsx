@@ -136,10 +136,29 @@ const Mapbox = ({
       
       // Check if we received filter metadata
       if (data && data.filters) {
-        console.log("Received filter metadata:", data.filters);
         setFilterMetadata(data.filters);
+
+        const url = new URL(window.location.href);
+
+        // Update URL with condition if it exists
+        if (data.filters?.conditions && data.filters?.conditions?.length > 0 && data.filters.conditions[0].trim()) {
+          url.searchParams.set("condition", data.filters?.conditions[0]);
+        } else {
+          url.searchParams.delete("condition");
+        }
+  
+        // Update URL with sponsor if it exists
+        if (data.filters?.sponsors && data.filters?.sponsors?.length > 0 && data.filters.sponsors[0].trim()) {
+          url.searchParams.set("sponsor", data.filters?.sponsors[0]);
+        } else {
+          url.searchParams.delete("sponsor");
+        }
+  
+        // Update browser history without reloading the page
+        window.history.replaceState({}, "", url.toString());
         
-        // Optionally dispatch an event with the filter metadata
+        // This is the critical part - dispatch an event with the filter metadata
+        // so that other components can react to it
         window.dispatchEvent(new CustomEvent('filter-metadata-updated', {
           detail: data.filters
         }));
