@@ -599,27 +599,24 @@ function SiteFinder() {
                   console.log("Map reference found, extracting coordinates");
                   try {
                     const map = mapRef.current;
-                    const center = map.getCenter();
+                    // Get the current map bounds
+                    const bounds = map.getBounds();
                     const zoom = map.getZoom();
-
-                    console.log("Map center coordinates:", zoom);
-
-                    // Get tile coordinates for the current view
-                    const z = Math.floor(zoom - 1.5);
-                    const x = Math.floor(
-                      ((center.lng + 180) / 360) * Math.pow(2, z)
-                    );
-                    const y = Math.floor(
-                      ((1 -
-                        Math.log(
-                          Math.tan((center.lat * Math.PI) / 180) +
-                            1 / Math.cos((center.lat * Math.PI) / 180)
-                        ) /
-                          Math.PI) /
-                        2) *
-                        Math.pow(2, z)
-                    );
-
+                    
+                    // Calculate a representative zoom level
+                    const z = Math.round(zoom-0.5);
+                    
+                    // Get the corner coordinates
+                    const ne = bounds.getNorthEast();
+                    const sw = bounds.getSouthWest();
+                    
+                    // Calculate a representative tile for compatibility
+                    const centerX = Math.floor(((ne.lng + sw.lng + 360) / 2) % 360) / 360 * Math.pow(2, z);
+                    const centerY = Math.floor((1 - Math.log(Math.tan(((ne.lat + sw.lat) / 2 * Math.PI) / 180) + 
+                                            1 / Math.cos(((ne.lat + sw.lat) / 2 * Math.PI) / 180)) / Math.PI) / 2 * 
+                                            Math.pow(2, z));
+                    const x = Math.floor(centerX);
+                    const y = Math.floor(centerY);
                     // Update URL with these coordinates
                     updateURLWithCoordinates(
                       z,
