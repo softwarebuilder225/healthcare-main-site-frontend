@@ -3,60 +3,128 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { blogPosts, BlogPost } from "./blogs/data";
+import { useParams, useRouter } from "next/navigation";
+import Head from "next/head";
+
+import { BlogPost, blogPosts } from "../blogs/data";
+
+// Create a slug generator function
+const createSlug = (title: string): string => {
+  return title.toLowerCase()
+    .replace(/[^\w\s-]/g, '')  // Remove special characters
+    .replace(/\s+/g, '-')      // Replace spaces with hyphens
+    .replace(/-+/g, '-');      // Remove consecutive hyphens
+};
 
 const BlogDetailPage = () => {
   const params = useParams();
-  console.log('%%%%%%%%%%%%%%%%%%%%%', params)
+  const router = useRouter();
   const [post, setPost] = useState<BlogPost | null>(null);
   const [relatedPosts, setRelatedPosts] = useState<BlogPost[]>([]);
+  const [loading, setLoading] = useState(true);
   
   useEffect(() => {
-    // Find the blog post that matches the URL slug
-    const slug = params?.slug;
-    if (!slug || typeof slug !== 'string') return;
-    
-    // Try to find post by ID first (if slug is a number)
-    const postId = parseInt(slug);
-    let foundPost: BlogPost | undefined;
-    
-    if (!isNaN(postId)) {
-      foundPost = blogPosts.find(p => p.id === postId);
-    } 
-    
-    // If not found by ID, try to find by title
-    if (!foundPost) {
-      foundPost = blogPosts.find(p => p.title === slug || 
-        p.title.toLowerCase().replace(/\s+/g, '-') === slug);
-    }
-    
-    if (foundPost) {
-      setPost(foundPost);
+    const findPost = () => {
+      // Check if blogPosts exists and has data
+      if (!blogPosts || blogPosts.length === 0) {
+        console.error("Blog posts data is empty or undefined");
+        setLoading(false);
+        return;
+      }
       
-      // Find related posts (posts with matching tags)
-      const related = blogPosts
-        .filter(p => 
-          p.id !== foundPost.id && 
-          p.tags.some(tag => foundPost.tags.includes(tag))
-        )
-        .slice(0, 3);
+      console.log("Available blog posts:", blogPosts.length);
+      console.log("URL params:", params);
       
-      setRelatedPosts(related);
-    }
+      // Find the blog post that matches the URL slug
+      const slug = params?.slug;
+      if (!slug || typeof slug !== 'string') {
+        console.error("No slug parameter found");
+        setLoading(false);
+        return;
+      }
+      
+      console.log("Looking for post with slug:", slug);
+      
+      // Try multiple ways to find the post
+      let foundPost: BlogPost | undefined;
+      
+      // 1. First try: Find by exact slug property match
+      foundPost = blogPosts.find(p => p.slug === slug);
+      if (foundPost) {
+        console.log("Found post by exact slug match");
+      }
+      
+      // 2. Second try: Find by ID if the slug is a number
+      if (!foundPost) {
+        const postId = parseInt(slug);
+        if (!isNaN(postId)) {
+          foundPost = blogPosts.find(p => p.id === postId);
+          if (foundPost) {
+            console.log("Found post by ID match");
+          }
+        }
+      }
+      
+      // 3. Third try: Find by title match (exact or processed)
+      if (!foundPost) {
+        foundPost = blogPosts.find(p => 
+          p.title === slug || 
+          createSlug(p.title) === slug
+        );
+        if (foundPost) {
+          console.log("Found post by title match");
+        }
+      }
+      
+      if (foundPost) {
+        console.log("Post found:", foundPost.title);
+        setPost(foundPost);
+        
+        // Find related posts (posts with matching tags)
+        const related = blogPosts
+          .filter(p => 
+            p.id !== foundPost.id && 
+            p.tags.some(tag => foundPost.tags.includes(tag))
+          )
+          .slice(0, 3);
+        
+        console.log("Related posts found:", related.length);
+        setRelatedPosts(related);
+      } else {
+        console.error("No matching post found for slug:", slug);
+      }
+      
+      setLoading(false);
+    };
+    
+    findPost();
   }, [params]);
 
-  if (!post) return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold mb-4">Post not found</h1>
-        <p className="mb-6">The blog post you're looking for could not be found.</p>
-        <Link href="/blogs" className="text-brand hover:underline">
-          Return to Blog
-        </Link>
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-4">Loading...</h1>
+        </div>
       </div>
-    </div>
-  );
+    );
+  }
+
+  // Show not found state
+  if (!post) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-4">Post not found</h1>
+          <p className="mb-6">The blog post you're looking for could not be found.</p>
+          <Link href="/blogs" className="text-brand hover:underline">
+            Return to Blog
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   // Make sure necessary content properties exist
   const introduction = post.content?.introduction || ""; 
@@ -65,6 +133,14 @@ const BlogDetailPage = () => {
 
   return (
     <>
+      <Head>
+        <title>{post.title} | Kitsa</title>
+        <meta name="description" content={post.summary || introduction.substring(0, 160)} />
+        <meta property="og:title" content={post.title} />
+        <meta property="og:description" content={post.summary || introduction.substring(0, 160)} />
+        <meta property="og:image" content={post.image} />
+      </Head>
+    
       {/* Hero Section */}
       <section className="relative bg-gradient-to-b from-blue-50 to-white dark:from-gray-900 dark:to-gray-800 py-16">
         <div className="container mx-auto px-4">
@@ -204,7 +280,7 @@ const BlogDetailPage = () => {
         </div>
       </section>
 
-      {/* Related Articles */}
+      {/* Related Articles - Fixed to use slug instead of ID */}
       {relatedPosts.length > 0 && (
         <section className="relative py-12">
           <div className="container mx-auto px-4">
@@ -212,7 +288,7 @@ const BlogDetailPage = () => {
               <h2 className="text-2xl font-bold text-high dark:text-white mb-8 text-center">Related Articles</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {relatedPosts.map(relatedPost => (
-                  <Link href={`/${relatedPost.id}`} key={relatedPost.id}>
+                  <Link href={`/${relatedPost.slug || createSlug(relatedPost.title)}`} key={relatedPost.id}>
                     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer">
                       <div className="relative h-40 bg-gray-100 dark:bg-gray-700">
                         <Image
