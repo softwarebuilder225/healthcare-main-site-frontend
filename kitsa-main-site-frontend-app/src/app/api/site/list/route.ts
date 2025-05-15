@@ -12,9 +12,10 @@ export async function GET(request: Request) {
     const city = url.searchParams.get("city");
     const state = url.searchParams.get("state");
     const zip = url.searchParams.get("zip");
-    const z = url.searchParams.get("z");
-    const x = url.searchParams.get("x");
-    const y = url.searchParams.get("y");
+    const west = url.searchParams.get("west");
+    const south = url.searchParams.get("south");
+    const east = url.searchParams.get("east");
+    const north = url.searchParams.get("north");
     const page = url.searchParams.get("page") || "0";
     const limit = url.searchParams.get("limit") || "20";
     const sortBy = url.searchParams.get("sort_by") || "name";
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
       city,
       state,
       zip,
-      coordinates: z && x && y ? `z=${z}, x=${x}, y=${y}` : undefined,
+      bounds: west && south && east && north ? `west=${west}, south=${south}, east=${east}, north=${north}` : undefined,
       pagination: `page=${page}, limit=${limit}`,
       sorting: `${sortBy} ${sortDir}`
     });
@@ -64,10 +65,11 @@ export async function GET(request: Request) {
     if (zip) backendParams.append("zip", zip);
     
     // Add map coordinates if available
-    if (z && x && y) {
-      backendParams.append("z", z);
-      backendParams.append("x", x);
-      backendParams.append("y", y);
+    if (west && south && east && north) {
+      backendParams.append("west", west);
+      backendParams.append("south", south);
+      backendParams.append("east", east);
+      backendParams.append("north", north);
     }
     
     // Add params to the backend URL

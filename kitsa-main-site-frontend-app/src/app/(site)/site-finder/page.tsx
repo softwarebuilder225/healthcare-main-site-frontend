@@ -64,6 +64,14 @@ function SiteFinder() {
   const listAnimationTimer = useRef<NodeJS.Timeout | null>(null);
   const mapRef = useRef<any>(null);
 
+  // Add this state in SiteFinder.tsx
+const [mapBounds, setMapBounds] = useState<{
+  west: string | null;
+  south: string | null;
+  east: string | null;
+  north: string | null;
+}>({ west: null, south: null, east: null, north: null });
+
   // Add this to track if it's the initial mount
   const isInitialMount = useRef(true);
 
@@ -481,6 +489,21 @@ function SiteFinder() {
     window.history.replaceState({}, "", url.toString());
   };
 
+  const updateURLWithBounds = (bounds: {
+    west: number;
+    south: number;
+    east: number;
+    north: number;
+  }) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("west", bounds.west.toString());
+    url.searchParams.set("south", bounds.south.toString());
+    url.searchParams.set("east", bounds.east.toString());
+    url.searchParams.set("north", bounds.north.toString());
+    window.history.replaceState({}, "", url.toString());
+  };
+  
+
   // Add this to the SiteFinder component to sync filter values when switching back to map view
   useEffect(() => {
     // This effect handles synchronizing filters when returning from list view to map view
@@ -609,6 +632,7 @@ function SiteFinder() {
           setSponsorFilter={setSponsorFilter}
           setLocationFilterType={setLocationFilterType}
           setLocationValue={setLocationValue}
+          mapBounds={mapBounds}
         />
       </div>
 
@@ -657,29 +681,22 @@ function SiteFinder() {
                   console.log("Map reference found, extracting coordinates");
                   try {
                     const map = mapRef.current;
-                    // Get the current map bounds
                     const bounds = map.getBounds();
-                    const zoom = map.getZoom();
-                    
-                    // Calculate a representative zoom level
-                    const z = Math.round(zoom-0.5);
                     
                     // Get the corner coordinates
                     const ne = bounds.getNorthEast();
                     const sw = bounds.getSouthWest();
-                    
-                    // Calculate a representative tile for compatibility
-                    const centerX = Math.floor(((ne.lng + sw.lng + 360) / 2) % 360) / 360 * Math.pow(2, z);
-                    const centerY = Math.floor((1 - Math.log(Math.tan(((ne.lat + sw.lat) / 2 * Math.PI) / 180) + 
-                                            1 / Math.cos(((ne.lat + sw.lat) / 2 * Math.PI) / 180)) / Math.PI) / 2 * 
-                                            Math.pow(2, z));
-                    const x = Math.floor(centerX);
-                    const y = Math.floor(centerY);
+
                     // Update URL with these coordinates
-                    updateURLWithCoordinates(z, x, y);
-                    console.log(
-                      `Added map coordinates to URL: z=${z}, x=${x}, y=${y}`
-                    );
+                    updateURLWithBounds({
+                      west: sw.lng,
+                      south: sw.lat,
+                      east: ne.lng,
+                      north: ne.lat
+                    });
+
+                    console.log(`Added map bounds to URL:`, bounds);
+
                   } catch (error) {
                     console.error("Error getting map coordinates:", error);
                   }

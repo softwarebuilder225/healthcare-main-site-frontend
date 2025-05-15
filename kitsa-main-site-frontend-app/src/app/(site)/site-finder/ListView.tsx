@@ -17,6 +17,12 @@ interface ListViewProps {
   setSponsorFilter: (sponsor: string) => void;
   setLocationFilterType: (type: "city" | "state" | "zip") => void;
   setLocationValue: (value: string) => void;
+  mapBounds?: {
+    west: string | null;
+    south: string | null;
+    east: string | null;
+    north: string | null;
+  };
 }
 
 function ListView({
@@ -30,6 +36,7 @@ function ListView({
   setSponsorFilter,
   setLocationFilterType,
   setLocationValue,
+  mapBounds,
 }: ListViewProps) {
   // Local state for UI
   const [sites, setSites] = useState<any[]>([]);
@@ -102,19 +109,43 @@ function ListView({
       // Handle city/state/zip filters if they exist
       if (filterMetadata.city) {
         setLocationFilterType("city");
-        setLocationValue(Array.isArray(filterMetadata.city) ? filterMetadata.city[0] : filterMetadata.city);
+        setLocationValue(
+          Array.isArray(filterMetadata.city)
+            ? filterMetadata.city[0]
+            : filterMetadata.city
+        );
         setLocalLocationType("city");
-        setLocalLocation(Array.isArray(filterMetadata.city) ? filterMetadata.city[0] : filterMetadata.city);
+        setLocalLocation(
+          Array.isArray(filterMetadata.city)
+            ? filterMetadata.city[0]
+            : filterMetadata.city
+        );
       } else if (filterMetadata.state) {
         setLocationFilterType("state");
-        setLocationValue(Array.isArray(filterMetadata.state) ? filterMetadata.state[0] : filterMetadata.state);
+        setLocationValue(
+          Array.isArray(filterMetadata.state)
+            ? filterMetadata.state[0]
+            : filterMetadata.state
+        );
         setLocalLocationType("state");
-        setLocalLocation(Array.isArray(filterMetadata.state) ? filterMetadata.state[0] : filterMetadata.state);
+        setLocalLocation(
+          Array.isArray(filterMetadata.state)
+            ? filterMetadata.state[0]
+            : filterMetadata.state
+        );
       } else if (filterMetadata.zip) {
         setLocationFilterType("zip");
-        setLocationValue(Array.isArray(filterMetadata.zip) ? filterMetadata.zip[0] : filterMetadata.zip);
+        setLocationValue(
+          Array.isArray(filterMetadata.zip)
+            ? filterMetadata.zip[0]
+            : filterMetadata.zip
+        );
         setLocalLocationType("zip");
-        setLocalLocation(Array.isArray(filterMetadata.zip) ? filterMetadata.zip[0] : filterMetadata.zip);
+        setLocalLocation(
+          Array.isArray(filterMetadata.zip)
+            ? filterMetadata.zip[0]
+            : filterMetadata.zip
+        );
       }
 
       // Handle map coordinates if they exist in filter metadata
@@ -122,15 +153,19 @@ function ListView({
         setMapCoordinates({
           x: filterMetadata.x.toString(),
           y: filterMetadata.y.toString(),
-          z: filterMetadata.z.toString()
+          z: filterMetadata.z.toString(),
         });
 
         // Update URL with map coordinates if not already present
         const url = new URL(window.location.href);
-        if (!url.searchParams.has('x') && !url.searchParams.has('y') && !url.searchParams.has('z')) {
-          url.searchParams.set('x', filterMetadata.x.toString());
-          url.searchParams.set('y', filterMetadata.y.toString());
-          url.searchParams.set('z', filterMetadata.z.toString());
+        if (
+          !url.searchParams.has("x") &&
+          !url.searchParams.has("y") &&
+          !url.searchParams.has("z")
+        ) {
+          url.searchParams.set("x", filterMetadata.x.toString());
+          url.searchParams.set("y", filterMetadata.y.toString());
+          url.searchParams.set("z", filterMetadata.z.toString());
           window.history.replaceState({}, "", url.toString());
         }
       }
@@ -308,7 +343,7 @@ function ListView({
     page = currentPage,
     limit = pageSize,
     isFilter = true,
-    includeMapCoords = true
+    includeBounds = true
   ) => {
     // Prevent concurrent fetches
     if (isFetchingRef.current) {
@@ -330,25 +365,35 @@ function ListView({
 
       const url = new URL(window.location.href);
 
-      // Include map coordinates if specified and available
-      // Read coordinates directly from URL first, then fall back to state
-      if (includeMapCoords) {
-        const urlZ = url.searchParams.get("z");
-        const urlX = url.searchParams.get("x");
-        const urlY = url.searchParams.get("y");
+      // Include bounds if specified and available
+      if (includeBounds) {
+        // Get bounds from URL parameters
+        const urlWest = url.searchParams.get("west");
+        const urlSouth = url.searchParams.get("south");
+        const urlEast = url.searchParams.get("east");
+        const urlNorth = url.searchParams.get("north");
 
-        const z = urlZ || mapCoordinates.z;
-        const x = urlX || mapCoordinates.x;
-        const y = urlY || mapCoordinates.y;
+        // Use URL values or fall back to state
+        const west = urlWest || mapBounds?.west;
+        const south = urlSouth || mapBounds?.south;
+        const east = urlEast || mapBounds?.east;
+        const north = urlNorth || mapBounds?.north;
 
-        console.log("Map Coordinates from URL:", urlX, urlY, urlZ);
-        console.log("Final Map Coordinates for API:", x, y, z);
+        console.log(
+          "Map Bounds from URL:",
+          urlWest,
+          urlSouth,
+          urlEast,
+          urlNorth
+        );
+        console.log("Final Map Bounds for API:", west, south, east, north);
 
-        // Only include if we actually have values
-        if (z && x && y) {
-          params.append("z", z);
-          params.append("x", x);
-          params.append("y", y);
+        // Only include if we have all bounds values
+        if (west && south && east && north) {
+          params.append("west", west);
+          params.append("south", south);
+          params.append("east", east);
+          params.append("north", north);
         }
       }
 
@@ -419,7 +464,7 @@ function ListView({
         setTotalSites(result.data.total || 0);
         setTotalPages(result.data.total_pages || 1);
         setCurrentPage(result.data.page || 0);
-        setFilterMetadata(result.data.filters)
+        setFilterMetadata(result.data.filters);
       } else {
         // Handle error in response
         console.error("API error:", result.message);
@@ -783,7 +828,12 @@ function ListView({
       const zParam = url.searchParams.get("z");
 
       // Debug log
-      console.log("ListView shown event - URL Map coordinates:", xParam, yParam, zParam);
+      console.log(
+        "ListView shown event - URL Map coordinates:",
+        xParam,
+        yParam,
+        zParam
+      );
 
       // Update map coordinates state
       setMapCoordinates({
@@ -889,15 +939,14 @@ function ListView({
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
-    
+
     // Remove profile_id from URL
     const url = new URL(window.location.href);
     url.searchParams.delete("id");
-    
+
     // Preserve other query parameters
     window.history.replaceState({}, "", url.toString());
   };
-  
 
   return (
     <div className="flex flex-col md:flex-row justify-center mx-auto p-0 md:p-4 bg-gray-100 h-full">
@@ -996,7 +1045,10 @@ function ListView({
             {mapCoordinates.x && mapCoordinates.y && mapCoordinates.z && (
               <div className="mb-4 px-2 md:px-0">
                 <div className="inline-flex items-center bg-purple-100 text-purple-800 rounded-md px-3 py-1 text-sm">
-                  <span>Map Area (x:{mapCoordinates.x.slice(0, 4)}..., y:{mapCoordinates.y.slice(0, 4)}..., z:{mapCoordinates.z})</span>
+                  <span>
+                    Map Area (x:{mapCoordinates.x.slice(0, 4)}..., y:
+                    {mapCoordinates.y.slice(0, 4)}..., z:{mapCoordinates.z})
+                  </span>
                   <button
                     className="ml-2 text-purple-800"
                     onClick={() => {
@@ -1123,646 +1175,651 @@ function ListView({
                 </p>
               </div>
             ) : (
-              <div className="space-y-4">
-                {sites?.map((site, index) => (
-                  <div
-                    key={site.id}
-                    className="md:mr-1 bg-white rounded-2xl shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out hover:shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.05),0_4px_12px_-2px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:z-10 relative"
-                  >
-                    {/* Card Content */}
-                    <div className="p-3 md:p-4 flex flex-col md:flex-row md:items-center">
-                      {/* Left side - Image - Vertically centered */}
-                      <div className="w-full md:w-24 h-20 mb-3 md:mb-0 md:mr-4 rounded-md overflow-hidden flex-shrink-0 flex items-center">
-                        <div className="flex md:block w-full">
-                          <Image
-                            src={site.image || "/images/mock-default.png"}
-                            alt={site.name}
-                            width={100}
-                            height={80}
-                            className="object-cover w-24 h-20 md:w-full md:h-full"
-                          />
+              <>
+                <div className="space-y-4">
+                  {sites?.map((site, index) => (
+                    <div
+                      key={site.id}
+                      className="md:mr-1 bg-white rounded-2xl shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out hover:shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.05),0_4px_12px_-2px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:z-10 relative"
+                    >
+                      {/* Card Content */}
+                      <div className="p-3 md:p-4 flex flex-col md:flex-row md:items-center">
+                        {/* Left side - Image - Vertically centered */}
+                        <div className="w-full md:w-24 h-20 mb-3 md:mb-0 md:mr-4 rounded-md overflow-hidden flex-shrink-0 flex items-center">
+                          <div className="flex md:block w-full">
+                            <Image
+                              src={site.image || "/images/mock-default.png"}
+                              alt={site.name}
+                              width={100}
+                              height={80}
+                              className="object-cover w-24 h-20 md:w-full md:h-full"
+                            />
 
-                          {/* Mobile Actions - Displayed only on mobile */}
-                          <div className="flex md:hidden ml-auto space-x-2 items-start">
-                            {/* Heart/Favorite button */}
-                            <button
-                              className="text-blue-500 p-1 mt-2 favorite-button"
-                              data-site-id={site.id}
-                              onClick={(e) => toggleFavorite(site.id, e)}
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6 transition-colors"
-                                fill={
-                                  favoritedSites.has(site.id)
-                                    ? "#ed8936"
-                                    : "none"
-                                }
-                                stroke={
-                                  favoritedSites.has(site.id)
-                                    ? "#ed8936"
-                                    : "currentColor"
-                                }
-                                viewBox="0 0 24 24"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={0.5}
-                                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                                />
-                              </svg>
-                            </button>
-
-                            {/* More options dropdown */}
-                            <div className="relative mt-2">
+                            {/* Mobile Actions - Displayed only on mobile */}
+                            <div className="flex md:hidden ml-auto space-x-2 items-start">
+                              {/* Heart/Favorite button */}
                               <button
-                                className="text-gray-500 p-1"
-                                onClick={(e) => toggleMenu(index, e)}
+                                className="text-blue-500 p-1 mt-2 favorite-button"
+                                data-site-id={site.id}
+                                onClick={(e) => toggleFavorite(site.id, e)}
                               >
                                 <svg
                                   xmlns="http://www.w3.org/2000/svg"
-                                  className="h-6 w-6"
-                                  fill="none"
+                                  className="h-6 w-6 transition-colors"
+                                  fill={
+                                    favoritedSites.has(site.id)
+                                      ? "#ed8936"
+                                      : "none"
+                                  }
+                                  stroke={
+                                    favoritedSites.has(site.id)
+                                      ? "#ed8936"
+                                      : "currentColor"
+                                  }
                                   viewBox="0 0 24 24"
-                                  stroke="currentColor"
                                 >
                                   <path
                                     strokeLinecap="round"
                                     strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"
-                                  />
-                                </svg>
-                              </button>
-                            </div>
-                            {/* Dropdown menu */}
-                            {openMenu === index && (
-                              // <div
-                              //   ref={setDropdownRef(index)}
-                              //   className="absolute right-0 w-56 bg-white rounded-lg shadow-lg z-50 border-[1px] border-gray-50 mt-9"
-                              // >
-                              //   <button className="w-full text-left px-4 py-2 rounded-t-lg text-sm text-gray-700 hover:bg-gray-100">
-                              //     Claim this site
-                              //   </button>
-                              //   <button className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                              //     Add Site Information
-                              //   </button>
-                              //   <button className="w-full text-left px-4 py-2 rounded-b-lg text-sm text-gray-700 hover:bg-gray-100">
-                              //     Provide More Information
-                              //   </button>
-                              // </div>
-
-                              // Show Temporary dropdown for demo
-                              <div ref={setDropdownRef(index)}></div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Content wrapper for better mobile layout */}
-                      <div className="w-full flex flex-col md:flex-row">
-                        {/* Middle - Main content */}
-                        <div className="flex-grow pr-0 md:pr-4 flex flex-col justify-center mb-3 md:mb-0">
-                          {/* Title row */}
-                          <div className="mb-1">
-                            <h2 className="text-base md:text-body-lg font-bold text-secondary-900 md:pr-0 line-clamp-2">
-                              {site.name}
-                            </h2>
-                          </div>
-
-                          {/* Location */}
-                          <div className="flex items-center text-body-sm text-secondary-900">
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-4 w-4 mr-1 flex-shrink-0"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                              />
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                              />
-                            </svg>
-                            <span className="truncate">
-                              {" "}
-                              {[site.city, site.zip, site.state]
-                                .filter(Boolean)
-                                .join(", ")}
-                            </span>
-                          </div>
-
-                          {/* Contacts Section - Always visible */}
-                          <div className="flex items-center space-x-4 mt-2">
-                            {site.email && (
-                              <div className="flex items-center text-body-sm text-secondary-900">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-4 w-4 mr-1 flex-shrink-0"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                                  />
-                                </svg>
-                                <span className="truncate">{site.email}</span>
-                              </div>
-                            )}
-                            {site.phone && (
-                              <div className="flex items-center text-body-sm text-secondary-900">
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-4 w-4 mr-1 flex-shrink-0"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                                  />
-                                </svg>
-                                {site.phone}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Trial info - adjusted for mobile and desktop layout */}
-                        <div className="flex flex-row md:flex-col md:items-start justify-between md:justify-center md:space-y-2 md:mr-32 lg:mr-48 mb-3 md:mb-0">
-                          <div className="flex items-center text-brand">
-                            {/* Multiuser icon for Active Trials */}
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-4 w-4 mr-1 flex-shrink-0"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
-                              />
-                            </svg>
-                            <span className="text-body-sm font-semibold whitespace-nowrap">
-                              {site.recruiting_trials_count || 0} Active Trials
-                            </span>
-                          </div>
-                          <div className="flex items-center text-secondary-900">
-                            {/* Circle check icon for Total Trials */}
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className="h-4 w-4 mr-1 flex-shrink-0"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                              />
-                            </svg>
-                            <span className="text-body-sm font-medium whitespace-nowrap">
-                              {site.total_trials_count || 0} Total Trials
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Right side - Actions - Desktop only */}
-                        <div className="hidden md:flex md:flex-col items-end space-y-4 ml-2">
-                          {/* Top row with heart button and dropdown menu */}
-                          <div className="flex items-start space-x-2">
-                            {/* Heart/Favorite button */}
-                            <button
-                              className="text-blue-500 p-1 favorite-button"
-                              data-site-id={site.id}
-                              onClick={(e) => toggleFavorite(site.id, e)}
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-6 w-6 transition-colors"
-                                fill={
-                                  favoritedSites.has(site.id)
-                                    ? "#ed8936"
-                                    : "none"
-                                }
-                                stroke={
-                                  favoritedSites.has(site.id)
-                                    ? "#ed8936"
-                                    : "currentColor"
-                                }
-                                viewBox="0 0 24 24"
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth={0.5}
-                                  d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                                />
-                              </svg>
-                            </button>
-
-                            {/* More options dropdown */}
-                            <div className="relative">
-                              <button
-                                className="text-gray-500 p-1"
-                                onClick={(e) => toggleMenu(index, e)}
-                              >
-                                <svg
-                                  xmlns="http://www.w3.org/2000/svg"
-                                  className="h-6 w-6"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"
+                                    strokeWidth={0.5}
+                                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
                                   />
                                 </svg>
                               </button>
 
+                              {/* More options dropdown */}
+                              <div className="relative mt-2">
+                                <button
+                                  className="text-gray-500 p-1"
+                                  onClick={(e) => toggleMenu(index, e)}
+                                >
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"
+                                    />
+                                  </svg>
+                                </button>
+                              </div>
                               {/* Dropdown menu */}
                               {openMenu === index && (
                                 // <div
                                 //   ref={setDropdownRef(index)}
-                                //   className="absolute right-0 w-52 bg-white rounded-lg shadow-lg z-50 border-[1px] border-gray-50"
-                                //   style={{ top: "100%" }}
+                                //   className="absolute right-0 w-56 bg-white rounded-lg shadow-lg z-50 border-[1px] border-gray-50 mt-9"
                                 // >
-                                //   <button className="w-full text-left px-4 py-2 rounded-t-lg text-sm font-medium text-secondary-900 hover:bg-gray-100">
+                                //   <button className="w-full text-left px-4 py-2 rounded-t-lg text-sm text-gray-700 hover:bg-gray-100">
                                 //     Claim this site
                                 //   </button>
-                                //   <button className="w-full text-left px-4 py-2 text-sm font-medium text-secondary-900 hover:bg-gray-100">
+                                //   <button className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
                                 //     Add Site Information
                                 //   </button>
-                                //   <button className="w-full text-left px-4 py-2 rounded-b-lg text-sm font-medium text-secondary-900 hover:bg-gray-100">
+                                //   <button className="w-full text-left px-4 py-2 rounded-b-lg text-sm text-gray-700 hover:bg-gray-100">
                                 //     Provide More Information
                                 //   </button>
                                 // </div>
 
-                                // Temporary fix for dropdown menu
+                                // Show Temporary dropdown for demo
                                 <div ref={setDropdownRef(index)}></div>
                               )}
                             </div>
                           </div>
-
-                          {/* Expand/Collapse button - Desktop */}
-                          <button
-                            className="text-gray-500 p-1"
-                            onClick={() => toggleExpand(index)}
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              className={`h-6 w-6 transform ${
-                                expandedCards.includes(index)
-                                  ? "rotate-180"
-                                  : ""
-                              }`}
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M19 9l-7 7-7-7"
-                              />
-                            </svg>
-                          </button>
                         </div>
-                      </div>
-                    </div>
 
-                    {/* Mobile Expand button - outside of main flex container */}
-                    <div className="flex md:hidden justify-center border-t border-gray-100 py-2">
-                      <button
-                        className="text-gray-500 flex items-center justify-center w-full"
-                        onClick={() => toggleExpand(index)}
-                      >
-                        <span className="mr-1 text-sm">
-                          {expandedCards.includes(index)
-                            ? "Hide Details"
-                            : "Show Details"}
-                        </span>
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className={`h-5 w-5 transform ${
-                            expandedCards.includes(index) ? "rotate-180" : ""
-                          }`}
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M19 9l-7 7-7-7"
-                          />
-                        </svg>
-                      </button>
-                    </div>
-
-                    {/* Expanded details - only shown when card is expanded */}
-                    {expandedCards.includes(index) && (
-                      <div className="px-3 md:px-4 pb-4 pt-2 border-t border-gray-100">
-                        <div className="space-y-4">
-                          {/* Contacts Section with Icons and View Details Button */}
-                          <div className="flex flex-col md:flex-row md:justify-between md:items-start">
-                            <div className="mb-4 md:mb-0">
-                              {site.email && site.phone && (
-                                <>
-                                  <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                                    Contacts:
-                                  </h3>
-                                  {site.email && (
-                                    <div className="flex items-center text-body-sm font-medium text-secondary-900 mb-2">
-                                      <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        className="h-4 w-4 mr-2"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                      >
-                                        <path
-                                          strokeLinecap="round"
-                                          strokeLinejoin="round"
-                                          strokeWidth={2}
-                                          d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                                        />
-                                      </svg>
-                                      {site.email}
-                                    </div>
-                                  )}
-                                  {site.phone && (
-                                    <div className="flex items-center text-body-sm font-medium text-secondary-900">
-                                      <svg
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        className="h-4 w-4 mr-2"
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                      >
-                                        <path
-                                          strokeLinecap="round"
-                                          strokeLinejoin="round"
-                                          strokeWidth={2}
-                                          d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                                        />
-                                      </svg>
-                                      {site.phone}
-                                    </div>
-                                  )}
-                                </>
-                              )}
+                        {/* Content wrapper for better mobile layout */}
+                        <div className="w-full flex flex-col md:flex-row">
+                          {/* Middle - Main content */}
+                          <div className="flex-grow pr-0 md:pr-4 flex flex-col justify-center mb-3 md:mb-0">
+                            {/* Title row */}
+                            <div className="mb-1">
+                              <h2 className="text-base md:text-body-lg font-bold text-secondary-900 md:pr-0 line-clamp-2">
+                                {site.name}
+                              </h2>
                             </div>
 
-                            {/* View Details Button - Replace Link with button */}
-                            <button
-                              onClick={() => handleViewSiteDetails(site)}
-                              className="w-full md:w-auto py-2 md:py-1 px-4 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 text-sm font-medium transition-colors"
-                            >
-                              View Site Details
-                            </button>
-                          </div>
+                            {/* Location */}
+                            <div className="flex items-center text-body-sm text-secondary-900">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-4 w-4 mr-1 flex-shrink-0"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                                />
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                                />
+                              </svg>
+                              <span className="truncate">
+                                {" "}
+                                {[site.city, site.zip, site.state]
+                                  .filter(Boolean)
+                                  .join(", ")}
+                              </span>
+                            </div>
 
-                          {/* Conditions Section */}
-                          <div>
-                            {site.all_conditions &&
-                              site.all_conditions.length > 0 && (
-                                <>
-                                  <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                                    Conditions:
-                                  </h3>
-                                  <ChipItems items={site.all_conditions} />
-                                </>
+                            {/* Contacts Section - Always visible */}
+                            <div className="flex items-center space-x-4 mt-2">
+                              {site.email && (
+                                <div className="flex items-center text-body-sm text-secondary-900">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-4 w-4 mr-1 flex-shrink-0"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                                    />
+                                  </svg>
+                                  <span className="truncate">{site.email}</span>
+                                </div>
                               )}
+                              {site.phone && (
+                                <div className="flex items-center text-body-sm text-secondary-900">
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-4 w-4 mr-1 flex-shrink-0"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                                    />
+                                  </svg>
+                                  {site.phone}
+                                </div>
+                              )}
+                            </div>
                           </div>
 
-                          {/* Sponsors Section */}
-                          <div>
-                            {site.all_sponsors &&
-                              site.all_sponsors.length > 0 && (
-                                <>
-                                  <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                                    Sponsors Worked for:
-                                  </h3>
-                                  <ChipItems
-                                    items={site.all_sponsors}
-                                    chipColor="warning"
+                          {/* Trial info - adjusted for mobile and desktop layout */}
+                          <div className="flex flex-row md:flex-col md:items-start justify-between md:justify-center md:space-y-2 md:mr-32 lg:mr-48 mb-3 md:mb-0">
+                            <div className="flex items-center text-brand">
+                              {/* Multiuser icon for Active Trials */}
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-4 w-4 mr-1 flex-shrink-0"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+                                />
+                              </svg>
+                              <span className="text-body-sm font-semibold whitespace-nowrap">
+                                {site.recruiting_trials_count || 0} Active
+                                Trials
+                              </span>
+                            </div>
+                            <div className="flex items-center text-secondary-900">
+                              {/* Circle check icon for Total Trials */}
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-4 w-4 mr-1 flex-shrink-0"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
+                              </svg>
+                              <span className="text-body-sm font-medium whitespace-nowrap">
+                                {site.total_trials_count || 0} Total Trials
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Right side - Actions - Desktop only */}
+                          <div className="hidden md:flex md:flex-col items-end space-y-4 ml-2">
+                            {/* Top row with heart button and dropdown menu */}
+                            <div className="flex items-start space-x-2">
+                              {/* Heart/Favorite button */}
+                              <button
+                                className="text-blue-500 p-1 favorite-button"
+                                data-site-id={site.id}
+                                onClick={(e) => toggleFavorite(site.id, e)}
+                              >
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  className="h-6 w-6 transition-colors"
+                                  fill={
+                                    favoritedSites.has(site.id)
+                                      ? "#ed8936"
+                                      : "none"
+                                  }
+                                  stroke={
+                                    favoritedSites.has(site.id)
+                                      ? "#ed8936"
+                                      : "currentColor"
+                                  }
+                                  viewBox="0 0 24 24"
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={0.5}
+                                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
                                   />
-                                </>
-                              )}
+                                </svg>
+                              </button>
+
+                              {/* More options dropdown */}
+                              <div className="relative">
+                                <button
+                                  className="text-gray-500 p-1"
+                                  onClick={(e) => toggleMenu(index, e)}
+                                >
+                                  <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    className="h-6 w-6"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"
+                                    />
+                                  </svg>
+                                </button>
+
+                                {/* Dropdown menu */}
+                                {openMenu === index && (
+                                  // <div
+                                  //   ref={setDropdownRef(index)}
+                                  //   className="absolute right-0 w-52 bg-white rounded-lg shadow-lg z-50 border-[1px] border-gray-50"
+                                  //   style={{ top: "100%" }}
+                                  // >
+                                  //   <button className="w-full text-left px-4 py-2 rounded-t-lg text-sm font-medium text-secondary-900 hover:bg-gray-100">
+                                  //     Claim this site
+                                  //   </button>
+                                  //   <button className="w-full text-left px-4 py-2 text-sm font-medium text-secondary-900 hover:bg-gray-100">
+                                  //     Add Site Information
+                                  //   </button>
+                                  //   <button className="w-full text-left px-4 py-2 rounded-b-lg text-sm font-medium text-secondary-900 hover:bg-gray-100">
+                                  //     Provide More Information
+                                  //   </button>
+                                  // </div>
+
+                                  // Temporary fix for dropdown menu
+                                  <div ref={setDropdownRef(index)}></div>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Expand/Collapse button - Desktop */}
+                            <button
+                              className="text-gray-500 p-1"
+                              onClick={() => toggleExpand(index)}
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className={`h-6 w-6 transform ${
+                                  expandedCards.includes(index)
+                                    ? "rotate-180"
+                                    : ""
+                                }`}
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M19 9l-7 7-7-7"
+                                />
+                              </svg>
+                            </button>
                           </div>
                         </div>
                       </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
 
-          {/* Pagination wrapper - positioned to the right */}
-          <div className="mt-4 mb-6 flex flex-col items-end">
-            {/* Pagination Status Indicator */}
-            {totalSites > 0 && (
-              <div className="mb-2 text-sm text-gray-600">
-                Showing {Math.min(currentPage * pageSize + 1, totalSites)} to{" "}
-                {Math.min((currentPage + 1) * pageSize, totalSites)} of{" "}
-                {totalSites} Sites
-              </div>
-            )}
+                      {/* Mobile Expand button - outside of main flex container */}
+                      <div className="flex md:hidden justify-center border-t border-gray-100 py-2">
+                        <button
+                          className="text-gray-500 flex items-center justify-center w-full"
+                          onClick={() => toggleExpand(index)}
+                        >
+                          <span className="mr-1 text-sm">
+                            {expandedCards.includes(index)
+                              ? "Hide Details"
+                              : "Show Details"}
+                          </span>
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className={`h-5 w-5 transform ${
+                              expandedCards.includes(index) ? "rotate-180" : ""
+                            }`}
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M19 9l-7 7-7-7"
+                            />
+                          </svg>
+                        </button>
+                      </div>
 
-            {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div className="flex items-center">
-                {/* Page size selector */}
-                {totalSites > 10 && (
-                  <div className="flex items-center text-sm text-gray-600 mr-4">
-                    <span>Show</span>
-                    <select
-                      value={pageSize}
-                      onChange={(e) => {
-                        const newSize = Number(e.target.value);
-                        setPageSize(newSize);
-                        fetchSites(0, newSize);
-                      }}
-                      className="mx-2 p-1 border rounded"
-                    >
-                      <option value="10">10</option>
-                      <option value="20">20</option>
-                      <option value="30">30</option>
-                      <option value="50">50</option>
-                      <option value="100">100</option>
-                    </select>
-                    <span>per page</span>
-                  </div>
-                )}
+                      {/* Expanded details - only shown when card is expanded */}
+                      {expandedCards.includes(index) && (
+                        <div className="px-3 md:px-4 pb-4 pt-2 border-t border-gray-100">
+                          <div className="space-y-4">
+                            {/* Contacts Section with Icons and View Details Button */}
+                            <div className="flex flex-col md:flex-row md:justify-between md:items-start">
+                              <div className="mb-4 md:mb-0">
+                                {site.email && site.phone && (
+                                  <>
+                                    <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                                      Contacts:
+                                    </h3>
+                                    {site.email && (
+                                      <div className="flex items-center text-body-sm font-medium text-secondary-900 mb-2">
+                                        <svg
+                                          xmlns="http://www.w3.org/2000/svg"
+                                          className="h-4 w-4 mr-2"
+                                          fill="none"
+                                          viewBox="0 0 24 24"
+                                          stroke="currentColor"
+                                        >
+                                          <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                                          />
+                                        </svg>
+                                        {site.email}
+                                      </div>
+                                    )}
+                                    {site.phone && (
+                                      <div className="flex items-center text-body-sm font-medium text-secondary-900">
+                                        <svg
+                                          xmlns="http://www.w3.org/2000/svg"
+                                          className="h-4 w-4 mr-2"
+                                          fill="none"
+                                          viewBox="0 0 24 24"
+                                          stroke="currentColor"
+                                        >
+                                          <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                                          />
+                                        </svg>
+                                        {site.phone}
+                                      </div>
+                                    )}
+                                  </>
+                                )}
+                              </div>
 
-                <div className="inline-flex items-center rounded-md shadow-sm bg-white">
-                  {/* First page button */}
-                  <button
-                    onClick={() => handlePageChange(0)}
-                    disabled={currentPage === 0}
-                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-l-md ${
-                      currentPage === 0
-                        ? "text-gray-300 cursor-not-allowed"
-                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                    }`}
-                  >
-                    <span className="sr-only">First</span>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M15.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 010 1.414zm-6 0a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 011.414 1.414L5.414 10l4.293 4.293a1 1 0 010 1.414z"
-                      />
-                    </svg>
-                  </button>
+                              {/* View Details Button - Replace Link with button */}
+                              <button
+                                onClick={() => handleViewSiteDetails(site)}
+                                className="w-full md:w-auto py-2 md:py-1 px-4 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 text-sm font-medium transition-colors"
+                              >
+                                View Site Details
+                              </button>
+                            </div>
 
-                  {/* Previous page button */}
-                  <button
-                    onClick={() => handlePageChange(currentPage - 1)}
-                    disabled={currentPage === 0}
-                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
-                      currentPage === 0
-                        ? "text-gray-300 cursor-not-allowed"
-                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                    }`}
-                  >
-                    <span className="sr-only">Previous</span>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </button>
+                            {/* Conditions Section */}
+                            <div>
+                              {site.all_conditions &&
+                                site.all_conditions.length > 0 && (
+                                  <>
+                                    <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                                      Conditions:
+                                    </h3>
+                                    <ChipItems items={site.all_conditions} />
+                                  </>
+                                )}
+                            </div>
 
-                  {/* Page number buttons */}
-                  {Array.from({ length: Math.min(3, totalPages) }, (_, i) => {
-                    // Logic to show current page and neighbors
-                    let pageNum;
-
-                    if (totalPages <= 3) {
-                      // If 3 or fewer pages, show all
-                      pageNum = i;
-                    } else if (currentPage < 2) {
-                      // If near the start
-                      pageNum = i;
-                    } else if (currentPage > totalPages - 2) {
-                      // If near the end
-                      pageNum = totalPages - 3 + i;
-                    } else {
-                      // In the middle
-                      pageNum = currentPage - 1 + i;
-                    }
-
-                    return (
-                      <button
-                        key={pageNum}
-                        onClick={() => handlePageChange(pageNum)}
-                        className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${
-                          currentPage === pageNum
-                            ? "bg-brand text-white z-10"
-                            : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                        }`}
-                      >
-                        {pageNum + 1}
-                      </button>
-                    );
-                  })}
-
-                  {/* Next page button */}
-                  <button
-                    onClick={() => handlePageChange(currentPage + 1)}
-                    disabled={currentPage === totalPages - 1}
-                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
-                      currentPage === totalPages - 1
-                        ? "text-gray-300 cursor-not-allowed"
-                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                    }`}
-                  >
-                    <span className="sr-only">Next</span>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M7.293 14.707a1 1 0 010-1.414L10.586 10l-3.293-3.293a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </button>
-
-                  {/* Last page button */}
-                  <button
-                    onClick={() => handlePageChange(totalPages - 1)}
-                    disabled={currentPage === totalPages - 1}
-                    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-r-md ${
-                      currentPage === totalPages - 1
-                        ? "text-gray-300 cursor-not-allowed"
-                        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                    }`}
-                  >
-                    <span className="sr-only">Last</span>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-5 w-5"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M4.293 15.707a1 1 0 010-1.414L8.586 10 4.293 6.707a1 1 0 011.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"
-                        clipRule="evenodd"
-                      />
-                      <path
-                        fillRule="evenodd"
-                        d="M10.293 15.707a1 1 0 010-1.414L14.586 10l-4.293-3.293a1 1 0 111.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </button>
+                            {/* Sponsors Section */}
+                            <div>
+                              {site.all_sponsors &&
+                                site.all_sponsors.length > 0 && (
+                                  <>
+                                    <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                                      Sponsors Worked for:
+                                    </h3>
+                                    <ChipItems
+                                      items={site.all_sponsors}
+                                      chipColor="warning"
+                                    />
+                                  </>
+                                )}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
                 </div>
-              </div>
+                {/* Pagination wrapper - positioned to the right */}
+                <div className="mt-4 mb-6 flex flex-col items-end">
+                  {/* Pagination Status Indicator */}
+                  {totalSites > 0 && (
+                    <div className="mb-2 text-sm text-gray-600">
+                      Showing {Math.min(currentPage * pageSize + 1, totalSites)}{" "}
+                      to {Math.min((currentPage + 1) * pageSize, totalSites)} of{" "}
+                      {totalSites} Sites
+                    </div>
+                  )}
+
+                  {/* Pagination Controls */}
+                  {totalPages > 1 && (
+                    <div className="flex items-center">
+                      {/* Page size selector */}
+                      {totalSites > 10 && (
+                        <div className="flex items-center text-sm text-gray-600 mr-4">
+                          <span>Show</span>
+                          <select
+                            value={pageSize}
+                            onChange={(e) => {
+                              const newSize = Number(e.target.value);
+                              setPageSize(newSize);
+                              fetchSites(0, newSize);
+                            }}
+                            className="mx-2 p-1 border rounded"
+                          >
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="30">30</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                          </select>
+                          <span>per page</span>
+                        </div>
+                      )}
+
+                      <div className="inline-flex items-center rounded-md shadow-sm bg-white">
+                        {/* First page button */}
+                        <button
+                          onClick={() => handlePageChange(0)}
+                          disabled={currentPage === 0}
+                          className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-l-md ${
+                            currentPage === 0
+                              ? "text-gray-300 cursor-not-allowed"
+                              : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                          }`}
+                        >
+                          <span className="sr-only">First</span>
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-5 w-5"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M15.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 010 1.414zm-6 0a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 011.414 1.414L5.414 10l4.293 4.293a1 1 0 010 1.414z"
+                            />
+                          </svg>
+                        </button>
+
+                        {/* Previous page button */}
+                        <button
+                          onClick={() => handlePageChange(currentPage - 1)}
+                          disabled={currentPage === 0}
+                          className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
+                            currentPage === 0
+                              ? "text-gray-300 cursor-not-allowed"
+                              : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                          }`}
+                        >
+                          <span className="sr-only">Previous</span>
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-5 w-5"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </button>
+
+                        {/* Page number buttons */}
+                        {Array.from(
+                          { length: Math.min(3, totalPages) },
+                          (_, i) => {
+                            // Logic to show current page and neighbors
+                            let pageNum;
+
+                            if (totalPages <= 3) {
+                              // If 3 or fewer pages, show all
+                              pageNum = i;
+                            } else if (currentPage < 2) {
+                              // If near the start
+                              pageNum = i;
+                            } else if (currentPage > totalPages - 2) {
+                              // If near the end
+                              pageNum = totalPages - 3 + i;
+                            } else {
+                              // In the middle
+                              pageNum = currentPage - 1 + i;
+                            }
+
+                            return (
+                              <button
+                                key={pageNum}
+                                onClick={() => handlePageChange(pageNum)}
+                                className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${
+                                  currentPage === pageNum
+                                    ? "bg-brand text-white z-10"
+                                    : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                                }`}
+                              >
+                                {pageNum + 1}
+                              </button>
+                            );
+                          }
+                        )}
+
+                        {/* Next page button */}
+                        <button
+                          onClick={() => handlePageChange(currentPage + 1)}
+                          disabled={currentPage === totalPages - 1}
+                          className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
+                            currentPage === totalPages - 1
+                              ? "text-gray-300 cursor-not-allowed"
+                              : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                          }`}
+                        >
+                          <span className="sr-only">Next</span>
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-5 w-5"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M7.293 14.707a1 1 0 010-1.414L10.586 10l-3.293-3.293a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </button>
+
+                        {/* Last page button */}
+                        <button
+                          onClick={() => handlePageChange(totalPages - 1)}
+                          disabled={currentPage === totalPages - 1}
+                          className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-r-md ${
+                            currentPage === totalPages - 1
+                              ? "text-gray-300 cursor-not-allowed"
+                              : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                          }`}
+                        >
+                          <span className="sr-only">Last</span>
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-5 w-5"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                          >
+                            <path
+                              fillRule="evenodd"
+                              d="M4.293 15.707a1 1 0 010-1.414L8.586 10 4.293 6.707a1 1 0 011.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"
+                              clipRule="evenodd"
+                            />
+                            <path
+                              fillRule="evenodd"
+                              d="M10.293 15.707a1 1 0 010-1.414L14.586 10l-4.293-3.293a1 1 0 111.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"
+                              clipRule="evenodd"
+                            />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </>
             )}
           </div>
         </div>
