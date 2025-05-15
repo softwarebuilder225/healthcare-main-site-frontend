@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     "Expertise",
   ],
   openGraph: {
-    url: "https://kitsa.site",
+    url: "https://kitsa.com",
     type: "website",
     title: "Kitsa",
     description:
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     images: [],
   },
   alternates: {
-    canonical: "https://kitsa.site",
+    canonical: "https://kitsa.com",
   },
 };
 

@@ -1,0 +1,275 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { blogPosts, BlogPost } from "./blogs/data";
+
+const BlogDetailPage = () => {
+  const params = useParams();
+  console.log('%%%%%%%%%%%%%%%%%%%%%', params)
+  const [post, setPost] = useState<BlogPost | null>(null);
+  const [relatedPosts, setRelatedPosts] = useState<BlogPost[]>([]);
+  
+  useEffect(() => {
+    // Find the blog post that matches the URL slug
+    const slug = params?.slug;
+    if (!slug || typeof slug !== 'string') return;
+    
+    // Try to find post by ID first (if slug is a number)
+    const postId = parseInt(slug);
+    let foundPost: BlogPost | undefined;
+    
+    if (!isNaN(postId)) {
+      foundPost = blogPosts.find(p => p.id === postId);
+    } 
+    
+    // If not found by ID, try to find by title
+    if (!foundPost) {
+      foundPost = blogPosts.find(p => p.title === slug || 
+        p.title.toLowerCase().replace(/\s+/g, '-') === slug);
+    }
+    
+    if (foundPost) {
+      setPost(foundPost);
+      
+      // Find related posts (posts with matching tags)
+      const related = blogPosts
+        .filter(p => 
+          p.id !== foundPost.id && 
+          p.tags.some(tag => foundPost.tags.includes(tag))
+        )
+        .slice(0, 3);
+      
+      setRelatedPosts(related);
+    }
+  }, [params]);
+
+  if (!post) return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="text-center">
+        <h1 className="text-2xl font-bold mb-4">Post not found</h1>
+        <p className="mb-6">The blog post you're looking for could not be found.</p>
+        <Link href="/blogs" className="text-brand hover:underline">
+          Return to Blog
+        </Link>
+      </div>
+    </div>
+  );
+
+  // Make sure necessary content properties exist
+  const introduction = post.content?.introduction || ""; 
+  const sections = post.content?.sections || [];
+  const conclusion = post.content?.conclusion || "";
+
+  return (
+    <>
+      {/* Hero Section */}
+      <section className="relative bg-gradient-to-b from-blue-50 to-white dark:from-gray-900 dark:to-gray-800 py-16">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto">
+            <div className="flex items-center mb-4">
+              <Link href="/blogs" className="text-brand hover:underline flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Back to Blog
+              </Link>
+            </div>
+
+            <div className="flex items-center mb-4">
+              <span className="text-sm font-medium text-brand">{post.date}</span>
+              <span className="mx-2 text-gray-400">•</span>
+              <span className="text-sm text-gray-600 dark:text-gray-400">{post.readTime}</span>
+            </div>
+
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-high dark:text-white mb-6">
+              {post.title}
+            </h1>
+
+            <div className="flex items-center mb-8">
+              <div className="w-12 h-12 rounded-full bg-gray-200 mr-4"></div>
+              <div>
+                <p className="font-medium text-high dark:text-white">{post.author}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">{post.authorRole || 'Contributor'}</p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 mb-8">
+              {post.tags.map((tag, index) => (
+                <span
+                  key={index}
+                  className="px-3 py-1 bg-blue-50 dark:bg-gray-700 text-brand dark:text-blue-300 text-sm rounded-full"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Image */}
+      <section className="relative -mt-8">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto">
+            <div className="relative h-64 md:h-96 rounded-xl overflow-hidden shadow-lg">
+              <Image
+                src={post.image}
+                alt={post.title}
+                fill
+                style={{ objectFit: "contain" }}
+                className="transition-opacity duration-300"
+                sizes="(max-width: 768px) 100vw, 800px"
+              />
+              <div className="absolute inset-0 bg-brand opacity-10"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Article Content */}
+      <section className="relative py-12">
+        <div className="container mx-auto px-4">
+          <div className="max-w-3xl mx-auto">
+            <div className="prose prose-lg max-w-none dark:prose-invert">
+              <p className="text-xl leading-relaxed mb-8">{introduction}</p>
+
+              {sections.map((section, index) => (
+                <div key={index} className="mb-10">
+                  <h2 className="text-2xl font-bold text-high dark:text-white mb-4">{section.title}</h2>
+                  {section.content.split('\n\n').map((paragraph, pIndex) => (
+                    <p key={pIndex} className="mb-4">{paragraph}</p>
+                  ))}
+                </div>
+              ))}
+
+              {conclusion && (
+                <>
+                  <h2 className="text-2xl font-bold text-high dark:text-white mb-4">Conclusion</h2>
+                  {conclusion.split('\n\n').map((paragraph, pIndex) => (
+                    <p key={pIndex} className="mb-4">{paragraph}</p>
+                  ))}
+                </>
+              )}
+            </div>
+
+            <div className="border-t border-gray-200 dark:border-gray-700 my-12 pt-8">
+              <h3 className="text-xl font-bold text-high dark:text-white mb-4">Share this article</h3>
+              <div className="flex space-x-4">
+                <button className="p-2 bg-blue-100 dark:bg-gray-700 rounded-full text-blue-600 dark:text-blue-300">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                  </svg>
+                </button>
+                <button className="p-2 bg-blue-100 dark:bg-gray-700 rounded-full text-blue-600 dark:text-blue-300">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </button>
+                <button className="p-2 bg-blue-100 dark:bg-gray-700 rounded-full text-blue-600 dark:text-blue-300">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Author Bio */}
+      <section className="relative py-8 bg-gray-50 dark:bg-gray-800">
+        <div className="container mx-auto px-4">
+          <div className="max-w-3xl mx-auto">
+            <div className="flex flex-col md:flex-row items-center md:items-start gap-6 p-6 bg-white dark:bg-gray-700 rounded-xl shadow-sm">
+              <div className="w-24 h-24 rounded-full bg-gray-200 flex-shrink-0"></div>
+              <div>
+                <h3 className="text-xl font-bold text-high dark:text-white mb-2">{post.author}</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{post.authorRole || 'Contributor'}</p>
+                <p className="text-medium dark:text-gray-300 mb-4">
+                  A healthcare professional passionate about leveraging technology to improve clinical research
+                  and patient outcomes. With extensive experience in both clinical practice and research,
+                  they bring a unique perspective to the evolving landscape of AI-powered healthcare solutions.
+                </p>
+                <div className="flex space-x-4">
+                  <a href="#" className="text-brand hover:underline">LinkedIn</a>
+                  <a href="#" className="text-brand hover:underline">Twitter</a>
+                  <a href="#" className="text-brand hover:underline">Website</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Related Articles */}
+      {relatedPosts.length > 0 && (
+        <section className="relative py-12">
+          <div className="container mx-auto px-4">
+            <div className="max-w-5xl mx-auto">
+              <h2 className="text-2xl font-bold text-high dark:text-white mb-8 text-center">Related Articles</h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {relatedPosts.map(relatedPost => (
+                  <Link href={`/${relatedPost.id}`} key={relatedPost.id}>
+                    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer">
+                      <div className="relative h-40 bg-gray-100 dark:bg-gray-700">
+                        <Image
+                          src={relatedPost.image}
+                          alt={relatedPost.title}
+                          fill
+                          style={{ objectFit: "contain" }}
+                          className="transition-opacity duration-300"
+                          sizes="(max-width: 768px) 100vw, 300px"
+                        />
+                      </div>
+                      <div className="p-5">
+                        <h3 className="text-lg font-bold text-high dark:text-white mb-2 line-clamp-2">
+                          {relatedPost.title}
+                        </h3>
+                        <p className="text-medium dark:text-gray-300 mb-4 text-sm line-clamp-2">
+                          {relatedPost.summary}
+                        </p>
+                        <span className="text-brand font-medium text-sm">
+                          Read More →
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Newsletter Section */}
+      <section className="relative bg-gradient-to-r from-blue-600 to-indigo-700 py-16">
+        <div className="container mx-auto px-4">
+          <div className="max-w-3xl mx-auto text-center">
+            <h2 className="text-3xl font-bold text-white mb-4">
+              Stay Updated with Kitsa
+            </h2>
+            <p className="text-lg text-blue-100 mb-8">
+              Subscribe to our newsletter to receive the latest updates on clinical trials,
+              AI in healthcare, and exclusive insights.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <input
+                type="email"
+                placeholder="Enter your email address"
+                className="px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-white flex-grow max-w-md"
+              />
+              <button className="px-6 py-3 bg-white text-brand font-medium rounded-lg hover:bg-gray-100 transition-colors">
+                Subscribe
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};
+
+export default BlogDetailPage;

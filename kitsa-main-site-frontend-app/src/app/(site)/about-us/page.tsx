@@ -61,14 +61,14 @@ export const metadata: Metadata = {
     "Deepak Behera",
   ],
   openGraph: {
-    url: "https://kitsa.site",
+    url: "https://kitsa.com",
     type: "website",
     title: "Kitsa",
     description: "Making clinical trials accessible to anyone, anywhere!",
     images: [],
   },
   alternates: {
-    canonical: "https://kitsa.site",
+    canonical: "https://kitsa.com",
   },
 };
 

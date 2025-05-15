@@ -8,6 +8,48 @@
   }
 }
 
+/* featured-sites.css */
+.featured-sites-slider .slick-track {
+  display: flex !important;
+  margin-left: -4px;
+  margin-right: -4px;
+}
+
+.featured-sites-slider .slick-slide {
+  height: inherit !important;
+  padding: 0 4px; /* Creates 8px gap between slides */
+}
+
+.featured-sites-slider .slick-slide > div {
+  height: 100%;
+  display: flex;
+}
+
+/* Ensure fixed card width for consistency */
+@media (min-width: 1301px) {
+  .featured-sites-slider .slick-slide {
+    width: 25% !important; /* For 4 cards */
+  }
+}
+
+@media (min-width: 981px) and (max-width: 1300px) {
+  .featured-sites-slider .slick-slide {
+    width: 33.333% !important; /* For 3 cards */
+  }
+}
+
+@media (min-width: 501px) and (max-width: 980px) {
+  .featured-sites-slider .slick-slide {
+    width: 50% !important; /* For 2 cards */
+  }
+}
+
+@media (max-width: 500px) {
+  .featured-sites-slider .slick-slide {
+    width: 100% !important; /* For 1 card */
+  }
+}
+
 .map-container {
   height: 100%; /* Ensure the map takes the remaining height */
 }

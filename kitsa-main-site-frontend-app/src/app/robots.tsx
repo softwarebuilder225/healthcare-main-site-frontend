@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: ["/"],
       disallow: ["/search?q=", "/admin/", "/site-finder/"],
     },
-    sitemap: ["https://kitsa.site/sitemap.xml"],
+    sitemap: ["https://kitsa.com/sitemap.xml"],
   };
 }

@@ -25,14 +25,14 @@ export const metadata: Metadata = {
     "Partner with Kitsa",
   ],
   openGraph: {
-    url: "https://kitsa.site",
+    url: "https://kitsa.com",
     type: "website",
     title: "Kitsa",
     description: "Ensure Trial Success with Data-Driven Site Decisions",
     images: [],
   },
   alternates: {
-    canonical: "https://kitsa.site",
+    canonical: "https://kitsa.com",
   },
 };
 

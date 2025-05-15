@@ -60,7 +60,6 @@ export default function SavedSitesPage() {
   const [localSponsor, setLocalSponsor] = useState(sponsorFilter);
   const [localLocationType, setLocalLocationType] = useState(locationFilterType);
   const [localLocation, setLocalLocation] = useState(locationValue);
-  const [localRecruitmentStatus, setLocalRecruitmentStatus] = useState(recruitmentStatus);
 
   // Add state for mobile filters
   const [showMobileFilters, setShowMobileFilters] = useState(false);
@@ -228,7 +227,6 @@ export default function SavedSitesPage() {
     setSponsorFilter(localSponsor);
     setLocationFilterType(localLocationType);
     setLocationValue(localLocation);
-    setRecruitmentStatus(localRecruitmentStatus);
 
     // Reset to first page when applying new filters
     setCurrentPage(0);
@@ -249,7 +247,6 @@ export default function SavedSitesPage() {
     setLocalSponsor("");
     setLocalLocationType("city");
     setLocalLocation("");
-    setLocalRecruitmentStatus("");
 
     // Clear main state
     setCondition("");
@@ -423,33 +420,6 @@ export default function SavedSitesPage() {
           placeholder="e.g. Pfizer, NIH"
           className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
         />
-      </div>
-
-      {/* Recruitment Status Filter */}
-      <div className="mb-4">
-        <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
-          Recruitment Status
-        </label>
-        <div className="relative">
-          <select
-            value={localRecruitmentStatus}
-            onChange={(e) => setLocalRecruitmentStatus(e.target.value)}
-            className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all appearance-none pr-10"
-          >
-            <option value="">All Status</option>
-            <option value="Recruiting">Actively Recruiting</option>
-            <option value="Not Recruiting">Not Recruiting</option>
-            <option value="Completed">Completed</option>
-            <option value="Withdrawn">Withdrawn</option>
-            <option value="Suspended">Suspended</option>
-            <option value="Terminated">Terminated</option>
-          </select>
-          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700 dark:text-gray-300">
-            <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-              <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-            </svg>
-          </div>
-        </div>
       </div>
 
       {/* Divider */}
@@ -700,7 +670,6 @@ export default function SavedSitesPage() {
                     className="ml-2 text-blue-800"
                     onClick={() => {
                       setRecruitmentStatus("");
-                      setLocalRecruitmentStatus("");
                       fetchSavedSites(currentPage, pageSize);
                     }}
                   >

@@ -3,6 +3,7 @@ import { useRef } from "react";
 import Slider from "react-slick";
 import type { Settings } from "react-slick";
 import Image from "next/image";
+import { Icon } from "@iconify/react";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { Site } from "@/types/sitefinder";
@@ -44,6 +45,9 @@ const FeaturedSites = () => {
         },
       },
     ],
+    swipe: true,
+    swipeToSlide: true,
+    centerMode: false,
   };
 
   const sliderRef = useRef<Slider | null>(null);
@@ -64,51 +68,51 @@ const FeaturedSites = () => {
   const sites: Site[] = [
     {
       id: 1,
-      name: "Memorial Research Center",
-      address: "123 Medical Drive, Boston, MA, 02129",
+      name: "Clinical Research Philadelphia",
+      address: "Philadelphia, Pennsylvania, 19114, United States",
       imgSrc: "/images/FeaturedSites/sites-1.png",
       stats: {
-        currentlyRecruiting: 5,
-        sponsorRelationships: 12,
-        conditions: 8,
-        totalTrials: 24,
+        currentlyRecruiting: 15,
+        sponsorRelationships: 18,
+        conditions: 37,
+        totalTrials: 75,
       },
     },
     {
       id: 2,
-      name: "GSK Investigational Site",
+      name: "Care United Research",
       address:
-        "Level 1, 2, 3, Luxor North, Bagmane Capital, Ashraya Layout, Garudachar Palya, Mahadevapura",
+        "Forney, Texas, 75126, United States",
       imgSrc: "/images/FeaturedSites/sites-1.png",
       stats: {
-        currentlyRecruiting: 1,
-        sponsorRelationships: 3,
-        conditions: 12,
-        totalTrials: 54,
+        currentlyRecruiting: 3,
+        sponsorRelationships: 13,
+        conditions: 18,
+        totalTrials: 12,
       },
     },
     {
       id: 3,
-      name: "Cleveland Clinical Trials",
-      address: "456 Innovation Way, Cleveland, OH, 44101",
+      name: "Omega Research Group",
+      address: "Orlando, Florida, 32810, United States",
       imgSrc: "/images/FeaturedSites/sites-1.png",
       stats: {
-        currentlyRecruiting: 4,
-        sponsorRelationships: 8,
-        conditions: 6,
-        totalTrials: 30,
+        currentlyRecruiting: 13,
+        sponsorRelationships: 69,
+        conditions: 78,
+        totalTrials: 111,
       },
     },
     {
       id: 4,
-      name: "Pioneer Clinical Research",
-      address: "789 Discovery Rd, San Jose, CA, 94103",
+      name: "Arizona Kidney Disease & Hypertension Centers",
+      address: "Phoenix, Arizona, 85012, United States",
       imgSrc: "/images/FeaturedSites/sites-1.png",
       stats: {
         currentlyRecruiting: 3,
-        sponsorRelationships: 5,
-        conditions: 10,
-        totalTrials: 18,
+        sponsorRelationships: 25,
+        conditions: 47,
+        totalTrials: 26,
       },
     },
   ];
@@ -133,63 +137,27 @@ const FeaturedSites = () => {
               className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-100"
               aria-label="Previous slide"
             >
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M15 19L8 12L15 5"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <Icon icon="material-symbols:keyboard-arrow-left" width="24" height="24" />
             </button>
             <button
               onClick={goToNext}
               className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-100"
               aria-label="Next slide"
             >
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M9 5L16 12L9 19"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <Icon icon="material-symbols:keyboard-arrow-right" width="24" height="24" />
             </button>
           </div>
         </div>
 
         <div className="mx-auto">
-          <Slider ref={sliderRef} {...settings}>
+          <Slider ref={sliderRef} {...settings} className="featured-sites-slider">
             {sites.map((site) => (
-              <div key={site.id}>
-                <Link href={`/sites/${site.id}`} className="block">
-                  <div
-                    className="bg-white overflow-hidden border border-secondary-50 rounded-lg hover:shadow-lg transition-shadow duration-300 cursor-pointer"
-                    style={{
-                      minHeight: "434px",
-                      maxWidth: "364px",
-                      borderRadius: "8px",
-                      margin: "0 auto",
-                    }}
-                  >
+              <div key={site.id} className="h-full">
+                <Link href={`/sites/${site.id}`} className="block h-full">
+                  <div className="bg-white overflow-hidden border border-secondary-50 rounded-lg hover:shadow-lg transition-shadow duration-300 cursor-pointer h-full flex flex-col mx-1">
                     <div
-                      className="relative"
-                      style={{ height: "170px", width: "100%" }}
+                      className="relative w-full"
+                      style={{ height: "170px" }}
                     >
                       <Image
                         src={site.imgSrc}
@@ -198,23 +166,12 @@ const FeaturedSites = () => {
                         style={{ objectFit: "cover" }}
                       />
                     </div>
-                    <div style={{ padding: "24px" }} className="flex flex-col">
+                    <div className="p-6 flex flex-col flex-grow"> {/* Use p-6 instead of inline style */}
                       <h3 className="text-xl font-semibold text-gray-800 mb-1">
                         {site.name}
                       </h3>
                       <div className="flex items-start mb-2">
-                        <svg
-                          className="w-4 h-4 text-gray-500 mt-0.5 mr-1 flex-shrink-0"
-                          fill="currentColor"
-                          viewBox="0 0 20 20"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z"
-                            clipRule="evenodd"
-                          ></path>
-                        </svg>
+                        <Icon icon="material-symbols:location-on-rounded" width="16" height="16" color="#4b5563" />
                         <p className="text-xs text-gray-600 line-clamp-2">
                           {site.address}
                         </p>
