@@ -98,7 +98,7 @@ const Footer: FC = () => {
               <ul className="space-y-2">
                 <li>
                   <Link
-                    href="/sites#site-management"
+                    href="/for-sites#site-management"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Site Management
@@ -106,7 +106,7 @@ const Footer: FC = () => {
                 </li>
                 <li>
                   <Link
-                    href="/sites#site-solutions"
+                    href="/for-sites#site-solutions"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Site Solutions
@@ -121,7 +121,7 @@ const Footer: FC = () => {
               <ul className="space-y-2">
                 <li>
                   <Link
-                    href="/sponsors#find-best-site"
+                    href="/for-sponsors#find-best-site"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Find the Best Sites
@@ -129,7 +129,7 @@ const Footer: FC = () => {
                 </li>
                 <li>
                   <Link
-                    href="/sponsors#insights"
+                    href="/for-sponsors#insights"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Insights
@@ -144,7 +144,7 @@ const Footer: FC = () => {
               <ul className="space-y-2">
                 <li>
                   <Link
-                    href="/sites"
+                    href="/for-sites"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Sites
@@ -152,7 +152,7 @@ const Footer: FC = () => {
                 </li>
                 <li>
                   <Link
-                    href="/sponsors"
+                    href="/for-sponsors"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Sponsors
@@ -261,7 +261,7 @@ const Footer: FC = () => {
               <ul className="space-y-2">
                 <li>
                   <Link
-                    href="/sponsors#find-best-site"
+                    href="/for-sponsors#find-best-site"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Find the Best Sites
@@ -269,7 +269,7 @@ const Footer: FC = () => {
                 </li>
                 <li>
                   <Link
-                    href="/sponsors#insights"
+                    href="/for-sponsors#insights"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Insights

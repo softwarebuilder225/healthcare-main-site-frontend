@@ -11,12 +11,12 @@ export const headerMenuButtonData: HeaderItem[] = [
 
 export const headerMenuData: HeaderItem[] = [
   { label: "Home", href: "/", title: "Home", path: "/" },
-  // { label: "Sites", href: "/sites", title: "Sites", path: "/sites" },
+  // { label: "Sites", href: "/for-sites", title: "Sites", path: "/for-sites" },
   // {
   //   label: "Sponsors",
-  //   href: "/sponsors",
+  //   href: "/for-sponsors",
   //   title: "Sponsors",
-  //   path: "/sponsors",
+  //   path: "/for-sponsors",
   // },
   {
     label: "Company",

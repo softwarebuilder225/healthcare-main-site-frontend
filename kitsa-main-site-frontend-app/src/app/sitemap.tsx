@@ -21,13 +21,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
-      url: "https://kitsa.com/sites",
+      url: "https://kitsa.com/for-sites",
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.9,
     },
     {
-      url: "https://kitsa.com/sponsors",
+      url: "https://kitsa.com/for-sponsors",
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.9,
