@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import Head from "next/head";
-
 import { BlogPost, blogPosts } from "../blogs/data";
 
 // Create a slug generator function
@@ -16,13 +15,118 @@ const createSlug = (title: string): string => {
     .replace(/-+/g, '-');      // Remove consecutive hyphens
 };
 
+// Helper component to render different paragraph types
+const ParagraphContent = ({ content }: { content: any }) => {
+  if (typeof content === 'string') {
+    return <p className="mb-4">{content}</p>;
+  }
+
+  if (Array.isArray(content)) {
+    // If content has text type items grouped together
+    if (content.every(item => typeof item === 'object' && item.type === 'text')) {
+      return (
+        <div className="mb-6">
+          {content.map((item, index) => (
+            <p key={index} className="mb-4">
+              {item.key && (
+                <strong className="font-bold text-high">{item.key}: </strong>
+              )}
+              {item.value}
+            </p>
+          ))}
+        </div>
+      );
+    }
+
+    // If content has list items
+    if (content.some(item => item.type === 'item')) {
+      return (
+        <ul className="list-disc pl-6 mb-4">
+          {content.map((item, index) => {
+            if (item.type === 'item') {
+              return (
+                <li key={index} className="mb-2">
+                  {item.key ? (
+                    <span>
+                      <span className="font-semibold">{item.key}: </span>
+                      {item.value}
+                    </span>
+                  ) : (
+                    <span>{item.value}</span>
+                  )}
+                </li>
+              );
+            }
+            return null;
+          })}
+        </ul>
+      );
+    }
+
+    // Handle other array content
+    return (
+      <>
+        {content.map((item, index) => {
+          if (typeof item === 'string') {
+            return <p key={index} className="mb-4">{item}</p>;
+          }
+
+          if (item.type === 'text') {
+            return (
+              <p key={index} className="mb-6">
+                {item.key && (
+                  <strong className="font-bold text-high">{item.key}: </strong>
+                )}
+                {item.value}
+              </p>
+            );
+          }
+
+          if (item.type === 'image') {
+            return (
+              <div key={index} className="my-6 relative h-64 rounded-lg overflow-hidden">
+                <Image
+                  src={item.src}
+                  alt={item.alt || "Blog image"}
+                  fill
+                  style={{ objectFit: "contain" }}
+                  className="transition-opacity duration-300"
+                  sizes="(max-width: 768px) 100vw, 800px"
+                />
+              </div>
+            );
+          }
+
+          return null;
+        })}
+      </>
+    );
+  }
+
+  return null;
+};
+
+// Helper component to render subparagraphs
+const SubParagraphContent = ({ subParagraph }: { subParagraph: any }) => {
+  return (
+    <div className="mb-6">
+      {subParagraph.title && (
+        <h3 className="text-xl font-bold text-high dark:text-white mb-3">{subParagraph.title}</h3>
+      )}
+      {subParagraph.subParagraphs && subParagraph.subParagraphs.map((content: any, index: number) => (
+        <ParagraphContent key={index} content={content} />
+      ))}
+    </div>
+  );
+};
+
 const BlogDetailPage = () => {
   const params = useParams();
   const router = useRouter();
   const [post, setPost] = useState<BlogPost | null>(null);
   const [relatedPosts, setRelatedPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
-  
+
   useEffect(() => {
     const findPost = () => {
       // Check if blogPosts exists and has data
@@ -31,10 +135,10 @@ const BlogDetailPage = () => {
         setLoading(false);
         return;
       }
-      
+
       console.log("Available blog posts:", blogPosts.length);
       console.log("URL params:", params);
-      
+
       // Find the blog post that matches the URL slug
       const slug = params?.slug;
       if (!slug || typeof slug !== 'string') {
@@ -42,18 +146,18 @@ const BlogDetailPage = () => {
         setLoading(false);
         return;
       }
-      
+
       console.log("Looking for post with slug:", slug);
-      
+
       // Try multiple ways to find the post
       let foundPost: BlogPost | undefined;
-      
+
       // 1. First try: Find by exact slug property match
       foundPost = blogPosts.find(p => p.slug === slug);
       if (foundPost) {
         console.log("Found post by exact slug match");
       }
-      
+
       // 2. Second try: Find by ID if the slug is a number
       if (!foundPost) {
         const postId = parseInt(slug);
@@ -64,39 +168,39 @@ const BlogDetailPage = () => {
           }
         }
       }
-      
+
       // 3. Third try: Find by title match (exact or processed)
       if (!foundPost) {
-        foundPost = blogPosts.find(p => 
-          p.title === slug || 
+        foundPost = blogPosts.find(p =>
+          p.title === slug ||
           createSlug(p.title) === slug
         );
         if (foundPost) {
           console.log("Found post by title match");
         }
       }
-      
+
       if (foundPost) {
         console.log("Post found:", foundPost.title);
         setPost(foundPost);
-        
+
         // Find related posts (posts with matching tags)
         const related = blogPosts
-          .filter(p => 
-            p.id !== foundPost.id && 
+          .filter(p =>
+            p.id !== foundPost.id &&
             p.tags.some(tag => foundPost.tags.includes(tag))
           )
           .slice(0, 3);
-        
+
         console.log("Related posts found:", related.length);
         setRelatedPosts(related);
       } else {
         console.error("No matching post found for slug:", slug);
       }
-      
+
       setLoading(false);
     };
-    
+
     findPost();
   }, [params]);
 
@@ -126,21 +230,16 @@ const BlogDetailPage = () => {
     );
   }
 
-  // Make sure necessary content properties exist
-  const introduction = post.content?.introduction || ""; 
-  const sections = post.content?.sections || [];
-  const conclusion = post.content?.conclusion || "";
-
   return (
     <>
       <Head>
         <title>{post.title} | Kitsa</title>
-        <meta name="description" content={post.summary || introduction.substring(0, 160)} />
+        <meta name="description" content={post.summary} />
         <meta property="og:title" content={post.title} />
-        <meta property="og:description" content={post.summary || introduction.substring(0, 160)} />
+        <meta property="og:description" content={post.summary} />
         <meta property="og:image" content={post.image} />
       </Head>
-    
+
       {/* Hero Section */}
       <section className="relative bg-gradient-to-b from-blue-50 to-white dark:from-gray-900 dark:to-gray-800 py-16">
         <div className="container mx-auto px-4">
@@ -210,25 +309,34 @@ const BlogDetailPage = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <div className="prose prose-lg max-w-none dark:prose-invert">
-              <p className="text-xl leading-relaxed mb-8">{introduction}</p>
+              {/* Render content based on the actual data structure */}
+              {post.contents && post.contents.map((contentSection, index) => {
+                if (contentSection.type === 'paragraph') {
+                  return (
+                    <div key={index} className="mb-10">
+                      {contentSection.title && (
+                        <h2 className="text-2xl font-bold text-high dark:text-white mb-4">
+                          {contentSection.title}
+                        </h2>
+                      )}
 
-              {sections.map((section, index) => (
-                <div key={index} className="mb-10">
-                  <h2 className="text-2xl font-bold text-high dark:text-white mb-4">{section.title}</h2>
-                  {section.content.split('\n\n').map((paragraph, pIndex) => (
-                    <p key={pIndex} className="mb-4">{paragraph}</p>
-                  ))}
-                </div>
-              ))}
+                      {contentSection.paragraphs.map((paragraph: any, pIndex: number) => {
+                        if (typeof paragraph === 'string') {
+                          return <p key={pIndex} className="mb-4">{paragraph}</p>;
+                        }
 
-              {conclusion && (
-                <>
-                  <h2 className="text-2xl font-bold text-high dark:text-white mb-4">Conclusion</h2>
-                  {conclusion.split('\n\n').map((paragraph, pIndex) => (
-                    <p key={pIndex} className="mb-4">{paragraph}</p>
-                  ))}
-                </>
-              )}
+                        if (paragraph.type === 'subParagraph') {
+                          return <SubParagraphContent key={pIndex} subParagraph={paragraph} />;
+                        }
+
+                        return <ParagraphContent key={pIndex} content={paragraph} />;
+                      })}
+                    </div>
+                  );
+                }
+
+                return null;
+              })}
             </div>
 
             <div className="border-t border-gray-200 dark:border-gray-700 my-12 pt-8">
@@ -280,7 +388,7 @@ const BlogDetailPage = () => {
         </div>
       </section>
 
-      {/* Related Articles - Fixed to use slug instead of ID */}
+      {/* Related Articles */}
       {relatedPosts.length > 0 && (
         <section className="relative py-12">
           <div className="container mx-auto px-4">
