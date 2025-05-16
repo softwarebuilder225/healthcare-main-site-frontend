@@ -29,6 +29,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   const [apiResponse, setApiResponse] = useState<any>(null);
 
   // Add state for favorite status
+  const [siteId, setSiteId] = useState<string | number | null>(null);
   const [isFavorite, setIsFavorite] = useState<boolean>(false);
 
   // Add pagination state for trials
@@ -110,6 +111,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
 
         // Store the raw API response
         setApiResponse(result.data);
+        setSiteId(result.data.site_id)
 
         // Update current page from API response
         if (result.data.clinical_trials_page !== undefined) {
@@ -162,23 +164,23 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
 
   // Check if site is favorited on load
   useEffect(() => {
-    if (!facilityId) return;
+    if (!siteId) return;
 
     // Try to get favorite status from client cache
     try {
       const cached = localStorage.getItem("client-favorites-cache");
       if (cached) {
         const favorites = JSON.parse(cached);
-        setIsFavorite(!!favorites[String(facilityId)]);
+        setIsFavorite(!!favorites[String(siteId)]);
       }
     } catch (e) {
       console.warn("Error checking favorite status:", e);
     }
-  }, [facilityId]);
+  }, [siteId]);
 
   // Add toggle favorite function
   const toggleFavorite = async () => {
-    if (!facilityId) return;
+    if (!siteId) return;
 
     try {
       const user = localStorage.getItem("user-data");
@@ -198,7 +200,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
         },
         body: JSON.stringify({
           user_id: user ? parseInt(JSON.parse(user).id) || 0 : 0,
-          site_id: facilityId,
+          site_id: siteId,
         }),
       });
 
@@ -214,7 +216,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       try {
         const cached = localStorage.getItem("client-favorites-cache") || "{}";
         const favorites = JSON.parse(cached);
-        favorites[String(facilityId)] = newFavoriteState;
+        favorites[String(siteId)] = newFavoriteState;
         localStorage.setItem(
           "client-favorites-cache",
           JSON.stringify(favorites)
@@ -311,15 +313,6 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
         .writeText(shareUrl)
         .then(() => toast.success("Link copied to clipboard"))
         .catch(() => toast.error("Failed to copy link"));
-    }
-  };
-
-  // Add this to your HeaderLink onClick handler
-  const handleTabClick = (event: React.MouseEvent, href: string) => {
-    event.preventDefault();
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
     }
   };
 

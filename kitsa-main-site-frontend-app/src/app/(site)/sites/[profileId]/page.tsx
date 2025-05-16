@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { useParams, usePathname, useRouter } from 'next/navigation'
+import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
 import SiteCardDetailModal from '../Mapbox/MapLayerControl/SiteCardDetailModal';
 
 function SiteFinderProfileDetail() {
@@ -8,6 +8,7 @@ function SiteFinderProfileDetail() {
   const params = useParams<{ profileId: string; }>()
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const onClose = () => {
     // Get the current path
@@ -21,7 +22,7 @@ function SiteFinderProfileDetail() {
     const parentPath = pathSegments.join('/');
     
     // Navigate to the parent path
-    router.push(parentPath);
+    router.push(`${parentPath}?${searchParams}`);
   };
 
   return (
