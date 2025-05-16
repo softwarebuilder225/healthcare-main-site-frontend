@@ -34,12 +34,6 @@ export default function SiteFinderLayout({
 }: {
   children: ReactNode;
 }) {
-  // Add state for modal control
-  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-  const [selectedProfileId, setSelectedProfileId] = useState<string | null>(
-    null
-  );
-
   // Existing state variables
   const [open, setOpen] = useState<boolean>(false);
   const [layerName, setLayerName] = useState<string | undefined>("");
@@ -89,6 +83,8 @@ export default function SiteFinderLayout({
     // Get URL parameters
     const params = new URLSearchParams(window.location.search);
 
+    console.log("Loading filters from URL parameters:", params.toString());
+
     // Get filter values from URL
     const conditionParam = params.get("condition");
     const sponsorParam = params.get("sponsor");
@@ -122,69 +118,11 @@ export default function SiteFinderLayout({
     }
   };
 
-  // // Add this to track if we've processed the ID
-  // const processedIdRef = useRef(false);
-
-  // // Check URL for site ID on mount and URL changes
-  // useEffect(() => {
-  //   const checkUrlForProfileId = () => {
-  //     const params = new URLSearchParams(window.location.search);
-  //     const profileId = params.get("id");
-
-  //     // Only process if there's an ID and we haven't processed it already
-  //     if (profileId && !processedIdRef.current) {
-  //       setSelectedProfileId(profileId);
-  //       setIsDetailModalOpen(true);
-  //       processedIdRef.current = true; // Mark as processed
-  //     }
-  //   };
-
-  //   // Check on mount
-  //   checkUrlForProfileId();
-
-  //   // Also listen for browser navigation events
-  //   window.addEventListener("popstate", checkUrlForProfileId);
-  //   return () => {
-  //     window.removeEventListener("popstate", checkUrlForProfileId);
-  //   };
-  // }, []);
-
-  // // Add this to reset the processed flag when the modal is closed
-  // useEffect(() => {
-  //   if (!isDetailModalOpen) {
-  //     processedIdRef.current = false;
-  //   }
-  // }, [isDetailModalOpen]);
-
-  // // Add a close handler that updates URL
-  // const handleCloseDetailModal = () => {
-  //   // Remove the ID parameter from URL
-  //   const url = new URL(window.location.href);
-  //   url.searchParams.delete("id");
-  //   window.history.replaceState({}, "", url.toString());
-
-  //   // Close the modal
-  //   setIsDetailModalOpen(false);
-  // };
-
   // Add useEffect to load filters from URL on initial page load
   useEffect(() => {
     loadFiltersFromURL();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // // Add or update popstate handler to load filters from URL
-  // useEffect(() => {
-  //   const handlePopState = () => {
-  //     // Load filters from URL when user navigates with browser back/forward buttons
-  //     loadFiltersFromURL();
-  //   };
-
-  //   window.addEventListener("popstate", handlePopState);
-  //   return () => {
-  //     window.removeEventListener("popstate", handlePopState);
-  //   };
-  // }, []);
 
   // UPDATE: Add effect to clear search query when search completes
   useEffect(() => {
@@ -492,15 +430,6 @@ export default function SiteFinderLayout({
     window.dispatchEvent(searchEvent);
   };
 
-  // Add this function to update URL with map coordinates
-  const updateURLWithCoordinates = (z: number, x: number, y: number) => {
-    const url = new URL(window.location.href);
-    url.searchParams.set("z", z.toString());
-    url.searchParams.set("x", x.toString());
-    url.searchParams.set("y", y.toString());
-    window.history.replaceState({}, "", url.toString());
-  };
-
   const updateURLWithBounds = (bounds: {
     west: number;
     south: number;
@@ -730,6 +659,10 @@ export default function SiteFinderLayout({
                 url.searchParams.delete("z");
                 url.searchParams.delete("x");
                 url.searchParams.delete("y");
+                url.searchParams.delete("west");
+                url.searchParams.delete("south");
+                url.searchParams.delete("east");
+                url.searchParams.delete("north");
                 window.history.replaceState({}, "", url.toString());
               }
 
