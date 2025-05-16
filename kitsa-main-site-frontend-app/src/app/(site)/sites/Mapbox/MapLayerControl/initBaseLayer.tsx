@@ -5,6 +5,7 @@ import { MutableRefObject } from "react";
 import { createRoot } from "react-dom/client";
 import { toast } from "react-toastify";
 import SiteCardDetailModal from "./SiteCardDetailModal";
+import { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 
 // Type helper to convert GeoJSON Feature to app Feature
 function convertToAppFeature(feature: GeoJSON.Feature): Feature {
@@ -44,10 +45,10 @@ const modalState = {
 
   // Close modal
   closeModal: () => {
-    // Remove ID from URL when modal closes
-    const url = new URL(window.location.href);
-    url.searchParams.delete("id");
-    window.history.replaceState({}, "", url.toString());
+    // // Remove ID from URL when modal closes
+    // const url = new URL(window.location.href);
+    // url.searchParams.delete("id");
+    // window.history.replaceState({}, "", url.toString());
 
     modalState.isOpen = false;
     modalState.renderModal();
@@ -171,13 +172,10 @@ if (typeof window !== "undefined") {
       profile_id: profileId,
     };
 
-    // Update URL with profile_id
-    const url = new URL(window.location.href);
-    url.searchParams.set("id", String(profileId));
-    window.history.replaceState({}, "", url.toString());
-
-    // Pass all data to the modal
-    modalState.openModal(facilityId, facilityName, enhancedFacilityData);
+    if (window?._router) {
+      const url = new URL(window.location.href);
+      window?._router.push(`${url}/${profileId}`);
+    }
   };
 
   window.toggleFacilityFavorite = async (
@@ -561,6 +559,7 @@ if (typeof window !== "undefined") {
 // Type declaration for window object
 declare global {
   interface Window {
+    _router: AppRouterInstance,
     openFacilityModal: (
       facilityId: string | number,
       facilityName: string,
@@ -577,6 +576,7 @@ declare global {
 // Modified initBaseLayer function to support manual tile loading
 const initBaseLayer = (
   map: MutableRefObject<mapboxgl.Map | null>,
+  _router: AppRouterInstance,
   selectedFeatureRef: MutableRefObject<Feature | null>,
   setSelectedFeature: (feature: Feature | null) => void,
   tileEndpoint: string,
@@ -589,6 +589,10 @@ const initBaseLayer = (
 
   // Define facility layer IDs for consistent reference
   const facilityLayerIds = ["base_layer", "base_layer-outline"];
+
+  if (!window._router) {
+    window._router = _router;
+  }
 
   // Create popup with proper offset and positioning
   const popup = new mapboxgl.Popup({

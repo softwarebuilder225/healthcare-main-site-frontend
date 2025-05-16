@@ -1,4 +1,4 @@
-// src/app/(site)/site-finder/Mapbox/MockupLayers.tsx
+// src/app/(site)/site/Mapbox/MockupLayers.tsx
 import { useMemo } from "react";
 import { Layer } from "@/types/sitefinder";
 

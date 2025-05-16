@@ -1,4 +1,4 @@
-// src/app/(site)/site-finder/Mapbox/geoCoderStyle.ts
+// src/app/(site)/site/Mapbox/geoCoderStyle.ts
 
 // Create a global style element for mobile geocoder styling
 export const addGeocoderStyles = () => {

@@ -1,6 +1,7 @@
 "use client";
+
 import dynamic from "next/dynamic";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, ReactNode } from "react";
 import Loader from "@/components/Common/Loader";
 import { LayerData } from "@/types/sitefinder";
 import InfoPanel from "./InfoPanel";
@@ -24,7 +25,15 @@ const Mapbox = dynamic(() => import("./Mapbox"), {
   ssr: false,
 });
 
-function SiteFinder() {
+/**
+ * Client component wrapper that creates a static height for the main content area
+ * based on the header height
+ */
+export default function SiteFinderLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   // Add state for modal control
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [selectedProfileId, setSelectedProfileId] = useState<string | null>(
@@ -65,12 +74,12 @@ function SiteFinder() {
   const mapRef = useRef<any>(null);
 
   // Add this state in SiteFinder.tsx
-const [mapBounds, setMapBounds] = useState<{
-  west: string | null;
-  south: string | null;
-  east: string | null;
-  north: string | null;
-}>({ west: null, south: null, east: null, north: null });
+  const [mapBounds, setMapBounds] = useState<{
+    west: string | null;
+    south: string | null;
+    east: string | null;
+    north: string | null;
+  }>({ west: null, south: null, east: null, north: null });
 
   // Add this to track if it's the initial mount
   const isInitialMount = useRef(true);
@@ -113,50 +122,50 @@ const [mapBounds, setMapBounds] = useState<{
     }
   };
 
-  // Add this to track if we've processed the ID
-  const processedIdRef = useRef(false);
+  // // Add this to track if we've processed the ID
+  // const processedIdRef = useRef(false);
 
-  // Check URL for site ID on mount and URL changes
-  useEffect(() => {
-    const checkUrlForProfileId = () => {
-      const params = new URLSearchParams(window.location.search);
-      const profileId = params.get("id");
+  // // Check URL for site ID on mount and URL changes
+  // useEffect(() => {
+  //   const checkUrlForProfileId = () => {
+  //     const params = new URLSearchParams(window.location.search);
+  //     const profileId = params.get("id");
 
-      // Only process if there's an ID and we haven't processed it already
-      if (profileId && !processedIdRef.current) {
-        setSelectedProfileId(profileId);
-        setIsDetailModalOpen(true);
-        processedIdRef.current = true; // Mark as processed
-      }
-    };
+  //     // Only process if there's an ID and we haven't processed it already
+  //     if (profileId && !processedIdRef.current) {
+  //       setSelectedProfileId(profileId);
+  //       setIsDetailModalOpen(true);
+  //       processedIdRef.current = true; // Mark as processed
+  //     }
+  //   };
 
-    // Check on mount
-    checkUrlForProfileId();
+  //   // Check on mount
+  //   checkUrlForProfileId();
 
-    // Also listen for browser navigation events
-    window.addEventListener("popstate", checkUrlForProfileId);
-    return () => {
-      window.removeEventListener("popstate", checkUrlForProfileId);
-    };
-  }, []);
+  //   // Also listen for browser navigation events
+  //   window.addEventListener("popstate", checkUrlForProfileId);
+  //   return () => {
+  //     window.removeEventListener("popstate", checkUrlForProfileId);
+  //   };
+  // }, []);
 
-  // Add this to reset the processed flag when the modal is closed
-  useEffect(() => {
-    if (!isDetailModalOpen) {
-      processedIdRef.current = false;
-    }
-  }, [isDetailModalOpen]);
+  // // Add this to reset the processed flag when the modal is closed
+  // useEffect(() => {
+  //   if (!isDetailModalOpen) {
+  //     processedIdRef.current = false;
+  //   }
+  // }, [isDetailModalOpen]);
 
-  // Add a close handler that updates URL
-  const handleCloseDetailModal = () => {
-    // Remove the ID parameter from URL
-    const url = new URL(window.location.href);
-    url.searchParams.delete("id");
-    window.history.replaceState({}, "", url.toString());
+  // // Add a close handler that updates URL
+  // const handleCloseDetailModal = () => {
+  //   // Remove the ID parameter from URL
+  //   const url = new URL(window.location.href);
+  //   url.searchParams.delete("id");
+  //   window.history.replaceState({}, "", url.toString());
 
-    // Close the modal
-    setIsDetailModalOpen(false);
-  };
+  //   // Close the modal
+  //   setIsDetailModalOpen(false);
+  // };
 
   // Add useEffect to load filters from URL on initial page load
   useEffect(() => {
@@ -164,18 +173,18 @@ const [mapBounds, setMapBounds] = useState<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Add or update popstate handler to load filters from URL
-  useEffect(() => {
-    const handlePopState = () => {
-      // Load filters from URL when user navigates with browser back/forward buttons
-      loadFiltersFromURL();
-    };
+  // // Add or update popstate handler to load filters from URL
+  // useEffect(() => {
+  //   const handlePopState = () => {
+  //     // Load filters from URL when user navigates with browser back/forward buttons
+  //     loadFiltersFromURL();
+  //   };
 
-    window.addEventListener("popstate", handlePopState);
-    return () => {
-      window.removeEventListener("popstate", handlePopState);
-    };
-  }, []);
+  //   window.addEventListener("popstate", handlePopState);
+  //   return () => {
+  //     window.removeEventListener("popstate", handlePopState);
+  //   };
+  // }, []);
 
   // UPDATE: Add effect to clear search query when search completes
   useEffect(() => {
@@ -183,11 +192,14 @@ const [mapBounds, setMapBounds] = useState<{
       // Clear the search query when search results are loaded
       setSearchQuery("");
     };
-    
-    window.addEventListener('search-results-loaded', handleSearchCompleted);
-    
+
+    window.addEventListener("search-results-loaded", handleSearchCompleted);
+
     return () => {
-      window.removeEventListener('search-results-loaded', handleSearchCompleted);
+      window.removeEventListener(
+        "search-results-loaded",
+        handleSearchCompleted
+      );
     };
   }, []);
 
@@ -502,7 +514,6 @@ const [mapBounds, setMapBounds] = useState<{
     url.searchParams.set("north", bounds.north.toString());
     window.history.replaceState({}, "", url.toString());
   };
-  
 
   // Add this to the SiteFinder component to sync filter values when switching back to map view
   useEffect(() => {
@@ -682,7 +693,7 @@ const [mapBounds, setMapBounds] = useState<{
                   try {
                     const map = mapRef.current;
                     const bounds = map.getBounds();
-                    
+
                     // Get the corner coordinates
                     const ne = bounds.getNorthEast();
                     const sw = bounds.getSouthWest();
@@ -692,11 +703,10 @@ const [mapBounds, setMapBounds] = useState<{
                       west: sw.lng,
                       south: sw.lat,
                       east: ne.lng,
-                      north: ne.lat
+                      north: ne.lat,
                     });
 
                     console.log(`Added map bounds to URL:`, bounds);
-
                   } catch (error) {
                     console.error("Error getting map coordinates:", error);
                   }
@@ -805,13 +815,13 @@ const [mapBounds, setMapBounds] = useState<{
         </div>
       )}
 
-      {isDetailModalOpen && (
+      {/* {isDetailModalOpen && (
         <SiteCardDetailModal
           isOpen={isDetailModalOpen}
           onClose={handleCloseDetailModal}
           facilityId={selectedProfileId || undefined}
         />
-      )}
+      )} */}
 
       {/* Add CSS for smooth animations */}
       <style jsx global>{`
@@ -877,8 +887,7 @@ const [mapBounds, setMapBounds] = useState<{
           opacity: 0;
         }
       `}</style>
+      {children}
     </div>
   );
 }
-
-export default SiteFinder;

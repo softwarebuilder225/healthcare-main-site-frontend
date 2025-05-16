@@ -4,7 +4,7 @@ import { useRef, useEffect, useState } from "react";
 import {
   getGeocoder,
   MAP_READY_EVENT,
-} from "@/app/(site)/site-finder/Mapbox/service";
+} from "@/app/(site)/sites/Mapbox/service";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import mapboxgl from "mapbox-gl";
 import MapboxGeocoder from "@mapbox/mapbox-gl-geocoder";
@@ -186,7 +186,7 @@ const Landing = () => {
           (e: { result: { center?: [number, number] } }) => {
             if (e.result && e.result.center) {
               const [lng, lat] = e.result.center;
-              window.location.href = `/site-finder?lng=${lng}&lat=${lat}`;
+              window.location.href = `/sites?lng=${lng}&lat=${lat}`;
             }
           }
         );
@@ -286,7 +286,7 @@ const Landing = () => {
           inputEl.addEventListener("keydown", (e) => {
             if (e.key === "Enter") {
               e.preventDefault();
-              window.location.href = `/site-finder?q=${encodeURIComponent(
+              window.location.href = `/sites?q=${encodeURIComponent(
                 inputEl.value
               )}`;
             }

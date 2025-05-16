@@ -244,7 +244,7 @@ const BenefitsSection = () => {
 
           <div className="mt-6">
             <a
-              href="/site-finder"
+              href="/sites"
               className={`text-blue-600 font-medium inline-flex items-center ${
                 hoveredCard === "sponsor" ? "underline" : "hover:underline"
               }`}
@@ -335,7 +335,7 @@ const BenefitsSection = () => {
 
           <div className="mt-6">
             <a
-              href="/site-finder"
+              href="/sites"
               className={`text-blue-600 font-medium inline-flex items-center ${
                 hoveredCard === "site" ? "underline" : "hover:underline"
               }`}

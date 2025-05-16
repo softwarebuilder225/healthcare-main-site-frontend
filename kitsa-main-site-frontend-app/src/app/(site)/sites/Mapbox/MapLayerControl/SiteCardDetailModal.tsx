@@ -293,7 +293,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     if (!facilityId || !facilityName) return;
 
     // Create share URL for this site
-    const shareUrl = `${window.location.origin}/site-finder?site=${facilityId}`;
+    const shareUrl = `${window.location.origin}/site?site=${facilityId}`;
 
     // Check if Web Share API is available
     if (navigator.share) {

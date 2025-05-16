@@ -24,8 +24,8 @@ import { useAuth } from "@/components/Contexts/AuthContext";
 import {
   getGeocoder,
   MAP_READY_EVENT,
-} from "@/app/(site)/site-finder/Mapbox/service";
-import { addGeocoderStyles } from "@/app/(site)/site-finder/Mapbox/geoCoderStyle";
+} from "@/app/(site)/sites/Mapbox/service";
+import { addGeocoderStyles } from "@/app/(site)/sites/Mapbox/geoCoderStyle";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import { Icon } from "@iconify/react/dist/iconify.js";
 
@@ -55,7 +55,7 @@ const Header: React.FC = () => {
   const prevMobileRef = useRef<boolean | null>(null);
 
   const pathname = usePathname();
-  const isSiteFinder = pathname === "/site-finder";
+  const isSiteFinder = pathname === "/sites";
   const isSiteAgent = pathname === "/site-agent";
   const isSavedSites = pathname === "/saved-sites";
   const isAccountSettings = pathname.includes("account-settings");
@@ -64,9 +64,9 @@ const Header: React.FC = () => {
 
   // Reset the geocoder state when either path changes or screen size changes
   useEffect(() => {
-    // If we navigated to site-finder or resized, reset the geocoder state
+    // If we navigated to sites or resized, reset the geocoder state
     if (
-      (prevPathRef.current !== pathname && pathname === "/site-finder") ||
+      (prevPathRef.current !== pathname && pathname === "/sites") ||
       (prevMobileRef.current !== isMobile && isSiteFinder)
     ) {
       setGeocoderAdded(false);
@@ -126,11 +126,11 @@ const Header: React.FC = () => {
     };
   }, [isMobileSiteFinder]);
 
-  // Handle adding geocoder to the header when in mobile view and site-finder page
+  // Handle adding geocoder to the header when in mobile view and sites page
   useEffect(() => {
     // Function to add geocoder to header
     const addGeocoderToHeader = () => {
-      // Only add geocoder if we're on the site-finder page and in mobile view
+      // Only add geocoder if we're on the sites page and in mobile view
       if (
         !isMobileSiteFinder ||
         !geocoderContainerRef.current ||
@@ -216,7 +216,7 @@ const Header: React.FC = () => {
       }
     };
 
-    // Try to add geocoder when component mounts, if we're in mobile and on site-finder
+    // Try to add geocoder when component mounts, if we're in mobile and on sites
     if (isMobileSiteFinder && !geocoderAdded) {
       // Use a longer timeout for initial page load
       const timeoutId = setTimeout(addGeocoderToHeader, 500);
@@ -380,7 +380,7 @@ const Header: React.FC = () => {
     if (navbarOpen) {
       setNavbarOpen(false);
     }
-    router.push("/site-finder");
+    router.push("/sites");
   };
 
   const handleLogout = async () => {
@@ -441,7 +441,7 @@ const Header: React.FC = () => {
             paddingLeft: isSiteFinder || isSiteAgent ? "8.5px" : "16px",
           }}
         >
-          {/* Mobile Search Container - Only for site-finder */}
+          {/* Mobile Search Container - Only for sites */}
           {isMobileSiteFinder ? (
             <div className="block md:hidden w-full max-w-xs">
               <div

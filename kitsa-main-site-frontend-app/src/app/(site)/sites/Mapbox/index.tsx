@@ -16,6 +16,7 @@ import {
   setGeocoderAttachedToMap,
 } from "./service";
 import { useAuth } from "@/components/Contexts/AuthContext";
+import { useRouter } from 'next/navigation';
 
 const CANCER_TYPES = [
   "Breast", "Bladder", "Brain", "Cervix", "Childhood", "Colon",
@@ -34,6 +35,8 @@ const Mapbox = ({
 }: MapboxProps) => {
   const { user, token } = useAuth();
   const customLayers = useCustomLayers();
+
+  const router = useRouter();
 
   // Refs
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -308,6 +311,7 @@ const Mapbox = ({
       // Add the facility data layer with forceRefresh flag
       initBaseLayer(
         mapRef,
+        router,
         selectedFeatureRef,
         setSelectedFeature,
         tileEndpoint,

@@ -10,7 +10,7 @@ import { Icon } from "@iconify/react";
 const Footer: FC = () => {
   const pathname = usePathname();
 
-  if (pathname === "/site-finder" || pathname === "/site-agent") {
+  if (pathname === "/sites" || pathname === "/site-agent") {
     return null;
   }
 
@@ -67,7 +67,7 @@ const Footer: FC = () => {
                 </li>
                 <li>
                   <Link
-                    href="/site-finder"
+                    href="/sites"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Site Finder
@@ -205,7 +205,7 @@ const Footer: FC = () => {
                 </li>
                 <li>
                   <Link
-                    href="/site-finder"
+                    href="/sites"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Site Finder

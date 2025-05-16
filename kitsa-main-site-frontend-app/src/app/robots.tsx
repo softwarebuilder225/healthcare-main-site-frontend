@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: ["/"],
-      disallow: ["/search?q=", "/admin/", "/site-finder/"],
+      disallow: ["/search?q=", "/admin/", "/sites/"],
     },
     sitemap: ["https://kitsa.com/sitemap.xml"],
   };

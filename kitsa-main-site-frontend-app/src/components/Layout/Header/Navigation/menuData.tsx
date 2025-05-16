@@ -3,9 +3,9 @@ import { HeaderItem } from "@/types/menu";
 export const headerMenuButtonData: HeaderItem[] = [
   {
     label: "Site Finder",
-    href: "/site-finder",
+    href: "/sites",
     title: "Site Finder",
-    path: "/site-finder",
+    path: "/sites",
   },
 ];
 
@@ -31,7 +31,7 @@ export const headerMenuData: HeaderItem[] = [
 ];
 
 export const siteFinderHeaderMenuData: HeaderItem[] = [
-  { label: "Site Finder", href: "/site-finder", title: "Site Finder", path: "/site-finder" },
+  { label: "Site Finder", href: "/sites", title: "Site Finder", path: "/sites" },
   { label: "Saved Sites", href: "/saved-sites", title: "Saved Sites", path: "/saved-sites" },
   // { label: "Site Agent", href: "/site-agent", title: "Site Agent", path: "/site-agent" },
 ];

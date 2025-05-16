@@ -5,6 +5,7 @@ import NLQFilter from "./NLQFilter";
 import ChipItems from "@/components/SharedComponent/ChipItems";
 import { toast } from "react-toastify";
 import SiteCardDetailModal from "./Mapbox/MapLayerControl/SiteCardDetailModal";
+import { usePathname, useRouter } from 'next/navigation';
 
 interface ListViewProps {
   searchQuery: string;
@@ -38,6 +39,10 @@ function ListView({
   setLocationValue,
   mapBounds,
 }: ListViewProps) {
+
+  const pathname = usePathname();
+  const router = useRouter();
+
   // Local state for UI
   const [sites, setSites] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -926,15 +931,17 @@ function ListView({
       zip: site.zip,
       country: site.country,
     });
-    setIsModalOpen(true);
 
-    // Update URL with profile_id
-    const profileId = site.profile_id || site.id;
-    const url = new URL(window.location.href);
-    url.searchParams.set("id", String(profileId));
+    router.push(`${pathname}/${site.profile_id || site.id}`)
 
-    // Update URL without page reload
-    window.history.replaceState({}, "", url.toString());
+    // // Use {base_url}/site_finder?id={profile_id}
+    // // Update URL with profile_id
+    // const profileId = site.profile_id || site.id;
+    // const url = new URL(window.location.href);
+    // url.searchParams.set("id", String(profileId));
+
+    // // Update URL without page reload
+    // window.history.replaceState({}, "", url.toString());
   };
 
   const handleCloseModal = () => {
@@ -1824,12 +1831,6 @@ function ListView({
           </div>
         </div>
       </div>
-      <SiteCardDetailModal
-        isOpen={isModalOpen}
-        onClose={handleCloseModal}
-        facilityId={selectedSiteId || undefined}
-        facilityName={selectedSiteName}
-      />
     </div>
   );
 }

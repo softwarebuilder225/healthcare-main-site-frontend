@@ -1,4 +1,4 @@
-// src/app/(site)/site-finder/Mapbox/service.ts
+// src/app/(site)/site/Mapbox/service.ts
 import MapboxGeocoder from "@mapbox/mapbox-gl-geocoder";
 
 // Singleton to hold the geocoder instance
