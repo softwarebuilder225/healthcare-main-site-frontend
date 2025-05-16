@@ -173,8 +173,24 @@ if (typeof window !== "undefined") {
     };
 
     if (window?._router) {
+      // Parse the current URL
       const url = new URL(window.location.href);
-      window?._router.push(`${url}/${profileId}`);
+      
+      // Get the base path without query parameters
+      const basePath = url.pathname.endsWith('/') 
+        ? url.pathname.slice(0, -1) 
+        : url.pathname;
+      
+      // Construct the new pathname with the profileId
+      const newPathname = `${basePath}/${profileId}`;
+      
+      // Keep the existing search parameters
+      const searchParams = url.search;
+      
+      // Navigate to the new URL while preserving query parameters
+      window?._router.push(`${newPathname}${searchParams}`);
+      
+      console.log(`Navigating to: ${newPathname}${searchParams}`);
     }
   };
 
@@ -815,7 +831,7 @@ const initBaseLayer = (
 
       // Check if the base_layer exists before querying
       if (!map.current.getLayer("base_layer")) {
-        return; // Exit early if layer doesn't exist yet
+        return; // Exit early if layer doesn't exist
       }
 
       // Check if the click didn't hit a feature
