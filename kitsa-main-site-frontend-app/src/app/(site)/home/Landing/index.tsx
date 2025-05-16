@@ -186,7 +186,8 @@ const Landing = () => {
           (e: { result: { center?: [number, number] } }) => {
             if (e.result && e.result.center) {
               const [lng, lat] = e.result.center;
-              window.location.href = `/sites?lng=${lng}&lat=${lat}`;
+              // Make sure we're using properly formatted coordinates
+              window.location.href = `/sites?lng=${lng.toFixed(6)}&lat=${lat.toFixed(6)}`;
             }
           }
         );

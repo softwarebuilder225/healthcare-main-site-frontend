@@ -973,6 +973,107 @@ const Mapbox = ({
     };
   }, [loadingState.isAnyLoading, showSearchAreaButton]);
 
+  // Listen for set-map-location events from URL params
+  useEffect(() => {
+    const handleSetMapLocation = (event: CustomEvent) => {
+      const { lng, lat, zoom } = event.detail;
+      
+      if (!mapRef.current || !mapLoaded) {
+        console.log("Map not ready yet, will handle location when loaded");
+        
+        // Store the coordinates to apply when map is loaded
+        const storedCoords = {
+          lng: lng,
+          lat: lat,
+          zoom: zoom || 12
+        };
+        sessionStorage.setItem('pending-map-location', JSON.stringify(storedCoords));
+        return;
+      }
+      
+      console.log(`Setting map location to: lng=${lng}, lat=${lat}, zoom=${zoom}`);
+      
+      try {
+        // Fly to the location
+        mapRef.current.flyTo({
+          center: [lng, lat],
+          zoom: zoom || 12,
+          essential: true
+        });
+        
+        // Add a location marker
+        if (locationMarkerRef.current) {
+          locationMarkerRef.current.remove();
+        }
+        
+        locationMarkerRef.current = new mapboxgl.Marker()
+          .setLngLat([lng, lat])
+          .addTo(mapRef.current);
+          
+        // Reset the mapMoved flag to avoid showing "Search this area"
+        // since we'll be loading data for this area automatically
+        mapStateRef.current.mapMoved = false;
+        setShowSearchAreaButton(false);
+        
+        // You might want to reload facility data for this area
+        // Set facilityDataLoaded to false to trigger a reload
+        mapStateRef.current.facilityDataLoaded = false;
+        mapStateRef.current.currentTileUrl = null;
+        loadFacilityData(undefined, true, "area");
+        
+      } catch (error) {
+        console.error("Error setting map location:", error);
+      }
+    };
+    
+    // Add listener for the custom event
+    window.addEventListener('set-map-location', handleSetMapLocation as EventListener);
+    
+    return () => {
+      window.removeEventListener('set-map-location', handleSetMapLocation as EventListener);
+    };
+  }, [mapRef, mapLoaded, loadFacilityData]);
+
+  // Add another effect to handle the case when map loads after URL is processed
+  useEffect(() => {
+    // Only run once when map first loads
+    if (mapRef.current && mapLoaded) {
+      // Check for stored coordinates from before map was ready
+      const pendingLocationStr = sessionStorage.getItem('pending-map-location');
+      
+      if (pendingLocationStr) {
+        try {
+          const pendingLocation = JSON.parse(pendingLocationStr);
+          
+          // Clear the stored coordinates
+          sessionStorage.removeItem('pending-map-location');
+          
+          // Dispatch the event now that the map is ready
+          window.dispatchEvent(new CustomEvent('set-map-location', {
+            detail: pendingLocation
+          }));
+        } catch (error) {
+          console.error("Error processing stored map location:", error);
+        }
+      }
+      
+      // Also check URL parameters directly in case we missed the event
+      const url = new URL(window.location.href);
+      const lng = url.searchParams.get('lng');
+      const lat = url.searchParams.get('lat');
+      
+      if (lng && lat) {
+        window.dispatchEvent(new CustomEvent('set-map-location', {
+          detail: {
+            lng: parseFloat(lng),
+            lat: parseFloat(lat),
+            zoom: 12
+          }
+        }));
+      }
+    }
+  }, [mapLoaded]);
+
   return (
     <div className="relative h-full">
       <div

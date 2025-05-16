@@ -4,7 +4,6 @@ import Image from "next/image";
 import NLQFilter from "./NLQFilter";
 import ChipItems from "@/components/SharedComponent/ChipItems";
 import { toast } from "react-toastify";
-import SiteCardDetailModal from "./Mapbox/MapLayerControl/SiteCardDetailModal";
 import { usePathname, useRouter } from 'next/navigation';
 
 interface ListViewProps {
