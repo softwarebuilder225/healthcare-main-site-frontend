@@ -153,7 +153,7 @@ const FeaturedSites = () => {
           <Slider ref={sliderRef} {...settings} className="featured-sites-slider">
             {sites.map((site) => (
               <div key={site.id} className="h-full">
-                <Link href={`/sites/${site.id}`} className="block h-full">
+                <Link href={`/sites`} className="block h-full">
                   <div className="bg-white overflow-hidden border border-secondary-50 rounded-lg hover:shadow-lg transition-shadow duration-300 cursor-pointer h-full flex flex-col mx-1">
                     <div
                       className="relative w-full"
