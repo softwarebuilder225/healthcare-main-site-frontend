@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 // Define types for TypeScript
 interface CardData {
@@ -14,23 +14,6 @@ interface CardData {
 const SiteManagementPlatform = () => {
   // State to track which card is being hovered
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
-  const [isSmallScreen, setIsSmallScreen] = useState<boolean>(false);
-
-  // Effect to handle screen size detection
-  useEffect(() => {
-    const checkScreenSize = () => {
-      setIsSmallScreen(window.innerWidth < 640);
-    };
-
-    // Initial check
-    checkScreenSize();
-
-    // Add event listener for resize
-    window.addEventListener("resize", checkScreenSize);
-
-    // Cleanup
-    return () => window.removeEventListener("resize", checkScreenSize);
-  }, []);
 
   // Card data for both rows
   const cardData: CardData[][] = [

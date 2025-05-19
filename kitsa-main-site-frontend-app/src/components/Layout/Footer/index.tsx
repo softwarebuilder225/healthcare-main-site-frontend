@@ -140,7 +140,7 @@ const Footer: FC = () => {
 
             {/* Sites & Sponsors Column */}
             <div>
-              <h4 className="text-blue-400 font-medium mb-4">Sites & Sponsor Help</h4>
+              <h4 className="text-blue-400 font-medium mb-4">Resources</h4>
               <ul className="space-y-2">
                 <li>
                   <Link
@@ -156,6 +156,14 @@ const Footer: FC = () => {
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Sponsors
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/blogs"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    Blogs
                   </Link>
                 </li>
               </ul>
@@ -232,11 +240,11 @@ const Footer: FC = () => {
 
             {/* Sites & Sponsor Column */}
             <div>
-              <h4 className="text-blue-400 font-medium mb-3">Sites & Sponsor Help</h4>
+              <h4 className="text-blue-400 font-medium mb-3">Resources</h4>
               <ul className="space-y-2">
                 <li>
                   <Link
-                    href="/site"
+                    href="/for-sites"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Sites
@@ -244,10 +252,18 @@ const Footer: FC = () => {
                 </li>
                 <li>
                   <Link
-                    href="/site#site-solutions"
+                    href="/for-sponsors"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
                     Sponsors
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/blogs"
+                    className="text-body-sm text-white hover:text-blue-400"
+                  >
+                    Blogs
                   </Link>
                 </li>
               </ul>
