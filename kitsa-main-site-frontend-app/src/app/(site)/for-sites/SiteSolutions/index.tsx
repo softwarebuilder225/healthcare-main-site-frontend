@@ -117,9 +117,9 @@ const SiteSolutions = () => {
 
   return (
     <>
-      <section className="relative sm:py-16" id="site-solutions">
-        <div className="container mx-auto max-w-6xl">
-          <div className="text-center mb-4 sm:mb-14 mx-auto lg:max-w-60% px-6">
+      <section className="relative sm:py-12" id="site-solutions">
+        <div className="container mx-auto max-w-5xl">
+          <div className="text-center mb-4 sm:mb-8 mx-auto lg:max-w-60% px-6">
             <h2 className="text-h2 font-bold text-primary mb-2 hidden sm:block">
               Site Solutions
             </h2>
@@ -134,7 +134,7 @@ const SiteSolutions = () => {
             </p>
           </div>
 
-          <div className="flex flex-col md:flex-row px-6 gap-8">
+          <div className="flex flex-col md:flex-row px-6 gap-1">
             {/* Left navigation menu */}
             <div className="md:w-1/3 lg:w-1/4 mb-4 md:mb-0">
               <div className="border border-gray-200 overflow-hidden rounded-lg shadow-sm">
@@ -142,19 +142,19 @@ const SiteSolutions = () => {
                   className={getTabStyle('listing')}
                   onClick={() => setActiveTab('listing')}
                 >
-                  <h3 className="text-lg font-semibold">Site Listing</h3>
+                  <h3 className="text-lg font-medium">Site Listing</h3>
                 </div>
                 <div
                   className={getTabStyle('trial')}
                   onClick={() => setActiveTab('trial')}
                 >
-                  <h4 className="text-lg font-semibold">Trial Recommendation</h4>
+                  <h4 className="text-lg font-medium">Trial Recommendation</h4>
                 </div>
                 <div
                   className={getTabStyle('patient')}
                   onClick={() => setActiveTab('patient')}
                 >
-                  <h4 className="text-lg font-semibold">Patient Pre-Screening</h4>
+                  <h4 className="text-lg font-medium">Patient Pre-Screening</h4>
                 </div>
               </div>
             </div>
