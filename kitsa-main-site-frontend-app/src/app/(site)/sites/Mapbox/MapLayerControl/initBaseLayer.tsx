@@ -88,14 +88,34 @@ const popupState = {
   },
 };
 
+if (typeof window !== 'undefined') {
+  // Listen for localStorage changes
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'client-favorites-cache') {
+      // Reload the cache from localStorage when it changes
+      clientFavoritesCache.init();
+    }
+  });
+  
+  // Create a custom event system for in-page updates
+  window.addEventListener('favorite-status-changed', (event) => {
+    // @ts-ignore - Custom event with detail
+    const { siteId, isFavorite } = event.detail || {};
+    if (siteId !== undefined && isFavorite !== undefined) {
+      clientFavoritesCache.setFavorite(siteId, isFavorite);
+    }
+  });
+}
+
+
 // Add this near the top of the file with other global state objects
 const clientFavoritesCache = {
   // Map of site IDs to favorite status
   favorites: new Map<string | number, boolean>(),
 
   // Set a site's favorite status
-  setFavorite: (siteId: string | number, isFavorite: boolean) => {
-    clientFavoritesCache.favorites.set(siteId, isFavorite);
+  setFavorite: (siteId: string, isFavorite: boolean) => {
+    clientFavoritesCache.favorites.set(String(siteId), isFavorite);
 
     // Store in localStorage for persistence between page refreshes (optional)
     try {
@@ -104,13 +124,14 @@ const clientFavoritesCache = {
         "client-favorites-cache",
         JSON.stringify(currentCache)
       );
+
     } catch (e) {
       console.warn("Error saving favorites to localStorage:", e);
     }
   },
 
   // Get a site's favorite status
-  isFavorite: (siteId: string | number): boolean | undefined => {
+  isFavorite: (siteId: string): boolean | undefined => {
     return clientFavoritesCache.favorites.get(siteId);
   },
 
@@ -195,7 +216,7 @@ if (typeof window !== "undefined") {
   };
 
   window.toggleFacilityFavorite = async (
-    facilityId: string | number,
+    facilityId: string,
     event: Event
   ) => {
     if (event) {
@@ -231,14 +252,8 @@ if (typeof window !== "undefined") {
         throw new Error("Authentication required");
       }
 
-      // Make sure facilityId is a string first
-      const facilityIdStr = String(facilityId);
       // Then try to parse it to an integer, or use the original value as a fallback
-      let siteId: number | string = parseInt(facilityIdStr);
-      // If parsing fails (NaN), use the original value
-      if (isNaN(siteId)) {
-        siteId = facilityIdStr;
-      }
+      let siteId: string = String(facilityId);
 
       // Call API to toggle favorite status
       const response = await fetch("/api/user/saved-sites", {
@@ -260,6 +275,11 @@ if (typeof window !== "undefined") {
       // Toggle the favorite status in the client cache
       const newFavoriteState = !isFavorite;
       clientFavoritesCache.setFavorite(siteId, newFavoriteState);
+
+      const event = new CustomEvent('favorite-status-changed', {
+        detail: { siteId, isFavorite: newFavoriteState }
+      });
+      window.dispatchEvent(event);
 
       // Update all heart icons for this facility
       heartButtons.forEach((button) => {
@@ -335,7 +355,7 @@ const createPopupContent = (
     .replace(/'/g, "\\'");
 
   // Check client cache first, then fall back to server data
-  let isFavorite = clientFavoritesCache.isFavorite(siteId);
+  let isFavorite = clientFavoritesCache.isFavorite(String(siteId));
 
   // If not in client cache, use server data
   if (
@@ -345,7 +365,7 @@ const createPopupContent = (
   ) {
     isFavorite = true;
     // Update cache with server data
-    clientFavoritesCache.setFavorite(siteId, true);
+    clientFavoritesCache.setFavorite(String(siteId), true);
   }
 
   // Default heart state based on favorite status
@@ -582,7 +602,7 @@ declare global {
       facilityData?: any
     ) => void;
     toggleFacilityFavorite: (
-      facilityId: string | number,
+      facilityId: string,
       event: Event
     ) => Promise<boolean>;
     closePopup: (event: Event) => boolean;

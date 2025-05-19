@@ -171,7 +171,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       const cached = localStorage.getItem("client-favorites-cache");
       if (cached) {
         const favorites = JSON.parse(cached);
-        setIsFavorite(!!favorites[String(siteId)]);
+        setIsFavorite(!!favorites[siteId]);
       }
     } catch (e) {
       console.warn("Error checking favorite status:", e);
@@ -221,6 +221,12 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           "client-favorites-cache",
           JSON.stringify(favorites)
         );
+
+        const event = new CustomEvent('favorite-status-changed', {
+          detail: { siteId, isFavorite: newFavoriteState }
+        });
+        window.dispatchEvent(event);
+
       } catch (e) {
         console.warn("Error updating favorites cache:", e);
       }
