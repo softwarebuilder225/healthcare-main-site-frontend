@@ -255,21 +255,21 @@ const BlogDetailPage = () => {
 
             <div className="flex items-center mb-4">
               <span className="text-sm font-medium text-brand">{post.date}</span>
-              <span className="mx-2 text-gray-400">•</span>
-              <span className="text-sm text-gray-600 dark:text-gray-400">{post.readTime}</span>
+              {/* <span className="mx-2 text-gray-400">•</span>
+              <span className="text-sm text-gray-600 dark:text-gray-400">{post.readTime}</span> */}
             </div>
 
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-high dark:text-white mb-6">
               {post.title}
             </h1>
 
-            <div className="flex items-center mb-8">
+            {/* <div className="flex items-center mb-8">
               <div className="w-12 h-12 rounded-full bg-gray-200 mr-4"></div>
               <div>
                 <p className="font-medium text-high dark:text-white">{post.author}</p>
                 <p className="text-sm text-gray-600 dark:text-gray-400">{post.authorRole || 'Contributor'}</p>
               </div>
-            </div>
+            </div> */}
 
             <div className="flex flex-wrap gap-2 mb-8">
               {post.tags.map((tag, index) => (
@@ -364,7 +364,7 @@ const BlogDetailPage = () => {
       </section>
 
       {/* Author Bio */}
-      <section className="relative py-8 bg-gray-50 dark:bg-gray-800">
+      {/* <section className="relative py-8 bg-gray-50 dark:bg-gray-800">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <div className="flex flex-col md:flex-row items-center md:items-start gap-6 p-6 bg-white dark:bg-gray-700 rounded-xl shadow-sm">
@@ -386,7 +386,7 @@ const BlogDetailPage = () => {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
 
       {/* Related Articles */}
       {relatedPosts.length > 0 && (

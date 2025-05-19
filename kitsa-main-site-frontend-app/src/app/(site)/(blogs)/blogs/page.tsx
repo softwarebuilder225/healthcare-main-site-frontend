@@ -103,8 +103,8 @@ const BlogPage = () => {
                   <div className="p-5 md:p-6 flex flex-col justify-center">
                     <div className="flex items-center mb-2">
                       <span className="text-xs font-medium text-brand">{filteredPosts[0].date}</span>
-                      <span className="mx-2 text-gray-400">•</span>
-                      <span className="text-xs text-gray-600 dark:text-gray-400">{filteredPosts[0].readTime}</span>
+                      {/* <span className="mx-2 text-gray-400">•</span>
+                      <span className="text-xs text-gray-600 dark:text-gray-400">{filteredPosts[0].readTime}</span> */}
                     </div>
                     <h2 className="text-xl md:text-2xl font-bold text-high dark:text-white mb-2">
                       {filteredPosts[0].title}
@@ -112,13 +112,13 @@ const BlogPage = () => {
                     <p className="text-sm dark:text-gray-300 mb-3 line-clamp-2">
                       {filteredPosts[0].summary}
                     </p>
-                    <div className="flex items-center mb-3">
+                    {/* <div className="flex items-center mb-3">
                       <div className="w-8 h-8 rounded-full bg-gray-200 mr-2"></div>
                       <div>
                         <p className="text-sm font-medium text-high dark:text-white">{filteredPosts[0].author}</p>
                         <p className="text-xs text-gray-600 dark:text-gray-400">{filteredPosts[0].authorRole}</p>
                       </div>
-                    </div>
+                    </div> */}
                     <div className="flex flex-wrap gap-1 mb-3">
                       {filteredPosts[0].tags.slice(0, 3).map((tag, index) => (
                         <span
@@ -175,8 +175,8 @@ const BlogPage = () => {
                         <div className="p-4 flex-grow flex flex-col">
                           <div className="flex items-center mb-1">
                             <span className="text-xs font-medium text-brand">{post.date}</span>
-                            <span className="mx-2 text-gray-400">•</span>
-                            <span className="text-xs text-gray-600 dark:text-gray-400">{post.readTime}</span>
+                            {/* <span className="mx-2 text-gray-400">•</span>
+                            <span className="text-xs text-gray-600 dark:text-gray-400">{post.readTime}</span> */}
                           </div>
                           <h3 className="text-base font-bold text-high dark:text-white mb-2">
                             {post.title}
