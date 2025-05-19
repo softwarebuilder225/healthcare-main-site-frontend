@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 
 import ClinicalTrialSites from "./ClinicalTrialSites";
-import SiteManagementPlatform from "./SiteManagementPlatform";
+// import SiteManagementPlatform from "./SiteManagementPlatform";
 import SiteSolutions from "./SiteSolutions";
 
 // import PreScreeningMain from "./PreScreening/Main";
@@ -43,7 +43,6 @@ function Sites() {
   return (
     <>
       <ClinicalTrialSites />
-      <SiteManagementPlatform />
       <SiteSolutions />
     </>
   );

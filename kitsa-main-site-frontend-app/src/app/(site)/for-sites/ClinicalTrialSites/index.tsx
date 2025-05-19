@@ -14,19 +14,13 @@ const ClinicalTrialSites = () => {
             Empowering <span className="text-brand">Clinical Trial</span> Sites
           </h3>
           <p className="text-body font-normal text-primary dark:text-gray/300 mx-auto max-w-4xl mt-4 hidden sm:block">
-            Irrespective of size or location, Kitsa helps you integrate clinical
-            trials into your standard of care and bring trials to your community
-            through intuitive AI tools that augment your team and reduce
-            workload.
+            Kitsa enables healthcare providers of all sizes to seamlessly integrate clinical trials into their standard of care. Through our marketplace model, sites can easily share their capabilities and preferences with Pharma, and get automatically matched to relevant trials based on their experience. Our AI-powered patient discovery tools connect to your EHR, pre-screen eligible patients, and help you consistently meet or exceed recruitment targets — all with minimal disruption to your workflow.
           </p>
           <p className="text-body-sm font-normal text-primary dark:text-gray/300 mx-auto max-w-2xl mt-4 block sm:hidden">
-            Irrespective of size or location, Kitsa helps you integrate clinical
-            trials into your standard of care and bring trials to your community
-            through intuitive AI tools that augment your team and reduce
-            workload.
+            Kitsa enables healthcare providers of all sizes to seamlessly integrate clinical trials into their standard of care. Through our marketplace model, sites can easily share their capabilities and preferences with Pharma, and get automatically matched to relevant trials based on their experience. Our AI-powered patient discovery tools connect to your EHR, pre-screen eligible patients, and help you consistently meet or exceed recruitment targets — all with minimal disruption to your workflow.
           </p>
           <div className="flex justify-center mt-6">
-            <CustomButton name="Get Started" onClick={() => {}} />
+            <CustomButton name="Get Started" onClick={() => { }} />
           </div>
         </div>
       </div>
