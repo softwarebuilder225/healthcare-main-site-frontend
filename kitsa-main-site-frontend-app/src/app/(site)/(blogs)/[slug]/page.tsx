@@ -255,21 +255,21 @@ const BlogDetailPage = () => {
 
             <div className="flex items-center mb-4">
               <span className="text-sm font-medium text-brand">{post.date}</span>
-              <span className="mx-2 text-gray-400">•</span>
-              <span className="text-sm text-gray-600 dark:text-gray-400">{post.readTime}</span>
+              {/* <span className="mx-2 text-gray-400">•</span>
+              <span className="text-sm text-gray-600 dark:text-gray-400">{post.readTime}</span> */}
             </div>
 
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-high dark:text-white mb-6">
               {post.title}
             </h1>
 
-            <div className="flex items-center mb-8">
+            {/* <div className="flex items-center mb-8">
               <div className="w-12 h-12 rounded-full bg-gray-200 mr-4"></div>
               <div>
                 <p className="font-medium text-high dark:text-white">{post.author}</p>
                 <p className="text-sm text-gray-600 dark:text-gray-400">{post.authorRole || 'Contributor'}</p>
               </div>
-            </div>
+            </div> */}
 
             <div className="flex flex-wrap gap-2 mb-8">
               {post.tags.map((tag, index) => (
@@ -286,7 +286,7 @@ const BlogDetailPage = () => {
       </section>
 
       {/* Featured Image */}
-      <section className="relative -mt-8">
+      <section className="relative -mt-8 p-0">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <div className="relative h-64 md:h-96 rounded-xl overflow-hidden shadow-lg">
@@ -307,7 +307,7 @@ const BlogDetailPage = () => {
       {/* Article Content */}
       <section className="relative py-12">
         <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto">
+          <div className="max-w-4xl mx-auto">
             <div className="prose prose-lg max-w-none dark:prose-invert">
               {/* Render content based on the actual data structure */}
               {post.contents && post.contents.map((contentSection, index) => {
@@ -364,7 +364,7 @@ const BlogDetailPage = () => {
       </section>
 
       {/* Author Bio */}
-      <section className="relative py-8 bg-gray-50 dark:bg-gray-800">
+      {/* <section className="relative py-8 bg-gray-50 dark:bg-gray-800">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <div className="flex flex-col md:flex-row items-center md:items-start gap-6 p-6 bg-white dark:bg-gray-700 rounded-xl shadow-sm">
@@ -386,7 +386,7 @@ const BlogDetailPage = () => {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
 
       {/* Related Articles */}
       {relatedPosts.length > 0 && (
@@ -398,15 +398,20 @@ const BlogDetailPage = () => {
                 {relatedPosts.map(relatedPost => (
                   <Link href={`/${relatedPost.slug || createSlug(relatedPost.title)}`} key={relatedPost.id}>
                     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer">
-                      <div className="relative h-40 bg-gray-100 dark:bg-gray-700">
-                        <Image
-                          src={relatedPost.image}
-                          alt={relatedPost.title}
-                          fill
-                          style={{ objectFit: "contain" }}
-                          className="transition-opacity duration-300"
-                          sizes="(max-width: 768px) 100vw, 300px"
-                        />
+                      <div className="bg-gray-100 dark:bg-gray-700 overflow-hidden">
+                        <div className="relative">
+                          <Image
+                            src={relatedPost.image}
+                            alt={relatedPost.title}
+                            width={600}
+                            height={400}
+                            layout="responsive"
+                            className="transition-opacity duration-500"
+                            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                            placeholder="blur"
+                            blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mM8e/bsfwAIAwNBzmIMUQAAAABJRU5ErkJggg=="
+                          />
+                        </div>
                       </div>
                       <div className="p-5">
                         <h3 className="text-lg font-bold text-high dark:text-white mb-2 line-clamp-2">
