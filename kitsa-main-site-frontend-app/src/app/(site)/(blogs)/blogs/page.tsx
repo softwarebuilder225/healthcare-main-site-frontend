@@ -54,7 +54,7 @@ const BlogPage = () => {
   return (
     <>
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-b from-blue-50 to-white dark:from-gray-900 dark:to-gray-800">
+      <section className="relative bg-gradient-to-b from-blue-50 to-white dark:from-gray-900 dark:to-gray-800 pb-0">
         <div className="container mx-auto px-4 py-12">
           <div className="grid grid-cols-1 gap-6">
             <div className="text-center">
@@ -66,7 +66,7 @@ const BlogPage = () => {
                 and how we're making medical research accessible to anyone.
               </p>
             </div>
-            
+
             {/* Search and Filter - Keep as is */}
           </div>
         </div>
@@ -98,15 +98,15 @@ const BlogPage = () => {
                       </div>
                     </div>
                   </div>
-                  
+
                   {/* Right side - Content */}
                   <div className="p-5 md:p-6 flex flex-col justify-center">
                     <div className="flex items-center mb-2">
-                      <span className="text-xs font-medium text-brand">{filteredPosts[0].date}</span>
+                      <span className="text-xs font-medium text-secondary">{filteredPosts[0].date}</span>
                       {/* <span className="mx-2 text-gray-400">•</span>
                       <span className="text-xs text-gray-600 dark:text-gray-400">{filteredPosts[0].readTime}</span> */}
                     </div>
-                    <h2 className="text-xl md:text-2xl font-bold text-high dark:text-white mb-2">
+                    <h2 className="text-xl md:text-2xl font-bold text-high dark:text-white  mb-2">
                       {filteredPosts[0].title}
                     </h2>
                     <p className="text-sm dark:text-gray-300 mb-3 line-clamp-2">
@@ -132,7 +132,10 @@ const BlogPage = () => {
                         <span className="text-xs text-gray-500">+{filteredPosts[0].tags.length - 3} more</span>
                       )}
                     </div>
-                    <span className="text-sm font-medium text-brand">Read More →</span>
+                    {/* Updated hover effect */}
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-brand transition-colors duration-200">
+                      Read More →
+                    </span>
                   </div>
                 </div>
               </div>
@@ -170,11 +173,11 @@ const BlogPage = () => {
                             />
                           </div>
                         </div>
-                        
+
                         {/* Card content with reduced height */}
                         <div className="p-4 flex-grow flex flex-col">
                           <div className="flex items-center mb-1">
-                            <span className="text-xs font-medium text-brand">{post.date}</span>
+                            <span className="text-xs font-medium text-secondary">{post.date}</span>
                             {/* <span className="mx-2 text-gray-400">•</span>
                             <span className="text-xs text-gray-600 dark:text-gray-400">{post.readTime}</span> */}
                           </div>
@@ -186,7 +189,9 @@ const BlogPage = () => {
                           </p>
                           {/* Read more link - pushed to bottom */}
                           <div className="mt-auto">
-                            <span className="text-sm font-medium text-brand">Read more →</span>
+                            <span className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-brand transition-colors duration-200">
+                              Read more →
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -238,7 +243,7 @@ const BlogPage = () => {
       </section>
 
       {/* Newsletter Section */}
-      <section className="relative bg-gradient-to-r from-blue-600 to-indigo-700 py-16">
+      {/* <section className="relative bg-gradient-to-r from-blue-600 to-indigo-700 py-16">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center">
             <h2 className="text-3xl font-bold text-white mb-4">
@@ -260,7 +265,7 @@ const BlogPage = () => {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
     </>
   );
 };

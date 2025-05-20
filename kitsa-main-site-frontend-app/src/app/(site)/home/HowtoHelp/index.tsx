@@ -186,19 +186,17 @@ const BenefitsSection = () => {
       <div className="flex flex-col md:flex-row gap-12">
         {/* Sponsor Card */}
         <div
-          className={`bg-white overflow-hidden border ${
-            hoveredCard === "sponsor"
-              ? "shadow-lg"
-              : "border-secondary-50 shadow-sm"
-          } rounded-lg p-6 flex-1 transition-all duration-300`}
+          className={`bg-white overflow-hidden border border-secondary-50 ${hoveredCard === "sponsor"
+              ? "shadow-2xl scale-[1.03]"
+              : "shadow-sm"
+            } rounded-2xl p-6 flex-1 transition-all duration-300 transform`}
           onMouseEnter={() => handleMouseEnter("sponsor")}
           onMouseLeave={handleMouseLeave}
         >
           <div className="flex items-center mb-6">
             <div
-              className={`w-10 h-10 flex items-center justify-center ${
-                hoveredCard === "sponsor" ? "bg-brand" : "bg-primary-50"
-              } rounded-lg mr-3 transition-colors duration-300`}
+              className={`w-10 h-10 flex items-center justify-center ${hoveredCard === "sponsor" ? "bg-brand" : "bg-primary-50"
+                } rounded-lg mr-3 transition-colors duration-300`}
             >
               {hoveredCard === "sponsor" ? (
                 <Image
@@ -245,9 +243,8 @@ const BenefitsSection = () => {
           <div className="mt-6">
             <a
               href="/sites"
-              className={`text-blue-600 font-medium inline-flex items-center ${
-                hoveredCard === "sponsor" ? "underline" : "hover:underline"
-              }`}
+              className={`text-blue-600 font-medium inline-flex items-center ${hoveredCard === "sponsor" ? "underline" : "hover:underline"
+                }`}
             >
               Launch Your Search
               <svg
@@ -277,19 +274,17 @@ const BenefitsSection = () => {
 
         {/* Site Card */}
         <div
-          className={`bg-white overflow-hidden border ${
-            hoveredCard === "site"
-              ? "shadow-lg"
-              : "border-secondary-50 shadow-sm"
-          } rounded-lg p-6 flex-1 transition-all duration-300`}
+          className={`bg-white overflow-hidden border border-secondary-50 ${hoveredCard === "site"
+              ? "shadow-2xl scale-[1.03]"
+              : "shadow-sm"
+            } rounded-2xl p-6 flex-1 transition-all duration-300 transform`}
           onMouseEnter={() => handleMouseEnter("site")}
           onMouseLeave={handleMouseLeave}
         >
           <div className="flex items-center mb-6">
             <div
-              className={`w-10 h-10 flex items-center justify-center ${
-                hoveredCard === "site" ? "bg-brand" : "bg-primary-50"
-              } rounded-lg mr-3 transition-colors duration-300`}
+              className={`w-10 h-10 flex items-center justify-center ${hoveredCard === "site" ? "bg-brand" : "bg-primary-50"
+                } rounded-lg mr-3 transition-colors duration-300`}
             >
               {hoveredCard === "site" ? (
                 <Image
@@ -336,9 +331,8 @@ const BenefitsSection = () => {
           <div className="mt-6">
             <a
               href="/sites"
-              className={`text-blue-600 font-medium inline-flex items-center ${
-                hoveredCard === "site" ? "underline" : "hover:underline"
-              }`}
+              className={`text-blue-600 font-medium inline-flex items-center ${hoveredCard === "site" ? "underline" : "hover:underline"
+                }`}
             >
               Find Your Site
               <svg
