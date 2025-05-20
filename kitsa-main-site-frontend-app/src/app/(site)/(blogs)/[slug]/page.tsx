@@ -254,7 +254,7 @@ const BlogDetailPage = () => {
             </div>
 
             <div className="flex items-center mb-4">
-              <span className="text-sm font-medium text-brand">{post.date}</span>
+              <span className="text-sm font-medium text-secondary">{post.date}</span>
               {/* <span className="mx-2 text-gray-400">•</span>
               <span className="text-sm text-gray-600 dark:text-gray-400">{post.readTime}</span> */}
             </div>
@@ -420,7 +420,7 @@ const BlogDetailPage = () => {
                         <p className="text-medium dark:text-gray-300 mb-4 text-sm line-clamp-2">
                           {relatedPost.summary}
                         </p>
-                        <span className="text-brand font-medium text-sm">
+                        <span className="text-secondary font-medium text-sm hover:text-brand transition-colors duration-200">
                           Read More →
                         </span>
                       </div>
@@ -432,31 +432,6 @@ const BlogDetailPage = () => {
           </div>
         </section>
       )}
-
-      {/* Newsletter Section */}
-      <section className="relative bg-gradient-to-r from-blue-600 to-indigo-700 py-16">
-        <div className="container mx-auto px-4">
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl font-bold text-white mb-4">
-              Stay Updated with Kitsa
-            </h2>
-            <p className="text-lg text-blue-100 mb-8">
-              Subscribe to our newsletter to receive the latest updates on clinical trials,
-              AI in healthcare, and exclusive insights.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <input
-                type="email"
-                placeholder="Enter your email address"
-                className="px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-white flex-grow max-w-md"
-              />
-              <button className="px-6 py-3 bg-white text-brand font-medium rounded-lg hover:bg-gray-100 transition-colors">
-                Subscribe
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
     </>
   );
 };
