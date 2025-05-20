@@ -7,7 +7,6 @@ import { LayerData } from "@/types/sitefinder";
 import InfoPanel from "./InfoPanel";
 import NLQFilter from "./NLQFilter";
 import ListView from "./ListView";
-import SiteCardDetailModal from "./Mapbox/MapLayerControl/SiteCardDetailModal";
 
 // Use dynamic import for Mapbox with a shorter loading timeout
 const Mapbox = dynamic(() => import("./Mapbox"), {
