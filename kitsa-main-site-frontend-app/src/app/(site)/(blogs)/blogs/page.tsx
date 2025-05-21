@@ -76,7 +76,7 @@ const BlogPage = () => {
       {filteredPosts.length > 0 && (
         <section className="relative py-8">
           <div className="container mx-auto px-4">
-            <Link href={`/${filteredPosts[0].slug}`}>
+            <Link href={`/blogs/${filteredPosts[0].slug}`}>
               <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden cursor-pointer hover:shadow-lg transition-shadow duration-300">
                 <div className="grid grid-cols-1 md:grid-cols-2">
                   {/* Left side - Image */}
@@ -152,7 +152,7 @@ const BlogPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {filteredPosts.map((post, index) => {
                   return index !== 0 && (
-                    <Link href={`/${post.slug}`} key={post.id} className="block">
+                    <Link href={`/blogs/${post.slug}`} key={post.id} className="block">
                       <div
                         className="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer h-full flex flex-col"
                         style={{ maxHeight: "400px" }}

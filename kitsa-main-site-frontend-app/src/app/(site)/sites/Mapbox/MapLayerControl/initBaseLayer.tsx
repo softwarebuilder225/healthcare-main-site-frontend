@@ -80,12 +80,67 @@ const popupState = {
   isPinned: false,
   pinnedFeatureId: null as string | number | null,
   popup: null as mapboxgl.Popup | null,
+  
+  // Add this property to track the original zoom handler
+  originalScrollZoomHandler: null as ((e: WheelEvent) => void) | null,
 
   // Reset pinned state
   resetPinned: () => {
     popupState.isPinned = false;
     popupState.pinnedFeatureId = null;
+    
+    // Re-enable zoom if we have a map reference
+    if (typeof window !== 'undefined' && window._mapboxInstance) {
+      popupState.enableMapZoom(window._mapboxInstance);
+    }
   },
+  
+  // New method to disable map zoom
+  disableMapZoom: (map: mapboxgl.Map) => {
+    if (!map) return;
+    
+    // Store the original handler if we haven't already
+    if (!popupState.originalScrollZoomHandler) {
+      // Access the private _onScrollZoom property using type assertion
+      const mapAny = map as any;
+      popupState.originalScrollZoomHandler = mapAny._onScrollZoom;
+      
+      // Replace with a no-op function that does nothing
+      mapAny._onScrollZoom = () => {};
+    }
+    
+    // Disable drag rotate, drag pan, double click zoom, touch zoom rotate
+    map.dragRotate.disable();
+    map.dragPan.disable();
+    map.doubleClickZoom.disable();
+    map.touchZoomRotate.disable();
+    map.scrollZoom.disable();
+    
+    // Add a class to the map container to indicate zoom is disabled
+    map.getContainer().classList.add('zoom-disabled');
+  },
+  
+  // New method to re-enable map zoom
+  enableMapZoom: (map: mapboxgl.Map) => {
+    if (!map) return;
+    
+    // Restore the original scroll zoom handler
+    if (popupState.originalScrollZoomHandler) {
+      const mapAny = map as any;
+      mapAny._onScrollZoom = popupState.originalScrollZoomHandler;
+      popupState.originalScrollZoomHandler = null;
+    }
+    
+    // Re-enable all map interactions
+    map.dragRotate.enable();
+    map.dragPan.enable();
+    map.doubleClickZoom.enable();
+    map.touchZoomRotate.enable();
+    map.scrollZoom.enable();
+    
+    // Remove the disabled class
+    map.getContainer().classList.remove('zoom-disabled');
+  }
 };
 
 if (typeof window !== 'undefined') {
@@ -582,6 +637,15 @@ const addPopupStyles = () => {
     .mapboxgl-popup-anchor-right .mapboxgl-popup-tip {
       border-left-color: white !important;
     }
+
+    /* Add styles for when zoom is disabled */
+    .zoom-disabled {
+      cursor: default !important;
+    }
+    
+    .zoom-disabled .mapboxgl-canvas {
+      cursor: default !important;
+    }
   `;
 
   document.head.appendChild(styleElement);
@@ -816,6 +880,9 @@ const initBaseLayer = (
       // Set the popup as pinned with this feature
       popupState.isPinned = true;
       popupState.pinnedFeatureId = feature.properties?.i;
+      
+      // Disable map zoom when popup is pinned
+      popupState.disableMapZoom(map.current);
 
       // Extract coordinates from feature
       let coordinates: mapboxgl.LngLat | [number, number];
@@ -884,7 +951,7 @@ const initBaseLayer = (
 
           // If click is outside popup, close it
           if (isClickOutsidePopup) {
-            // Reset pinned state
+            // Reset pinned state and re-enable zoom
             popupState.resetPinned();
 
             // Remove popup

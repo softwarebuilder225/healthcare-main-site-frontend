@@ -706,10 +706,16 @@ export default function SavedSitesPage() {
                       className={`md:mr-1 bg-white rounded-2xl shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out hover:shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.05),0_4px_12px_-2px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:z-10 relative ${site.isRemoving ? "opacity-50 scale-95" : ""
                         }`}
                     >
-                      {/* Card Content */}
-                      <div className="p-3 md:p-4 flex flex-col md:flex-row md:items-center">
+                      {/* Card Content - Add onClick handler to the entire card */}
+                      <div
+                        className="p-3 md:p-4 flex flex-col md:flex-row md:items-center cursor-pointer"
+                        onClick={() => toggleExpand(index)}
+                      >
                         {/* Left side - Image - Vertically centered */}
-                        <div className="w-full md:w-24 h-20 mb-3 md:mb-0 md:mr-4 rounded-md overflow-hidden flex-shrink-0 flex items-center">
+                        <div
+                          className="w-full md:w-24 h-20 mb-3 md:mb-0 md:mr-4 rounded-md overflow-hidden flex-shrink-0 flex items-center"
+                          onClick={(e) => e.stopPropagation()} // Prevent image clicks from triggering expand
+                        >
                           <div className="flex md:block w-full">
                             <Image
                               src={site.image || "/images/mock-default.png"}
@@ -720,12 +726,17 @@ export default function SavedSitesPage() {
                             />
 
                             {/* Mobile Actions - Displayed only on mobile */}
-                            <div className="flex md:hidden ml-auto space-x-2 items-start">
+                            <div
+                              className="flex md:hidden ml-auto space-x-2 items-start"
+                              onClick={(e) => e.stopPropagation()} // Prevent action buttons from triggering expand
+                            >
                               {/* Heart/Favorite button */}
                               <button
-                                className={`text-blue-500 p-1 mt-2 ${site.isRemoving ? "opacity-50" : ""
-                                  }`}
-                                onClick={() => site.site_id !== undefined && toggleFavorite(site.site_id, index)}
+                                className={`text-blue-500 p-1 mt-2 ${site.isRemoving ? "opacity-50" : ""}`}
+                                onClick={(e) => {
+                                  e.stopPropagation(); // Prevent card expansion
+                                  site.site_id !== undefined && toggleFavorite(site.site_id, index);
+                                }}
                                 aria-label="Remove from saved sites"
                                 title="Remove from saved sites"
                               >
@@ -749,7 +760,10 @@ export default function SavedSitesPage() {
                               <div className="relative mt-2">
                                 <button
                                   className="text-gray-500 p-1"
-                                  onClick={(e) => toggleMenu(index, e)}
+                                  onClick={(e) => {
+                                    e.stopPropagation(); // Prevent card expansion
+                                    toggleMenu(index, e);
+                                  }}
                                 >
                                   <svg
                                     xmlns="http://www.w3.org/2000/svg"
@@ -852,7 +866,7 @@ export default function SavedSitesPage() {
                             </div>
                           </div>
 
-                          {/* Trial info - adjusted for mobile and desktop layout */}
+                          {/* Trial info section */}
                           <div className="flex flex-row md:flex-col md:items-start justify-between md:justify-center md:space-y-2 md:mr-32 lg:mr-48 mb-3 md:mb-0">
                             <div className="flex items-center text-brand">
                               {/* Multiuser icon for Active Trials */}
@@ -897,14 +911,19 @@ export default function SavedSitesPage() {
                           </div>
 
                           {/* Right side - Actions - Desktop only */}
-                          <div className="hidden md:flex md:flex-col items-end space-y-4 ml-2">
+                          <div
+                            className="hidden md:flex md:flex-col items-end space-y-4 ml-2"
+                            onClick={(e) => e.stopPropagation()} // Prevent action buttons from triggering expand
+                          >
                             {/* Top row with heart button and dropdown menu */}
                             <div className="flex items-start space-x-2">
                               {/* Heart/Favorite button */}
                               <button
-                                className={`text-blue-500 p-1 transition-all duration-200 transform hover:scale-110 ${site.isRemoving ? "opacity-50" : ""
-                                  }`}
-                                onClick={() => site.site_id !== undefined && toggleFavorite(site.site_id, index)}
+                                className={`text-blue-500 p-1 transition-all duration-200 transform hover:scale-110 ${site.isRemoving ? "opacity-50" : ""}`}
+                                onClick={(e) => {
+                                  e.stopPropagation(); // Prevent card expansion
+                                  site.site_id !== undefined && toggleFavorite(site.site_id, index);
+                                }}
                                 aria-label="Remove from saved sites"
                                 title="Remove from saved sites"
                               >
@@ -928,7 +947,10 @@ export default function SavedSitesPage() {
                               <div className="relative">
                                 <button
                                   className="text-gray-500 p-1"
-                                  onClick={(e) => toggleMenu(index, e)}
+                                  onClick={(e) => {
+                                    e.stopPropagation(); // Prevent card expansion
+                                    toggleMenu(index, e);
+                                  }}
                                 >
                                   <svg
                                     xmlns="http://www.w3.org/2000/svg"
@@ -954,12 +976,14 @@ export default function SavedSitesPage() {
                             {/* Expand/Collapse button - Desktop */}
                             <button
                               className="text-gray-500 p-1"
-                              onClick={() => toggleExpand(index)}
+                              onClick={(e) => {
+                                e.stopPropagation(); // Prevent double toggling
+                                toggleExpand(index);
+                              }}
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                className={`h-6 w-6 transform ${expandedCards.includes(index) ? "rotate-180" : ""
-                                  }`}
+                                className={`h-6 w-6 transform ${expandedCards.includes(index) ? "rotate-180" : ""}`}
                                 fill="none"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
@@ -989,8 +1013,7 @@ export default function SavedSitesPage() {
                           </span>
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
-                            className={`h-5 w-5 transform ${expandedCards.includes(index) ? "rotate-180" : ""
-                              }`}
+                            className={`h-5 w-5 transform ${expandedCards.includes(index) ? "rotate-180" : ""}`}
                             fill="none"
                             viewBox="0 0 24 24"
                             stroke="currentColor"
@@ -1146,6 +1169,7 @@ export default function SavedSitesPage() {
                           <path
                             fillRule="evenodd"
                             d="M15.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 010 1.414zm-6 0a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 011.414 1.414L5.414 10l4.293 4.293a1 1 0 010 1.414z"
+                            clipRule="evenodd"
                           />
                         </svg>
                       </button>
