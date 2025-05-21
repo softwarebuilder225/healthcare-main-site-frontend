@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import Head from "next/head";
-import { BlogPost, blogPosts } from "../blogs/data";
+import { BlogPost, blogPosts } from "../data";
 
 // Create a slug generator function
 const createSlug = (title: string): string => {
@@ -339,7 +339,7 @@ const BlogDetailPage = () => {
               })}
             </div>
 
-            <div className="border-t border-gray-200 dark:border-gray-700 my-12 pt-8">
+            {/* <div className="border-t border-gray-200 dark:border-gray-700 my-12 pt-8">
               <h3 className="text-xl font-bold text-high dark:text-white mb-4">Share this article</h3>
               <div className="flex space-x-4">
                 <button className="p-2 bg-blue-100 dark:bg-gray-700 rounded-full text-blue-600 dark:text-blue-300">
@@ -358,7 +358,7 @@ const BlogDetailPage = () => {
                   </svg>
                 </button>
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
       </section>
@@ -396,7 +396,7 @@ const BlogDetailPage = () => {
               <h2 className="text-2xl font-bold text-high dark:text-white mb-8 text-center">Related Articles</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {relatedPosts.map(relatedPost => (
-                  <Link href={`/${relatedPost.slug || createSlug(relatedPost.title)}`} key={relatedPost.id}>
+                  <Link href={`/blogs/${relatedPost.slug || createSlug(relatedPost.title)}`} key={relatedPost.id}>
                     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer">
                       <div className="bg-gray-100 dark:bg-gray-700 overflow-hidden">
                         <div className="relative">
