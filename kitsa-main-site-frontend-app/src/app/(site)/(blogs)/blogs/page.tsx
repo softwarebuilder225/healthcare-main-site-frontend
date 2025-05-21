@@ -201,7 +201,7 @@ const BlogPage = () => {
               </div>
 
               {/* Pagination */}
-              <div className="flex justify-center mt-12">
+              {/* <div className="flex justify-center mt-12">
                 <nav className="flex items-center space-x-2">
                   <button className="px-3 py-2 rounded-md text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-brand">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -217,7 +217,7 @@ const BlogPage = () => {
                     </svg>
                   </button>
                 </nav>
-              </div>
+              </div> */}
             </>
           ) : (
             <div className="text-center py-16">
