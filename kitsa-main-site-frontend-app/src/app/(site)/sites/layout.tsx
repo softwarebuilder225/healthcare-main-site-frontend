@@ -7,6 +7,7 @@ import { LayerData } from "@/types/sitefinder";
 import InfoPanel from "./InfoPanel";
 import NLQFilter from "./NLQFilter";
 import ListView from "./ListView";
+import FilterMenu from "./FilterMenu";
 
 // Use dynamic import for Mapbox with a shorter loading timeout
 const Mapbox = dynamic(() => import("./Mapbox"), {
@@ -310,9 +311,12 @@ export default function SiteFinderLayout({
 
   // Get the top position and height based on mobile status
   const getPositionStyles = () => {
+    const headerHeight = isMobile ? "44px" : "64px";
+    const filterMenuHeight = isMobile ? "64px" : "72px";
+    
     return {
-      top: isMobile ? "44px" : "64px",
-      height: isMobile ? "calc(100vh - 44px)" : "calc(100vh - 64px)",
+      top: `calc(${headerHeight} + ${filterMenuHeight})`, // Position map beneath FilterMenu
+      height: `calc(100vh - ${headerHeight} - ${filterMenuHeight})`, // Adjust map height
     };
   };
 
@@ -524,239 +528,296 @@ export default function SiteFinderLayout({
     locationValue,
   ]);
 
+  // Add or update this useEffect to handle toggling between map and list views
+  useEffect(() => {
+    const handleToggleMapList = (event: CustomEvent) => {
+      const { view } = event.detail;
+      
+      console.log(`Toggle button clicked, switching to ${view} view`);
+      
+      // Set showListModal based on the view
+      const newShowListModal = view === 'list';
+      
+      // If switching TO list view FROM map view
+      if (newShowListModal && !showListModal) {
+        console.log("Switching to ListView - checking for map coordinates");
+        
+        if (mapRef.current && typeof mapRef.current.getCenter === "function") {
+          try {
+            const map = mapRef.current;
+            const bounds = map.getBounds();
+            
+            // Get the corner coordinates
+            const ne = bounds.getNorthEast();
+            const sw = bounds.getSouthWest();
+            
+            // Update URL with these coordinates
+            updateURLWithBounds({
+              west: sw.lng,
+              south: sw.lat,
+              east: ne.lng,
+              north: ne.lat,
+            });
+            
+            // Update mapBounds state
+            setMapBounds({
+              west: sw.lng.toString(),
+              south: sw.lat.toString(),
+              east: ne.lng.toString(),
+              north: ne.lat.toString(),
+            });
+            
+            console.log(`Added map bounds to URL:`, bounds);
+          } catch (error) {
+            console.error("Error getting map coordinates:", error);
+          }
+        }
+      }
+      // If switching TO map view FROM list view
+      else if (!newShowListModal && showListModal) {
+        console.log("Switching to MapView - removing map coordinates from URL");
+        
+        // Remove map coordinates from URL when switching to map view
+        const url = new URL(window.location.href);
+        url.searchParams.delete("lng");
+        url.searchParams.delete("lat");
+        url.searchParams.delete("zoom");
+        url.searchParams.delete("z");
+        url.searchParams.delete("x");
+        url.searchParams.delete("y");
+        url.searchParams.delete("west");
+        url.searchParams.delete("south");
+        url.searchParams.delete("east");
+        url.searchParams.delete("north");
+        window.history.replaceState({}, "", url.toString());
+        
+        // Reset mapBounds state
+        setMapBounds({ west: null, south: null, east: null, north: null });
+      }
+      
+      // Set the state AFTER updating the URL
+      setShowListModal(newShowListModal);
+    };
+    
+    window.addEventListener('toggle-map-list-view', handleToggleMapList as EventListener);
+    
+    return () => {
+      window.removeEventListener('toggle-map-list-view', handleToggleMapList as EventListener);
+    };
+  }, [mapRef, showListModal]);
+
+  // Add this effect:
+  useEffect(() => {
+    // Sync toggle button state with current view
+    const mapToggle = document.querySelector('.map-toggle');
+    const listToggle = document.querySelector('.list-toggle');
+
+    if (showListModal) {
+      mapToggle?.classList.remove('active');
+      listToggle?.classList.add('active');
+    } else {
+      listToggle?.classList.remove('active');
+      mapToggle?.classList.add('active');
+    }
+  }, [showListModal]);
+
   const positionStyles = getPositionStyles();
 
   return (
-    <div className="relative h-full w-full">
-      {/* Render Mapbox */}
-      {mapReady && (
-        <div
-          className="absolute inset-0 z-20"
-          aria-labelledby="map-title"
-          role="application"
-          style={positionStyles}
-        >
-          <Mapbox
-            setLayerName={setLayerName}
-            setLayerData={setLayerData}
-            setLayerFullData={setLayerFullData}
-            setDrawerOpen={setOpen}
-            isMobile={isMobile}
-            mapRef={mapRef}
-          />
-        </div>
-      )}
-
-      {/* List View Modal with immediate animation */}
+    <>
+      {/* FilterMenu component with fixed position at the top */}
       <div
-        className={`fixed inset-0 z-30 bg-white dark:bg-gray-800 list-modal ${
-          showListModal ? "list-open" : "list-closed"
-        }`}
+        className="fixed z-20 w-full"
         style={{
-          ...positionStyles,
-          display:
-            listAnimationState === "initial" && !showListModal
-              ? "none"
-              : "block",
+          top: isMobile ? "44px" : "64px", // Position right after header
+          height: "72px", // Fixed height as specified
         }}
       >
-        <ListView
-          searchQuery={searchQuery}
-          condition={condition}
-          sponsorFilter={sponsorFilter}
-          locationFilterType={locationFilterType}
-          locationValue={locationValue}
-          setSearchQuery={setSearchQuery}
-          setCondition={setCondition}
-          setSponsorFilter={setSponsorFilter}
-          setLocationFilterType={setLocationFilterType}
-          setLocationValue={setLocationValue}
-          mapBounds={mapBounds}
-        />
+        <FilterMenu />
       </div>
-
-      {/* NLQFilter component with fixed position */}
-      <div
-        className="fixed top-[73px] left-[150px] right-[250px]"
-        style={{ zIndex: 20 }}
-      >
-        <NLQFilter
-          searchQuery={searchQuery}
-          setSearchQuery={(query) => {
-            setSearchQuery(query);
-          }}
-          onSubmit={handleQuerySearchSubmit}
-          isSearchLoading={isNlqSearchLoading}
-        />
-      </div>
-
-      {/* Toggle component between map and list */}
-      <div className="fixed bottom-6 md:bottom-12 left-0 right-0 z-50 pointer-events-none">
-        <div className="flex justify-center">
-          <button
-            className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-6 rounded-full shadow-lg transition-all duration-300 flex items-center pointer-events-auto"
-            onClick={() => {
-              // Toggle list modal - calculate new value before using it
-              const newShowListModal = !showListModal;
-
-              console.log(
-                `Toggling view from ${showListModal ? "list" : "map"} to ${
-                  newShowListModal ? "list" : "map"
-                }`
-              );
-
-              // If we're SHOWING the list modal (switching FROM map TO list)
-              if (newShowListModal) {
-                console.log(
-                  "Switching to ListView - checking for map coordinates: ",
-                  mapRef.current
-                );
-
-                // Update URL with current map view before switching to list view
-                if (
-                  mapRef.current &&
-                  typeof mapRef.current.getCenter === "function"
-                ) {
-                  console.log("Map reference found, extracting coordinates");
-                  try {
-                    const map = mapRef.current;
-                    const bounds = map.getBounds();
-
-                    // Get the corner coordinates
-                    const ne = bounds.getNorthEast();
-                    const sw = bounds.getSouthWest();
-
-                    // Update URL with these coordinates
-                    updateURLWithBounds({
-                      west: sw.lng,
-                      south: sw.lat,
-                      east: ne.lng,
-                      north: ne.lat,
-                    });
-
-                    console.log(`Added map bounds to URL:`, bounds);
-                  } catch (error) {
-                    console.error("Error getting map coordinates:", error);
-                  }
-                } else {
-                  console.warn(
-                    "Map reference is not available - can't add coordinates to URL"
-                  );
-                }
-              }
-              // If we're HIDING the list modal (switching FROM list TO map)
-              else {
-                console.log(
-                  "Switching to MapView - removing map coordinates from URL"
-                );
-
-                // Remove map coordinates from URL when switching to map view
-                const url = new URL(window.location.href);
-                url.searchParams.delete("lng");
-                url.searchParams.delete("lat");
-                url.searchParams.delete("zoom");
-                url.searchParams.delete("z");
-                url.searchParams.delete("x");
-                url.searchParams.delete("y");
-                url.searchParams.delete("west");
-                url.searchParams.delete("south");
-                url.searchParams.delete("east");
-                url.searchParams.delete("north");
-                window.history.replaceState({}, "", url.toString());
-              }
-
-              // Set the state AFTER updating the URL
-              setShowListModal(newShowListModal);
-
-              // The event will be dispatched in the useEffect for showListModal
-            }}
+      
+      <div className="relative h-full w-full">
+        {/* Render Mapbox - position adjusted to be below FilterMenu */}
+        {mapReady && (
+          <div
+            className="absolute inset-0 z-20"
+            aria-labelledby="map-title"
+            role="application"
+            style={positionStyles} // This now accounts for FilterMenu height
           >
-            {!showListModal ? (
-              <>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5 mr-2"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 10h16M4 14h16M4 18h16"
-                  />
-                </svg>
-                Show List
-              </>
-            ) : (
-              <>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5 mr-2"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
-                  />
-                </svg>
-                Show Map
-              </>
-            )}
-          </button>
-        </div>
-      </div>
+            <Mapbox
+              setLayerName={setLayerName}
+              setLayerData={setLayerData}
+              setLayerFullData={setLayerFullData}
+              setDrawerOpen={setOpen}
+              isMobile={isMobile}
+              mapRef={mapRef}
+            />
+          </div>
+        )}
 
-      {/* Info Panel for desktop */}
-      {isVisible && !isMobile && (
+        {/* List View Modal with immediate animation */}
         <div
-          className={`fixed top-20 right-1.5 bottom-0 z-40 w-96 flex flex-col info-panel-desktop ${getAnimationClass()}`}
-          role="presentation"
-          style={{ height: positionStyles.height }}
+          className={`fixed inset-0 z-30 bg-white dark:bg-gray-800 list-modal ${showListModal ? "list-open" : "list-closed"
+            }`}
+          style={{
+            ...positionStyles,
+            display:
+              listAnimationState === "initial" && !showListModal
+                ? "none"
+                : "block",
+          }}
         >
-          <InfoPanel
-            fullData={layerFullData}
-            data={layerData}
-            title={layerName}
-            onClose={closeDrawer}
-            isMobile={isMobile}
+          <ListView
+            searchQuery={searchQuery}
+            condition={condition}
+            sponsorFilter={sponsorFilter}
+            locationFilterType={locationFilterType}
+            locationValue={locationValue}
+            setSearchQuery={setSearchQuery}
+            setCondition={setCondition}
+            setSponsorFilter={setSponsorFilter}
+            setLocationFilterType={setLocationFilterType}
+            setLocationValue={setLocationValue}
+            mapBounds={mapBounds}
           />
         </div>
-      )}
 
-      {/* Full-screen modal for mobile */}
-      {isVisible && isMobile && (
+        {/* NLQFilter component with fixed position - updated for center alignment */}
         <div
-          className={`fixed inset-0 z-50 overflow-hidden flex flex-col info-panel-mobile ${getAnimationClass()}`}
-          role="dialog"
-          aria-modal="true"
-          style={positionStyles}
+          className="fixed z-20 w-full max-w-screen-md mx-auto left-0 right-0"
+          style={{
+            top: "auto",
+            bottom: isMobile ? "80px" : "100px",
+          }}
         >
-          <InfoPanel
-            fullData={layerFullData}
-            data={layerData}
-            title={layerName}
-            onClose={closeDrawer}
-            isMobile={isMobile}
+          <NLQFilter
+            searchQuery={searchQuery}
+            setSearchQuery={(query) => {
+              setSearchQuery(query);
+            }}
+            onSubmit={handleQuerySearchSubmit}
+            isSearchLoading={isNlqSearchLoading}
+            fullwidth={true}
           />
         </div>
-      )}
 
-      {/* {isDetailModalOpen && (
-        <SiteCardDetailModal
-          isOpen={isDetailModalOpen}
-          onClose={handleCloseDetailModal}
-          facilityId={selectedProfileId || undefined}
-        />
-      )} */}
+        {/* Toggle component between map and list */}
+        <div className="fixed bottom-6 md:bottom-12 left-0 right-0 z-50 pointer-events-none">
+          <div className="flex justify-center">
+            <button
+              className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-6 rounded-full shadow-lg transition-all duration-300 flex items-center pointer-events-auto"
+              onClick={() => {
+                // Toggle list modal - calculate new value before using it
+                const newShowListModal = !showListModal;
 
-      {/* Add CSS for smooth animations */}
-      <style jsx global>{`
+                console.log(
+                  `Toggling view from ${showListModal ? "list" : "map"} to ${newShowListModal ? "list" : "map"
+                  }`
+                );
+
+                // Update the toggle button state
+                const mapToggle = document.querySelector('.map-toggle');
+                const listToggle = document.querySelector('.list-toggle');
+
+                if (newShowListModal) {
+                  // Switching to list view
+                  mapToggle?.classList.remove('active');
+                  listToggle?.classList.add('active');
+
+                  // Rest of your existing code for switching to list view...
+                } else {
+                  // Switching to map view
+                  listToggle?.classList.remove('active');
+                  mapToggle?.classList.add('active');
+
+                  // Rest of your existing code for switching to map view...
+                }
+
+                // Set the state AFTER updating the URL
+                setShowListModal(newShowListModal);
+
+                // The event will be dispatched in the useEffect for showListModal
+              }}
+            >
+              {!showListModal ? (
+                <>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-5 w-5 mr-2"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M4 6h16M4 10h16M4 14h16M4 18h16"
+                    />
+                  </svg>
+                  Show List
+                </>
+              ) : (
+                <>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-5 w-5 mr-2"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
+                    />
+                  </svg>
+                  Show Map
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Info Panel for desktop */}
+        {isVisible && !isMobile && (
+          <div
+            className={`fixed top-20 right-1.5 bottom-0 z-40 w-96 flex flex-col info-panel-desktop ${getAnimationClass()}`}
+            role="presentation"
+            style={{ height: positionStyles.height }}
+          >
+            <InfoPanel
+              fullData={layerFullData}
+              data={layerData}
+              title={layerName}
+              onClose={closeDrawer}
+              isMobile={isMobile}
+            />
+          </div>
+        )}
+
+        {/* Full-screen modal for mobile */}
+        {isVisible && isMobile && (
+          <div
+            className={`fixed inset-0 z-50 overflow-hidden flex flex-col info-panel-mobile ${getAnimationClass()}`}
+            role="dialog"
+            aria-modal="true"
+            style={positionStyles}
+          >
+            <InfoPanel
+              fullData={layerFullData}
+              data={layerData}
+              title={layerName}
+              onClose={closeDrawer}
+              isMobile={isMobile}
+            />
+          </div>
+        )}
+
+        {/* Add CSS for smooth animations */}
+        <style jsx global>{`
         /* Desktop panel animations */
         .info-panel-desktop {
           transition: transform 300ms ease-in-out, opacity 300ms ease-in-out;
@@ -819,7 +880,8 @@ export default function SiteFinderLayout({
           opacity: 0;
         }
       `}</style>
-      {children}
-    </div>
+        {children}
+      </div>
+    </>
   );
 }

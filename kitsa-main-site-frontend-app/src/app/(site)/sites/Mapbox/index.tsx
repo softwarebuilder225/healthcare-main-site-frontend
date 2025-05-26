@@ -1121,13 +1121,6 @@ const Mapbox = ({
         filterMetadata={filterMetadata}
         isFiltersLoading={loadingState.isFiltersLoading}
       />
-      
-      {/* Results count display */}
-      {filterMetadata && filterMetadata.total_count !== undefined && !loadingState.isAnyLoading && (
-        <div className="absolute bottom-4 left-4 bg-white dark:bg-gray-800 px-3 py-2 rounded-lg shadow-md z-40 text-sm font-medium text-gray-700 dark:text-gray-200">
-          {filterMetadata.total_count.toLocaleString()} sites found
-        </div>
-      )}
     </div>
   );
 };
