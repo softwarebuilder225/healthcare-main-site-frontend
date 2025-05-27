@@ -25,6 +25,28 @@ const Mapbox = dynamic(() => import("./Mapbox"), {
   ssr: false,
 });
 
+// Define Layer interface for FilterMenu
+interface Layer {
+  id: string;
+  name: string;
+}
+
+// Define default layers
+const DEFAULT_LAYERS: Layer[] = [
+  { id: "2015-2019-acs-counties", name: "US County-Level Demographic" },
+  { id: "2016-2020-county-cancer-profile", name: "2016 - 2020 County Cancer Profile" },
+  // { id: "world-bank-indicators", name: "2023 World bank indicators" },
+  // { id: "cbsa-demographic", name: "2015 - 2019 US CBSA Level Demographic" },
+  // { id: "nvss-mortality-2021", name: "2021 NVSS Mortality" },
+  // { id: "nvss-mortality-2022", name: "2022 NVSS Mortality" }
+];
+
+const CANCER_TYPES = [
+  "Breast", "Bladder", "Brain", "Cervix", "Childhood", "Colon",
+  "Esophagus", "Kidney", "Leukemia", "Liver", "Lung", "Skin",
+  "Oral", "Ovary", "Pancreas", "Prostate", "Stomach", "Thyroid", "Uterus",
+];
+
 /**
  * Client component wrapper that creates a static height for the main content area
  * based on the header height
@@ -77,6 +99,14 @@ export default function SiteFinderLayout({
 
   // Add this to track if it's the initial mount
   const isInitialMount = useRef(true);
+
+  // New states for FilterMenu integration
+  const [mapLoaded, setMapLoaded] = useState<boolean>(false);
+  const [selectedLayer, setSelectedLayer] = useState<string | null>(null);
+  const [selectedCancerType, setSelectedCancerType] = useState<string>(CANCER_TYPES[0]);
+  const [layerControls, setLayerControls] = useState<any>(null);
+  const [filterMetadata, setFilterMetadata] = useState<any>(null);
+  const [isFiltersLoading, setIsFiltersLoading] = useState<boolean>(false);
 
   // Add a function to load filters from URL parameters on page load
   const loadFiltersFromURL = () => {
@@ -208,6 +238,41 @@ export default function SiteFinderLayout({
     };
   }, []);
 
+  // Listen for filter loading state changes
+  useEffect(() => {
+    const handleFilterLoadingChange = (event: CustomEvent) => {
+      const { isFiltersLoading: loading } = event.detail;
+      setIsFiltersLoading(loading);
+    };
+
+    const handleMapLoadedChange = (event: CustomEvent) => {
+      const { mapLoaded: loaded } = event.detail;
+      setMapLoaded(loaded);
+    };
+
+    const handleLayerControlsChange = (event: CustomEvent) => {
+      const { layerControls: controls } = event.detail;
+      setLayerControls(controls);
+    };
+
+    const handleFilterMetadataChange = (event: CustomEvent) => {
+      const { filterMetadata: metadata } = event.detail;
+      setFilterMetadata(metadata);
+    };
+
+    window.addEventListener("filter-loading-change", handleFilterLoadingChange as EventListener);
+    window.addEventListener("map-loaded-change", handleMapLoadedChange as EventListener);
+    window.addEventListener("layer-controls-change", handleLayerControlsChange as EventListener);
+    window.addEventListener("filter-metadata-change", handleFilterMetadataChange as EventListener);
+
+    return () => {
+      window.removeEventListener("filter-loading-change", handleFilterLoadingChange as EventListener);
+      window.removeEventListener("map-loaded-change", handleMapLoadedChange as EventListener);
+      window.removeEventListener("layer-controls-change", handleLayerControlsChange as EventListener);
+      window.removeEventListener("filter-metadata-change", handleFilterMetadataChange as EventListener);
+    };
+  }, []);
+
   // Handle panel visibility with smooth animation for both opening and closing
   useEffect(() => {
     // Clear any existing timers to prevent conflicts
@@ -313,7 +378,7 @@ export default function SiteFinderLayout({
   const getPositionStyles = () => {
     const headerHeight = isMobile ? "44px" : "64px";
     const filterMenuHeight = isMobile ? "64px" : "72px";
-    
+
     return {
       top: `calc(${headerHeight} + ${filterMenuHeight})`, // Position map beneath FilterMenu
       height: `calc(100vh - ${headerHeight} - ${filterMenuHeight})`, // Adjust map height
@@ -447,6 +512,16 @@ export default function SiteFinderLayout({
     window.history.replaceState({}, "", url.toString());
   };
 
+  // Handle layer toggle from FilterMenu
+  const handleToggleLayer = (layerId: string | null) => {
+    setSelectedLayer(layerId);
+
+    // Dispatch event for other components
+    window.dispatchEvent(new CustomEvent('layer-toggle', {
+      detail: { layerId, isActive: layerId !== null }
+    }));
+  };
+
   // Add this to the SiteFinder component to sync filter values when switching back to map view
   useEffect(() => {
     // This effect handles synchronizing filters when returning from list view to map view
@@ -532,25 +607,25 @@ export default function SiteFinderLayout({
   useEffect(() => {
     const handleToggleMapList = (event: CustomEvent) => {
       const { view } = event.detail;
-      
+
       console.log(`Toggle button clicked, switching to ${view} view`);
-      
+
       // Set showListModal based on the view
       const newShowListModal = view === 'list';
-      
+
       // If switching TO list view FROM map view
       if (newShowListModal && !showListModal) {
         console.log("Switching to ListView - checking for map coordinates");
-        
+
         if (mapRef.current && typeof mapRef.current.getCenter === "function") {
           try {
             const map = mapRef.current;
             const bounds = map.getBounds();
-            
+
             // Get the corner coordinates
             const ne = bounds.getNorthEast();
             const sw = bounds.getSouthWest();
-            
+
             // Update URL with these coordinates
             updateURLWithBounds({
               west: sw.lng,
@@ -558,7 +633,7 @@ export default function SiteFinderLayout({
               east: ne.lng,
               north: ne.lat,
             });
-            
+
             // Update mapBounds state
             setMapBounds({
               west: sw.lng.toString(),
@@ -566,7 +641,7 @@ export default function SiteFinderLayout({
               east: ne.lng.toString(),
               north: ne.lat.toString(),
             });
-            
+
             console.log(`Added map bounds to URL:`, bounds);
           } catch (error) {
             console.error("Error getting map coordinates:", error);
@@ -576,7 +651,7 @@ export default function SiteFinderLayout({
       // If switching TO map view FROM list view
       else if (!newShowListModal && showListModal) {
         console.log("Switching to MapView - removing map coordinates from URL");
-        
+
         // Remove map coordinates from URL when switching to map view
         const url = new URL(window.location.href);
         url.searchParams.delete("lng");
@@ -590,17 +665,17 @@ export default function SiteFinderLayout({
         url.searchParams.delete("east");
         url.searchParams.delete("north");
         window.history.replaceState({}, "", url.toString());
-        
+
         // Reset mapBounds state
         setMapBounds({ west: null, south: null, east: null, north: null });
       }
-      
+
       // Set the state AFTER updating the URL
       setShowListModal(newShowListModal);
     };
-    
+
     window.addEventListener('toggle-map-list-view', handleToggleMapList as EventListener);
-    
+
     return () => {
       window.removeEventListener('toggle-map-list-view', handleToggleMapList as EventListener);
     };
@@ -625,7 +700,7 @@ export default function SiteFinderLayout({
 
   return (
     <>
-      {/* FilterMenu component with fixed position at the top */}
+      {/* FilterMenu component with fixed position at the top and enhanced props */}
       <div
         className="fixed z-20 w-full"
         style={{
@@ -633,9 +708,21 @@ export default function SiteFinderLayout({
           height: "72px", // Fixed height as specified
         }}
       >
-        <FilterMenu />
+        <FilterMenu
+          mapLoaded={mapLoaded}
+          map={mapRef.current}
+          layers={DEFAULT_LAYERS}
+          selectedLayer={selectedLayer}
+          onToggleLayer={handleToggleLayer}
+          cancerTypes={CANCER_TYPES}
+          selectedCancerType={selectedCancerType}
+          setSelectedCancerType={setSelectedCancerType}
+          layerControls={layerControls}
+          filterMetadata={filterMetadata}
+          isFiltersLoading={isFiltersLoading}
+        />
       </div>
-      
+
       <div className="relative h-full w-full">
         {/* Render Mapbox - position adjusted to be below FilterMenu */}
         {mapReady && (
@@ -652,6 +739,10 @@ export default function SiteFinderLayout({
               setDrawerOpen={setOpen}
               isMobile={isMobile}
               mapRef={mapRef}
+              selectedCancerType={selectedCancerType}
+              onLoadingStateChange={(state) => {
+                setIsFiltersLoading(state.isFiltersLoading);
+              }}
             />
           </div>
         )}
@@ -700,85 +791,6 @@ export default function SiteFinderLayout({
             isSearchLoading={isNlqSearchLoading}
             fullwidth={true}
           />
-        </div>
-
-        {/* Toggle component between map and list */}
-        <div className="fixed bottom-6 md:bottom-12 left-0 right-0 z-50 pointer-events-none">
-          <div className="flex justify-center">
-            <button
-              className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-6 rounded-full shadow-lg transition-all duration-300 flex items-center pointer-events-auto"
-              onClick={() => {
-                // Toggle list modal - calculate new value before using it
-                const newShowListModal = !showListModal;
-
-                console.log(
-                  `Toggling view from ${showListModal ? "list" : "map"} to ${newShowListModal ? "list" : "map"
-                  }`
-                );
-
-                // Update the toggle button state
-                const mapToggle = document.querySelector('.map-toggle');
-                const listToggle = document.querySelector('.list-toggle');
-
-                if (newShowListModal) {
-                  // Switching to list view
-                  mapToggle?.classList.remove('active');
-                  listToggle?.classList.add('active');
-
-                  // Rest of your existing code for switching to list view...
-                } else {
-                  // Switching to map view
-                  listToggle?.classList.remove('active');
-                  mapToggle?.classList.add('active');
-
-                  // Rest of your existing code for switching to map view...
-                }
-
-                // Set the state AFTER updating the URL
-                setShowListModal(newShowListModal);
-
-                // The event will be dispatched in the useEffect for showListModal
-              }}
-            >
-              {!showListModal ? (
-                <>
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-5 w-5 mr-2"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M4 6h16M4 10h16M4 14h16M4 18h16"
-                    />
-                  </svg>
-                  Show List
-                </>
-              ) : (
-                <>
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-5 w-5 mr-2"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
-                    />
-                  </svg>
-                  Show Map
-                </>
-              )}
-            </button>
-          </div>
         </div>
 
         {/* Info Panel for desktop */}

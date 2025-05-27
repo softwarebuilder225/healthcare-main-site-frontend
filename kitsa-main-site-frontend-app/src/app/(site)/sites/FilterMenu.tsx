@@ -6,17 +6,63 @@ import { createPortal } from "react-dom";
 import { getGeocoder, MAP_READY_EVENT } from "@/app/(site)/sites/Mapbox/service";
 import { addGeocoderStyles } from "@/app/(site)/sites/Mapbox/geoCoderStyle";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
+import Select from "react-select";
 
-const FilterMenu = () => {
+// Define interface for select options
+interface SelectOption {
+  value: string;
+  label: string;
+}
+
+// Define Layer interface 
+interface Layer {
+  id: string;
+  name: string;
+}
+
+interface FilterMenuProps {
+  // Map-related props
+  mapLoaded?: boolean;
+  map?: any;
+  layers?: Layer[];
+  selectedLayer?: string | null;
+  onToggleLayer?: (layerId: string | null) => void;
+  cancerTypes?: string[];
+  selectedCancerType?: string;
+  setSelectedCancerType?: (type: string) => void;
+  layerControls?: any;
+  filterMetadata?: any;
+  isFiltersLoading?: boolean;
+}
+
+const CANCER_TYPES = [
+  "Breast", "Bladder", "Brain", "Cervix", "Childhood", "Colon",
+  "Esophagus", "Kidney", "Leukemia", "Liver", "Lung", "Skin",
+  "Oral", "Ovary", "Pancreas", "Prostate", "Stomach", "Thyroid", "Uterus",
+];
+
+const FilterMenu = ({
+  mapLoaded = false,
+  map,
+  layers = [],
+  selectedLayer,
+  onToggleLayer,
+  cancerTypes = CANCER_TYPES,
+  selectedCancerType = CANCER_TYPES[0],
+  setSelectedCancerType,
+  layerControls,
+  filterMetadata,
+  isFiltersLoading = false
+}: FilterMenuProps) => {
   // State to track filter panel visibility
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
-  
+
   // References for click-outside detection
   const filterDropdownRef = useRef<HTMLDivElement>(null);
   const dataLayersDropdownRef = useRef<HTMLDivElement>(null);
   const searchContainerRef = useRef<HTMLDivElement | null>(null);
-  
+
   // State to track active layers (can be null for none selected)
   const [activeMapLayer, setActiveMapLayer] = useState<string | null>("2015-2019-acs-counties");
   const [currentView, setCurrentView] = useState<'map' | 'list'>('map'); // Track current view
@@ -24,11 +70,125 @@ const FilterMenu = () => {
   const [geocoderInitialized, setGeocoderInitialized] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   const [containerKey, setContainerKey] = useState(0); // Force re-render when needed
-  
+
   // Store geocoder instance to properly clean it up
   const geocoderRef = useRef<any>(null);
   const initializationAttemptRef = useRef(false);
   const portalContainerRef = useRef<HTMLDivElement | null>(null);
+
+  // Filter states from ControlPanel
+  const [isLayerLoading, setIsLayerLoading] = useState(false);
+  const [locationValue, setLocationValue] = useState("");
+  const [condition, setCondition] = useState("");
+  const [sponsor, setSponsor] = useState("");
+
+  // Convert cancer types to select options format
+  const cancerTypeOptions: SelectOption[] = cancerTypes.map((cancer) => ({
+    value: cancer,
+    label: cancer,
+  }));
+
+  // Current selected cancer type for react-select
+  const selectedCancerOption =
+    cancerTypeOptions.find((option) => option.value === selectedCancerType) ||
+    null;
+
+  // Custom styles for Select component
+  const selectStyles = {
+    control: (base: any) => ({
+      ...base,
+      backgroundColor: "white",
+      borderColor: "#D1D5DB",
+      borderRadius: "0.375rem",
+      minHeight: "38px",
+      boxShadow: "none",
+      "&:hover": {
+        borderColor: "#9CA3AF",
+      },
+    }),
+    menu: (base: any) => ({
+      ...base,
+      zIndex: 9999,
+      boxShadow:
+        "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+    }),
+    menuPortal: (base: any) => ({
+      ...base,
+      zIndex: 9999,
+    }),
+    option: (base: any, state: any) => ({
+      ...base,
+      backgroundColor: state.isSelected
+        ? "#EFF6FF"
+        : state.isFocused
+          ? "#F9FAFB"
+          : "white",
+      color: state.isSelected ? "#1E40AF" : "#4B5563",
+      "&:active": {
+        backgroundColor: "#EFF6FF",
+      },
+      fontSize: "0.875rem",
+      padding: "0.5rem 1rem",
+    }),
+    container: (base: any) => ({
+      ...base,
+      fontSize: "0.875rem",
+    }),
+    valueContainer: (base: any) => ({
+      ...base,
+      padding: "0 8px",
+    }),
+    dropdownIndicator: (base: any) => ({
+      ...base,
+      padding: "0 8px",
+    }),
+    indicatorSeparator: () => ({
+      display: "none",
+    }),
+  };
+
+  // Dark mode styles for Select
+  const darkSelectStyles = {
+    ...selectStyles,
+    control: (base: any) => ({
+      ...base,
+      backgroundColor: "#374151",
+      borderColor: "#4B5563",
+      borderRadius: "0.375rem",
+      minHeight: "38px",
+      boxShadow: "none",
+      "&:hover": {
+        borderColor: "#6B7280",
+      },
+    }),
+    menu: (base: any) => ({
+      ...base,
+      backgroundColor: "#374151",
+      zIndex: 9999,
+    }),
+    option: (base: any, state: any) => ({
+      ...base,
+      backgroundColor: state.isSelected
+        ? "#4B5563"
+        : state.isFocused
+          ? "#4B5563"
+          : "#374151",
+      color: state.isSelected ? "#F9FAFB" : "#D1D5DB",
+      "&:active": {
+        backgroundColor: "#4B5563",
+      },
+      fontSize: "0.875rem",
+      padding: "0.5rem 1rem",
+    }),
+    singleValue: (base: any) => ({
+      ...base,
+      color: "#F9FAFB",
+    }),
+    placeholder: (base: any) => ({
+      ...base,
+      color: "#9CA3AF",
+    }),
+  };
 
   // Add global styles for geocoder
   useEffect(() => {
@@ -61,6 +221,9 @@ const FilterMenu = () => {
 
   // Handle filter toggle
   const toggleFilters = () => {
+    // Don't toggle if loading
+    if (isFiltersLoading) return;
+
     setIsFiltersOpen(!isFiltersOpen);
     setIsDataLayersOpen(false); // Close other dropdown
   };
@@ -74,7 +237,7 @@ const FilterMenu = () => {
   // Update the handleLayerSelection function to support toggle behavior
   const handleLayerSelection = (layerId: string) => {
     let newActiveLayer: string | null;
-    
+
     if (activeMapLayer === layerId) {
       // If clicking the same layer, unselect it
       newActiveLayer = null;
@@ -82,16 +245,193 @@ const FilterMenu = () => {
       // If clicking a different layer, select it
       newActiveLayer = layerId;
     }
-    
+
     setActiveMapLayer(newActiveLayer);
-    
+
     // Dispatch the toggle-layer event with the new state
     window.dispatchEvent(new CustomEvent('toggle-layer', {
-      detail: { 
+      detail: {
         layerId: layerId,
         isActive: newActiveLayer === layerId
       }
     }));
+  };
+
+  // ControlPanel layer toggle functionality
+  const handleLayerToggle = async (layer: Layer) => {
+    if (!map || !layerControls) return;
+
+    setIsLayerLoading(true);
+
+    // Hide all layers first
+    layers.forEach((l) => {
+      const lId = l.id;
+      const lOutlineId = `${l.id}-outline`;
+      try {
+        if (map.getLayer(lId)) {
+          map.setLayoutProperty(lId, "visibility", "none");
+        }
+        if (map.getLayer(lOutlineId)) {
+          map.setLayoutProperty(lOutlineId, "visibility", "none");
+        }
+      } catch (error) {
+        // Ignore errors for layers that might not exist yet
+      }
+    });
+
+    // Remove cancer layers
+    removeCancerLayers();
+
+    if (selectedLayer === layer.id) {
+      if (onToggleLayer) onToggleLayer(null);
+      layerControls.removeLegend();
+      setIsLayerLoading(false);
+    } else {
+      if (onToggleLayer) onToggleLayer(layer.id);
+
+      // For cancer profile layers, we need to use the selected cancer type
+      if (layer.id === "2016-2020-county-cancer-profile") {
+        await layerControls.loadLayer(layer.id, selectedCancerType);
+      } else {
+        await layerControls.loadLayer(layer.id);
+      }
+
+      setIsLayerLoading(false);
+    }
+  };
+
+  const removeCancerLayers = () => {
+    if (!map) return;
+
+    // Hide all layers first
+    cancerTypes.forEach((cancer) => {
+      const lId = `2016-2020-county-cancer-profile-${cancer}`;
+      const lOutlineId = `${lId}-outline`;
+      try {
+        if (map.getLayer(lId)) {
+          map.setLayoutProperty(lId, "visibility", "none");
+        }
+        if (map.getLayer(lOutlineId)) {
+          map.setLayoutProperty(lOutlineId, "visibility", "none");
+        }
+      } catch (error) {
+        console.warn(
+          `Error change cancer layer visibility: ${error instanceof Error ? error.message : "Unknown error"}`
+        );
+      }
+    });
+  };
+
+  const handleChangeCancerType = async (option: SelectOption | null) => {
+    if (!option || !setSelectedCancerType) return;
+
+    const newCancerType = option.value;
+    setSelectedCancerType(newCancerType);
+
+    if (!map || !layerControls) return;
+
+    setIsLayerLoading(true);
+    removeCancerLayers();
+
+    if (selectedLayer && selectedLayer === "2016-2020-county-cancer-profile") {
+      await layerControls.loadLayer(selectedLayer, newCancerType);
+      setIsLayerLoading(false);
+    } else {
+      setIsLayerLoading(false);
+    }
+  };
+
+  // Update condition and sponsor from filter metadata when it changes
+  useEffect(() => {
+    if (filterMetadata) {
+      // Update condition if it exists in applied filters
+      if (filterMetadata?.conditions && filterMetadata?.conditions?.length > 0) {
+        setCondition(filterMetadata.conditions[0]);
+      }
+
+      // Update sponsor if it exists in applied filters
+      if (filterMetadata?.sponsors && filterMetadata?.sponsors.length > 0) {
+        setSponsor(filterMetadata.sponsors[0]);
+      }
+    }
+  }, [filterMetadata]);
+
+  const applyFilter = () => {
+    // Apply the selected filters
+    const filterData: any = {};
+
+    // Add condition filter if provided
+    if (condition.trim()) {
+      filterData.conditions = condition.trim();
+    }
+
+    // Add sponsor filter if provided
+    if (sponsor.trim()) {
+      filterData.sponsors = sponsor.trim();
+    }
+
+    // Update URL with current filter values
+    const url = new URL(window.location.href);
+
+    // Update URL with condition if it exists
+    if (condition.trim()) {
+      url.searchParams.set('condition', condition.trim());
+    } else {
+      url.searchParams.delete('condition');
+    }
+
+    // Update URL with sponsor if it exists
+    if (sponsor.trim()) {
+      url.searchParams.set('sponsor', sponsor.trim());
+    } else {
+      url.searchParams.delete('sponsor');
+    }
+
+    // Update browser history without reloading the page
+    window.history.replaceState({}, '', url.toString());
+
+    // Dispatch an event to apply all filters
+    const filterEvent = new CustomEvent('apply-filters', {
+      detail: filterData
+    });
+    window.dispatchEvent(filterEvent);
+
+    // Close the filter panel
+    setIsFiltersOpen(false);
+  };
+
+  const clearFilter = () => {
+    // Clear all filter fields
+    setCondition("");
+    setSponsor("");
+    setLocationValue("");
+
+    // Clear URL parameters
+    const url = new URL(window.location.href);
+    url.searchParams.delete('condition');
+    url.searchParams.delete('sponsor');
+    url.searchParams.delete('location_type');
+    url.searchParams.delete('location_value');
+    window.history.replaceState({}, '', url.toString());
+
+    // Dispatch an event to clear all filters
+    window.dispatchEvent(new CustomEvent('filters-cleared'));
+
+    console.log("Cleared all filters and URL parameters");
+  };
+
+  // Helper function to check if there are active filters
+  const hasActiveFilters = () => {
+    return condition.trim() !== "" || sponsor.trim() !== "" || locationValue.trim() !== "";
+  };
+
+  // Helper function to get the number of active filters
+  const getActiveFiltersCount = () => {
+    let count = 0;
+    if (condition.trim() !== "") count++;
+    if (sponsor.trim() !== "") count++;
+    if (locationValue.trim() !== "") count++;
+    return count;
   };
 
   // Simplified cleanup function
@@ -246,11 +586,11 @@ const FilterMenu = () => {
         // Handle suggestions with portal - SIMPLIFIED APPROACH
         const handleSuggestionsPortal = () => {
           const suggestionsElement = geocoderContainer.querySelector(".suggestions") as HTMLElement;
-          
+
           if (suggestionsElement && !suggestionsElement.hasAttribute('data-portaled')) {
             // Mark as portaled to avoid re-processing
             suggestionsElement.setAttribute('data-portaled', 'true');
-            
+
             // Create portal container if it doesn't exist
             if (!portalContainerRef.current) {
               portalContainerRef.current = document.createElement('div');
@@ -261,7 +601,7 @@ const FilterMenu = () => {
             // Get input position for portal positioning
             if (inputElement) {
               const inputRect = inputElement.getBoundingClientRect();
-              
+
               // Style the suggestions for the portal
               Object.assign(suggestionsElement.style, {
                 position: 'fixed',
@@ -298,37 +638,6 @@ const FilterMenu = () => {
               // Move suggestions to portal
               portalContainerRef.current.appendChild(suggestionsElement);
 
-              // Also style any dynamically added suggestion items
-              const itemObserver = new MutationObserver((mutations) => {
-                mutations.forEach((mutation) => {
-                  if (mutation.type === 'childList') {
-                    mutation.addedNodes.forEach((node: any) => {
-                      if (node.nodeType === Node.ELEMENT_NODE && node.tagName === 'LI') {
-                        Object.assign(node.style, {
-                          padding: "8px 12px",
-                          cursor: "pointer",
-                          borderRadius: "4px",
-                          transition: "background-color 0.2s ease"
-                        });
-
-                        node.addEventListener('mouseenter', () => {
-                          node.style.backgroundColor = "#f3f4f6";
-                        });
-
-                        node.addEventListener('mouseleave', () => {
-                          node.style.backgroundColor = "transparent";
-                        });
-                      }
-                    });
-                  }
-                });
-              });
-
-              itemObserver.observe(suggestionsElement, { 
-                childList: true, 
-                subtree: true 
-              });
-
               // Update position on window resize
               const updatePosition = () => {
                 if (inputElement && suggestionsElement) {
@@ -343,22 +652,6 @@ const FilterMenu = () => {
 
               window.addEventListener('resize', updatePosition);
               window.addEventListener('scroll', updatePosition);
-
-              // Clean up event listeners when suggestions are removed
-              const observer = new MutationObserver((mutations) => {
-                mutations.forEach((mutation) => {
-                  if (mutation.type === 'childList') {
-                    // If suggestions element is removed from DOM, clean up
-                    if (!document.contains(suggestionsElement)) {
-                      window.removeEventListener('resize', updatePosition);
-                      window.removeEventListener('scroll', updatePosition);
-                      observer.disconnect();
-                    }
-                  }
-                });
-              });
-
-              observer.observe(document.body, { childList: true, subtree: true });
             }
           }
         };
@@ -368,9 +661,9 @@ const FilterMenu = () => {
           handleSuggestionsPortal();
         });
 
-        observer.observe(geocoderContainer, { 
-          childList: true, 
-          subtree: true 
+        observer.observe(geocoderContainer, {
+          childList: true,
+          subtree: true
         });
 
         // Also check immediately in case suggestions are already there
@@ -482,7 +775,7 @@ const FilterMenu = () => {
     window.addEventListener('layer-loaded', handleLayerLoaded);
     window.addEventListener('layer-toggled', handleLayerToggled);
     window.addEventListener('external-view-change', handleExternalViewChange);
-    
+
     return () => {
       window.removeEventListener('layer-changed', handleLayerChange);
       window.removeEventListener('layer-loaded', handleLayerLoaded);
@@ -490,7 +783,7 @@ const FilterMenu = () => {
       window.removeEventListener('external-view-change', handleExternalViewChange);
     };
   }, []);
-  
+
   // Set up click outside handler
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -518,15 +811,6 @@ const FilterMenu = () => {
     };
   }, []);
 
-  const layerOptions = [
-    { id: "2015-2019-acs-counties", label: "US States Provinces" },
-    { id: "2016-2020-county-cancer-profile", label: "2016 - 2020 county cancer profile" },
-    { id: "world-bank-indicators", label: "2023 World bank indicators" },
-    { id: "cbsa-demographic", label: "2015 - 2019 US CBSA Level Demographic" },
-    { id: "nvss-mortality-2021", label: "2021 NVSS Mortality" },
-    { id: "nvss-mortality-2022", label: "2022 NVSS Mortality" }
-  ];
-
   return (
     <div
       id="site-filter-menu"
@@ -539,44 +823,162 @@ const FilterMenu = () => {
         <div className="flex justify-between items-center h-full">
           {/* Left side - Filters and Map Layers */}
           <div className="flex items-center gap-2 md:gap-4">
-            {/* Filters Button */}
-            <button
-              onClick={toggleFilters}
-              className="flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors"
-              style={{
-                height: "40px",
-                paddingLeft: "12px",
-                paddingRight: "12px",
-                border: "1px solid #DDDDDD",
-                gap: "8px"
-              }}
-            >
-              <Filter size={16} color="#4B679F" />
-              <span style={{ 
-                fontWeight: 400, 
-                fontSize: "14px", 
-                color: "#4B679F" 
-              }}>
-                Filters
-              </span>
-            </button>
-
-            {/* Map Layers Dropdown */}
-            <div ref={dataLayersDropdownRef} className="relative">
+            {/* Filters Button with Enhanced Functionality */}
+            <div ref={filterDropdownRef} className="relative">
               <button
-                onClick={toggleDataLayers}
-                className="flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors"
+                onClick={isFiltersLoading ? undefined : toggleFilters}
+                disabled={isFiltersLoading}
+                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                  } ${hasActiveFilters() ? "border-blue-500" : "border-gray-300"}`}
                 style={{
                   height: "40px",
                   paddingLeft: "12px",
                   paddingRight: "12px",
-                  border: `1px solid ${activeMapLayer ? "#4B679F" : "#DDDDDD"}`,
+                  border: `1px solid ${hasActiveFilters() ? "#4B679F" : "#DDDDDD"}`,
                   gap: "8px"
                 }}
               >
-                <span style={{ 
-                  fontWeight: 400, 
-                  fontSize: "14px", 
+                {isFiltersLoading ? (
+                  <svg
+                    className="animate-spin h-4 w-4 text-blue-500"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                ) : (
+                  <Filter size={16} color={hasActiveFilters() ? "#4B679F" : "#4B679F"} />
+                )}
+                <span style={{
+                  fontWeight: 400,
+                  fontSize: "14px",
+                  color: "#4B679F"
+                }}>
+                  {isFiltersLoading ? "Filtering..." : "Filters"}
+                  {hasActiveFilters() && !isFiltersLoading && (
+                    <span className="ml-1 inline-flex items-center justify-center w-4 h-4 text-xs font-bold text-white bg-blue-500 rounded-full">
+                      {getActiveFiltersCount()}
+                    </span>
+                  )}
+                </span>
+              </button>
+
+              {/* Enhanced Filters Panel */}
+              {isFiltersOpen && isMounted && createPortal(
+                <div
+                  className="fixed bg-white"
+                  style={{
+                    width: "256px",
+                    top: filterDropdownRef.current ?
+                      filterDropdownRef.current.getBoundingClientRect().bottom + 8 : 0,
+                    left: filterDropdownRef.current ?
+                      filterDropdownRef.current.getBoundingClientRect().left : 0,
+                    borderRadius: "16px",
+                    boxShadow: "0px 1px 2px 0px #0000000F, 0px 1px 3px 0px #0000001A",
+                    border: "1px solid #DDDDDD",
+                    padding: "12px",
+                    fontFamily: "Inter, sans-serif",
+                    overflow: "hidden",
+                    zIndex: 1000
+                  }}
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="text-sm font-semibold text-gray-700 px-2">
+                      Search Filters
+                    </h4>
+                    {hasActiveFilters() && (
+                      <span className="inline-flex items-center justify-center px-2 py-1 text-xs font-medium text-blue-600 bg-blue-100 rounded-full">
+                        {getActiveFiltersCount()} active
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Condition Input */}
+                  <div className="mb-3">
+                    <label className="block text-xs text-gray-600 mb-1 px-2">
+                      Medical Condition
+                    </label>
+                    <input
+                      type="text"
+                      value={condition}
+                      onChange={(e) => setCondition(e.target.value)}
+                      placeholder="e.g. Breast Cancer, Diabetes"
+                      className="w-full bg-white border border-gray-300 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                    />
+                  </div>
+
+                  {/* Sponsor Input */}
+                  <div className="mb-4">
+                    <label className="block text-xs text-gray-600 mb-1 px-2">
+                      Sponsor
+                    </label>
+                    <input
+                      type="text"
+                      value={sponsor}
+                      onChange={(e) => setSponsor(e.target.value)}
+                      placeholder="e.g. Pfizer, NIH"
+                      className="w-full bg-white border border-gray-300 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                    />
+                  </div>
+
+                  {/* Filter Action Buttons */}
+                  <div className="flex gap-2 mt-4">
+                    <button
+                      onClick={clearFilter}
+                      className="py-2 px-4 rounded-[10px] text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 border border-gray-300 transition-colors duration-300"
+                      disabled={isFiltersLoading}
+                      style={{
+                        width: '110px',
+                        height: '38px'
+                      }}
+                    >
+                      Clear Filter
+                    </button>
+                    <button
+                      onClick={applyFilter}
+                      disabled={isFiltersLoading}
+                      className="py-2 px-4 border border-transparent rounded-[10px] text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors duration-300"
+                      style={{
+                        width: '110px',
+                        height: '38px'
+                      }}
+                    >
+                      <div className="flex items-center justify-center gap-2 w-full">
+                        {isFiltersLoading && (
+                          <svg className="animate-spin h-4 w-4 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                          </svg>
+                        )}
+                        <span className="truncate">{isFiltersLoading ? "Applying..." : "Apply Filter"}</span>
+                      </div>
+                    </button>
+                  </div>
+                </div>,
+                document.body
+              )}
+            </div>
+
+            {/* Enhanced Map Layers Dropdown */}
+            <div ref={dataLayersDropdownRef} className="relative">
+              <button
+                onClick={toggleDataLayers}
+                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+                  } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
+                style={{
+                  height: "40px",
+                  paddingLeft: "12px",
+                  paddingRight: "12px",
+                  border: `1px solid ${selectedLayer ? "#4B679F" : "#DDDDDD"}`,
+                  gap: "8px"
+                }}
+                disabled={!mapLoaded || isLayerLoading}
+              >
+                <span style={{
+                  fontWeight: 400,
+                  fontSize: "14px",
                   color: "#4B679F"
                 }}>
                   Map Layers
@@ -584,90 +986,105 @@ const FilterMenu = () => {
                 <ChevronDown size={16} color="#4B679F" />
               </button>
 
-              {/* Map Layers Panel */}
+              {/* Enhanced Map Layers Panel */}
               {isDataLayersOpen && isMounted && createPortal(
-                <div 
+                <div
                   className="fixed bg-white map-layers-dropdown-panel"
                   style={{
-                    width: "207px",
-                    top: dataLayersDropdownRef.current ? 
+                    width: "280px",
+                    top: dataLayersDropdownRef.current ?
                       dataLayersDropdownRef.current.getBoundingClientRect().bottom + 8 : 0,
-                    left: dataLayersDropdownRef.current ? 
+                    left: dataLayersDropdownRef.current ?
                       dataLayersDropdownRef.current.getBoundingClientRect().left : 0,
                     borderRadius: "16px",
                     boxShadow: "0px 1px 2px 0px #0000000F, 0px 1px 3px 0px #0000001A",
                     border: "1px solid #DDDDDD",
                     padding: "16px 8px",
                     fontFamily: "Inter, sans-serif",
-                    fontWeight: 400,
-                    fontSize: "14px",
-                    lineHeight: "18px",
-                    letterSpacing: "0%",
                     overflow: "hidden",
                     zIndex: 1000
                   }}
                 >
-                  <div className="flex flex-col h-full" style={{ gap: "12px" }}>
-                    {layerOptions.map((layer, index) => (
-                      <div key={layer.id}>
-                        <label 
-                          className="flex items-center cursor-pointer w-full"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            handleLayerSelection(layer.id);
+                  {/* Map Layers Section */}
+                  <div className="space-y-0">
+                    {layers.map((layer, index) => (
+                      <div
+                        key={index}
+                        className={`transition-all duration-200 ${selectedLayer === layer.id ? "bg-blue-50" : ""
+                          }`}
+                        style={{
+                          borderBottom: index < layers.length - 1 ? "1px solid #DDDDDD" : "none",
+                          paddingBottom: "2px",
+                          margin: "2px 0"
+                        }}
+                      >
+                        <button
+                          onClick={() => handleLayerToggle(layer)}
+                          className={`flex items-center w-full text-left transition-colors duration-200 ${isLayerLoading ? "opacity-60 cursor-wait" : ""
+                            } ${selectedLayer === layer.id ? "" : "hover:bg-gray-50"}`}
+                          disabled={isLayerLoading}
+                          style={{
+                            height: "auto",
+                            padding: "12px 8px",
+                            // Remove borderRadius from the button as well
+                            borderRadius: "8px",
+                            width: "100%"
                           }}
                         >
-                          <div className="flex items-center w-full">
-                            <div 
-                              className="flex items-center justify-center mr-3"
-                              style={{
-                                width: "16px",
-                                height: "16px",
-                                borderRadius: "50%",
-                                border: `2px solid ${activeMapLayer === layer.id ? "#4B679F" : "#CCCCCC"}`,
-                                backgroundColor: activeMapLayer === layer.id ? "#4B679F" : "transparent",
-                                flexShrink: 0,
-                                transition: "all 0.2s ease"
-                              }}
-                            >
-                              {activeMapLayer === layer.id && (
-                                <div 
-                                  style={{
-                                    width: "6px",
-                                    height: "6px",
-                                    borderRadius: "50%",
-                                    backgroundColor: "white"
-                                  }}
-                                />
-                              )}
+                          <div className="flex items-start gap-2 w-full">
+                            <div className="flex items-center justify-center relative">
+                              <div
+                                className={`flex items-center justify-center transition-colors ${selectedLayer === layer.id
+                                    ? "border-blue-500 bg-white"
+                                    : "border-gray-300"
+                                  }`}
+                                style={{
+                                  width: "18px",
+                                  height: "18px",
+                                  borderRadius: "50%",
+                                  border: selectedLayer === layer.id ? "2px solid #133882" : "2px solid #D1D5DB",
+                                  flexShrink: 0
+                                }}
+                              >
+                                {selectedLayer === layer.id && (
+                                  <div className="rounded-full bg-[#133882]" style={{ width: "8px", height: "8px" }}></div>
+                                )}
+                              </div>
                             </div>
-                            <span 
-                              style={{ 
-                                color: activeMapLayer === layer.id ? "#4B679F" : "#666666",
+                            <span
+                              className={`${selectedLayer === layer.id ? "text-[#133882]" : "text-gray-700"}`}
+                              style={{
                                 fontFamily: "Inter, sans-serif",
-                                fontWeight: activeMapLayer === layer.id ? 500 : 400,
+                                fontWeight: 400,
                                 fontSize: "14px",
-                                lineHeight: "18px",
-                                letterSpacing: "0%",
-                                transition: "all 0.2s ease"
+                                lineHeight: "18px"
                               }}
                             >
-                              {layer.label}
+                              {layer.name}
                             </span>
                           </div>
-                        </label>
-                        
-                        {index < layerOptions.length - 1 && (
-                          <div 
-                            className="w-full"
-                            style={{
-                              height: "1px",
-                              backgroundColor: "#EEEEEE",
-                              marginTop: "12px"
-                            }}
-                          />
-                        )}
+                        </button>
+
+                        {/* Cancer type select remains unchanged */}
+                        {selectedLayer === layer.id &&
+                          selectedLayer === "2016-2020-county-cancer-profile" && (
+                            <div className="pb-2 mx-8">
+                              <label className="block text-xs font-medium text-gray-600 mb-2">
+                                Cancer Type
+                              </label>
+                              <Select
+                                value={selectedCancerOption}
+                                onChange={handleChangeCancerType}
+                                options={cancerTypeOptions}
+                                placeholder="Select cancer type"
+                                styles={selectStyles}
+                                isDisabled={isLayerLoading}
+                                menuPortalTarget={document.body}
+                                classNamePrefix="cancer-select"
+                                className="text-sm"
+                              />
+                            </div>
+                          )}
                       </div>
                     ))}
                   </div>
@@ -681,7 +1098,7 @@ const FilterMenu = () => {
           <div className="flex items-center gap-4">
             {/* Enhanced Search Bar - Using Geocoder with portal for suggestions */}
             <div className="hidden md:block relative" style={{ width: "244px" }}>
-              <div 
+              <div
                 key={containerKey} // Force re-render when needed
                 ref={searchContainerRefCallback}
                 className="geocoder-search-container relative"
@@ -711,10 +1128,10 @@ const FilterMenu = () => {
                   </>
                 )}
               </div>
-              
+
               {/* Custom search icon overlay for geocoder */}
               {geocoderInitialized && (
-                <div 
+                <div
                   className="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none"
                   style={{ zIndex: 10 }}
                 >
@@ -771,6 +1188,16 @@ const FilterMenu = () => {
           </div>
         </div>
       </div>
+
+      {/* Loading indicator for layers */}
+      {isLayerLoading && (
+        <div className="fixed inset-0 bg-black bg-opacity-25 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-4 flex items-center gap-3">
+            <div className="w-6 h-6 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
+            <span className="text-sm font-medium text-gray-700">Loading layer...</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
