@@ -5,6 +5,12 @@
 
 import * as Sentry from "@sentry/nextjs";
 
+const isLocalhost =
+  process.env.NODE_ENV === "development" &&
+  (typeof window === "undefined"
+    ? process.env.VERCEL_URL === undefined
+    : window.location.hostname === "localhost");
+
 Sentry.init({
   dsn: "https://770cdfca995d41dd317fa2424eb72cd6@o4507149644464128.ingest.us.sentry.io/4509275540291584",
 
@@ -13,5 +19,5 @@ Sentry.init({
 
   // Setting this option to true will print useful information to the console while you're setting up Sentry.
   debug: process.env.NODE_ENV === "development", // Enable debug in development
-  enabled: process.env.LOCALHOST !== "true", // Disable in localhost, enable in both development and production
+  enabled: !isLocalhost, // Disable in localhost, enable in both development and production
 });
