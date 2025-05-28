@@ -10,7 +10,7 @@ Sentry.init({
   // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
   tracesSampleRate: 1,
 
-  environment: process.env.NODE_ENV || 'development',
-  debug: process.env.NODE_ENV === 'development', // Enable debug in development
-  enabled: process.env.NODE_ENV !== 'development' || process.env.LOCALHOST !== 'true', // Disable in localhost
+  environment: process.env.NODE_ENV || "development",
+  debug: process.env.NODE_ENV === "development", // Enable debug in development
+  enabled: process.env.LOCALHOST !== "true", // Disable in localhost, enable in both development and production
 });
