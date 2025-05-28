@@ -12,6 +12,6 @@ Sentry.init({
   tracesSampleRate: 1,
 
   // Setting this option to true will print useful information to the console while you're setting up Sentry.
-  debug: false,
-  enabled: process.env.NODE_ENV === "production", // Only enable in production
+  debug: process.env.NODE_ENV === "development", // Enable debug in development
+  enabled: process.env.LOCALHOST !== "true", // Disable in localhost, enable in both development and production
 });
