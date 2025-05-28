@@ -8,7 +8,6 @@ import StylesControl from "@mapbox-controls/styles";
 import "@mapbox-controls/styles/src/index.css";
 import {
   createGeocoder,
-  setGeocoderAttachedToMap,
   signalMapReady,
 } from "./service";
 
@@ -22,8 +21,7 @@ interface MapContainerRef {
 
 interface InitMapOptions {
   isMobile?: boolean;
-  addGeocoderToMap?: boolean;
-  mapStateRef?: any; // Add reference to your map state
+  mapStateRef?: any;
 }
 
 // Keep a reference to the navigation control
@@ -34,7 +32,7 @@ const initMap = (
   mapContainer: MapContainerRef,
   options: InitMapOptions = {}
 ): MapboxGeocoder | null => {
-  const { isMobile = false, addGeocoderToMap = !isMobile, mapStateRef } = options;
+  const { isMobile = false, mapStateRef } = options;
 
   // Set the access token
   const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "";
@@ -63,9 +61,9 @@ const initMap = (
           // 1. Initial load (!facilityDataLoaded)
           // 2. Explicit search (currentTileUrl === null)
           // 3. The URL matches the explicitly set currentTileUrl
-          if (!mapStateRef.current.facilityDataLoaded || 
-              mapStateRef.current.currentTileUrl === null ||
-              url.includes(mapStateRef.current.currentTileUrl)) {
+          if (!mapStateRef.current.facilityDataLoaded ||
+            mapStateRef.current.currentTileUrl === null ||
+            url.includes(mapStateRef.current.currentTileUrl)) {
 
             setTimeout(() => {
               mapStateRef.current.facilityDataLoaded = true
@@ -75,11 +73,11 @@ const initMap = (
           } else {
             // Block this tile request - return a transparent tile or cancel
             console.log('Blocking facility tile request - map moved but search not clicked');
-            
+
             // Two options:
             // 1. Return a blank transparent tile
             return { url: `${window.location.origin}/api/image` };
-            
+
             // 2. Or simply cancel the request entirely (may show missing tiles)
             // return { cancel: true };
           }
@@ -123,15 +121,6 @@ const initMap = (
     }),
     "top-right"
   );
-
-  // Add controls in the correct order for right side
-  if (addGeocoderToMap) {
-    // Adding geocoder first ensures it appears at the top
-    map.current.addControl(geocoder, "top-right");
-    setGeocoderAttachedToMap(true);
-  } else {
-    setGeocoderAttachedToMap(false);
-  }
 
   // Always add navigation control (after geocoder if present)
   map.current.addControl(navigationControl, "top-right");

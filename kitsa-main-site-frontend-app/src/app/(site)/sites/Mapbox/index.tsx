@@ -517,7 +517,6 @@ const Mapbox = ({
       // Initialize map
       initMap(mapRef, mapContainerRef, {
         isMobile,
-        addGeocoderToMap: !isMobile,
         mapStateRef: mapStateRef
       });
 
