@@ -1,21 +1,32 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { ChevronDown } from "lucide-react";
+import Select from "react-select";
+import countryList from "react-select-country-list";
+import countries from "i18n-iso-countries";
+import en from "i18n-iso-countries/langs/en.json";
+
+// Initialize the countries library
+countries.registerLocale(en);
+
+interface CountryOption {
+  label: string;
+  value: string;
+}
 
 interface FilterSidebarProps {
   children: React.ReactNode;
   setOpenFilterSidebar: (open: boolean) => void; // Function to control sidebar visibility
   showFilter?: boolean; // New prop to control whether to show the filter or not
-  conditions?: string[];
-  studyPhases?: string[];
-  countries?: string[];
+  availableConditions?: string[];
+  availableSponsors?: string[];
   selectedCondition?: string;
-  selectedStudyPhase?: string;
+  selectedSponsor?: string;
   selectedCountry?: string;
   selectedState?: string;
   onConditionChange?: (condition: string) => void;
-  onStudyPhaseChange?: (phase: string) => void;
+  onSponsorChange?: (sponsor: string) => void;
   onCountryChange?: (country: string) => void;
   onStateChange?: (state: string) => void;
   onReset?: () => void;
@@ -27,15 +38,14 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   children,
   showFilter = true, // Default to true to maintain current behavior
   setOpenFilterSidebar,
-  conditions = ["All", "Breast Cancer", "Diabetes"],
-  studyPhases = ["All"],
-  countries = ["Select a country", "United States", "Canada", "United Kingdom", "Germany", "France"],
+  availableConditions,
+  availableSponsors,
   selectedCondition = "All",
-  selectedStudyPhase = "All",
-  selectedCountry = "Select a country",
+  selectedSponsor = "All",
+  selectedCountry,
   selectedState = "",
   onConditionChange,
-  onStudyPhaseChange,
+  onSponsorChange,
   onCountryChange,
   onStateChange,
   onReset,
@@ -43,6 +53,10 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   className = "",
 }) => {
   const [isMobile, setIsMobile] = useState(false);
+
+  // Get country options using countryList
+  const countryOptions = useMemo(() => countryList().getData(), []);
+  const [country, setCountry] = useState<CountryOption | null>(null);
 
   // Detect mobile based on screen size
   useEffect(() => {
@@ -58,6 +72,20 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  useEffect(() => {
+    // Set initial country based on selectedCountry prop, the selectedCountry prop is 3 letter code, please use the above countryOptions to convert it to 2 letter code
+    if (selectedCountry && countryOptions.length > 0) {
+      // Convert selectedCountry from alpha-3 to alpha-2
+      const alpha2CountryCode = countries.alpha3ToAlpha2(selectedCountry);
+      // Find the country option in the list
+      const countryOption = countryOptions.find(
+        (c) => c.value === alpha2CountryCode
+      );
+      // Set the country state
+      setCountry(countryOption || null);
+    }
+  }, [selectedCountry]);
 
   // Otherwise, return the full component with filter bar
   return (
@@ -106,7 +134,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   onChange={(e) => onConditionChange?.(e.target.value)}
                   className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] appearance-none"
                 >
-                  {conditions.map((condition) => (
+                  {availableConditions?.map((condition) => (
                     <option key={condition} value={condition}>
                       {condition}
                     </option>
@@ -116,20 +144,20 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               </div>
             </div>
 
-            {/* Study Phase */}
+            {/* Sponsor */}
             <div className="mb-6">
               <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
-                Study Phase
+                Sponsor
               </label>
               <div className="relative">
                 <select
-                  value={selectedStudyPhase}
-                  onChange={(e) => onStudyPhaseChange?.(e.target.value)}
+                  value={selectedSponsor}
+                  onChange={(e) => onSponsorChange?.(e.target.value)}
                   className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] appearance-none"
                 >
-                  {studyPhases.map((phase) => (
-                    <option key={phase} value={phase}>
-                      {phase}
+                  {availableSponsors?.map((sponsor) => (
+                    <option key={sponsor} value={sponsor}>
+                      {sponsor}
                     </option>
                   ))}
                 </select>
@@ -142,19 +170,87 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
                 Country
               </label>
-              <div className="relative">
-                <select
-                  value={selectedCountry}
-                  onChange={(e) => onCountryChange?.(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] appearance-none text-gray-400"
-                >
-                  {countries.map((country) => (
-                    <option key={country} value={country}>
-                      {country}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+              <div className="flex flex-col">
+                <Select
+                  id="country"
+                  options={countryOptions}
+                  value={country}
+                  onChange={(selectedOption) => {
+                    setCountry?.(selectedOption as CountryOption);
+                    if (selectedOption?.value) {
+                      const countryCode = countries.alpha2ToAlpha3(selectedOption.value);
+                      onCountryChange?.(countryCode || "");
+                    }
+                  }}
+                  placeholder="Select your country"
+                  className="react-select-container"
+                  classNamePrefix="react-select"
+                  styles={{
+                    control: (base: any) => ({
+                      ...base,
+                      background: "white",
+                      borderColor: "#DDDDDD",
+                      borderWidth: "1px",
+                      borderRadius: "12px",
+                      height: "42px",
+                      boxShadow: "none",
+                      justifyContent: "space-between",
+                      paddingRight: "16px",
+                      paddingLeft: "16px",
+                      fontFamily: "Inter, sans-serif",
+                      fontWeight: 400,
+                      fontSize: "14px",
+                      lineHeight: "100%",
+                      letterSpacing: "0%",
+                      "&:hover": {
+                        borderColor: "#9CA3AF",
+                      },
+                    }),
+                    menu: (base: any) => ({
+                      ...base,
+                      zIndex: 9999,
+                      boxShadow:
+                        "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+                    }),
+                    menuPortal: (base: any) => ({
+                      ...base,
+                      zIndex: 9999,
+                    }),
+                    option: (base: any, state: any) => ({
+                      ...base,
+                      backgroundColor: state.isSelected
+                        ? "#EFF6FF"
+                        : state.isFocused
+                          ? "#F9FAFB"
+                          : "white",
+                      color: state.isSelected ? "#1E40AF" : "#4B5563",
+                      "&:active": {
+                        backgroundColor: "#EFF6FF",
+                      },
+                      fontSize: "0.875rem",
+                      padding: "0.5rem 1rem",
+                    }),
+                    container: (base: any) => ({
+                      ...base,
+                      fontSize: "14px",
+                      fontFamily: "Inter, sans-serif",
+                      fontWeight: 400,
+                      lineHeight: "100%",
+                      letterSpacing: "0%",
+                    }),
+                    valueContainer: (base: any) => ({
+                      ...base,
+                      padding: "0",
+                    }),
+                    dropdownIndicator: (base: any) => ({
+                      ...base,
+                      padding: "0 8px",
+                    }),
+                    indicatorSeparator: () => ({
+                      display: "none",
+                    }),
+                  }}
+                />
               </div>
             </div>
 
@@ -175,7 +271,10 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
             {/* Action Buttons */}
             <div className="flex gap-4 mt-16">
               <button
-                onClick={onReset}
+                onClick={() => {
+                  setCountry(null);
+                  onReset?.();
+                }}
                 className="w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-white text-gray-700 font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-200"
                 style={{
                   letterSpacing: 0,

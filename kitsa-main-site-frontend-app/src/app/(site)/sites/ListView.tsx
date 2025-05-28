@@ -9,14 +9,14 @@ import { usePathname, useRouter } from 'next/navigation';
 interface ListViewProps {
   searchQuery: string;
   condition: string;
-  sponsorFilter: string;
-  locationFilterType: "city" | "state" | "zip";
-  locationValue: string;
+  sponsor: string;
+  country: string;
+  state: string;
   setSearchQuery: (query: string) => void;
   setCondition: (condition: string) => void;
-  setSponsorFilter: (sponsor: string) => void;
-  setLocationFilterType: (type: "city" | "state" | "zip") => void;
-  setLocationValue: (value: string) => void;
+  setSponsor: (sponsor: string) => void;
+  setCountry: (country: string) => void;
+  setState: (value: string) => void;
   mapBounds?: {
     west: string | null;
     south: string | null;
@@ -28,14 +28,14 @@ interface ListViewProps {
 function ListView({
   searchQuery,
   condition,
-  sponsorFilter,
-  locationFilterType,
-  locationValue,
+  sponsor,
+  country,
+  state,
   setSearchQuery,
   setCondition,
-  setSponsorFilter,
-  setLocationFilterType,
-  setLocationValue,
+  setSponsor,
+  setCountry,
+  setState,
   mapBounds,
 }: ListViewProps) {
 
@@ -58,16 +58,17 @@ function ListView({
   const [filterMetadata, setFilterMetadata] = useState<any>(null);
 
   const [localCondition, setLocalCondition] = useState(condition);
-  const [localSponsor, setLocalSponsor] = useState(sponsorFilter);
-  const [localLocationType, setLocalLocationType] =
-    useState(locationFilterType);
-  const [localLocation, setLocalLocation] = useState(locationValue);
+  const [localSponsor, setLocalSponsor] = useState(sponsor);
+  const [localCountry, setLocalCountry] = useState(country);
+  const [localState, setLocalState] = useState(state);
 
   // Add pagination state variables
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [totalPages, setTotalPages] = useState<number>(1);
-  const [pageSize, setPageSize] = useState<number>(20);
+  const [pageSize, setPageSize] = useState<number>(10);
   const [totalSites, setTotalSites] = useState<number>(0);
+
+  console.log("ListView props:", totalPages, totalSites)
 
   // Add expandedCards state to the component
   const [expandedCards, setExpandedCards] = useState<number[]>([]);
@@ -105,51 +106,34 @@ function ListView({
         setLocalCondition(filterMetadata.conditions[0]);
       }
 
-      // Update parent component state for sponsors
-      if (filterMetadata.sponsors && filterMetadata.sponsors.length > 0) {
-        setSponsorFilter(filterMetadata.sponsors[0]);
-        setLocalSponsor(filterMetadata.sponsors[0]);
+      // Update parent component state for sponsor
+      if (filterMetadata.sponsor && filterMetadata.sponsor.length > 0) {
+        setSponsor(filterMetadata.sponsor[0]);
+        setLocalSponsor(filterMetadata.sponsor[0]);
       }
 
       // Handle city/state/zip filters if they exist
-      if (filterMetadata.city) {
-        setLocationFilterType("city");
-        setLocationValue(
-          Array.isArray(filterMetadata.city)
-            ? filterMetadata.city[0]
-            : filterMetadata.city
+      if (filterMetadata.country) {
+        setCountry(
+          Array.isArray(filterMetadata.country)
+            ? filterMetadata.country[0]
+            : filterMetadata.country
         );
-        setLocalLocationType("city");
-        setLocalLocation(
-          Array.isArray(filterMetadata.city)
-            ? filterMetadata.city[0]
-            : filterMetadata.city
+        setLocalCountry(
+          Array.isArray(filterMetadata.country)
+            ? filterMetadata.country[0]
+            : filterMetadata.country
         );
       } else if (filterMetadata.state) {
-        setLocationFilterType("state");
-        setLocationValue(
+        setState(
           Array.isArray(filterMetadata.state)
             ? filterMetadata.state[0]
             : filterMetadata.state
         );
-        setLocalLocationType("state");
-        setLocalLocation(
+        setLocalState(
           Array.isArray(filterMetadata.state)
             ? filterMetadata.state[0]
             : filterMetadata.state
-        );
-      } else if (filterMetadata.zip) {
-        setLocationFilterType("zip");
-        setLocationValue(
-          Array.isArray(filterMetadata.zip)
-            ? filterMetadata.zip[0]
-            : filterMetadata.zip
-        );
-        setLocalLocationType("zip");
-        setLocalLocation(
-          Array.isArray(filterMetadata.zip)
-            ? filterMetadata.zip[0]
-            : filterMetadata.zip
         );
       }
     }
@@ -270,26 +254,17 @@ function ListView({
     // Get the current URL parameters to ensure we have the most up-to-date values
     const url = new URL(window.location.href);
     const conditionParam = url.searchParams.get("condition") || condition;
-    const sponsorParam = url.searchParams.get("sponsor") || sponsorFilter;
-    const locationTypeParam =
-      url.searchParams.get("location_type") || locationFilterType;
-    const locationValueParam =
-      url.searchParams.get("location_value") || locationValue;
+    const sponsorParam = url.searchParams.get("sponsor") || sponsor;
+    const countryParam =
+      url.searchParams.get("country") || country;
+    const stateParam =
+      url.searchParams.get("state") || state;
 
     // Update local form state with URL values or prop values
     setLocalCondition(conditionParam);
     setLocalSponsor(sponsorParam);
-
-    if (
-      locationTypeParam &&
-      (locationTypeParam === "city" ||
-        locationTypeParam === "state" ||
-        locationTypeParam === "zip")
-    ) {
-      setLocalLocationType(locationTypeParam);
-    }
-
-    setLocalLocation(locationValueParam);
+    setLocalCountry(countryParam);
+    setLocalState(stateParam);
 
     setFilterMapBoundsState({
       west: url.searchParams.get("west"),
@@ -305,15 +280,15 @@ function ListView({
   // Add an effect to sync props to local state when they change
   useEffect(() => {
     setLocalCondition(condition);
-    setLocalSponsor(sponsorFilter);
-    setLocalLocationType(locationFilterType);
-    setLocalLocation(locationValue);
+    setLocalSponsor(sponsor);
+    setLocalCountry(country);
+    setLocalState(state);
   }, [
     searchQuery,
     condition,
-    sponsorFilter,
-    locationFilterType,
-    locationValue,
+    sponsor,
+    country,
+    state,
   ]);
 
   // Find and fix the fetchSites function by updating how the API response is processed
@@ -393,16 +368,9 @@ function ListView({
       const currentCondition =
         url.searchParams.get("condition") || condition || localCondition;
       const currentSponsor =
-        url.searchParams.get("sponsor") || sponsorFilter || localSponsor;
-      const currentLocationType =
-        (url.searchParams.get("location_type") as "city" | "state" | "zip") ||
-        locationFilterType ||
-        localLocationType;
-      const currentLocationValue =
-        url.searchParams.get("location_value") ||
-        locationValue ||
-        localLocation;
-
+        url.searchParams.get("sponsor") || sponsor || localSponsor;
+      const currentCountry = url.searchParams.get("country") || country || localCountry;
+      const currentState = url.searchParams.get("state") || state || localState;
       if (isFilter) {
         // Add condition if it exists
         if (currentCondition) {
@@ -411,18 +379,15 @@ function ListView({
 
         // Add sponsor if it exists
         if (currentSponsor) {
-          params.append("sponsors", currentSponsor);
+          params.append("sponsor", currentSponsor);
         }
 
         // Add location filters if they exist
-        if (currentLocationValue) {
-          if (currentLocationType === "city") {
-            params.append("city", currentLocationValue);
-          } else if (currentLocationType === "state") {
-            params.append("state", currentLocationValue);
-          } else if (currentLocationType === "zip") {
-            params.append("zip", currentLocationValue);
-          }
+        if (currentCountry) {
+          params.append("country", currentCountry);
+        }
+        if (currentState) {
+          params.append("state", currentState);
         }
       }
 
@@ -560,238 +525,6 @@ function ListView({
     dropdownRefs.current[index] = el;
   };
 
-  // Render filter content using the props
-  const renderFilterContent = () => (
-    <div className="p-3">
-      {/* Search Filters Section */}
-      <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 px-2 mb-3">
-        Search Filters
-      </h4>
-
-      {/* Condition Input */}
-      <div className="mb-3">
-        <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
-          Condition
-        </label>
-        <input
-          type="text"
-          value={localCondition}
-          onChange={(e) => setLocalCondition(e.target.value)}
-          placeholder="e.g. Breast Cancer, Diabetes"
-          className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
-        />
-      </div>
-
-      {/* Sponsor Input */}
-      <div className="mb-4">
-        <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
-          Sponsor
-        </label>
-        <input
-          type="text"
-          value={localSponsor}
-          onChange={(e) => setLocalSponsor(e.target.value)}
-          placeholder="e.g. Pfizer, NIH"
-          className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
-        />
-      </div>
-
-      {/* Divider */}
-      <div className="h-px bg-gray-200 dark:bg-gray-700 my-4"></div>
-
-      {/* Location Filters Section */}
-      <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 px-2 mb-2">
-        Location Filters
-      </h4>
-
-      {/* Location Type Selector */}
-      <div className="mb-3">
-        <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
-          Filter by
-        </label>
-        <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
-          <button
-            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${localLocationType === "city"
-                ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-              }`}
-            onClick={() => setLocalLocationType("city")}
-          >
-            City
-          </button>
-          <button
-            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${localLocationType === "state"
-                ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-              }`}
-            onClick={() => setLocalLocationType("state")}
-          >
-            State
-          </button>
-          <button
-            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${localLocationType === "zip"
-                ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-              }`}
-            onClick={() => setLocalLocationType("zip")}
-          >
-            ZIP
-          </button>
-        </div>
-      </div>
-
-      {/* Location Value Input */}
-      <div className="py-1 mb-2">
-        <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
-          {localLocationType === "city"
-            ? "Enter city name"
-            : localLocationType === "state"
-              ? "Enter state name"
-              : "Enter ZIP code"}
-        </label>
-        <input
-          type="text"
-          value={localLocation}
-          onChange={(e) => setLocalLocation(e.target.value)}
-          placeholder={
-            localLocationType === "city"
-              ? "e.g. San Francisco"
-              : localLocationType === "state"
-                ? "e.g. California"
-                : "e.g. 94103"
-          }
-          className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
-        />
-        {localLocationType === "zip" && (
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 px-2">
-            Enter a ZIP code
-          </p>
-        )}
-      </div>
-
-      {/* Filter Action Buttons */}
-      <div className="flex gap-2 mt-4">
-        <button
-          onClick={() => {
-            // Clear local form state
-            setLocalCondition("");
-            setLocalSponsor("");
-            setLocalLocationType("city");
-            setLocalLocation("");
-
-            // Clear parent component state
-            setCondition("");
-            setSponsorFilter("");
-            setLocationFilterType("city");
-            setLocationValue("");
-
-            // Update URL to remove filter parameters
-            const url = new URL(window.location.href);
-            url.searchParams.delete("condition");
-            url.searchParams.delete("sponsor");
-            url.searchParams.delete("location_type");
-            url.searchParams.delete("location_value");
-            url.searchParams.delete("west");
-            url.searchParams.delete("south");
-            url.searchParams.delete("east");
-            url.searchParams.delete("north");
-
-            // Remove map bounds from URL
-            setFilterMapBoundsState({
-              west: null,
-              south: null,
-              east: null,
-              north: null,
-            })
-
-            // Preserve search query if it exists
-            // (No need to modify the q parameter)
-
-            // Actually update the URL in browser history
-            window.history.replaceState({}, "", url.toString());
-
-            // Reset to first page
-            setCurrentPage(0);
-
-            // Clear any existing data to show loading state
-            setSites([]);
-            setLoading(true);
-
-            // Fetch sites with cleared filters and WITHOUT map coordinates
-            fetchSites(0, pageSize, false, false);
-
-            // Close filter drawer if on mobile
-            if (showMobileFilters) {
-              setShowMobileFilters(false);
-            }
-          }}
-          className="flex-1 py-2 px-4 rounded-[10px] text-sm font-medium text-primary bg-white hover:bg-secondary-50 active:bg-secondary-100 focus:ring-2 focus:ring-offset-2 border-[1px] border-gray-300 transition-colors duration-300"
-        >
-          Clear Filter
-        </button>
-        <button
-          onClick={() => {
-            // Update parent state with local values
-            setCondition(localCondition);
-            setSponsorFilter(localSponsor);
-            setLocationFilterType(localLocationType);
-            setLocationValue(localLocation);
-
-            // Clear search query when applying filters
-            setSearchQuery("");
-
-            // Update URL parameters more comprehensively
-            const url = new URL(window.location.href);
-
-            // Set or remove condition parameter
-            if (localCondition) {
-              url.searchParams.set("condition", localCondition);
-            } else {
-              url.searchParams.delete("condition");
-            }
-
-            // Set or remove sponsor parameter
-            if (localSponsor) {
-              url.searchParams.set("sponsor", localSponsor);
-            } else {
-              url.searchParams.delete("sponsor");
-            }
-
-            // Set or remove location parameters
-            if (localLocation) {
-              url.searchParams.set("location_type", localLocationType);
-              url.searchParams.set("location_value", localLocation);
-            } else {
-              url.searchParams.delete("location_type");
-              url.searchParams.delete("location_value");
-            }
-
-            // Actually update the URL in browser history
-            window.history.replaceState({}, "", url.toString());
-
-            // Reset to first page when applying new filters
-            setCurrentPage(0);
-
-            // Clear any existing data to show loading state
-            setSites([]);
-            setLoading(true);
-
-            // Fetch sites with new filters
-            fetchSites(0, pageSize);
-
-            // Close filter drawer if on mobile
-            if (showMobileFilters) {
-              setShowMobileFilters(false);
-            }
-          }}
-          className="flex-1 py-2 px-4 border border-transparent rounded-[10px] text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-300"
-        >
-          Apply Filter
-        </button>
-      </div>
-    </div>
-  );
-
   // Update the listview-shown event handler to properly use URL parameters
   useEffect(() => {
     // Prevent attaching event listener multiple times
@@ -805,36 +538,20 @@ function ListView({
 
       const conditionParam = url.searchParams.get("condition") || "";
       const sponsorParam = url.searchParams.get("sponsor") || "";
-      const locationTypeParam =
-        (url.searchParams.get("location_type") as "city" | "state" | "zip") ||
-        "city";
-      const locationValueParam = url.searchParams.get("location_value") || "";
+      const countryParam = url.searchParams.get("country") || "";
+      const stateParam = url.searchParams.get("state") || "";
 
       // Update parent component state
       if (conditionParam) setCondition(conditionParam);
-      if (sponsorParam) setSponsorFilter(sponsorParam);
-
-      if (
-        locationTypeParam &&
-        ["city", "state", "zip"].includes(locationTypeParam)
-      ) {
-        setLocationFilterType(locationTypeParam as "city" | "state" | "zip");
-      }
-
-      if (locationValueParam) setLocationValue(locationValueParam);
+      if (sponsorParam) setSponsor(sponsorParam);
+      if (countryParam) setCountry(countryParam);
+      if (stateParam) setState(stateParam);
 
       // Update local form state
       setLocalCondition(conditionParam);
       setLocalSponsor(sponsorParam);
-
-      if (
-        locationTypeParam &&
-        ["city", "state", "zip"].includes(locationTypeParam)
-      ) {
-        setLocalLocationType(locationTypeParam as "city" | "state" | "zip");
-      }
-
-      setLocalLocation(locationValueParam);
+      setLocalCountry(countryParam);
+      setLocalState(stateParam);
 
       // Clear existing data and show loading state
       setSites([]);
@@ -879,12 +596,6 @@ function ListView({
 
   return (
     <div className="flex flex-col md:flex-row justify-center mx-auto p-0 md:p-4 bg-gray-100 h-full">
-      {/* Left sidebar - Hidden on mobile */}
-      <div className="hidden w-80 bg-white rounded-[10px] p-4 flex flex-col space-y-4">
-        {renderFilterContent()}
-      </div>
-
-      {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top search NLQFilter */}
         <div className="relative mb-4 bg-white z-10 rounded-[10px]">
@@ -900,15 +611,15 @@ function ListView({
 
               // Clear all filters when submitting a search query
               setCondition("");
-              setSponsorFilter("");
-              setLocationFilterType("city");
-              setLocationValue("");
+              setSponsor("");
+              setCountry("");
+              setState("");
 
               // Also clear the local filter state
               setLocalCondition("");
               setLocalSponsor("");
-              setLocalLocationType("city");
-              setLocalLocation("");
+              setLocalCountry("");
+              setLocalState("");
 
               // Update URL parameters
               const url = new URL(window.location.href);
@@ -916,11 +627,8 @@ function ListView({
               // Clear all filter parameters
               url.searchParams.delete("condition");
               url.searchParams.delete("sponsor");
-              url.searchParams.delete("location_type");
-              url.searchParams.delete("location_value");
-              url.searchParams.delete("x");
-              url.searchParams.delete("y");
-              url.searchParams.delete("z");
+              url.searchParams.delete("country");
+              url.searchParams.delete("state");
 
               window.history.replaceState({}, "", url.toString());
 
@@ -973,14 +681,14 @@ function ListView({
             )}
 
             {/* Active filters - Update to use the correct filter props */}
-            {locationValue && locationFilterType === "state" && (
+            {country && (
               <div className="mb-4 px-2 md:px-0">
                 <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
-                  <span>State: {locationValue}</span>
+                  <span>Country: {country}</span>
                   <button
                     className="ml-2 text-blue-800"
                     onClick={() => {
-                      setLocationValue("");
+                      setCountry("");
                     }}
                   >
                     ×
@@ -988,29 +696,14 @@ function ListView({
                 </div>
               </div>
             )}
-            {locationValue && locationFilterType === "city" && (
+            {state && (
               <div className="mb-4 px-2 md:px-0">
                 <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
-                  <span>City: {locationValue}</span>
+                  <span>State: {state}</span>
                   <button
                     className="ml-2 text-blue-800"
                     onClick={() => {
-                      setLocationValue("");
-                    }}
-                  >
-                    ×
-                  </button>
-                </div>
-              </div>
-            )}
-            {locationValue && locationFilterType === "zip" && (
-              <div className="mb-4 px-2 md:px-0">
-                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
-                  <span>ZIP: {locationValue}</span>
-                  <button
-                    className="ml-2 text-blue-800"
-                    onClick={() => {
-                      setLocationValue("");
+                      setState("");
                     }}
                   >
                     ×
@@ -1033,14 +726,14 @@ function ListView({
                 </div>
               </div>
             )}
-            {sponsorFilter && (
+            {sponsor && (
               <div className="mb-4 px-2 md:px-0">
                 <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
-                  <span>Sponsor: {sponsorFilter}</span>
+                  <span>sponsor: {sponsor}</span>
                   <button
                     className="ml-2 text-blue-800"
                     onClick={() => {
-                      setSponsorFilter("");
+                      setSponsor("");
                     }}
                   >
                     ×
@@ -1499,16 +1192,16 @@ function ListView({
                                 )}
                             </div>
 
-                            {/* Sponsors Section */}
+                            {/* sponsor Section */}
                             <div>
-                              {site.all_sponsors &&
-                                site.all_sponsors.length > 0 && (
+                              {site.sponsor &&
+                                site.sponsor.length > 0 && (
                                   <>
                                     <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                                      Sponsors Worked for:
+                                    sponsor Worked for:
                                     </h3>
                                     <ChipItems
-                                      items={site.all_sponsors}
+                                      items={site.sponsor}
                                       chipColor="warning"
                                     />
                                   </>

@@ -248,10 +248,14 @@ const Mapbox = ({
     const url = new URL(window.location.href);
     const condition = url.searchParams.get('condition');
     const sponsor = url.searchParams.get('sponsor');
+    const country = url.searchParams.get('country');
+    const state = url.searchParams.get('state');
 
     // Add filter parameters if they exist
     if (condition) queryParams.push(`conditions=${encodeURIComponent(condition)}`);
     if (sponsor) queryParams.push(`sponsors=${encodeURIComponent(sponsor)}`);
+    if (country) queryParams.push(`country=${encodeURIComponent(country)}`);
+    if (state) queryParams.push(`state=${encodeURIComponent(state)}`);
 
     // Add query parameters to endpoint
     if (queryParams.length > 0) {
@@ -1152,8 +1156,8 @@ const Mapbox = ({
         <button
           onClick={loadingState.isAreaSearchLoading ? undefined : handleSearchArea}
           disabled={loadingState.isAreaSearchLoading}
-          className="absolute top-20 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
-            px-4 py-2 rounded-full shadow-lg z-50 flex items-center space-x-2
+          className="absolute top-6 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
+            px-4 py-2 rounded-full shadow-lg z-10 flex items-center space-x-2
             transition-all duration-400 ease-in-out opacity-100 scale-100"
         >
           {loadingState.isAreaSearchLoading ? (

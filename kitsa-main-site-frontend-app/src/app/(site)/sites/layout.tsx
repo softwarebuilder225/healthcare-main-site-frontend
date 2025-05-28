@@ -63,16 +63,23 @@ export default function SiteFinderLayout({
   const [layerData, setLayerData] = useState<LayerData>({});
   const [layerFullData, setLayerFullData] = useState<LayerData>({});
 
+  // Available states for FilterMenu integration
+  const [availableConditions] = useState<string[]>([
+    "All", "Breast Cancer", "Diabetes"
+  ]);
+  const [availableSponsors] = useState<string[]>(["All"]);
+
   // Filter states - managed at parent level for synchronization
   const [openFilterSidebar, setOpenFilterSidebar] = useState<boolean>(false);
 
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [condition, setCondition] = useState<string>("");
-  const [sponsorFilter, setSponsorFilter] = useState<string>("");
-  const [locationFilterType, setLocationFilterType] = useState<
-    "city" | "state" | "zip"
-  >("state");
-  const [locationValue, setLocationValue] = useState<string>("");
+  const [sponsor, setSponsor] = useState<string>("");
+  const [country, setCountry] = useState<string>("");
+  const [state, setState] = useState<string>("");
+
+  console.log('**************', country, condition, sponsor, state);
+  const [currentView, setCurrentView] = useState<'map' | 'list'>('map'); // Track current view
 
   // NLQ search loading state
   const [isNlqSearchLoading, setIsNlqSearchLoading] = useState<boolean>(false);
@@ -121,28 +128,27 @@ export default function SiteFinderLayout({
     // Get filter values from URL
     const conditionParam = params.get("condition");
     const sponsorParam = params.get("sponsor");
-    const locationTypeParam = params.get("location_type") as
-      | "city"
-      | "state"
-      | "zip"
-      | null;
-    const locationValueParam = params.get("location_value");
+    const countryParam = params.get("country");
+    const stateParam = params.get("state");
 
     if (conditionParam) {
       setCondition(conditionParam);
     }
 
     if (sponsorParam) {
-      setSponsorFilter(sponsorParam);
+      setSponsor(sponsorParam);
     }
 
-    if (locationTypeParam && locationValueParam) {
-      setLocationFilterType(locationTypeParam as "city" | "state" | "zip");
-      setLocationValue(locationValueParam);
+    if (countryParam) {
+      setCountry(countryParam);
+    }
+
+    if (stateParam) {
+      setState(stateParam);
     }
 
     // If any filter was applied, trigger the filter application
-    if (conditionParam || sponsorParam || locationValueParam) {
+    if (conditionParam || sponsorParam || stateParam) {
       console.log("Loaded filters from URL parameters");
       // Use a slight delay to ensure the state has been updated
       setTimeout(() => {
@@ -409,38 +415,46 @@ export default function SiteFinderLayout({
   }, []);
 
   // Add/modify this function to update URL with all filter parameters
-  const updateURLWithFilters = () => {
-    // Create a new URL object from the current location
-    const url = new URL(window.location.href);
+  const
 
-    // Update URL with condition if it exists
-    if (condition.trim()) {
-      url.searchParams.set("condition", condition);
-    } else {
-      url.searchParams.delete("condition");
-    }
+    updateURLWithFilters = () => {
+      // Create a new URL object from the current location
+      const url = new URL(window.location.href);
 
-    // Update URL with sponsor if it exists
-    if (sponsorFilter.trim()) {
-      url.searchParams.set("sponsor", sponsorFilter);
-    } else {
-      url.searchParams.delete("sponsor");
-    }
+      // Update URL with condition if it exists
+      if (condition.trim()) {
+        url.searchParams.set("condition", condition);
+      } else {
+        url.searchParams.delete("condition");
+      }
 
-    // Update URL with location information if it exists
-    if (locationValue.trim()) {
-      url.searchParams.set("location_type", locationFilterType);
-      url.searchParams.set("location_value", locationValue);
-    } else {
-      url.searchParams.delete("location_type");
-      url.searchParams.delete("location_value");
-    }
+      // Update URL with sponsor if it exists
+      if (sponsor.trim()) {
+        url.searchParams.set("sponsor", sponsor);
+      } else {
+        url.searchParams.delete("sponsor");
+      }
 
-    // Update browser history without reloading the page
-    window.history.replaceState({}, "", url.toString());
+      // Update URL with country if it exists
+      if (country.trim()) {
+        url.searchParams.set("country", country);
+      }
+      else {
+        url.searchParams.delete("country");
+      }
 
-    console.log("Updated URL with filters:", url.toString());
-  };
+      // Update URL with location information if it exists
+      if (state.trim()) {
+        url.searchParams.set("state", state);
+      } else {
+        url.searchParams.delete("state");
+      }
+
+      // Update browser history without reloading the page
+      window.history.replaceState({}, "", url.toString());
+
+      console.log("Updated URL with filters:", url.toString());
+    };
 
   // Modify the handleApplyFilters function to update URL parameters
   const handleApplyFilters = () => {
@@ -449,23 +463,17 @@ export default function SiteFinderLayout({
 
     // Add condition filter if provided
     if (condition.trim()) {
-      filterData.conditions = condition.trim();
+      filterData.condition = condition.trim();
     }
 
     // Add sponsor filter if provided
-    if (sponsorFilter.trim()) {
-      filterData.sponsors = sponsorFilter.trim();
+    if (sponsor.trim()) {
+      filterData.sponsor = sponsor.trim();
     }
 
     // Add location filter if provided
-    if (locationValue.trim()) {
-      if (locationFilterType === "city") {
-        filterData.city = locationValue.trim();
-      } else if (locationFilterType === "state") {
-        filterData.state = locationValue.trim();
-      } else if (locationFilterType === "zip") {
-        filterData.zip = locationValue.trim();
-      }
+    if (state.trim()) {
+      filterData.state = state.trim();
     }
 
     // Log the filters being applied
@@ -537,46 +545,38 @@ export default function SiteFinderLayout({
 
       const conditionParam = url.searchParams.get("condition") || "";
       const sponsorParam = url.searchParams.get("sponsor") || "";
-      const locationTypeParam =
-        (url.searchParams.get("location_type") as "city" | "state" | "zip") ||
-        "state";
-      const locationValueParam = url.searchParams.get("location_value") || "";
+      const countryParam = url.searchParams.get("country") || "";
+      const stateParam = url.searchParams.get("state") || "";
 
       if (conditionParam !== condition) {
         setCondition(conditionParam);
       }
 
-      if (sponsorParam !== sponsorFilter) {
-        setSponsorFilter(sponsorParam);
+      if (sponsorParam !== sponsor) {
+        setSponsor(sponsorParam);
       }
 
-      if (locationTypeParam && locationTypeParam !== locationFilterType) {
-        setLocationFilterType(locationTypeParam);
+      if (countryParam !== country) {
+        setCountry(countryParam);
       }
 
-      if (locationValueParam !== locationValue) {
-        setLocationValue(locationValueParam);
+      if (stateParam !== state) {
+        setState(stateParam);
       }
 
       // Only dispatch events for non-empty values to prevent clearing existing filters
       const filterData: any = {};
 
       if (conditionParam) {
-        filterData.conditions = conditionParam;
+        filterData.condition = conditionParam;
       }
 
       if (sponsorParam) {
-        filterData.sponsors = sponsorParam;
+        filterData.sponsor = sponsorParam;
       }
 
-      if (locationValueParam) {
-        if (locationTypeParam === "city") {
-          filterData.city = locationValueParam;
-        } else if (locationTypeParam === "state") {
-          filterData.state = locationValueParam;
-        } else if (locationTypeParam === "zip") {
-          filterData.zip = locationValueParam;
-        }
+      if (stateParam) {
+        filterData.state = stateParam;
       }
 
       // Apply filters to map view if any exist
@@ -600,9 +600,9 @@ export default function SiteFinderLayout({
   }, [
     searchQuery,
     condition,
-    sponsorFilter,
-    locationFilterType,
-    locationValue,
+    sponsor,
+    country,
+    state,
   ]);
 
   // Add or update this useEffect to handle toggling between map and list views
@@ -659,9 +659,6 @@ export default function SiteFinderLayout({
         url.searchParams.delete("lng");
         url.searchParams.delete("lat");
         url.searchParams.delete("zoom");
-        url.searchParams.delete("z");
-        url.searchParams.delete("x");
-        url.searchParams.delete("y");
         url.searchParams.delete("west");
         url.searchParams.delete("south");
         url.searchParams.delete("east");
@@ -700,8 +697,41 @@ export default function SiteFinderLayout({
 
   const positionStyles = getPositionStyles();
 
+  const resetFilter = () => {
+    // Clear all filter fields
+    setCondition("");
+    setSponsor("");
+    setCountry("");
+    setState("");
+
+    // Clear URL parameters
+    const url = new URL(window.location.href);
+    url.searchParams.delete('condition');
+    url.searchParams.delete('sponsor');
+    url.searchParams.delete('country');
+    url.searchParams.delete('state');
+    url.searchParams.delete('west');
+    url.searchParams.delete('south');
+    url.searchParams.delete('east');
+    url.searchParams.delete('north');
+    window.history.replaceState({}, '', url.toString());
+
+    // Dispatch an event to clear all filters
+    window.dispatchEvent(new CustomEvent('filters-cleared'));
+  }
+
+  console.log("Rendering SiteFinderLayout with filters:#######", currentView)
+
   return (
-    <FilterBar showFilter={openFilterSidebar} setOpenFilterSidebar={setOpenFilterSidebar}>
+    <FilterBar showFilter={openFilterSidebar} setOpenFilterSidebar={setOpenFilterSidebar}
+      availableConditions={availableConditions} availableSponsors={availableSponsors}
+      selectedCondition={condition} selectedSponsor={sponsor}
+      selectedCountry={country} selectedState={state}
+      onConditionChange={setCondition} onSponsorChange={setSponsor}
+      onCountryChange={setCountry} onStateChange={setState}
+      onReset={resetFilter}
+      onApply={handleApplyFilters}
+    >
       {/* FilterMenu component with fixed position at the top and enhanced props */}
       <div
         className="w-full"
@@ -723,6 +753,8 @@ export default function SiteFinderLayout({
           isFiltersLoading={isFiltersLoading}
           openFilterSidebar={openFilterSidebar}
           setOpenFilterSidebar={setOpenFilterSidebar}
+          currentView={currentView}
+          setCurrentView={setCurrentView}
         />
       </div>
 
@@ -765,21 +797,21 @@ export default function SiteFinderLayout({
           <ListView
             searchQuery={searchQuery}
             condition={condition}
-            sponsorFilter={sponsorFilter}
-            locationFilterType={locationFilterType}
-            locationValue={locationValue}
+            sponsor={sponsor}
+            country={country}
+            state={state}
             setSearchQuery={setSearchQuery}
             setCondition={setCondition}
-            setSponsorFilter={setSponsorFilter}
-            setLocationFilterType={setLocationFilterType}
-            setLocationValue={setLocationValue}
+            setSponsor={setSponsor}
+            setCountry={setCountry}
+            setState={setState}
             mapBounds={mapBounds}
           />
         </div>
 
         {/* NLQFilter component with fixed position - updated for center alignment */}
         <div
-          className="fixed z-20 w-full max-w-screen-md mx-auto left-0 right-0"
+          className="absolute z-20 w-full max-w-screen-md mx-auto left-0 right-0"
           style={{
             top: "auto",
             bottom: isMobile ? "80px" : "100px",
