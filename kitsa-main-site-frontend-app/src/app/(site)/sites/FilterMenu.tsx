@@ -33,6 +33,8 @@ interface FilterMenuProps {
   layerControls?: any;
   filterMetadata?: any;
   isFiltersLoading?: boolean;
+  openFilterSidebar?: boolean;
+  setOpenFilterSidebar?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const CANCER_TYPES = [
@@ -52,7 +54,9 @@ const FilterMenu = ({
   setSelectedCancerType,
   layerControls,
   filterMetadata,
-  isFiltersLoading = false
+  isFiltersLoading = false,
+  openFilterSidebar,
+  setOpenFilterSidebar
 }: FilterMenuProps) => {
   // State to track filter panel visibility
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
@@ -64,7 +68,6 @@ const FilterMenu = ({
   const searchContainerRef = useRef<HTMLDivElement | null>(null);
 
   // State to track active layers (can be null for none selected)
-  const [activeMapLayer, setActiveMapLayer] = useState<string | null>("2015-2019-acs-counties");
   const [currentView, setCurrentView] = useState<'map' | 'list'>('map'); // Track current view
   const [isMounted, setIsMounted] = useState(false);
   const [geocoderInitialized, setGeocoderInitialized] = useState(false);
@@ -147,49 +150,6 @@ const FilterMenu = ({
     }),
   };
 
-  // Dark mode styles for Select
-  const darkSelectStyles = {
-    ...selectStyles,
-    control: (base: any) => ({
-      ...base,
-      backgroundColor: "#374151",
-      borderColor: "#4B5563",
-      borderRadius: "0.375rem",
-      minHeight: "38px",
-      boxShadow: "none",
-      "&:hover": {
-        borderColor: "#6B7280",
-      },
-    }),
-    menu: (base: any) => ({
-      ...base,
-      backgroundColor: "#374151",
-      zIndex: 9999,
-    }),
-    option: (base: any, state: any) => ({
-      ...base,
-      backgroundColor: state.isSelected
-        ? "#4B5563"
-        : state.isFocused
-          ? "#4B5563"
-          : "#374151",
-      color: state.isSelected ? "#F9FAFB" : "#D1D5DB",
-      "&:active": {
-        backgroundColor: "#4B5563",
-      },
-      fontSize: "0.875rem",
-      padding: "0.5rem 1rem",
-    }),
-    singleValue: (base: any) => ({
-      ...base,
-      color: "#F9FAFB",
-    }),
-    placeholder: (base: any) => ({
-      ...base,
-      color: "#9CA3AF",
-    }),
-  };
-
   // Add global styles for geocoder
   useEffect(() => {
     addGeocoderStyles();
@@ -224,37 +184,19 @@ const FilterMenu = ({
     // Don't toggle if loading
     if (isFiltersLoading) return;
 
-    setIsFiltersOpen(!isFiltersOpen);
+    // Only call setOpenFilterSidebar if it exists
+    if (setOpenFilterSidebar) {
+      setOpenFilterSidebar(prev => !prev);
+    }
+
+    // setIsFiltersOpen(!isFiltersOpen);
     setIsDataLayersOpen(false); // Close other dropdown
   };
 
   // Handle data layers toggle
   const toggleDataLayers = () => {
     setIsDataLayersOpen(!isDataLayersOpen);
-    setIsFiltersOpen(false); // Close other dropdown
-  };
-
-  // Update the handleLayerSelection function to support toggle behavior
-  const handleLayerSelection = (layerId: string) => {
-    let newActiveLayer: string | null;
-
-    if (activeMapLayer === layerId) {
-      // If clicking the same layer, unselect it
-      newActiveLayer = null;
-    } else {
-      // If clicking a different layer, select it
-      newActiveLayer = layerId;
-    }
-
-    setActiveMapLayer(newActiveLayer);
-
-    // Dispatch the toggle-layer event with the new state
-    window.dispatchEvent(new CustomEvent('toggle-layer', {
-      detail: {
-        layerId: layerId,
-        isActive: newActiveLayer === layerId
-      }
-    }));
+    // setIsFiltersOpen(false); // Close other dropdown
   };
 
   // ControlPanel layer toggle functionality
@@ -737,33 +679,6 @@ const FilterMenu = ({
 
   // Listen for layer changes from outside
   useEffect(() => {
-    const handleLayerChange = (event: any) => {
-      if (event.detail?.layerId !== undefined) {
-        if (event.detail?.isActive === false) {
-          setActiveMapLayer(null);
-        } else {
-          setActiveMapLayer(event.detail.layerId);
-        }
-      }
-    };
-
-    const handleLayerLoaded = (event: any) => {
-      if (event.detail?.layerId) {
-        setActiveMapLayer(event.detail.layerId);
-        console.log(`Layer ${event.detail.layerId} loaded successfully`);
-      }
-    };
-
-    const handleLayerToggled = (event: any) => {
-      if (event.detail?.layerId) {
-        if (event.detail?.visible === false) {
-          setActiveMapLayer(null);
-        } else {
-          setActiveMapLayer(event.detail.layerId);
-        }
-      }
-    };
-
     // Listen for external view changes to keep local state in sync
     const handleExternalViewChange = (event: any) => {
       if (event.detail?.view) {
@@ -771,15 +686,9 @@ const FilterMenu = ({
       }
     };
 
-    window.addEventListener('layer-changed', handleLayerChange);
-    window.addEventListener('layer-loaded', handleLayerLoaded);
-    window.addEventListener('layer-toggled', handleLayerToggled);
     window.addEventListener('external-view-change', handleExternalViewChange);
 
     return () => {
-      window.removeEventListener('layer-changed', handleLayerChange);
-      window.removeEventListener('layer-loaded', handleLayerLoaded);
-      window.removeEventListener('layer-toggled', handleLayerToggled);
       window.removeEventListener('external-view-change', handleExternalViewChange);
     };
   }, []);
@@ -824,142 +733,144 @@ const FilterMenu = ({
           {/* Left side - Filters and Map Layers */}
           <div className="flex items-center gap-2 md:gap-4">
             {/* Filters Button with Enhanced Functionality */}
-            <div ref={filterDropdownRef} className="relative">
-              <button
-                onClick={isFiltersLoading ? undefined : toggleFilters}
-                disabled={isFiltersLoading}
-                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                  } ${hasActiveFilters() ? "border-blue-500" : "border-gray-300"}`}
-                style={{
-                  height: "40px",
-                  paddingLeft: "12px",
-                  paddingRight: "12px",
-                  border: `1px solid ${hasActiveFilters() ? "#4B679F" : "#DDDDDD"}`,
-                  gap: "8px"
-                }}
-              >
-                {isFiltersLoading ? (
-                  <svg
-                    className="animate-spin h-4 w-4 text-blue-500"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                ) : (
-                  <Filter size={16} color={hasActiveFilters() ? "#4B679F" : "#4B679F"} />
-                )}
-                <span style={{
-                  fontWeight: 400,
-                  fontSize: "14px",
-                  color: "#4B679F"
-                }}>
-                  {isFiltersLoading ? "Filtering..." : "Filters"}
-                  {hasActiveFilters() && !isFiltersLoading && (
-                    <span className="ml-1 inline-flex items-center justify-center w-4 h-4 text-xs font-bold text-white bg-blue-500 rounded-full">
-                      {getActiveFiltersCount()}
-                    </span>
-                  )}
-                </span>
-              </button>
-
-              {/* Enhanced Filters Panel */}
-              {isFiltersOpen && isMounted && createPortal(
-                <div
-                  className="fixed bg-white"
+            {!openFilterSidebar && (
+              <div ref={filterDropdownRef} className="relative">
+                <button
+                  onClick={isFiltersLoading ? undefined : toggleFilters}
+                  disabled={isFiltersLoading}
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                    } ${hasActiveFilters() ? "border-blue-500" : "border-gray-300"}`}
                   style={{
-                    width: "256px",
-                    top: filterDropdownRef.current ?
-                      filterDropdownRef.current.getBoundingClientRect().bottom + 8 : 0,
-                    left: filterDropdownRef.current ?
-                      filterDropdownRef.current.getBoundingClientRect().left : 0,
-                    borderRadius: "16px",
-                    boxShadow: "0px 1px 2px 0px #0000000F, 0px 1px 3px 0px #0000001A",
-                    border: "1px solid #DDDDDD",
-                    padding: "12px",
-                    fontFamily: "Inter, sans-serif",
-                    overflow: "hidden",
-                    zIndex: 1000
+                    height: "40px",
+                    paddingLeft: "12px",
+                    paddingRight: "12px",
+                    border: `1px solid ${hasActiveFilters() ? "#4B679F" : "#DDDDDD"}`,
+                    gap: "8px"
                   }}
                 >
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="text-sm font-semibold text-gray-700 px-2">
-                      Search Filters
-                    </h4>
-                    {hasActiveFilters() && (
-                      <span className="inline-flex items-center justify-center px-2 py-1 text-xs font-medium text-blue-600 bg-blue-100 rounded-full">
-                        {getActiveFiltersCount()} active
+                  {isFiltersLoading ? (
+                    <svg
+                      className="animate-spin h-4 w-4 text-blue-500"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                    >
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                  ) : (
+                    <Filter size={16} color={hasActiveFilters() ? "#4B679F" : "#4B679F"} />
+                  )}
+                  <span style={{
+                    fontWeight: 400,
+                    fontSize: "14px",
+                    color: "#4B679F"
+                  }}>
+                    {isFiltersLoading ? "Filtering..." : "Filters"}
+                    {hasActiveFilters() && !isFiltersLoading && (
+                      <span className="ml-1 inline-flex items-center justify-center w-4 h-4 text-xs font-bold text-white bg-blue-500 rounded-full">
+                        {getActiveFiltersCount()}
                       </span>
                     )}
-                  </div>
+                  </span>
+                </button>
 
-                  {/* Condition Input */}
-                  <div className="mb-3">
-                    <label className="block text-xs text-gray-600 mb-1 px-2">
-                      Medical Condition
-                    </label>
-                    <input
-                      type="text"
-                      value={condition}
-                      onChange={(e) => setCondition(e.target.value)}
-                      placeholder="e.g. Breast Cancer, Diabetes"
-                      className="w-full bg-white border border-gray-300 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all"
-                    />
-                  </div>
+                {/* Enhanced Filters Panel */}
+                {isFiltersOpen && isMounted && createPortal(
+                  <div
+                    className="fixed bg-white"
+                    style={{
+                      width: "256px",
+                      top: filterDropdownRef.current ?
+                        filterDropdownRef.current.getBoundingClientRect().bottom + 8 : 0,
+                      left: filterDropdownRef.current ?
+                        filterDropdownRef.current.getBoundingClientRect().left : 0,
+                      borderRadius: "16px",
+                      boxShadow: "0px 1px 2px 0px #0000000F, 0px 1px 3px 0px #0000001A",
+                      border: "1px solid #DDDDDD",
+                      padding: "12px",
+                      fontFamily: "Inter, sans-serif",
+                      overflow: "hidden",
+                      zIndex: 1000
+                    }}
+                  >
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="text-sm font-semibold text-gray-700 px-2">
+                        Search Filters
+                      </h4>
+                      {hasActiveFilters() && (
+                        <span className="inline-flex items-center justify-center px-2 py-1 text-xs font-medium text-blue-600 bg-blue-100 rounded-full">
+                          {getActiveFiltersCount()} active
+                        </span>
+                      )}
+                    </div>
 
-                  {/* Sponsor Input */}
-                  <div className="mb-4">
-                    <label className="block text-xs text-gray-600 mb-1 px-2">
-                      Sponsor
-                    </label>
-                    <input
-                      type="text"
-                      value={sponsor}
-                      onChange={(e) => setSponsor(e.target.value)}
-                      placeholder="e.g. Pfizer, NIH"
-                      className="w-full bg-white border border-gray-300 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all"
-                    />
-                  </div>
+                    {/* Condition Input */}
+                    <div className="mb-3">
+                      <label className="block text-xs text-gray-600 mb-1 px-2">
+                        Medical Condition
+                      </label>
+                      <input
+                        type="text"
+                        value={condition}
+                        onChange={(e) => setCondition(e.target.value)}
+                        placeholder="e.g. Breast Cancer, Diabetes"
+                        className="w-full bg-white border border-gray-300 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                      />
+                    </div>
 
-                  {/* Filter Action Buttons */}
-                  <div className="flex gap-2 mt-4">
-                    <button
-                      onClick={clearFilter}
-                      className="py-2 px-4 rounded-[10px] text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 border border-gray-300 transition-colors duration-300"
-                      disabled={isFiltersLoading}
-                      style={{
-                        width: '110px',
-                        height: '38px'
-                      }}
-                    >
-                      Clear Filter
-                    </button>
-                    <button
-                      onClick={applyFilter}
-                      disabled={isFiltersLoading}
-                      className="py-2 px-4 border border-transparent rounded-[10px] text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors duration-300"
-                      style={{
-                        width: '110px',
-                        height: '38px'
-                      }}
-                    >
-                      <div className="flex items-center justify-center gap-2 w-full">
-                        {isFiltersLoading && (
-                          <svg className="animate-spin h-4 w-4 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                          </svg>
-                        )}
-                        <span className="truncate">{isFiltersLoading ? "Applying..." : "Apply Filter"}</span>
-                      </div>
-                    </button>
-                  </div>
-                </div>,
-                document.body
-              )}
-            </div>
+                    {/* Sponsor Input */}
+                    <div className="mb-4">
+                      <label className="block text-xs text-gray-600 mb-1 px-2">
+                        Sponsor
+                      </label>
+                      <input
+                        type="text"
+                        value={sponsor}
+                        onChange={(e) => setSponsor(e.target.value)}
+                        placeholder="e.g. Pfizer, NIH"
+                        className="w-full bg-white border border-gray-300 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                      />
+                    </div>
+
+                    {/* Filter Action Buttons */}
+                    <div className="flex gap-2 mt-4">
+                      <button
+                        onClick={clearFilter}
+                        className="py-2 px-4 rounded-[10px] text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 border border-gray-300 transition-colors duration-300"
+                        disabled={isFiltersLoading}
+                        style={{
+                          width: '110px',
+                          height: '38px'
+                        }}
+                      >
+                        Clear Filter
+                      </button>
+                      <button
+                        onClick={applyFilter}
+                        disabled={isFiltersLoading}
+                        className="py-2 px-4 border border-transparent rounded-[10px] text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors duration-300"
+                        style={{
+                          width: '110px',
+                          height: '38px'
+                        }}
+                      >
+                        <div className="flex items-center justify-center gap-2 w-full">
+                          {isFiltersLoading && (
+                            <svg className="animate-spin h-4 w-4 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                          )}
+                          <span className="truncate">{isFiltersLoading ? "Applying..." : "Apply Filter"}</span>
+                        </div>
+                      </button>
+                    </div>
+                  </div>,
+                  document.body
+                )}
+              </div>
+            )}
 
             {/* Enhanced Map Layers Dropdown */}
             <div ref={dataLayersDropdownRef} className="relative">
@@ -1035,8 +946,8 @@ const FilterMenu = ({
                             <div className="flex items-center justify-center relative">
                               <div
                                 className={`flex items-center justify-center transition-colors ${selectedLayer === layer.id
-                                    ? "border-blue-500 bg-white"
-                                    : "border-gray-300"
+                                  ? "border-blue-500 bg-white"
+                                  : "border-gray-300"
                                   }`}
                                 style={{
                                   width: "18px",

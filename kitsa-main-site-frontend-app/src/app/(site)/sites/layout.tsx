@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useState, useEffect, useRef, ReactNode } from "react";
 import Loader from "@/components/Common/Loader";
 import { LayerData } from "@/types/sitefinder";
+import FilterBar from "./FilterSidebar";
 import InfoPanel from "./InfoPanel";
 import NLQFilter from "./NLQFilter";
 import ListView from "./ListView";
@@ -63,6 +64,8 @@ export default function SiteFinderLayout({
   const [layerFullData, setLayerFullData] = useState<LayerData>({});
 
   // Filter states - managed at parent level for synchronization
+  const [openFilterSidebar, setOpenFilterSidebar] = useState<boolean>(false);
+
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [condition, setCondition] = useState<string>("");
   const [sponsorFilter, setSponsorFilter] = useState<string>("");
@@ -380,7 +383,6 @@ export default function SiteFinderLayout({
     const filterMenuHeight = isMobile ? "64px" : "72px";
 
     return {
-      top: `calc(${headerHeight} + ${filterMenuHeight})`, // Position map beneath FilterMenu
       height: `calc(100vh - ${headerHeight} - ${filterMenuHeight})`, // Adjust map height
     };
   };
@@ -699,12 +701,11 @@ export default function SiteFinderLayout({
   const positionStyles = getPositionStyles();
 
   return (
-    <>
+    <FilterBar showFilter={openFilterSidebar} setOpenFilterSidebar={setOpenFilterSidebar}>
       {/* FilterMenu component with fixed position at the top and enhanced props */}
       <div
-        className="fixed z-20 w-full"
+        className="w-full"
         style={{
-          top: isMobile ? "44px" : "64px", // Position right after header
           height: "72px", // Fixed height as specified
         }}
       >
@@ -720,14 +721,16 @@ export default function SiteFinderLayout({
           layerControls={layerControls}
           filterMetadata={filterMetadata}
           isFiltersLoading={isFiltersLoading}
+          openFilterSidebar={openFilterSidebar}
+          setOpenFilterSidebar={setOpenFilterSidebar}
         />
       </div>
 
-      <div className="relative h-full w-full">
+      <div className="relative">
         {/* Render Mapbox - position adjusted to be below FilterMenu */}
         {mapReady && (
           <div
-            className="absolute inset-0 z-20"
+            className=""
             aria-labelledby="map-title"
             role="application"
             style={positionStyles} // This now accounts for FilterMenu height
@@ -749,7 +752,7 @@ export default function SiteFinderLayout({
 
         {/* List View Modal with immediate animation */}
         <div
-          className={`fixed inset-0 z-30 bg-white dark:bg-gray-800 list-modal ${showListModal ? "list-open" : "list-closed"
+          className={`absolute left-0 right-0 top-0 z-30 bg-white dark:bg-gray-800 list-modal ${showListModal ? "list-open" : "list-closed"
             }`}
           style={{
             ...positionStyles,
@@ -894,6 +897,6 @@ export default function SiteFinderLayout({
       `}</style>
         {children}
       </div>
-    </>
+    </FilterBar>
   );
 }

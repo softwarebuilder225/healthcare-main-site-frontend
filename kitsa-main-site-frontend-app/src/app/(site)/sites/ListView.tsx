@@ -875,53 +875,12 @@ function ListView({
   // Add a function to handle opening the modal
   const handleViewSiteDetails = (site: any) => {
     router.push(`${pathname}/${site.profile_id || site.id}`)
-
-    // // Use {base_url}/site_finder?id={profile_id}
-    // // Update URL with profile_id
-    // const profileId = site.profile_id || site.id;
-    // const url = new URL(window.location.href);
-    // url.searchParams.set("id", String(profileId));
-
-    // // Update URL without page reload
-    // window.history.replaceState({}, "", url.toString());
   };
 
   return (
     <div className="flex flex-col md:flex-row justify-center mx-auto p-0 md:p-4 bg-gray-100 h-full">
-      {/* Mobile Filter Toggle Button */}
-      <div className="md:hidden w-full mb-4 z-50">
-        <button
-          onClick={() => setShowMobileFilters(!showMobileFilters)}
-          className="w-full py-2 px-4 bg-white rounded-[10px] border border-gray-300 shadow-sm flex justify-between items-center"
-        >
-          <span className="text-gray-700 font-medium">Filters</span>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className={`h-5 w-5 text-gray-500 transform transition-transform ${showMobileFilters ? "rotate-180" : ""
-              }`}
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M19 9l-7 7-7-7"
-            />
-          </svg>
-        </button>
-
-        {/* Mobile Filters Panel */}
-        {showMobileFilters && (
-          <div className="w-full bg-white rounded-[10px] p-4 mt-2 shadow-md">
-            {renderFilterContent()}
-          </div>
-        )}
-      </div>
-
       {/* Left sidebar - Hidden on mobile */}
-      <div className="hidden md:block w-80 bg-white rounded-[10px] p-4 flex flex-col space-y-4">
+      <div className="hidden w-80 bg-white rounded-[10px] p-4 flex flex-col space-y-4">
         {renderFilterContent()}
       </div>
 
