@@ -8,9 +8,7 @@ Sentry.init({
   dsn: "https://770cdfca995d41dd317fa2424eb72cd6@o4507149644464128.ingest.us.sentry.io/4509275540291584",
 
   // Add optional integrations for additional features
-  integrations: [
-    Sentry.replayIntegration(),
-  ],
+  integrations: [Sentry.replayIntegration()],
 
   // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
   tracesSampleRate: 1,
@@ -25,6 +23,7 @@ Sentry.init({
 
   // Setting this option to true will print useful information to the console while you're setting up Sentry.
   debug: false,
+  enabled: process.env.NODE_ENV === "production", // Only enable in production
 });
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
