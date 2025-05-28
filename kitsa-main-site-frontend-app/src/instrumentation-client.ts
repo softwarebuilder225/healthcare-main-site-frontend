@@ -23,7 +23,7 @@ Sentry.init({
 
   // Setting this option to true will print useful information to the console while you're setting up Sentry.
   debug: process.env.NODE_ENV === "development", // Enable debug in development
-  enabled: process.env.LOCALHOST !== "true", // Disable in localhost, enable in both development and production
+  enabled: process.env.NODE_ENV === "production",
 });
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

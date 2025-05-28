@@ -120,22 +120,10 @@ export async function GET(
       responseHeaders.set("Content-Encoding", "identity");
     }
 
-    // Set appropriate caching headers based on forceRefresh flag
-    if (targetPath.endsWith(".pbf")) {
-      if (forceRefresh === "true") {
-        // Don't cache when force refreshing
-        responseHeaders.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-        responseHeaders.set("Pragma", "no-cache");
-      } else {
-        // Enable caching for 1 hour (3600 seconds) in normal mode
-        responseHeaders.set("Cache-Control", "public, max-age=3600");
-      }
-    } else {
-      // Don't cache API responses
-      responseHeaders.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-      responseHeaders.set("Pragma", "no-cache");
-      responseHeaders.set("Expires", "0");
-    }
+    // Always prevent caching for all responses
+    responseHeaders.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    responseHeaders.set("Pragma", "no-cache");
+    responseHeaders.set("Expires", "0");
 
     // Set the content length
     responseHeaders.set("Content-Length", data.byteLength.toString());

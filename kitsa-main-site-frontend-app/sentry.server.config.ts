@@ -12,5 +12,5 @@ Sentry.init({
 
   environment: process.env.NODE_ENV || "development",
   debug: process.env.NODE_ENV === "development", // Enable debug in development
-  enabled: process.env.LOCALHOST !== "true", // Disable in localhost, enable in both development and production
+  enabled: process.env.NODE_ENV === "production",
 });

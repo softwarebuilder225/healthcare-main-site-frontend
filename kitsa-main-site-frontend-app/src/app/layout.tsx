@@ -1,7 +1,7 @@
 import { Inter } from "next/font/google";
 import "@fontsource/inter";
 import type { Viewport, Metadata } from "next";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
 
 import "react-toastify/dist/ReactToastify.css";
 import "./globals.css";
@@ -52,7 +52,10 @@ export default function RootLayout({
         </ClientProviders>
 
         {process.env.NODE_ENV === "production" && (
-          <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GAID || ""} />
+          <>
+            <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GAID || ""} />
+            <GoogleTagManager gtmId={process.env.NEXT_PUBLIC_GTM_ID || ""} />
+          </>
         )}
       </body>
     </html>
