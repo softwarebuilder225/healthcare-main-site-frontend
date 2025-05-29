@@ -68,7 +68,7 @@ export default function SavedSitesPage() {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [selectedSiteId, setSelectedSiteId] = useState<string | number | null>(null);
   const [selectedSiteName, setSelectedSiteName] = useState<string>("");
-  const [selectedSiteData, setSelectedSiteData] = useState<any>({});
+  // const [selectedSiteData, setSelectedSiteData] = useState<any>({});
 
   // Effect to handle click outside
   useEffect(() => {
@@ -205,9 +205,11 @@ export default function SavedSitesPage() {
 
         // Update pagination state
         if (result.data.pagination) {
-          setTotalPages(result.data.pagination.total_pages || 1);
-          setCurrentPage(result.data.pagination.current_page || 0);
-          setTotalSites(result.data.pagination.total_sites || 0);
+          const pagination = result.data.pagination || {};
+          setTotalSites(pagination.total_items ?? result.data.total ?? 0);
+          setTotalPages(pagination.total_pages ?? result.data.total_pages ?? 1);
+          setCurrentPage(pagination.current_page ?? result.data.page ?? 0);
+          setPageSize(pagination.page_size ?? pageSize);
         }
       } else {
         setSavedSites([]);
@@ -373,16 +375,16 @@ export default function SavedSitesPage() {
   const handleViewSiteDetails = (site: SiteProps) => {
     setSelectedSiteId(site.profile_id || site.id || null);
     setSelectedSiteName(site.name);
-    setSelectedSiteData({
-      profile_id: site.profile_id || site.id,
-      // Add any other data you want to pass to the modal
-      name: site.name,
-      // Use location data if available
-      city: site.city,
-      state: site.state,
-      zip: site.zip,
-      location: site.location,
-    });
+    // setSelectedSiteData({
+    //   profile_id: site.profile_id || site.id,
+    //   // Add any other data you want to pass to the modal
+    //   name: site.name,
+    //   // Use location data if available
+    //   city: site.city,
+    //   state: site.state,
+    //   zip: site.zip,
+    //   location: site.location,
+    // });
     setIsModalOpen(true);
   };
 
