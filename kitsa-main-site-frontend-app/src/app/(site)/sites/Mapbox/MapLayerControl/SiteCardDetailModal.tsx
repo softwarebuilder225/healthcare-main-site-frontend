@@ -399,36 +399,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           ) : error ? (
             <div className="flex-1 flex items-center justify-center p-10 h-full">
               <div className="text-center p-8 max-w-md">
-                <Icon
-                  icon="tabler:alert-triangle"
-                  width="48"
-                  height="48"
-                  className="text-red-500 mx-auto mb-4"
-                />
-                <h3 className="text-lg font-medium text-red-800 mb-2">
-                  Error Loading Data
+                <h3 className="text-lg font-medium text-secondary-800 mb-2">
+                  Site Details Not Available
                 </h3>
-                <p className="text-gray-600 mb-4">{error}</p>
-                <div className="flex justify-center gap-3">
-                  <button
-                    onClick={() => {
-                      // Reset error and retry fetching data
-                      setError(null);
-
-                      // Call fetchSiteDetails again with current parameters
-                      const profileId = facilityId;
-                      if (profileId) {
-                        fetchSiteDetails(
-                          profileId,
-                          currentTrialPage,
-                          trialPageSize
-                        );
-                      }
-                    }}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-                  >
-                    Retry
-                  </button>
+                {/* <p className="text-gray-600 mb-4">{error}</p> */}
+                <div className="flex justify-center gap-3 mt-8">
                   <button
                     onClick={onClose}
                     className="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50"

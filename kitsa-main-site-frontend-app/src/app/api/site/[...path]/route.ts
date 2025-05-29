@@ -72,7 +72,8 @@ export async function GET(
       method: "GET",
       headers,
       // Enable caching for vector tiles, but respect forceRefresh flag
-      cache: forceRefresh === "true" ? "no-cache" : "force-cache",
+      // cache: forceRefresh === "true" ? "no-cache" : "force-cache",
+      cache: "no-cache",
     };
 
     // Make the fetch request to the backend

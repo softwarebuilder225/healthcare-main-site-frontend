@@ -66,7 +66,7 @@ function ListView({
   // Add pagination state variables
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [totalPages, setTotalPages] = useState<number>(1);
-  const [pageSize, setPageSize] = useState<number>(20);
+  const [pageSize, setPageSize] = useState<number>(10);
   const [totalSites, setTotalSites] = useState<number>(0);
 
   // Add expandedCards state to the component
@@ -446,9 +446,12 @@ function ListView({
         setSites(result.data.sites);
 
         // Save pagination info for later use
-        setTotalSites(result.data.total || 0);
-        setTotalPages(result.data.total_pages || 1);
-        setCurrentPage(result.data.page || 0);
+        const pagination = result.data.pagination || {};
+        setTotalSites(pagination.total_items ?? result.data.total ?? 0);
+        setTotalPages(pagination.total_pages ?? result.data.total_pages ?? 1);
+        setCurrentPage(pagination.current_page ?? result.data.page ?? 0);
+        setPageSize(pagination.page_size ?? pageSize);
+
         setFilterMetadata(result.data.filters);
       } else {
         // Handle error in response
