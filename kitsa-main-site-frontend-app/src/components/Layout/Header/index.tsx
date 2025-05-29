@@ -31,6 +31,17 @@ import { Icon } from "@iconify/react/dist/iconify.js";
 
 const Header: React.FC = () => {
   const { isAuthenticated, user, logout } = useAuth();
+
+  // **** Authorization Temporary Logic for Site Agent ****
+  // AuthorizedDemoUsers are having these email (rohit@kitsa.com, ajay@kitsa.com, rohit.banga@gmail.com, ajay@nyamati.org, ajay.nyamati@gmail.com)
+  const isAuthorizedDemoUser = isAuthenticated && (user?.email === "rohit@kitsa.com" || user?.email === "ajay@kitsa.com" || user?.email === "rohit.banga@gmail.com" || user?.email === "ajay@nyamati.org" || user?.email === "ajay.nyamati@gmail.com" || user?.email === "fulai+1@kitsa.ai");
+  const filteredSiteFinderHeaderMenuData = isAuthorizedDemoUser
+    ? siteFinderHeaderMenuData
+    : siteFinderHeaderMenuData.filter(item => item.id !== "site-agent");
+  const filteredHeaderAuthMenuData = isAuthorizedDemoUser
+    ? headerAuthMenuData
+    : headerAuthMenuData.filter(item => item.id !== "site-agent");
+
   const router = useRouter();
   const [isSignInOpen, setIsSignInOpen] = useState(false);
   const [isSignUpOpen, setIsSignUpOpen] = useState(false);
@@ -479,12 +490,21 @@ const Header: React.FC = () => {
                   <>
                     {isAuthenticated && (
                       <>
-                        {siteFinderHeaderMenuData.map(
-                          (item: HeaderItem, index: number) => (
-                            <HeaderLink key={index} item={item} />
-                          )
-                        )}
-                      </>
+                      {/* TEMPORARY: Use filteredSiteFinderHeaderMenuData for demo user logic */}
+                      {filteredSiteFinderHeaderMenuData.map(
+                        (item: HeaderItem, index: number) => (
+                          <HeaderLink key={index} item={item} />
+                        )
+                      )}
+                      {/* FUTURE: Use original code below */}
+                      {/*
+                      {siteFinderHeaderMenuData.map(
+                        (item: HeaderItem, index: number) => (
+                          <HeaderLink key={index} item={item} />
+                        )
+                      )}
+                      */}
+                    </>
                     )}
                   </>
                 )}
@@ -663,6 +683,15 @@ const Header: React.FC = () => {
           ))}
           {isAuthenticated ? (
             <>
+              {filteredHeaderAuthMenuData.map((item: HeaderItem, index: number) => (
+                <MobileHeaderLink
+                  key={index}
+                  item={item}
+                  closeMenu={() => setNavbarOpen(false)}
+                />
+              ))}
+              {/* FUTURE: Use original code below */
+              /*
               {headerAuthMenuData.map((item: HeaderItem, index: number) => (
                 <MobileHeaderLink
                   key={index}
@@ -670,6 +699,7 @@ const Header: React.FC = () => {
                   closeMenu={() => setNavbarOpen(false)}
                 />
               ))}
+              */}
               <div className="mt-4 px-3 w-full">
                 <button
                   className="text-button text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 rounded-lg h-8 w-full flex items-center justify-center px-3.5 transition-all duration-500 ease-in-out"

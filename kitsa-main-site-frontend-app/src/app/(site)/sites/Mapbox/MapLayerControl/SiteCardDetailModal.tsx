@@ -272,13 +272,13 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     {
       label: "Site Details",
       href: "#site-details",
-      title: "Site Details",
+      id: "site-details",
       path: "#site-details",
     },
     {
       label: "Trials",
       href: "#trials",
-      title: "Trials",
+      id: "trials",
       path: "#trials",
     },
     // Commenting out these sections as requested
