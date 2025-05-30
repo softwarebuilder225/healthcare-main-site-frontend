@@ -43,6 +43,7 @@
     "react-select-country-list": "^2.2.3",
     "react-slick": "^0.30.2",
     "react-toastify": "^11.0.5",
+    "react-type-animation": "^3.2.0",
     "remark": "^15.0.1",
     "remark-html": "^16.0.1",
     "slick-carousel": "^1.8.1"

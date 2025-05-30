@@ -3,6 +3,7 @@ import Image from "next/image";
 import RequireAuth from "@/components/Contexts/RequireAuth";
 import { useAuth } from "@/components/Contexts/AuthContext";
 import { useState, useRef, useEffect } from "react";
+import { TypeAnimation } from 'react-type-animation';
 
 // Define the data structure types
 interface ListItem {
@@ -55,7 +56,7 @@ interface ChatMessage {
   response: ResponseItem[];
   isUser: boolean;
   timestamp: Date;
-  typingComplete?: boolean; // Track if typing animation is complete
+  showTyping?: boolean; // Flag to control when to show typing animation
 }
 
 type ConversationStep =
@@ -75,10 +76,7 @@ export default function SiteAgentPage() {
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
   const [conversationStep, setConversationStep] = useState<ConversationStep>("initial");
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const [typingMessageIndex, setTypingMessageIndex] = useState<number | null>(null);
-  const [typingItemIndex, setTypingItemIndex] = useState<number>(0);
-  const [typingText, setTypingText] = useState<string>("");
-  const [isTyping, setIsTyping] = useState(false);
+  const [typingComplete, setTypingComplete] = useState<{ [key: number]: boolean }>({});
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -94,86 +92,39 @@ export default function SiteAgentPage() {
         ],
         isUser: false,
         timestamp: new Date(),
-        typingComplete: false
+        showTyping: true
       };
       setChatHistory([initialMessage]);
       setConversationStep("waiting_for_file");
-
-      // Start typing animation for the initial message with a small delay for the dots to show
-      setTimeout(() => startTypingAnimation(0), 800);
     }
   }, [chatHistory.length]);
 
-  // Typing animation function
-  const startTypingAnimation = (messageIndex: number) => {
-    setTypingMessageIndex(messageIndex);
-    setTypingItemIndex(0);
-    setTypingText("");
-    setIsTyping(true);
-  };
-
-  // Handle typing animation
+  // Handle typing completion timing
   useEffect(() => {
-    if (!isTyping || typingMessageIndex === null) return;
+    const timers: NodeJS.Timeout[] = [];
 
-    const currentMessage = chatHistory[typingMessageIndex];
-    if (!currentMessage || currentMessage.isUser) return;
+    chatHistory.forEach((message, messageIndex) => {
+      if (message.showTyping && !typingComplete[messageIndex]) {
+        const textItems = message.response.filter(item => typeof item === "string") as string[];
+        const fullText = textItems.join('\n\n');
+        const textLength = fullText.length;
+        const typingDuration = Math.max(3000, textLength * 25); // At least 3 seconds, or based on text length
 
-    const currentItem = currentMessage.response[typingItemIndex];
-    if (!currentItem || typeof currentItem !== "string") {
-      // Move to next item or finish typing
-      if (typingItemIndex < currentMessage.response.length - 1) {
-        setTimeout(() => {
-          setTypingItemIndex(prev => prev + 1);
-          setTypingText("");
-        }, 300); // Brief pause between items
-      } else {
-        // Mark typing as complete for this message
-        setChatHistory(prev => {
-          const newHistory = [...prev];
-          newHistory[typingMessageIndex].typingComplete = true;
-          return newHistory;
-        });
-        setIsTyping(false);
-        setTypingMessageIndex(null);
-        setTypingItemIndex(0);
-        setTypingText("");
+        const timer = setTimeout(() => {
+          setTypingComplete(prev => ({
+            ...prev,
+            [messageIndex]: true
+          }));
+        }, typingDuration);
+
+        timers.push(timer);
       }
-      return;
-    }
+    });
 
-    const fullText = currentItem;
-    const currentLength = typingText.length;
-
-    if (currentLength < fullText.length) {
-      const timer = setTimeout(() => {
-        setTypingText(fullText.substring(0, currentLength + 1));
-      }, 30); // Typing speed
-
-      return () => clearTimeout(timer);
-    } else {
-      // Current text is complete, move to next item after a brief pause
-      const timer = setTimeout(() => {
-        if (typingItemIndex < currentMessage.response.length - 1) {
-          setTypingItemIndex(prev => prev + 1);
-          setTypingText("");
-        } else {
-          // Mark typing as complete for this message
-          setChatHistory(prev => {
-            const newHistory = [...prev];
-            newHistory[typingMessageIndex].typingComplete = true;
-            return newHistory;
-          });
-          setIsTyping(false);
-          setTypingMessageIndex(null);
-          setTypingItemIndex(0);
-          setTypingText("");
-        }
-      }, 800); // Longer pause after completing an item
-
-      return () => clearTimeout(timer);
-    }
-  }, [isTyping, typingMessageIndex, typingItemIndex, typingText, chatHistory]);
+    return () => {
+      timers.forEach(timer => clearTimeout(timer));
+    };
+  }, [chatHistory, typingComplete]);
 
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
@@ -200,8 +151,7 @@ export default function SiteAgentPage() {
         query: "",
         response: [{ type: "loading", message: "Analyzing your protocol..." }],
         isUser: false,
-        timestamp: new Date(),
-        typingComplete: true
+        timestamp: new Date()
       };
 
       setChatHistory(prev => [...prev, userMessage, thinkingMessage]);
@@ -221,14 +171,12 @@ export default function SiteAgentPage() {
           ],
           isUser: false,
           timestamp: new Date(),
-          typingComplete: false
+          showTyping: true
         };
 
         setChatHistory(prev => {
           // Replace thinking message with actual response
           const newHistory = [...prev.slice(0, -1), agentMessage];
-          // Start typing animation for the agent message
-          setTimeout(() => startTypingAnimation(newHistory.length - 1), 100);
           return newHistory;
         });
         setConversationStep("waiting_for_demographic");
@@ -264,8 +212,7 @@ export default function SiteAgentPage() {
       query: "",
       response: [{ type: "loading", message: thinkingText }],
       isUser: false,
-      timestamp: new Date(),
-      typingComplete: true
+      timestamp: new Date()
     };
 
     setChatHistory(prev => [...prev, userMessage, thinkingMessage]);
@@ -297,15 +244,10 @@ export default function SiteAgentPage() {
           ],
           isUser: false,
           timestamp: new Date(),
-          typingComplete: false
+          showTyping: true
         };
 
-        setChatHistory(prev => {
-          const newHistory = [...prev, agentMessage];
-          // Start typing animation for the new message
-          setTimeout(() => startTypingAnimation(newHistory.length - 1), 100);
-          return newHistory;
-        });
+        setChatHistory(prev => [...prev, agentMessage]);
         setConversationStep("processing");
 
         // Simulate processing time and then update the same message
@@ -323,11 +265,11 @@ export default function SiteAgentPage() {
                 "The strategy includes site recommendations, diversity metrics, and recruitment strategies specifically designed to enhance African American participation.",
                 {
                   type: "document",
-                  fileName: "Site Selection Strategy Document.docx",
+                  fileName: "ITI-1284 - Site Selection Strategy Document.docx",
                   fileSize: "2.4 MB"
                 }
               ],
-              typingComplete: true // Mark as complete since we're replacing the content
+              showTyping: false // Don't animate this update
             };
             return updatedHistory;
           });
@@ -345,32 +287,60 @@ export default function SiteAgentPage() {
                 type: "site_list",
                 sites: [
                   {
-                    name: "Abbott Northwestern Hospital Allina Health",
-                    address: "Minneapolis, Minnesota, 55407",
-                    activeTrials: 1,
-                    pastTrials: 1,
-                    profileId: "abbott-northwes-minneapoli-minnesota-f47790"
+                    name: "Care Access - Fayetteville",
+                    address: "Fayetteville, North Carolina, 28314",
+                    activeTrials: 2,
+                    pastTrials: 5,
+                    profileId: "care-access-f-fayettevil-north-carolina-234eb1"
                   },
                   {
-                    name: "ACE Hospital and Research Centre",
-                    address: "Pune, Maharashtra, 411004",
+                    name: "Axsome Study Site",
+                    address: "Richmond, Virginia, 23235",
                     activeTrials: 0,
                     pastTrials: 1,
-                    profileId: "ace-hospital-an-pune-maharashtra-c8b94c"
+                    profileId: "axsome-study-si-richmond-virginia-d94ea7"
                   },
                   {
-                    name: "ABT-3BNC117_201 Investigational Site",
-                    address: "San Francisco, California, 94115",
-                    activeTrials: 1,
-                    pastTrials: 1,
-                    profileId: "abt-3bnc117-201-san-franci-california-f2ea33"
-                  },
-                  {
-                    name: "Academia of Women's Health & Endoscopic Surgery",
-                    address: "Atlanta, Georgia, 30328",
+                    name: "Center for Cognitive Medicine, Vanderbilt University Medical Center",
+                    address: "Nashville, Tennessee, 37212",
                     activeTrials: 0,
                     pastTrials: 1,
-                    profileId: "academia-of-wom-atlanta-georgia-7f07db"
+                    profileId: "center-for-cogn-nashville-tennessee-b79fd9"
+                  },
+                  {
+                    name: "Allegheny Health Network",
+                    address: "Pittsburgh, Pennsylvania, 15212",
+                    activeTrials: 19,
+                    pastTrials: 48,
+                    profileId: "allegheny-healt-pittsburgh-pennsylvania-82088c"
+                  },
+                  {
+                    name: "Accel Research Sites - Neurostudies",
+                    address: "Decatur, Georgia, 30030",
+                    activeTrials: 0,
+                    pastTrials: 4,
+                    profileId: "accel-research-decatur-georgia-fb39da"
+                  },
+                  {
+                    name: "ANI Neurology, PLLC, dba Alzheimer's Memory Center",
+                    address: "Charlotte, North Carolina, 28270",
+                    activeTrials: 0,
+                    pastTrials: 1,
+                    profileId: "ani-neurology-charlotte-north-carolina-dbc010"
+                  },
+                  {
+                    name: "Wasatch Clinical Research, LLC",
+                    address: "Salt Lake City, Utah, 84107",
+                    activeTrials: 1,
+                    pastTrials: 20,
+                    profileId: "wasatch-clinica-salt-lake--utah-537eef"
+                  },
+                  {
+                    name: "Via Christi Research",
+                    address: "Wichita, Kansas, 67214",
+                    activeTrials: 0,
+                    pastTrials: 5,
+                    profileId: "via-christi-res-wichita-kansas-ebe815"
                   }
                 ]
               },
@@ -378,14 +348,9 @@ export default function SiteAgentPage() {
             ],
             isUser: false,
             timestamp: new Date(),
-            typingComplete: false
+            showTyping: true
           };
-          setChatHistory(prev => {
-            const newHistory = [...prev, agentMessage];
-            // Start typing animation for the new message
-            setTimeout(() => startTypingAnimation(newHistory.length - 1), 100);
-            return newHistory;
-          });
+          setChatHistory(prev => [...prev, agentMessage]);
           setConversationStep("showing_sites");
         }
         break;
@@ -396,23 +361,18 @@ export default function SiteAgentPage() {
           response: ["I'm here to help with your site selection needs. How can I assist you further?"],
           isUser: false,
           timestamp: new Date(),
-          typingComplete: false
+          showTyping: true
         };
-        setChatHistory(prev => {
-          const newHistory = [...prev, agentMessage];
-          // Start typing animation for the new message
-          setTimeout(() => startTypingAnimation(newHistory.length - 1), 100);
-          return newHistory;
-        });
+        setChatHistory(prev => [...prev, agentMessage]);
         break;
     }
   };
 
   const handleDownloadDocument = () => {
-    // Download the actual docx file from public/data/Sample Strategy.docx
+    // Download the actual docx file from public/data/ITI-1284 - Site Selection Strategy Document.docx
     const element = document.createElement("a");
-    element.href = "/data/Sample%20Strategy.docx";
-    element.download = "Site Selection Strategy Document.docx";
+    element.href = "/data/ITI-1284 - Site Selection Strategy Document.docx";
+    element.download = "ITI-1284 - Site Selection Strategy Document.docx";
     document.body.appendChild(element);
     element.click();
     document.body.removeChild(element);
@@ -424,8 +384,7 @@ export default function SiteAgentPage() {
         query: "",
         response: [{ type: "loading", message: "Processing..." }],
         isUser: false,
-        timestamp: new Date(),
-        typingComplete: true
+        timestamp: new Date()
       };
 
       setChatHistory(prev => [...prev, thinkingMessage]);
@@ -442,14 +401,12 @@ export default function SiteAgentPage() {
           ],
           isUser: false,
           timestamp: new Date(),
-          typingComplete: false
+          showTyping: true
         };
 
         setChatHistory(prev => {
           // Replace thinking message with actual response
           const newHistory = [...prev.slice(0, -1), sitesQuestion];
-          // Start typing animation for the new message
-          setTimeout(() => startTypingAnimation(newHistory.length - 1), 100);
           return newHistory;
         });
         setConversationStep("waiting_for_sites_confirmation");
@@ -497,58 +454,46 @@ export default function SiteAgentPage() {
     }
   };
 
-  const renderResponseItem = (item: ResponseItem, index: number, messageIndex: number, isCurrentlyTyping: boolean, message: ChatMessage) => {
-    const isThisMessageTyping = isCurrentlyTyping && typingMessageIndex === messageIndex;
-
+  const renderResponseItem = (item: ResponseItem, index: number, message: ChatMessage, messageIndex: number) => {
     // Handle typing animation for text items
     if (typeof item === "string") {
-      // If typing is complete for this message, show the full text
-      if (message.typingComplete) {
-        return (
-          <p key={index} className={`${index > 0 ? "mt-3" : ""}`}>
-            {item}
-          </p>
-        );
-      }
+      // If this is a typing message and this is the first text item, show typing animation for all text items
+      if (message.showTyping && index === 0) {
+        // Get all string items from the response
+        const textItems = message.response.filter(item => typeof item === "string") as string[];
 
-      // If this message is typing and we haven't reached this item yet, don't show it
-      if (isThisMessageTyping && typingItemIndex < index) {
+        // Create the complete text with proper spacing
+        const fullText = textItems.join('\n\n');
+
+        return (
+          <div key={index}>
+            <TypeAnimation
+              sequence={[fullText]}
+              wrapper="div"
+              speed={70}
+              style={{ whiteSpace: 'pre-line' }}
+              cursor={false}
+              repeat={0}
+              omitDeletionAnimation={true}
+            />
+          </div>
+        );
+      } else if (message.showTyping && index > 0 && typeof item === "string") {
+        // Don't render subsequent string items when typing is active (they're included in the first one)
         return null;
-      }
-
-      // If this message is typing and this is the current item being typed
-      if (isThisMessageTyping && typingItemIndex === index) {
-        return (
-          <p key={index} className={`${index > 0 ? "mt-3" : ""}`}>
-            {typingText}
-            <span className="animate-pulse text-gray-400">|</span>
-          </p>
-        );
-      }
-
-      // If we've already typed this item, show complete text
-      if (isThisMessageTyping && typingItemIndex > index) {
+      } else {
+        // Regular text rendering (no typing animation)
         return (
           <p key={index} className={`${index > 0 ? "mt-3" : ""}`}>
             {item}
           </p>
         );
       }
-
-      // Default: show complete text
-      return (
-        <p key={index} className={`${index > 0 ? "mt-3" : ""}`}>
-          {item}
-        </p>
-      );
     }
 
-    // For non-text items, handle visibility based on typing state
-    if (message.typingComplete) {
-      // If typing is complete, show all items
-    } else if (isThisMessageTyping && typingItemIndex < index) {
-      // Don't show items that haven't been reached yet
-      return null;
+    // Handle non-text response items - show them after typing is complete or if typing is disabled
+    if (message.showTyping && !typingComplete[messageIndex]) {
+      return null; // Hide non-text items until typing is complete
     }
 
     switch (item.type) {
@@ -647,9 +592,6 @@ export default function SiteAgentPage() {
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-3">
                       <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                        {/* <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                        </svg> */}
                         <img
                           src="/images/mock-default.png"
                           alt="Site"
@@ -763,20 +705,9 @@ export default function SiteAgentPage() {
                             </div>
                           </div>
                           <div className="bg-gray-50 text-gray-800 p-3 rounded-r-2xl rounded-tl-2xl rounded-bl-sm shadow-sm max-w-2xl">
-                            {chat.response.map((item, index) => {
-                              const isCurrentlyTyping = isTyping && typingMessageIndex === chatIndex && !chat.isUser;
-                              return renderResponseItem(item, index, chatIndex, isCurrentlyTyping, chat);
-                            })}
-                            {/* Show typing dots only when starting to type the first text item */}
-                            {isTyping && typingMessageIndex === chatIndex && !chat.isUser &&
-                              typingItemIndex === 0 && typingText === "" &&
-                              chat.response.length > 0 && typeof chat.response[0] === "string" && (
-                                <div className="flex items-center space-x-1">
-                                  <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                                  <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                                  <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                                </div>
-                              )}
+                            {chat.response.map((item, index) =>
+                              renderResponseItem(item, index, chat, chatIndex)
+                            )}
                           </div>
                         </div>
                         <div className="text-xs text-gray-500 ml-10 mt-1">
