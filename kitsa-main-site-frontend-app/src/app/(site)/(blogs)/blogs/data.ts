@@ -108,7 +108,7 @@ export const blogPosts: BlogPost[] = [
     slug: "how-ai-is-revolutionizing-patient-recruitment-in-clinical-trials",
     date: "Jan 8, 2025",
     summary: "In the complex world of clinical trials, patient recruitment has always been a major challenge. The process of finding the right candidates for clinical studies can be time-consuming, inefficient, and costly. However, with the rise of Artificial Intelligence (AI), this challenge is being tackled head-on. AI is transforming the way clinical trials match patients to studies, making the process faster, more accurate, and more efficient. This innovation is especially important for underserved regions, including rural hospitals and community centers, where access to clinical trials has traditionally been limited.",
-    image: "/images/Blogs/patient-recruitment.jpg",
+    image: "/images/Blogs/revolutionizing-patient-recruitment.jpg",
     tags: ["Patient Recruitment", "AI", "Clinical Research"],
     contents: [
       {
