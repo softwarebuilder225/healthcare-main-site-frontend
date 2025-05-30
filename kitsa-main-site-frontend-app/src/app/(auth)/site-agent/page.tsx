@@ -345,32 +345,60 @@ export default function SiteAgentPage() {
                 type: "site_list",
                 sites: [
                   {
-                    name: "Abbott Northwestern Hospital Allina Health",
-                    address: "Minneapolis, Minnesota, 55407",
-                    activeTrials: 1,
-                    pastTrials: 1,
-                    profileId: "abbott-northwes-minneapoli-minnesota-f47790"
+                    name: "Care Access - Fayetteville",
+                    address: "Fayetteville, North Carolina, 28314",
+                    activeTrials: 2,
+                    pastTrials: 5,
+                    profileId: "care-access-f-fayettevil-north-carolina-234eb1"
                   },
                   {
-                    name: "ACE Hospital and Research Centre",
-                    address: "Pune, Maharashtra, 411004",
+                    name: "Axsome Study Site",
+                    address: "Richmond, Virginia, 23235",
                     activeTrials: 0,
                     pastTrials: 1,
-                    profileId: "ace-hospital-an-pune-maharashtra-c8b94c"
+                    profileId: "axsome-study-si-richmond-virginia-d94ea7"
                   },
                   {
-                    name: "ABT-3BNC117_201 Investigational Site",
-                    address: "San Francisco, California, 94115",
-                    activeTrials: 1,
-                    pastTrials: 1,
-                    profileId: "abt-3bnc117-201-san-franci-california-f2ea33"
-                  },
-                  {
-                    name: "Academia of Women's Health & Endoscopic Surgery",
-                    address: "Atlanta, Georgia, 30328",
+                    name: "Center for Cognitive Medicine, Vanderbilt University Medical Center",
+                    address: "Nashville, Tennessee, 37212",
                     activeTrials: 0,
                     pastTrials: 1,
-                    profileId: "academia-of-wom-atlanta-georgia-7f07db"
+                    profileId: "center-for-cogn-nashville-tennessee-b79fd9"
+                  },
+                  {
+                    name: "Allegheny Health Network",
+                    address: "Pittsburgh, Pennsylvania, 15212",
+                    activeTrials: 19,
+                    pastTrials: 48,
+                    profileId: "allegheny-healt-pittsburgh-pennsylvania-82088c"
+                  },
+                  {
+                    name: "Accel Research Sites - Neurostudies",
+                    address: "Decatur, Georgia, 30030",
+                    activeTrials: 0,
+                    pastTrials: 4,
+                    profileId: "accel-research-decatur-georgia-fb39da"
+                  },
+                  {
+                    name: "ANI Neurology, PLLC, dba Alzheimer's Memory Center",
+                    address: "Charlotte, North Carolina, 28270",
+                    activeTrials: 0,
+                    pastTrials: 1,
+                    profileId: "ani-neurology-charlotte-north-carolina-dbc010"
+                  },
+                  {
+                    name: "Wasatch Clinical Research, LLC",
+                    address: "Salt Lake City, Utah, 84107",
+                    activeTrials: 1,
+                    pastTrials: 20,
+                    profileId: "wasatch-clinica-salt-lake--utah-537eef"
+                  },
+                  {
+                    name: "Via Christi Research",
+                    address: "Wichita, Kansas, 67214",
+                    activeTrials: 0,
+                    pastTrials: 5,
+                    profileId: "via-christi-res-wichita-kansas-ebe815"
                   }
                 ]
               },
