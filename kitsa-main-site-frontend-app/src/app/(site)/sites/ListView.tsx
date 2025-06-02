@@ -9,34 +9,38 @@ import { usePathname, useRouter } from 'next/navigation';
 interface ListViewProps {
   searchQuery: string;
   condition: string;
-  sponsorFilter: string;
-  locationFilterType: "city" | "state" | "zip";
-  locationValue: string;
+  sponsor: string;
+  country: string;
+  state: string;
   setSearchQuery: (query: string) => void;
   setCondition: (condition: string) => void;
-  setSponsorFilter: (sponsor: string) => void;
-  setLocationFilterType: (type: "city" | "state" | "zip") => void;
-  setLocationValue: (value: string) => void;
+  setSponsor: (sponsor: string) => void;
+  setCountry: (country: string) => void;
+  setState: (value: string) => void;
   mapBounds?: {
     west: string | null;
     south: string | null;
     east: string | null;
     north: string | null;
   };
+  setFilterMetadata: (metadata: any) => void;
+  setIsFiltersLoading: (loading: boolean) => void;
 }
 
 function ListView({
   searchQuery,
   condition,
-  sponsorFilter,
-  locationFilterType,
-  locationValue,
+  sponsor,
+  country,
+  state,
   setSearchQuery,
   setCondition,
-  setSponsorFilter,
-  setLocationFilterType,
-  setLocationValue,
+  setSponsor,
+  setCountry,
+  setState,
   mapBounds,
+  setFilterMetadata,
+  setIsFiltersLoading
 }: ListViewProps) {
 
   const pathname = usePathname();
@@ -45,7 +49,6 @@ function ListView({
   // Local state for UI
   const [sites, setSites] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [openMenu, setOpenMenu] = useState<number | null>(null);
   const dropdownRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
@@ -53,15 +56,6 @@ function ListView({
   const dataLoadedRef = useRef(false);
   const isFetchingRef = useRef(false);
   const eventHandlerAttachedRef = useRef(false);
-
-  // Local state for form fields
-  const [filterMetadata, setFilterMetadata] = useState<any>(null);
-
-  const [localCondition, setLocalCondition] = useState(condition);
-  const [localSponsor, setLocalSponsor] = useState(sponsorFilter);
-  const [localLocationType, setLocalLocationType] =
-    useState(locationFilterType);
-  const [localLocation, setLocalLocation] = useState(locationValue);
 
   // Add pagination state variables
   const [currentPage, setCurrentPage] = useState<number>(0);
@@ -93,67 +87,6 @@ function ListView({
   const [favoritedSites, setFavoritedSites] = useState<Set<number | string>>(
     new Set()
   );
-
-  // NEW: Add useEffect to listen for filter metadata updates
-  useEffect(() => {
-    if (filterMetadata) {
-      console.log("Filter metadata received:", filterMetadata);
-
-      // Update parent component state for conditions
-      if (filterMetadata.conditions && filterMetadata.conditions.length > 0) {
-        setCondition(filterMetadata.conditions[0]);
-        setLocalCondition(filterMetadata.conditions[0]);
-      }
-
-      // Update parent component state for sponsors
-      if (filterMetadata.sponsors && filterMetadata.sponsors.length > 0) {
-        setSponsorFilter(filterMetadata.sponsors[0]);
-        setLocalSponsor(filterMetadata.sponsors[0]);
-      }
-
-      // Handle city/state/zip filters if they exist
-      if (filterMetadata.city) {
-        setLocationFilterType("city");
-        setLocationValue(
-          Array.isArray(filterMetadata.city)
-            ? filterMetadata.city[0]
-            : filterMetadata.city
-        );
-        setLocalLocationType("city");
-        setLocalLocation(
-          Array.isArray(filterMetadata.city)
-            ? filterMetadata.city[0]
-            : filterMetadata.city
-        );
-      } else if (filterMetadata.state) {
-        setLocationFilterType("state");
-        setLocationValue(
-          Array.isArray(filterMetadata.state)
-            ? filterMetadata.state[0]
-            : filterMetadata.state
-        );
-        setLocalLocationType("state");
-        setLocalLocation(
-          Array.isArray(filterMetadata.state)
-            ? filterMetadata.state[0]
-            : filterMetadata.state
-        );
-      } else if (filterMetadata.zip) {
-        setLocationFilterType("zip");
-        setLocationValue(
-          Array.isArray(filterMetadata.zip)
-            ? filterMetadata.zip[0]
-            : filterMetadata.zip
-        );
-        setLocalLocationType("zip");
-        setLocalLocation(
-          Array.isArray(filterMetadata.zip)
-            ? filterMetadata.zip[0]
-            : filterMetadata.zip
-        );
-      }
-    }
-  }, [filterMetadata]);
 
   // Add a useEffect to initialize favorites from localStorage/client cache when component mounts
   useEffect(() => {
@@ -265,57 +198,6 @@ function ListView({
     }
   };
 
-  // Add useEffect to populate form fields from URL parameters when ListView opens
-  useEffect(() => {
-    // Get the current URL parameters to ensure we have the most up-to-date values
-    const url = new URL(window.location.href);
-    const conditionParam = url.searchParams.get("condition") || condition;
-    const sponsorParam = url.searchParams.get("sponsor") || sponsorFilter;
-    const locationTypeParam =
-      url.searchParams.get("location_type") || locationFilterType;
-    const locationValueParam =
-      url.searchParams.get("location_value") || locationValue;
-
-    // Update local form state with URL values or prop values
-    setLocalCondition(conditionParam);
-    setLocalSponsor(sponsorParam);
-
-    if (
-      locationTypeParam &&
-      (locationTypeParam === "city" ||
-        locationTypeParam === "state" ||
-        locationTypeParam === "zip")
-    ) {
-      setLocalLocationType(locationTypeParam);
-    }
-
-    setLocalLocation(locationValueParam);
-
-    setFilterMapBoundsState({
-      west: url.searchParams.get("west"),
-      south: url.searchParams.get("south"),
-      east: url.searchParams.get("east"),
-      north: url.searchParams.get("north"),
-    });
-
-    // DO NOT fetch sites here - we'll let the listview-shown event handle it
-    // This prevents duplicate API calls
-  }, []); // Run once when component mounts
-
-  // Add an effect to sync props to local state when they change
-  useEffect(() => {
-    setLocalCondition(condition);
-    setLocalSponsor(sponsorFilter);
-    setLocalLocationType(locationFilterType);
-    setLocalLocation(locationValue);
-  }, [
-    searchQuery,
-    condition,
-    sponsorFilter,
-    locationFilterType,
-    locationValue,
-  ]);
-
   // Find and fix the fetchSites function by updating how the API response is processed
   const fetchSites = async (
     page = currentPage,
@@ -330,6 +212,7 @@ function ListView({
 
     isFetchingRef.current = true;
     setLoading(true);
+    setIsFiltersLoading(true);
 
     try {
       // Build URL parameters
@@ -357,21 +240,12 @@ function ListView({
         const east = urlEast || mapBounds?.east;
         const north = urlNorth || mapBounds?.north;
 
-        console.log(
-          "Map Bounds from URL:",
-          urlWest,
-          urlSouth,
-          urlEast,
-          urlNorth
-        );
-        console.log("Final Map Bounds for API:", west, south, east, north);
-
         setFilterMapBoundsState({
           west: west || null,
           south: south || null,
           east: east || null,
           north: north || null,
-        })
+        });
 
         // Only include if we have all bounds values
         if (west && south && east && north) {
@@ -391,18 +265,15 @@ function ListView({
       }
 
       const currentCondition =
-        url.searchParams.get("condition") || condition || localCondition;
+        url.searchParams.get("condition");
+      setCondition(currentCondition || "");
       const currentSponsor =
-        url.searchParams.get("sponsor") || sponsorFilter || localSponsor;
-      const currentLocationType =
-        (url.searchParams.get("location_type") as "city" | "state" | "zip") ||
-        locationFilterType ||
-        localLocationType;
-      const currentLocationValue =
-        url.searchParams.get("location_value") ||
-        locationValue ||
-        localLocation;
-
+        url.searchParams.get("sponsor");
+      setSponsor(currentSponsor || "");
+      const currentCountry = url.searchParams.get("country");
+      setCountry(currentCountry || "");
+      const currentState = url.searchParams.get("state");
+      setState(currentState || "");
       if (isFilter) {
         // Add condition if it exists
         if (currentCondition) {
@@ -411,24 +282,20 @@ function ListView({
 
         // Add sponsor if it exists
         if (currentSponsor) {
-          params.append("sponsors", currentSponsor);
+          params.append("sponsor", currentSponsor);
         }
 
         // Add location filters if they exist
-        if (currentLocationValue) {
-          if (currentLocationType === "city") {
-            params.append("city", currentLocationValue);
-          } else if (currentLocationType === "state") {
-            params.append("state", currentLocationValue);
-          } else if (currentLocationType === "zip") {
-            params.append("zip", currentLocationValue);
-          }
+        if (currentCountry) {
+          params.append("country", currentCountry);
+        }
+        if (currentState) {
+          params.append("state", currentState);
         }
       }
 
       // Complete the API URL
       const apiUrl = `/api/site/list?${params.toString()}`;
-      console.log("API Request URL:", apiUrl);
 
       // Make API request
       const response = await fetch(apiUrl);
@@ -445,7 +312,7 @@ function ListView({
       if (result.status === "success" && result.data) {
         setSites(result.data.sites);
 
-        // Save pagination info for later use
+        // Update pagination state from API response
         const pagination = result.data.pagination || {};
         setTotalSites(pagination.total_items ?? result.data.total ?? 0);
         setTotalPages(pagination.total_pages ?? result.data.total_pages ?? 1);
@@ -455,14 +322,13 @@ function ListView({
         setFilterMetadata(result.data.filters);
       } else {
         // Handle error in response
-        console.error("API error:", result.message);
         setSites([]);
       }
     } catch (error) {
-      console.error("Error fetching sites:", error);
       setSites([]);
     } finally {
       setLoading(false);
+      setIsFiltersLoading(false);
       setSearchQuery("");
       isFetchingRef.current = false;
 
@@ -563,238 +429,6 @@ function ListView({
     dropdownRefs.current[index] = el;
   };
 
-  // Render filter content using the props
-  const renderFilterContent = () => (
-    <div className="p-3">
-      {/* Search Filters Section */}
-      <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 px-2 mb-3">
-        Search Filters
-      </h4>
-
-      {/* Condition Input */}
-      <div className="mb-3">
-        <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
-          Condition
-        </label>
-        <input
-          type="text"
-          value={localCondition}
-          onChange={(e) => setLocalCondition(e.target.value)}
-          placeholder="e.g. Breast Cancer, Diabetes"
-          className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
-        />
-      </div>
-
-      {/* Sponsor Input */}
-      <div className="mb-4">
-        <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
-          Sponsor
-        </label>
-        <input
-          type="text"
-          value={localSponsor}
-          onChange={(e) => setLocalSponsor(e.target.value)}
-          placeholder="e.g. Pfizer, NIH"
-          className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
-        />
-      </div>
-
-      {/* Divider */}
-      <div className="h-px bg-gray-200 dark:bg-gray-700 my-4"></div>
-
-      {/* Location Filters Section */}
-      <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-200 px-2 mb-2">
-        Location Filters
-      </h4>
-
-      {/* Location Type Selector */}
-      <div className="mb-3">
-        <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
-          Filter by
-        </label>
-        <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
-          <button
-            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${localLocationType === "city"
-                ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-              }`}
-            onClick={() => setLocalLocationType("city")}
-          >
-            City
-          </button>
-          <button
-            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${localLocationType === "state"
-                ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-              }`}
-            onClick={() => setLocalLocationType("state")}
-          >
-            State
-          </button>
-          <button
-            className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${localLocationType === "zip"
-                ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-              }`}
-            onClick={() => setLocalLocationType("zip")}
-          >
-            ZIP
-          </button>
-        </div>
-      </div>
-
-      {/* Location Value Input */}
-      <div className="py-1 mb-2">
-        <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
-          {localLocationType === "city"
-            ? "Enter city name"
-            : localLocationType === "state"
-              ? "Enter state name"
-              : "Enter ZIP code"}
-        </label>
-        <input
-          type="text"
-          value={localLocation}
-          onChange={(e) => setLocalLocation(e.target.value)}
-          placeholder={
-            localLocationType === "city"
-              ? "e.g. San Francisco"
-              : localLocationType === "state"
-                ? "e.g. California"
-                : "e.g. 94103"
-          }
-          className="w-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 dark:text-white transition-all"
-        />
-        {localLocationType === "zip" && (
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 px-2">
-            Enter a ZIP code
-          </p>
-        )}
-      </div>
-
-      {/* Filter Action Buttons */}
-      <div className="flex gap-2 mt-4">
-        <button
-          onClick={() => {
-            // Clear local form state
-            setLocalCondition("");
-            setLocalSponsor("");
-            setLocalLocationType("city");
-            setLocalLocation("");
-
-            // Clear parent component state
-            setCondition("");
-            setSponsorFilter("");
-            setLocationFilterType("city");
-            setLocationValue("");
-
-            // Update URL to remove filter parameters
-            const url = new URL(window.location.href);
-            url.searchParams.delete("condition");
-            url.searchParams.delete("sponsor");
-            url.searchParams.delete("location_type");
-            url.searchParams.delete("location_value");
-            url.searchParams.delete("west");
-            url.searchParams.delete("south");
-            url.searchParams.delete("east");
-            url.searchParams.delete("north");
-
-            // Remove map bounds from URL
-            setFilterMapBoundsState({
-              west: null,
-              south: null,
-              east: null,
-              north: null,
-            })
-
-            // Preserve search query if it exists
-            // (No need to modify the q parameter)
-
-            // Actually update the URL in browser history
-            window.history.replaceState({}, "", url.toString());
-
-            // Reset to first page
-            setCurrentPage(0);
-
-            // Clear any existing data to show loading state
-            setSites([]);
-            setLoading(true);
-
-            // Fetch sites with cleared filters and WITHOUT map coordinates
-            fetchSites(0, pageSize, false, false);
-
-            // Close filter drawer if on mobile
-            if (showMobileFilters) {
-              setShowMobileFilters(false);
-            }
-          }}
-          className="flex-1 py-2 px-4 rounded-[10px] text-sm font-medium text-primary bg-white hover:bg-secondary-50 active:bg-secondary-100 focus:ring-2 focus:ring-offset-2 border-[1px] border-gray-300 transition-colors duration-300"
-        >
-          Clear Filter
-        </button>
-        <button
-          onClick={() => {
-            // Update parent state with local values
-            setCondition(localCondition);
-            setSponsorFilter(localSponsor);
-            setLocationFilterType(localLocationType);
-            setLocationValue(localLocation);
-
-            // Clear search query when applying filters
-            setSearchQuery("");
-
-            // Update URL parameters more comprehensively
-            const url = new URL(window.location.href);
-
-            // Set or remove condition parameter
-            if (localCondition) {
-              url.searchParams.set("condition", localCondition);
-            } else {
-              url.searchParams.delete("condition");
-            }
-
-            // Set or remove sponsor parameter
-            if (localSponsor) {
-              url.searchParams.set("sponsor", localSponsor);
-            } else {
-              url.searchParams.delete("sponsor");
-            }
-
-            // Set or remove location parameters
-            if (localLocation) {
-              url.searchParams.set("location_type", localLocationType);
-              url.searchParams.set("location_value", localLocation);
-            } else {
-              url.searchParams.delete("location_type");
-              url.searchParams.delete("location_value");
-            }
-
-            // Actually update the URL in browser history
-            window.history.replaceState({}, "", url.toString());
-
-            // Reset to first page when applying new filters
-            setCurrentPage(0);
-
-            // Clear any existing data to show loading state
-            setSites([]);
-            setLoading(true);
-
-            // Fetch sites with new filters
-            fetchSites(0, pageSize);
-
-            // Close filter drawer if on mobile
-            if (showMobileFilters) {
-              setShowMobileFilters(false);
-            }
-          }}
-          className="flex-1 py-2 px-4 border border-transparent rounded-[10px] text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-300"
-        >
-          Apply Filter
-        </button>
-      </div>
-    </div>
-  );
-
   // Update the listview-shown event handler to properly use URL parameters
   useEffect(() => {
     // Prevent attaching event listener multiple times
@@ -803,59 +437,29 @@ function ListView({
     }
 
     const handleListViewShown = () => {
-      // Get the current URL parameters
-      const url = new URL(window.location.href);
-
-      const conditionParam = url.searchParams.get("condition") || "";
-      const sponsorParam = url.searchParams.get("sponsor") || "";
-      const locationTypeParam =
-        (url.searchParams.get("location_type") as "city" | "state" | "zip") ||
-        "city";
-      const locationValueParam = url.searchParams.get("location_value") || "";
-
-      // Update parent component state
-      if (conditionParam) setCondition(conditionParam);
-      if (sponsorParam) setSponsorFilter(sponsorParam);
-
-      if (
-        locationTypeParam &&
-        ["city", "state", "zip"].includes(locationTypeParam)
-      ) {
-        setLocationFilterType(locationTypeParam as "city" | "state" | "zip");
-      }
-
-      if (locationValueParam) setLocationValue(locationValueParam);
-
-      // Update local form state
-      setLocalCondition(conditionParam);
-      setLocalSponsor(sponsorParam);
-
-      if (
-        locationTypeParam &&
-        ["city", "state", "zip"].includes(locationTypeParam)
-      ) {
-        setLocalLocationType(locationTypeParam as "city" | "state" | "zip");
-      }
-
-      setLocalLocation(locationValueParam);
-
-      // Clear existing data and show loading state
-      setSites([]);
-      setLoading(true);
-
-      // Fetch sites with these parameters - ALWAYS fetch when the event fires
       fetchSites(0, pageSize);
+    };
 
-      // Mark that we've loaded data
-      dataLoadedRef.current = true;
+    const handleListViewReset = () => {
+      setFilterMapBoundsState({
+        west: null,
+        south: null,
+        east: null,
+        north: null,
+      });
+      fetchSites(0, pageSize, false, false);
     };
 
     // Listen for the custom event
     window.addEventListener("listview-shown", handleListViewShown);
+    window.addEventListener("apply-filters-list", handleListViewShown);
+    window.addEventListener("list-filters-cleared", handleListViewReset);
     eventHandlerAttachedRef.current = true;
 
     return () => {
       window.removeEventListener("listview-shown", handleListViewShown);
+      window.addEventListener("apply-filters-list", handleListViewShown);
+      window.addEventListener("list-filters-cleared", handleListViewReset);
       eventHandlerAttachedRef.current = false;
     };
   }, []);
@@ -878,60 +482,13 @@ function ListView({
   // Add a function to handle opening the modal
   const handleViewSiteDetails = (site: any) => {
     router.push(`${pathname}/${site.profile_id || site.id}`)
-
-    // // Use {base_url}/site_finder?id={profile_id}
-    // // Update URL with profile_id
-    // const profileId = site.profile_id || site.id;
-    // const url = new URL(window.location.href);
-    // url.searchParams.set("id", String(profileId));
-
-    // // Update URL without page reload
-    // window.history.replaceState({}, "", url.toString());
   };
 
   return (
-    <div className="flex flex-col md:flex-row justify-center mx-auto p-0 md:p-4 bg-gray-100 h-full">
-      {/* Mobile Filter Toggle Button */}
-      <div className="md:hidden w-full mb-4 z-50">
-        <button
-          onClick={() => setShowMobileFilters(!showMobileFilters)}
-          className="w-full py-2 px-4 bg-white rounded-[10px] border border-gray-300 shadow-sm flex justify-between items-center"
-        >
-          <span className="text-gray-700 font-medium">Filters</span>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className={`h-5 w-5 text-gray-500 transform transition-transform ${showMobileFilters ? "rotate-180" : ""
-              }`}
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M19 9l-7 7-7-7"
-            />
-          </svg>
-        </button>
-
-        {/* Mobile Filters Panel */}
-        {showMobileFilters && (
-          <div className="w-full bg-white rounded-[10px] p-4 mt-2 shadow-md">
-            {renderFilterContent()}
-          </div>
-        )}
-      </div>
-
-      {/* Left sidebar - Hidden on mobile */}
-      <div className="hidden md:block w-80 bg-white rounded-[10px] p-4 flex flex-col space-y-4">
-        {renderFilterContent()}
-      </div>
-
-      {/* Main content */}
+    <div className="container flex flex-col md:flex-row justify-center mx-auto p-4 md:p-0 h-full">
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top search NLQFilter */}
-        <div className="relative mb-4 bg-white z-10 rounded-[10px]">
+        <div className="relative my-4 bg-white z-10 rounded-[10px]">
           <NLQFilter
             searchQuery={searchQuery}
             setSearchQuery={(query) => {
@@ -944,15 +501,9 @@ function ListView({
 
               // Clear all filters when submitting a search query
               setCondition("");
-              setSponsorFilter("");
-              setLocationFilterType("city");
-              setLocationValue("");
-
-              // Also clear the local filter state
-              setLocalCondition("");
-              setLocalSponsor("");
-              setLocalLocationType("city");
-              setLocalLocation("");
+              setSponsor("");
+              setCountry("");
+              setState("");
 
               // Update URL parameters
               const url = new URL(window.location.href);
@@ -960,11 +511,8 @@ function ListView({
               // Clear all filter parameters
               url.searchParams.delete("condition");
               url.searchParams.delete("sponsor");
-              url.searchParams.delete("location_type");
-              url.searchParams.delete("location_value");
-              url.searchParams.delete("x");
-              url.searchParams.delete("y");
-              url.searchParams.delete("z");
+              url.searchParams.delete("country");
+              url.searchParams.delete("state");
 
               window.history.replaceState({}, "", url.toString());
 
@@ -979,8 +527,23 @@ function ListView({
         </div>
 
         {/* Main content area with scrolling */}
-        <div className="flex-1 overflow-hidden flex flex-col px-4 pt-4 mt-2 md:mt-12">
+        <div className="flex-1 overflow-hidden flex flex-col px-4 pt-4">
           <div className="flex flex-wrap gap-1">
+            <h5
+              style={{
+                fontFamily: "Inter",
+                fontWeight: 400,
+                fontSize: "14px",
+                lineHeight: "100%",
+                letterSpacing: "0%",
+                textAlign: "center",
+                color: "#133882",
+                padding: "4px 12px",
+                marginRight: "8px"
+              }}
+            >
+              Filters:
+            </h5>
             {/* Display map coordinates if available */}
             {filterMapBoundsState.west && filterMapBoundsState.south && filterMapBoundsState.east && filterMapBoundsState.north && (
               <div className="mb-4 px-2 md:px-0">
@@ -1017,14 +580,14 @@ function ListView({
             )}
 
             {/* Active filters - Update to use the correct filter props */}
-            {locationValue && locationFilterType === "state" && (
+            {country && (
               <div className="mb-4 px-2 md:px-0">
                 <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
-                  <span>State: {locationValue}</span>
+                  <span>Country: {country}</span>
                   <button
                     className="ml-2 text-blue-800"
                     onClick={() => {
-                      setLocationValue("");
+                      setCountry("");
                     }}
                   >
                     ×
@@ -1032,29 +595,14 @@ function ListView({
                 </div>
               </div>
             )}
-            {locationValue && locationFilterType === "city" && (
+            {state && (
               <div className="mb-4 px-2 md:px-0">
                 <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
-                  <span>City: {locationValue}</span>
+                  <span>State: {state}</span>
                   <button
                     className="ml-2 text-blue-800"
                     onClick={() => {
-                      setLocationValue("");
-                    }}
-                  >
-                    ×
-                  </button>
-                </div>
-              </div>
-            )}
-            {locationValue && locationFilterType === "zip" && (
-              <div className="mb-4 px-2 md:px-0">
-                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
-                  <span>ZIP: {locationValue}</span>
-                  <button
-                    className="ml-2 text-blue-800"
-                    onClick={() => {
-                      setLocationValue("");
+                      setState("");
                     }}
                   >
                     ×
@@ -1077,14 +625,14 @@ function ListView({
                 </div>
               </div>
             )}
-            {sponsorFilter && (
+            {sponsor && (
               <div className="mb-4 px-2 md:px-0">
                 <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
-                  <span>Sponsor: {sponsorFilter}</span>
+                  <span>sponsor: {sponsor}</span>
                   <button
                     className="ml-2 text-blue-800"
                     onClick={() => {
-                      setSponsorFilter("");
+                      setSponsor("");
                     }}
                   >
                     ×
@@ -1416,8 +964,8 @@ function ListView({
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 className={`h-6 w-6 transform ${expandedCards.includes(index)
-                                    ? "rotate-180"
-                                    : ""
+                                  ? "rotate-180"
+                                  : ""
                                   }`}
                                 fill="none"
                                 viewBox="0 0 24 24"
@@ -1543,16 +1091,16 @@ function ListView({
                                 )}
                             </div>
 
-                            {/* Sponsors Section */}
+                            {/* sponsor Section */}
                             <div>
-                              {site.all_sponsors &&
-                                site.all_sponsors.length > 0 && (
+                              {site.sponsor &&
+                                site.sponsor.length > 0 && (
                                   <>
                                     <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                                      Sponsors Worked for:
+                                      sponsor Worked for:
                                     </h3>
                                     <ChipItems
-                                      items={site.all_sponsors}
+                                      items={site.sponsor}
                                       chipColor="warning"
                                     />
                                   </>
@@ -1565,76 +1113,47 @@ function ListView({
                   ))}
                 </div>
                 {/* Pagination wrapper - positioned to the right */}
+                {/* Updated Pagination wrapper - positioned to the right */}
                 <div className="mt-4 mb-6 flex flex-col items-end">
-                  {/* Pagination Status Indicator */}
-                  {totalSites > 0 && (
-                    <div className="mb-2 text-sm text-gray-600">
-                      Showing {Math.min(currentPage * pageSize + 1, totalSites)}{" "}
-                      to {Math.min((currentPage + 1) * pageSize, totalSites)} of{" "}
-                      {totalSites} Sites
-                    </div>
-                  )}
-
-                  {/* Pagination Controls */}
+                  {/* Updated Pagination Controls */}
                   {totalPages > 1 && (
-                    <div className="flex items-center">
-                      {/* Page size selector */}
-                      {totalSites > 10 && (
-                        <div className="flex items-center text-sm text-gray-600 mr-4">
-                          <span>Show</span>
+                    <div className="flex items-center justify-between w-full">
+                      {/* Left side - Page info and Results */}
+                      <div className="flex items-center space-x-6">
+                        {/* Page X of Y */}
+                        <div className="flex items-center text-sm text-gray-600">
+                          <span className="mr-2">Page</span>
                           <select
-                            value={pageSize}
-                            onChange={(e) => {
-                              const newSize = Number(e.target.value);
-                              setPageSize(newSize);
-                              fetchSites(0, newSize);
-                            }}
-                            className="mx-2 p-1 border rounded"
+                            value={currentPage + 1}
+                            onChange={(e) => handlePageChange(Number(e.target.value) - 1)}
+                            className="px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                           >
-                            <option value="10">10</option>
-                            <option value="20">20</option>
-                            <option value="30">30</option>
-                            <option value="50">50</option>
-                            <option value="100">100</option>
+                            {Array.from({ length: totalPages }, (_, i) => (
+                              <option key={i + 1} value={i + 1}>
+                                {i + 1}
+                              </option>
+                            ))}
                           </select>
-                          <span>per page</span>
+                          <span className="ml-2">of {totalPages}</span>
                         </div>
-                      )}
 
-                      <div className="inline-flex items-center rounded-md shadow-sm bg-white">
-                        {/* First page button */}
-                        <button
-                          onClick={() => handlePageChange(0)}
-                          disabled={currentPage === 0}
-                          className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-l-md ${currentPage === 0
-                              ? "text-gray-300 cursor-not-allowed"
-                              : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                            }`}
-                        >
-                          <span className="sr-only">First</span>
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-5 w-5"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M15.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 010 1.414zm-6 0a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 011.414 1.414L5.414 10l4.293 4.293a1 1 0 010 1.414z"
-                            />
-                          </svg>
-                        </button>
+                        {/* Result count */}
+                        <div className="text-sm text-gray-600">
+                          Result: {totalSites}
+                        </div>
+                      </div>
 
-                        {/* Previous page button */}
+                      {/* Right side - Navigation */}
+                      <div className="flex items-center space-x-1">
+                        {/* Previous button */}
                         <button
                           onClick={() => handlePageChange(currentPage - 1)}
                           disabled={currentPage === 0}
-                          className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${currentPage === 0
+                          className={`p-2 rounded ${currentPage === 0
                               ? "text-gray-300 cursor-not-allowed"
-                              : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                              : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
                             }`}
                         >
-                          <span className="sr-only">Previous</span>
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
                             className="h-5 w-5"
@@ -1650,51 +1169,82 @@ function ListView({
                         </button>
 
                         {/* Page number buttons */}
-                        {Array.from(
-                          { length: Math.min(3, totalPages) },
-                          (_, i) => {
-                            // Logic to show current page and neighbors
-                            let pageNum;
+                        <div className="flex items-center space-x-1">
+                          {(() => {
+                            const pageNumbers = [];
+                            const maxVisiblePages = 5;
 
-                            if (totalPages <= 3) {
-                              // If 3 or fewer pages, show all
-                              pageNum = i;
-                            } else if (currentPage < 2) {
-                              // If near the start
-                              pageNum = i;
-                            } else if (currentPage > totalPages - 2) {
-                              // If near the end
-                              pageNum = totalPages - 3 + i;
+                            if (totalPages <= maxVisiblePages) {
+                              // Show all pages if total is small
+                              for (let i = 0; i < totalPages; i++) {
+                                pageNumbers.push(i);
+                              }
                             } else {
-                              // In the middle
-                              pageNum = currentPage - 1 + i;
+                              // Show first page
+                              pageNumbers.push(0);
+
+                              if (currentPage > 2) {
+                                pageNumbers.push("...");
+                              }
+
+                              // Show pages around current page
+                              const start = Math.max(1, currentPage - 1);
+                              const end = Math.min(totalPages - 2, currentPage + 1);
+
+                              for (let i = start; i <= end; i++) {
+                                if (i !== 0 && i !== totalPages - 1) {
+                                  pageNumbers.push(i);
+                                }
+                              }
+
+                              if (currentPage < totalPages - 3) {
+                                pageNumbers.push("...");
+                              }
+
+                              // Show last page
+                              if (totalPages > 1) {
+                                pageNumbers.push(totalPages - 1);
+                              }
                             }
 
-                            return (
-                              <button
-                                key={pageNum}
-                                onClick={() => handlePageChange(pageNum)}
-                                className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${currentPage === pageNum
-                                    ? "bg-brand text-white z-10"
-                                    : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                                  }`}
-                              >
-                                {pageNum + 1}
-                              </button>
-                            );
-                          }
-                        )}
+                            return pageNumbers.map((pageNum, index) => {
+                              if (pageNum === "...") {
+                                return (
+                                  <span key={`ellipsis-${index}`} className="px-2 py-1 text-gray-500">
+                                    ...
+                                  </span>
+                                );
+                              }
 
-                        {/* Next page button */}
+                              const pageNumber = typeof pageNum === 'number' ? pageNum : parseInt(pageNum);
+                              const displayNumber = pageNumber + 1;
+                              const isCurrentPage = currentPage === pageNumber;
+
+                              return (
+                                <button
+                                  key={pageNumber}
+                                  onClick={() => handlePageChange(pageNumber)}
+                                  className={`min-w-[2rem] px-2 py-1 text-sm font-medium rounded transition-colors ${isCurrentPage
+                                      ? "bg-[#E3E7F099] text-[#133882]"
+                                      : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
+                                    }`}
+                                >
+                                  {displayNumber.toString().padStart(2, '0')}
+                                </button>
+                              );
+                            });
+                          })()}
+                        </div>
+
+                        {/* Next button */}
                         <button
                           onClick={() => handlePageChange(currentPage + 1)}
                           disabled={currentPage === totalPages - 1}
-                          className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${currentPage === totalPages - 1
+                          className={`p-2 rounded ${currentPage === totalPages - 1
                               ? "text-gray-300 cursor-not-allowed"
-                              : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                              : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
                             }`}
                         >
-                          <span className="sr-only">Next</span>
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
                             className="h-5 w-5"
@@ -1704,35 +1254,6 @@ function ListView({
                             <path
                               fillRule="evenodd"
                               d="M7.293 14.707a1 1 0 010-1.414L10.586 10l-3.293-3.293a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                        </button>
-
-                        {/* Last page button */}
-                        <button
-                          onClick={() => handlePageChange(totalPages - 1)}
-                          disabled={currentPage === totalPages - 1}
-                          className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-r-md ${currentPage === totalPages - 1
-                              ? "text-gray-300 cursor-not-allowed"
-                              : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                            }`}
-                        >
-                          <span className="sr-only">Last</span>
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-5 w-5"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M4.293 15.707a1 1 0 010-1.414L8.586 10 4.293 6.707a1 1 0 011.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"
-                              clipRule="evenodd"
-                            />
-                            <path
-                              fillRule="evenodd"
-                              d="M10.293 15.707a1 1 0 010-1.414L14.586 10l-4.293-3.293a1 1 0 111.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"
                               clipRule="evenodd"
                             />
                           </svg>

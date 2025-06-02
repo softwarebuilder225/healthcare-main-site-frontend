@@ -1,12 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, useEffect, useRef, ReactNode } from "react";
+import { useState, useEffect, useRef, ReactNode, useCallback } from "react";
 import Loader from "@/components/Common/Loader";
 import { LayerData } from "@/types/sitefinder";
+import FilterSidebar from "./FilterSidebar";
 import InfoPanel from "./InfoPanel";
 import NLQFilter from "./NLQFilter";
 import ListView from "./ListView";
+import FilterMenu from "./FilterMenu";
 
 // Use dynamic import for Mapbox with a shorter loading timeout
 const Mapbox = dynamic(() => import("./Mapbox"), {
@@ -24,6 +26,28 @@ const Mapbox = dynamic(() => import("./Mapbox"), {
   ssr: false,
 });
 
+// Define Layer interface for FilterMenu
+interface Layer {
+  id: string;
+  name: string;
+}
+
+// Define default layers
+const DEFAULT_LAYERS: Layer[] = [
+  { id: "2015-2019-acs-counties", name: "US County-Level Demographic" },
+  { id: "2016-2020-county-cancer-profile", name: "2016 - 2020 County Cancer Profile" },
+  // { id: "world-bank-indicators", name: "2023 World bank indicators" },
+  // { id: "cbsa-demographic", name: "2015 - 2019 US CBSA Level Demographic" },
+  // { id: "nvss-mortality-2021", name: "2021 NVSS Mortality" },
+  // { id: "nvss-mortality-2022", name: "2022 NVSS Mortality" }
+];
+
+const CANCER_TYPES = [
+  "Breast", "Bladder", "Brain", "Cervix", "Childhood", "Colon",
+  "Esophagus", "Kidney", "Leukemia", "Liver", "Lung", "Skin",
+  "Oral", "Ovary", "Pancreas", "Prostate", "Stomach", "Thyroid", "Uterus",
+];
+
 /**
  * Client component wrapper that creates a static height for the main content area
  * based on the header height
@@ -39,14 +63,22 @@ export default function SiteFinderLayout({
   const [layerData, setLayerData] = useState<LayerData>({});
   const [layerFullData, setLayerFullData] = useState<LayerData>({});
 
+  // Available states for FilterMenu integration
+  const [availableConditions] = useState<string[]>([
+    "All", "Breast Cancer", "Diabetes"
+  ]);
+  const [availableSponsors] = useState<string[]>(["All"]);
+
   // Filter states - managed at parent level for synchronization
+  const [openFilterSidebar, setOpenFilterSidebar] = useState<boolean>(false);
+
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [condition, setCondition] = useState<string>("");
-  const [sponsorFilter, setSponsorFilter] = useState<string>("");
-  const [locationFilterType, setLocationFilterType] = useState<
-    "city" | "state" | "zip"
-  >("state");
-  const [locationValue, setLocationValue] = useState<string>("");
+  const [sponsor, setSponsor] = useState<string>("");
+  const [country, setCountry] = useState<string>("");
+  const [state, setState] = useState<string>("");
+
+  const [view, setView] = useState<string>("map");
 
   // NLQ search loading state
   const [isNlqSearchLoading, setIsNlqSearchLoading] = useState<boolean>(false);
@@ -77,6 +109,110 @@ export default function SiteFinderLayout({
   // Add this to track if it's the initial mount
   const isInitialMount = useRef(true);
 
+  // New states for FilterMenu integration
+  const [mapLoaded, setMapLoaded] = useState<boolean>(false);
+  const [selectedLayer, setSelectedLayer] = useState<string | null>(null);
+  const [selectedCancerType, setSelectedCancerType] = useState<string>(CANCER_TYPES[0]);
+  const [layerControls, setLayerControls] = useState<any>(null);
+  const [filterMetadata, setFilterMetadata] = useState<any>(null);
+  const [isFiltersLoading, setIsFiltersLoading] = useState<boolean>(false);
+
+  // Update condition and sponsor from filter metadata when it changes
+  useEffect(() => {
+    if (filterMetadata) {
+      // Update condition if it exists in applied filters
+      if (filterMetadata?.conditions && filterMetadata?.conditions?.length > 0) {
+        setCondition(filterMetadata.conditions[0]);
+      }
+
+      // Update sponsor if it exists in applied filters
+      if (filterMetadata?.sponsors && filterMetadata?.sponsors.length > 0) {
+        setSponsor(filterMetadata.sponsors[0]);
+      }
+
+      if (filterMetadata?.country) {
+        setCountry(filterMetadata.country);
+      }
+
+      if (filterMetadata?.state) {
+        setState(filterMetadata.state);
+      }
+    }
+  }, [filterMetadata]);
+
+  // Function to fetch filter metadata
+  const fetchFilterMetadata = useCallback(async (endpoint: string) => {
+    try {
+      // Extract the base URL and query parameters
+      const originalUrl = new URL(endpoint.replace(/{z}\/{x}\/{y}\.pbf/, ""), window.location.origin);
+
+      // Keep just the query parameters
+      const filterEndpoint = `/api/site/filter-metadata${originalUrl.search}`;
+
+      console.log("Fetching filter metadata from:", filterEndpoint);
+
+      const response = await fetch(filterEndpoint, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+        },
+        cache: 'no-cache'
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch filter metadata: ${response.status}`);
+      }
+
+      // Parse the response JSON
+      const data = await response.json();
+
+      // Check if we received filter metadata
+      if (data && data.filters) {
+        setFilterMetadata(data.filters);
+
+        const url = new URL(window.location.href);
+
+        // Update URL with condition if it exists
+        if (data.filters?.conditions && data.filters?.conditions?.length > 0 && data.filters.conditions[0].trim()) {
+          url.searchParams.set("condition", data.filters?.conditions[0]);
+        } else {
+          url.searchParams.delete("condition");
+        }
+
+        // Update URL with sponsor if it exists
+        if (data.filters?.sponsors && data.filters?.sponsors?.length > 0 && data.filters.sponsors[0].trim()) {
+          url.searchParams.set("sponsor", data.filters?.sponsors[0]);
+        } else {
+          url.searchParams.delete("sponsor");
+        }
+
+        // Update URL with country if it exists
+        if (data.filters?.country) {
+          url.searchParams.set("country", data.filters?.country);
+        } else {
+          url.searchParams.delete("country");
+        }
+
+        // Update URL with state if it exists
+        if (data.filters?.state) {
+          url.searchParams.set("state", data.filters?.state);
+        } else {
+          url.searchParams.delete("state");
+        }
+
+        // Update browser history without reloading the page
+        window.history.replaceState({}, "", url.toString());
+
+      } else {
+        console.log("No filter metadata available in response");
+        setFilterMetadata(null);
+      }
+    } catch (error) {
+      console.error("Error fetching filter metadata:", error);
+      setFilterMetadata(null);
+    }
+  }, []);
+
   // Add a function to load filters from URL parameters on page load
   const loadFiltersFromURL = () => {
     // Get URL parameters
@@ -87,28 +223,27 @@ export default function SiteFinderLayout({
     // Get filter values from URL
     const conditionParam = params.get("condition");
     const sponsorParam = params.get("sponsor");
-    const locationTypeParam = params.get("location_type") as
-      | "city"
-      | "state"
-      | "zip"
-      | null;
-    const locationValueParam = params.get("location_value");
+    const countryParam = params.get("country");
+    const stateParam = params.get("state");
 
     if (conditionParam) {
       setCondition(conditionParam);
     }
 
     if (sponsorParam) {
-      setSponsorFilter(sponsorParam);
+      setSponsor(sponsorParam);
     }
 
-    if (locationTypeParam && locationValueParam) {
-      setLocationFilterType(locationTypeParam as "city" | "state" | "zip");
-      setLocationValue(locationValueParam);
+    if (countryParam) {
+      setCountry(countryParam);
+    }
+
+    if (stateParam) {
+      setState(stateParam);
     }
 
     // If any filter was applied, trigger the filter application
-    if (conditionParam || sponsorParam || locationValueParam) {
+    if (conditionParam || sponsorParam || stateParam) {
       console.log("Loaded filters from URL parameters");
       // Use a slight delay to ensure the state has been updated
       setTimeout(() => {
@@ -204,6 +339,34 @@ export default function SiteFinderLayout({
         handleSearchComplete as EventListener
       );
       clearTimeout(clearLoadingStateTimeout);
+    };
+  }, []);
+
+  // Listen for filter loading state changes
+  useEffect(() => {
+    const handleFilterLoadingChange = (event: CustomEvent) => {
+      const { isFiltersLoading: loading } = event.detail;
+      setIsFiltersLoading(loading);
+    };
+
+    const handleMapLoadedChange = (event: CustomEvent) => {
+      const { mapLoaded: loaded } = event.detail;
+      setMapLoaded(loaded);
+    };
+
+    const handleLayerControlsChange = (event: CustomEvent) => {
+      const { layerControls: controls } = event.detail;
+      setLayerControls(controls);
+    };
+
+    window.addEventListener("filter-loading-change", handleFilterLoadingChange as EventListener);
+    window.addEventListener("map-loaded-change", handleMapLoadedChange as EventListener);
+    window.addEventListener("layer-controls-change", handleLayerControlsChange as EventListener);
+
+    return () => {
+      window.removeEventListener("filter-loading-change", handleFilterLoadingChange as EventListener);
+      window.removeEventListener("map-loaded-change", handleMapLoadedChange as EventListener);
+      window.removeEventListener("layer-controls-change", handleLayerControlsChange as EventListener);
     };
   }, []);
 
@@ -310,9 +473,11 @@ export default function SiteFinderLayout({
 
   // Get the top position and height based on mobile status
   const getPositionStyles = () => {
+    const headerHeight = isMobile ? "44px" : "64px";
+    const filterMenuHeight = isMobile ? "64px" : "72px";
+
     return {
-      top: isMobile ? "44px" : "64px",
-      height: isMobile ? "calc(100vh - 44px)" : "calc(100vh - 64px)",
+      height: `calc(100vh - ${headerHeight} - ${filterMenuHeight})`, // Adjust map height
     };
   };
 
@@ -338,38 +503,46 @@ export default function SiteFinderLayout({
   }, []);
 
   // Add/modify this function to update URL with all filter parameters
-  const updateURLWithFilters = () => {
-    // Create a new URL object from the current location
-    const url = new URL(window.location.href);
+  const
 
-    // Update URL with condition if it exists
-    if (condition.trim()) {
-      url.searchParams.set("condition", condition);
-    } else {
-      url.searchParams.delete("condition");
-    }
+    updateURLWithFilters = () => {
+      // Create a new URL object from the current location
+      const url = new URL(window.location.href);
 
-    // Update URL with sponsor if it exists
-    if (sponsorFilter.trim()) {
-      url.searchParams.set("sponsor", sponsorFilter);
-    } else {
-      url.searchParams.delete("sponsor");
-    }
+      // Update URL with condition if it exists
+      if (condition.trim()) {
+        url.searchParams.set("condition", condition);
+      } else {
+        url.searchParams.delete("condition");
+      }
 
-    // Update URL with location information if it exists
-    if (locationValue.trim()) {
-      url.searchParams.set("location_type", locationFilterType);
-      url.searchParams.set("location_value", locationValue);
-    } else {
-      url.searchParams.delete("location_type");
-      url.searchParams.delete("location_value");
-    }
+      // Update URL with sponsor if it exists
+      if (sponsor.trim()) {
+        url.searchParams.set("sponsor", sponsor);
+      } else {
+        url.searchParams.delete("sponsor");
+      }
 
-    // Update browser history without reloading the page
-    window.history.replaceState({}, "", url.toString());
+      // Update URL with country if it exists
+      if (country.trim()) {
+        url.searchParams.set("country", country);
+      }
+      else {
+        url.searchParams.delete("country");
+      }
 
-    console.log("Updated URL with filters:", url.toString());
-  };
+      // Update URL with location information if it exists
+      if (state.trim()) {
+        url.searchParams.set("state", state);
+      } else {
+        url.searchParams.delete("state");
+      }
+
+      // Update browser history without reloading the page
+      window.history.replaceState({}, "", url.toString());
+
+      console.log("Updated URL with filters:", url.toString());
+    };
 
   // Modify the handleApplyFilters function to update URL parameters
   const handleApplyFilters = () => {
@@ -378,23 +551,17 @@ export default function SiteFinderLayout({
 
     // Add condition filter if provided
     if (condition.trim()) {
-      filterData.conditions = condition.trim();
+      filterData.condition = condition.trim();
     }
 
     // Add sponsor filter if provided
-    if (sponsorFilter.trim()) {
-      filterData.sponsors = sponsorFilter.trim();
+    if (sponsor.trim()) {
+      filterData.sponsor = sponsor.trim();
     }
 
     // Add location filter if provided
-    if (locationValue.trim()) {
-      if (locationFilterType === "city") {
-        filterData.city = locationValue.trim();
-      } else if (locationFilterType === "state") {
-        filterData.state = locationValue.trim();
-      } else if (locationFilterType === "zip") {
-        filterData.zip = locationValue.trim();
-      }
+    if (state.trim()) {
+      filterData.state = state.trim();
     }
 
     // Log the filters being applied
@@ -404,10 +571,17 @@ export default function SiteFinderLayout({
     updateURLWithFilters();
 
     // Dispatch an event to apply all filters
-    const filterEvent = new CustomEvent("apply-filters", {
-      detail: filterData,
-    });
-    window.dispatchEvent(filterEvent);
+    if (view === 'map') {
+      const filterEvent = new CustomEvent("apply-filters-map", {
+        detail: filterData,
+      });
+      window.dispatchEvent(filterEvent);
+    } else {
+      const filterEvent = new CustomEvent("apply-filters-list", {
+        detail: filterData,
+      });
+      window.dispatchEvent(filterEvent);
+    }
   };
 
   // Modify the handleQuerySearchSubmit function to update both state and URL
@@ -443,6 +617,16 @@ export default function SiteFinderLayout({
     window.history.replaceState({}, "", url.toString());
   };
 
+  // Handle layer toggle from FilterMenu
+  const handleToggleLayer = (layerId: string | null) => {
+    setSelectedLayer(layerId);
+
+    // Dispatch event for other components
+    window.dispatchEvent(new CustomEvent('layer-toggle', {
+      detail: { layerId, isActive: layerId !== null }
+    }));
+  };
+
   // Add this to the SiteFinder component to sync filter values when switching back to map view
   useEffect(() => {
     // This effect handles synchronizing filters when returning from list view to map view
@@ -451,63 +635,35 @@ export default function SiteFinderLayout({
         "MapView shown - applying filters from URL to map components"
       );
 
+      setView('map');
+
       // Get current URL parameters
       const url = new URL(window.location.href);
 
       const conditionParam = url.searchParams.get("condition") || "";
       const sponsorParam = url.searchParams.get("sponsor") || "";
-      const locationTypeParam =
-        (url.searchParams.get("location_type") as "city" | "state" | "zip") ||
-        "state";
-      const locationValueParam = url.searchParams.get("location_value") || "";
+      const countryParam = url.searchParams.get("country") || "";
+      const stateParam = url.searchParams.get("state") || "";
 
-      if (conditionParam !== condition) {
-        setCondition(conditionParam);
-      }
+      // Always update state to match URL
+      setCondition(conditionParam);
+      setSponsor(sponsorParam);
+      setCountry(countryParam);
+      setState(stateParam);
 
-      if (sponsorParam !== sponsorFilter) {
-        setSponsorFilter(sponsorParam);
-      }
-
-      if (locationTypeParam && locationTypeParam !== locationFilterType) {
-        setLocationFilterType(locationTypeParam);
-      }
-
-      if (locationValueParam !== locationValue) {
-        setLocationValue(locationValueParam);
-      }
-
-      // Only dispatch events for non-empty values to prevent clearing existing filters
+      // Always dispatch event for filters (even if empty)
       const filterData: any = {};
+      if (conditionParam) filterData.condition = conditionParam;
+      if (sponsorParam) filterData.sponsor = sponsorParam;
+      if (stateParam) filterData.state = stateParam;
 
-      if (conditionParam) {
-        filterData.conditions = conditionParam;
-      }
+      // Always apply filters to map view
+      console.log("Applying filters to map:", filterData);
 
-      if (sponsorParam) {
-        filterData.sponsors = sponsorParam;
-      }
-
-      if (locationValueParam) {
-        if (locationTypeParam === "city") {
-          filterData.city = locationValueParam;
-        } else if (locationTypeParam === "state") {
-          filterData.state = locationValueParam;
-        } else if (locationTypeParam === "zip") {
-          filterData.zip = locationValueParam;
-        }
-      }
-
-      // Apply filters to map view if any exist
-      if (Object.keys(filterData).length > 0) {
-        console.log("Applying filters to map:", filterData);
-
-        // Dispatch event for filters
-        const filterEvent = new CustomEvent("apply-filters", {
-          detail: filterData,
-        });
-        window.dispatchEvent(filterEvent);
-      }
+      const filterEvent = new CustomEvent("apply-filters-map", {
+        detail: filterData,
+      });
+      window.dispatchEvent(filterEvent);
     };
 
     // Listen for the mapview-shown event
@@ -519,244 +675,281 @@ export default function SiteFinderLayout({
   }, [
     searchQuery,
     condition,
-    sponsorFilter,
-    locationFilterType,
-    locationValue,
+    sponsor,
+    country,
+    state,
   ]);
+
+  // Add or update this useEffect to handle toggling between map and list views
+  useEffect(() => {
+    const handleToggleMapList = (event: CustomEvent) => {
+      const { view } = event.detail;
+
+      setView(view);
+
+      console.log(`Toggle button clicked, switching to ${view} view`);
+
+      // Set showListModal based on the view
+      const newShowListModal = view === 'list';
+
+      // If switching TO list view FROM map view
+      if (newShowListModal && !showListModal) {
+        console.log("Switching to ListView - checking for map coordinates");
+
+        if (mapRef.current && typeof mapRef.current.getCenter === "function") {
+          try {
+            const map = mapRef.current;
+            const bounds = map.getBounds();
+
+            // Get the corner coordinates
+            const ne = bounds.getNorthEast();
+            const sw = bounds.getSouthWest();
+
+            // Update URL with these coordinates
+            updateURLWithBounds({
+              west: sw.lng,
+              south: sw.lat,
+              east: ne.lng,
+              north: ne.lat,
+            });
+
+            // Update mapBounds state
+            setMapBounds({
+              west: sw.lng.toString(),
+              south: sw.lat.toString(),
+              east: ne.lng.toString(),
+              north: ne.lat.toString(),
+            });
+
+            console.log(`Added map bounds to URL:`, bounds);
+          } catch (error) {
+            console.error("Error getting map coordinates:", error);
+          }
+        }
+      }
+      // If switching TO map view FROM list view
+      else if (!newShowListModal && showListModal) {
+        console.log("Switching to MapView - removing map coordinates from URL");
+
+        // Remove map coordinates from URL when switching to map view
+        const url = new URL(window.location.href);
+        url.searchParams.delete("lng");
+        url.searchParams.delete("lat");
+        url.searchParams.delete("zoom");
+        url.searchParams.delete("west");
+        url.searchParams.delete("south");
+        url.searchParams.delete("east");
+        url.searchParams.delete("north");
+        window.history.replaceState({}, "", url.toString());
+
+        // Reset mapBounds state
+        setMapBounds({ west: null, south: null, east: null, north: null });
+        console.log("Reapplying filters when switching to MapView");
+      }
+
+      // Set the state AFTER updating the URL
+      setShowListModal(newShowListModal);
+    };
+
+    window.addEventListener('toggle-map-list-view', handleToggleMapList as EventListener);
+
+    return () => {
+      window.removeEventListener('toggle-map-list-view', handleToggleMapList as EventListener);
+    };
+  }, [mapRef, showListModal]);
+
+  // Add this effect:
+  useEffect(() => {
+    // Sync toggle button state with current view
+    const mapToggle = document.querySelector('.map-toggle');
+    const listToggle = document.querySelector('.list-toggle');
+
+    if (showListModal) {
+      mapToggle?.classList.remove('active');
+      listToggle?.classList.add('active');
+    } else {
+      listToggle?.classList.remove('active');
+      mapToggle?.classList.add('active');
+    }
+  }, [showListModal]);
 
   const positionStyles = getPositionStyles();
 
-  return (
-    <div className="relative h-full w-full">
-      {/* Render Mapbox */}
-      {mapReady && (
-        <div
-          className="absolute inset-0 z-20"
-          aria-labelledby="map-title"
-          role="application"
-          style={positionStyles}
-        >
-          <Mapbox
-            setLayerName={setLayerName}
-            setLayerData={setLayerData}
-            setLayerFullData={setLayerFullData}
-            setDrawerOpen={setOpen}
-            isMobile={isMobile}
-            mapRef={mapRef}
-          />
-        </div>
-      )}
+  const resetFilter = () => {
+    // Clear all filter fields
+    setCondition("");
+    setSponsor("");
+    setCountry("");
+    setState("");
 
-      {/* List View Modal with immediate animation */}
+    // Clear URL parameters
+    const url = new URL(window.location.href);
+    url.searchParams.delete('condition');
+    url.searchParams.delete('sponsor');
+    url.searchParams.delete('country');
+    url.searchParams.delete('state');
+    url.searchParams.delete('west');
+    url.searchParams.delete('south');
+    url.searchParams.delete('east');
+    url.searchParams.delete('north');
+    window.history.replaceState({}, '', url.toString());
+
+    console.log("Filters reset - cleared all filter fields and URL parameters", view);
+
+    // Dispatch an event to clear all filters
+    window.dispatchEvent(new CustomEvent(`${view}-filters-cleared`));
+  }
+
+  return (
+    <FilterSidebar showFilter={openFilterSidebar} setOpenFilterSidebar={setOpenFilterSidebar}
+      availableConditions={availableConditions} availableSponsors={availableSponsors}
+      selectedCondition={condition} selectedSponsor={sponsor}
+      selectedCountry={country} selectedState={state}
+      onConditionChange={setCondition} onSponsorChange={setSponsor}
+      onCountryChange={setCountry} onStateChange={setState}
+      onReset={resetFilter}
+      onApply={handleApplyFilters}
+      isFiltersLoading={isFiltersLoading}
+    >
+      {/* FilterMenu component with fixed position at the top and enhanced props */}
       <div
-        className={`fixed inset-0 z-30 bg-white dark:bg-gray-800 list-modal ${
-          showListModal ? "list-open" : "list-closed"
-        }`}
+        className="w-full"
         style={{
-          ...positionStyles,
-          display:
-            listAnimationState === "initial" && !showListModal
-              ? "none"
-              : "block",
+          height: "72px", // Fixed height as specified
         }}
       >
-        <ListView
-          searchQuery={searchQuery}
-          condition={condition}
-          sponsorFilter={sponsorFilter}
-          locationFilterType={locationFilterType}
-          locationValue={locationValue}
-          setSearchQuery={setSearchQuery}
-          setCondition={setCondition}
-          setSponsorFilter={setSponsorFilter}
-          setLocationFilterType={setLocationFilterType}
-          setLocationValue={setLocationValue}
-          mapBounds={mapBounds}
+        <FilterMenu
+          mapLoaded={mapLoaded}
+          map={mapRef.current}
+          layers={DEFAULT_LAYERS}
+          selectedCondition={condition}
+          selectedSponsor={sponsor}
+          selectedCountry={country}
+          selectedState={state}
+          selectedLayer={selectedLayer}
+          onToggleLayer={handleToggleLayer}
+          cancerTypes={CANCER_TYPES}
+          selectedCancerType={selectedCancerType}
+          setSelectedCancerType={setSelectedCancerType}
+          layerControls={layerControls}
+          isFiltersLoading={isFiltersLoading}
+          openFilterSidebar={openFilterSidebar}
+          setOpenFilterSidebar={setOpenFilterSidebar}
         />
       </div>
 
-      {/* NLQFilter component with fixed position */}
-      <div
-        className="fixed top-[73px] left-[150px] right-[250px]"
-        style={{ zIndex: 20 }}
-      >
-        <NLQFilter
-          searchQuery={searchQuery}
-          setSearchQuery={(query) => {
-            setSearchQuery(query);
-          }}
-          onSubmit={handleQuerySearchSubmit}
-          isSearchLoading={isNlqSearchLoading}
-        />
-      </div>
+      <div className="relative">
+        {/* Render Mapbox - position adjusted to be below FilterMenu */}
+        {mapReady && (
+          <div
+            className=""
+            aria-labelledby="map-title"
+            role="application"
+            style={positionStyles} // This now accounts for FilterMenu height
+          >
+            <Mapbox
+              setLayerName={setLayerName}
+              setLayerData={setLayerData}
+              setLayerFullData={setLayerFullData}
+              setDrawerOpen={setOpen}
+              isMobile={isMobile}
+              mapRef={mapRef}
+              selectedCancerType={selectedCancerType}
+              onLoadingStateChange={(state) => {
+                setIsFiltersLoading(state.isFiltersLoading);
+              }}
+              fetchFilterMetadata={fetchFilterMetadata}
+            />
+          </div>
+        )}
 
-      {/* Toggle component between map and list */}
-      <div className="fixed bottom-6 md:bottom-12 left-0 right-0 z-50 pointer-events-none">
-        <div className="flex justify-center">
-          <button
-            className="bg-blue-500 hover:bg-blue-600 text-white font-medium py-2 px-6 rounded-full shadow-lg transition-all duration-300 flex items-center pointer-events-auto"
-            onClick={() => {
-              // Toggle list modal - calculate new value before using it
-              const newShowListModal = !showListModal;
-
-              console.log(
-                `Toggling view from ${showListModal ? "list" : "map"} to ${
-                  newShowListModal ? "list" : "map"
-                }`
-              );
-
-              // If we're SHOWING the list modal (switching FROM map TO list)
-              if (newShowListModal) {
-                console.log(
-                  "Switching to ListView - checking for map coordinates: ",
-                  mapRef.current
-                );
-
-                // Update URL with current map view before switching to list view
-                if (
-                  mapRef.current &&
-                  typeof mapRef.current.getCenter === "function"
-                ) {
-                  console.log("Map reference found, extracting coordinates");
-                  try {
-                    const map = mapRef.current;
-                    const bounds = map.getBounds();
-
-                    // Get the corner coordinates
-                    const ne = bounds.getNorthEast();
-                    const sw = bounds.getSouthWest();
-
-                    // Update URL with these coordinates
-                    updateURLWithBounds({
-                      west: sw.lng,
-                      south: sw.lat,
-                      east: ne.lng,
-                      north: ne.lat,
-                    });
-
-                    console.log(`Added map bounds to URL:`, bounds);
-                  } catch (error) {
-                    console.error("Error getting map coordinates:", error);
-                  }
-                } else {
-                  console.warn(
-                    "Map reference is not available - can't add coordinates to URL"
-                  );
-                }
-              }
-              // If we're HIDING the list modal (switching FROM list TO map)
-              else {
-                console.log(
-                  "Switching to MapView - removing map coordinates from URL"
-                );
-
-                // Remove map coordinates from URL when switching to map view
-                const url = new URL(window.location.href);
-                url.searchParams.delete("lng");
-                url.searchParams.delete("lat");
-                url.searchParams.delete("zoom");
-                url.searchParams.delete("z");
-                url.searchParams.delete("x");
-                url.searchParams.delete("y");
-                url.searchParams.delete("west");
-                url.searchParams.delete("south");
-                url.searchParams.delete("east");
-                url.searchParams.delete("north");
-                window.history.replaceState({}, "", url.toString());
-              }
-
-              // Set the state AFTER updating the URL
-              setShowListModal(newShowListModal);
-
-              // The event will be dispatched in the useEffect for showListModal
+        {/* List View Modal with immediate animation */}
+        {view === 'list' && (
+          <div
+            className={`absolute left-0 right-0 top-0 z-30 bg-white dark:bg-gray-800 list-modal ${showListModal ? "list-open" : "list-closed"
+              }`}
+            style={{
+              ...positionStyles,
+              display:
+                listAnimationState === "initial" && !showListModal
+                  ? "none"
+                  : "block",
             }}
           >
-            {!showListModal ? (
-              <>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5 mr-2"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 10h16M4 14h16M4 18h16"
-                  />
-                </svg>
-                Show List
-              </>
-            ) : (
-              <>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5 mr-2"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
-                  />
-                </svg>
-                Show Map
-              </>
-            )}
-          </button>
-        </div>
-      </div>
+            <ListView
+              searchQuery={searchQuery}
+              condition={condition}
+              sponsor={sponsor}
+              country={country}
+              state={state}
+              setSearchQuery={setSearchQuery}
+              setCondition={setCondition}
+              setSponsor={setSponsor}
+              setCountry={setCountry}
+              setState={setState}
+              mapBounds={mapBounds}
+              setFilterMetadata={setFilterMetadata}
+              setIsFiltersLoading={setIsFiltersLoading}
+            />
+          </div>
+        )}
 
-      {/* Info Panel for desktop */}
-      {isVisible && !isMobile && (
+        {/* NLQFilter component with fixed position - updated for center alignment */}
         <div
-          className={`fixed top-20 right-1.5 bottom-0 z-40 w-96 flex flex-col info-panel-desktop ${getAnimationClass()}`}
-          role="presentation"
-          style={{ height: positionStyles.height }}
+          className="absolute z-20 w-full max-w-screen-md mx-auto left-0 right-0"
+          style={{
+            top: "auto",
+            bottom: isMobile ? "20px" : "40px",
+          }}
         >
-          <InfoPanel
-            fullData={layerFullData}
-            data={layerData}
-            title={layerName}
-            onClose={closeDrawer}
-            isMobile={isMobile}
+          <NLQFilter
+            searchQuery={searchQuery}
+            setSearchQuery={(query) => {
+              setSearchQuery(query);
+            }}
+            onSubmit={handleQuerySearchSubmit}
+            isSearchLoading={isNlqSearchLoading}
+            fullwidth={true}
           />
         </div>
-      )}
 
-      {/* Full-screen modal for mobile */}
-      {isVisible && isMobile && (
-        <div
-          className={`fixed inset-0 z-50 overflow-hidden flex flex-col info-panel-mobile ${getAnimationClass()}`}
-          role="dialog"
-          aria-modal="true"
-          style={positionStyles}
-        >
-          <InfoPanel
-            fullData={layerFullData}
-            data={layerData}
-            title={layerName}
-            onClose={closeDrawer}
-            isMobile={isMobile}
-          />
-        </div>
-      )}
+        {/* Info Panel for desktop */}
+        {isVisible && !isMobile && (
+          <div
+            className={`fixed top-20 right-1.5 bottom-0 z-40 w-96 flex flex-col info-panel-desktop ${getAnimationClass()}`}
+            role="presentation"
+            style={{ height: positionStyles.height }}
+          >
+            <InfoPanel
+              fullData={layerFullData}
+              data={layerData}
+              title={layerName}
+              onClose={closeDrawer}
+              isMobile={isMobile}
+            />
+          </div>
+        )}
 
-      {/* {isDetailModalOpen && (
-        <SiteCardDetailModal
-          isOpen={isDetailModalOpen}
-          onClose={handleCloseDetailModal}
-          facilityId={selectedProfileId || undefined}
-        />
-      )} */}
+        {/* Full-screen modal for mobile */}
+        {isVisible && isMobile && (
+          <div
+            className={`fixed inset-0 z-50 overflow-hidden flex flex-col info-panel-mobile ${getAnimationClass()}`}
+            role="dialog"
+            aria-modal="true"
+            style={positionStyles}
+          >
+            <InfoPanel
+              fullData={layerFullData}
+              data={layerData}
+              title={layerName}
+              onClose={closeDrawer}
+              isMobile={isMobile}
+            />
+          </div>
+        )}
 
-      {/* Add CSS for smooth animations */}
-      <style jsx global>{`
+        {/* Add CSS for smooth animations */}
+        <style jsx global>{`
         /* Desktop panel animations */
         .info-panel-desktop {
           transition: transform 300ms ease-in-out, opacity 300ms ease-in-out;
@@ -819,7 +1012,8 @@ export default function SiteFinderLayout({
           opacity: 0;
         }
       `}</style>
-      {children}
-    </div>
+        {children}
+      </div>
+    </FilterSidebar>
   );
 }

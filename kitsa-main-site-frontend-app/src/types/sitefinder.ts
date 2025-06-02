@@ -25,6 +25,7 @@ export interface MapboxProps {
   isMobile: boolean;
   mapRef: React.MutableRefObject<mapboxgl.Map | null>;
   onLoadingStateChange?: (loadingState: any) => void;
+  fetchFilterMetadata?: (tileEndpoint: string) => void;
 }
 
 export interface FacilityData {
@@ -65,20 +66,6 @@ export interface Layer {
 }
 
 export type LayerData = Record<string, any>;
-
-export interface MapLayerControlPanelProps {
-  mapLoaded: boolean;
-  map: mapboxgl.Map | null;
-  layers: Layer[];
-  selectedLayer: string | null;
-  onToggleLayer: (layer: string | null) => void;
-  cancerTypes: string[];
-  selectedCancerType: string;
-  setSelectedCancerType: (cancerType: string) => void;
-  layerControls: any;
-  filterMetadata?: any;
-  isFiltersLoading?: boolean;
-}
 
 export interface MapInitOptions {
   center?: [number, number];
