@@ -10,13 +10,17 @@ interface ListViewProps {
   searchQuery: string;
   condition: string;
   sponsor: string;
-  country: string;
-  state: string;
+  facilityName?: string;
+  nctID?: string;
+  locationType: "city" | "state" | "zip";
+  locationValue: string;
   setSearchQuery: (query: string) => void;
   setCondition: (condition: string) => void;
   setSponsor: (sponsor: string) => void;
-  setCountry: (country: string) => void;
-  setState: (value: string) => void;
+  setFacilityName: (name: string) => void;
+  setNctID: (nctID: string) => void;
+  setLocationType: (locationType: "city" | "state" | "zip") => void;
+  setLocationValue: (value: string) => void;
   mapBounds?: {
     west: string | null;
     south: string | null;
@@ -31,13 +35,17 @@ function ListView({
   searchQuery,
   condition,
   sponsor,
-  country,
-  state,
+  facilityName,
+  nctID,
+  locationType = "state",
+  locationValue,
   setSearchQuery,
   setCondition,
   setSponsor,
-  setCountry,
-  setState,
+  setFacilityName,
+  setNctID,
+  setLocationType,
+  setLocationValue,
   mapBounds,
   setFilterMetadata,
   setIsFiltersLoading
@@ -270,10 +278,21 @@ function ListView({
       const currentSponsor =
         url.searchParams.get("sponsor");
       setSponsor(currentSponsor || "");
-      const currentCountry = url.searchParams.get("country");
-      setCountry(currentCountry || "");
-      const currentState = url.searchParams.get("state");
-      setState(currentState || "");
+      const currentFacilityName = url.searchParams.get("facility-name");
+      setFacilityName(currentFacilityName || "");
+      const currentNctID = url.searchParams.get("nct-id");
+      setNctID(currentNctID || "");
+
+      const currentLocationType = url.searchParams.get("location-type");
+      // Validate that the value is one of the allowed types
+      const validLocationType = (currentLocationType === "city" ||
+        currentLocationType === "state" ||
+        currentLocationType === "zip")
+        ? currentLocationType
+        : "state";
+      setLocationType(validLocationType);
+      const currentLocationValue = url.searchParams.get("location-value");
+      setLocationValue(currentLocationValue || "");
       if (isFilter) {
         // Add condition if it exists
         if (currentCondition) {
@@ -285,12 +304,19 @@ function ListView({
           params.append("sponsor", currentSponsor);
         }
 
-        // Add location filters if they exist
-        if (currentCountry) {
-          params.append("country", currentCountry);
+        // Add FacilityName if it exists
+        if (currentFacilityName) {
+          params.append("facility_name", currentFacilityName);
         }
-        if (currentState) {
-          params.append("state", currentState);
+
+        // Add NCT ID if it exists
+        if (currentNctID) {
+          params.append("nct_id", currentNctID);
+        }
+
+        // Add location filters if they exist
+        if (currentLocationType && currentLocationValue) {
+          params.append(currentLocationType, currentLocationValue);
         }
       }
 
@@ -437,6 +463,12 @@ function ListView({
     }
 
     const handleListViewShown = () => {
+      if (sites.length === 0) {
+        fetchSites(0, pageSize);
+      }
+    };
+
+    const handleApplyFiltersList = () => {
       fetchSites(0, pageSize);
     };
 
@@ -452,17 +484,17 @@ function ListView({
 
     // Listen for the custom event
     window.addEventListener("listview-shown", handleListViewShown);
-    window.addEventListener("apply-filters-list", handleListViewShown);
+    window.addEventListener("apply-filters-list", handleApplyFiltersList);
     window.addEventListener("list-filters-cleared", handleListViewReset);
     eventHandlerAttachedRef.current = true;
 
     return () => {
       window.removeEventListener("listview-shown", handleListViewShown);
-      window.addEventListener("apply-filters-list", handleListViewShown);
-      window.addEventListener("list-filters-cleared", handleListViewReset);
+      window.removeEventListener("apply-filters-list", handleApplyFiltersList);
+      window.removeEventListener("list-filters-cleared", handleListViewReset);
       eventHandlerAttachedRef.current = false;
     };
-  }, []);
+  }, [sites.length, pageSize]);
 
   // Add event listener for when the modal is closed
   useEffect(() => {
@@ -502,8 +534,10 @@ function ListView({
               // Clear all filters when submitting a search query
               setCondition("");
               setSponsor("");
-              setCountry("");
-              setState("");
+              setFacilityName("");
+              setNctID("");
+              setLocationType("state");
+              setLocationValue("");
 
               // Update URL parameters
               const url = new URL(window.location.href);
@@ -511,8 +545,10 @@ function ListView({
               // Clear all filter parameters
               url.searchParams.delete("condition");
               url.searchParams.delete("sponsor");
-              url.searchParams.delete("country");
-              url.searchParams.delete("state");
+              url.searchParams.delete("facility-name");
+              url.searchParams.delete("nct-id");
+              url.searchParams.delete("location-type");
+              url.searchParams.delete("location-value");
 
               window.history.replaceState({}, "", url.toString());
 
@@ -579,15 +615,15 @@ function ListView({
               </div>
             )}
 
-            {/* Active filters - Update to use the correct filter props */}
-            {country && (
+            {locationValue && locationType && (
               <div className="mb-4 px-2 md:px-0">
                 <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
-                  <span>Country: {country}</span>
+                  <span>{locationType.toUpperCase()}: {locationValue}</span>
                   <button
                     className="ml-2 text-blue-800"
                     onClick={() => {
-                      setCountry("");
+                      setLocationValue("");
+                      setLocationType("state");
                     }}
                   >
                     ×
@@ -595,21 +631,7 @@ function ListView({
                 </div>
               </div>
             )}
-            {state && (
-              <div className="mb-4 px-2 md:px-0">
-                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
-                  <span>State: {state}</span>
-                  <button
-                    className="ml-2 text-blue-800"
-                    onClick={() => {
-                      setState("");
-                    }}
-                  >
-                    ×
-                  </button>
-                </div>
-              </div>
-            )}
+
             {condition && (
               <div className="mb-4 px-2 md:px-0">
                 <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
@@ -628,11 +650,41 @@ function ListView({
             {sponsor && (
               <div className="mb-4 px-2 md:px-0">
                 <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
-                  <span>sponsor: {sponsor}</span>
+                  <span>Sponsor: {sponsor}</span>
                   <button
                     className="ml-2 text-blue-800"
                     onClick={() => {
                       setSponsor("");
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            )}
+            {facilityName && (
+              <div className="mb-4 px-2 md:px-0">
+                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
+                  <span>Facility Name: {facilityName}</span>
+                  <button
+                    className="ml-2 text-blue-800"
+                    onClick={() => {
+                      setFacilityName("");
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            )}
+            {nctID && (
+              <div className="mb-4 px-2 md:px-0">
+                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
+                  <span>NCT ID: {nctID}</span>
+                  <button
+                    className="ml-2 text-blue-800"
+                    onClick={() => {
+                      setNctID("");
                     }}
                   >
                     ×
@@ -1150,8 +1202,8 @@ function ListView({
                           onClick={() => handlePageChange(currentPage - 1)}
                           disabled={currentPage === 0}
                           className={`p-2 rounded ${currentPage === 0
-                              ? "text-gray-300 cursor-not-allowed"
-                              : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
+                            ? "text-gray-300 cursor-not-allowed"
+                            : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
                             }`}
                         >
                           <svg
@@ -1225,8 +1277,8 @@ function ListView({
                                   key={pageNumber}
                                   onClick={() => handlePageChange(pageNumber)}
                                   className={`min-w-[2rem] px-2 py-1 text-sm font-medium rounded transition-colors ${isCurrentPage
-                                      ? "bg-[#E3E7F099] text-[#133882]"
-                                      : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
+                                    ? "bg-[#E3E7F099] text-[#133882]"
+                                    : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
                                     }`}
                                 >
                                   {displayNumber.toString().padStart(2, '0')}
@@ -1241,8 +1293,8 @@ function ListView({
                           onClick={() => handlePageChange(currentPage + 1)}
                           disabled={currentPage === totalPages - 1}
                           className={`p-2 rounded ${currentPage === totalPages - 1
-                              ? "text-gray-300 cursor-not-allowed"
-                              : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
+                            ? "text-gray-300 cursor-not-allowed"
+                            : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
                             }`}
                         >
                           <svg

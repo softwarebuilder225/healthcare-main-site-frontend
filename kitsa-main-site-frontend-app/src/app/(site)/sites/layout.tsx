@@ -75,8 +75,10 @@ export default function SiteFinderLayout({
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [condition, setCondition] = useState<string>("");
   const [sponsor, setSponsor] = useState<string>("");
-  const [country, setCountry] = useState<string>("");
-  const [state, setState] = useState<string>("");
+  const [facilityName, setFacilityName] = useState<string>("");
+  const [nctID, setNctID] = useState<string>("");
+  const [locationType, setLocationType] = useState<"state" | "city" | "zip">("state");
+  const [locationValue, setLocationValue] = useState<string>("");
 
   const [view, setView] = useState<string>("map");
 
@@ -120,23 +122,62 @@ export default function SiteFinderLayout({
   // Update condition and sponsor from filter metadata when it changes
   useEffect(() => {
     if (filterMetadata) {
+      const url = new URL(window.location.href);
+
       // Update condition if it exists in applied filters
       if (filterMetadata?.conditions && filterMetadata?.conditions?.length > 0) {
         setCondition(filterMetadata.conditions[0]);
+        url.searchParams.set("condition", filterMetadata.conditions[0]);
+      } else {
+        url.searchParams.delete("condition");
       }
 
       // Update sponsor if it exists in applied filters
       if (filterMetadata?.sponsors && filterMetadata?.sponsors.length > 0) {
         setSponsor(filterMetadata.sponsors[0]);
+        url.searchParams.set("sponsor", filterMetadata.sponsors[0]);
+      } else {
+        url.searchParams.delete("sponsor");
       }
 
-      if (filterMetadata?.country) {
-        setCountry(filterMetadata.country);
+      // Update FacilityName if it exists in applied filters
+      if (filterMetadata?.facility_name && filterMetadata?.facility_name.length > 0) {
+        setFacilityName(filterMetadata.facility_name[0]);
+        url.searchParams.set("facility-name", filterMetadata.facility_name[0]);
+      } else {
+        url.searchParams.delete("facility-name");
+      }
+
+      // Update NCT ID if it exists in applied filters
+      if (filterMetadata?.nct_id && filterMetadata?.nct_id.length > 0) {
+        setFacilityName(filterMetadata.nct_id[0]);
+        url.searchParams.set("nct-id", filterMetadata.nct_id[0]);
+      } else {
+        url.searchParams.delete("nct-id");
       }
 
       if (filterMetadata?.state) {
-        setState(filterMetadata.state);
+        setLocationType("state");
+        setLocationValue(filterMetadata.state);
+      } else if (filterMetadata?.city) {
+        setLocationType("city");
+        setLocationValue(filterMetadata.city);
+      } else if (filterMetadata?.zip) {
+        setLocationType("zip");
+        setLocationValue(filterMetadata.zip);
       }
+
+      setTimeout(() => {
+        if (locationType && locationValue) {
+          url.searchParams.set("location-type", locationType);
+          url.searchParams.set("location-value", locationValue);
+        } else {
+          url.searchParams.delete("location-type", locationType);
+          url.searchParams.delete("location-value", locationValue);
+        }
+      }, 100);
+
+      window.history.replaceState({}, "", url.toString());
     }
   }, [filterMetadata]);
 
@@ -169,40 +210,6 @@ export default function SiteFinderLayout({
       // Check if we received filter metadata
       if (data && data.filters) {
         setFilterMetadata(data.filters);
-
-        const url = new URL(window.location.href);
-
-        // Update URL with condition if it exists
-        if (data.filters?.conditions && data.filters?.conditions?.length > 0 && data.filters.conditions[0].trim()) {
-          url.searchParams.set("condition", data.filters?.conditions[0]);
-        } else {
-          url.searchParams.delete("condition");
-        }
-
-        // Update URL with sponsor if it exists
-        if (data.filters?.sponsors && data.filters?.sponsors?.length > 0 && data.filters.sponsors[0].trim()) {
-          url.searchParams.set("sponsor", data.filters?.sponsors[0]);
-        } else {
-          url.searchParams.delete("sponsor");
-        }
-
-        // Update URL with country if it exists
-        if (data.filters?.country) {
-          url.searchParams.set("country", data.filters?.country);
-        } else {
-          url.searchParams.delete("country");
-        }
-
-        // Update URL with state if it exists
-        if (data.filters?.state) {
-          url.searchParams.set("state", data.filters?.state);
-        } else {
-          url.searchParams.delete("state");
-        }
-
-        // Update browser history without reloading the page
-        window.history.replaceState({}, "", url.toString());
-
       } else {
         console.log("No filter metadata available in response");
         setFilterMetadata(null);
@@ -223,8 +230,10 @@ export default function SiteFinderLayout({
     // Get filter values from URL
     const conditionParam = params.get("condition");
     const sponsorParam = params.get("sponsor");
-    const countryParam = params.get("country");
-    const stateParam = params.get("state");
+    const facilityNameParam = params.get("facility-name");
+    const nctIDParam = params.get("nct-id");
+    const locationTypeParam = params.get("location-type");
+    const locationValueParam = params.get("location-value");
 
     if (conditionParam) {
       setCondition(conditionParam);
@@ -234,16 +243,24 @@ export default function SiteFinderLayout({
       setSponsor(sponsorParam);
     }
 
-    if (countryParam) {
-      setCountry(countryParam);
+    if (facilityNameParam) {
+      setFacilityName(facilityNameParam);
     }
 
-    if (stateParam) {
-      setState(stateParam);
+    if (nctIDParam) {
+      setNctID(nctIDParam);
+    }
+
+    if (locationTypeParam) {
+      setLocationType(locationTypeParam as "state" | "city" | "zip");
+    }
+
+    if (locationValueParam) {
+      setLocationValue(locationValueParam);
     }
 
     // If any filter was applied, trigger the filter application
-    if (conditionParam || sponsorParam || stateParam) {
+    if (conditionParam || sponsorParam || facilityNameParam || nctIDParam || locationTypeParam || locationValueParam) {
       console.log("Loaded filters from URL parameters");
       // Use a slight delay to ensure the state has been updated
       setTimeout(() => {
@@ -503,46 +520,52 @@ export default function SiteFinderLayout({
   }, []);
 
   // Add/modify this function to update URL with all filter parameters
-  const
+  const updateURLWithFilters = () => {
+    // Create a new URL object from the current location
+    const url = new URL(window.location.href);
 
-    updateURLWithFilters = () => {
-      // Create a new URL object from the current location
-      const url = new URL(window.location.href);
+    // Update URL with condition if it exists
+    if (condition.trim()) {
+      url.searchParams.set("condition", condition);
+    } else {
+      url.searchParams.delete("condition");
+    }
 
-      // Update URL with condition if it exists
-      if (condition.trim()) {
-        url.searchParams.set("condition", condition);
-      } else {
-        url.searchParams.delete("condition");
-      }
+    // Update URL with sponsor if it exists
+    if (sponsor.trim()) {
+      url.searchParams.set("sponsor", sponsor);
+    } else {
+      url.searchParams.delete("sponsor");
+    }
 
-      // Update URL with sponsor if it exists
-      if (sponsor.trim()) {
-        url.searchParams.set("sponsor", sponsor);
-      } else {
-        url.searchParams.delete("sponsor");
-      }
+    // Update URL with facilityName if it exists
+    if (facilityName.trim()) {
+      url.searchParams.set("facility-name", facilityName);
+    } else {
+      url.searchParams.delete("facility-name");
+    }
 
-      // Update URL with country if it exists
-      if (country.trim()) {
-        url.searchParams.set("country", country);
-      }
-      else {
-        url.searchParams.delete("country");
-      }
+    // Update URL with NCT ID if it exists
+    if (nctID.trim()) {
+      url.searchParams.set("nct-id", nctID);
+    } else {
+      url.searchParams.delete("nct-id");
+    }
 
-      // Update URL with location information if it exists
-      if (state.trim()) {
-        url.searchParams.set("state", state);
-      } else {
-        url.searchParams.delete("state");
-      }
+    // Update URL with location information if it exists
+    if (locationType.trim() && locationValue) {
+      url.searchParams.set("location-type", locationType);
+      url.searchParams.set("location-value", locationValue);
+    } else {
+      url.searchParams.delete("location-type");
+      url.searchParams.delete("location-value");
+    }
 
-      // Update browser history without reloading the page
-      window.history.replaceState({}, "", url.toString());
+    // Update browser history without reloading the page
+    window.history.replaceState({}, "", url.toString());
 
-      console.log("Updated URL with filters:", url.toString());
-    };
+    console.log("Updated URL with filters:", url.toString());
+  };
 
   // Modify the handleApplyFilters function to update URL parameters
   const handleApplyFilters = () => {
@@ -559,9 +582,20 @@ export default function SiteFinderLayout({
       filterData.sponsor = sponsor.trim();
     }
 
+    // Add facilityName filter if provided
+    if (facilityName.trim()) {
+      filterData.facilityName = facilityName.trim();
+    }
+
+    // Add NCT ID filter if provided
+    if (nctID.trim()) {
+      filterData.nctID = nctID.trim();
+    }
+
     // Add location filter if provided
-    if (state.trim()) {
-      filterData.state = state.trim();
+    if (locationValue.trim() && locationType) {
+      filterData.locationType = locationType.trim();
+      filterData.locationValue = locationValue.trim();
     }
 
     // Log the filters being applied
@@ -642,20 +676,26 @@ export default function SiteFinderLayout({
 
       const conditionParam = url.searchParams.get("condition") || "";
       const sponsorParam = url.searchParams.get("sponsor") || "";
-      const countryParam = url.searchParams.get("country") || "";
-      const stateParam = url.searchParams.get("state") || "";
+      const facilityNameParam = url.searchParams.get("facility-name") || "";
+      const nctIDParam = url.searchParams.get("nct-id") || "";
+      const locationTypeParam = url.searchParams.get("location-type") || "state";
+      const locationValueParam = url.searchParams.get("location-value") || "";
 
       // Always update state to match URL
       setCondition(conditionParam);
       setSponsor(sponsorParam);
-      setCountry(countryParam);
-      setState(stateParam);
+      setFacilityName(facilityNameParam);
+      setNctID(nctIDParam);
+      setLocationType(locationTypeParam as "state" | "city" | "zip");
+      setLocationValue(locationValueParam);
 
       // Always dispatch event for filters (even if empty)
       const filterData: any = {};
       if (conditionParam) filterData.condition = conditionParam;
       if (sponsorParam) filterData.sponsor = sponsorParam;
-      if (stateParam) filterData.state = stateParam;
+      if (facilityNameParam) filterData.facility_name = facilityNameParam;
+      if (nctIDParam) filterData.nct_id = nctIDParam;
+      if (locationTypeParam && locationValueParam) filterData[locationTypeParam] = locationValueParam;
 
       // Always apply filters to map view
       console.log("Applying filters to map:", filterData);
@@ -676,8 +716,8 @@ export default function SiteFinderLayout({
     searchQuery,
     condition,
     sponsor,
-    country,
-    state,
+    locationType,
+    locationValue,
   ]);
 
   // Add or update this useEffect to handle toggling between map and list views
@@ -779,15 +819,17 @@ export default function SiteFinderLayout({
     // Clear all filter fields
     setCondition("");
     setSponsor("");
-    setCountry("");
-    setState("");
+    setLocationType("state");
+    setLocationValue("");
 
     // Clear URL parameters
     const url = new URL(window.location.href);
     url.searchParams.delete('condition');
     url.searchParams.delete('sponsor');
-    url.searchParams.delete('country');
-    url.searchParams.delete('state');
+    url.searchParams.delete('facility-name');
+    url.searchParams.delete('nct-id');
+    url.searchParams.delete('location-type');
+    url.searchParams.delete('location-value');
     url.searchParams.delete('west');
     url.searchParams.delete('south');
     url.searchParams.delete('east');
@@ -804,9 +846,12 @@ export default function SiteFinderLayout({
     <FilterSidebar showFilter={openFilterSidebar} setOpenFilterSidebar={setOpenFilterSidebar}
       availableConditions={availableConditions} availableSponsors={availableSponsors}
       selectedCondition={condition} selectedSponsor={sponsor}
-      selectedCountry={country} selectedState={state}
+      selectedFacilityName={facilityName} selectedNctID={nctID}
+      selectedLocationType={locationType} selectedLocationValue={locationValue}
       onConditionChange={setCondition} onSponsorChange={setSponsor}
-      onCountryChange={setCountry} onStateChange={setState}
+      onFacilityNameChange={setFacilityName} onNctIDChange={setNctID}
+      onLocationTypeChange={(value: string) => setLocationType(value as "state" | "city" | "zip")}
+      onLocationValueChange={setLocationValue}
       onReset={resetFilter}
       onApply={handleApplyFilters}
       isFiltersLoading={isFiltersLoading}
@@ -824,8 +869,9 @@ export default function SiteFinderLayout({
           layers={DEFAULT_LAYERS}
           selectedCondition={condition}
           selectedSponsor={sponsor}
-          selectedCountry={country}
-          selectedState={state}
+          selectedFacilityName={facilityName}
+          selectedNctID={nctID}
+          selectedLocationValue={locationValue}
           selectedLayer={selectedLayer}
           onToggleLayer={handleToggleLayer}
           cancerTypes={CANCER_TYPES}
@@ -880,13 +926,17 @@ export default function SiteFinderLayout({
               searchQuery={searchQuery}
               condition={condition}
               sponsor={sponsor}
-              country={country}
-              state={state}
+              facilityName={facilityName}
+              nctID={nctID}
+              locationType={locationType}
+              locationValue={locationValue}
               setSearchQuery={setSearchQuery}
               setCondition={setCondition}
               setSponsor={setSponsor}
-              setCountry={setCountry}
-              setState={setState}
+              setFacilityName={setFacilityName}
+              setNctID={setNctID}
+              setLocationType={(value) => setLocationType(value as "state" | "city" | "zip")}
+              setLocationValue={setLocationValue}
               mapBounds={mapBounds}
               setFilterMetadata={setFilterMetadata}
               setIsFiltersLoading={setIsFiltersLoading}

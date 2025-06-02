@@ -1,19 +1,19 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { ChevronDown } from "lucide-react";
-import Select from "react-select";
-import countryList from "react-select-country-list";
-import countries from "i18n-iso-countries";
-import en from "i18n-iso-countries/langs/en.json";
+// import { ChevronDown } from "lucide-react";
+// import Select from "react-select";
+// import countryList from "react-select-country-list";
+// import countries from "i18n-iso-countries";
+// import en from "i18n-iso-countries/langs/en.json";
 
 // Initialize the countries library
-countries.registerLocale(en);
+// countries.registerLocale(en);
 
-interface CountryOption {
-  label: string;
-  value: string;
-}
+// interface CountryOption {
+//   label: string;
+//   value: string;
+// }
 
 interface FilterSidebarProps {
   children: React.ReactNode;
@@ -23,12 +23,16 @@ interface FilterSidebarProps {
   availableSponsors?: string[];
   selectedCondition?: string;
   selectedSponsor?: string;
-  selectedCountry?: string;
-  selectedState?: string;
+  selectedFacilityName?: string;
+  selectedNctID?: string;
+  selectedLocationType?: "city" | "state" | "zip";
+  selectedLocationValue?: string;
   onConditionChange?: (condition: string) => void;
   onSponsorChange?: (sponsor: string) => void;
-  onCountryChange?: (country: string) => void;
-  onStateChange?: (state: string) => void;
+  onFacilityNameChange?: (facilityName: string) => void;
+  onNctIDChange?: (nctID: string) => void;
+  onLocationTypeChange?: (locationType: string) => void;
+  onLocationValueChange?: (locationValue: string) => void;
   onReset?: () => void;
   onApply?: () => void;
   isFiltersLoading?: boolean;
@@ -42,21 +46,21 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   availableSponsors,
   selectedCondition = "All",
   selectedSponsor = "All",
-  selectedCountry,
-  selectedState = "",
+  selectedFacilityName = "",
+  selectedNctID = "",
+  selectedLocationType,
+  selectedLocationValue,
   onConditionChange,
   onSponsorChange,
-  onCountryChange,
-  onStateChange,
+  onFacilityNameChange,
+  onNctIDChange,
+  onLocationTypeChange,
+  onLocationValueChange,
   onReset,
   onApply,
   isFiltersLoading,
 }) => {
   const [isMobile, setIsMobile] = useState(false);
-
-  // Get country options using countryList
-  const countryOptions = useMemo(() => countryList().getData(), []);
-  const [country, setCountry] = useState<CountryOption | null>(null);
 
   // Detect mobile based on screen size
   useEffect(() => {
@@ -73,19 +77,23 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  useEffect(() => {
-    // Set initial country based on selectedCountry prop, the selectedCountry prop is 3 letter code, please use the above countryOptions to convert it to 2 letter code
-    if (selectedCountry && countryOptions.length > 0) {
-      // Convert selectedCountry from alpha-3 to alpha-2
-      const alpha2CountryCode = countries.alpha3ToAlpha2(selectedCountry);
-      // Find the country option in the list
-      const countryOption = countryOptions.find(
-        (c) => c.value === alpha2CountryCode
-      );
-      // Set the country state
-      setCountry(countryOption || null);
-    }
-  }, [selectedCountry]);
+  // Get country options using countryList
+  // const countryOptions = useMemo(() => countryList().getData(), []);
+  // const [country, setCountry] = useState<CountryOption | null>(null);
+
+  // useEffect(() => {
+  //   // Set initial country based on selectedCountry prop, the selectedCountry prop is 3 letter code, please use the above countryOptions to convert it to 2 letter code
+  //   if (selectedCountry && countryOptions.length > 0) {
+  //     // Convert selectedCountry from alpha-3 to alpha-2
+  //     const alpha2CountryCode = countries.alpha3ToAlpha2(selectedCountry);
+  //     // Find the country option in the list
+  //     const countryOption = countryOptions.find(
+  //       (c) => c.value === alpha2CountryCode
+  //     );
+  //     // Set the country state
+  //     setCountry(countryOption || null);
+  //   }
+  // }, [selectedCountry]);
 
   // Otherwise, return the full component with filter bar
   return (
@@ -189,8 +197,34 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               />
             </div>
 
-            {/* Country */}
             <div className="mb-6">
+              <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
+                Facility Name
+              </label>
+              <input
+                type="text"
+                placeholder="Enter Facility Name"
+                value={selectedFacilityName}
+                onChange={(e) => onFacilityNameChange?.(e.target.value)}
+                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+              />
+            </div>
+
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
+                NCT ID
+              </label>
+              <input
+                type="text"
+                placeholder="Enter NCT ID"
+                value={selectedNctID}
+                onChange={(e) => onNctIDChange?.(e.target.value)}
+                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+              />
+            </div>
+
+            {/* Country */}
+            {/* <div className="mb-6">
               <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
                 Country
               </label>
@@ -276,27 +310,76 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   }}
                 />
               </div>
+            </div> */}
+
+            {/* Location Type Selector */}
+            <div className="mb-1">
+              <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
+                Location Filters
+              </label>
+              <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+                <button
+                  className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${selectedLocationType === "state"
+                    ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                    : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+                    }`}
+                  onClick={() => onLocationTypeChange?.("state")}
+                >
+                  State
+                </button>
+                <button
+                  className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${selectedLocationType === "city"
+                    ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                    : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+                    }`}
+                  onClick={() => onLocationTypeChange?.("city")}
+                >
+                  City
+                </button>
+                <button
+                  className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${selectedLocationType === "zip"
+                    ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                    : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+                    }`}
+                  onClick={() => onLocationTypeChange?.("zip")}
+                >
+                  ZIP
+                </button>
+              </div>
             </div>
 
-            {/* State */}
-            <div className="mb-6">
-              <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
-                State
+            <div className="py-1 mb-2">
+              <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
+                {selectedLocationType === "city"
+                  ? "Enter city name"
+                  : selectedLocationType === "state"
+                    ? "Enter state name"
+                    : "Enter ZIP code"}
               </label>
               <input
                 type="text"
-                placeholder="e.g. California"
-                value={selectedState}
-                onChange={(e) => onStateChange?.(e.target.value)}
+                value={selectedLocationValue}
+                onChange={(e) => onLocationValueChange?.(e.target.value)}
+                placeholder={
+                  selectedLocationType === "city"
+                    ? "e.g. San Francisco"
+                    : selectedLocationType === "state"
+                      ? "e.g. California"
+                      : "e.g. 94103"
+                }
                 className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
               />
+              {selectedLocationType === "zip" && (
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 px-2">
+                  Enter a ZIP code
+                </p>
+              )}
             </div>
 
             {/* Action Buttons */}
             <div className="flex gap-4 mt-16">
               <button
                 onClick={() => {
-                  setCountry(null);
                   onReset?.();
                 }}
                 className="w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-white text-gray-700 font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-200"

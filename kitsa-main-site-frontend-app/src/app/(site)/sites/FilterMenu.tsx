@@ -29,8 +29,9 @@ interface FilterMenuProps {
   onToggleLayer?: (layerId: string | null) => void;
   selectedCondition: string;
   selectedSponsor: string;
-  selectedCountry: string;
-  selectedState: string;
+  selectedFacilityName?: string;
+  selectedNctID?: string;
+  selectedLocationValue: string;
   cancerTypes?: string[];
   selectedCancerType?: string;
   setSelectedCancerType?: (type: string) => void;
@@ -50,8 +51,9 @@ const FilterMenu = ({
   onToggleLayer,
   selectedCondition = "",
   selectedSponsor = "",
-  selectedCountry = "",
-  selectedState = "",
+  selectedFacilityName = "",
+  selectedNctID = "",
+  selectedLocationValue = "",
   cancerTypes = [],
   selectedCancerType,
   setSelectedCancerType,
@@ -288,7 +290,7 @@ const FilterMenu = ({
 
   // Helper function to check if there are active filters
   const hasActiveFilters = () => {
-    return selectedCondition?.trim() !== "" || selectedSponsor.trim() !== "" || selectedCountry.trim() !== "" || selectedState.trim() !== "";
+    return selectedCondition?.trim() !== "" || selectedSponsor.trim() !== "" || selectedFacilityName.trim() !== "" || selectedNctID.trim() !== "" || selectedLocationValue.trim() !== "";
   };
 
   // Helper function to get the number of active filters
@@ -296,8 +298,9 @@ const FilterMenu = ({
     let count = 0;
     if (selectedCondition.trim() !== "") count++;
     if (selectedSponsor.trim() !== "") count++;
-    if (selectedCountry.trim() !== "") count++;
-    if (selectedState.trim() !== "") count++;
+    if (selectedFacilityName.trim() !== "") count++;
+    if (selectedNctID.trim() !== "") count++;
+    if (selectedLocationValue.trim() !== "") count++;
     return count;
   };
 
