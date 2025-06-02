@@ -529,6 +529,21 @@ function ListView({
         {/* Main content area with scrolling */}
         <div className="flex-1 overflow-hidden flex flex-col px-4 pt-4">
           <div className="flex flex-wrap gap-1">
+            <h5
+              style={{
+                fontFamily: "Inter",
+                fontWeight: 400,
+                fontSize: "14px",
+                lineHeight: "100%",
+                letterSpacing: "0%",
+                textAlign: "center",
+                color: "#133882",
+                padding: "4px 12px",
+                marginRight: "8px"
+              }}
+            >
+              Filters:
+            </h5>
             {/* Display map coordinates if available */}
             {filterMapBoundsState.west && filterMapBoundsState.south && filterMapBoundsState.east && filterMapBoundsState.north && (
               <div className="mb-4 px-2 md:px-0">
@@ -1098,76 +1113,47 @@ function ListView({
                   ))}
                 </div>
                 {/* Pagination wrapper - positioned to the right */}
+                {/* Updated Pagination wrapper - positioned to the right */}
                 <div className="mt-4 mb-6 flex flex-col items-end">
-                  {/* Pagination Status Indicator */}
-                  {totalSites > 0 && (
-                    <div className="mb-2 text-sm text-gray-600">
-                      Showing {Math.min(currentPage * pageSize + 1, totalSites)}{" "}
-                      to {Math.min((currentPage + 1) * pageSize, totalSites)} of{" "}
-                      {totalSites} Sites
-                    </div>
-                  )}
-
-                  {/* Pagination Controls */}
+                  {/* Updated Pagination Controls */}
                   {totalPages > 1 && (
-                    <div className="flex items-center">
-                      {/* Page size selector */}
-                      {totalSites > 10 && (
-                        <div className="flex items-center text-sm text-gray-600 mr-4">
-                          <span>Show</span>
+                    <div className="flex items-center justify-between w-full">
+                      {/* Left side - Page info and Results */}
+                      <div className="flex items-center space-x-6">
+                        {/* Page X of Y */}
+                        <div className="flex items-center text-sm text-gray-600">
+                          <span className="mr-2">Page</span>
                           <select
-                            value={pageSize}
-                            onChange={(e) => {
-                              const newSize = Number(e.target.value);
-                              setPageSize(newSize);
-                              fetchSites(0, newSize);
-                            }}
-                            className="mx-2 p-1 border rounded"
+                            value={currentPage + 1}
+                            onChange={(e) => handlePageChange(Number(e.target.value) - 1)}
+                            className="px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                           >
-                            <option value="10">10</option>
-                            <option value="20">20</option>
-                            <option value="30">30</option>
-                            <option value="50">50</option>
-                            <option value="100">100</option>
+                            {Array.from({ length: totalPages }, (_, i) => (
+                              <option key={i + 1} value={i + 1}>
+                                {i + 1}
+                              </option>
+                            ))}
                           </select>
-                          <span>per page</span>
+                          <span className="ml-2">of {totalPages}</span>
                         </div>
-                      )}
 
-                      <div className="inline-flex items-center rounded-md shadow-sm bg-white">
-                        {/* First page button */}
-                        <button
-                          onClick={() => handlePageChange(0)}
-                          disabled={currentPage === 0}
-                          className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-l-md ${currentPage === 0
-                            ? "text-gray-300 cursor-not-allowed"
-                            : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                            }`}
-                        >
-                          <span className="sr-only">First</span>
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-5 w-5"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M15.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 010 1.414zm-6 0a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 011.414 1.414L5.414 10l4.293 4.293a1 1 0 010 1.414z"
-                            />
-                          </svg>
-                        </button>
+                        {/* Result count */}
+                        <div className="text-sm text-gray-600">
+                          Result: {totalSites}
+                        </div>
+                      </div>
 
-                        {/* Previous page button */}
+                      {/* Right side - Navigation */}
+                      <div className="flex items-center space-x-1">
+                        {/* Previous button */}
                         <button
                           onClick={() => handlePageChange(currentPage - 1)}
                           disabled={currentPage === 0}
-                          className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${currentPage === 0
-                            ? "text-gray-300 cursor-not-allowed"
-                            : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                          className={`p-2 rounded ${currentPage === 0
+                              ? "text-gray-300 cursor-not-allowed"
+                              : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
                             }`}
                         >
-                          <span className="sr-only">Previous</span>
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
                             className="h-5 w-5"
@@ -1183,51 +1169,82 @@ function ListView({
                         </button>
 
                         {/* Page number buttons */}
-                        {Array.from(
-                          { length: Math.min(3, totalPages) },
-                          (_, i) => {
-                            // Logic to show current page and neighbors
-                            let pageNum;
+                        <div className="flex items-center space-x-1">
+                          {(() => {
+                            const pageNumbers = [];
+                            const maxVisiblePages = 5;
 
-                            if (totalPages <= 3) {
-                              // If 3 or fewer pages, show all
-                              pageNum = i;
-                            } else if (currentPage < 2) {
-                              // If near the start
-                              pageNum = i;
-                            } else if (currentPage > totalPages - 2) {
-                              // If near the end
-                              pageNum = totalPages - 3 + i;
+                            if (totalPages <= maxVisiblePages) {
+                              // Show all pages if total is small
+                              for (let i = 0; i < totalPages; i++) {
+                                pageNumbers.push(i);
+                              }
                             } else {
-                              // In the middle
-                              pageNum = currentPage - 1 + i;
+                              // Show first page
+                              pageNumbers.push(0);
+
+                              if (currentPage > 2) {
+                                pageNumbers.push("...");
+                              }
+
+                              // Show pages around current page
+                              const start = Math.max(1, currentPage - 1);
+                              const end = Math.min(totalPages - 2, currentPage + 1);
+
+                              for (let i = start; i <= end; i++) {
+                                if (i !== 0 && i !== totalPages - 1) {
+                                  pageNumbers.push(i);
+                                }
+                              }
+
+                              if (currentPage < totalPages - 3) {
+                                pageNumbers.push("...");
+                              }
+
+                              // Show last page
+                              if (totalPages > 1) {
+                                pageNumbers.push(totalPages - 1);
+                              }
                             }
 
-                            return (
-                              <button
-                                key={pageNum}
-                                onClick={() => handlePageChange(pageNum)}
-                                className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${currentPage === pageNum
-                                  ? "bg-brand text-white z-10"
-                                  : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                                  }`}
-                              >
-                                {pageNum + 1}
-                              </button>
-                            );
-                          }
-                        )}
+                            return pageNumbers.map((pageNum, index) => {
+                              if (pageNum === "...") {
+                                return (
+                                  <span key={`ellipsis-${index}`} className="px-2 py-1 text-gray-500">
+                                    ...
+                                  </span>
+                                );
+                              }
 
-                        {/* Next page button */}
+                              const pageNumber = typeof pageNum === 'number' ? pageNum : parseInt(pageNum);
+                              const displayNumber = pageNumber + 1;
+                              const isCurrentPage = currentPage === pageNumber;
+
+                              return (
+                                <button
+                                  key={pageNumber}
+                                  onClick={() => handlePageChange(pageNumber)}
+                                  className={`min-w-[2rem] px-2 py-1 text-sm font-medium rounded transition-colors ${isCurrentPage
+                                      ? "bg-[#E3E7F099] text-[#133882]"
+                                      : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
+                                    }`}
+                                >
+                                  {displayNumber.toString().padStart(2, '0')}
+                                </button>
+                              );
+                            });
+                          })()}
+                        </div>
+
+                        {/* Next button */}
                         <button
                           onClick={() => handlePageChange(currentPage + 1)}
                           disabled={currentPage === totalPages - 1}
-                          className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${currentPage === totalPages - 1
-                            ? "text-gray-300 cursor-not-allowed"
-                            : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                          className={`p-2 rounded ${currentPage === totalPages - 1
+                              ? "text-gray-300 cursor-not-allowed"
+                              : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
                             }`}
                         >
-                          <span className="sr-only">Next</span>
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
                             className="h-5 w-5"
@@ -1237,35 +1254,6 @@ function ListView({
                             <path
                               fillRule="evenodd"
                               d="M7.293 14.707a1 1 0 010-1.414L10.586 10l-3.293-3.293a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                              clipRule="evenodd"
-                            />
-                          </svg>
-                        </button>
-
-                        {/* Last page button */}
-                        <button
-                          onClick={() => handlePageChange(totalPages - 1)}
-                          disabled={currentPage === totalPages - 1}
-                          className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-r-md ${currentPage === totalPages - 1
-                            ? "text-gray-300 cursor-not-allowed"
-                            : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                            }`}
-                        >
-                          <span className="sr-only">Last</span>
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            className="h-5 w-5"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
-                          >
-                            <path
-                              fillRule="evenodd"
-                              d="M4.293 15.707a1 1 0 010-1.414L8.586 10 4.293 6.707a1 1 0 011.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"
-                              clipRule="evenodd"
-                            />
-                            <path
-                              fillRule="evenodd"
-                              d="M10.293 15.707a1 1 0 010-1.414L14.586 10l-4.293-3.293a1 1 0 111.414-1.414l5 5a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0z"
                               clipRule="evenodd"
                             />
                           </svg>
