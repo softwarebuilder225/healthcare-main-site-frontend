@@ -54,8 +54,6 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
 }) => {
   const [isMobile, setIsMobile] = useState(false);
 
-  console.log('++++++++++++++++++', selectedCondition, selectedSponsor, selectedCountry, selectedState);
-
   // Get country options using countryList
   const countryOptions = useMemo(() => countryList().getData(), []);
   const [country, setCountry] = useState<CountryOption | null>(null);
@@ -95,8 +93,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       {/* Sidebar - Always expanded on desktop, collapsed on mobile */}
       {showFilter && (
         <aside
-          className={`bg-white transform transition-all duration-300 ease-in-out w-80 flex flex-col relative z-10`}
-          style={{ boxShadow: "rgb(0 0 0 / 8%) 1px 0 0", height: "calc(100vh - 64px)" }}
+          className={`bg-white transform transition-all duration-300 ease-in-out w-80 flex flex-col relative z-10 border-r border-gray-200`}
+          style={{ height: "calc(100vh - 64px)" }}
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-gray-200 px-6 h-[72px]">
@@ -124,7 +122,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               </button>
             </div>
           </div>
-          <div className={`bg-white border-none rounded-lg p-6 w-full max-w-sm flex-1 overflow-y-auto`}>
+          <div className={`bg-white p-6 w-full max-w-sm flex-1 overflow-y-auto`}>
             {/* Conditions */}
             {/* <div className="mb-6">
               <label className="block text-sm font-medium text-[#1F4BA4] mb-2">

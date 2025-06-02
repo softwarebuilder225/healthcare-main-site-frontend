@@ -645,47 +645,25 @@ export default function SiteFinderLayout({
       const countryParam = url.searchParams.get("country") || "";
       const stateParam = url.searchParams.get("state") || "";
 
-      if (conditionParam !== condition) {
-        setCondition(conditionParam);
-      }
+      // Always update state to match URL
+      setCondition(conditionParam);
+      setSponsor(sponsorParam);
+      setCountry(countryParam);
+      setState(stateParam);
 
-      if (sponsorParam !== sponsor) {
-        setSponsor(sponsorParam);
-      }
-
-      if (countryParam !== country) {
-        setCountry(countryParam);
-      }
-
-      if (stateParam !== state) {
-        setState(stateParam);
-      }
-
-      // Only dispatch events for non-empty values to prevent clearing existing filters
+      // Always dispatch event for filters (even if empty)
       const filterData: any = {};
+      if (conditionParam) filterData.condition = conditionParam;
+      if (sponsorParam) filterData.sponsor = sponsorParam;
+      if (stateParam) filterData.state = stateParam;
 
-      if (conditionParam) {
-        filterData.condition = conditionParam;
-      }
+      // Always apply filters to map view
+      console.log("Applying filters to map:", filterData);
 
-      if (sponsorParam) {
-        filterData.sponsor = sponsorParam;
-      }
-
-      if (stateParam) {
-        filterData.state = stateParam;
-      }
-
-      // Apply filters to map view if any exist
-      if (Object.keys(filterData).length > 0) {
-        console.log("Applying filters to map:", filterData);
-
-        // Dispatch event for filters
-        const filterEvent = new CustomEvent("apply-filters-map", {
-          detail: filterData,
-        });
-        window.dispatchEvent(filterEvent);
-      }
+      const filterEvent = new CustomEvent("apply-filters-map", {
+        detail: filterData,
+      });
+      window.dispatchEvent(filterEvent);
     };
 
     // Listen for the mapview-shown event
@@ -921,7 +899,7 @@ export default function SiteFinderLayout({
           className="absolute z-20 w-full max-w-screen-md mx-auto left-0 right-0"
           style={{
             top: "auto",
-            bottom: isMobile ? "80px" : "100px",
+            bottom: isMobile ? "20px" : "40px",
           }}
         >
           <NLQFilter

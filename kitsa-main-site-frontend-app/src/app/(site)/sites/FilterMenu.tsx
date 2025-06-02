@@ -170,8 +170,11 @@ const FilterMenu = ({
     };
   }, []);
 
+  const [view, setView] = useState<'map' | 'list'>('map');
+
   // Handle toggle between map and list views
   const handleToggleView = (view: 'map' | 'list') => {
+    setView(view);
     if (view === 'list' && setOpenFilterSidebar) {
       setOpenFilterSidebar(true);
     }
@@ -628,6 +631,7 @@ const FilterMenu = ({
       className="w-full h-[64px] md:h-[72px]"
       style={{
         backgroundColor: "#FAFAFA",
+        boxShadow: "0 1px 0 0 #E5E7EB",
       }}
     >
       <div className="container mx-auto pl-2 pr-4 h-full">
@@ -679,137 +683,141 @@ const FilterMenu = ({
               </div>
             )}
 
-            {/* Enhanced Map Layers Dropdown */}
-            <div ref={dataLayersDropdownRef} className="relative">
-              <button
-                onClick={toggleDataLayers}
-                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-                  } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
-                style={{
-                  height: "40px",
-                  paddingLeft: "12px",
-                  paddingRight: "12px",
-                  border: `1px solid ${selectedLayer ? "#4B679F" : "#DDDDDD"}`,
-                  gap: "8px"
-                }}
-                disabled={!mapLoaded || isLayerLoading}
-              >
-                <span style={{
-                  fontWeight: 400,
-                  fontSize: "14px",
-                  color: "#4B679F"
-                }}>
-                  Map Layers
-                </span>
-                <ChevronDown size={16} color="#4B679F" />
-              </button>
 
-              {/* Enhanced Map Layers Panel */}
-              {isDataLayersOpen && isMounted && createPortal(
-                <div
-                  className="fixed bg-white map-layers-dropdown-panel"
+
+
+            {/* Enhanced Map Layers Dropdown */}
+            {view === "map" && (
+              <div ref={dataLayersDropdownRef} className="relative">
+                <button
+                  onClick={toggleDataLayers}
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+                    } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
                   style={{
-                    width: "280px",
-                    top: dataLayersDropdownRef.current ?
-                      dataLayersDropdownRef.current.getBoundingClientRect().bottom + 8 : 0,
-                    left: dataLayersDropdownRef.current ?
-                      dataLayersDropdownRef.current.getBoundingClientRect().left : 0,
-                    borderRadius: "16px",
-                    boxShadow: "0px 1px 2px 0px #0000000F, 0px 1px 3px 0px #0000001A",
-                    border: "1px solid #DDDDDD",
-                    padding: "16px 8px",
-                    fontFamily: "Inter, sans-serif",
-                    overflow: "hidden",
-                    zIndex: 1000
+                    height: "40px",
+                    paddingLeft: "12px",
+                    paddingRight: "12px",
+                    border: `1px solid ${selectedLayer ? "#4B679F" : "#DDDDDD"}`,
+                    gap: "8px"
                   }}
+                  disabled={!mapLoaded || isLayerLoading}
                 >
-                  {/* Map Layers Section */}
-                  <div className="space-y-0">
-                    {layers.map((layer, index) => (
-                      <div
-                        key={index}
-                        className={`transition-all duration-200 ${selectedLayer === layer.id ? "bg-blue-50" : ""
-                          }`}
-                        style={{
-                          borderBottom: index < layers.length - 1 ? "1px solid #DDDDDD" : "none",
-                          paddingBottom: "2px",
-                          margin: "2px 0"
-                        }}
-                      >
-                        <button
-                          onClick={() => handleLayerToggle(layer)}
-                          className={`flex items-center w-full text-left transition-colors duration-200 ${isLayerLoading ? "opacity-60 cursor-wait" : ""
-                            } ${selectedLayer === layer.id ? "" : "hover:bg-gray-50"}`}
-                          disabled={isLayerLoading}
+                  <span style={{
+                    fontWeight: 400,
+                    fontSize: "14px",
+                    color: "#4B679F"
+                  }}>
+                    Map Layers
+                  </span>
+                  <ChevronDown size={16} color="#4B679F" />
+                </button>
+
+                {/* Enhanced Map Layers Panel */}
+                {isDataLayersOpen && isMounted && createPortal(
+                  <div
+                    className="fixed bg-white map-layers-dropdown-panel"
+                    style={{
+                      width: "280px",
+                      top: dataLayersDropdownRef.current ?
+                        dataLayersDropdownRef.current.getBoundingClientRect().bottom + 8 : 0,
+                      left: dataLayersDropdownRef.current ?
+                        dataLayersDropdownRef.current.getBoundingClientRect().left : 0,
+                      borderRadius: "16px",
+                      boxShadow: "0px 1px 2px 0px #0000000F, 0px 1px 3px 0px #0000001A",
+                      border: "1px solid #DDDDDD",
+                      padding: "16px 8px",
+                      fontFamily: "Inter, sans-serif",
+                      overflow: "hidden",
+                      zIndex: 1000
+                    }}
+                  >
+                    {/* Map Layers Section */}
+                    <div className="space-y-0">
+                      {layers.map((layer, index) => (
+                        <div
+                          key={index}
+                          className={`transition-all duration-200 ${selectedLayer === layer.id ? "bg-blue-50" : ""
+                            }`}
                           style={{
-                            height: "auto",
-                            padding: "12px 8px",
-                            // Remove borderRadius from the button as well
-                            borderRadius: "8px",
-                            width: "100%"
+                            borderBottom: index < layers.length - 1 ? "1px solid #DDDDDD" : "none",
+                            paddingBottom: "2px",
+                            margin: "2px 0"
                           }}
                         >
-                          <div className="flex items-start gap-2 w-full">
-                            <div className="flex items-center justify-center relative">
-                              <div
-                                className={`flex items-center justify-center transition-colors ${selectedLayer === layer.id
-                                  ? "border-blue-500 bg-white"
-                                  : "border-gray-300"
-                                  }`}
+                          <button
+                            onClick={() => handleLayerToggle(layer)}
+                            className={`flex items-center w-full text-left transition-colors duration-200 ${isLayerLoading ? "opacity-60 cursor-wait" : ""
+                              } ${selectedLayer === layer.id ? "" : "hover:bg-gray-50"}`}
+                            disabled={isLayerLoading}
+                            style={{
+                              height: "auto",
+                              padding: "12px 8px",
+                              // Remove borderRadius from the button as well
+                              borderRadius: "8px",
+                              width: "100%"
+                            }}
+                          >
+                            <div className="flex items-start gap-2 w-full">
+                              <div className="flex items-center justify-center relative">
+                                <div
+                                  className={`flex items-center justify-center transition-colors ${selectedLayer === layer.id
+                                    ? "border-blue-500 bg-white"
+                                    : "border-gray-300"
+                                    }`}
+                                  style={{
+                                    width: "18px",
+                                    height: "18px",
+                                    borderRadius: "50%",
+                                    border: selectedLayer === layer.id ? "2px solid #133882" : "2px solid #D1D5DB",
+                                    flexShrink: 0
+                                  }}
+                                >
+                                  {selectedLayer === layer.id && (
+                                    <div className="rounded-full bg-[#133882]" style={{ width: "8px", height: "8px" }}></div>
+                                  )}
+                                </div>
+                              </div>
+                              <span
+                                className={`${selectedLayer === layer.id ? "text-[#133882]" : "text-gray-700"}`}
                                 style={{
-                                  width: "18px",
-                                  height: "18px",
-                                  borderRadius: "50%",
-                                  border: selectedLayer === layer.id ? "2px solid #133882" : "2px solid #D1D5DB",
-                                  flexShrink: 0
+                                  fontFamily: "Inter, sans-serif",
+                                  fontWeight: 400,
+                                  fontSize: "14px",
+                                  lineHeight: "18px"
                                 }}
                               >
-                                {selectedLayer === layer.id && (
-                                  <div className="rounded-full bg-[#133882]" style={{ width: "8px", height: "8px" }}></div>
-                                )}
-                              </div>
+                                {layer.name}
+                              </span>
                             </div>
-                            <span
-                              className={`${selectedLayer === layer.id ? "text-[#133882]" : "text-gray-700"}`}
-                              style={{
-                                fontFamily: "Inter, sans-serif",
-                                fontWeight: 400,
-                                fontSize: "14px",
-                                lineHeight: "18px"
-                              }}
-                            >
-                              {layer.name}
-                            </span>
-                          </div>
-                        </button>
+                          </button>
 
-                        {/* Cancer type select remains unchanged */}
-                        {selectedLayer === layer.id &&
-                          selectedLayer === "2016-2020-county-cancer-profile" && (
-                            <div className="pb-2 mx-8">
-                              <label className="block text-xs font-medium text-gray-600 mb-2">
-                                Cancer Type
-                              </label>
-                              <Select
-                                value={selectedCancerOption}
-                                onChange={handleChangeCancerType}
-                                options={cancerTypeOptions}
-                                placeholder="Select cancer type"
-                                styles={selectStyles}
-                                isDisabled={isLayerLoading}
-                                menuPortalTarget={document.body}
-                                classNamePrefix="cancer-select"
-                                className="text-sm"
-                              />
-                            </div>
-                          )}
-                      </div>
-                    ))}
-                  </div>
-                </div>,
-                document.body
-              )}
-            </div>
+                          {/* Cancer type select remains unchanged */}
+                          {selectedLayer === layer.id &&
+                            selectedLayer === "2016-2020-county-cancer-profile" && (
+                              <div className="pb-2 mx-8">
+                                <label className="block text-xs font-medium text-gray-600 mb-2">
+                                  Cancer Type
+                                </label>
+                                <Select
+                                  value={selectedCancerOption}
+                                  onChange={handleChangeCancerType}
+                                  options={cancerTypeOptions}
+                                  placeholder="Select cancer type"
+                                  styles={selectStyles}
+                                  isDisabled={isLayerLoading}
+                                  menuPortalTarget={document.body}
+                                  classNamePrefix="cancer-select"
+                                  className="text-sm"
+                                />
+                              </div>
+                            )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>,
+                  document.body
+                )}
+              </div>)}
           </div>
 
           {/* Right side - Search Bar and Map/List Toggle */}

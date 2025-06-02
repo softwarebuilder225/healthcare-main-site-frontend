@@ -485,10 +485,10 @@ function ListView({
   };
 
   return (
-    <div className="flex flex-col md:flex-row justify-center mx-auto p-0 md:p-4 bg-gray-100 h-full">
+    <div className="container flex flex-col md:flex-row justify-center mx-auto p-4 md:p-0 h-full">
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top search NLQFilter */}
-        <div className="relative mb-4 bg-white z-10 rounded-[10px]">
+        <div className="relative my-4 bg-white z-10 rounded-[10px]">
           <NLQFilter
             searchQuery={searchQuery}
             setSearchQuery={(query) => {
@@ -527,7 +527,7 @@ function ListView({
         </div>
 
         {/* Main content area with scrolling */}
-        <div className="flex-1 overflow-hidden flex flex-col px-4 pt-4 mt-2 md:mt-12">
+        <div className="flex-1 overflow-hidden flex flex-col px-4 pt-4">
           <div className="flex flex-wrap gap-1">
             {/* Display map coordinates if available */}
             {filterMapBoundsState.west && filterMapBoundsState.south && filterMapBoundsState.east && filterMapBoundsState.north && (

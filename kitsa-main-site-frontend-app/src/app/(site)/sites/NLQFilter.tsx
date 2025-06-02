@@ -63,7 +63,7 @@ const NLQFilter = ({
   return (
     <div className="relative" style={{ zIndex: 100 }}>
       <div
-        className={`absolute top-0 left-0 right-0 mx-auto px-4 ${
+        className={`mx-auto px-4 ${
           fullwidth ? "w-full" : "max-w-lg lg:max-w-xl xl:max-w-4xl"
         } flex items-center h-14`}
       >
