@@ -823,48 +823,50 @@ const FilterMenu = ({
           {/* Right side - Search Bar and Map/List Toggle */}
           <div className="flex items-center gap-4">
             {/* Enhanced Search Bar - Using Geocoder with portal for suggestions */}
-            <div className="hidden md:block relative" style={{ width: "244px" }}>
-              <div
-                key={containerKey} // Force re-render when needed
-                ref={searchContainerRefCallback}
-                className="geocoder-search-container relative"
-                style={{ width: "100%", height: "40px" }}
-              >
-                {/* Fallback input while geocoder loads */}
-                {!geocoderInitialized && (
-                  <>
-                    <input
-                      type="text"
-                      placeholder="Search by Location"
-                      className="w-full bg-white rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      style={{
-                        height: "40px",
-                        paddingLeft: "16px",
-                        paddingRight: "48px",
-                        border: "1px solid #DDDDDD",
-                        fontWeight: 400,
-                        fontSize: "14px",
-                        color: "#8FA0C1"
-                      }}
-                      disabled
-                    />
-                    <div className="absolute inset-y-0 right-0 flex items-center pr-4">
-                      <Search size={16} color="#8FA0C1" />
-                    </div>
-                  </>
+            {view === "map" && (
+              <div className="hidden md:block relative" style={{ width: "244px" }}>
+                <div
+                  key={containerKey} // Force re-render when needed
+                  ref={searchContainerRefCallback}
+                  className="geocoder-search-container relative"
+                  style={{ width: "100%", height: "40px" }}
+                >
+                  {/* Fallback input while geocoder loads */}
+                  {!geocoderInitialized && (
+                    <>
+                      <input
+                        type="text"
+                        placeholder="Search by Location"
+                        className="w-full bg-white rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        style={{
+                          height: "40px",
+                          paddingLeft: "16px",
+                          paddingRight: "48px",
+                          border: "1px solid #DDDDDD",
+                          fontWeight: 400,
+                          fontSize: "14px",
+                          color: "#8FA0C1"
+                        }}
+                        disabled
+                      />
+                      <div className="absolute inset-y-0 right-0 flex items-center pr-4">
+                        <Search size={16} color="#8FA0C1" />
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* Custom search icon overlay for geocoder */}
+                {geocoderInitialized && (
+                  <div
+                    className="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none"
+                    style={{ zIndex: 10 }}
+                  >
+                    <Search size={16} color="#8FA0C1" />
+                  </div>
                 )}
               </div>
-
-              {/* Custom search icon overlay for geocoder */}
-              {geocoderInitialized && (
-                <div
-                  className="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none"
-                  style={{ zIndex: 10 }}
-                >
-                  <Search size={16} color="#8FA0C1" />
-                </div>
-              )}
-            </div>
+            )}
 
             {/* Map/List Toggle */}
             <div
