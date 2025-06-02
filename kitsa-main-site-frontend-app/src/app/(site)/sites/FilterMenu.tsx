@@ -27,23 +27,20 @@ interface FilterMenuProps {
   layers?: Layer[];
   selectedLayer?: string | null;
   onToggleLayer?: (layerId: string | null) => void;
+  selectedCondition: string;
+  selectedSponsor: string;
+  selectedCountry: string;
+  selectedState: string;
   cancerTypes?: string[];
   selectedCancerType?: string;
   setSelectedCancerType?: (type: string) => void;
   layerControls?: any;
-  filterMetadata?: any;
   isFiltersLoading?: boolean;
   openFilterSidebar?: boolean;
   setOpenFilterSidebar?: React.Dispatch<React.SetStateAction<boolean>>;
-  currentView?: 'map' | 'list';
-  setCurrentView?: React.Dispatch<React.SetStateAction<'map' | 'list'>>;
+  availableConditions?: string[];
+  availableSponsors?: string[];
 }
-
-const CANCER_TYPES = [
-  "Breast", "Bladder", "Brain", "Cervix", "Childhood", "Colon",
-  "Esophagus", "Kidney", "Leukemia", "Liver", "Lung", "Skin",
-  "Oral", "Ovary", "Pancreas", "Prostate", "Stomach", "Thyroid", "Uterus",
-];
 
 const FilterMenu = ({
   mapLoaded = false,
@@ -51,19 +48,22 @@ const FilterMenu = ({
   layers = [],
   selectedLayer,
   onToggleLayer,
-  cancerTypes = CANCER_TYPES,
-  selectedCancerType = CANCER_TYPES[0],
+  selectedCondition = "",
+  selectedSponsor = "",
+  selectedCountry = "",
+  selectedState = "",
+  cancerTypes = [],
+  selectedCancerType,
   setSelectedCancerType,
   layerControls,
-  filterMetadata,
   isFiltersLoading = false,
   openFilterSidebar,
   setOpenFilterSidebar,
-  currentView,
-  setCurrentView
 }: FilterMenuProps) => {
   // State to track filter panel visibility
   const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
+
+  const [currentView, setCurrentView] = useState<'map' | 'list'>('map');
 
   // References for click-outside detection
   const filterDropdownRef = useRef<HTMLDivElement>(null);
@@ -81,11 +81,8 @@ const FilterMenu = ({
   const initializationAttemptRef = useRef(false);
   const portalContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Filter states from ControlPanel
+  // Filter states
   const [isLayerLoading, setIsLayerLoading] = useState(false);
-  const [locationValue, setLocationValue] = useState("");
-  const [condition, setCondition] = useState("");
-  const [sponsor, setSponsor] = useState("");
 
   // Convert cancer types to select options format
   const cancerTypeOptions: SelectOption[] = cancerTypes.map((cancer) => ({
@@ -202,7 +199,7 @@ const FilterMenu = ({
     setIsDataLayersOpen(!isDataLayersOpen);
   };
 
-  // ControlPanel layer toggle functionality
+  // layer toggle functionality
   const handleLayerToggle = async (layer: Layer) => {
     if (!map || !layerControls) return;
 
@@ -286,32 +283,18 @@ const FilterMenu = ({
     }
   };
 
-  // Update condition and sponsor from filter metadata when it changes
-  useEffect(() => {
-    if (filterMetadata) {
-      // Update condition if it exists in applied filters
-      if (filterMetadata?.conditions && filterMetadata?.conditions?.length > 0) {
-        setCondition(filterMetadata.conditions[0]);
-      }
-
-      // Update sponsor if it exists in applied filters
-      if (filterMetadata?.sponsors && filterMetadata?.sponsors.length > 0) {
-        setSponsor(filterMetadata.sponsors[0]);
-      }
-    }
-  }, [filterMetadata]);
-
   // Helper function to check if there are active filters
   const hasActiveFilters = () => {
-    return condition.trim() !== "" || sponsor.trim() !== "" || locationValue.trim() !== "";
+    return selectedCondition?.trim() !== "" || selectedSponsor.trim() !== "" || selectedCountry.trim() !== "" || selectedState.trim() !== "";
   };
 
   // Helper function to get the number of active filters
   const getActiveFiltersCount = () => {
     let count = 0;
-    if (condition.trim() !== "") count++;
-    if (sponsor.trim() !== "") count++;
-    if (locationValue.trim() !== "") count++;
+    if (selectedCondition.trim() !== "") count++;
+    if (selectedSponsor.trim() !== "") count++;
+    if (selectedCountry.trim() !== "") count++;
+    if (selectedState.trim() !== "") count++;
     return count;
   };
 
@@ -602,7 +585,7 @@ const FilterMenu = ({
     };
   }, [cleanupGeocoder]);
 
-  // Initialize geocoder when conditions are met
+  // Initialize geocoder
   useEffect(() => {
     if (isMounted && mapReady && !geocoderInitialized && searchContainerRef.current) {
       const timeoutId = setTimeout(initializeGeocoder, 500);

@@ -32,6 +32,7 @@ const Mapbox = ({
   mapRef,
   onLoadingStateChange,
   selectedCancerType = CANCER_TYPES[0],
+  fetchFilterMetadata,
 }: MapboxProps & { selectedCancerType?: string }) => {
   const { user, token } = useAuth();
   const customLayers = useCustomLayers();
@@ -61,9 +62,6 @@ const Mapbox = ({
   // State
   const [selectedFeature, setSelectedFeature] = useState<Feature | null>(null);
   const [mapLoaded, setMapLoaded] = useState<boolean>(false);
-
-  // Filter metadata state
-  const [filterMetadata, setFilterMetadata] = useState<any>(null);
 
   // Enhanced loading state with type information
   const [loadingState, setLoadingState] = useState({
@@ -109,82 +107,7 @@ const Mapbox = ({
     }));
   }, [loadingState, onLoadingStateChange]);
 
-  // Function to fetch filter metadata
-  const fetchFilterMetadata = useCallback(async (endpoint: string) => {
-    try {
-      // Extract the base URL and query parameters
-      const originalUrl = new URL(endpoint.replace(/{z}\/{x}\/{y}\.pbf/, ""), window.location.origin);
 
-      // Keep just the query parameters
-      const filterEndpoint = `/api/site/filter-metadata${originalUrl.search}`;
-
-      console.log("Fetching filter metadata from:", filterEndpoint);
-
-      const response = await fetch(filterEndpoint, {
-        method: 'GET',
-        headers: {
-          'Accept': 'application/json',
-        },
-        cache: 'no-cache'
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch filter metadata: ${response.status}`);
-      }
-
-      // Parse the response JSON
-      const data = await response.json();
-
-      // Check if we received filter metadata
-      if (data && data.filters) {
-        setFilterMetadata(data.filters);
-
-        // Dispatch filter metadata change event
-        window.dispatchEvent(new CustomEvent('filter-metadata-change', {
-          detail: { filterMetadata: data.filters }
-        }));
-
-        const url = new URL(window.location.href);
-
-        // Update URL with condition if it exists
-        if (data.filters?.conditions && data.filters?.conditions?.length > 0 && data.filters.conditions[0].trim()) {
-          url.searchParams.set("condition", data.filters?.conditions[0]);
-        } else {
-          url.searchParams.delete("condition");
-        }
-
-        // Update URL with sponsor if it exists
-        if (data.filters?.sponsors && data.filters?.sponsors?.length > 0 && data.filters.sponsors[0].trim()) {
-          url.searchParams.set("sponsor", data.filters?.sponsors[0]);
-        } else {
-          url.searchParams.delete("sponsor");
-        }
-
-        // Update browser history without reloading the page
-        window.history.replaceState({}, "", url.toString());
-
-        // This is the critical part - dispatch an event with the filter metadata
-        // so that other components can react to it
-        window.dispatchEvent(new CustomEvent('filter-metadata-updated', {
-          detail: data.filters
-        }));
-      } else {
-        console.log("No filter metadata available in response");
-        setFilterMetadata(null);
-        // Dispatch null filter metadata
-        window.dispatchEvent(new CustomEvent('filter-metadata-change', {
-          detail: { filterMetadata: null }
-        }));
-      }
-    } catch (error) {
-      console.error("Error fetching filter metadata:", error);
-      setFilterMetadata(null);
-      // Dispatch null filter metadata on error
-      window.dispatchEvent(new CustomEvent('filter-metadata-change', {
-        detail: { filterMetadata: null }
-      }));
-    }
-  }, []);
 
   // Safety function to ensure loading state is eventually cleared
   const clearAllLoadingStates = useCallback(() => {
@@ -356,7 +279,7 @@ const Mapbox = ({
       );
 
       // Fetch filter metadata
-      await fetchFilterMetadata(tileEndpoint);
+      await fetchFilterMetadata?.(tileEndpoint);
 
       // Mark facility data as loaded - ensure this happens
       setTimeout(() => {
@@ -850,16 +773,16 @@ const Mapbox = ({
     // Add event listeners
     window.addEventListener('nlq-search-query', handleNlqSearch as EventListener);
     window.addEventListener('apply-search-query', handleSearchQuery as EventListener);
-    window.addEventListener('apply-filters', handleApplyFilters as EventListener);
-    window.addEventListener('filters-cleared', handleClearFilters as EventListener);
+    window.addEventListener('apply-filters-map', handleApplyFilters as EventListener);
+    window.addEventListener('map-filters-cleared', handleClearFilters as EventListener);
     window.addEventListener('layer-toggle', handleLayerToggle as EventListener);
 
     // Clean up listeners
     return () => {
       window.removeEventListener('nlq-search-query', handleNlqSearch as EventListener);
       window.removeEventListener('apply-search-query', handleSearchQuery as EventListener);
-      window.removeEventListener('apply-filters', handleApplyFilters as EventListener);
-      window.removeEventListener('filters-cleared', handleClearFilters as EventListener);
+      window.removeEventListener('apply-filters-map', handleApplyFilters as EventListener);
+      window.removeEventListener('map-filters-cleared', handleClearFilters as EventListener);
       window.removeEventListener('layer-toggle', handleLayerToggle as EventListener);
     };
   }, [loadFacilityData, selectedCancerType]);

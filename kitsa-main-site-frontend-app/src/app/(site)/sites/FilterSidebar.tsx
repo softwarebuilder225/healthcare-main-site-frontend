@@ -31,7 +31,7 @@ interface FilterSidebarProps {
   onStateChange?: (state: string) => void;
   onReset?: () => void;
   onApply?: () => void;
-  className?: string;
+  isFiltersLoading?: boolean;
 }
 
 const FilterSidebar: React.FC<FilterSidebarProps> = ({
@@ -50,9 +50,11 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   onStateChange,
   onReset,
   onApply,
-  className = "",
+  isFiltersLoading,
 }) => {
   const [isMobile, setIsMobile] = useState(false);
+
+  console.log('++++++++++++++++++', selectedCondition, selectedSponsor, selectedCountry, selectedState);
 
   // Get country options using countryList
   const countryOptions = useMemo(() => countryList().getData(), []);
@@ -122,9 +124,9 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               </button>
             </div>
           </div>
-          <div className={`bg-white border-none rounded-lg p-6 w-full max-w-sm flex-1 overflow-y-auto ${className}`}>
+          <div className={`bg-white border-none rounded-lg p-6 w-full max-w-sm flex-1 overflow-y-auto`}>
             {/* Conditions */}
-            <div className="mb-6">
+            {/* <div className="mb-6">
               <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
                 Conditions
               </label>
@@ -142,10 +144,22 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 </select>
                 <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
               </div>
+            </div> */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
+                Condition
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Breast Cancer, Diabetes"
+                value={selectedCondition}
+                onChange={(e) => onConditionChange?.(e.target.value)}
+                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+              />
             </div>
 
             {/* Sponsor */}
-            <div className="mb-6">
+            {/* <div className="mb-6">
               <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
                 Sponsor
               </label>
@@ -163,6 +177,18 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 </select>
                 <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
               </div>
+            </div> */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
+                Sponsor
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Pfizer, Moderna"
+                value={selectedSponsor}
+                onChange={(e) => onSponsorChange?.(e.target.value)}
+                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+              />
             </div>
 
             {/* Country */}
@@ -261,7 +287,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               </label>
               <input
                 type="text"
-                placeholder="Enter state name"
+                placeholder="e.g. California"
                 value={selectedState}
                 onChange={(e) => onStateChange?.(e.target.value)}
                 className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
@@ -284,14 +310,15 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 Reset
               </button>
               <button
-                onClick={onApply}
-                className="w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-blue-600 text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                onClick={isFiltersLoading ? undefined : onApply}
+                disabled={isFiltersLoading}
+                className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-blue-600 text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 ${isFiltersLoading ? "opacity-80 cursor-wait" : ""}`}
                 style={{
                   letterSpacing: 0,
                 }}
                 type="button"
               >
-                Apply
+                {isFiltersLoading ? "Applying..." : "Apply"}
               </button>
             </div>
 

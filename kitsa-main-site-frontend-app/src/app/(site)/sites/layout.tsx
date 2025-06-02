@@ -1,10 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, useEffect, useRef, ReactNode } from "react";
+import { useState, useEffect, useRef, ReactNode, useCallback } from "react";
 import Loader from "@/components/Common/Loader";
 import { LayerData } from "@/types/sitefinder";
-import FilterBar from "./FilterSidebar";
+import FilterSidebar from "./FilterSidebar";
 import InfoPanel from "./InfoPanel";
 import NLQFilter from "./NLQFilter";
 import ListView from "./ListView";
@@ -78,8 +78,7 @@ export default function SiteFinderLayout({
   const [country, setCountry] = useState<string>("");
   const [state, setState] = useState<string>("");
 
-  console.log('**************', country, condition, sponsor, state);
-  const [currentView, setCurrentView] = useState<'map' | 'list'>('map'); // Track current view
+  const [view, setView] = useState<string>("map");
 
   // NLQ search loading state
   const [isNlqSearchLoading, setIsNlqSearchLoading] = useState<boolean>(false);
@@ -117,6 +116,102 @@ export default function SiteFinderLayout({
   const [layerControls, setLayerControls] = useState<any>(null);
   const [filterMetadata, setFilterMetadata] = useState<any>(null);
   const [isFiltersLoading, setIsFiltersLoading] = useState<boolean>(false);
+
+  // Update condition and sponsor from filter metadata when it changes
+  useEffect(() => {
+    if (filterMetadata) {
+      // Update condition if it exists in applied filters
+      if (filterMetadata?.conditions && filterMetadata?.conditions?.length > 0) {
+        setCondition(filterMetadata.conditions[0]);
+      }
+
+      // Update sponsor if it exists in applied filters
+      if (filterMetadata?.sponsors && filterMetadata?.sponsors.length > 0) {
+        setSponsor(filterMetadata.sponsors[0]);
+      }
+
+      if (filterMetadata?.country) {
+        setCountry(filterMetadata.country);
+      }
+
+      if (filterMetadata?.state) {
+        setState(filterMetadata.state);
+      }
+    }
+  }, [filterMetadata]);
+
+  // Function to fetch filter metadata
+  const fetchFilterMetadata = useCallback(async (endpoint: string) => {
+    try {
+      // Extract the base URL and query parameters
+      const originalUrl = new URL(endpoint.replace(/{z}\/{x}\/{y}\.pbf/, ""), window.location.origin);
+
+      // Keep just the query parameters
+      const filterEndpoint = `/api/site/filter-metadata${originalUrl.search}`;
+
+      console.log("Fetching filter metadata from:", filterEndpoint);
+
+      const response = await fetch(filterEndpoint, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+        },
+        cache: 'no-cache'
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch filter metadata: ${response.status}`);
+      }
+
+      // Parse the response JSON
+      const data = await response.json();
+
+      // Check if we received filter metadata
+      if (data && data.filters) {
+        setFilterMetadata(data.filters);
+
+        const url = new URL(window.location.href);
+
+        // Update URL with condition if it exists
+        if (data.filters?.conditions && data.filters?.conditions?.length > 0 && data.filters.conditions[0].trim()) {
+          url.searchParams.set("condition", data.filters?.conditions[0]);
+        } else {
+          url.searchParams.delete("condition");
+        }
+
+        // Update URL with sponsor if it exists
+        if (data.filters?.sponsors && data.filters?.sponsors?.length > 0 && data.filters.sponsors[0].trim()) {
+          url.searchParams.set("sponsor", data.filters?.sponsors[0]);
+        } else {
+          url.searchParams.delete("sponsor");
+        }
+
+        // Update URL with country if it exists
+        if (data.filters?.country) {
+          url.searchParams.set("country", data.filters?.country);
+        } else {
+          url.searchParams.delete("country");
+        }
+
+        // Update URL with state if it exists
+        if (data.filters?.state) {
+          url.searchParams.set("state", data.filters?.state);
+        } else {
+          url.searchParams.delete("state");
+        }
+
+        // Update browser history without reloading the page
+        window.history.replaceState({}, "", url.toString());
+
+      } else {
+        console.log("No filter metadata available in response");
+        setFilterMetadata(null);
+      }
+    } catch (error) {
+      console.error("Error fetching filter metadata:", error);
+      setFilterMetadata(null);
+    }
+  }, []);
 
   // Add a function to load filters from URL parameters on page load
   const loadFiltersFromURL = () => {
@@ -264,21 +359,14 @@ export default function SiteFinderLayout({
       setLayerControls(controls);
     };
 
-    const handleFilterMetadataChange = (event: CustomEvent) => {
-      const { filterMetadata: metadata } = event.detail;
-      setFilterMetadata(metadata);
-    };
-
     window.addEventListener("filter-loading-change", handleFilterLoadingChange as EventListener);
     window.addEventListener("map-loaded-change", handleMapLoadedChange as EventListener);
     window.addEventListener("layer-controls-change", handleLayerControlsChange as EventListener);
-    window.addEventListener("filter-metadata-change", handleFilterMetadataChange as EventListener);
 
     return () => {
       window.removeEventListener("filter-loading-change", handleFilterLoadingChange as EventListener);
       window.removeEventListener("map-loaded-change", handleMapLoadedChange as EventListener);
       window.removeEventListener("layer-controls-change", handleLayerControlsChange as EventListener);
-      window.removeEventListener("filter-metadata-change", handleFilterMetadataChange as EventListener);
     };
   }, []);
 
@@ -483,10 +571,17 @@ export default function SiteFinderLayout({
     updateURLWithFilters();
 
     // Dispatch an event to apply all filters
-    const filterEvent = new CustomEvent("apply-filters", {
-      detail: filterData,
-    });
-    window.dispatchEvent(filterEvent);
+    if (view === 'map') {
+      const filterEvent = new CustomEvent("apply-filters-map", {
+        detail: filterData,
+      });
+      window.dispatchEvent(filterEvent);
+    } else {
+      const filterEvent = new CustomEvent("apply-filters-list", {
+        detail: filterData,
+      });
+      window.dispatchEvent(filterEvent);
+    }
   };
 
   // Modify the handleQuerySearchSubmit function to update both state and URL
@@ -540,6 +635,8 @@ export default function SiteFinderLayout({
         "MapView shown - applying filters from URL to map components"
       );
 
+      setView('map');
+
       // Get current URL parameters
       const url = new URL(window.location.href);
 
@@ -584,7 +681,7 @@ export default function SiteFinderLayout({
         console.log("Applying filters to map:", filterData);
 
         // Dispatch event for filters
-        const filterEvent = new CustomEvent("apply-filters", {
+        const filterEvent = new CustomEvent("apply-filters-map", {
           detail: filterData,
         });
         window.dispatchEvent(filterEvent);
@@ -609,6 +706,8 @@ export default function SiteFinderLayout({
   useEffect(() => {
     const handleToggleMapList = (event: CustomEvent) => {
       const { view } = event.detail;
+
+      setView(view);
 
       console.log(`Toggle button clicked, switching to ${view} view`);
 
@@ -667,6 +766,7 @@ export default function SiteFinderLayout({
 
         // Reset mapBounds state
         setMapBounds({ west: null, south: null, east: null, north: null });
+        console.log("Reapplying filters when switching to MapView");
       }
 
       // Set the state AFTER updating the URL
@@ -716,14 +816,14 @@ export default function SiteFinderLayout({
     url.searchParams.delete('north');
     window.history.replaceState({}, '', url.toString());
 
+    console.log("Filters reset - cleared all filter fields and URL parameters", view);
+
     // Dispatch an event to clear all filters
-    window.dispatchEvent(new CustomEvent('filters-cleared'));
+    window.dispatchEvent(new CustomEvent(`${view}-filters-cleared`));
   }
 
-  console.log("Rendering SiteFinderLayout with filters:#######", currentView)
-
   return (
-    <FilterBar showFilter={openFilterSidebar} setOpenFilterSidebar={setOpenFilterSidebar}
+    <FilterSidebar showFilter={openFilterSidebar} setOpenFilterSidebar={setOpenFilterSidebar}
       availableConditions={availableConditions} availableSponsors={availableSponsors}
       selectedCondition={condition} selectedSponsor={sponsor}
       selectedCountry={country} selectedState={state}
@@ -731,6 +831,7 @@ export default function SiteFinderLayout({
       onCountryChange={setCountry} onStateChange={setState}
       onReset={resetFilter}
       onApply={handleApplyFilters}
+      isFiltersLoading={isFiltersLoading}
     >
       {/* FilterMenu component with fixed position at the top and enhanced props */}
       <div
@@ -743,18 +844,19 @@ export default function SiteFinderLayout({
           mapLoaded={mapLoaded}
           map={mapRef.current}
           layers={DEFAULT_LAYERS}
+          selectedCondition={condition}
+          selectedSponsor={sponsor}
+          selectedCountry={country}
+          selectedState={state}
           selectedLayer={selectedLayer}
           onToggleLayer={handleToggleLayer}
           cancerTypes={CANCER_TYPES}
           selectedCancerType={selectedCancerType}
           setSelectedCancerType={setSelectedCancerType}
           layerControls={layerControls}
-          filterMetadata={filterMetadata}
           isFiltersLoading={isFiltersLoading}
           openFilterSidebar={openFilterSidebar}
           setOpenFilterSidebar={setOpenFilterSidebar}
-          currentView={currentView}
-          setCurrentView={setCurrentView}
         />
       </div>
 
@@ -778,36 +880,41 @@ export default function SiteFinderLayout({
               onLoadingStateChange={(state) => {
                 setIsFiltersLoading(state.isFiltersLoading);
               }}
+              fetchFilterMetadata={fetchFilterMetadata}
             />
           </div>
         )}
 
         {/* List View Modal with immediate animation */}
-        <div
-          className={`absolute left-0 right-0 top-0 z-30 bg-white dark:bg-gray-800 list-modal ${showListModal ? "list-open" : "list-closed"
-            }`}
-          style={{
-            ...positionStyles,
-            display:
-              listAnimationState === "initial" && !showListModal
-                ? "none"
-                : "block",
-          }}
-        >
-          <ListView
-            searchQuery={searchQuery}
-            condition={condition}
-            sponsor={sponsor}
-            country={country}
-            state={state}
-            setSearchQuery={setSearchQuery}
-            setCondition={setCondition}
-            setSponsor={setSponsor}
-            setCountry={setCountry}
-            setState={setState}
-            mapBounds={mapBounds}
-          />
-        </div>
+        {view === 'list' && (
+          <div
+            className={`absolute left-0 right-0 top-0 z-30 bg-white dark:bg-gray-800 list-modal ${showListModal ? "list-open" : "list-closed"
+              }`}
+            style={{
+              ...positionStyles,
+              display:
+                listAnimationState === "initial" && !showListModal
+                  ? "none"
+                  : "block",
+            }}
+          >
+            <ListView
+              searchQuery={searchQuery}
+              condition={condition}
+              sponsor={sponsor}
+              country={country}
+              state={state}
+              setSearchQuery={setSearchQuery}
+              setCondition={setCondition}
+              setSponsor={setSponsor}
+              setCountry={setCountry}
+              setState={setState}
+              mapBounds={mapBounds}
+              setFilterMetadata={setFilterMetadata}
+              setIsFiltersLoading={setIsFiltersLoading}
+            />
+          </div>
+        )}
 
         {/* NLQFilter component with fixed position - updated for center alignment */}
         <div
@@ -929,6 +1036,6 @@ export default function SiteFinderLayout({
       `}</style>
         {children}
       </div>
-    </FilterBar>
+    </FilterSidebar>
   );
 }

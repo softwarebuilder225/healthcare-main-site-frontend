@@ -23,6 +23,8 @@ interface ListViewProps {
     east: string | null;
     north: string | null;
   };
+  setFilterMetadata: (metadata: any) => void;
+  setIsFiltersLoading: (loading: boolean) => void;
 }
 
 function ListView({
@@ -37,6 +39,8 @@ function ListView({
   setCountry,
   setState,
   mapBounds,
+  setFilterMetadata,
+  setIsFiltersLoading
 }: ListViewProps) {
 
   const pathname = usePathname();
@@ -45,7 +49,6 @@ function ListView({
   // Local state for UI
   const [sites, setSites] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [openMenu, setOpenMenu] = useState<number | null>(null);
   const dropdownRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
@@ -54,21 +57,11 @@ function ListView({
   const isFetchingRef = useRef(false);
   const eventHandlerAttachedRef = useRef(false);
 
-  // Local state for form fields
-  const [filterMetadata, setFilterMetadata] = useState<any>(null);
-
-  const [localCondition, setLocalCondition] = useState(condition);
-  const [localSponsor, setLocalSponsor] = useState(sponsor);
-  const [localCountry, setLocalCountry] = useState(country);
-  const [localState, setLocalState] = useState(state);
-
   // Add pagination state variables
   const [currentPage, setCurrentPage] = useState<number>(0);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(10);
   const [totalSites, setTotalSites] = useState<number>(0);
-
-  console.log("ListView props:", totalPages, totalSites)
 
   // Add expandedCards state to the component
   const [expandedCards, setExpandedCards] = useState<number[]>([]);
@@ -94,50 +87,6 @@ function ListView({
   const [favoritedSites, setFavoritedSites] = useState<Set<number | string>>(
     new Set()
   );
-
-  // NEW: Add useEffect to listen for filter metadata updates
-  useEffect(() => {
-    if (filterMetadata) {
-      console.log("Filter metadata received:", filterMetadata);
-
-      // Update parent component state for conditions
-      if (filterMetadata.conditions && filterMetadata.conditions.length > 0) {
-        setCondition(filterMetadata.conditions[0]);
-        setLocalCondition(filterMetadata.conditions[0]);
-      }
-
-      // Update parent component state for sponsor
-      if (filterMetadata.sponsor && filterMetadata.sponsor.length > 0) {
-        setSponsor(filterMetadata.sponsor[0]);
-        setLocalSponsor(filterMetadata.sponsor[0]);
-      }
-
-      // Handle city/state/zip filters if they exist
-      if (filterMetadata.country) {
-        setCountry(
-          Array.isArray(filterMetadata.country)
-            ? filterMetadata.country[0]
-            : filterMetadata.country
-        );
-        setLocalCountry(
-          Array.isArray(filterMetadata.country)
-            ? filterMetadata.country[0]
-            : filterMetadata.country
-        );
-      } else if (filterMetadata.state) {
-        setState(
-          Array.isArray(filterMetadata.state)
-            ? filterMetadata.state[0]
-            : filterMetadata.state
-        );
-        setLocalState(
-          Array.isArray(filterMetadata.state)
-            ? filterMetadata.state[0]
-            : filterMetadata.state
-        );
-      }
-    }
-  }, [filterMetadata]);
 
   // Add a useEffect to initialize favorites from localStorage/client cache when component mounts
   useEffect(() => {
@@ -249,48 +198,6 @@ function ListView({
     }
   };
 
-  // Add useEffect to populate form fields from URL parameters when ListView opens
-  useEffect(() => {
-    // Get the current URL parameters to ensure we have the most up-to-date values
-    const url = new URL(window.location.href);
-    const conditionParam = url.searchParams.get("condition") || condition;
-    const sponsorParam = url.searchParams.get("sponsor") || sponsor;
-    const countryParam =
-      url.searchParams.get("country") || country;
-    const stateParam =
-      url.searchParams.get("state") || state;
-
-    // Update local form state with URL values or prop values
-    setLocalCondition(conditionParam);
-    setLocalSponsor(sponsorParam);
-    setLocalCountry(countryParam);
-    setLocalState(stateParam);
-
-    setFilterMapBoundsState({
-      west: url.searchParams.get("west"),
-      south: url.searchParams.get("south"),
-      east: url.searchParams.get("east"),
-      north: url.searchParams.get("north"),
-    });
-
-    // DO NOT fetch sites here - we'll let the listview-shown event handle it
-    // This prevents duplicate API calls
-  }, []); // Run once when component mounts
-
-  // Add an effect to sync props to local state when they change
-  useEffect(() => {
-    setLocalCondition(condition);
-    setLocalSponsor(sponsor);
-    setLocalCountry(country);
-    setLocalState(state);
-  }, [
-    searchQuery,
-    condition,
-    sponsor,
-    country,
-    state,
-  ]);
-
   // Find and fix the fetchSites function by updating how the API response is processed
   const fetchSites = async (
     page = currentPage,
@@ -305,6 +212,7 @@ function ListView({
 
     isFetchingRef.current = true;
     setLoading(true);
+    setIsFiltersLoading(true);
 
     try {
       // Build URL parameters
@@ -332,21 +240,12 @@ function ListView({
         const east = urlEast || mapBounds?.east;
         const north = urlNorth || mapBounds?.north;
 
-        console.log(
-          "Map Bounds from URL:",
-          urlWest,
-          urlSouth,
-          urlEast,
-          urlNorth
-        );
-        console.log("Final Map Bounds for API:", west, south, east, north);
-
         setFilterMapBoundsState({
           west: west || null,
           south: south || null,
           east: east || null,
           north: north || null,
-        })
+        });
 
         // Only include if we have all bounds values
         if (west && south && east && north) {
@@ -366,11 +265,15 @@ function ListView({
       }
 
       const currentCondition =
-        url.searchParams.get("condition") || condition || localCondition;
+        url.searchParams.get("condition");
+      setCondition(currentCondition || "");
       const currentSponsor =
-        url.searchParams.get("sponsor") || sponsor || localSponsor;
-      const currentCountry = url.searchParams.get("country") || country || localCountry;
-      const currentState = url.searchParams.get("state") || state || localState;
+        url.searchParams.get("sponsor");
+      setSponsor(currentSponsor || "");
+      const currentCountry = url.searchParams.get("country");
+      setCountry(currentCountry || "");
+      const currentState = url.searchParams.get("state");
+      setState(currentState || "");
       if (isFilter) {
         // Add condition if it exists
         if (currentCondition) {
@@ -393,7 +296,6 @@ function ListView({
 
       // Complete the API URL
       const apiUrl = `/api/site/list?${params.toString()}`;
-      console.log("API Request URL:", apiUrl);
 
       // Make API request
       const response = await fetch(apiUrl);
@@ -410,21 +312,23 @@ function ListView({
       if (result.status === "success" && result.data) {
         setSites(result.data.sites);
 
-        // Save pagination info for later use
-        setTotalSites(result.data.total || 0);
-        setTotalPages(result.data.total_pages || 1);
-        setCurrentPage(result.data.page || 0);
+        // Update pagination state from API response
+        const pagination = result.data.pagination || {};
+        setTotalSites(pagination.total_items ?? result.data.total ?? 0);
+        setTotalPages(pagination.total_pages ?? result.data.total_pages ?? 1);
+        setCurrentPage(pagination.current_page ?? result.data.page ?? 0);
+        setPageSize(pagination.page_size ?? pageSize);
+
         setFilterMetadata(result.data.filters);
       } else {
         // Handle error in response
-        console.error("API error:", result.message);
         setSites([]);
       }
     } catch (error) {
-      console.error("Error fetching sites:", error);
       setSites([]);
     } finally {
       setLoading(false);
+      setIsFiltersLoading(false);
       setSearchQuery("");
       isFetchingRef.current = false;
 
@@ -533,43 +437,29 @@ function ListView({
     }
 
     const handleListViewShown = () => {
-      // Get the current URL parameters
-      const url = new URL(window.location.href);
-
-      const conditionParam = url.searchParams.get("condition") || "";
-      const sponsorParam = url.searchParams.get("sponsor") || "";
-      const countryParam = url.searchParams.get("country") || "";
-      const stateParam = url.searchParams.get("state") || "";
-
-      // Update parent component state
-      if (conditionParam) setCondition(conditionParam);
-      if (sponsorParam) setSponsor(sponsorParam);
-      if (countryParam) setCountry(countryParam);
-      if (stateParam) setState(stateParam);
-
-      // Update local form state
-      setLocalCondition(conditionParam);
-      setLocalSponsor(sponsorParam);
-      setLocalCountry(countryParam);
-      setLocalState(stateParam);
-
-      // Clear existing data and show loading state
-      setSites([]);
-      setLoading(true);
-
-      // Fetch sites with these parameters - ALWAYS fetch when the event fires
       fetchSites(0, pageSize);
+    };
 
-      // Mark that we've loaded data
-      dataLoadedRef.current = true;
+    const handleListViewReset = () => {
+      setFilterMapBoundsState({
+        west: null,
+        south: null,
+        east: null,
+        north: null,
+      });
+      fetchSites(0, pageSize, false, false);
     };
 
     // Listen for the custom event
     window.addEventListener("listview-shown", handleListViewShown);
+    window.addEventListener("apply-filters-list", handleListViewShown);
+    window.addEventListener("list-filters-cleared", handleListViewReset);
     eventHandlerAttachedRef.current = true;
 
     return () => {
       window.removeEventListener("listview-shown", handleListViewShown);
+      window.addEventListener("apply-filters-list", handleListViewShown);
+      window.addEventListener("list-filters-cleared", handleListViewReset);
       eventHandlerAttachedRef.current = false;
     };
   }, []);
@@ -614,12 +504,6 @@ function ListView({
               setSponsor("");
               setCountry("");
               setState("");
-
-              // Also clear the local filter state
-              setLocalCondition("");
-              setLocalSponsor("");
-              setLocalCountry("");
-              setLocalState("");
 
               // Update URL parameters
               const url = new URL(window.location.href);
@@ -1065,8 +949,8 @@ function ListView({
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 className={`h-6 w-6 transform ${expandedCards.includes(index)
-                                    ? "rotate-180"
-                                    : ""
+                                  ? "rotate-180"
+                                  : ""
                                   }`}
                                 fill="none"
                                 viewBox="0 0 24 24"
@@ -1198,7 +1082,7 @@ function ListView({
                                 site.sponsor.length > 0 && (
                                   <>
                                     <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                                    sponsor Worked for:
+                                      sponsor Worked for:
                                     </h3>
                                     <ChipItems
                                       items={site.sponsor}
@@ -1256,8 +1140,8 @@ function ListView({
                           onClick={() => handlePageChange(0)}
                           disabled={currentPage === 0}
                           className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-l-md ${currentPage === 0
-                              ? "text-gray-300 cursor-not-allowed"
-                              : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                            ? "text-gray-300 cursor-not-allowed"
+                            : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
                             }`}
                         >
                           <span className="sr-only">First</span>
@@ -1279,8 +1163,8 @@ function ListView({
                           onClick={() => handlePageChange(currentPage - 1)}
                           disabled={currentPage === 0}
                           className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${currentPage === 0
-                              ? "text-gray-300 cursor-not-allowed"
-                              : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                            ? "text-gray-300 cursor-not-allowed"
+                            : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
                             }`}
                         >
                           <span className="sr-only">Previous</span>
@@ -1324,8 +1208,8 @@ function ListView({
                                 key={pageNum}
                                 onClick={() => handlePageChange(pageNum)}
                                 className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${currentPage === pageNum
-                                    ? "bg-brand text-white z-10"
-                                    : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                                  ? "bg-brand text-white z-10"
+                                  : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
                                   }`}
                               >
                                 {pageNum + 1}
@@ -1339,8 +1223,8 @@ function ListView({
                           onClick={() => handlePageChange(currentPage + 1)}
                           disabled={currentPage === totalPages - 1}
                           className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${currentPage === totalPages - 1
-                              ? "text-gray-300 cursor-not-allowed"
-                              : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                            ? "text-gray-300 cursor-not-allowed"
+                            : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
                             }`}
                         >
                           <span className="sr-only">Next</span>
@@ -1363,8 +1247,8 @@ function ListView({
                           onClick={() => handlePageChange(totalPages - 1)}
                           disabled={currentPage === totalPages - 1}
                           className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-r-md ${currentPage === totalPages - 1
-                              ? "text-gray-300 cursor-not-allowed"
-                              : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                            ? "text-gray-300 cursor-not-allowed"
+                            : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
                             }`}
                         >
                           <span className="sr-only">Last</span>
