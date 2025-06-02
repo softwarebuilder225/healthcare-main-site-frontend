@@ -101,14 +101,25 @@ export async function GET(request: NextRequest) {
     const groupId = searchParams.get("group_id");
     const tagIds = searchParams.get("tag_ids");
     const search = searchParams.get("search");
+    const conditions = searchParams.get("conditions");
+    const sponsors = searchParams.get("sponsors");
+    const facilityName = searchParams.get("facility_name");
+    const nctID = searchParams.get("nct_id");
+    const locationType = searchParams.get("location-type");
+    const locationValue = searchParams.get("location-value");
 
     // Build query string
     let queryParams = new URLSearchParams();
-    queryParams.append("page", page);
-    queryParams.append("limit", limit);
     if (groupId) queryParams.append("group_id", groupId);
     if (tagIds) queryParams.append("tag_ids", tagIds);
     if (search) queryParams.append("search", search);
+    if (conditions) queryParams.append("conditions", conditions);
+    if (sponsors) queryParams.append("sponsors", sponsors);
+    if (facilityName) queryParams.append("facility_name", facilityName);
+    if (nctID) queryParams.append("nct_id", nctID);
+    if (page) queryParams.append("page", page);
+    if (limit) queryParams.append("limit", limit);
+    if (locationType && locationValue) queryParams.append(locationType, locationValue);
 
     // Forward the request to your backend API
     const apiUrl = `${

@@ -135,6 +135,10 @@
   }
 }
 
+.mapboxgl-ctrl-geocoder--powered-by {
+  display: none !important; /* Hide the Mapbox attribution */
+}
+
 /* Ensure toast container doesn't take up space in document flow */
 .toast-container-custom {
   position: fixed !important;

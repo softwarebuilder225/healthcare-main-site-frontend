@@ -171,14 +171,17 @@ const Mapbox = ({
     const url = new URL(window.location.href);
     const condition = url.searchParams.get('condition');
     const sponsor = url.searchParams.get('sponsor');
-    const country = url.searchParams.get('country');
-    const state = url.searchParams.get('state');
+    const facilityName = url.searchParams.get('facility-name');
+    const nctID = url.searchParams.get('nct-id');
+    const locationType = url.searchParams.get('location-type');
+    const locationValue = url.searchParams.get('location-value');
 
     // Add filter parameters if they exist
     if (condition) queryParams.push(`conditions=${encodeURIComponent(condition)}`);
     if (sponsor) queryParams.push(`sponsors=${encodeURIComponent(sponsor)}`);
-    if (country) queryParams.push(`country=${encodeURIComponent(country)}`);
-    if (state) queryParams.push(`state=${encodeURIComponent(state)}`);
+    if (facilityName) queryParams.push(`facility_name=${encodeURIComponent(facilityName)}`);
+    if (nctID) queryParams.push(`nct_id=${encodeURIComponent(nctID)}`);
+    if (locationType && locationValue) queryParams.push(`${encodeURIComponent(locationType)}=${encodeURIComponent(locationValue)}`);
 
     // Add query parameters to endpoint
     if (queryParams.length > 0) {
