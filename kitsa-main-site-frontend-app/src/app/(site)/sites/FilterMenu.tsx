@@ -458,7 +458,6 @@ const FilterMenu = ({
           const suggestionsElement = geocoderContainer.querySelector(".suggestions") as HTMLElement;
 
           if (suggestionsElement && !suggestionsElement.hasAttribute('data-portaled')) {
-            // Mark as portaled to avoid re-processing
             suggestionsElement.setAttribute('data-portaled', 'true');
 
             // Create portal container if it doesn't exist
@@ -472,35 +471,41 @@ const FilterMenu = ({
             if (inputElement) {
               const inputRect = inputElement.getBoundingClientRect();
 
-              // Style the suggestions for the portal
+              // Apply Landing page styles to the suggestions dropdown
               Object.assign(suggestionsElement.style, {
                 position: 'fixed',
                 top: `${135}px`,
                 left: `${inputRect.left}px`,
                 width: `${inputRect.width}px`,
                 zIndex: "1000",
-                paddingTop: "16px",
-                paddingLeft: "16px",
-                paddingRight: "16px",
-                borderRadius: "16px",
-                border: "1px solid #E5E7EB",
-                boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
-                backgroundColor: "white"
+                borderRadius: "12px",
+                border: "1px solid #e0e0e0",
+                boxShadow: "0 4px 6px -1px rgba(0,0,0,0.1)",
+                backgroundColor: "white",
+                fontFamily: "inherit",
+                fontSize: window.innerWidth >= 768 ? "14px" : "12px",
+                padding: "0",
+                marginTop: "0",
               });
 
-              // Inject CSS for hover effect if not already present
+              // Inject CSS for suggestion items (li) to match Landing page
               if (!document.getElementById('geocoder-suggestion-hover-style')) {
                 const style = document.createElement('style');
                 style.id = 'geocoder-suggestion-hover-style';
                 style.innerHTML = `
                   .geocoder-suggestions-portal .suggestions li {
-                    padding: 4px 12px;
+                    padding: 8px 12px;
                     cursor: pointer;
-                    border-radius: 4px;
-                    transition: background-color 0.2s ease;
+                    border-radius: 8px;
+                    transition: background-color 0.2s;
+                    font-size: inherit;
+                    color: #374151;
+                    margin: 2px 0;
                   }
+                  .geocoder-suggestions-portal .suggestions li.active,
                   .geocoder-suggestions-portal .suggestions li:hover {
-                    background-color: #f3f4f6 !important;
+                    background-color: #f5f5f5 !important;
+                    color: #133882 !important;
                   }
                 `;
                 document.head.appendChild(style);
@@ -509,7 +514,7 @@ const FilterMenu = ({
               // Move suggestions to portal
               portalContainerRef.current.appendChild(suggestionsElement);
 
-              // Update position on window resize
+              // Update position on window resize/scroll
               const updatePosition = () => {
                 if (inputElement && suggestionsElement) {
                   const updatedRect = inputElement.getBoundingClientRect();
