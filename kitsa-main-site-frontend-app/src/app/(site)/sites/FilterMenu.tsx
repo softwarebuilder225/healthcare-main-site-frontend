@@ -683,9 +683,6 @@ const FilterMenu = ({
               </div>
             )}
 
-
-
-
             {/* Enhanced Map Layers Dropdown */}
             {view === "map" && (
               <div ref={dataLayersDropdownRef} className="relative">
@@ -705,7 +702,10 @@ const FilterMenu = ({
                   <span style={{
                     fontWeight: 400,
                     fontSize: "14px",
-                    color: "#4B679F"
+                    color: "#4B679F",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
                   }}>
                     Map Layers
                   </span>
@@ -870,12 +870,12 @@ const FilterMenu = ({
 
             {/* Map/List Toggle */}
             <div
-              className="flex bg-white rounded-full overflow-hidden"
+              className="flex bg-white rounded-full overflow-hidden z-20"
               style={{
                 height: "40px",
                 width: "133px",
                 border: "1px solid #DDDDDD",
-                padding: "4px 2px"
+                padding: "4px 2px",
               }}
             >
               <button

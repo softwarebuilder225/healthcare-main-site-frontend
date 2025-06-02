@@ -434,6 +434,21 @@ const Header: React.FC = () => {
     }
   };
 
+  const [view, setView] = useState<'map' | 'list'>('map');
+  // Add or update this useEffect to handle toggling between map and list views
+  useEffect(() => {
+    const handleToggleMapList = (event: CustomEvent) => {
+      const { view } = event.detail;
+      setView(view);
+    };
+
+    window.addEventListener('toggle-map-list-view', handleToggleMapList as EventListener);
+
+    return () => {
+      window.removeEventListener('toggle-map-list-view', handleToggleMapList as EventListener);
+    };
+  }, [geocoderContainerRef]);
+
   return (
     <header
       className="header fixed top-0 z-50 w-full bg-white dark:bg-gray-600"
@@ -454,17 +469,21 @@ const Header: React.FC = () => {
         >
           {/* Mobile Search Container - Only for sites */}
           {isMobileSiteFinder ? (
-            <div className="block md:hidden w-full max-w-xs">
-              <div
-                ref={geocoderContainerRef}
-                className="geocoder-container w-full"
-                style={{
-                  minHeight: "36px",
-                  paddingTop: "3px",
-                  paddingBottom: "3px",
-                }}
-              ></div>
-            </div>
+            <>
+              {view === "map" ? (
+                <div className="block md:hidden w-full max-w-xs">
+                  <div
+                    ref={geocoderContainerRef}
+                    className="geocoder-container w-full"
+                    style={{
+                      minHeight: "36px",
+                      paddingTop: "3px",
+                      paddingBottom: "3px",
+                    }}
+                  ></div>
+                </div>
+              ) : <div></div>}
+            </>
           ) : isMobile ? (
             <div className="flex items-center justify-between w-full">
               <Logo />
@@ -490,21 +509,21 @@ const Header: React.FC = () => {
                   <>
                     {isAuthenticated && (
                       <>
-                      {/* TEMPORARY: Use filteredSiteFinderHeaderMenuData for demo user logic */}
-                      {filteredSiteFinderHeaderMenuData.map(
-                        (item: HeaderItem, index: number) => (
-                          <HeaderLink key={index} item={item} />
-                        )
-                      )}
-                      {/* FUTURE: Use original code below */}
-                      {/*
+                        {/* TEMPORARY: Use filteredSiteFinderHeaderMenuData for demo user logic */}
+                        {filteredSiteFinderHeaderMenuData.map(
+                          (item: HeaderItem, index: number) => (
+                            <HeaderLink key={index} item={item} />
+                          )
+                        )}
+                        {/* FUTURE: Use original code below */}
+                        {/*
                       {siteFinderHeaderMenuData.map(
                         (item: HeaderItem, index: number) => (
                           <HeaderLink key={index} item={item} />
                         )
                       )}
                       */}
-                    </>
+                      </>
                     )}
                   </>
                 )}
