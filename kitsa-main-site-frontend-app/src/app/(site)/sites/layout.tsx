@@ -141,17 +141,17 @@ export default function SiteFinderLayout({
       }
 
       // Update FacilityName if it exists in applied filters
-      if (filterMetadata?.facility_name && filterMetadata?.facility_name.length > 0) {
-        setFacilityName(filterMetadata.facility_name[0]);
-        url.searchParams.set("facility-name", filterMetadata.facility_name[0]);
+      if (filterMetadata?.facility_name) {
+        setFacilityName(filterMetadata.facility_name);
+        url.searchParams.set("facility-name", filterMetadata.facility_name);
       } else {
         url.searchParams.delete("facility-name");
       }
 
       // Update NCT ID if it exists in applied filters
-      if (filterMetadata?.nct_id && filterMetadata?.nct_id.length > 0) {
-        setFacilityName(filterMetadata.nct_id[0]);
-        url.searchParams.set("nct-id", filterMetadata.nct_id[0]);
+      if (filterMetadata?.nct_id) {
+        setNctID(filterMetadata.nct_id);
+        url.searchParams.set("nct-id", filterMetadata.nct_id);
       } else {
         url.searchParams.delete("nct-id");
       }

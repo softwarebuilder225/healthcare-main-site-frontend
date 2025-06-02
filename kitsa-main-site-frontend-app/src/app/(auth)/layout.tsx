@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, ReactNode } from "react";
+import { usePathname } from "next/navigation";
 
 /**
  * Client component wrapper that creates a static height for the main content area
@@ -11,6 +12,8 @@ export default function ClientMainContent({
 }: {
   children: ReactNode;
 }) {
+  const pathname = usePathname();
+
   const [headerHeight, setHeaderHeight] = useState(0);
 
   useEffect(() => {
@@ -38,8 +41,7 @@ export default function ClientMainContent({
     <main
       style={{
         minHeight: `calc(100vh - ${headerHeight}px)`,
-        marginTop: `${headerHeight}px`,
-        overflow: "auto",
+        marginTop: pathname !== "/saved-sites" ? `${headerHeight}px` : "0px",
       }}
     >
       {children}
