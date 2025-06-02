@@ -404,25 +404,25 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     {
       label: "Site Details",
       href: "#site-details",
-      title: "Site Details",
+      id: "site-details",
       path: "#site-details",
     },
     {
       label: "Capabilities",
       href: "#capabilities",
-      title: "Capabilities",
+      id: "capabilities",
       path: "#capabilities",
     },
     {
       label: "Trials",
       href: "#trials",
-      title: "Trials",
+      id: "trials",
       path: "#trials",
     },
     {
       label: "Area Info",
       href: "#area-info",
-      title: "Area Info",
+      id: "area-info",
       path: "#area-info",
     },
   ];

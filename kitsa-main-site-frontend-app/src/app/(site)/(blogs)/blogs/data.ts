@@ -108,7 +108,7 @@ export const blogPosts: BlogPost[] = [
     slug: "how-ai-is-revolutionizing-patient-recruitment-in-clinical-trials",
     date: "Jan 8, 2025",
     summary: "In the complex world of clinical trials, patient recruitment has always been a major challenge. The process of finding the right candidates for clinical studies can be time-consuming, inefficient, and costly. However, with the rise of Artificial Intelligence (AI), this challenge is being tackled head-on. AI is transforming the way clinical trials match patients to studies, making the process faster, more accurate, and more efficient. This innovation is especially important for underserved regions, including rural hospitals and community centers, where access to clinical trials has traditionally been limited.",
-    image: "/images/Blogs/patient-recruitment.jpg",
+    image: "/images/Blogs/revolutionizing-patient-recruitment.jpg",
     tags: ["Patient Recruitment", "AI", "Clinical Research"],
     contents: [
       {
@@ -202,7 +202,7 @@ export const blogPosts: BlogPost[] = [
     slug: "optimizing-clinical-trial-budget-management-key-strategies",
     date: "Dec 20, 2024",
     summary: "Efficient budget management is crucial for the success and sustainability of clinical research sites. It ensures that clinical trials remain financially viable and maximizes return on investment (ROI), allowing research sites to allocate resources strategically, attract additional studies, and maintain long-term financial health.",
-    image: "/images/Blogs/budget-management.jpg",
+    image: "/images/Blogs/optimizing-ct-budget-management.jpg",
     tags: ["Budget Management", "Clinical Trials", "Research Strategy"],
     contents: [
       {
@@ -507,7 +507,7 @@ export const blogPosts: BlogPost[] = [
     slug: "step-by-step-guide-to-becoming-a-principal-investigator-in-clinical-trials",
     date: "Nov 21, 2024",
     summary: "In recent years, clinical trials have become a booming field in medical research, particularly in the USA. The demand for highly skilled Principal Investigators (PIs) has surged as pharmaceutical companies, research organizations, and academic institutions push to discover new treatments and therapies. A Principal Investigator is pivotal in overseeing clinical trials and ensuring they meet ethical and regulatory standards. If you're a medical professional considering a career as a PI, this step-by-step guide will walk you through the process of getting started. How to become a principal investigator:",
-    image: "/images/Blogs/principal-investigator.jpg",
+    image: "/images/Blogs/step-by-step-guid-principal-investigator.jpg",
     tags: ["Clinical Trials", "Career Development", "Principal Investigator", "Medical Research"],
     contents: [
       {
@@ -717,7 +717,7 @@ export const blogPosts: BlogPost[] = [
     slug: "the-future-is-now-ai-innovations-in-the-pharmaceutical-industry",
     date: "Nov 7, 2024",
     summary: "The pharmaceutical industry has always been at the forefront of scientific advancements, but we are witnessing an unprecedented transformation with the rapid rise of Artificial Intelligence (AI). AI is revolutionizing everything from drug discovery to patient care, streamlining processes and making the healthcare system more efficient and effective. But what does this mean for the future of pharmaceuticals?  How is AI shaping the industry today?",
-    image: "/images/Blogs/llm-matching.jpg",
+    image: "/images/Blogs/future-is-ai-innovations.jpg",
     tags: ["AI", "Pharmaceutical Industry", "Drug Discovery", "Healthcare Innovation"],
     contents: [
       {
@@ -841,7 +841,7 @@ export const blogPosts: BlogPost[] = [
     slug: "unlock-the-power-of-clinical-trials-transforming-your-practice-for-better-outcomes",
     date: "Oct 29, 2024",
     summary: "Clinical trials are the cornerstone of modern medicine, driving the development of new therapies and interventions that can significantly improve patient outcomes. For patients and healthcare professionals, participating in clinical trials offers a range of benefits that extend beyond the immediate scope of the study. This blog will explore the fundamentals of clinical trials, their impact on patients and investigators, and the broader contributions to medical advancement.Clinical trials are research studies conducted with human volunteers to evaluate the safety, efficacy, and overall benefit of new medical interventions, including drugs, devices, or treatment protocols. These trials are essential for translating scientific discoveries from the laboratory to the clinic, ensuring that new therapies are safe and effective for widespread use.",
-    image: "/images/Blogs/diversity-trials.jpg",
+    image: "/images/Blogs/unlock-the-power-of-clinical-trials.jpg",
     tags: ["Clinical Trials", "Medical Advancement", "Patient Outcomes", "Healthcare Practice"],
     contents: [
       {
@@ -1055,7 +1055,7 @@ export const blogPosts: BlogPost[] = [
     slug: "unlocking-new-treatment-options-for-patients-through-clinical-trials",
     date: "Aug 7, 2024",
     summary: "Clinical trials are the backbone of medical advancements, offering patients access to new and potentially life-saving treatments while contributing to scientific knowledge and healthcare improvement. They play a crucial role in developing therapies and medical devices, ensuring these innovations are safe and effective before they become widely available. This blog post explores the importance of clinical trials, patient benefits, and how to get involved in these groundbreaking studies.",
-    image: "/images/Blogs/pharma-ai.jpg",
+    image: "/images/Blogs/unlocking-new-treatment-options.jpg",
     tags: ["Clinical Trials", "Patient Benefits", "Treatment Options", "Medical Advancement"],
     contents: [
       {
