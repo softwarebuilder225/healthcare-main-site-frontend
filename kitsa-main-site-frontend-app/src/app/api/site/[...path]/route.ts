@@ -12,7 +12,6 @@ export async function GET(
     // Parse the request URL to extract query parameters
     const url = new URL(request.url);
     const authFromQuery = url.searchParams.get("auth");
-    const forceRefresh = url.searchParams.get("forceRefresh"); // Add new parameter
 
     // Get backend URL from environment variables
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;

@@ -463,7 +463,7 @@ export default function SavedSitesPage() {
         {/* Main content area - Full height container with proper bottom spacing for pagination */}
         <div className="container mx-auto flex-1 flex flex-col h-full">
           {/* Content wrapper with proper spacing */}
-          <div className="flex-1 flex flex-col pt-4 mt-2 md:mt-4 md:ml-6 h-full pb-32">
+          <div className="flex-1 flex flex-col pt-4 mt-2 md:mt-4 md:ml-6 h-full pb-28">
             {/* Active filters - Fixed height */}
             <div className="flex flex-wrap gap-2 mb-4 flex-shrink-0">
               {locationValue && locationType && (
@@ -564,7 +564,7 @@ export default function SavedSitesPage() {
             {/* Content Container - Takes remaining height */}
             <div className="flex-1 flex flex-col min-h-0">
               {/* Site cards - Scrollable container that grows to fill available space */}
-              <div className="flex-1 overflow-y-auto pr-4 md:pr-0">
+              <div className="h-full flex flex-col pr-4 md:pr-0">
                 {isLoading ? (
                   <div className="flex justify-center items-center h-64">
                     <div className="flex flex-col items-center">
@@ -576,7 +576,7 @@ export default function SavedSitesPage() {
                   </div>
                 ) : savedSites.length > 0 ? (
                   <>
-                    <div className="space-y-4">
+                    <div className="space-y-4 flex-1 overflow-y-auto">
                       {savedSites.map((site, index) => (
                         <div
                           key={site.id}
@@ -958,7 +958,7 @@ export default function SavedSitesPage() {
                     </div>
 
                     {/* Pagination - Removed from here, now inside content area */}
-                    <div className="mt-4 mb-6 flex flex-col items-end">
+                    <div className="mt-4 flex flex-col items-end">
                       {/* Updated Pagination Controls */}
                       {totalPages > 1 && (
                         <div className="flex items-center justify-between w-full">

@@ -443,7 +443,7 @@ const createPopupContent = (
 
   // Create HTML content for popup with Tailwind classes
   let content = `
-    <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50" data-facility-id="${siteId}" data-facility-name="${name}" data-profile-id="${profileId}" onclick="window.openFacilityModal('${profileId}', '${name}', ${featureProperties})">
+    <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50" data-facility-id="${siteId}" data-facility_name="${name}" data-profile-id="${profileId}" onclick="window.openFacilityModal('${profileId}', '${name}', ${featureProperties})">
       <div class="relative w-full h-32 overflow-hidden rounded-t-2xl">
         <img src="/images/FeaturedSites/sites-1.png" alt="${name}" class="w-full h-full object-cover" />
         <div class="absolute top-3 right-3 flex gap-2 items-center h-6">
