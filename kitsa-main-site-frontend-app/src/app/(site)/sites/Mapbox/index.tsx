@@ -171,8 +171,8 @@ const Mapbox = ({
     const url = new URL(window.location.href);
     const condition = url.searchParams.get('condition');
     const sponsor = url.searchParams.get('sponsor');
-    const facilityName = url.searchParams.get('facility-name');
-    const nctID = url.searchParams.get('nct-id');
+    const facilityName = url.searchParams.get('facility_name');
+    const nctID = url.searchParams.get('nct_id');
     const locationType = url.searchParams.get('location-type');
     const locationValue = url.searchParams.get('location-value');
 

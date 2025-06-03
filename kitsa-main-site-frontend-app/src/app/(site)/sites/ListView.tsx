@@ -21,12 +21,6 @@ interface ListViewProps {
   setNctID: (nctID: string) => void;
   setLocationType: (locationType: "city" | "state" | "zip") => void;
   setLocationValue: (value: string) => void;
-  mapBounds?: {
-    west: string | null;
-    south: string | null;
-    east: string | null;
-    north: string | null;
-  };
   setFilterMetadata: (metadata: any) => void;
   setIsFiltersLoading: (loading: boolean) => void;
 }
@@ -46,7 +40,6 @@ function ListView({
   setNctID,
   setLocationType,
   setLocationValue,
-  mapBounds,
   setFilterMetadata,
   setIsFiltersLoading
 }: ListViewProps) {
@@ -80,7 +73,7 @@ function ListView({
     south: string | null;
     east: string | null;
     north: string | null;
-  }>(mapBounds || { west: null, south: null, east: null, north: null });
+  }>({ west: null, south: null, east: null, north: null });
 
   // Add toggle expand function
   const toggleExpand = (index: number) => {
@@ -243,10 +236,10 @@ function ListView({
         const urlNorth = url.searchParams.get("north");
 
         // Use URL values or fall back to state
-        const west = urlWest || mapBounds?.west;
-        const south = urlSouth || mapBounds?.south;
-        const east = urlEast || mapBounds?.east;
-        const north = urlNorth || mapBounds?.north;
+        const west = urlWest;
+        const south = urlSouth;
+        const east = urlEast;
+        const north = urlNorth;
 
         setFilterMapBoundsState({
           west: west || null,
@@ -278,9 +271,9 @@ function ListView({
       const currentSponsor =
         url.searchParams.get("sponsor");
       setSponsor(currentSponsor || "");
-      const currentFacilityName = url.searchParams.get("facility-name");
+      const currentFacilityName = url.searchParams.get("facility_name");
       setFacilityName(currentFacilityName || "");
-      const currentNctID = url.searchParams.get("nct-id");
+      const currentNctID = url.searchParams.get("nct_id");
       setNctID(currentNctID || "");
 
       const currentLocationType = url.searchParams.get("location-type");
@@ -468,7 +461,9 @@ function ListView({
       }
     };
 
-    const handleApplyFiltersList = () => {
+    const handleApplyFiltersList = (event: CustomEvent) => {
+      const filterData = event.detail;
+      console.log('filterData========', filterData)
       fetchSites(0, pageSize);
     };
 
@@ -484,13 +479,13 @@ function ListView({
 
     // Listen for the custom event
     window.addEventListener("listview-shown", handleListViewShown);
-    window.addEventListener("apply-filters-list", handleApplyFiltersList);
+    window.addEventListener("apply-filters-list", handleApplyFiltersList as EventListener);
     window.addEventListener("list-filters-cleared", handleListViewReset);
     eventHandlerAttachedRef.current = true;
 
     return () => {
       window.removeEventListener("listview-shown", handleListViewShown);
-      window.removeEventListener("apply-filters-list", handleApplyFiltersList);
+      window.removeEventListener("apply-filters-list", handleApplyFiltersList as EventListener);
       window.removeEventListener("list-filters-cleared", handleListViewReset);
       eventHandlerAttachedRef.current = false;
     };
@@ -545,8 +540,8 @@ function ListView({
               // Clear all filter parameters
               url.searchParams.delete("condition");
               url.searchParams.delete("sponsor");
-              url.searchParams.delete("facility-name");
-              url.searchParams.delete("nct-id");
+              url.searchParams.delete("facility_name");
+              url.searchParams.delete("nct_id");
               url.searchParams.delete("location-type");
               url.searchParams.delete("location-value");
 
@@ -606,7 +601,7 @@ function ListView({
                       window.history.replaceState({}, "", url.toString());
 
                       // Refetch without coordinates
-                      fetchSites(currentPage, pageSize, true, false);
+                      // fetchSites(currentPage, pageSize, true, false);
                     }}
                   >
                     ×
