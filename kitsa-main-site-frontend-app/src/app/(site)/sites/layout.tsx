@@ -100,14 +100,6 @@ export default function SiteFinderLayout({
   const listAnimationTimer = useRef<NodeJS.Timeout | null>(null);
   const mapRef = useRef<any>(null);
 
-  // Add this state in SiteFinder.tsx
-  const [mapBounds, setMapBounds] = useState<{
-    west: string | null;
-    south: string | null;
-    east: string | null;
-    north: string | null;
-  }>({ west: null, south: null, east: null, north: null });
-
   // Add this to track if it's the initial mount
   const isInitialMount = useRef(true);
 
@@ -752,15 +744,6 @@ export default function SiteFinderLayout({
               east: ne.lng,
               north: ne.lat,
             });
-
-            // Update mapBounds state
-            setMapBounds({
-              west: sw.lng.toString(),
-              south: sw.lat.toString(),
-              east: ne.lng.toString(),
-              north: ne.lat.toString(),
-            });
-
             console.log(`Added map bounds to URL:`, bounds);
           } catch (error) {
             console.error("Error getting map coordinates:", error);
@@ -781,9 +764,6 @@ export default function SiteFinderLayout({
         url.searchParams.delete("east");
         url.searchParams.delete("north");
         window.history.replaceState({}, "", url.toString());
-
-        // Reset mapBounds state
-        setMapBounds({ west: null, south: null, east: null, north: null });
         console.log("Reapplying filters when switching to MapView");
       }
 

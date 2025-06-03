@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
-import { ToastContainer, toast } from "react-toastify";
+import { ToastContainer } from "react-toastify";
 
 import { HeaderItem } from "@/types/menu";
 import Signin from "@/components/Auth/SignIn";
@@ -21,13 +21,9 @@ import Logo from "./Logo";
 import HeaderLink from "./Navigation/HeaderLink";
 import MobileHeaderLink from "./Navigation/MobileHeaderLink";
 import { useAuth } from "@/components/Contexts/AuthContext";
-import {
-  getGeocoder,
-  MAP_READY_EVENT,
-} from "@/app/(site)/sites/Mapbox/service";
-import { addGeocoderStyles } from "@/app/(site)/sites/Mapbox/geoCoderStyle";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import { Icon } from "@iconify/react/dist/iconify.js";
+import GeocoderSearchbox from "@/components/SharedComponent/GeocoderSearchbox";
 
 const Header: React.FC = () => {
   const { isAuthenticated, user, logout } = useAuth();
@@ -58,12 +54,6 @@ const Header: React.FC = () => {
   const [accountNavbarOpen, setAccountNavbarOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const accountMenuRef = useRef<HTMLDivElement>(null);
-  const geocoderContainerRef = useRef<HTMLDivElement>(null);
-  const [isMobile, setIsMobile] = useState(false);
-  const [geocoderAdded, setGeocoderAdded] = useState(false);
-  const [mapReady, setMapReady] = useState(false);
-  const prevPathRef = useRef<string | null>(null);
-  const prevMobileRef = useRef<boolean | null>(null);
 
   const pathname = usePathname();
   const isSiteFinder = pathname === "/sites";
@@ -71,27 +61,7 @@ const Header: React.FC = () => {
   const isSavedSites = pathname === "/saved-sites";
   const isAccountSettings = pathname.includes("account-settings");
 
-  const isMobileSiteFinder = isMobile && isSiteFinder;
-
-  // Reset the geocoder state when either path changes or screen size changes
   useEffect(() => {
-    // If we navigated to sites or resized, reset the geocoder state
-    if (
-      (prevPathRef.current !== pathname && pathname === "/sites") ||
-      (prevMobileRef.current !== isMobile && isSiteFinder)
-    ) {
-      setGeocoderAdded(false);
-    }
-
-    // Update refs
-    prevPathRef.current = pathname;
-    prevMobileRef.current = isMobile;
-  }, [pathname, isMobile, isSiteFinder]);
-
-  // Add global styles for geocoder
-  useEffect(() => {
-    addGeocoderStyles();
-
     const params = new URLSearchParams(window.location.search);
     if (params.get("requireAuth") === "true") {
       // Open the sign-in modal
@@ -103,142 +73,6 @@ const Header: React.FC = () => {
       window.history.replaceState({}, "", newUrl.toString());
     }
   }, []);
-
-  // Check for mobile screen size on mount and resize
-  useEffect(() => {
-    const checkScreenSize = () => {
-      setIsMobile(window.innerWidth < 768); // Match your md breakpoint
-    };
-
-    // Initial check
-    checkScreenSize();
-
-    // Add event listener for resize
-    window.addEventListener("resize", checkScreenSize);
-
-    // Cleanup
-    return () => window.removeEventListener("resize", checkScreenSize);
-  }, []);
-
-  // Listen for map ready event
-  useEffect(() => {
-    const handleMapReady = () => {
-      setMapReady(true);
-      // Reset geocoder state to trigger re-add
-      if (isMobileSiteFinder) {
-        setGeocoderAdded(false);
-      }
-    };
-
-    window.addEventListener(MAP_READY_EVENT, handleMapReady);
-
-    return () => {
-      window.removeEventListener(MAP_READY_EVENT, handleMapReady);
-    };
-  }, [isMobileSiteFinder]);
-
-  // Handle adding geocoder to the header when in mobile view and sites page
-  useEffect(() => {
-    // Function to add geocoder to header
-    const addGeocoderToHeader = () => {
-      // Only add geocoder if we're on the sites page and in mobile view
-      if (
-        !isMobileSiteFinder ||
-        !geocoderContainerRef.current ||
-        geocoderAdded
-      ) {
-        return;
-      }
-
-      const geocoder = getGeocoder();
-
-      // Only append if geocoder exists and container is empty
-      if (geocoder && geocoderContainerRef.current) {
-        try {
-          // Get the map instance from window
-          const mapInstance = (window as any)._mapboxInstance;
-
-          if (mapInstance) {
-            // First ensure any previous instance is removed
-            while (geocoderContainerRef.current.firstChild) {
-              geocoderContainerRef.current.removeChild(
-                geocoderContainerRef.current.firstChild
-              );
-            }
-
-            // Now add the geocoder
-            geocoderContainerRef.current.appendChild(
-              geocoder.onAdd(mapInstance)
-            );
-
-            // Ensure geocoder has result listener
-            geocoder.on("result", (e: any) => {
-              // When a result is selected, we need to ensure the map centers on it
-              if (mapInstance && e.result && e.result.center) {
-                mapInstance.flyTo({
-                  center: e.result.center,
-                  zoom: 12, // Lower zoom level
-                  padding: { top: 50, bottom: 50, left: 50, right: 50 }, // Add padding
-                });
-              }
-            });
-
-            // Style adjustments
-            const geocoderContainer =
-              geocoderContainerRef.current.querySelector(
-                ".mapboxgl-ctrl-geocoder"
-              ) as HTMLElement;
-
-            if (geocoderContainer) {
-              geocoderContainer.style.width = "100%";
-              geocoderContainer.style.maxWidth = "100%";
-              geocoderContainer.style.boxShadow = "none";
-              geocoderContainer.style.border = "1px solid #e0e0e0";
-              geocoderContainer.style.borderRadius = "10px";
-
-              // Ensure the suggestions appear properly
-              geocoderContainer.style.position = "relative";
-
-              // Make suggestions dropdown appear over other elements
-              const suggestionsEl = geocoderContainer.querySelector(
-                ".suggestions"
-              ) as HTMLElement;
-              if (suggestionsEl) {
-                suggestionsEl.style.zIndex = "1000";
-                suggestionsEl.style.width = "100%";
-              }
-            }
-
-            setGeocoderAdded(true);
-          } else {
-            console.warn("Map instance not available for geocoder yet");
-            // Try again after a delay if map isn't ready
-            setTimeout(addGeocoderToHeader, 300);
-          }
-        } catch (error) {
-          console.warn("Error adding geocoder to header:", error);
-          // Try again after a delay if there was an error
-          setTimeout(addGeocoderToHeader, 300);
-        }
-      } else {
-        // If geocoder or container isn't available, try again after a delay
-        if (!geocoder) console.warn("Geocoder not available yet");
-        setTimeout(addGeocoderToHeader, 300);
-      }
-    };
-
-    // Try to add geocoder when component mounts, if we're in mobile and on sites
-    if (isMobileSiteFinder && !geocoderAdded) {
-      // Use a longer timeout for initial page load
-      const timeoutId = setTimeout(addGeocoderToHeader, 500);
-      return () => clearTimeout(timeoutId);
-    }
-  }, [isMobileSiteFinder, geocoderAdded]);
-
-  // Listen for geocoder events specifically when the map is ready
-  useEffect(() => {
-    // ... (geocoder events code)
-  }, [mapReady, isMobileSiteFinder, geocoderAdded]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -434,58 +268,44 @@ const Header: React.FC = () => {
     }
   };
 
-  const [view, setView] = useState<'map' | 'list'>('map');
-  // Add or update this useEffect to handle toggling between map and list views
-  useEffect(() => {
-    const handleToggleMapList = (event: CustomEvent) => {
-      const { view } = event.detail;
-      setView(view);
-    };
-
-    window.addEventListener('toggle-map-list-view', handleToggleMapList as EventListener);
-
-    return () => {
-      window.removeEventListener('toggle-map-list-view', handleToggleMapList as EventListener);
-    };
-  }, [geocoderContainerRef]);
-
   return (
     <header
-      className="header fixed top-0 z-50 w-full bg-white dark:bg-gray-600"
+      className={`header fixed top-0 z-50 w-full bg-white dark:bg-gray-600 ${isSiteFinder ? 'h-[45px] md:h-16' : 'h-14 md:h-16'
+        }`}
       style={{
-        height: isMobileSiteFinder ? "45px" : isMobile ? "56px" : "64px",
         boxShadow: "rgb(0 0 0 / 8%) 0 1px 0",
       }}
     >
       <div className="h-full flex items-center">
         <div
-          className="container mx-auto flex items-center justify-between h-full"
-          style={{
-            paddingTop: isMobileSiteFinder ? "2px" : "0",
-            paddingBottom: isMobileSiteFinder ? "2px" : "0",
-            paddingRight: isSiteFinder || isSiteAgent ? "23.5px" : "16px",
-            paddingLeft: isSiteFinder || isSiteAgent ? "8.5px" : "16px",
-          }}
+          className={`container mx-auto flex items-center justify-between h-full ${isSiteFinder || isSiteAgent
+            ? 'px-[8.5px] md:px-[23.5px]'
+            : 'px-4'
+            } ${isSiteFinder ? 'py-[2px] md:py-0' : ''}`}
         >
           {/* Mobile Search Container - Only for sites */}
-          {isMobileSiteFinder ? (
-            <>
-              {view === "map" ? (
-                <div className="block md:hidden w-full max-w-xs">
-                  <div
-                    ref={geocoderContainerRef}
-                    className="geocoder-container w-full"
-                    style={{
-                      minHeight: "36px",
-                      paddingTop: "3px",
-                      paddingBottom: "3px",
-                    }}
-                  ></div>
-                </div>
-              ) : <div></div>}
-            </>
-          ) : isMobile ? (
-            <div className="flex items-center justify-between w-full">
+          {isSiteFinder && (
+            <div
+              className="block md:hidden relative"
+              style={{
+                width: "244px",
+                overflow: "visible", // Add this
+                zIndex: 100 // Add this to ensure proper stacking
+              }}
+            >
+              <GeocoderSearchbox
+                style={{
+                  height: "36px !important",
+                  paddingTop: "3px !important",
+                  paddingBottom: "3px !important",
+                  width: "100%",
+                }} />
+            </div>
+          )}
+
+          {/* Mobile Logo and Site Finder Button - Show on non-site pages on mobile */}
+          {!isSiteFinder && (
+            <div className="flex items-center justify-between w-full md:hidden">
               <Logo />
               <CustomButton
                 name={"Site Finder"}
@@ -494,43 +314,43 @@ const Header: React.FC = () => {
                 color="white"
               />
             </div>
-          ) : (
-            <div className="items-center gap-8 hidden md:flex">
-              <Logo />
-              <div className="flex items-center gap-3">
-                {!isSiteFinder && !isSavedSites && !isSiteAgent ? (
-                  <CustomButton
-                    name={"Site Finder"}
-                    onClick={handleClickSiteFinder}
-                    size="small"
-                    color="white"
-                  />
-                ) : (
-                  <>
-                    {isAuthenticated && (
-                      <>
-                        {/* TEMPORARY: Use filteredSiteFinderHeaderMenuData for demo user logic */}
-                        {filteredSiteFinderHeaderMenuData.map(
-                          (item: HeaderItem, index: number) => (
-                            <HeaderLink key={index} item={item} />
-                          )
-                        )}
-                        {/* FUTURE: Use original code below */}
-                        {/*
-                      {siteFinderHeaderMenuData.map(
+          )}
+
+          {/* Desktop Layout */}
+          <div className="items-center gap-8 hidden md:flex">
+            <Logo />
+            <div className="flex items-center gap-3">
+              {!isSiteFinder && !isSavedSites && !isSiteAgent ? (
+                <CustomButton
+                  name={"Site Finder"}
+                  onClick={handleClickSiteFinder}
+                  size="small"
+                  color="white"
+                />
+              ) : (
+                <>
+                  {isAuthenticated && (
+                    <>
+                      {/* TEMPORARY: Use filteredSiteFinderHeaderMenuData for demo user logic */}
+                      {filteredSiteFinderHeaderMenuData.map(
                         (item: HeaderItem, index: number) => (
                           <HeaderLink key={index} item={item} />
                         )
                       )}
-                      */}
-                      </>
+                      {/* FUTURE: Use original code below */}
+                      {/*
+                    {siteFinderHeaderMenuData.map(
+                      (item: HeaderItem, index: number) => (
+                        <HeaderLink key={index} item={item} />
+                      )
                     )}
-                  </>
-                )}
-              </div>
+                    */}
+                    </>
+                  )}
+                </>
+              )}
             </div>
-          )}
-
+          </div>
           <div className="flex items-center">
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center gap-6">
