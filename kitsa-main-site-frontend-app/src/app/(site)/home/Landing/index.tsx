@@ -4,7 +4,7 @@ import { useRef, useEffect, useState } from "react";
 import {
   getGeocoder,
   MAP_READY_EVENT,
-} from "@/app/(site)/sites/Mapbox/service";
+} from "@/components/SharedComponent/GeocoderSearchbox/service";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import mapboxgl from "mapbox-gl";
 import MapboxGeocoder from "@mapbox/mapbox-gl-geocoder";

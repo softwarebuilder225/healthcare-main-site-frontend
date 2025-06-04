@@ -2,14 +2,11 @@
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import U from "map-gl-utils";
-import MapboxGeocoder from "@mapbox/mapbox-gl-geocoder";
-import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import StylesControl from "@mapbox-controls/styles";
 import "@mapbox-controls/styles/src/index.css";
 import {
-  createGeocoder,
   signalMapReady,
-} from "./service";
+} from "@/components/SharedComponent/GeocoderSearchbox/service";
 
 interface MapRef {
   current: mapboxgl.Map | null;
@@ -31,7 +28,7 @@ const initMap = (
   map: MapRef,
   mapContainer: MapContainerRef,
   options: InitMapOptions = {}
-): MapboxGeocoder | null => {
+): null => {
   const { isMobile = false, mapStateRef } = options;
 
   // Set the access token
@@ -92,9 +89,6 @@ const initMap = (
   // Store map instance in window for access from other components
   (window as any)._mapboxInstance = map.current;
 
-  // Create or get geocoder instance using our service
-  const geocoder = createGeocoder(mapboxgl, accessToken);
-
   // Create navigation control if it doesn't exist
   if (!navigationControl) {
     navigationControl = new mapboxgl.NavigationControl();
@@ -122,15 +116,14 @@ const initMap = (
     "top-right"
   );
 
-  // Always add navigation control (after geocoder if present)
+  // Add navigation control to the map (e.g., top-right)
   map.current.addControl(navigationControl, "top-right");
 
   // Initialize map utilities
   // @ts-ignore - U.init may not have proper type definitions
   U.init(map.current);
 
-  // Return the geocoder instance
-  return geocoder;
+  return null;
 };
 
 // Helper function to get the navigation control

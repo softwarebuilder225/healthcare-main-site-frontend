@@ -100,14 +100,6 @@ export default function SiteFinderLayout({
   const listAnimationTimer = useRef<NodeJS.Timeout | null>(null);
   const mapRef = useRef<any>(null);
 
-  // Add this state in SiteFinder.tsx
-  const [mapBounds, setMapBounds] = useState<{
-    west: string | null;
-    south: string | null;
-    east: string | null;
-    north: string | null;
-  }>({ west: null, south: null, east: null, north: null });
-
   // Add this to track if it's the initial mount
   const isInitialMount = useRef(true);
 
@@ -143,17 +135,17 @@ export default function SiteFinderLayout({
       // Update FacilityName if it exists in applied filters
       if (filterMetadata?.facility_name) {
         setFacilityName(filterMetadata.facility_name);
-        url.searchParams.set("facility-name", filterMetadata.facility_name);
+        url.searchParams.set("facility_name", filterMetadata.facility_name);
       } else {
-        url.searchParams.delete("facility-name");
+        url.searchParams.delete("facility_name");
       }
 
       // Update NCT ID if it exists in applied filters
       if (filterMetadata?.nct_id) {
         setNctID(filterMetadata.nct_id);
-        url.searchParams.set("nct-id", filterMetadata.nct_id);
+        url.searchParams.set("nct_id", filterMetadata.nct_id);
       } else {
-        url.searchParams.delete("nct-id");
+        url.searchParams.delete("nct_id");
       }
 
       if (filterMetadata?.state) {
@@ -230,8 +222,8 @@ export default function SiteFinderLayout({
     // Get filter values from URL
     const conditionParam = params.get("condition");
     const sponsorParam = params.get("sponsor");
-    const facilityNameParam = params.get("facility-name");
-    const nctIDParam = params.get("nct-id");
+    const facilityNameParam = params.get("facility_name");
+    const nctIDParam = params.get("nct_id");
     const locationTypeParam = params.get("location-type");
     const locationValueParam = params.get("location-value");
 
@@ -540,16 +532,16 @@ export default function SiteFinderLayout({
 
     // Update URL with facilityName if it exists
     if (facilityName.trim()) {
-      url.searchParams.set("facility-name", facilityName);
+      url.searchParams.set("facility_name", facilityName);
     } else {
-      url.searchParams.delete("facility-name");
+      url.searchParams.delete("facility_name");
     }
 
     // Update URL with NCT ID if it exists
     if (nctID.trim()) {
-      url.searchParams.set("nct-id", nctID);
+      url.searchParams.set("nct_id", nctID);
     } else {
-      url.searchParams.delete("nct-id");
+      url.searchParams.delete("nct_id");
     }
 
     // Update URL with location information if it exists
@@ -676,8 +668,8 @@ export default function SiteFinderLayout({
 
       const conditionParam = url.searchParams.get("condition") || "";
       const sponsorParam = url.searchParams.get("sponsor") || "";
-      const facilityNameParam = url.searchParams.get("facility-name") || "";
-      const nctIDParam = url.searchParams.get("nct-id") || "";
+      const facilityNameParam = url.searchParams.get("facility_name") || "";
+      const nctIDParam = url.searchParams.get("nct_id") || "";
       const locationTypeParam = url.searchParams.get("location-type") || "state";
       const locationValueParam = url.searchParams.get("location-value") || "";
 
@@ -752,15 +744,6 @@ export default function SiteFinderLayout({
               east: ne.lng,
               north: ne.lat,
             });
-
-            // Update mapBounds state
-            setMapBounds({
-              west: sw.lng.toString(),
-              south: sw.lat.toString(),
-              east: ne.lng.toString(),
-              north: ne.lat.toString(),
-            });
-
             console.log(`Added map bounds to URL:`, bounds);
           } catch (error) {
             console.error("Error getting map coordinates:", error);
@@ -781,9 +764,6 @@ export default function SiteFinderLayout({
         url.searchParams.delete("east");
         url.searchParams.delete("north");
         window.history.replaceState({}, "", url.toString());
-
-        // Reset mapBounds state
-        setMapBounds({ west: null, south: null, east: null, north: null });
         console.log("Reapplying filters when switching to MapView");
       }
 
@@ -826,8 +806,8 @@ export default function SiteFinderLayout({
     const url = new URL(window.location.href);
     url.searchParams.delete('condition');
     url.searchParams.delete('sponsor');
-    url.searchParams.delete('facility-name');
-    url.searchParams.delete('nct-id');
+    url.searchParams.delete('facility_name');
+    url.searchParams.delete('nct_id');
     url.searchParams.delete('location-type');
     url.searchParams.delete('location-value');
     url.searchParams.delete('west');
@@ -937,7 +917,6 @@ export default function SiteFinderLayout({
               setNctID={setNctID}
               setLocationType={(value) => setLocationType(value as "state" | "city" | "zip")}
               setLocationValue={setLocationValue}
-              mapBounds={mapBounds}
               setFilterMetadata={setFilterMetadata}
               setIsFiltersLoading={setIsFiltersLoading}
             />

@@ -9,11 +9,6 @@ import useCustomLayers from "./MockupLayers";
 import initMap from "./InitMap";
 import dataLayers from "./MapLayerControl/dataLayers";
 import initBaseLayer from "./MapLayerControl/initBaseLayer";
-import {
-  getGeocoder,
-  isGeocoderAttachedToMap,
-  setGeocoderAttachedToMap,
-} from "./service";
 import { useAuth } from "@/components/Contexts/AuthContext";
 import { useRouter } from 'next/navigation';
 
@@ -171,8 +166,8 @@ const Mapbox = ({
     const url = new URL(window.location.href);
     const condition = url.searchParams.get('condition');
     const sponsor = url.searchParams.get('sponsor');
-    const facilityName = url.searchParams.get('facility-name');
-    const nctID = url.searchParams.get('nct-id');
+    const facilityName = url.searchParams.get('facility_name');
+    const nctID = url.searchParams.get('nct_id');
     const locationType = url.searchParams.get('location-type');
     const locationValue = url.searchParams.get('location-value');
 
@@ -790,85 +785,6 @@ const Mapbox = ({
     };
   }, [loadFacilityData, selectedCancerType]);
 
-  // Handle geocoder visibility when isMobile changes
-  useEffect(() => {
-    // Skip on the initial render
-    if (prevIsMobileRef.current === undefined || !mapRef.current) return;
-
-    // Only do something if isMobile has changed
-    if (prevIsMobileRef.current !== isMobile) {
-      const geocoder = getGeocoder();
-
-      if (geocoder && mapRef.current) {
-        if (isMobile && isGeocoderAttachedToMap()) {
-          // Switching to mobile: remove geocoder from map
-          try {
-            (mapRef.current as mapboxgl.Map).removeControl(geocoder);
-            setGeocoderAttachedToMap(false);
-            (window as any)._mapboxInstance = mapRef.current;
-            window.dispatchEvent(new CustomEvent("geocoder-removed-from-map"));
-          } catch (e) {
-            // Fallback: manually remove the geocoder DOM element
-            const geocoderElement = document
-              .querySelector(".mapboxgl-ctrl-geocoder")
-              ?.closest(".mapboxgl-ctrl");
-            if (geocoderElement?.parentNode) {
-              geocoderElement.parentNode.removeChild(geocoderElement);
-              setGeocoderAttachedToMap(false);
-              (window as any)._mapboxInstance = mapRef.current;
-              window.dispatchEvent(new CustomEvent("geocoder-removed-from-map"));
-            }
-          }
-        } else if (!isMobile && !isGeocoderAttachedToMap()) {
-          // Switching to desktop: add geocoder back to map
-          try {
-            // Remove from header if present
-            const headerGeocoderElement = document.querySelector(
-              ".geocoder-container .mapboxgl-ctrl-geocoder"
-            );
-            if (headerGeocoderElement?.parentElement) {
-              while (headerGeocoderElement.parentElement.firstChild) {
-                headerGeocoderElement.parentElement.removeChild(headerGeocoderElement.parentElement.firstChild);
-              }
-            }
-
-            // Add to map
-            (mapRef.current as mapboxgl.Map).addControl(geocoder, "top-right");
-            setGeocoderAttachedToMap(true);
-
-            // Add result listener
-            geocoder.on("result", (e: any) => {
-              if (mapRef.current && e.result?.center) {
-                // Fly to location
-                (mapRef.current as mapboxgl.Map).flyTo({
-                  center: e.result.center,
-                  zoom: 12,
-                  padding: { top: 50, bottom: 50, left: 50, right: 50 },
-                });
-
-                // Add marker
-                if (locationMarkerRef.current) locationMarkerRef.current.remove();
-                const coordinates: [number, number] = [e.result.center[0], e.result.center[1]];
-                locationMarkerRef.current = new mapboxgl.Marker()
-                  .setLngLat(coordinates)
-                  .addTo(mapRef.current as mapboxgl.Map);
-
-                // Reset map moved flag
-                mapStateRef.current.mapMoved = false;
-                setShowSearchAreaButton(false);
-              }
-            });
-          } catch (error) {
-            console.warn("Error adding geocoder:", error);
-          }
-        }
-      }
-
-      // Update the ref
-      prevIsMobileRef.current = isMobile;
-    }
-  }, [isMobile]);
-
   // Track tile loading events and user navigation
   useEffect(() => {
     if (!mapRef.current) return;
@@ -981,7 +897,7 @@ const Mapbox = ({
         const storedCoords = {
           lng: lng,
           lat: lat,
-          zoom: zoom || 12
+          zoom: zoom || 8
         };
         sessionStorage.setItem('pending-map-location', JSON.stringify(storedCoords));
         return;
@@ -1063,7 +979,7 @@ const Mapbox = ({
           detail: {
             lng: parseFloat(lng),
             lat: parseFloat(lat),
-            zoom: 12
+            zoom: 8
           }
         }));
       }

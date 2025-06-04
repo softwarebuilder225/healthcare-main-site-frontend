@@ -10,6 +10,8 @@ export async function GET(request: Request) {
     const nlqQuery = url.searchParams.get("nlq");
     const conditions = url.searchParams.get("conditions");
     const sponsors = url.searchParams.get("sponsors");
+    const facilityName = url.searchParams.get("facility_name");
+    const nctID = url.searchParams.get("nct_id");
     const city = url.searchParams.get("city");
     const state = url.searchParams.get("state");
     const zip = url.searchParams.get("zip");
@@ -36,6 +38,8 @@ export async function GET(request: Request) {
     if (nlqQuery) backendParams.append("nlq", nlqQuery);
     if (conditions) backendParams.append("conditions", conditions);
     if (sponsors) backendParams.append("sponsors", sponsors);
+    if (facilityName) backendParams.append("facility_name", facilityName);
+    if (nctID) backendParams.append("nct_id", nctID);
     if (city) backendParams.append("city", city);
     if (state) backendParams.append("state", state);
     if (zip) backendParams.append("zip", zip);
