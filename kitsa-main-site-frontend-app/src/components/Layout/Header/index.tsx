@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
@@ -12,6 +12,7 @@ import SignUp from "@/components/Auth/SignUp";
 import ForgotPassword from "@/components/Auth/ForgotPassword";
 import ResetPassword from "@/components/Auth/ResetPassword";
 import CustomButton from "@/components/SharedComponent/CustomButton";
+import AuthModalEventHandler from "@/components/Contexts/AuthModalEventHandler";
 import {
   headerMenuData,
   headerAuthMenuData,
@@ -61,166 +62,6 @@ const Header: React.FC = () => {
   const isSavedSites = pathname === "/saved-sites";
   const isAccountSettings = pathname.includes("account-settings");
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("requireAuth") === "true") {
-      // Open the sign-in modal
-      setIsSignInOpen(true);
-
-      // Clean up the URL
-      const newUrl = new URL(window.location.href);
-      newUrl.searchParams.delete("requireAuth");
-      window.history.replaceState({}, "", newUrl.toString());
-    }
-  }, []);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        signInRef.current &&
-        !signInRef.current.contains(event.target as Node)
-      ) {
-        setIsSignInOpen(false);
-      }
-
-      if (
-        signUpRef.current &&
-        !signUpRef.current.contains(event.target as Node)
-      ) {
-        setIsSignUpOpen(false);
-      }
-
-      if (
-        forgotPasswordRef.current &&
-        !forgotPasswordRef.current.contains(event.target as Node)
-      ) {
-        setIsForgotPasswordOpen(false);
-      }
-
-      if (
-        resetPasswordRef.current &&
-        !resetPasswordRef.current.contains(event.target as Node)
-      ) {
-        setIsResetPasswordOpen(false);
-      }
-
-      if (
-        navbarOpen &&
-        mobileMenuRef.current &&
-        !mobileMenuRef.current.contains(event.target as Node)
-      ) {
-        setNavbarOpen(false);
-      }
-
-      if (
-        accountNavbarOpen &&
-        accountMenuRef.current &&
-        !accountMenuRef.current.contains(event.target as Node)
-      ) {
-        setAccountNavbarOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [
-    navbarOpen,
-    isSignInOpen,
-    isSignUpOpen,
-    isForgotPasswordOpen,
-    isResetPasswordOpen,
-    accountNavbarOpen,
-  ]);
-
-  // Listen for modal switch events
-  useEffect(() => {
-    const handleOpenSignIn = (e: any) => {
-      if (e.detail?.closeSignUp) {
-        setIsSignUpOpen(false);
-      }
-      if (e.detail?.closeForgotPassword) {
-        setIsForgotPasswordOpen(false);
-      }
-      if (e.detail?.closeResetPassword) {
-        setIsResetPasswordOpen(false);
-      }
-      setIsSignInOpen(true);
-    };
-
-    const handleOpenSignUp = (e: any) => {
-      if (e.detail?.closeSignIn) {
-        setIsSignInOpen(false);
-      }
-      setIsSignUpOpen(true);
-    };
-
-    const handleOpenForgotPassword = (e: any) => {
-      if (e.detail?.closeSignIn) {
-        setIsSignInOpen(false);
-      }
-      setIsForgotPasswordOpen(true);
-    };
-
-    const handleOpenResetPassword = (e: any) => {
-      if (e.detail?.closeForgotPassword) {
-        setIsForgotPasswordOpen(false);
-      }
-      if (e.detail?.token) {
-        setResetPasswordData({
-          token: e.detail.token,
-          email: e.detail.email || ""
-        });
-      }
-      setIsResetPasswordOpen(true);
-    };
-
-    const handleCloseSignIn = () => {
-      setIsSignInOpen(false);
-    };
-
-    const handleCloseSignUp = () => {
-      setIsSignUpOpen(false);
-    };
-
-    const handleCloseForgotPassword = () => {
-      setIsForgotPasswordOpen(false);
-    };
-
-    const handleCloseResetPassword = () => {
-      setIsResetPasswordOpen(false);
-    };
-
-    window.addEventListener("openSignInModal", handleOpenSignIn);
-    window.addEventListener("openSignUpModal", handleOpenSignUp);
-    window.addEventListener("openForgotPasswordModal", handleOpenForgotPassword);
-    window.addEventListener("openResetPasswordModal", handleOpenResetPassword);
-    window.addEventListener("closeSignInModal", handleCloseSignIn);
-    window.addEventListener("closeSignUpModal", handleCloseSignUp);
-    window.addEventListener("closeForgotPasswordModal", handleCloseForgotPassword);
-    window.addEventListener("closeResetPasswordModal", handleCloseResetPassword);
-
-    return () => {
-      window.removeEventListener("openSignInModal", handleOpenSignIn);
-      window.removeEventListener("openSignUpModal", handleOpenSignUp);
-      window.removeEventListener("openForgotPasswordModal", handleOpenForgotPassword);
-      window.removeEventListener("openResetPasswordModal", handleOpenResetPassword);
-      window.removeEventListener("closeSignInModal", handleCloseSignIn);
-      window.removeEventListener("closeSignUpModal", handleCloseSignUp);
-      window.removeEventListener("closeForgotPasswordModal", handleCloseForgotPassword);
-      window.removeEventListener("closeResetPasswordModal", handleCloseResetPassword);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (isSignInOpen || isSignUpOpen || isForgotPasswordOpen || isResetPasswordOpen || navbarOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-  }, [isSignInOpen, isSignUpOpen, isForgotPasswordOpen, isResetPasswordOpen, navbarOpen]);
-
   const handleClickSiteFinder = () => {
     if (navbarOpen) {
       setNavbarOpen(false);
@@ -269,267 +110,287 @@ const Header: React.FC = () => {
   };
 
   return (
-    <header
-      className={`header fixed top-0 z-50 w-full bg-white dark:bg-gray-600 ${isSiteFinder ? 'h-[45px] md:h-16' : 'h-14 md:h-16'
-        }`}
-      style={{
-        boxShadow: "rgb(0 0 0 / 8%) 0 1px 0",
-      }}
-    >
-      <div className="h-full flex items-center">
-        <div
-          className={`container mx-auto flex items-center justify-between h-full ${isSiteFinder || isSiteAgent
-            ? 'px-[8.5px] md:px-[23.5px]'
-            : 'px-4'
-            } ${isSiteFinder ? 'py-[2px] md:py-0' : ''}`}
-        >
-          {/* Mobile Search Container - Only for sites */}
-          {isSiteFinder && (
-            <div
-              className="block md:hidden relative"
-              style={{
-                width: "244px",
-                overflow: "visible", // Add this
-                zIndex: 100 // Add this to ensure proper stacking
-              }}
-            >
-              <GeocoderSearchbox
+    <AuthModalEventHandler
+      isSignInOpen={isSignInOpen}
+      setIsSignInOpen={setIsSignInOpen}
+      isSignUpOpen={isSignUpOpen}
+      setIsSignUpOpen={setIsSignUpOpen}
+      isForgotPasswordOpen={isForgotPasswordOpen}
+      setIsForgotPasswordOpen={setIsForgotPasswordOpen}
+      isResetPasswordOpen={isResetPasswordOpen}
+      setIsResetPasswordOpen={setIsResetPasswordOpen}
+      setResetPasswordData={setResetPasswordData}
+      navbarOpen={navbarOpen}
+      setNavbarOpen={setNavbarOpen}
+      mobileMenuRef={mobileMenuRef}
+      accountNavbarOpen={accountNavbarOpen}
+      setAccountNavbarOpen={setAccountNavbarOpen}
+      accountMenuRef={accountMenuRef}
+      signInRef={signInRef}
+      signUpRef={signUpRef}
+      forgotPasswordRef={forgotPasswordRef}
+      resetPasswordRef={resetPasswordRef}>
+      <header
+        className={`header fixed top-0 z-50 w-full bg-white dark:bg-gray-600 ${isSiteFinder ? 'h-[45px] md:h-16' : 'h-14 md:h-16'
+          }`}
+        style={{
+          boxShadow: "rgb(0 0 0 / 8%) 0 1px 0",
+        }}
+      >
+        <div className="h-full flex items-center">
+          <div
+            className={`container mx-auto flex items-center justify-between h-full ${isSiteFinder || isSiteAgent
+              ? 'px-[8.5px] md:px-[23.5px]'
+              : 'px-4'
+              } ${isSiteFinder ? 'py-[2px] md:py-0' : ''}`}
+          >
+            {/* Mobile Search Container - Only for sites */}
+            {isSiteFinder && (
+              <div
+                className="block md:hidden relative"
                 style={{
-                  height: "36px !important",
-                  paddingTop: "3px !important",
-                  paddingBottom: "3px !important",
-                  width: "100%",
-                }} />
-            </div>
-          )}
+                  width: "244px",
+                  overflow: "visible", // Add this
+                  zIndex: 100 // Add this to ensure proper stacking
+                }}
+              >
+                <GeocoderSearchbox
+                  style={{
+                    height: "36px !important",
+                    paddingTop: "3px !important",
+                    paddingBottom: "3px !important",
+                    width: "100%",
+                  }} />
+              </div>
+            )}
 
-          {/* Mobile Logo and Site Finder Button - Show on non-site pages on mobile */}
-          {!isSiteFinder && (
-            <div className="flex items-center justify-between w-full md:hidden">
-              <Logo />
-              <CustomButton
-                name={"Site Finder"}
-                onClick={handleClickSiteFinder}
-                size="small"
-                color="white"
-              />
-            </div>
-          )}
-
-          {/* Desktop Layout */}
-          <div className="items-center gap-8 hidden md:flex">
-            <Logo />
-            <div className="flex items-center gap-3">
-              {!isSiteFinder && !isSavedSites && !isSiteAgent ? (
+            {/* Mobile Logo and Site Finder Button - Show on non-site pages on mobile */}
+            {!isSiteFinder && (
+              <div className="flex items-center justify-between w-full md:hidden">
+                <Logo />
                 <CustomButton
                   name={"Site Finder"}
                   onClick={handleClickSiteFinder}
                   size="small"
                   color="white"
                 />
-              ) : (
-                <>
-                  {isAuthenticated && (
-                    <>
-                      {/* TEMPORARY: Use filteredSiteFinderHeaderMenuData for demo user logic */}
-                      {filteredSiteFinderHeaderMenuData.map(
-                        (item: HeaderItem, index: number) => (
-                          <HeaderLink key={index} item={item} />
-                        )
-                      )}
-                      {/* FUTURE: Use original code below */}
-                      {/*
+              </div>
+            )}
+
+            {/* Desktop Layout */}
+            <div className="items-center gap-8 hidden md:flex">
+              <Logo />
+              <div className="flex items-center gap-3">
+                {!isSiteFinder && !isSavedSites && !isSiteAgent ? (
+                  <CustomButton
+                    name={"Site Finder"}
+                    onClick={handleClickSiteFinder}
+                    size="small"
+                    color="white"
+                  />
+                ) : (
+                  <>
+                    {isAuthenticated && (
+                      <>
+                        {/* TEMPORARY: Use filteredSiteFinderHeaderMenuData for demo user logic */}
+                        {filteredSiteFinderHeaderMenuData.map(
+                          (item: HeaderItem, index: number) => (
+                            <HeaderLink key={index} item={item} />
+                          )
+                        )}
+                        {/* FUTURE: Use original code below */}
+                        {/*
                     {siteFinderHeaderMenuData.map(
                       (item: HeaderItem, index: number) => (
                         <HeaderLink key={index} item={item} />
                       )
                     )}
                     */}
-                    </>
-                  )}
-                </>
-              )}
-            </div>
-          </div>
-          <div className="flex items-center">
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-6">
-              <nav className="flex items-center gap-3">
-                {isSiteFinder || isSavedSites || isSiteAgent ? (
-                  <>
-                    <a href="/" className="text-gray-800 hover:text-blue-600">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-6 w-6"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.3"
-                      >
-                        <path d="M3 10.182V22h18V10.182L12 2L3 10.182Z" />
-                        <path d="M9 22V16h6v6" />
-                      </svg>
-                    </a>
+                      </>
+                    )}
                   </>
-                ) : (
-                  <>
-                    {headerMenuData.map((item: HeaderItem, index: number) => (
-                      <HeaderLink key={index} item={item} />
-                    ))}
-                  </>
-                )}
-              </nav>
-              {/* Account Menu - Updated to show different options based on auth status */}
-              <div className="relative" ref={accountMenuRef}>
-                <button
-                  className="flex items-center gap-2 w-[82px] h-[40px] px-2 pl-2 rounded-lg border border-gray-300 bg-white shadow-sm hover:bg-secondary-50"
-                  onClick={() => setAccountNavbarOpen(!accountNavbarOpen)}
-                  aria-label="Account menu"
-                  aria-expanded={accountNavbarOpen}
-                  aria-haspopup="true"
-                >
-                  {/* Hamburger Icon - 24x24px */}
-                  <svg
-                    className="h-6 w-6 text-gray-600"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <line x1="4" y1="6" x2="20" y2="6"></line>
-                    <line x1="4" y1="12" x2="20" y2="12"></line>
-                    <line x1="4" y1="18" x2="20" y2="18"></line>
-                  </svg>
-
-                  {/* User Icon or Image - 32x32px with 6px border radius */}
-                  <div className="h-8 w-8 overflow-hidden rounded-md bg-primary text-white flex items-center justify-center">
-                    {renderUserAvatar()}
-                  </div>
-                </button>
-
-                {/* Dropdown Menu with specified dimensions */}
-                {accountNavbarOpen && (
-                  <div
-                    className="absolute right-0 mt-2 top-full w-[178px] rounded-lg bg-white shadow-lg focus:outline-none z-50 p-1"
-                    style={
-                      isAuthenticated ? { height: "96px" } : { height: "52px" }
-                    }
-                  >
-                    <div
-                      className="py-1"
-                      role="menu"
-                      aria-orientation="vertical"
-                    >
-                      {isAuthenticated ? (
-                        <>
-                          <Link
-                            href="/account-settings"
-                            className="flex items-center w-full px-4 h-10 w-[170px] text-button text-dark-gray hover:text-black hover:bg-secondary rounded-md"
-                            role="menuitem"
-                            onClick={() => setAccountNavbarOpen(false)}
-                          >
-                            Account Settings
-                          </Link>
-                          {/* Border divider with consistent spacing */}
-                          <div className="border-t  border-[#E6E6E6] mt-[2px] mb-[2px]"></div>
-                          <button
-                            className="flex items-center w-full px-4 h-10 w-[170px] text-button text-dark-gray hover:text-black hover:bg-secondary rounded-md"
-                            role="menuitem"
-                            onClick={handleLogout}
-                          >
-                            Sign Out
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          className="flex items-center w-full px-4 h-10 w-[170px] text-button text-dark-gray hover:text-black hover:bg-secondary rounded-md"
-                          role="menuitem"
-                          onClick={() => {
-                            setIsSignInOpen(true);
-                            setAccountNavbarOpen(false);
-                          }}
-                        >
-                          Log in
-                        </button>
-                      )}
-                    </div>
-                  </div>
                 )}
               </div>
             </div>
+            <div className="flex items-center">
+              {/* Desktop Navigation */}
+              <div className="hidden md:flex items-center gap-6">
+                <nav className="flex items-center gap-3">
+                  {isSiteFinder || isSavedSites || isSiteAgent ? (
+                    <>
+                      <a href="/" className="text-gray-800 hover:text-blue-600">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-6 w-6"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.3"
+                        >
+                          <path d="M3 10.182V22h18V10.182L12 2L3 10.182Z" />
+                          <path d="M9 22V16h6v6" />
+                        </svg>
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      {headerMenuData.map((item: HeaderItem, index: number) => (
+                        <HeaderLink key={index} item={item} />
+                      ))}
+                    </>
+                  )}
+                </nav>
+                {/* Account Menu - Updated to show different options based on auth status */}
+                <div className="relative" ref={accountMenuRef}>
+                  <button
+                    className="flex items-center gap-2 w-[82px] h-[40px] px-2 pl-2 rounded-lg border border-gray-300 bg-white shadow-sm hover:bg-secondary-50"
+                    onClick={() => setAccountNavbarOpen(!accountNavbarOpen)}
+                    aria-label="Account menu"
+                    aria-expanded={accountNavbarOpen}
+                    aria-haspopup="true"
+                  >
+                    {/* Hamburger Icon - 24x24px */}
+                    <svg
+                      className="h-6 w-6 text-gray-600"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <line x1="4" y1="6" x2="20" y2="6"></line>
+                      <line x1="4" y1="12" x2="20" y2="12"></line>
+                      <line x1="4" y1="18" x2="20" y2="18"></line>
+                    </svg>
 
-            {/* Mobile Buttons and Hamburger */}
-            <div className="flex items-center gap-2 md:hidden">
-              <button
-                onClick={() => setNavbarOpen(!navbarOpen)}
-                className="p-2 rounded-lg bg-gray-50 ml-2"
-                aria-label="Toggle mobile menu"
-              >
-                <span className="block w-6 h-0.5 bg-gray-900"></span>
-                <span className="block w-6 h-0.5 bg-gray-900 mt-1.5"></span>
-                <span className="block w-6 h-0.5 bg-gray-900 mt-1.5"></span>
-              </button>
+                    {/* User Icon or Image - 32x32px with 6px border radius */}
+                    <div className="h-8 w-8 overflow-hidden rounded-md bg-primary text-white flex items-center justify-center">
+                      {renderUserAvatar()}
+                    </div>
+                  </button>
+
+                  {/* Dropdown Menu with specified dimensions */}
+                  {accountNavbarOpen && (
+                    <div
+                      className="absolute right-0 mt-2 top-full w-[178px] rounded-lg bg-white shadow-lg focus:outline-none z-50 p-1"
+                      style={
+                        isAuthenticated ? { height: "96px" } : { height: "52px" }
+                      }
+                    >
+                      <div
+                        className="py-1"
+                        role="menu"
+                        aria-orientation="vertical"
+                      >
+                        {isAuthenticated ? (
+                          <>
+                            <Link
+                              href="/account-settings"
+                              className="flex items-center w-full px-4 h-10 w-[170px] text-button text-dark-gray hover:text-black hover:bg-secondary rounded-md"
+                              role="menuitem"
+                              onClick={() => setAccountNavbarOpen(false)}
+                            >
+                              Account Settings
+                            </Link>
+                            {/* Border divider with consistent spacing */}
+                            <div className="border-t  border-[#E6E6E6] mt-[2px] mb-[2px]"></div>
+                            <button
+                              className="flex items-center w-full px-4 h-10 w-[170px] text-button text-dark-gray hover:text-black hover:bg-secondary rounded-md"
+                              role="menuitem"
+                              onClick={handleLogout}
+                            >
+                              Sign Out
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            className="flex items-center w-full px-4 h-10 w-[170px] text-button text-dark-gray hover:text-black hover:bg-secondary rounded-md"
+                            role="menuitem"
+                            onClick={() => {
+                              setIsSignInOpen(true);
+                              setAccountNavbarOpen(false);
+                            }}
+                          >
+                            Log in
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Mobile Buttons and Hamburger */}
+              <div className="flex items-center gap-2 md:hidden">
+                <button
+                  onClick={() => setNavbarOpen(!navbarOpen)}
+                  className="p-2 rounded-lg bg-gray-50 ml-2"
+                  aria-label="Toggle mobile menu"
+                >
+                  <span className="block w-6 h-0.5 bg-gray-900"></span>
+                  <span className="block w-6 h-0.5 bg-gray-900 mt-1.5"></span>
+                  <span className="block w-6 h-0.5 bg-gray-900 mt-1.5"></span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Mobile Menu Overlay */}
-      {navbarOpen && (
-        <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-50" />
-      )}
+        {/* Mobile Menu Overlay */}
+        {navbarOpen && (
+          <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-50" />
+        )}
 
-      {/* Mobile Menu Panel */}
-      <div
-        ref={mobileMenuRef}
-        className={`lg:hidden fixed top-0 right-0 w-full bg-darkmode shadow-lg transform transition-transform duration-300 max-w-xs ${navbarOpen ? "translate-x-0" : "translate-x-full"
-          } z-50 bg-white pb-2 overflow-y-auto`}
-        style={{ maxHeight: "80vh" }}
-      >
-        <div className="flex justify-between items-center p-4 border-b">
-          <h2 className="text-lg font-medium">Menu</h2>
-          <button
-            onClick={() => setNavbarOpen(false)}
-            className="p-2 rounded-full hover:bg-gray-200"
-            aria-label="Close menu"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+        {/* Mobile Menu Panel */}
+        <div
+          ref={mobileMenuRef}
+          className={`lg:hidden fixed top-0 right-0 w-full bg-darkmode shadow-lg transform transition-transform duration-300 max-w-xs ${navbarOpen ? "translate-x-0" : "translate-x-full"
+            } z-50 bg-white pb-2 overflow-y-auto`}
+          style={{ maxHeight: "80vh" }}
+        >
+          <div className="flex justify-between items-center p-4 border-b">
+            <h2 className="text-lg font-medium">Menu</h2>
+            <button
+              onClick={() => setNavbarOpen(false)}
+              className="p-2 rounded-full hover:bg-gray-200"
+              aria-label="Close menu"
             >
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
-        </div>
-        <nav className="flex flex-col items-start p-4">
-          {headerMenuData.map((item: HeaderItem, index: number) => (
-            <MobileHeaderLink
-              key={index}
-              item={item}
-              closeMenu={() => setNavbarOpen(false)}
-            />
-          ))}
-          {isAuthenticated ? (
-            <>
-              {filteredHeaderAuthMenuData.map((item: HeaderItem, index: number) => (
-                <MobileHeaderLink
-                  key={index}
-                  item={item}
-                  closeMenu={() => setNavbarOpen(false)}
-                />
-              ))}
-              {/* FUTURE: Use original code below */
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <nav className="flex flex-col items-start p-4">
+            {headerMenuData.map((item: HeaderItem, index: number) => (
+              <MobileHeaderLink
+                key={index}
+                item={item}
+                closeMenu={() => setNavbarOpen(false)}
+              />
+            ))}
+            {isAuthenticated ? (
+              <>
+                {filteredHeaderAuthMenuData.map((item: HeaderItem, index: number) => (
+                  <MobileHeaderLink
+                    key={index}
+                    item={item}
+                    closeMenu={() => setNavbarOpen(false)}
+                  />
+                ))}
+                {/* FUTURE: Use original code below */
               /*
               {headerAuthMenuData.map((item: HeaderItem, index: number) => (
                 <MobileHeaderLink
@@ -539,129 +400,130 @@ const Header: React.FC = () => {
                 />
               ))}
               */}
+                <div className="mt-4 px-3 w-full">
+                  <button
+                    className="text-button text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 rounded-lg h-8 w-full flex items-center justify-center px-3.5 transition-all duration-500 ease-in-out"
+                    onClick={() => {
+                      handleLogout();
+                      setNavbarOpen(false);
+                    }}
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              </>
+            ) : (
               <div className="mt-4 px-3 w-full">
                 <button
                   className="text-button text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 rounded-lg h-8 w-full flex items-center justify-center px-3.5 transition-all duration-500 ease-in-out"
                   onClick={() => {
-                    handleLogout();
+                    setIsSignInOpen(true);
                     setNavbarOpen(false);
                   }}
                 >
-                  Sign Out
+                  Login
                 </button>
               </div>
-            </>
-          ) : (
-            <div className="mt-4 px-3 w-full">
+            )}
+          </nav>
+        </div>
+
+        {/* Sign In Modal - Moved outside of desktop navigation to be accessible from both mobile and desktop */}
+        {isSignInOpen && (
+          <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 flex items-center justify-center z-[100]">
+            <div
+              ref={signInRef}
+              className="relative mx-auto w-full max-w-md overflow-hidden rounded-lg px-8 pt-14 pb-8 text-center bg-white dark:bg-gray-600 bg-opacity-90 backdrop-blur-md"
+            >
               <button
-                className="text-button text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 rounded-lg h-8 w-full flex items-center justify-center px-3.5 transition-all duration-500 ease-in-out"
-                onClick={() => {
-                  setIsSignInOpen(true);
-                  setNavbarOpen(false);
-                }}
+                onClick={() => setIsSignInOpen(false)}
+                className="absolute top-0 right-0 mr-8 mt-8 dark:invert"
+                aria-label="Close Sign In Modal"
               >
-                Login
+                <Icon
+                  icon="tabler:currency-xrp"
+                  className="text-black hover:text-brand text-24 inline-block me-2"
+                />
               </button>
+              <Signin />
             </div>
-          )}
-        </nav>
-      </div>
-
-      {/* Sign In Modal - Moved outside of desktop navigation to be accessible from both mobile and desktop */}
-      {isSignInOpen && (
-        <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 flex items-center justify-center z-[100]">
-          <div
-            ref={signInRef}
-            className="relative mx-auto w-full max-w-md overflow-hidden rounded-lg px-8 pt-14 pb-8 text-center bg-white dark:bg-gray-600 bg-opacity-90 backdrop-blur-md"
-          >
-            <button
-              onClick={() => setIsSignInOpen(false)}
-              className="absolute top-0 right-0 mr-8 mt-8 dark:invert"
-              aria-label="Close Sign In Modal"
-            >
-              <Icon
-                icon="tabler:currency-xrp"
-                className="text-black hover:text-brand text-24 inline-block me-2"
-              />
-            </button>
-            <Signin />
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Sign Up Modal */}
-      {isSignUpOpen && (
-        <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 flex items-center justify-center z-[100]">
-          <div
-            ref={signUpRef}
-            className="relative mx-auto w-full max-w-md overflow-hidden rounded-lg px-8 pt-14 pb-8 text-center bg-white dark:bg-gray-600 bg-opacity-90 backdrop-blur-md"
-          >
-            <button
-              onClick={() => setIsSignUpOpen(false)}
-              className="absolute top-0 right-0 mr-8 mt-8 dark:invert"
-              aria-label="Close Sign Up Modal"
+        {/* Sign Up Modal */}
+        {isSignUpOpen && (
+          <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 flex items-center justify-center z-[100]">
+            <div
+              ref={signUpRef}
+              className="relative mx-auto w-full max-w-md overflow-hidden rounded-lg px-8 pt-14 pb-8 text-center bg-white dark:bg-gray-600 bg-opacity-90 backdrop-blur-md"
             >
-              <Icon
-                icon="tabler:currency-xrp"
-                className="text-black hover:text-brand text-24 inline-block me-2"
-              />
-            </button>
-            <SignUp />
+              <button
+                onClick={() => setIsSignUpOpen(false)}
+                className="absolute top-0 right-0 mr-8 mt-8 dark:invert"
+                aria-label="Close Sign Up Modal"
+              >
+                <Icon
+                  icon="tabler:currency-xrp"
+                  className="text-black hover:text-brand text-24 inline-block me-2"
+                />
+              </button>
+              <SignUp />
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Forgot Password Modal */}
-      {isForgotPasswordOpen && (
-        <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 flex items-center justify-center z-[100]">
-          <div
-            ref={forgotPasswordRef}
-            className="relative mx-auto w-full max-w-md overflow-hidden rounded-lg px-8 pt-14 pb-8 text-center bg-white dark:bg-gray-600 bg-opacity-90 backdrop-blur-md"
-          >
-            <button
-              onClick={() => setIsForgotPasswordOpen(false)}
-              className="absolute top-0 right-0 mr-8 mt-8 dark:invert"
-              aria-label="Close Forgot Password Modal"
+        {/* Forgot Password Modal */}
+        {isForgotPasswordOpen && (
+          <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 flex items-center justify-center z-[100]">
+            <div
+              ref={forgotPasswordRef}
+              className="relative mx-auto w-full max-w-md overflow-hidden rounded-lg px-8 pt-14 pb-8 text-center bg-white dark:bg-gray-600 bg-opacity-90 backdrop-blur-md"
             >
-              <Icon
-                icon="tabler:currency-xrp"
-                className="text-black hover:text-brand text-24 inline-block me-2"
-              />
-            </button>
-            <ForgotPassword />
+              <button
+                onClick={() => setIsForgotPasswordOpen(false)}
+                className="absolute top-0 right-0 mr-8 mt-8 dark:invert"
+                aria-label="Close Forgot Password Modal"
+              >
+                <Icon
+                  icon="tabler:currency-xrp"
+                  className="text-black hover:text-brand text-24 inline-block me-2"
+                />
+              </button>
+              <ForgotPassword />
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Reset Password Modal */}
-      {isResetPasswordOpen && (
-        <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 flex items-center justify-center z-[100]">
-          <div
-            ref={resetPasswordRef}
-            className="relative mx-auto w-full max-w-md overflow-hidden rounded-lg px-8 pt-14 pb-8 text-center bg-white dark:bg-gray-600 bg-opacity-90 backdrop-blur-md"
-          >
-            <button
-              onClick={() => setIsResetPasswordOpen(false)}
-              className="absolute top-0 right-0 mr-8 mt-8 dark:invert"
-              aria-label="Close Reset Password Modal"
+        {/* Reset Password Modal */}
+        {isResetPasswordOpen && (
+          <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 flex items-center justify-center z-[100]">
+            <div
+              ref={resetPasswordRef}
+              className="relative mx-auto w-full max-w-md overflow-hidden rounded-lg px-8 pt-14 pb-8 text-center bg-white dark:bg-gray-600 bg-opacity-90 backdrop-blur-md"
             >
-              <Icon
-                icon="tabler:currency-xrp"
-                className="text-black hover:text-brand text-24 inline-block me-2"
+              <button
+                onClick={() => setIsResetPasswordOpen(false)}
+                className="absolute top-0 right-0 mr-8 mt-8 dark:invert"
+                aria-label="Close Reset Password Modal"
+              >
+                <Icon
+                  icon="tabler:currency-xrp"
+                  className="text-black hover:text-brand text-24 inline-block me-2"
+                />
+              </button>
+              <ResetPassword
+                token={resetPasswordData.token}
+                email={resetPasswordData.email}
               />
-            </button>
-            <ResetPassword
-              token={resetPasswordData.token}
-              email={resetPasswordData.email}
-            />
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {!isAccountSettings && !isSavedSites && (
-        <ToastContainer position="bottom-right" autoClose={5000} limit={3} />
-      )}
-    </header>
+        {!isAccountSettings && !isSavedSites && (
+          <ToastContainer position="bottom-right" autoClose={5000} limit={3} />
+        )}
+      </header>
+    </AuthModalEventHandler>
   );
 };
 
