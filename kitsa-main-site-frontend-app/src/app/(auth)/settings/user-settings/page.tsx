@@ -1,0 +1,619 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import {
+  MailOutlined,
+  PhoneOutlined,
+  EnvironmentOutlined,
+  DownOutlined,
+  RightOutlined,
+  CheckOutlined,
+  CloseOutlined,
+} from "@ant-design/icons";
+import { toast } from "react-toastify";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as Yup from "yup";
+
+import { useAuth } from "@/components/Contexts/AuthContext";
+import Button from "@/components/ui/Button";
+import TextField from "@/components/ui/TextField";
+import MainCard from "@/components/ui/MainCard";
+import Spin from "@/components/ui/Spin";
+import { getUser, updateUser } from "@/app/api/user";
+import { changePassword } from "@/app/api/auth";
+
+const initialProfile = {
+  name: "",
+  email: "",
+  phone_primary: "",
+  address_line1: "",
+  address_line2: "",
+  city: "",
+  state: "",
+  postal_code: "",
+  country: "",
+};
+
+const personalInfoSchema = Yup.object({
+  name: Yup.string().required("Display Name is required"),
+  email: Yup.string()
+    .email("Must be a valid email address")
+    .required("Email is required"),
+  phone_primary: Yup.string()
+    .matches(/^\d*$/, "Phone must be numbers only")
+    .required(""),
+  address_line1: Yup.string().required(""),
+  address_line2: Yup.string().required(""),
+  city: Yup.string().required(""),
+  state: Yup.string().required(""),
+  postal_code: Yup.string().required(""),
+  country: Yup.string().required(""),
+});
+
+type PersonalInfoFormValues = Yup.InferType<typeof personalInfoSchema>;
+
+export default function UserSettingsPage() {
+  const { user } = useAuth();
+
+  const [loading, setLoading] = useState(true);
+  const [editMode, setEditMode] = useState(false);
+  const [profile, setProfile] = useState(initialProfile);
+  const [showAddress, setShowAddress] = useState(false);
+  const [isProfileUpdating, setIsProfileUpdating] = useState(false);
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [isPasswordUpdating, setIsPasswordUpdating] = useState(false);
+
+  // react-hook-form for personal info
+  const {
+    register,
+    handleSubmit,
+    reset: resetPersonalInfo,
+    formState: { errors, isDirty },
+    watch,
+  } = useForm<PersonalInfoFormValues>({
+    resolver: yupResolver(personalInfoSchema),
+    defaultValues: {
+      name: profile.name ?? "",
+      email: profile.email ?? "",
+      phone_primary: profile.phone_primary ?? "",
+      address_line1: profile.address_line1 ?? "",
+      address_line2: profile.address_line2 ?? "",
+      city: profile.city ?? "",
+      state: profile.state ?? "",
+      postal_code: profile.postal_code ?? "",
+      country: profile.country ?? "",
+    },
+  });
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        if (user?.id) {
+          await fetchUser(user.id);
+        }
+      } catch (error) {
+        console.log("Error initializing data: " + error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [user]);
+
+  const fetchUser = async (userId: string) => {
+    try {
+      const responseData = await getUser({ user_id: userId });
+      setProfile(responseData);
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to fetch user");
+    }
+  };
+
+  // Keep form in sync with profile when not editing
+  useEffect(() => {
+    if (!editMode) {
+      resetPersonalInfo({
+        name: profile.name,
+        email: profile.email,
+        phone_primary: profile.phone_primary,
+        address_line1: profile.address_line1,
+        address_line2: profile.address_line2,
+        city: profile.city,
+        state: profile.state,
+        postal_code: profile.postal_code,
+        country: profile.country,
+      });
+    }
+  }, [profile, editMode, resetPersonalInfo]);
+
+  // Enter edit mode: initialize form with profile
+  const handleEditToggle = () => {
+    setEditMode(true);
+    setShowAddress(true);
+    resetPersonalInfo({
+      name: profile.name,
+      email: profile.email,
+      phone_primary: profile.phone_primary,
+      address_line1: profile.address_line1,
+      address_line2: profile.address_line2,
+      city: profile.city,
+      state: profile.state,
+      postal_code: profile.postal_code,
+      country: profile.country,
+    });
+  };
+
+  // Cancel edit: discard changes
+  const handleCancelEdit = () => {
+    setEditMode(false);
+    setShowAddress(false);
+    resetPersonalInfo({
+      name: profile.name,
+      email: profile.email,
+      phone_primary: profile.phone_primary,
+      address_line1: profile.address_line1,
+      address_line2: profile.address_line2,
+      city: profile.city,
+      state: profile.state,
+      postal_code: profile.postal_code,
+      country: profile.country,
+    });
+  };
+
+  // Save: update profile and exit edit mode
+  const handleSavePersonalInfo = async (data: PersonalInfoFormValues) => {
+    try {
+      setIsProfileUpdating(true);
+      if (user?.id) {
+        await updateUser({
+          user_id: user?.id,
+          name: data.name,
+          email: data.email,
+          phone_primary: data.phone_primary,
+          address_line1: data.address_line1,
+          address_line2: data.address_line2,
+          city: data.city,
+          state: data.state,
+          postal_code: data.postal_code,
+          country: data.country,
+        });
+        setProfile((prev) => ({ ...prev, ...data }));
+        setEditMode(false);
+        setShowAddress(false);
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to update profile");
+    } finally {
+      setIsProfileUpdating(false);
+    }
+  };
+
+  const handleUpdatePassword = async () => {
+    if (user?.id) {
+      try {
+        setIsPasswordUpdating(true);
+        await changePassword({
+          current_password: currentPassword,
+          new_password: newPassword,
+          user_id: user?.id,
+        });
+        toast.success("Password updated successfully");
+      } catch (err: any) {
+        toast.error(err?.message || "Failed to update password");
+      } finally {
+        setIsPasswordUpdating(false);
+      }
+    }
+  };
+
+  // Address info section
+  const AddressInfo = editMode ? (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+      <div className="col-span-2 flex flex-col gap-2">
+        <TextField
+          label="Address Line 1"
+          fullWidth
+          {...register("address_line1")}
+        />
+        <TextField
+          label="Address Line 2"
+          fullWidth
+          {...register("address_line2")}
+        />
+      </div>
+      <TextField label="City" fullWidth {...register("city")} />
+      <TextField label="State" fullWidth {...register("state")} />
+      <TextField label="Postal Code" fullWidth {...register("postal_code")} />
+      <TextField label="Country" fullWidth {...register("country")} />
+    </div>
+  ) : (
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+      <div className="col-span-2 flex flex-col gap-2">
+        <div>
+          <span className="block text-xs text-gray-500 font-medium mb-1">
+            Address Line 1
+          </span>
+          <span className="block text-md font-medium text-link-300">
+            {profile.address_line1 || "_"}
+          </span>
+        </div>
+        <div>
+          <span className="block text-xs text-gray-500 font-medium mb-1">
+            Address Line 2
+          </span>
+          <span className="block text-md font-medium text-link-300">
+            {profile.address_line2 || "_"}
+          </span>
+        </div>
+      </div>
+      <div>
+        <span className="block text-xs text-gray-500 font-medium mb-1">
+          City
+        </span>
+        <span className="block text-md font-medium text-link-300">
+          {profile.city || "_"}
+        </span>
+      </div>
+      <div>
+        <span className="block text-xs text-gray-500 font-medium mb-1">
+          State
+        </span>
+        <span className="block text-md font-medium text-link-300">
+          {profile.state || "_"}
+        </span>
+      </div>
+      <div>
+        <span className="block text-xs text-gray-500 font-medium mb-1">
+          Zip code
+        </span>
+        <span className="block text-md font-medium text-link-300">
+          {profile.postal_code || "_"}
+        </span>
+      </div>
+      <div>
+        <span className="block text-xs text-gray-500 font-medium mb-1">
+          Country
+        </span>
+        <span className="block text-md font-medium text-link-300">
+          {profile.country || "_"}
+        </span>
+      </div>
+    </div>
+  );
+
+  const passwordLength = newPassword.length >= 8;
+  const hasLowercase = /[a-z]/.test(newPassword);
+  const hasUppercase = /[A-Z]/.test(newPassword);
+  const hasNumber = /[0-9]/.test(newPassword);
+  const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(newPassword);
+  const passwordsMatch = newPassword === confirmPassword && newPassword !== "";
+  const allRequirementsMet =
+    passwordLength &&
+    hasLowercase &&
+    hasUppercase &&
+    hasNumber &&
+    hasSpecial &&
+    passwordsMatch;
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center min-h-[300px] w-full">
+        <Spin size="large" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col md:flex-row md:items-start gap-6">
+      {/* Profile Card */}
+      <MainCard
+        className="flex flex-col items-center w-full md:w-1/3 p-8"
+        border={true}
+      >
+        <img
+          src="/avatar.png"
+          alt="Profile"
+          className="w-20 h-20 rounded-full object-cover mb-3"
+        />
+        <div className="text-2xl font-semibold">{profile.name}</div>
+        <div className="flex flex-col gap-4 w-full mb-6">
+          {/* Email */}
+          {profile.email && (
+            <div className="flex items-start gap-3 text-gray-700">
+              <span className="bg-blue-50 rounded-[8px] w-[38px] h-[38px] flex items-center justify-center">
+                <MailOutlined className="text-lg text-blue-500" />
+              </span>
+              <div className="flex flex-col">
+                <span className="text-xs text-gray-500 font-medium">Email</span>
+                <span className="text-sm font-medium text-link-300 break-all">
+                  {profile.email}
+                </span>
+              </div>
+            </div>
+          )}
+          {/* Phone */}
+          {profile.phone_primary && (
+            <div className="flex items-start gap-3 text-gray-700">
+              <span className="bg-blue-50 rounded-[8px] w-[38px] h-[38px] flex items-center justify-center">
+                <PhoneOutlined className="text-lg text-blue-500" />
+              </span>
+              <div className="flex flex-col">
+                <span className="text-xs text-gray-500 font-medium">Phone</span>
+                <span className="text-sm font-medium text-link-300">
+                  {profile.phone_primary}
+                </span>
+              </div>
+            </div>
+          )}
+          {/* Location */}
+          {profile.city && profile.state && profile.country && (
+            <div className="flex items-start gap-3 text-gray-700">
+              <span className="bg-blue-50 rounded-[8px] w-[38px] h-[38px] flex items-center justify-center">
+                <EnvironmentOutlined className="text-lg text-blue-500" />
+              </span>
+              <div className="flex flex-col">
+                <span className="text-xs text-gray-500 font-medium">
+                  Location
+                </span>
+                <span className="text-sm font-medium text-link-300">
+                  {profile.city}, {profile.state}, {profile.country}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+        <Button
+          title={editMode ? "Cancel Edit" : "Edit Profile"}
+          variant="tertiary"
+          size="large"
+          onClick={editMode ? handleCancelEdit : handleEditToggle}
+        />
+      </MainCard>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col gap-6">
+        {/* Personal Info */}
+        <MainCard className="p-8" border={true}>
+          <div className="text-lg font-semibold mb-6">Personal Information</div>
+          <form onSubmit={handleSubmit(handleSavePersonalInfo)}>
+            {editMode ? (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <TextField
+                    label="Display Name"
+                    fullWidth
+                    error={!!errors.name}
+                    helperText={errors.name?.message}
+                    {...register("name")}
+                  />
+                  <TextField
+                    label="Email"
+                    fullWidth
+                    error={!!errors.email}
+                    helperText={errors.email?.message}
+                    disabled
+                    {...register("email")}
+                  />
+                  <TextField
+                    label="Phone"
+                    fullWidth
+                    type="tel"
+                    {...register("phone_primary")}
+                  />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                  <div className="col-span-2 flex flex-col gap-2">
+                    <TextField
+                      label="Address Line 1"
+                      fullWidth
+                      {...register("address_line1")}
+                    />
+                    <TextField
+                      label="Address Line 2"
+                      fullWidth
+                      {...register("address_line2")}
+                    />
+                  </div>
+                  <TextField label="City" fullWidth {...register("city")} />
+                  <TextField label="State" fullWidth {...register("state")} />
+                  <TextField
+                    label="Postal Code"
+                    fullWidth
+                    {...register("postal_code")}
+                  />
+                  <TextField
+                    label="Country"
+                    fullWidth
+                    {...register("country")}
+                  />
+                </div>
+              </>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="col-span-2 flex flex-row gap-8">
+                  <div>
+                    <span className="block text-xs text-gray-500 font-medium mb-1">
+                      Display Name
+                    </span>
+                    <span className="block text-md font-medium text-link-300">
+                      {profile.name || "_"}
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <span className="block text-xs text-gray-500 font-medium mb-1">
+                    Email
+                  </span>
+                  <span className="block text-md font-medium text-link-300 break-all">
+                    {profile.email || "_"}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-xs text-gray-500 font-medium mb-1">
+                    Phone
+                  </span>
+                  <span className="block text-md font-medium text-link-300">
+                    {profile.phone_primary || "_"}
+                  </span>
+                </div>
+              </div>
+            )}
+            {/* Address Info Accordion */}
+            <div className="mt-6">
+              <button
+                type="button"
+                className="flex items-center gap-2 text-base font-medium text-[#212121]"
+                onClick={() => setShowAddress((v) => !v)}
+                tabIndex={-1}
+                disabled={editMode}
+              >
+                {showAddress ? (
+                  <DownOutlined className="text-xs text-[#212121]" />
+                ) : (
+                  <RightOutlined className="text-xs text-[#212121]" />
+                )}
+                <EnvironmentOutlined className="text-[#212121]" />
+                Address Information
+              </button>
+              {(showAddress || editMode) && !editMode && (
+                <div className="transition-all duration-200">{AddressInfo}</div>
+              )}
+            </div>
+            {editMode && (
+              <div className="flex justify-end gap-3 mt-8">
+                <Button
+                  title="Cancel"
+                  variant="tertiary"
+                  size="large"
+                  type="button"
+                  onClick={handleCancelEdit}
+                />
+                <Button
+                  title="Save"
+                  variant="secondary"
+                  size="large"
+                  type="submit"
+                  disabled={!isDirty}
+                  endIcon={
+                    isProfileUpdating ? (
+                      <Spin size="small" color="white" />
+                    ) : undefined
+                  }
+                />
+              </div>
+            )}
+          </form>
+        </MainCard>
+
+        {/* Change Password */}
+        <MainCard className="p-8" border={true}>
+          <div className="text-lg font-semibold mb-6">Change Password</div>
+          <div className="flex flex-row gap-4">
+            <div className="flex flex-col w-full gap-4">
+              <TextField
+                label="Current Password"
+                type="password"
+                autoComplete="current-password"
+                fullWidth
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+              />
+              <TextField
+                label="New Password"
+                type="password"
+                autoComplete="new-password"
+                fullWidth
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+              />
+              <TextField
+                label="Confirm Password"
+                type="password"
+                autoComplete="new-password"
+                fullWidth
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col w-full">
+              <div className="bg-gray-50 rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-gray-600 w-full">
+                <div className="font-medium mb-2 text-link-400">
+                  Password Requirements
+                </div>
+                <ul className="space-y-3">
+                  <li className="flex items-center gap-2">
+                    {passwordLength ? (
+                      <CheckOutlined className="text-[#475569]" />
+                    ) : (
+                      <CloseOutlined className="text-red-500" />
+                    )}
+                    At least 8 characters
+                  </li>
+                  <li className="flex items-center gap-2">
+                    {hasLowercase ? (
+                      <CheckOutlined className="text-[#475569]" />
+                    ) : (
+                      <CloseOutlined className="text-red-500" />
+                    )}
+                    One lowercase letter
+                  </li>
+                  <li className="flex items-center gap-2">
+                    {hasUppercase ? (
+                      <CheckOutlined className="text-[#475569]" />
+                    ) : (
+                      <CloseOutlined className="text-red-500" />
+                    )}
+                    One uppercase letter
+                  </li>
+                  <li className="flex items-center gap-2">
+                    {hasNumber ? (
+                      <CheckOutlined className="text-[#475569]" />
+                    ) : (
+                      <CloseOutlined className="text-red-500" />
+                    )}
+                    One number
+                  </li>
+                  <li className="flex items-center gap-2">
+                    {hasSpecial ? (
+                      <CheckOutlined className="text-[#475569]" />
+                    ) : (
+                      <CloseOutlined className="text-red-500" />
+                    )}
+                    One special character (e.g. ! @ # $ %)
+                  </li>
+                  <li className="flex items-center gap-2">
+                    {passwordsMatch ? (
+                      <CheckOutlined className="text-[#475569]" />
+                    ) : (
+                      <CloseOutlined className="text-red-500" />
+                    )}
+                    Passwords match
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div className="flex gap-3 mt-4 justify-end">
+            <Button
+              title="Update Password"
+              variant="secondary"
+              size="large"
+              onClick={handleUpdatePassword}
+              disabled={!allRequirementsMet || isPasswordUpdating}
+              endIcon={
+                isPasswordUpdating ? (
+                  <Spin size="small" color="white" />
+                ) : undefined
+              }
+            />
+          </div>
+        </MainCard>
+      </div>
+    </div>
+  );
+}

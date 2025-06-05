@@ -1,0 +1,21 @@
+export type FilterField = {
+  key: string;
+  label: string;
+  chipLabel: string;
+  type:
+    | "text"
+    | "select"
+    | "range"
+    | "date"
+    | "checkbox"
+    | "number"
+    | "autocomplete";
+  options?: { label: string; value: any }[];
+  value: any;
+  not?: boolean;
+  showNot?: boolean;
+  min?: number;
+  max?: number;
+  step?: number;
+  horizontal?: boolean;
+};

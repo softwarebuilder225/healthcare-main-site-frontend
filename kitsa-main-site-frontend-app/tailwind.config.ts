@@ -92,6 +92,14 @@ const config: Config = {
           warning: "#E09600",
           error: "#E11D48",
         },
+        link: {
+          DEFAULT: "#8c8c8c",
+          50: "#757575",
+          100: "#595959",
+          200: "#454545",
+          300: "#262626",
+          400: "#1E293B",
+        },
         text: {
           primary: "#111111",
           secondary: "#3E3E3E",

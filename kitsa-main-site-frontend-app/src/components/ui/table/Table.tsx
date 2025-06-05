@@ -1,0 +1,734 @@
+import React, { useState, useMemo, useEffect } from "react";
+import { twMerge } from "tailwind-merge";
+import {
+  CaretDownOutlined,
+  CaretUpOutlined,
+  MenuOutlined,
+  MinusOutlined,
+  PlusOutlined,
+} from "@ant-design/icons";
+import { Range } from "react-range";
+
+import Button from "@/components/ui/Button";
+import MainCard from "@/components/ui/MainCard";
+import TextField from "@/components/ui/TextField";
+import Select from "@/components/ui/Select";
+import Checkbox from "@/components/ui/Checkbox";
+import DebouncedInput from "@/components/ui/DebouncedInput";
+import ColumnVisibility from "@/components/ui/table/ColumnVisibility";
+import FilterChips from "@/components/ui/table/FilterChips";
+import TableFooter from "@/components/ui/table/TableFooter";
+import { FilterField } from "@/types";
+import Autocomplete from "@/components/ui/Autocomplete";
+import Spin from "@/components/ui/Spin";
+
+type Column<T> = {
+  label: string;
+  accessor: keyof T | string;
+  sortable?: boolean;
+  editable?: boolean;
+  renderCell?: (
+    row: T,
+    value: any,
+    onEdit: (val: any) => void
+  ) => React.ReactNode;
+  width?: string;
+};
+
+type Pagination = {
+  page: number;
+  pageSize: number;
+  total: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
+};
+
+type ButtonProps = {
+  icon?: React.ReactNode;
+  onClick?: () => void;
+  ariaLabel?: string;
+  title?: string;
+  variant?: "primary" | "secondary" | "tertiary";
+};
+
+type TableProps<T> = {
+  id: string;
+  columns: Column<T>[];
+  data: T[];
+  filters: FilterField[];
+  buttons?: ButtonProps[];
+  onFilterChange: (filters: FilterField[]) => void;
+  onApplyFilters: () => void;
+  onResetFilters: () => void;
+  onRemoveFilter: (key: string) => void;
+  onEditCell?: (row: T, column: Column<T>, value: any) => void;
+  expandableRows?: boolean;
+  renderExpandedRow?: (row: T) => React.ReactNode;
+  onRowExpand?: (row: T, expanded: boolean) => void;
+  searchPlaceholder?: string;
+  onSearch?: (query: string) => void;
+  searchValue?: string;
+  headerActions?: React.ReactNode;
+  pagination?: Pagination;
+  loading?: boolean;
+};
+
+type LeftDrawerProps = {
+  open: boolean;
+  filters: FilterField[];
+  onChange: (filters: FilterField[]) => void;
+  onApply: () => void;
+  onReset: () => void;
+};
+
+// --- LeftDrawer ---
+export function LeftDrawer({
+  open,
+  filters,
+  onChange,
+  onApply,
+  onReset,
+}: LeftDrawerProps) {
+  return (
+    <MainCard
+      className={twMerge(
+        "h-full bg-white transition-all duration-300",
+        open ? "w-80" : "w-0 z-[-1]"
+      )}
+      border={true}
+    >
+      <div className="p-[24px] space-y-4 overflow-y-auto h-[calc(100%-64px)] text-sm">
+        {filters.map((filter, idx) => (
+          <div
+            key={filter.key}
+            className={`flex ${
+              filter.showNot ? "flex-row gap-1 justify-between" : "flex-col"
+            }`}
+          >
+            <div className={`${filter.showNot ? "flex-1" : ""}`}>
+              {filter.type !== "range" && (
+                <label className="font-medium">{filter.label}</label>
+              )}
+              {filter.type === "text" && (
+                <TextField
+                  variant="primary"
+                  type="text"
+                  value={filter.value || ""}
+                  onChange={(e) => {
+                    const newFilters = [...filters];
+                    newFilters[idx].value = e.target.value;
+                    onChange(newFilters);
+                  }}
+                />
+              )}
+            </div>
+            {filter.type === "number" && (
+              <div className="flex flex-wrap items-center gap-2 mt-1">
+                <input
+                  type="number"
+                  className="flex-1 border border-gray-300 rounded-[10px] w-20 h-[41px] px-2"
+                  value={filter.value ?? 0}
+                  min={filter.min ?? 0}
+                  max={filter.max ?? 10000}
+                  onChange={(e) => {
+                    const newFilters = [...filters];
+                    newFilters[idx].value =
+                      e.target.value === "" ? "" : Number(e.target.value);
+                    onChange(newFilters);
+                  }}
+                />
+
+                <button
+                  type="button"
+                  className="border border-gray-300 rounded-[10px] w-9 h-[41px] flex items-center justify-center text-lg disabled:opacity-50"
+                  onClick={() => {
+                    const newFilters = [...filters];
+                    const val = Number(filter.value) || 0;
+                    newFilters[idx].value = Math.max(0, val - 1);
+                    onChange(newFilters);
+                  }}
+                  disabled={Number(filter.value) <= (filter.min ?? 0)}
+                  tabIndex={-1}
+                >
+                  <MinusOutlined style={{ color: "#595959" }} />
+                </button>
+
+                <button
+                  type="button"
+                  className="border border-gray-300 rounded-[10px] w-9 h-[41px] flex items-center justify-center text-lg disabled:opacity-50"
+                  onClick={() => {
+                    const newFilters = [...filters];
+                    const val = Number(filter.value) || 0;
+                    newFilters[idx].value = Math.min(
+                      val + 1,
+                      filter.max ?? 10000
+                    );
+                    onChange(newFilters);
+                  }}
+                  disabled={Number(filter.value) >= (filter.max ?? 10000)}
+                  tabIndex={-1}
+                >
+                  <PlusOutlined style={{ color: "#595959" }} />
+                </button>
+              </div>
+            )}
+            {filter.type === "autocomplete" && (
+              <Autocomplete
+                isMulti
+                options={filter.options || []}
+                value={filter.value}
+                onChange={(newValue) => {
+                  const newFilters = [...filters];
+                  newFilters[idx].value = newValue;
+                  onChange(newFilters);
+                }}
+                placeholder=""
+                className="min-w-[200px]"
+              />
+            )}
+            {filter.type === "select" && (
+              <Select
+                options={filter.options || []}
+                value={
+                  filter.options?.find((opt) => opt.value === filter.value) ||
+                  null
+                }
+                onChange={(selected) => {
+                  const newFilters = [...filters];
+                  newFilters[idx].value =
+                    typeof selected === "object" &&
+                    selected !== null &&
+                    "value" in selected
+                      ? selected.value
+                      : "";
+                  onChange(newFilters);
+                }}
+                isClearable={true}
+              />
+            )}
+            {filter.type === "range" && (
+              <div className="w-full mt-2">
+                {(() => {
+                  const STEP = filter.step ?? 1;
+                  const MIN = filter.min ?? 0;
+                  const MAX = filter.max ?? 100;
+                  return (
+                    <>
+                      <label className="block font-medium text-sm mb-1">
+                        {filter.label} (
+                        {Array.isArray(filter.value) && filter.value[0] !== null
+                          ? filter.value[0]
+                          : MIN}{" "}
+                        -{" "}
+                        {Array.isArray(filter.value) && filter.value[1] !== null
+                          ? filter.value[1]
+                          : MAX}
+                        )
+                      </label>
+                      <Range
+                        values={
+                          Array.isArray(filter.value) &&
+                          filter.value[0] !== null &&
+                          filter.value[1] !== null
+                            ? filter.value
+                            : [MIN, MAX]
+                        }
+                        step={STEP}
+                        min={MIN}
+                        max={MAX}
+                        onChange={(vals) => {
+                          const newFilters = [...filters];
+                          newFilters[idx].value = vals;
+                          onChange(newFilters);
+                        }}
+                        renderTrack={({ props, children }) => {
+                          // Calculate left and width for the colored track
+                          const left =
+                            (((Array.isArray(filter.value) &&
+                            filter.value[0] !== null
+                              ? filter.value[0]
+                              : MIN) -
+                              MIN) /
+                              (MAX - MIN)) *
+                            100;
+                          const right =
+                            (((Array.isArray(filter.value) &&
+                            filter.value[1] !== null
+                              ? filter.value[1]
+                              : MAX) -
+                              MIN) /
+                              (MAX - MIN)) *
+                            100;
+                          return (
+                            <div
+                              {...props}
+                              style={{
+                                ...props.style,
+                                height: "4px",
+                                width: "100%",
+                                background: "#FFE0D1", // light orange rail
+                                borderRadius: "4px",
+                                position: "relative",
+                              }}
+                            >
+                              {/* Track (selected range) */}
+                              <div
+                                style={{
+                                  position: "absolute",
+                                  height: "4px",
+                                  borderRadius: "4px",
+                                  background: "#FF5722",
+                                  left: `${left}%`,
+                                  width: `${right - left}%`,
+                                  top: 0,
+                                  zIndex: 1,
+                                }}
+                              />
+                              {children}
+                            </div>
+                          );
+                        }}
+                        renderThumb={({ props }) => (
+                          <div
+                            {...props}
+                            key={props.key}
+                            style={{
+                              ...props.style,
+                              height: "15px",
+                              width: "15px",
+                              borderRadius: "50%",
+                              background: "#fff",
+                              border: "3px solid #FF5722",
+                              boxShadow: "0 1px 4px rgba(0,0,0,0.08)",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              zIndex: 2,
+                            }}
+                          />
+                        )}
+                      />
+                      {/* Marks */}
+                      <div className="flex justify-between text-xs text-gray-500 mt-1">
+                        {Array.from(
+                          { length: Math.floor((MAX - MIN) / 10) + 1 },
+                          (_, i) => MIN + i * 10
+                        ).map((val) => (
+                          <span key={val}>{val}</span>
+                        ))}
+                      </div>
+                    </>
+                  );
+                })()}
+              </div>
+            )}
+            {filter.type === "checkbox" &&
+              Array.isArray(filter.options) &&
+              filter.options.length > 0 && (
+                <div
+                  className={`flex ${
+                    filter.horizontal
+                      ? "flex-wrap justify-between flex-row gap-4"
+                      : "flex-col gap-2"
+                  } mt-1`}
+                >
+                  {filter.options.map((opt, optIdx) => (
+                    <label
+                      key={opt.value}
+                      className="flex items-center gap-2 cursor-pointer text-sm font-normal"
+                    >
+                      <Checkbox
+                        checked={
+                          Array.isArray(filter.value)
+                            ? filter.value.includes(opt.value)
+                            : false
+                        }
+                        onChange={() => {
+                          const newFilters = [...filters];
+                          let newValue: any[] = Array.isArray(filter.value)
+                            ? [...filter.value]
+                            : [];
+                          if (newValue.includes(opt.value)) {
+                            newValue = newValue.filter((v) => v !== opt.value);
+                          } else {
+                            newValue.push(opt.value);
+                          }
+                          newFilters[idx].value = newValue;
+                          onChange(newFilters);
+                        }}
+                      />
+                      {opt.label}
+                    </label>
+                  ))}
+                </div>
+              )}
+            {filter.showNot && (
+              <label className="flex font-medium items-center gap-2 text-xs mt-5">
+                NOT
+                <Checkbox
+                  checked={!!filter.not}
+                  onChange={(e) => {
+                    const newFilters = [...filters];
+                    newFilters[idx].not = e.target.checked;
+                    onChange(newFilters);
+                  }}
+                />
+              </label>
+            )}
+          </div>
+        ))}
+        <div className="flex gap-2 mt-4 justify-between">
+          <Button title="Reset Filters" variant="tertiary" onClick={onReset} />
+          <Button title="Apply Filters" variant="primary" onClick={onApply} />
+        </div>
+      </div>
+    </MainCard>
+  );
+}
+
+// --- Table ---
+export default function Table<T extends object>({
+  id,
+  columns,
+  data,
+  filters,
+  buttons,
+  onFilterChange,
+  onApplyFilters,
+  onResetFilters,
+  onRemoveFilter,
+  onEditCell,
+  expandableRows,
+  renderExpandedRow,
+  onRowExpand,
+  searchPlaceholder,
+  onSearch,
+  searchValue,
+  headerActions,
+  pagination,
+  loading,
+}: TableProps<T>) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [expandedRows, setExpandedRows] = useState<Record<number, boolean>>({});
+  const [sortBy, setSortBy] = useState<string | null>(null);
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>(
+    null
+  );
+
+  // Helper to get the full visibility map
+  function getFullVisibilityMap(base: Record<string, boolean> = {}) {
+    const map: Record<string, boolean> = {};
+    columns.forEach((col) => {
+      const key = String(col.accessor);
+      map[key] = base.hasOwnProperty(key) ? base[key] : true;
+    });
+    return map;
+  }
+
+  // Initialize from localStorage
+  const [columnVisibility, setColumnVisibility] = useState<
+    Record<string, boolean>
+  >(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem(`${id}-column-visibility`);
+      if (stored) {
+        try {
+          return getFullVisibilityMap(JSON.parse(stored));
+        } catch {}
+      }
+    }
+    return getFullVisibilityMap();
+  });
+
+  // Sync to localStorage
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem(
+        `${id}-column-visibility`,
+        JSON.stringify(columnVisibility)
+      );
+    }
+  }, [columnVisibility, id]);
+
+  // If columns change (e.g., new columns added/removed), update the map
+  useEffect(() => {
+    setColumnVisibility((prev) => getFullVisibilityMap(prev));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [columns.length]);
+
+  // Column visibility
+  const visibleColumns = useMemo(
+    () =>
+      columns.filter(
+        (col) => columnVisibility?.[String(col.accessor)] !== false
+      ),
+    [columns, columnVisibility]
+  );
+
+  // Sorting logic (client-side)
+  const sortedData = useMemo(() => {
+    if (!sortBy || !sortDirection) return data;
+    const col = columns.find((c) => c.accessor === sortBy);
+    if (!col) return data;
+    return [...data].sort((a, b) => {
+      const aValue = a[sortBy as keyof T];
+      const bValue = b[sortBy as keyof T];
+      if (aValue == null && bValue == null) return 0;
+      if (aValue == null) return 1;
+      if (bValue == null) return -1;
+      if (typeof aValue === "number" && typeof bValue === "number") {
+        return sortDirection === "asc" ? aValue - bValue : bValue - aValue;
+      }
+      return sortDirection === "asc"
+        ? String(aValue).localeCompare(String(bValue))
+        : String(bValue).localeCompare(String(aValue));
+    });
+  }, [data, sortBy, sortDirection, columns]);
+
+  // Row expansion
+  const handleExpand = (idx: number) => {
+    setExpandedRows((prev) => {
+      const next = { ...prev, [idx]: !prev[idx] };
+      onRowExpand?.(data[idx], next[idx]);
+      return next;
+    });
+  };
+
+  return (
+    <div className={`flex w-full ${drawerOpen ? "gap-2" : ""} `}>
+      {/* LeftDrawer */}
+      <LeftDrawer
+        open={drawerOpen}
+        filters={filters}
+        onChange={onFilterChange}
+        onApply={onApplyFilters}
+        onReset={onResetFilters}
+      />
+
+      {/* Main Content */}
+      <div className="flex-1">
+        {/* Header */}
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="tertiary"
+              title={drawerOpen ? "Hide Filters" : "Show Filters"}
+              onClick={() => setDrawerOpen((prev) => !prev)}
+              className="h-[40px] rounded-[10px] px-[10px]"
+              startIcon={
+                drawerOpen ? (
+                  <MenuOutlined style={{ color: "#FF5722", fontSize: 20 }} />
+                ) : (
+                  <MenuOutlined style={{ fontSize: 20 }} />
+                )
+              }
+            />
+
+            {onSearch && (
+              <DebouncedInput
+                value={searchValue || ""}
+                onChange={onSearch}
+                placeholder={searchPlaceholder || "Search all columns..."}
+                className="h-[40px]"
+              />
+            )}
+            {/* --- Add this span for "Showing X of Y" --- */}
+            {pagination && (
+              <span className="ml-4 text-sm text-gray-700 whitespace-nowrap">
+                Showing{" "}
+                <span className="font-bold">
+                  {Math.min(pagination.pageSize, pagination.total)}
+                </span>{" "}
+                of <span className="font-bold">{pagination.total}</span>
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {headerActions}
+
+            <ColumnVisibility
+              columns={columns}
+              columnVisibility={columnVisibility}
+              onColumnVisibilityChange={(colKey, visible) => {
+                setColumnVisibility((prev) => {
+                  // Build a new visibility map for all columns
+                  const newVisibility = { ...prev, [colKey]: visible };
+                  columns.forEach((col) => {
+                    const key = String(col.accessor);
+                    if (!(key in newVisibility)) {
+                      newVisibility[key] = true;
+                    }
+                  });
+                  return newVisibility;
+                });
+              }}
+            />
+          </div>
+        </div>
+        <div className="flex mb-2 pl-[10px]">
+          <FilterChips
+            filters={filters}
+            buttons={buttons}
+            onApply={onApplyFilters}
+            onReset={onResetFilters}
+            onRemoveFilter={onRemoveFilter}
+          />
+        </div>
+
+        {/* Table */}
+        <div className="overflow-x-auto bg-white rounded-[20px] border border-[#DDDDDD]">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead>
+              <tr className="bg-[#F5F5F5]">
+                {expandableRows && <th className="w-8"></th>}
+                {visibleColumns.map((col) => (
+                  <th
+                    key={col.accessor as string}
+                    className={`px-4 py-2 text-left font-semibold text-sm select-none ${
+                      col.sortable ? "cursor-pointer group" : ""
+                    }`}
+                    style={col.width ? { width: col.width } : undefined}
+                    onClick={
+                      col.sortable
+                        ? () => {
+                            if (sortBy !== col.accessor) {
+                              setSortBy(col.accessor as string);
+                              setSortDirection("asc");
+                            } else if (sortDirection === "asc") {
+                              setSortDirection("desc");
+                            } else if (sortDirection === "desc") {
+                              setSortBy(null);
+                              setSortDirection(null);
+                            } else {
+                              setSortDirection("asc");
+                            }
+                          }
+                        : undefined
+                    }
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      {col.label}
+                      {col.sortable && (
+                        <span className="flex flex-col ml-1">
+                          <CaretUpOutlined
+                            className={`text-xs ${
+                              sortBy === col.accessor && sortDirection === "asc"
+                                ? "text-orange-500"
+                                : "text-gray-300"
+                            }`}
+                          />
+                          <CaretDownOutlined
+                            className={`text-xs -mt-1 ${
+                              sortBy === col.accessor &&
+                              sortDirection === "desc"
+                                ? "text-orange-500"
+                                : "text-gray-300"
+                            }`}
+                          />
+                        </span>
+                      )}
+                    </span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="font-normal text-sm">
+              {loading ? (
+                <tr>
+                  <td
+                    colSpan={visibleColumns.length + (expandableRows ? 1 : 0)}
+                    className="text-center py-8"
+                  >
+                    <Spin size="medium" color="#1677ff" />
+                  </td>
+                </tr>
+              ) : data.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={visibleColumns.length + (expandableRows ? 1 : 0)}
+                    className="text-center py-8 text-gray-500 text-sm"
+                  >
+                    No available data found
+                  </td>
+                </tr>
+              ) : (
+                sortedData.map((row, idx) => (
+                  <React.Fragment key={idx}>
+                    <tr className="hover:bg-gray-50">
+                      {expandableRows && (
+                        <td>
+                          <button onClick={() => handleExpand(idx)}>
+                            {expandedRows[idx] ? (
+                              <CaretUpOutlined style={{ fontSize: 16 }} />
+                            ) : (
+                              <CaretDownOutlined style={{ fontSize: 16 }} />
+                            )}
+                          </button>
+                        </td>
+                      )}
+                      {visibleColumns.map((col) => (
+                        <td
+                          key={col.accessor as string}
+                          className="px-4 py-2"
+                          style={col.width ? { width: col.width } : undefined}
+                        >
+                          {col.editable && onEditCell ? (
+                            col.renderCell ? (
+                              col.renderCell(
+                                row,
+                                row[col.accessor as keyof T],
+                                (val) => onEditCell(row, col, val)
+                              )
+                            ) : (
+                              <input
+                                className="input input-sm"
+                                value={row[col.accessor as keyof T] as any}
+                                onChange={(e) =>
+                                  onEditCell(row, col, e.target.value)
+                                }
+                              />
+                            )
+                          ) : col.renderCell ? (
+                            col.renderCell(
+                              row,
+                              row[col.accessor as keyof T],
+                              () => {}
+                            )
+                          ) : (
+                            (row[col.accessor as keyof T] as any)
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                    {expandableRows &&
+                      expandedRows[idx] &&
+                      renderExpandedRow && (
+                        <tr>
+                          <td
+                            colSpan={visibleColumns.length + 1}
+                            className="bg-gray-50"
+                          >
+                            {renderExpandedRow(row)}
+                          </td>
+                        </tr>
+                      )}
+                  </React.Fragment>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {pagination && (
+          <TableFooter
+            page={pagination.page}
+            pageSize={pagination.pageSize}
+            total={pagination.total}
+            onPageChange={pagination.onPageChange}
+            onPageSizeChange={pagination.onPageSizeChange}
+          />
+        )}
+      </div>
+    </div>
+  );
+}

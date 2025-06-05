@@ -1,0 +1,39 @@
+import React from "react";
+
+interface ActionButton {
+  icon: React.ReactNode;
+  onClick: () => void;
+  ariaLabel: string;
+  color?: string; // e.g., "text-red-500", "text-blue-500"
+  disabled?: boolean;
+  className?: string;
+}
+
+interface ActionCellProps {
+  buttons: ActionButton[];
+}
+
+const ActionCell: React.FC<ActionCellProps> = ({ buttons }) => (
+  <div className="flex flex-row items-center gap-1">
+    {buttons.map((btn, idx) => (
+      <button
+        key={idx}
+        aria-label={btn.ariaLabel}
+        onClick={btn.onClick}
+        disabled={btn.disabled}
+        className={`
+          p-1 rounded-full hover:bg-gray-100 transition
+          focus:outline-none
+          ${btn.color || ""}
+          ${btn.className || ""}
+          ${btn.disabled ? "opacity-50 cursor-not-allowed" : ""}
+        `}
+        type="button"
+      >
+        {btn.icon}
+      </button>
+    ))}
+  </div>
+);
+
+export default ActionCell;
