@@ -11,7 +11,7 @@ import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { FilterField } from "@/types";
-import { getOrgUsers } from "@/app/api/user";
+import { getOrgUsers } from "@/app/api/org";
 
 export default function UserManagementPage() {
   const router = useRouter();
