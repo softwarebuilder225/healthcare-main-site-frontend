@@ -6,6 +6,7 @@ import {
   determineOptimalScalingMethod,
   applyScaling,
 } from "./Mapbox/MapLayerControl/scaling";
+import { InfoPanelProps, DataField, CategorizedData, ProcessedDataMetrics } from "@/types/sites/site-finder";
 
 // Define skip fields as module-level constant (outside of component)
 const SKIP_FIELDS = [
@@ -24,82 +25,6 @@ const SKIP_FIELDS = [
   "_scaling", // Skip scaling method indicators
   "_percentile", // Skip raw percentile fields
 ];
-
-/**
- * GeoJSON Feature interface
- */
-interface GeoJSONFeature {
-  type: string;
-  properties?: Record<string, any>;
-  geometry?: {
-    type: string;
-    coordinates: number[] | number[][] | number[][][];
-  };
-}
-
-/**
- * GeoJSON FeatureCollection interface
- */
-interface GeoJSONFeatureCollection {
-  type: string;
-  features: GeoJSONFeature[];
-}
-
-/**
- * Interface for the InfoPanel component props
- */
-interface InfoPanelProps {
-  fullData: GeoJSONFeatureCollection | Record<string, any>;
-  data: Record<string, any>;
-  title?: string;
-  onClose: () => void;
-  isMobile: boolean;
-}
-
-/**
- * Interface for a data field with additional metadata
- */
-interface DataField {
-  key: string;
-  label: string;
-  value: any;
-  moe: any | null;
-  type:
-    | "percentage"
-    | "rate"
-    | "years"
-    | "money"
-    | "number"
-    | "text"
-    | "percentile";
-  percentile?: number; // Percentile from map layer
-  scalingMethod?: string; // The scaling method used for this field
-  normalized?: boolean;
-  min?: number;
-  max?: number;
-}
-
-/**
- * Interface for categorized data
- */
-interface CategorizedData {
-  location: DataField[];
-  population: DataField[];
-  demographics: DataField[];
-  health: DataField[];
-  environment: DataField[];
-  economy: DataField[];
-  other: DataField[];
-}
-
-/**
- * Interface for processed data metrics
- */
-interface ProcessedDataMetrics {
-  fields: Record<string, any>;
-  progressBarFields: Set<string>;
-  normalizedFields: Set<string>;
-}
 
 /**
  * Enhanced Information Panel Component
@@ -720,7 +645,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
           (k) =>
             k.toLowerCase() === baseKey ||
             k.toLowerCase().replace(/[^a-z0-9]/g, "") ===
-              baseKey.replace(/[^a-z0-9]/g, "")
+            baseKey.replace(/[^a-z0-9]/g, "")
         );
         if (mainKey) {
           moePairs[mainKey] = key;
@@ -1103,9 +1028,8 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       <div
         className="px-6 py-4 flex justify-between items-center"
         style={{
-          backgroundColor: `${
-            isMobile ? "rgba(240, 242, 245)" : "rgba(240, 242, 245, 0.85)"
-          }`,
+          backgroundColor: `${isMobile ? "rgba(240, 242, 245)" : "rgba(240, 242, 245, 0.85)"
+            }`,
           backdropFilter: isMobile ? "none" : "blur(2px)",
         }}
       >

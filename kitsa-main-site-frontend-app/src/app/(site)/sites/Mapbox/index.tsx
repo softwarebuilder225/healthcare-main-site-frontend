@@ -4,7 +4,7 @@ import { useRef, useEffect, useState, useCallback, useMemo } from "react";
 import mapboxgl from "mapbox-gl";
 
 // project imports
-import { MapboxProps, Feature } from "@/types/sitefinder";
+import { MapboxProps, Feature } from "@/types/sites/site-finder";
 import useCustomLayers from "./MockupLayers";
 import initMap from "./InitMap";
 import dataLayers from "./MapLayerControl/dataLayers";

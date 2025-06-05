@@ -7,19 +7,7 @@ import "@mapbox-controls/styles/src/index.css";
 import {
   signalMapReady,
 } from "@/components/SharedComponent/GeocoderSearchbox/service";
-
-interface MapRef {
-  current: mapboxgl.Map | null;
-}
-
-interface MapContainerRef {
-  current: HTMLDivElement | null;
-}
-
-interface InitMapOptions {
-  isMobile?: boolean;
-  mapStateRef?: any;
-}
+import { MapRef, MapContainerRef, InitMapOptions } from "@/types/sites/site-finder";
 
 // Keep a reference to the navigation control
 let navigationControl: mapboxgl.NavigationControl | null = null;

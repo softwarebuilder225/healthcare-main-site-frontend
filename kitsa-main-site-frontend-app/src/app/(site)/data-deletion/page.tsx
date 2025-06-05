@@ -2,24 +2,7 @@
 
 import React, { useState, FormEvent, ChangeEvent } from "react";
 import Image from "next/image";
-
-interface GeneralFormState {
-  email: string;
-  dataType: string;
-  additionalInfo: string;
-}
-
-interface FacebookFormState {
-  fbUserId: string;
-  fbEmail: string;
-}
-
-interface AccountFormState {
-  accEmail: string;
-  password: string;
-  reason: string;
-  confirmed: boolean;
-}
+import { GeneralFormState, FacebookFormState, AccountFormState } from "@/types/data-deletion";
 
 const DataDeletionRequest: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>("general");
@@ -162,31 +145,28 @@ const DataDeletionRequest: React.FC = () => {
             {/* Tab Navigation */}
             <div className="flex">
               <button
-                className={`py-3 px-4 mr-2 text-base ${
-                  activeTab === "general"
+                className={`py-3 px-4 mr-2 text-base ${activeTab === "general"
                     ? "bg-primary text-white rounded-t-md"
                     : "bg-gray-100 text-secondary-900 rounded-t-md"
-                }`}
+                  }`}
                 onClick={() => handleTabChange("general")}
               >
                 General Request
               </button>
               <button
-                className={`py-3 px-4 mr-2 text-base ${
-                  activeTab === "facebook"
+                className={`py-3 px-4 mr-2 text-base ${activeTab === "facebook"
                     ? "bg-primary text-white rounded-t-md"
                     : "bg-gray-100 text-secondary-900 rounded-t-md"
-                }`}
+                  }`}
                 onClick={() => handleTabChange("facebook")}
               >
                 Facebook App Data
               </button>
               <button
-                className={`py-3 px-4 text-base ${
-                  activeTab === "account"
+                className={`py-3 px-4 text-base ${activeTab === "account"
                     ? "bg-primary text-white rounded-t-md"
                     : "bg-gray-100 text-secondary-900 rounded-t-md"
-                }`}
+                  }`}
                 onClick={() => handleTabChange("account")}
               >
                 Account Deletion

@@ -3,6 +3,7 @@ import React, { useState, FormEvent } from "react";
 import { toast } from "react-toastify";
 import Loader from "@/components/Common/Loader";
 import Logo from "@/components/Layout/Header/Logo";
+import { forgotPassword } from "@/app/api/auth/forgot-password";
 
 const ForgotPassword: React.FC = () => {
   const [email, setEmail] = useState<string>("");
@@ -19,24 +20,16 @@ const ForgotPassword: React.FC = () => {
     setLoader(true);
 
     try {
-      const response = await fetch("/api/auth/forgot-password", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: email.toLowerCase(),
-        }),
-      });
+      const response = await forgotPassword({ email });
+      console.log("Response from forgotPassword API:", response);
 
-      const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to send reset password link");
+      if (!response.success) {
+        throw new Error(response.error || "Failed to send reset password link");
       }
 
-      if (data.success && data.token) {
-        toast.success(data.message || "Password reset link has been sent to your email");
+      if (response.success && response.token) {
+        toast.success(response.message || "Password reset link has been sent to your email");
 
         // Close the forgot password modal
         if (typeof window !== "undefined") {
@@ -46,12 +39,14 @@ const ForgotPassword: React.FC = () => {
           // Open the reset password modal with the token
           const openResetEvent = new CustomEvent("openResetPasswordModal", {
             detail: {
-              token: data.token,
+              token: response.token,
               email: email
             },
           });
           window.dispatchEvent(openResetEvent);
         }
+      } else {
+        toast.info(response.message || "Failed to send reset password link");
       }
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Failed to send reset password link";

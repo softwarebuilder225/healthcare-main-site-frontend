@@ -6,41 +6,7 @@ import { createPortal } from "react-dom";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import Select from "react-select";
 import GeocoderSearchbox from "@/components/SharedComponent/GeocoderSearchbox";
-
-// Define interface for select options
-interface SelectOption {
-  value: string;
-  label: string;
-}
-
-// Define Layer interface 
-interface Layer {
-  id: string;
-  name: string;
-}
-
-interface FilterMenuProps {
-  // Map-related props
-  mapLoaded?: boolean;
-  map?: any;
-  layers?: Layer[];
-  selectedLayer?: string | null;
-  onToggleLayer?: (layerId: string | null) => void;
-  selectedCondition: string;
-  selectedSponsor: string;
-  selectedFacilityName?: string;
-  selectedNctID?: string;
-  selectedLocationValue: string;
-  cancerTypes?: string[];
-  selectedCancerType?: string;
-  setSelectedCancerType?: (type: string) => void;
-  layerControls?: any;
-  isFiltersLoading?: boolean;
-  openFilterSidebar?: boolean;
-  setOpenFilterSidebar?: React.Dispatch<React.SetStateAction<boolean>>;
-  availableConditions?: string[];
-  availableSponsors?: string[];
-}
+import { Layer, SelectOption, FilterMenuProps } from "@/types/sites/site-finder";
 
 const FilterMenu = ({
   mapLoaded = false,
@@ -485,8 +451,8 @@ const FilterMenu = ({
               className="hidden md:block relative"
               style={{
                 width: "244px",
-                overflow: "visible", // Add this
-                zIndex: 100 // Add this to ensure proper stacking
+                overflow: "visible",
+                zIndex: 20
               }}
             >
               <GeocoderSearchbox />

@@ -4,6 +4,8 @@ import RequireAuth from "@/components/Contexts/RequireAuth";
 import CustomButton from "@/components/SharedComponent/CustomButton";
 import CustomInput from "@/components/SharedComponent/CustomInput";
 import { useAuth } from "@/components/Contexts/AuthContext";
+import { User, PersonalInfo, CountryOption, ContactInfo, UserProfile } from "@/types/user";
+import { getUserProfile, updateUserProfile } from "@/app/api/user/profile";
 import Link from "next/link";
 import { useState, useEffect, FormEvent, useMemo, useRef } from "react";
 import Select from "react-select";
@@ -16,80 +18,33 @@ import en from "i18n-iso-countries/langs/en.json";
 countries.registerLocale(en);
 
 // Define our error state interface
-interface ErrorState {
+export interface ErrorState {
   error: boolean;
   message: string;
 }
 
 // Define our validation errors interface
-interface ValidationErrors {
+export interface ValidationErrors {
   name: ErrorState;
   email: ErrorState;
-  dateOfBirth: ErrorState;
-  company: ErrorState;
-  phoneNumber: ErrorState;
+  date_of_birth: ErrorState;
+  company_name: ErrorState;
+  phone_primary: ErrorState;
   state: ErrorState;
+  postal_code: ErrorState;
 }
 
 // Define our touched fields interface
-interface TouchedFields {
+export interface TouchedFields {
   name: boolean;
   email: boolean;
-  dateOfBirth: boolean;
-  company: boolean;
-  phoneNumber: boolean;
+  date_of_birth: boolean;
+  company_name: boolean;
+  phone_primary: boolean;
   state: boolean;
+  postal_code: boolean;
 }
 
-interface User {
-  id?: string;
-  user_id?: string;
-  name: string;
-  email: string;
-  dateOfBirth?: string; // Optional
-  company?: string; // Optional
-}
-
-// Define interfaces for our state objects
-interface PersonalInfo {
-  user_id: string;
-  name: string;
-  email: string;
-  dateOfBirth: string;
-  company: string;
-}
-
-// Add country option interface
-interface CountryOption {
-  label: string;
-  value: string;
-}
-
-interface ContactInfo {
-  phoneNumber: string;
-  address1: string;
-  address2: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  country: CountryOption | null;
-}
-
-// Define the complete user profile interface that matches the API response
-interface UserProfile {
-  user_id: string | number;
-  name: string;
-  email: string;
-  dateOfBirth?: string;
-  company?: string;
-  phoneNumber?: string;
-  address1?: string;
-  address2?: string;
-  city?: string;
-  state?: string;
-  zipCode?: string;
-  country?: string;
-}
 
 export default function AccountProfileContactPage() {
   const { user, token } = useAuth();
@@ -100,8 +55,8 @@ export default function AccountProfileContactPage() {
       user_id: user?.user_id || user?.id || "",
       name: user?.name || "",
       email: user?.email || "",
-      dateOfBirth: user?.dateOfBirth || "",
-      company: user?.company || "",
+      date_of_birth: user?.date_of_birth || "",
+      company_name: user?.company_name || "",
     };
   };
 
@@ -111,12 +66,12 @@ export default function AccountProfileContactPage() {
   );
 
   const [contactInfo, setContactInfo] = useState<ContactInfo>({
-    phoneNumber: "",
-    address1: "",
-    address2: "",
+    phone_primary: "",
+    address_line1: "",
+    address_line2: "",
     city: "",
     state: "",
-    zipCode: "",
+    postal_code: "",
     country: null,
   });
 
@@ -127,24 +82,26 @@ export default function AccountProfileContactPage() {
   // Get country options using countryList
   const countryOptions = useMemo(() => countryList().getData(), []);
 
-  // Validation errors state - Removed zipCode from validation errors
+  // Validation errors state - Removed postal_code from validation errors
   const [errors, setErrors] = useState<ValidationErrors>({
     name: { error: false, message: "" },
     email: { error: false, message: "" },
-    dateOfBirth: { error: false, message: "" },
-    company: { error: false, message: "" },
-    phoneNumber: { error: false, message: "" },
+    date_of_birth: { error: false, message: "" },
+    company_name: { error: false, message: "" },
+    phone_primary: { error: false, message: "" },
     state: { error: false, message: "" },
+    postal_code: { error: false, message: "" },
   });
 
-  // Touched fields tracking - Removed zipCode from touched fields
+  // Touched fields tracking - Removed postal_code from touched fields
   const [touched, setTouched] = useState<TouchedFields>({
     name: false,
     email: false,
-    dateOfBirth: false,
-    company: false,
-    phoneNumber: false,
+    date_of_birth: false,
+    company_name: false,
+    phone_primary: false,
     state: false,
+    postal_code: false,
   });
 
   // Helper function to format date from YYYY-MM-DD to MM/DD/YYYY
@@ -166,37 +123,27 @@ export default function AccountProfileContactPage() {
 
     setIsLoading(true);
     try {
-      const response = await fetch("/api/user/profile", {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch profile data");
+      const response = await getUserProfile();
+      if (response?.status !== "success") {
+        throw new Error(response?.message || "No user profile data found");
       }
 
-      const result = await response.json();
-
-      // Handle the response structure with data property
-      const data = result.data || {};
+      const profile = response?.data || {};
 
       // Extract user data, handling the specific response format
       const userData: Partial<UserProfile> = {
-        user_id: data.user_id || "",
-        name: data.name || "",
+        user_id: profile?.user_id || "",
+        name: profile?.name || "",
         email: user?.email || "",
-        dateOfBirth: data.date_of_birth || "",
-        company: data.company_name || "",
-        phoneNumber: data.phone_primary || "",
-        address1: data.address_line1 || "",
-        address2: data.address_line2 || "",
-        city: data.city || "",
-        state: data.state || "",
-        zipCode: data.postal_code || "",
-        country: data.country || "",
+        date_of_birth: profile?.date_of_birth || "",
+        company_name: profile?.company_name || "",
+        phone_primary: profile?.phone_primary || "",
+        address_line1: profile?.address_line1 || "",
+        address_line2: profile?.address_line2 || "",
+        city: profile?.city || "",
+        state: profile?.state || "",
+        postal_code: profile?.postal_code || "",
+        country: profile?.country || "",
       };
 
       // Update personal info
@@ -204,10 +151,10 @@ export default function AccountProfileContactPage() {
         user_id: userData.user_id?.toString() || "",
         name: userData.name || "",
         email: userData.email || "",
-        dateOfBirth: userData.dateOfBirth
-          ? formatDateForDisplay(userData.dateOfBirth)
+        date_of_birth: userData.date_of_birth
+          ? formatDateForDisplay(userData.date_of_birth)
           : "",
-        company: userData.company || "",
+        company_name: userData.company_name || "",
       });
 
       // Convert alpha-3 country code to alpha-2 if it exists
@@ -239,12 +186,12 @@ export default function AccountProfileContactPage() {
 
       // Update contact info
       setContactInfo({
-        phoneNumber: userData.phoneNumber || "",
-        address1: userData.address1 || "",
-        address2: userData.address2 || "",
+        phone_primary: userData.phone_primary || "",
+        address_line1: userData.address_line1 || "",
+        address_line2: userData.address_line2 || "",
         city: userData.city || "",
         state: userData.state || "",
-        zipCode: userData.zipCode || "",
+        postal_code: userData.postal_code || "",
         country: countryObject,
       });
     } catch (error) {
@@ -336,26 +283,26 @@ export default function AccountProfileContactPage() {
     }
 
     // Date of Birth validation (optional)
-    if (personalInfo.dateOfBirth && !validateDate(personalInfo.dateOfBirth)) {
-      newErrors.dateOfBirth = {
+    if (personalInfo.date_of_birth && !validateDate(personalInfo.date_of_birth)) {
+      newErrors.date_of_birth = {
         error: true,
         message: "Please enter a valid date (MM/DD/YYYY)",
       };
     } else {
-      newErrors.dateOfBirth = { error: false, message: "" };
+      newErrors.date_of_birth = { error: false, message: "" };
     }
 
     // Updated: Phone Number validation - Only allow numbers
     if (
-      contactInfo.phoneNumber &&
-      !validatePhoneNumber(contactInfo.phoneNumber)
+      contactInfo.phone_primary &&
+      !validatePhoneNumber(contactInfo.phone_primary)
     ) {
-      newErrors.phoneNumber = {
+      newErrors.phone_primary = {
         error: true,
         message: "Phone number should only contain numeric digits",
       };
     } else {
-      newErrors.phoneNumber = { error: false, message: "" };
+      newErrors.phone_primary = { error: false, message: "" };
     }
 
     // State validation - no numbers allowed
@@ -432,11 +379,11 @@ export default function AccountProfileContactPage() {
         }
         break;
 
-      case "dateOfBirth":
+      case "date_of_birth":
         if (value && !validateDate(value)) {
           setErrors((prev) => ({
             ...prev,
-            dateOfBirth: {
+            date_of_birth: {
               error: true,
               message: "Please enter a valid date (MM/DD/YYYY)",
             },
@@ -444,17 +391,17 @@ export default function AccountProfileContactPage() {
         } else {
           setErrors((prev) => ({
             ...prev,
-            dateOfBirth: { error: false, message: "" },
+            date_of_birth: { error: false, message: "" },
           }));
         }
         break;
 
-      case "phoneNumber":
+      case "phone_primary":
         // Updated to check if phone number contains only digits
         if (value && !validatePhoneNumber(value)) {
           setErrors((prev) => ({
             ...prev,
-            phoneNumber: {
+            phone_primary: {
               error: true,
               message: "Phone number should only contain numeric digits",
             },
@@ -462,7 +409,7 @@ export default function AccountProfileContactPage() {
         } else {
           setErrors((prev) => ({
             ...prev,
-            phoneNumber: { error: false, message: "" },
+            phone_primary: { error: false, message: "" },
           }));
         }
         break;
@@ -501,10 +448,11 @@ export default function AccountProfileContactPage() {
     const allTouched: TouchedFields = {
       name: true,
       email: true,
-      dateOfBirth: true,
-      company: true,
-      phoneNumber: true,
+      date_of_birth: true,
+      company_name: true,
+      phone_primary: true,
       state: true,
+      postal_code: true,
     };
     setTouched(allTouched);
 
@@ -517,8 +465,8 @@ export default function AccountProfileContactPage() {
       try {
         // Convert date from MM/DD/YYYY to YYYY-MM-DD if exists
         let formattedDate: string | undefined = undefined;
-        if (personalInfo.dateOfBirth) {
-          const parts = personalInfo.dateOfBirth.split("/");
+        if (personalInfo.date_of_birth) {
+          const parts = personalInfo.date_of_birth.split("/");
           if (parts.length === 3) {
             formattedDate = `${parts[2]}-${parts[0]}-${parts[1]}`;
           }
@@ -534,36 +482,25 @@ export default function AccountProfileContactPage() {
         const profileData = {
           user_id: parseInt(personalInfo.user_id) || 0,
           name: personalInfo.name,
+          email: user?.email || "",
           date_of_birth: formattedDate,
-          company_name: personalInfo.company || undefined,
-          phone_primary: contactInfo.phoneNumber || undefined,
-          address_line1: contactInfo.address1 || undefined,
-          address_line2: contactInfo.address2 || undefined,
+          company_name: personalInfo.company_name || undefined,
+          phone_primary: contactInfo.phone_primary || undefined,
+          address_line1: contactInfo.address_line1 || undefined,
+          address_line2: contactInfo.address_line2 || undefined,
           city: contactInfo.city || undefined,
           state: contactInfo.state || undefined,
-          postal_code: contactInfo.zipCode || undefined,
+          postal_code: contactInfo.postal_code || undefined,
           country: countryCode,
         };
         // Send data to API
-        const response = await fetch("/api/user/profile", {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify(profileData),
-        });
+        const response = await updateUserProfile(profileData);
 
-        if (!response.ok) {
-          const errorData = await response.json();
-          console.error("API error response:", errorData);
-          throw new Error(
-            errorData.message || errorData.detail || "Failed to update profile"
-          );
+        if (!response) {
+          throw new Error("Failed to update profile: No response from server");
         }
 
-        const result = await response.json();
-        toast.success(result.message || "Profile updated successfully!");
+        toast.success("Profile updated successfully!");
       } catch (error) {
         toast.error(
           error instanceof Error
@@ -610,17 +547,17 @@ export default function AccountProfileContactPage() {
   const handlePhoneNumberChange = (value: string) => {
     // Filter out non-numeric characters
     const numericValue = value.replace(/\D/g, '');
-    
+
     // Limit to 15 digits
     const limitedValue = numericValue.slice(0, 15);
-    
+
     setContactInfo({
       ...contactInfo,
-      phoneNumber: limitedValue,
+      phone_primary: limitedValue,
     });
-    
-    if (touched.phoneNumber) {
-      validateField("phoneNumber", limitedValue);
+
+    if (touched.phone_primary) {
+      validateField("phone_primary", limitedValue);
     }
   };
 
@@ -686,24 +623,24 @@ export default function AccountProfileContactPage() {
               <div className="relative">
                 <CustomInput
                   label="Date of Birth (optional)"
-                  id="dateOfBirth"
+                  id="date_of_birth"
                   placeholder="MM/DD/YYYY"
-                  value={personalInfo.dateOfBirth}
+                  value={personalInfo.date_of_birth}
                   onChange={(value) => {
                     setPersonalInfo({
                       ...personalInfo,
-                      dateOfBirth: value,
+                      date_of_birth: value,
                     });
-                    if (touched.dateOfBirth) {
-                      validateField("dateOfBirth", value);
+                    if (touched.date_of_birth) {
+                      validateField("date_of_birth", value);
                     }
                   }}
                   onBlur={() =>
-                    handleBlur("dateOfBirth", personalInfo.dateOfBirth)
+                    handleBlur("date_of_birth", personalInfo.date_of_birth)
                   }
-                  error={touched.dateOfBirth && errors.dateOfBirth.error}
+                  error={touched.date_of_birth && errors.date_of_birth.error}
                   helperText={
-                    touched.dateOfBirth ? errors.dateOfBirth.message : ""
+                    touched.date_of_birth ? errors.date_of_birth.message : ""
                   }
                 />
                 <span className="absolute right-3 top-5 text-gray-400 pointer-events-none">
@@ -748,18 +685,18 @@ export default function AccountProfileContactPage() {
 
               <CustomInput
                 label="Company or Organization"
-                id="company"
+                id="company_name"
                 placeholder="Enter your company name"
-                value={personalInfo.company}
+                value={personalInfo.company_name}
                 onChange={(value) =>
                   setPersonalInfo({
                     ...personalInfo,
-                    company: value,
+                    company_name: value,
                   })
                 }
-                onBlur={() => handleBlur("company", personalInfo.company)}
-                error={touched.company && errors.company.error}
-                helperText={touched.company ? errors.company.message : ""}
+                onBlur={() => handleBlur("company_name", personalInfo.company_name)}
+                error={touched.company_name && errors.company_name.error}
+                helperText={touched.company_name ? errors.company_name.message : ""}
                 required
               />
             </div>
@@ -774,18 +711,18 @@ export default function AccountProfileContactPage() {
               {/* Phone Number (full width on one line) - Updated to only accept numbers */}
               <CustomInput
                 label="Phone Number (optional)"
-                id="phoneNumber"
+                id="phone_primary"
                 placeholder="Enter your phone number"
-                value={contactInfo.phoneNumber}
+                value={contactInfo.phone_primary}
                 onChange={handlePhoneNumberChange}
                 onBlur={() =>
-                  handleBlur("phoneNumber", contactInfo.phoneNumber)
+                  handleBlur("phone_primary", contactInfo.phone_primary)
                 }
-                error={touched.phoneNumber && errors.phoneNumber.error}
+                error={touched.phone_primary && errors.phone_primary.error}
                 helperText={
-                  touched.phoneNumber ? errors.phoneNumber.message : ""
+                  touched.phone_primary ? errors.phone_primary.message : ""
                 }
-                type="tel" 
+                type="tel"
                 maxLength={15}
               />
 
@@ -793,26 +730,26 @@ export default function AccountProfileContactPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <CustomInput
                   label="Address Line 1"
-                  id="address1"
+                  id="address_line1"
                   placeholder="Enter Street name and number"
-                  value={contactInfo.address1}
+                  value={contactInfo.address_line1}
                   onChange={(value) =>
                     setContactInfo({
                       ...contactInfo,
-                      address1: value,
+                      address_line1: value,
                     })
                   }
                 />
 
                 <CustomInput
                   label="Address Line 2 (optional)"
-                  id="address2"
+                  id="address_line2"
                   placeholder="Apt, Suite, Unit, etc. (optional)"
-                  value={contactInfo.address2}
+                  value={contactInfo.address_line2}
                   onChange={(value) =>
                     setContactInfo({
                       ...contactInfo,
-                      address2: value,
+                      address_line2: value,
                     })
                   }
                 />
@@ -854,13 +791,13 @@ export default function AccountProfileContactPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <CustomInput
                   label="ZIP Code"
-                  id="zipCode"
+                  id="postal_code"
                   placeholder="Enter ZIP code"
-                  value={contactInfo.zipCode}
+                  value={contactInfo.postal_code}
                   onChange={(value) =>
                     setContactInfo({
                       ...contactInfo,
-                      zipCode: value,
+                      postal_code: value,
                     })
                   }
                 />
@@ -906,8 +843,8 @@ export default function AccountProfileContactPage() {
                         backgroundColor: state.isSelected
                           ? "#EFF6FF"
                           : state.isFocused
-                          ? "#F9FAFB"
-                          : "white",
+                            ? "#F9FAFB"
+                            : "white",
                         color: state.isSelected ? "#1E40AF" : "#4B5563",
                         "&:active": {
                           backgroundColor: "#EFF6FF",

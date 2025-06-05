@@ -6,7 +6,7 @@ import Image from "next/image";
 import { Icon } from "@iconify/react";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import { Site } from "@/types/sitefinder";
+import { Site } from "@/types/sites/site-finder";
 import Link from "next/link";
 
 const FeaturedSites = () => {

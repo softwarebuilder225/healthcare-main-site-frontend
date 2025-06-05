@@ -1,6 +1,6 @@
 // src/app/(site)/site/Mapbox/MockupLayers.tsx
 import { useMemo } from "react";
-import { Layer } from "@/types/sitefinder";
+import { Layer } from "@/types/sites/site-finder";
 
 /**
  * Custom hook that returns layer metadata without loading the actual GeoJSON data
