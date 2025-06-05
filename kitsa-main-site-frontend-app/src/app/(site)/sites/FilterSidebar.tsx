@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
+import { FilterSidebarProps } from "@/types/sites/site-finder";
 // import { ChevronDown } from "lucide-react";
 // import Select from "react-select";
 // import countryList from "react-select-country-list";
@@ -14,29 +15,6 @@ import React, { useState, useEffect, useMemo } from "react";
 //   label: string;
 //   value: string;
 // }
-
-interface FilterSidebarProps {
-  children: React.ReactNode;
-  setOpenFilterSidebar: (open: boolean) => void; // Function to control sidebar visibility
-  showFilter?: boolean; // New prop to control whether to show the filter or not
-  availableConditions?: string[];
-  availableSponsors?: string[];
-  selectedCondition?: string;
-  selectedSponsor?: string;
-  selectedFacilityName?: string;
-  selectedNctID?: string;
-  selectedLocationType?: "city" | "state" | "zip";
-  selectedLocationValue?: string;
-  onConditionChange?: (condition: string) => void;
-  onSponsorChange?: (sponsor: string) => void;
-  onFacilityNameChange?: (facilityName: string) => void;
-  onNctIDChange?: (nctID: string) => void;
-  onLocationTypeChange?: (locationType: string) => void;
-  onLocationValueChange?: (locationValue: string) => void;
-  onReset?: () => void;
-  onApply?: () => void;
-  isFiltersLoading?: boolean;
-}
 
 const FilterSidebar: React.FC<FilterSidebarProps> = ({
   children,

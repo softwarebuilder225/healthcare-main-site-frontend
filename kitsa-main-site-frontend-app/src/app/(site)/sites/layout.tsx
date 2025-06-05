@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useState, useEffect, useRef, ReactNode, useCallback } from "react";
 import Loader from "@/components/Common/Loader";
-import { LayerData } from "@/types/sitefinder";
+import { LayerData } from "@/types/sites/site-finder";
 import FilterSidebar from "./FilterSidebar";
 import InfoPanel from "./InfoPanel";
 import NLQFilter from "./NLQFilter";

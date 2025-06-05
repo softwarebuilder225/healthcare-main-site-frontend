@@ -3,27 +3,11 @@ import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import NLQFilter from "./NLQFilter";
 import ChipItems from "@/components/SharedComponent/ChipItems";
+import { updateSavedSite } from "@/app/api/user/saved-sites";
 import { toast } from "react-toastify";
 import { usePathname, useRouter } from 'next/navigation';
-
-interface ListViewProps {
-  searchQuery: string;
-  condition: string;
-  sponsor: string;
-  facilityName?: string;
-  nctID?: string;
-  locationType: "city" | "state" | "zip";
-  locationValue: string;
-  setSearchQuery: (query: string) => void;
-  setCondition: (condition: string) => void;
-  setSponsor: (sponsor: string) => void;
-  setFacilityName: (name: string) => void;
-  setNctID: (nctID: string) => void;
-  setLocationType: (locationType: "city" | "state" | "zip") => void;
-  setLocationValue: (value: string) => void;
-  setFilterMetadata: (metadata: any) => void;
-  setIsFiltersLoading: (loading: boolean) => void;
-}
+import { ListViewProps } from "@/types/sites/list";
+import { getSiteList } from "@/app/api/site/list";
 
 function ListView({
   searchQuery,
@@ -113,7 +97,7 @@ function ListView({
 
   // Add the toggleFavorite function
   const toggleFavorite = async (
-    siteId: number | string,
+    siteId: number,
     event: React.MouseEvent
   ) => {
     // Prevent the click from propagating to parent elements
@@ -137,21 +121,13 @@ function ListView({
         return;
       }
 
-      // Make API request to toggle favorite status
-      const response = await fetch("/api/user/saved-sites", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          user_id: user ? parseInt(JSON.parse(user).id) || 0 : 0,
-          site_id: siteId,
-        }),
+      const response = await updateSavedSite({
+        user_id: user ? parseInt(JSON.parse(user).id) || 0 : 0,
+        site_id: siteId,
       });
 
-      if (!response.ok) {
-        throw new Error("Failed to update favorite status");
+      if (response.status !== "success") {
+        throw new Error(response?.message || "Failed to update favorite status");
       }
 
       // Update local state
@@ -216,16 +192,15 @@ function ListView({
     setIsFiltersLoading(true);
 
     try {
-      // Build URL parameters
-      const params = new URLSearchParams();
-
-      // Add pagination parameters
-      params.append("page", page.toString());
-      params.append("limit", limit.toString());
-      params.append("sort_by", "name");
-      params.append("sort_dir", "asc");
-
       const url = new URL(window.location.href);
+
+      // Build the request data object instead of URLSearchParams
+      const requestData: any = {
+        page: page,
+        limit: limit,
+        sort_by: "name",
+        sort_dir: "asc",
+      };
 
       // Include bounds if specified and available
       if (includeBounds) {
@@ -235,46 +210,30 @@ function ListView({
         const urlEast = url.searchParams.get("east");
         const urlNorth = url.searchParams.get("north");
 
-        // Use URL values or fall back to state
-        const west = urlWest;
-        const south = urlSouth;
-        const east = urlEast;
-        const north = urlNorth;
-
         setFilterMapBoundsState({
-          west: west || null,
-          south: south || null,
-          east: east || null,
-          north: north || null,
+          west: urlWest || null,
+          south: urlSouth || null,
+          east: urlEast || null,
+          north: urlNorth || null,
         });
 
         // Only include if we have all bounds values
-        if (west && south && east && north) {
-          params.append("west", west);
-          params.append("south", south);
-          params.append("east", east);
-          params.append("north", north);
+        if (urlWest && urlSouth && urlEast && urlNorth) {
+          requestData.west = parseFloat(urlWest);
+          requestData.south = parseFloat(urlSouth);
+          requestData.east = parseFloat(urlEast);
+          requestData.north = parseFloat(urlNorth);
         }
       }
 
-      // Get the current searchQuery from URL or props
-      const currentSearchQuery = url.searchParams.get("q") || searchQuery;
+      // Add the current NLQ searchQuery from URL or props
+      requestData.nlq = url.searchParams.get("q") || searchQuery;
 
-      // Add NLQ search query if it exists
-      if (currentSearchQuery) {
-        params.append("nlq", currentSearchQuery);
-      }
-
-      const currentCondition =
-        url.searchParams.get("condition");
-      setCondition(currentCondition || "");
-      const currentSponsor =
-        url.searchParams.get("sponsor");
-      setSponsor(currentSponsor || "");
-      const currentFacilityName = url.searchParams.get("facility_name");
-      setFacilityName(currentFacilityName || "");
-      const currentNctID = url.searchParams.get("nct_id");
-      setNctID(currentNctID || "");
+      // Extract filter parameters from URL
+      setCondition(url.searchParams.get("condition") || "");
+      setSponsor(url.searchParams.get("sponsor") || "");
+      setFacilityName(url.searchParams.get("facility_name") || "");
+      setNctID(url.searchParams.get("nct_id") || "");
 
       const currentLocationType = url.searchParams.get("location-type");
       // Validate that the value is one of the allowed types
@@ -284,66 +243,48 @@ function ListView({
         ? currentLocationType
         : "state";
       setLocationType(validLocationType);
+
       const currentLocationValue = url.searchParams.get("location-value");
       setLocationValue(currentLocationValue || "");
+
       if (isFilter) {
-        // Add condition if it exists
-        if (currentCondition) {
-          params.append("conditions", currentCondition);
-        }
-
-        // Add sponsor if it exists
-        if (currentSponsor) {
-          params.append("sponsor", currentSponsor);
-        }
-
-        // Add FacilityName if it exists
-        if (currentFacilityName) {
-          params.append("facility_name", currentFacilityName);
-        }
-
-        // Add NCT ID if it exists
-        if (currentNctID) {
-          params.append("nct_id", currentNctID);
-        }
+        requestData.conditions = condition;
+        requestData.sponsors = sponsor;
+        requestData.facility_name = facilityName;
+        requestData.nct_id = nctID;
 
         // Add location filters if they exist
-        if (currentLocationType && currentLocationValue) {
-          params.append(currentLocationType, currentLocationValue);
+        if (validLocationType && currentLocationValue) {
+          requestData[validLocationType] = currentLocationValue;
         }
       }
 
-      // Complete the API URL
-      const apiUrl = `/api/site/list?${params.toString()}`;
+      console.log('Making getSiteList request with data:', requestData);
 
-      // Make API request
-      const response = await fetch(apiUrl);
+      // Use the new getSiteList function instead of fetch
+      const response = await getSiteList(requestData);
 
-      if (!response.ok) {
-        throw new Error(
-          `API returned ${response.status}: ${response.statusText}`
-        );
-      }
-
-      const result = await response.json();
-
-      // Check if the request was successful (note: API returns lowercase "success", not "SUCCESS")
-      if (result.status === "success" && result.data) {
-        setSites(result.data.sites);
+      // Process the response (same logic as before)
+      if (response.status === "success" && response.data) {
+        setSites(response.data.sites || []);
 
         // Update pagination state from API response
-        const pagination = result.data.pagination || {};
-        setTotalSites(pagination.total_items ?? result.data.total ?? 0);
-        setTotalPages(pagination.total_pages ?? result.data.total_pages ?? 1);
-        setCurrentPage(pagination.current_page ?? result.data.page ?? 0);
-        setPageSize(pagination.page_size ?? pageSize);
+        const pagination = response.data.pagination;
+        setTotalSites(pagination?.total_items || 0);
+        setTotalPages(pagination?.total_pages || 1);
+        setCurrentPage(pagination?.current_page || 0);
+        setPageSize(pagination?.page_size || pageSize);
 
-        setFilterMetadata(result.data.filters);
+        // Set filter metadata if available
+        if (response.data.filters) {
+          setFilterMetadata(response.data.filters);
+        }
       } else {
         // Handle error in response
         setSites([]);
       }
     } catch (error) {
+      console.error('Error fetching site list:', error);
       setSites([]);
     } finally {
       setLoading(false);
@@ -463,7 +404,6 @@ function ListView({
 
     const handleApplyFiltersList = (event: CustomEvent) => {
       const filterData = event.detail;
-      console.log('filterData========', filterData)
       fetchSites(0, pageSize);
     };
 

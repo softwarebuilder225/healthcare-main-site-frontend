@@ -1,13 +1,7 @@
 import { useState, useEffect } from "react";
 import { Search, Loader2 } from "lucide-react";
+import { NLQFilterProps } from "@/types/sites/site-finder";
 
-interface NLQFilterProps {
-  searchQuery: string;
-  setSearchQuery: (query: string) => void;
-  onSubmit?: (query: string) => void;
-  fullwidth?: boolean;
-  isSearchLoading?: boolean;
-}
 
 const NLQFilter = ({
   searchQuery,
@@ -54,7 +48,7 @@ const NLQFilter = ({
     };
 
     window.addEventListener('search-results-loaded', handleSearchComplete);
-    
+
     return () => {
       window.removeEventListener('search-results-loaded', handleSearchComplete);
     };
@@ -63,9 +57,8 @@ const NLQFilter = ({
   return (
     <div className="relative" style={{ zIndex: 100 }}>
       <div
-        className={`mx-auto px-4 ${
-          fullwidth ? "w-full" : "max-w-lg lg:max-w-xl xl:max-w-4xl"
-        } flex items-center h-14`}
+        className={`mx-auto px-4 ${fullwidth ? "w-full" : "max-w-lg lg:max-w-xl xl:max-w-4xl"
+          } flex items-center h-14`}
       >
         {/* Search container with 56px height */}
         <div className="flex flex-row items-center w-full bg-white rounded-[32px] shadow-md border border-gray-200 overflow-hidden h-14">
@@ -85,11 +78,10 @@ const NLQFilter = ({
           {/* Search Button */}
           <div className="pr-2">
             <button
-              className={`text-white rounded-full flex items-center justify-center h-[40px] w-[40px] p-2 transition-all duration-300 ease-in-out ${
-                isLoading 
-                  ? "bg-gray-400" 
+              className={`text-white rounded-full flex items-center justify-center h-[40px] w-[40px] p-2 transition-all duration-300 ease-in-out ${isLoading
+                  ? "bg-gray-400"
                   : "bg-[#16C0A5] hover:bg-[#14b096] active:bg-[#119e87]"
-              }`}
+                }`}
               onClick={handleSearch}
               disabled={isLoading}
               aria-label="Search"

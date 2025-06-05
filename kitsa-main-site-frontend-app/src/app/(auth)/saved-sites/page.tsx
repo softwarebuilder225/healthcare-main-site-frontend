@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from "react";
 import RequireAuth from "@/components/Contexts/RequireAuth";
 import ChipItems from "@/components/SharedComponent/ChipItems";
 import { useAuth } from "@/components/Contexts/AuthContext";
+import { getSavedSites, updateSavedSite } from "@/app/api/user/saved-sites";
+import { SiteProps } from "@/types/sites/saved-site";
 import Image from "next/image";
 import Link from "next/link";
 import { ToastContainer, toast } from "react-toastify";
@@ -12,26 +14,6 @@ import SiteCardDetailModal from "@/app/(site)/sites/Mapbox/MapLayerControl/SiteC
 import FilterMenu from "./FilterMenu";
 import FilterSidebar from "@/app/(site)/sites/FilterSidebar";
 
-interface SiteProps {
-  id: string | number;
-  site_id?: string | number;
-  profile_id?: string | number;
-  name: string;
-  city?: string;
-  state?: string;
-  zip?: string;
-  location?: string;
-  image?: string;
-  activeTrials?: number;
-  totalTrials?: number;
-  conditions?: string[];
-  sponsors?: string[];
-  email?: string;
-  phone?: string;
-  is_favorite?: boolean;
-  recruitment_status?: string;
-  isRemoving?: boolean;
-}
 
 export default function SavedSitesPage() {
   const { user, token, isAuthenticated } = useAuth();
@@ -152,67 +134,29 @@ export default function SavedSitesPage() {
     setIsLoading(true);
     try {
       // Build URL parameters
-      const params = new URLSearchParams();
+      const data = {
+        page: page,
+        limit: limit,
+        conditions: condition,
+        sponsors: sponsor,
+        facility_name: facilityName,
+        nct_id: nctID,
+        location_type: locationType,
+        location_value: locationValue,
+        recruitment_status: recruitmentStatus,
+      };
 
-      // Add pagination parameters
-      params.append("page", page.toString());
-      params.append("limit", limit.toString());
+      const response = await getSavedSites(data);
 
-      // Add condition if it exists
-      if (condition) {
-        params.append("conditions", condition);
+      if (response?.status !== "success") {
+        throw new Error(response?.message || "Failed to fetch saved sites");
       }
 
-      // Add sponsor if it exists
-      if (sponsor) {
-        params.append("sponsors", sponsor);
-      }
-
-      // Add facility name if it exists
-      if (facilityName) {
-        params.append("facility_name", facilityName);
-      }
-
-      // Add NCT ID if it exists
-      if (nctID) {
-        params.append("nct_id", nctID);
-      }
-
-      // Add location filters if they exist
-      if (locationType && locationValue) {
-        params.append("location-type", locationType);
-        params.append("location-value", locationValue);
-      }
-
-      // Add recruitment status if it exists
-      if (recruitmentStatus) {
-        params.append("recruitment_status", recruitmentStatus);
-      }
-
-      const response = await fetch(
-        `/api/user/saved-sites?${params.toString()}`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch saved sites");
-      }
-
-      const result = await response.json();
-
-      if (
-        result.success &&
-        result.data &&
-        Array.isArray(result.data.saved_sites)
+      if (response?.data &&
+        Array.isArray(response.data.saved_sites)
       ) {
         // Transform API data to match our SiteProps interface
-        const sites = result.data.saved_sites.map((item: any) => {
+        const sites = response.data.saved_sites.map((item: any) => {
           const siteData = item.site || {};
           const location = siteData.location || {};
           const statistics = siteData.statistics || {};
@@ -242,11 +186,11 @@ export default function SavedSitesPage() {
 
         setSavedSites(sites);
 
-        setFilterMetadata(result.data.filters);
+        setFilterMetadata(response.data.filters);
 
         // Update pagination state
-        if (result.data.pagination) {
-          const pagination = result.data.pagination || {};
+        if (response.data.pagination) {
+          const pagination = response.data.pagination || {};
           setTotalSites(pagination.total_items || 0);
           setTotalPages(pagination.total_pages || 1);
           setCurrentPage(pagination.current_page || 0);
@@ -257,7 +201,7 @@ export default function SavedSitesPage() {
       }
     } catch (error) {
       console.error("Error fetching saved sites:", error);
-      toast.error("Failed to load saved sites. Please try again later.");
+      toast.error(error instanceof Error ? error.message : "Failed to load saved sites.");
     } finally {
       setIsLoading(false);
     }
@@ -337,21 +281,12 @@ export default function SavedSitesPage() {
         console.warn("Error updating favorites cache:", e);
       }
 
-      // Call API to toggle favorite status
-      const response = await fetch("/api/user/saved-sites", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          user_id: Number(user.id),
-          site_id: Number(siteId),
-        }),
+      const response = await updateSavedSite({
+        user_id: Number(user.id),
+        site_id: Number(siteId),
       });
-
-      if (!response.ok) {
-        throw new Error("Failed to update favorite status");
+      if (response?.status !== "success") {
+        throw new Error(response?.message || "Failed to update favorite status");
       }
 
       // Remove from UI after a brief delay for animation

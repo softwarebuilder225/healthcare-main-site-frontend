@@ -1,7 +1,7 @@
 // src/app/api/auth/[...nextauth]/route.js
 import NextAuth from "next-auth/next";
-import FacebookProvider from "next-auth/providers/facebook";
-import GoogleProvider from "next-auth/providers/google";
+// import FacebookProvider from "next-auth/providers/facebook";
+// import GoogleProvider from "next-auth/providers/google";
 
 const handler = NextAuth({
   debug: true,
