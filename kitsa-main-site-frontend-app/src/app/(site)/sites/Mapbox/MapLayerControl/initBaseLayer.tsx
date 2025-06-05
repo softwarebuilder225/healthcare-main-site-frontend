@@ -1,86 +1,22 @@
-import { Feature } from "@/types/sitefinder";
+import { Feature } from "@/types/sites/site-finder";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { MutableRefObject } from "react";
-import { createRoot } from "react-dom/client";
 import { toast } from "react-toastify";
-import SiteCardDetailModal from "./SiteCardDetailModal";
 import { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
+import { updateSavedSite } from "@/app/api/user/saved-sites";
 
 // Type helper to convert GeoJSON Feature to app Feature
 function convertToAppFeature(feature: GeoJSON.Feature): Feature {
   return feature as unknown as Feature;
 }
 
-// Global modal state to manage modal outside of React components
-const modalState = {
-  isOpen: false,
-  facilityId: null as string | number | null,
-  facilityName: null as string | null,
-  facilityData: null as any,
-  modalRoot: null as HTMLDivElement | null,
-  root: null as any, // For React 18 createRoot
-
-  // Initialize modal container
-  init: () => {
-    if (typeof window === "undefined") return;
-
-    // Check if modal root already exists
-    if (!modalState.modalRoot) {
-      const modalRootElement = document.createElement("div");
-      modalRootElement.id = "facility-modal-root";
-      document.body.appendChild(modalRootElement);
-      modalState.modalRoot = modalRootElement;
-    }
-  },
-
-  // Open modal with facility data
-  openModal: (id: string | number, name: string, data: any = {}) => {
-    modalState.facilityId = id;
-    modalState.facilityName = name;
-    modalState.facilityData = data;
-    modalState.isOpen = true;
-    modalState.renderModal();
-  },
-
-  // Close modal
-  closeModal: () => {
-    // // Remove ID from URL when modal closes
-    // const url = new URL(window.location.href);
-    // url.searchParams.delete("id");
-    // window.history.replaceState({}, "", url.toString());
-
-    modalState.isOpen = false;
-    modalState.renderModal();
-  },
-
-  // Render modal with current state
-  renderModal: () => {
-    if (typeof window === "undefined" || !modalState.modalRoot) return;
-
-    // Use createRoot API for React 18
-    if (!modalState.root) {
-      // Create root only once and store it
-      modalState.root = createRoot(modalState.modalRoot);
-    }
-
-    modalState.root.render(
-      <SiteCardDetailModal
-        isOpen={modalState.isOpen}
-        onClose={() => modalState.closeModal()}
-        facilityId={modalState.facilityId || undefined}
-        facilityName={modalState.facilityName || undefined}
-      />
-    );
-  },
-};
-
 // Global state to track popup status
 const popupState = {
   isPinned: false,
   pinnedFeatureId: null as string | number | null,
   popup: null as mapboxgl.Popup | null,
-  
+
   // Add this property to track the original zoom handler
   originalScrollZoomHandler: null as ((e: WheelEvent) => void) | null,
 
@@ -88,56 +24,56 @@ const popupState = {
   resetPinned: () => {
     popupState.isPinned = false;
     popupState.pinnedFeatureId = null;
-    
+
     // Re-enable zoom if we have a map reference
     if (typeof window !== 'undefined' && window._mapboxInstance) {
       popupState.enableMapZoom(window._mapboxInstance);
     }
   },
-  
+
   // New method to disable map zoom
   disableMapZoom: (map: mapboxgl.Map) => {
     if (!map) return;
-    
+
     // Store the original handler if we haven't already
     if (!popupState.originalScrollZoomHandler) {
       // Access the private _onScrollZoom property using type assertion
       const mapAny = map as any;
       popupState.originalScrollZoomHandler = mapAny._onScrollZoom;
-      
+
       // Replace with a no-op function that does nothing
-      mapAny._onScrollZoom = () => {};
+      mapAny._onScrollZoom = () => { };
     }
-    
+
     // Disable drag rotate, drag pan, double click zoom, touch zoom rotate
     map.dragRotate.disable();
     map.dragPan.disable();
     map.doubleClickZoom.disable();
     map.touchZoomRotate.disable();
     map.scrollZoom.disable();
-    
+
     // Add a class to the map container to indicate zoom is disabled
     map.getContainer().classList.add('zoom-disabled');
   },
-  
+
   // New method to re-enable map zoom
   enableMapZoom: (map: mapboxgl.Map) => {
     if (!map) return;
-    
+
     // Restore the original scroll zoom handler
     if (popupState.originalScrollZoomHandler) {
       const mapAny = map as any;
       mapAny._onScrollZoom = popupState.originalScrollZoomHandler;
       popupState.originalScrollZoomHandler = null;
     }
-    
+
     // Re-enable all map interactions
     map.dragRotate.enable();
     map.dragPan.enable();
     map.doubleClickZoom.enable();
     map.touchZoomRotate.enable();
     map.scrollZoom.enable();
-    
+
     // Remove the disabled class
     map.getContainer().classList.remove('zoom-disabled');
   }
@@ -151,7 +87,7 @@ if (typeof window !== 'undefined') {
       clientFavoritesCache.init();
     }
   });
-  
+
   // Create a custom event system for in-page updates
   window.addEventListener('favorite-status-changed', (event) => {
     // @ts-ignore - Custom event with detail
@@ -224,7 +160,6 @@ if (typeof window !== "undefined") {
 
 // Initialize modal container and other global state
 if (typeof window !== "undefined") {
-  modalState.init();
 
   // Make global functions available
   window.openFacilityModal = (
@@ -234,7 +169,6 @@ if (typeof window !== "undefined") {
   ) => {
     // Validate the facility ID before opening the modal
     if (!facilityId) {
-      console.error("Cannot open facility modal: Missing facility ID");
       toast.error("Unable to display site details. Missing site ID.");
       return;
     }
@@ -242,30 +176,25 @@ if (typeof window !== "undefined") {
     // Extract the Profile ID from the feature properties if available using key 'p'
     const profileId = facilityData.p || facilityId;
 
-    // Store Profile ID in the facility data for the modal
-    const enhancedFacilityData = {
-      ...facilityData,
-      profile_id: profileId,
-    };
-
     if (window?._router) {
       // Parse the current URL
       const url = new URL(window.location.href);
-      
+
       // Get the base path without query parameters
-      const basePath = url.pathname.endsWith('/') 
-        ? url.pathname.slice(0, -1) 
+      const basePath = url.pathname.endsWith('/')
+        ? url.pathname.slice(0, -1)
         : url.pathname;
-      
+
       // Construct the new pathname with the profileId
       const newPathname = `${basePath}/${profileId}`;
-      
+      console.log('&&&&&&&&&&&&', newPathname)
+
       // Keep the existing search parameters
       const searchParams = url.search;
-      
+
       // Navigate to the new URL while preserving query parameters
       window?._router.push(`${newPathname}${searchParams}`);
-      
+
       console.log(`Navigating to: ${newPathname}${searchParams}`);
     }
   };
@@ -308,28 +237,22 @@ if (typeof window !== "undefined") {
       }
 
       // Then try to parse it to an integer, or use the original value as a fallback
-      let siteId: string = String(facilityId);
+      let siteId: number = parseInt(facilityId);
 
-      // Call API to toggle favorite status
-      const response = await fetch("/api/user/saved-sites", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
+      const response = await updateSavedSite(
+        {
           user_id: user ? parseInt(JSON.parse(user).id) || 0 : 0,
           site_id: siteId,
-        }),
-      });
+        }
+      );
 
-      if (!response.ok) {
-        throw new Error("Failed to update favorite status");
+      if (response.status !== "success") {
+        throw new Error(response?.message || "Failed to update favorite status");
       }
 
       // Toggle the favorite status in the client cache
       const newFavoriteState = !isFavorite;
-      clientFavoritesCache.setFavorite(siteId, newFavoriteState);
+      clientFavoritesCache.setFavorite(facilityId, newFavoriteState);
 
       const event = new CustomEvent('favorite-status-changed', {
         detail: { siteId, isFavorite: newFavoriteState }
@@ -400,6 +323,7 @@ const createPopupContent = (
     .filter(Boolean)
     .join(", ");
   const siteId = feature.properties.i || "unknown";
+  console.log('DDDDDDDDDDDDDDDDDDD', feature.properties)
 
   // Use Profile ID (k) if available, otherwise fall back to internal ID (i)
   const profileId = feature.properties.p || siteId;
@@ -447,9 +371,8 @@ const createPopupContent = (
       <div class="relative w-full h-32 overflow-hidden rounded-t-2xl">
         <img src="/images/FeaturedSites/sites-1.png" alt="${name}" class="w-full h-full object-cover" />
         <div class="absolute top-3 right-3 flex gap-2 items-center h-6">
-          <button class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer shadow transition-all hover:bg-gray-50 hover:scale-105 favorite-button" data-facility-id="${siteId}" data-user-id="${
-    userId || 0
-  }" onclick="window.toggleFacilityFavorite('${siteId}', event)"
+          <button class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer shadow transition-all hover:bg-gray-50 hover:scale-105 favorite-button" data-facility-id="${siteId}" data-user-id="${userId || 0
+    }" onclick="window.toggleFacilityFavorite('${siteId}', event)"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" ${heartFill} stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -880,7 +803,7 @@ const initBaseLayer = (
       // Set the popup as pinned with this feature
       popupState.isPinned = true;
       popupState.pinnedFeatureId = feature.properties?.i;
-      
+
       // Disable map zoom when popup is pinned
       popupState.disableMapZoom(map.current);
 

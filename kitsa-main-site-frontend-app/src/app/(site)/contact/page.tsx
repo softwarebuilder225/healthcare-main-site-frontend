@@ -6,42 +6,8 @@ import { toast } from "react-toastify";
 import CustomButton from "@/components/SharedComponent/CustomButton";
 import CustomInput from "@/components/SharedComponent/CustomInput";
 import CustomTextarea from "@/components/SharedComponent/CustomTextarea";
-
-// Define our form state interface
-interface ContactFormState {
-  first_name: string;
-  last_name: string;
-  email: string;
-  company_name: string;
-  role: string;
-  message: string;
-}
-
-// Define error state interface
-interface ErrorState {
-  error: boolean;
-  message: string;
-}
-
-// Define validation errors interface
-interface ValidationErrors {
-  first_name: ErrorState;
-  last_name: ErrorState;
-  email: ErrorState;
-  company_name: ErrorState;
-  role: ErrorState;
-  message: ErrorState;
-}
-
-// Define touched fields interface
-interface TouchedFields {
-  first_name: boolean;
-  last_name: boolean;
-  email: boolean;
-  company_name: boolean;
-  role: boolean;
-  message: boolean;
-}
+import { submitContactForm } from "@/app/api/contact";
+import { ContactFormState, ValidationErrors, TouchedFields } from "@/types/contact";
 
 const Contact = () => {
   const router = useRouter();
@@ -240,16 +206,16 @@ const Contact = () => {
   // Handle form change
   const handleChange =
     (field: keyof ContactFormState) =>
-    (value: string): void => {
-      setFormData({
-        ...formData,
-        [field]: value,
-      });
+      (value: string): void => {
+        setFormData({
+          ...formData,
+          [field]: value,
+        });
 
-      if (touched[field as keyof TouchedFields]) {
-        validateField(field as keyof ValidationErrors, value);
-      }
-    };
+        if (touched[field as keyof TouchedFields]) {
+          validateField(field as keyof ValidationErrors, value);
+        }
+      };
 
   // Handle role select change
   const handleRoleChange = (e: React.ChangeEvent<HTMLSelectElement>): void => {
@@ -289,41 +255,15 @@ const Contact = () => {
     setLoading(true);
 
     try {
-      // Call your Next.js API route with proper error handling
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: `${formData.first_name} ${formData.last_name}`,
-          company_name: formData.company_name,
-          role: formData.role,
-          email: formData.email,
-          message: formData.message,
-        }),
+      const response = await submitContactForm({
+        name: `${formData.first_name} ${formData.last_name}`,
+        company_name: formData.company_name,
+        role: formData.role,
+        email: formData.email,
+        message: formData.message,
       });
 
-      // Parse the response
-      let data;
-      const contentType = response.headers.get("content-type");
-      if (contentType && contentType.includes("application/json")) {
-        data = await response.json();
-      } else {
-        const text = await response.text();
-        console.log("Response text:", text);
-        data = { message: text };
-      }
-
-      if (!response.ok) {
-        throw new Error(
-          data.error ||
-            data.message ||
-            "Failed to send message. Please try again later."
-        );
-      }
-
-      toast.success("Message sent successfully!");
+      toast.success(response.message || "Contact form submitted successfully");
 
       // Clear form data after successful submission
       setFormData({
@@ -447,9 +387,8 @@ const Contact = () => {
                   onChange={handleRoleChange}
                   onBlur={() => handleBlur("role")}
                   required
-                  className={`w-full h-full rounded-lg border-none bg-transparent px-3 py-0 text-secondary-900 focus:outline-none appearance-none ${
-                    touched.role && errors.role.error ? "border-error" : ""
-                  }`}
+                  className={`w-full h-full rounded-lg border-none bg-transparent px-3 py-0 text-secondary-900 focus:outline-none appearance-none ${touched.role && errors.role.error ? "border-error" : ""
+                    }`}
                 >
                   <option value="" disabled>
                     Select your role
@@ -501,7 +440,7 @@ const Contact = () => {
                 name="Get Started"
                 loading={loading}
                 type="submit"
-                onClick={() => {}}
+                onClick={() => { }}
               />
             </div>
           </div>
@@ -801,9 +740,8 @@ const Contact = () => {
                     onChange={handleRoleChange}
                     onBlur={() => handleBlur("role")}
                     required
-                    className={`w-full h-full rounded-lg border-none bg-transparent px-3 py-0 text-secondary-900 focus:outline-none appearance-none ${
-                      touched.role && errors.role.error ? "border-error" : ""
-                    }`}
+                    className={`w-full h-full rounded-lg border-none bg-transparent px-3 py-0 text-secondary-900 focus:outline-none appearance-none ${touched.role && errors.role.error ? "border-error" : ""
+                      }`}
                   >
                     <option value="" disabled>
                       Select your role
@@ -857,7 +795,7 @@ const Contact = () => {
                   name="Get Started"
                   loading={loading}
                   type="submit"
-                  onClick={() => {}}
+                  onClick={() => { }}
                 />
               </div>
             </div>

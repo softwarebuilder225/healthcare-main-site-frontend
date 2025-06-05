@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "react-toastify";
 import { useAuth } from "@/components/Contexts/AuthContext";
+import { handleGoogleOAuthCallback } from "@/app/api/auth/oauth/google/callback";
 
 export default function OAuthGoogleCallbackPage() {
   const router = useRouter();
@@ -31,23 +32,13 @@ export default function OAuthGoogleCallbackPage() {
           return;
         }
 
-        // Updated to use GET request with URL parameters instead of POST with body
-        const callbackUrl = `/api/auth/oauth/google/callback?code=${encodeURIComponent(
-          code
-        )}&state=${encodeURIComponent(state)}`;
-
-        const response = await fetch(callbackUrl, {
-          method: "GET",
-          headers: {
-            accept: "application/json",
-          },
-          // Add cache control to prevent duplicate requests
-          cache: "no-store",
+        // Process the OAuth callback
+        const responseData = await handleGoogleOAuthCallback({
+          code: code,
+          state: state
         });
 
-        const responseData = await response.json();
-
-        if (response.ok && responseData.status === "success") {
+        if (responseData.status === "success") {
           // Extract the OAuth data from the response
           const oauthData = responseData.data;
 
@@ -55,9 +46,9 @@ export default function OAuthGoogleCallbackPage() {
           const success = handleOAuthSuccess({
             access_token: oauthData.access_token,
             token_type: oauthData.token_type,
-            expires_at: oauthData.expires_at,
+            expires_at: Number(oauthData.expires_at),
             user: {
-              id: oauthData.user.id,
+              id: Number(oauthData.user.id),
               email: oauthData.user.email,
               name: oauthData.user.name,
               image: oauthData.user.image,
@@ -71,7 +62,7 @@ export default function OAuthGoogleCallbackPage() {
 
           if (success) {
             router.push("/");
-            toast.success("Successfully authenticated with Google");
+            toast.success(responseData.message || "Successfully authenticated with Google");
           } else {
             router.push("/");
             toast.error("Failed to process authentication data");

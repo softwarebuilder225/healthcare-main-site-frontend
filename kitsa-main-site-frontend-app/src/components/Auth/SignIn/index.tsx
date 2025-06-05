@@ -7,16 +7,7 @@ import SocialSignIn from "../SocialSignIn";
 import Logo from "@/components/Layout/Header/Logo";
 import Loader from "@/components/Common/Loader";
 import { useAuth } from "@/components/Contexts/AuthContext";
-
-interface LoginData {
-  email: string;
-  password: string;
-}
-
-interface LoginErrors {
-  email: boolean;
-  password: boolean;
-}
+import { LoginData, LoginErrors } from "@/types/auth";
 
 const Signin: React.FC = () => {
   const router = useRouter();
@@ -123,13 +114,11 @@ const Signin: React.FC = () => {
     e: React.MouseEvent<HTMLButtonElement>
   ) => {
     e.preventDefault();
-    console.log("Forgot password button clicked");
 
     // Close SignIn modal
     const closeSignInEvent = new CustomEvent("closeSignInModal");
     window.dispatchEvent(closeSignInEvent);
 
-    console.log("Opening forgot password modal");
     // Open forgot password modal
     const openForgotPasswordEvent = new CustomEvent("openForgotPasswordModal", {
       detail: { closeSignIn: true },
@@ -159,11 +148,10 @@ const Signin: React.FC = () => {
             name="email"
             value={loginData.email}
             onChange={handleInputChange}
-            className={`w-full rounded-md border ${
-              errors.email
-                ? "border-red-500"
-                : "border-dark_border border-opacity-60"
-            } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
+            className={`w-full rounded-md border ${errors.email
+              ? "border-red-500"
+              : "border-dark_border border-opacity-60"
+              } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
           />
           {errors.email && (
             <p className="text-red-500 text-sm mt-1">Email is required</p>
@@ -176,11 +164,10 @@ const Signin: React.FC = () => {
             name="password"
             value={loginData.password}
             onChange={handleInputChange}
-            className={`w-full rounded-md border ${
-              errors.password
-                ? "border-red-500"
-                : "border-dark_border border-opacity-60"
-            } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
+            className={`w-full rounded-md border ${errors.password
+              ? "border-red-500"
+              : "border-dark_border border-opacity-60"
+              } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
           />
           {errors.password && (
             <p className="text-red-500 text-sm mt-1">Password is required</p>
@@ -190,9 +177,8 @@ const Signin: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${
-              loading ? "opacity-70 cursor-not-allowed" : ""
-            }`}
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${loading ? "opacity-70 cursor-not-allowed" : ""
+              }`}
           >
             {loading ? <Loader /> : "Sign In"}
           </button>

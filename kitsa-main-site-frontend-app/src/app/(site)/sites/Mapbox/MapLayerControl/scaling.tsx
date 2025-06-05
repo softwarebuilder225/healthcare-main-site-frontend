@@ -1,6 +1,6 @@
 // scaling.ts - Shared data scaling utility for SiteFinder app
 
-import { Feature } from "@/types/sitefinder";
+import { Feature } from "@/types/sites/site-finder";
 
 // Constants - Color scale for data visualization
 export const COLORS = [

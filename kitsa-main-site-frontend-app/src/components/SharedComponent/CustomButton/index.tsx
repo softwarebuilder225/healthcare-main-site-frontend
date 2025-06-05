@@ -63,7 +63,7 @@ const CustomButton: React.FC<CustomButtonProps> = ({
       onClick={onClick}
       disabled={loading}
       type={type}
-      className={`${textClass} rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out ${sizeClass} ${colorClass} ${paddingClass} ${disabledClass}`}
+      className={`${textClass} rounded-full flex items-center justify-center transition-all duration-500 ease-in-out ${sizeClass} ${colorClass} ${paddingClass} ${disabledClass}`}
     >
       {loading ? (
         <>

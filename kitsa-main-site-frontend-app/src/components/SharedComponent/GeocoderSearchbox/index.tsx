@@ -1,94 +1,8 @@
-import React, { useState, useEffect, useRef, CSSProperties, KeyboardEvent, ChangeEvent } from 'react';
-import { Search, MapPin, X } from 'lucide-react';
+import React, { useState, useEffect, useRef, KeyboardEvent, ChangeEvent } from 'react';
+import { Search, X } from 'lucide-react';
+import { GeocoderSearchboxProps, GeocodingFeature, GeocodingResponse } from '@/types/geocoder';
+import { usePathname, useRouter } from "next/navigation";
 
-// TypeScript interfaces for Mapbox API response
-interface Coordinates {
-  longitude: number;
-  latitude: number;
-}
-
-interface Context {
-  district?: {
-    mapbox_id: string;
-    name: string;
-    wikidata_id?: string;
-  };
-  region?: {
-    mapbox_id: string;
-    name: string;
-    wikidata_id?: string;
-    region_code: string;
-    region_code_full: string;
-  };
-  country?: {
-    mapbox_id: string;
-    name: string;
-    wikidata_id?: string;
-    country_code: string;
-    country_code_alpha_3: string;
-  };
-  place?: {
-    mapbox_id: string;
-    name: string;
-    wikidata_id?: string;
-  };
-  postcode?: {
-    mapbox_id: string;
-    name: string;
-  };
-  locality?: {
-    mapbox_id: string;
-    name: string;
-    wikidata_id?: string;
-  };
-  neighborhood?: {
-    mapbox_id: string;
-    name: string;
-    wikidata_id?: string;
-  };
-}
-
-interface Properties {
-  mapbox_id: string;
-  feature_type: 'place' | 'locality' | 'neighborhood' | 'district' | 'region' | 'country';
-  full_address: string;
-  name: string;
-  name_preferred: string;
-  coordinates: Coordinates;
-  place_formatted: string;
-  bbox: [number, number, number, number];
-  context: Context;
-}
-
-interface Geometry {
-  type: 'Point';
-  coordinates: [number, number]; // [longitude, latitude]
-}
-
-interface GeocodingFeature {
-  type: 'Feature';
-  id: string;
-  geometry: Geometry;
-  properties: Properties;
-}
-
-interface GeocodingResponse {
-  type: 'FeatureCollection';
-  features: GeocodingFeature[];
-  attribution: string;
-}
-
-// Props interface for the component
-interface GeocoderSearchboxProps {
-  onSelect?: (location: GeocodingFeature) => void;
-  placeholder?: string;
-  style?: CSSProperties;
-  className?: string;
-  debounceMs?: number;
-  limit?: number;
-  types?: Array<'place' | 'locality' | 'neighborhood' | 'district' | 'region' | 'country'>;
-  country?: string | null;
-}
 
 const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
   onSelect,
@@ -100,6 +14,9 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
   types = ["place", "locality", "neighborhood"],
   country = null
 }) => {
+  const router = useRouter();
+  const pathname = usePathname();
+
   const accessToken: string = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "";
 
   const [query, setQuery] = useState<string>('');
@@ -218,17 +135,19 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
     // Dispatch map location event
     const [lng, lat] = result.geometry.coordinates;
     if (lng && lat) {
-      window.dispatchEvent(new CustomEvent('set-map-location', {
-        detail: {
-          lng: parseFloat(lng.toString()),
-          lat: parseFloat(lat.toString()),
-          zoom: 8
-        }
-      }));
-    }
-
-    if (onSelect) {
-      onSelect(result);
+      if (pathname === "/") {
+        router.push(`/map?lng=${lng}&lat=${lat}&zoom=8`);
+        return;
+      } else {
+        window.dispatchEvent(new CustomEvent('set-map-location', {
+          detail: {
+            lng: parseFloat(lng.toString()),
+            lat: parseFloat(lat.toString()),
+            zoom: 8
+          }
+        }));
+        onSelect?.(result);
+      }
     }
   };
 
@@ -286,23 +205,15 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
 
 
   return (
-    view === "map" ? (
-      <div ref={containerRef} className={`relative geocoder-container ${className}`}>
+    (view === "map" || pathname === "/") ? (
+      <div ref={containerRef} className={`relative geocoder-container ${className ? ` ${className}` : 'w-[244px]'}`}>
         <style jsx>{`
-          .geocoder-container {
-            width: 244px;
-          }
           .geocoder-input {
             width: 100%;
           }
           .geocoder-input::placeholder {
             color: #8FA0C1;
             opacity: 0.8;
-          }
-          @media (min-width: 768px) {
-            .geocoder-container {
-              width: 244px;
-            }
           }
         `}</style>
         {/* Search Input */}
@@ -319,7 +230,6 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
             placeholder={placeholder}
             className="geocoder-input rounded-full focus:outline-none focus:border-transparent"
             style={{
-              ...style,
               height: "40px",
               paddingLeft: "16px",
               paddingRight: query ? "48px" : "48px", // Account for icons
@@ -329,12 +239,13 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
               fontSize: "14px",
               lineHeight: "100%",
               letterSpacing: "0%",
-              color: "#8FA0C1"
+              color: "#8FA0C1",
+              ...style,
             }}
           />
 
           {/* Icons */}
-          <div className="absolute inset-y-0 right-0 flex items-center pr-4">
+          <div className="absolute inset-y-0 right-0 flex items-center pr-4 z-10">
             {isLoading && (
               <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2" />
             )}
@@ -353,7 +264,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
 
         {/* Error Display */}
         {error && (
-          <div className="absolute top-full left-0 right-0 mt-1 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm z-50">
+          <div className="absolute top-full left-0 right-0 mt-1 p-3 bg-red-50 border border-red-200 rounded-2xl text-red-700 text-sm z-50">
             {error}
           </div>
         )}
@@ -362,7 +273,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
         {isOpen && results.length > 0 && (
           <div
             ref={resultsRef}
-            className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-120 overflow-y-auto z-50"
+            className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg max-h-120 overflow-y-auto z-50"
           >
             {results.map((result, index) => (
               <div

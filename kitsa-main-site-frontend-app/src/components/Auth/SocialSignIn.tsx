@@ -79,9 +79,8 @@ const SocialSignIn = () => {
         <button
           onClick={() => handleSocialSignIn("google")}
           disabled={isAuthenticating}
-          className={`flex w-full items-center justify-center gap-2.5 rounded-lg p-3.5 bg-primary hover:bg-primary/40 text-white ${
-            isAuthenticating ? "opacity-70 cursor-not-allowed" : ""
-          }`}
+          className={`flex w-full items-center justify-center gap-2.5 rounded-lg p-3.5 bg-primary hover:bg-primary/40 text-white ${isAuthenticating ? "opacity-70 cursor-not-allowed" : ""
+            }`}
         >
           {loading ? <Loader /> : "Sign In"}
           {!loading && (

@@ -151,14 +151,14 @@ const Header: React.FC = () => {
                 style={{
                   width: "244px",
                   overflow: "visible", // Add this
-                  zIndex: 100 // Add this to ensure proper stacking
+                  zIndex: 20 // Add this to ensure proper stacking
                 }}
               >
                 <GeocoderSearchbox
                   style={{
-                    height: "36px !important",
-                    paddingTop: "3px !important",
-                    paddingBottom: "3px !important",
+                    height: 36,
+                    paddingTop: 3,
+                    paddingBottom: 3,
                     width: "100%",
                   }} />
               </div>

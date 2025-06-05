@@ -6,41 +6,15 @@ import { toast } from "react-toastify";
 import CustomButton from "@/components/SharedComponent/CustomButton";
 import CustomInput from "@/components/SharedComponent/CustomInput";
 import CustomTextarea from "@/components/SharedComponent/CustomTextarea";
+import { submitContactForm } from "@/app/api/contact";
+import { GetinTouchFormData, FormValidationErrors, FormTouchedFields } from "@/types/contact";
 
-interface FormData {
-  name: string;
-  company_name: string;
-  email: string;
-  role: string;
-  message: string;
-}
-
-interface ErrorState {
-  error: boolean;
-  message: string;
-}
-
-interface ValidationErrors {
-  name: ErrorState;
-  company_name: ErrorState;
-  email: ErrorState;
-  role: ErrorState;
-  message: ErrorState;
-}
-
-interface TouchedFields {
-  name: boolean;
-  company_name: boolean;
-  email: boolean;
-  role: boolean;
-  message: boolean;
-}
 
 const GetInTouch = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
-  const [formData, setFormData] = useState<FormData>({
+  const [formData, setFormData] = useState<GetinTouchFormData>({
     name: "",
     company_name: "",
     email: "",
@@ -49,7 +23,7 @@ const GetInTouch = () => {
   });
 
   // Validation errors state
-  const [errors, setErrors] = useState<ValidationErrors>({
+  const [errors, setErrors] = useState<FormValidationErrors>({
     name: { error: false, message: "" },
     company_name: { error: false, message: "" },
     email: { error: false, message: "" },
@@ -58,7 +32,7 @@ const GetInTouch = () => {
   });
 
   // Touched fields tracking
-  const [touched, setTouched] = useState<TouchedFields>({
+  const [touched, setTouched] = useState<FormTouchedFields>({
     name: false,
     company_name: false,
     email: false,
@@ -74,7 +48,7 @@ const GetInTouch = () => {
 
   // Validate single field
   const validateField = (
-    field: keyof ValidationErrors,
+    field: keyof FormValidationErrors,
     value: string
   ): void => {
     switch (field) {
@@ -187,16 +161,16 @@ const GetInTouch = () => {
   };
 
   // Handle input blur
-  const handleBlur = (field: keyof TouchedFields): void => {
+  const handleBlur = (field: keyof FormTouchedFields): void => {
     setTouched((prev) => ({ ...prev, [field]: true }));
-    validateField(field as keyof ValidationErrors, formData[field]);
+    validateField(field as keyof FormValidationErrors, formData[field]);
   };
 
   // Handle input change
-  const handleChange = (field: keyof FormData, value: string): void => {
+  const handleChange = (field: keyof GetinTouchFormData, value: string): void => {
     setFormData((prev) => ({ ...prev, [field]: value }));
-    if (touched[field]) {
-      validateField(field as keyof ValidationErrors, value);
+    if (touched[field as keyof FormTouchedFields]) {
+      validateField(field as keyof FormValidationErrors, value);
     }
   };
 
@@ -204,7 +178,7 @@ const GetInTouch = () => {
     e.preventDefault();
 
     // Mark all fields as touched
-    const allTouched: TouchedFields = {
+    const allTouched: FormTouchedFields = {
       name: true,
       company_name: true,
       email: true,
@@ -224,34 +198,9 @@ const GetInTouch = () => {
     setLoading(true);
 
     try {
-      // Call your Next.js API route with proper error handling
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
+      const response = await submitContactForm(formData);
 
-      // Parse the response
-      let data;
-      const contentType = response.headers.get("content-type");
-      if (contentType && contentType.includes("application/json")) {
-        data = await response.json();
-      } else {
-        const text = await response.text();
-        data = { message: text };
-      }
-
-      if (!response.ok) {
-        throw new Error(
-          data.error ||
-            data.message ||
-            "Failed to send message. Please try again later."
-        );
-      }
-
-      toast.success("Message sent successfully!");
+      toast.success(response.message || "Contact form submitted successfully");
 
       // Clear form data after successful submission
       setFormData({
@@ -421,9 +370,8 @@ const GetInTouch = () => {
                       onChange={(e) => handleChange("role", e.target.value)}
                       onBlur={() => handleBlur("role")}
                       required
-                      className={`w-full h-full rounded-lg border-none bg-transparent px-3 py-0 text-secondary-900 focus:outline-none appearance-none ${
-                        touched.role && errors.role.error ? "border-error" : ""
-                      }`}
+                      className={`w-full h-full rounded-lg border-none bg-transparent px-3 py-0 text-secondary-900 focus:outline-none appearance-none ${touched.role && errors.role.error ? "border-error" : ""
+                        }`}
                     >
                       <option value="" disabled>
                         Select your role
@@ -474,7 +422,7 @@ const GetInTouch = () => {
               <div className="mt-4 flex justify-start sm:justify-start md:justify-start lg:justify-start">
                 <CustomButton
                   name="Send Message"
-                  onClick={() => {}} // The button will use type="submit" so we don't need onClick handler
+                  onClick={() => { }} // The button will use type="submit" so we don't need onClick handler
                   loading={loading}
                   type="submit"
                 />

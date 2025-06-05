@@ -13,48 +13,8 @@ import { signOut, useSession, signIn } from "next-auth/react";
 import PageLoader from "@/components/Common/PageLoader";
 import { jwtDecode } from "jwt-decode";
 import { toast } from "react-toastify";
-
-interface User {
-  name: string;
-  email: string;
-  role: string;
-  image?: string | null;
-  id?: string;
-  is_email_verified?: boolean;
-}
-
-interface LoginData {
-  email: string;
-  password: string;
-}
-
-interface OAuthData {
-  access_token: string;
-  token_type: string;
-  expires_at: number;
-  user: {
-    id: number;
-    email: string;
-    name: string;
-    image?: string;
-    is_email_verified: boolean;
-  };
-  session_token: string;
-  is_new_user: boolean;
-  provider: string;
-  redirect_uri?: string;
-}
-
-interface AuthContextType {
-  isAuthenticated: boolean;
-  user: User | null;
-  token: string | null;
-  login: (loginData: LoginData) => Promise<boolean>;
-  logout: () => Promise<void>;
-  openSignInModal: () => void;
-  loading: boolean;
-  handleOAuthSuccess: (oauthData: OAuthData) => boolean;
-}
+import { login as userLogin } from "@/app/api/auth/login";
+import { AuthContextType, User, LoginData, OAuthData } from "@/types/auth";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -188,35 +148,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Login function
   const login = async (loginData: LoginData): Promise<boolean> => {
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(loginData),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Login failed");
-      }
+      const response = await userLogin(loginData);
 
       // Check for success flag in response
-      if (!data.success) {
-        throw new Error(data.message || "Login failed");
+      if (!response?.success) {
+        throw new Error(response.message || "Login failed");
       }
 
       // Extract user data and token based on your API's response structure
-      const responseUser = data.user;
+      const responseUser = response.user;
 
       if (!responseUser) {
         throw new Error("User data not found in response");
       }
 
       // Extract the nested user data and access token
-      const accessToken = responseUser.access_token;
-      const userInfo = responseUser.user;
+      const accessToken = responseUser?.access_token;
+      const userInfo = responseUser?.user;
 
       if (!accessToken || !userInfo) {
         throw new Error("Missing token or user information");
@@ -224,7 +172,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // Create user object from response
       const userData: User = {
-        id: userInfo.id?.toString() || undefined,
+        id: userInfo.id?.toString() || "",
         name: userInfo.name || "",
         email: userInfo.email || "",
         role: "user", // Default role if not provided
@@ -265,7 +213,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // Create user object from OAuth data
       const userData: User = {
-        id: oauthUser.id?.toString(),
+        id: oauthUser.id?.toString() || "",
         name: oauthUser.name || "",
         email: oauthUser.email || "",
         role: "user", // Default role

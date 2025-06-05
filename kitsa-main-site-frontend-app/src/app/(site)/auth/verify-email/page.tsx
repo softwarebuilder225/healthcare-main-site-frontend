@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "react-toastify";
+import { verifyEmail } from "@/app/api/auth/verify-email";
 
 export default function VerifyEmailPage() {
   const router = useRouter();
@@ -16,10 +17,10 @@ export default function VerifyEmailPage() {
       return; // Early return if request was already sent
     }
 
-    async function verifyEmail() {
+    async function verifyEmailFn() {
       // Set the ref immediately
       requestSentRef.current = true;
-      
+
       try {
         const email = decodeURIComponent(searchParams.get("email") || "");
         const token = decodeURIComponent(searchParams.get("token") || "");
@@ -30,22 +31,10 @@ export default function VerifyEmailPage() {
           return;
         }
 
-        console.log("Sending verification request", { email, token }); // Debug log
+        const response = await verifyEmail({ email, token });
 
-        const response = await fetch("/api/auth/verify-email", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email, token }),
-          // Add cache control to prevent duplicate requests
-          cache: "no-store",
-        });
-
-        const data = await response.json();
-
-        if (response.ok) {
-          toast.success("Email verified successfully, You can login");
+        if (response.success) {
+          toast.success(response.message || "Email verified successfully, You can login");
           router.push("/");
 
           // Set a timeout to trigger the sign-in modal after navigation
@@ -57,7 +46,7 @@ export default function VerifyEmailPage() {
             }
           }, 500); // Give the router a moment to complete
         } else {
-          toast.error(data.message || "Failed to verify email");
+          toast.error(response.message || "Failed to verify email");
           router.push("/");
         }
       } catch (error) {
@@ -69,13 +58,7 @@ export default function VerifyEmailPage() {
       }
     }
 
-    verifyEmail();
-    
-    // Add cleanup function
-    return () => {
-      // This ensures cleanup happens correctly
-      console.log("Cleanup effect");
-    };
+    verifyEmailFn();
   }, [searchParams, router]);
 
   return (

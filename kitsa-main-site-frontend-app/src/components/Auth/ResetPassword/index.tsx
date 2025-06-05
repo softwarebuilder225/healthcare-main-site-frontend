@@ -1,14 +1,10 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { toast } from "react-toastify";
-import { useRouter } from "next/navigation";
 import Loader from "@/components/Common/Loader";
 import Logo from "@/components/Layout/Header/Logo";
-
-interface ResetPasswordProps {
-  token?: string;
-  email?: string;
-}
+import { resetPassword } from "@/app/api/auth/reset-password";
+import { ResetPasswordProps } from "@/types/auth";
 
 const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
   const [passwordData, setPasswordData] = useState({
@@ -23,10 +19,6 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
     passwordMatch: false
   });
 
-  console.log("ResetPassword component rendered with token:", token, "and email:", email);
-
-  const router = useRouter();
-
   // Verify token if email is not provided
   useEffect(() => {
     const verifyToken = async () => {
@@ -39,7 +31,6 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
             },
             body: JSON.stringify({ token }),
           });
-
           const data = await response.json();
 
           if (!response.ok) {
@@ -108,26 +99,14 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/auth/reset-password", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: userEmail,
-          token: token,
-          new_password: passwordData.newPassword,
-        }),
+      const response = await resetPassword({
+        email: userEmail,
+        token: token,
+        new_password: passwordData.newPassword,
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to reset password");
-      }
-
-      if (data.success) {
-        toast.success(data.message || "Password reset successfully");
+      if (response.status === 'success') {
+        toast.success(response.message || "Password reset successfully");
         setPasswordData({ newPassword: "", confirmPassword: "" });
 
         // Close the reset password modal

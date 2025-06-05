@@ -5,30 +5,18 @@ import { toast } from "react-toastify";
 import Logo from "@/components/Layout/Header/Logo";
 import Loader from "@/components/Common/Loader";
 import SocialSignUp from "../SocialSignUp";
-
-interface FormData {
-  name: string;
-  email: string;
-  password: string;
-  userType: "patient" | "site-staff" | "sponsor-cro";
-}
-
-interface FormErrors {
-  name: boolean;
-  email: boolean;
-  password: boolean;
-  userType: boolean;
-}
+import { register } from "@/app/api/auth/signup";
+import { SignUpFormData, SignUpFormErrors } from "@/types/auth";
 
 const SignUp = () => {
   const [loading, setLoading] = useState<boolean>(false);
-  const [formData, setFormData] = useState<FormData>({
+  const [formData, setFormData] = useState<SignUpFormData>({
     name: "",
     email: "",
     password: "",
     userType: "patient",
   });
-  const [errors, setErrors] = useState<FormErrors>({
+  const [errors, setErrors] = useState<SignUpFormErrors>({
     name: false,
     email: false,
     password: false,
@@ -36,7 +24,7 @@ const SignUp = () => {
   });
 
   const validateForm = (): boolean => {
-    const newErrors: FormErrors = {
+    const newErrors: SignUpFormErrors = {
       name: !formData.name.trim(),
       email: !formData.email.trim(),
       password: !formData.password.trim() || formData.password.length < 6,
@@ -60,7 +48,7 @@ const SignUp = () => {
     }));
 
     // Clear error for this field if it exists
-    if (errors[name as keyof FormErrors]) {
+    if (errors[name as keyof SignUpFormErrors]) {
       setErrors((prev) => ({
         ...prev,
         [name]: false,
@@ -68,7 +56,7 @@ const SignUp = () => {
     }
   };
 
-  // const selectUserType = (userType: FormData["userType"]) => {
+  // const selectUserType = (userType: SignUpFormData["userType"]) => {
   //   setFormData((prev) => ({
   //     ...prev,
   //     userType,
@@ -102,21 +90,14 @@ const SignUp = () => {
         userType: formData.userType,
       };
 
-      const response = await fetch("/api/auth/signup", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(registerFormData),
-      });
+      const response = await register(registerFormData);
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        toast.success(data.error || "Registration failed");
+      if (!response.success) {
+        toast.error(response.message || "Registration failed");
+        return;
       }
 
-      toast.success(
+      toast.info(response.message ||
         "Successfully registered! Please verify your email address."
       );
 
@@ -300,11 +281,10 @@ const SignUp = () => {
             name="email"
             value={formData.email}
             onChange={handleChange}
-            className={`w-full rounded-md border ${
-              errors.email
-                ? "border-red-500"
-                : "border-dark_border border-opacity-60"
-            } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
+            className={`w-full rounded-md border ${errors.email
+              ? "border-red-500"
+              : "border-dark_border border-opacity-60"
+              } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
           />
           {errors.email && (
             <p className="text-red-500 text-sm mt-1">Valid email is required</p>
@@ -319,11 +299,10 @@ const SignUp = () => {
             name="password"
             value={formData.password}
             onChange={handleChange}
-            className={`w-full rounded-md border ${
-              errors.password
-                ? "border-red-500"
-                : "border-dark_border border-opacity-60"
-            } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
+            className={`w-full rounded-md border ${errors.password
+              ? "border-red-500"
+              : "border-dark_border border-opacity-60"
+              } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
           />
           {errors.password && (
             <p className="text-red-500 text-sm mt-1">
@@ -337,9 +316,8 @@ const SignUp = () => {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${
-              loading ? "opacity-70 cursor-not-allowed" : ""
-            }`}
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${loading ? "opacity-70 cursor-not-allowed" : ""
+              }`}
           >
             {loading ? <Loader /> : "Sign Up"}
           </button>

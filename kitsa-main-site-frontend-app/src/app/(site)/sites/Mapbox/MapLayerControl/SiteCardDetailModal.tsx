@@ -4,18 +4,15 @@ import React, { useEffect, useRef, useState } from "react";
 import HeaderLink from "@/components/Layout/Header/Navigation/HeaderLink";
 import ChipItems from "@/components/SharedComponent/ChipItems";
 import CustomBox from "@/components/SharedComponent/CustomBox";
+import { getSiteDetails } from "@/app/api/site/detail";
+import { SiteCardDetailModalProps } from "@/types/sites/details";
 import { HeaderItem } from "@/types/menu";
 import { Icon } from "@iconify/react";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import { toast } from "react-toastify";
+import { updateSavedSite } from "@/app/api/user/saved-sites";
 
-interface SiteCardDetailModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  facilityId?: string | number;
-  facilityName?: string;
-}
 
 const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   isOpen,
@@ -29,7 +26,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   const [apiResponse, setApiResponse] = useState<any>(null);
 
   // Add state for favorite status
-  const [siteId, setSiteId] = useState<string | number | null>(null);
+  const [siteId, setSiteId] = useState<number | null>(null);
   const [isFavorite, setIsFavorite] = useState<boolean>(false);
 
   // Add pagination state for trials
@@ -80,45 +77,22 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
         headers["Authorization"] = `Bearer ${token}`;
       }
 
-      // Call the API endpoint with profile_id parameter and pagination
-      const response = await fetch(
-        `/api/site/detail?profile_id=${profileId}&page=${page}&limit=${pageSize}`,
-        {
-          method: "GET",
-          headers,
-        }
-      );
+      const response = await getSiteDetails({
+        profile_id: String(profileId),
+        page: page,
+        limit: pageSize,
+      });
 
-      if (!response.ok) {
-        // Parse error message from API if available
-        let errorMessage = `API returned status: ${response.status}`;
-        try {
-          const errorData = await response.json();
-          if (errorData.message) {
-            errorMessage = errorData.message;
-          }
-        } catch (e) {
-          // If we can't parse JSON, use the status text
-          errorMessage = `API Error: ${response.statusText || response.status}`;
-        }
-        throw new Error(errorMessage);
+      if (response.status !== 'success') {
+        throw new Error(response?.message || "Failed to get site details");
       }
 
-      const result = await response.json();
+      setApiResponse(response.data);
+      setSiteId(response.data.site_id)
 
-      if (result.status === "success" && result.data) {
-        console.log("Site detail data fetched successfully:", result.data);
-
-        // Store the raw API response
-        setApiResponse(result.data);
-        setSiteId(result.data.site_id)
-
-        // Update current page from API response
-        if (result.data.clinical_trials_page !== undefined) {
-          setCurrentTrialPage(result.data.clinical_trials_page);
-        }
-      } else {
-        throw new Error(result.message || "Failed to fetch site details");
+      // Update current page from API response
+      if (response.data.clinical_trials_page !== undefined) {
+        setCurrentTrialPage(response.data.clinical_trials_page);
       }
     } catch (err) {
       console.error("Error fetching site details:", err);
@@ -191,22 +165,17 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
         return;
       }
 
-      // Make API request to toggle favorite status
-      const response = await fetch("/api/user/saved-sites", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
+      const response = await updateSavedSite(
+        {
           user_id: user ? parseInt(JSON.parse(user).id) || 0 : 0,
           site_id: siteId,
-        }),
-      });
+        }
+      );
 
-      if (!response.ok) {
-        throw new Error("Failed to update favorite status");
+      if (response.status !== "success") {
+        throw new Error(response?.message || "Failed to update favorite status");
       }
+
 
       // Toggle favorite state locally
       const newFavoriteState = !isFavorite;
@@ -634,9 +603,9 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                           {/* Recruitment Status */}
                           {apiResponse.statistics.recruitment_status &&
                             apiResponse.statistics.recruitment_status !==
-                              "Unknown" &&
+                            "Unknown" &&
                             apiResponse.statistics.recruitment_status !==
-                              "None" && (
+                            "None" && (
                               <div className="bg-gray-50 p-3 rounded-md border border-gray-200">
                                 <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">
                                   Recruitment Status
@@ -644,18 +613,17 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                 <p className="text-base font-medium">
                                   <span
                                     className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
-                                ${
-                                  apiResponse.statistics.recruitment_status.toLowerCase() ===
-                                  "recruiting"
-                                    ? "bg-green-100 text-green-800"
-                                    : apiResponse.statistics.recruitment_status.toLowerCase() ===
-                                      "completed"
-                                    ? "bg-blue-100 text-blue-800"
-                                    : apiResponse.statistics.recruitment_status.toLowerCase() ===
-                                      "active not recruiting"
-                                    ? "bg-yellow-100 text-yellow-800"
-                                    : "bg-gray-100 text-gray-800"
-                                }`}
+                                ${apiResponse.statistics.recruitment_status.toLowerCase() ===
+                                        "recruiting"
+                                        ? "bg-green-100 text-green-800"
+                                        : apiResponse.statistics.recruitment_status.toLowerCase() ===
+                                          "completed"
+                                          ? "bg-blue-100 text-blue-800"
+                                          : apiResponse.statistics.recruitment_status.toLowerCase() ===
+                                            "active not recruiting"
+                                            ? "bg-yellow-100 text-yellow-800"
+                                            : "bg-gray-100 text-gray-800"
+                                      }`}
                                   >
                                     {apiResponse.statistics.recruitment_status}
                                   </span>
@@ -678,28 +646,28 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                           {/* Recruiting Trials */}
                           {apiResponse.statistics.recruiting_trials_count >
                             0 && (
-                            <div className="bg-gray-50 p-3 rounded-md border border-gray-200">
-                              <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">
-                                Recruiting Trials
-                              </p>
-                              <p className="text-xl font-semibold text-green-600">
-                                {apiResponse.statistics.recruiting_trials_count}
-                              </p>
-                            </div>
-                          )}
+                              <div className="bg-gray-50 p-3 rounded-md border border-gray-200">
+                                <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">
+                                  Recruiting Trials
+                                </p>
+                                <p className="text-xl font-semibold text-green-600">
+                                  {apiResponse.statistics.recruiting_trials_count}
+                                </p>
+                              </div>
+                            )}
 
                           {/* Completed Trials */}
                           {apiResponse.statistics.completed_trials_count >
                             0 && (
-                            <div className="bg-gray-50 p-3 rounded-md border border-gray-200">
-                              <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">
-                                Completed Trials
-                              </p>
-                              <p className="text-xl font-semibold text-purple-600">
-                                {apiResponse.statistics.completed_trials_count}
-                              </p>
-                            </div>
-                          )}
+                              <div className="bg-gray-50 p-3 rounded-md border border-gray-200">
+                                <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">
+                                  Completed Trials
+                                </p>
+                                <p className="text-xl font-semibold text-purple-600">
+                                  {apiResponse.statistics.completed_trials_count}
+                                </p>
+                              </div>
+                            )}
 
                           {/* Total Trials */}
                           {apiResponse.statistics.total_trials_count > 0 && (
@@ -728,15 +696,15 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                           {/* Unique Conditions */}
                           {apiResponse.statistics.unique_conditions_count >
                             0 && (
-                            <div className="bg-gray-50 p-3 rounded-md border border-gray-200">
-                              <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">
-                                Therapeutic Areas
-                              </p>
-                              <p className="text-xl font-semibold text-orange-600">
-                                {apiResponse.statistics.unique_conditions_count}
-                              </p>
-                            </div>
-                          )}
+                              <div className="bg-gray-50 p-3 rounded-md border border-gray-200">
+                                <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">
+                                  Therapeutic Areas
+                                </p>
+                                <p className="text-xl font-semibold text-orange-600">
+                                  {apiResponse.statistics.unique_conditions_count}
+                                </p>
+                              </div>
+                            )}
 
                           {/* Total Patients */}
                           {apiResponse.statistics.total_patients > 0 && (
@@ -753,15 +721,15 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                           {/* Enrolled Patients */}
                           {apiResponse.statistics.total_enrolled_patients >
                             0 && (
-                            <div className="bg-gray-50 p-3 rounded-md border border-gray-200">
-                              <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">
-                                Enrolled Patients
-                              </p>
-                              <p className="text-xl font-semibold text-cyan-600">
-                                {apiResponse.statistics.total_enrolled_patients}
-                              </p>
-                            </div>
-                          )}
+                              <div className="bg-gray-50 p-3 rounded-md border border-gray-200">
+                                <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">
+                                  Enrolled Patients
+                                </p>
+                                <p className="text-xl font-semibold text-cyan-600">
+                                  {apiResponse.statistics.total_enrolled_patients}
+                                </p>
+                              </div>
+                            )}
 
                           {/* Average Enrollment Rate */}
                           {apiResponse.statistics.avg_enrollment_rate &&
@@ -827,18 +795,17 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                               <div className="p-5">
                                 <div
                                   className={`absolute top-4 right-0 rounded-br-none rounded-tr-none px-3 py-1 rounded-full text-xs font-medium
-                          ${
-                            trial.overall_status === "RECRUITING"
-                              ? "bg-green-100 text-green-800"
-                              : trial.overall_status === "COMPLETED"
-                              ? "bg-blue-100 text-blue-800"
-                              : trial.overall_status === "ACTIVE_NOT_RECRUITING"
-                              ? "bg-yellow-100 text-yellow-800"
-                              : "bg-gray-100 text-gray-800"
-                          }`}
+                          ${trial.overall_status === "RECRUITING"
+                                      ? "bg-green-100 text-green-800"
+                                      : trial.overall_status === "COMPLETED"
+                                        ? "bg-blue-100 text-blue-800"
+                                        : trial.overall_status === "ACTIVE_NOT_RECRUITING"
+                                          ? "bg-yellow-100 text-yellow-800"
+                                          : "bg-gray-100 text-gray-800"
+                                    }`}
                                 >
                                   {trial.overall_status?.toLowerCase() ===
-                                  "recruiting"
+                                    "recruiting"
                                     ? "Actively Recruiting"
                                     : trial.overall_status}
                                 </div>
@@ -926,7 +893,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                   </span>
                                   <span className="text-text-brand1 font-bold">
                                     {trial.central_contacts &&
-                                    trial.central_contacts.length > 0 ? (
+                                      trial.central_contacts.length > 0 ? (
                                       <ChipItems
                                         items={
                                           // Make sure we're passing an array of strings, not objects
@@ -935,7 +902,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                               typeof contact === "string"
                                                 ? contact
                                                 : contact.name ||
-                                                  "Unknown Contact"
+                                                "Unknown Contact"
                                           )
                                         }
                                         chipColor={"sponsor"}
@@ -951,7 +918,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                   </span>
                                   <span className="text-text-brand1 font-bold">
                                     {trial.investigators &&
-                                    trial.investigators.length > 0 ? (
+                                      trial.investigators.length > 0 ? (
                                       <ChipItems
                                         items={
                                           // Make sure we're passing an array of strings, not objects
@@ -960,7 +927,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                               typeof investigator === "string"
                                                 ? investigator
                                                 : investigator.name ||
-                                                  "Unknown Investigator"
+                                                "Unknown Investigator"
                                           )
                                         }
                                         chipColor={"sponsor"}
@@ -1025,11 +992,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                 <button
                                   onClick={() => handleTrialPageChange(0)}
                                   disabled={currentTrialPage === 0}
-                                  className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-l-md ${
-                                    currentTrialPage === 0
-                                      ? "text-gray-300 cursor-not-allowed"
-                                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                                  }`}
+                                  className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-l-md ${currentTrialPage === 0
+                                    ? "text-gray-300 cursor-not-allowed"
+                                    : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                                    }`}
                                 >
                                   <span className="sr-only">First</span>
                                   <Icon icon="tabler:chevrons-left" width="20" height="20" />
@@ -1041,11 +1007,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                     handleTrialPageChange(currentTrialPage - 1)
                                   }
                                   disabled={currentTrialPage === 0}
-                                  className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
-                                    currentTrialPage === 0
-                                      ? "text-gray-300 cursor-not-allowed"
-                                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                                  }`}
+                                  className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${currentTrialPage === 0
+                                    ? "text-gray-300 cursor-not-allowed"
+                                    : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                                    }`}
                                 >
                                   <span className="sr-only">Previous</span>
                                   <Icon icon="tabler:chevron-left" width="20" height="20" />
@@ -1091,11 +1056,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                         onClick={() =>
                                           handleTrialPageChange(pageNum)
                                         }
-                                        className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${
-                                          currentTrialPage === pageNum
-                                            ? "bg-brand text-white z-10"
-                                            : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                                        }`}
+                                        className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${currentTrialPage === pageNum
+                                          ? "bg-brand text-white z-10"
+                                          : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                                          }`}
                                       >
                                         {pageNum + 1}
                                       </button>
@@ -1112,12 +1076,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                     currentTrialPage ===
                                     apiResponse.clinical_trials_pages - 1
                                   }
-                                  className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
-                                    currentTrialPage ===
+                                  className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${currentTrialPage ===
                                     apiResponse.clinical_trials_pages - 1
-                                      ? "text-gray-300 cursor-not-allowed"
-                                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                                  }`}
+                                    ? "text-gray-300 cursor-not-allowed"
+                                    : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                                    }`}
                                 >
                                   <span className="sr-only">Next</span>
                                   <Icon icon="tabler:chevron-right" width="20" height="20" />
@@ -1134,12 +1097,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                     currentTrialPage ===
                                     apiResponse.clinical_trials_pages - 1
                                   }
-                                  className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-r-md ${
-                                    currentTrialPage ===
+                                  className={`relative inline-flex items-center px-3 py-2 text-sm font-medium rounded-r-md ${currentTrialPage ===
                                     apiResponse.clinical_trials_pages - 1
-                                      ? "text-gray-300 cursor-not-allowed"
-                                      : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-                                  }`}
+                                    ? "text-gray-300 cursor-not-allowed"
+                                    : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                                    }`}
                                 >
                                   <span className="sr-only">Last</span>
                                   <Icon icon="tabler:chevrons-right" width="20" height="20" />

@@ -6,7 +6,7 @@ import {
   ValuePropertyMap,
   TitlePropertyMap,
   LegendControlOptions,
-} from "@/types/sitefinder";
+} from "@/types/sites/site-finder";
 
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
