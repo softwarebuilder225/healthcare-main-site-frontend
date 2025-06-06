@@ -4,13 +4,13 @@ import { ChangePasswordData, ChangePasswordResponse } from "@/types/user";
 
 // POST Change Password - Update user's password
 const ChangePasswordSchema = Yup.object().shape({
-  current_password: Yup.string().required("Current password is required"),
-  new_password: Yup.string()
-    .min(8, "Password must be at least 8 characters")
-    .required("New password is required"),
+  current_password: Yup.string().optional().default(""),
+  new_password: Yup.string().required("New password is required"),
 });
 
-export const changePassword = async (data: ChangePasswordData): Promise<ChangePasswordResponse> => {
+export const changePassword = async (
+  data: ChangePasswordData
+): Promise<ChangePasswordResponse> => {
   try {
     await ChangePasswordSchema.validate(data);
 
@@ -23,7 +23,10 @@ export const changePassword = async (data: ChangePasswordData): Promise<ChangePa
 
     console.log("Request payload prepared");
 
-    const response = await apiClient.post("/auth/change-password", requestPayload);
+    const response = await apiClient.post(
+      "/auth/change-password",
+      requestPayload
+    );
 
     if (response.status === 200) {
       console.log("Password changed successfully:", response.data);

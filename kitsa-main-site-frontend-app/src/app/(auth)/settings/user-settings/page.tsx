@@ -42,7 +42,7 @@ const personalInfoSchema = Yup.object({
     .required("Email is required"),
   phone_primary: Yup.string()
     .matches(/^\d*$/, "Phone must be numbers only")
-    .required(""),
+    .required("Phone is required"),
   address_line1: Yup.string().required(""),
   address_line2: Yup.string().required(""),
   city: Yup.string().required(""),
@@ -185,6 +185,7 @@ export default function UserSettingsPage() {
         setProfile((prev) => ({ ...prev, ...data }));
         setEditMode(false);
         setShowAddress(false);
+        toast.success("Profile updated successfully");
       }
     } catch (err: any) {
       toast.error(err?.message || "Failed to update profile");
@@ -402,6 +403,8 @@ export default function UserSettingsPage() {
                     label="Phone"
                     fullWidth
                     type="tel"
+                    error={!!errors.phone_primary}
+                    helperText={errors.phone_primary?.message}
                     {...register("phone_primary")}
                   />
                 </div>
@@ -429,6 +432,7 @@ export default function UserSettingsPage() {
                     label="Country"
                     fullWidth
                     {...register("country")}
+                    placeholder="e.g., USA, CAN, GBR"
                   />
                 </div>
               </>

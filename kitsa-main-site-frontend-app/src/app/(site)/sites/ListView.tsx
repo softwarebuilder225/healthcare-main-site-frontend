@@ -5,7 +5,7 @@ import NLQFilter from "./NLQFilter";
 import ChipItems from "@/components/SharedComponent/ChipItems";
 import { updateSavedSite } from "@/app/api/user/saved-sites";
 import { toast } from "react-toastify";
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter } from "next/navigation";
 import { ListViewProps } from "@/types/sites/list";
 import { getSiteList } from "@/app/api/site/list";
 
@@ -25,9 +25,8 @@ function ListView({
   setLocationType,
   setLocationValue,
   setFilterMetadata,
-  setIsFiltersLoading
+  setIsFiltersLoading,
 }: ListViewProps) {
-
   const pathname = usePathname();
   const router = useRouter();
 
@@ -96,10 +95,7 @@ function ListView({
   }, []);
 
   // Add the toggleFavorite function
-  const toggleFavorite = async (
-    siteId: number,
-    event: React.MouseEvent
-  ) => {
+  const toggleFavorite = async (siteId: number, event: React.MouseEvent) => {
     // Prevent the click from propagating to parent elements
     event.stopPropagation();
 
@@ -127,7 +123,9 @@ function ListView({
       });
 
       if (response.status !== "success") {
-        throw new Error(response?.message || "Failed to update favorite status");
+        throw new Error(
+          response?.message || "Failed to update favorite status"
+        );
       }
 
       // Update local state
@@ -237,21 +235,23 @@ function ListView({
 
       const currentLocationType = url.searchParams.get("location-type");
       // Validate that the value is one of the allowed types
-      const validLocationType = (currentLocationType === "city" ||
+      const validLocationType =
+        currentLocationType === "city" ||
         currentLocationType === "state" ||
-        currentLocationType === "zip")
-        ? currentLocationType
-        : "state";
+        currentLocationType === "zip"
+          ? currentLocationType
+          : "state";
       setLocationType(validLocationType);
 
       const currentLocationValue = url.searchParams.get("location-value");
       setLocationValue(currentLocationValue || "");
 
       if (isFilter) {
-        requestData.conditions = condition;
-        requestData.sponsors = sponsor;
-        requestData.facility_name = facilityName;
-        requestData.nct_id = nctID;
+        // Use URL search params directly instead of state values
+        requestData.conditions = url.searchParams.get("condition") || "";
+        requestData.sponsors = url.searchParams.get("sponsor") || "";
+        requestData.facility_name = url.searchParams.get("facility_name") || "";
+        requestData.nct_id = url.searchParams.get("nct_id") || "";
 
         // Add location filters if they exist
         if (validLocationType && currentLocationValue) {
@@ -259,7 +259,7 @@ function ListView({
         }
       }
 
-      console.log('Making getSiteList request with data:', requestData);
+      console.log("Making getSiteList request with data:", requestData);
 
       // Use the new getSiteList function instead of fetch
       const response = await getSiteList(requestData);
@@ -284,7 +284,7 @@ function ListView({
         setSites([]);
       }
     } catch (error) {
-      console.error('Error fetching site list:', error);
+      console.error("Error fetching site list:", error);
       setSites([]);
     } finally {
       setLoading(false);
@@ -404,6 +404,7 @@ function ListView({
 
     const handleApplyFiltersList = (event: CustomEvent) => {
       const filterData = event.detail;
+      console.log(filterData);
       fetchSites(0, pageSize);
     };
 
@@ -419,13 +420,19 @@ function ListView({
 
     // Listen for the custom event
     window.addEventListener("listview-shown", handleListViewShown);
-    window.addEventListener("apply-filters-list", handleApplyFiltersList as EventListener);
+    window.addEventListener(
+      "apply-filters-list",
+      handleApplyFiltersList as EventListener
+    );
     window.addEventListener("list-filters-cleared", handleListViewReset);
     eventHandlerAttachedRef.current = true;
 
     return () => {
       window.removeEventListener("listview-shown", handleListViewShown);
-      window.removeEventListener("apply-filters-list", handleApplyFiltersList as EventListener);
+      window.removeEventListener(
+        "apply-filters-list",
+        handleApplyFiltersList as EventListener
+      );
       window.removeEventListener("list-filters-cleared", handleListViewReset);
       eventHandlerAttachedRef.current = false;
     };
@@ -448,7 +455,7 @@ function ListView({
 
   // Add a function to handle opening the modal
   const handleViewSiteDetails = (site: any) => {
-    router.push(`${pathname}/${site.profile_id || site.id}`)
+    router.push(`${pathname}/${site.profile_id || site.id}`);
   };
 
   return (
@@ -510,50 +517,53 @@ function ListView({
                 textAlign: "center",
                 color: "#133882",
                 padding: "4px 12px",
-                marginRight: "8px"
+                marginRight: "8px",
               }}
             >
               Filters:
             </h5>
             {/* Display map coordinates if available */}
-            {filterMapBoundsState.west && filterMapBoundsState.south && filterMapBoundsState.east && filterMapBoundsState.north && (
-              <div className="mb-4 px-2 md:px-0">
-                <div className="inline-flex items-center bg-purple-100 text-purple-800 rounded-md px-3 py-1 text-sm">
-                  <span>
-                    Map Bounds
-                  </span>
-                  <button
-                    className="ml-2 text-purple-800"
-                    onClick={() => {
-                      // Update URL
-                      const url = new URL(window.location.href);
-                      url.searchParams.delete("west");
-                      url.searchParams.delete("south");
-                      url.searchParams.delete("east");
-                      url.searchParams.delete("north");
+            {filterMapBoundsState.west &&
+              filterMapBoundsState.south &&
+              filterMapBoundsState.east &&
+              filterMapBoundsState.north && (
+                <div className="mb-4 px-2 md:px-0">
+                  <div className="inline-flex items-center bg-purple-100 text-purple-800 rounded-md px-3 py-1 text-sm">
+                    <span>Map Bounds</span>
+                    <button
+                      className="ml-2 text-purple-800"
+                      onClick={() => {
+                        // Update URL
+                        const url = new URL(window.location.href);
+                        url.searchParams.delete("west");
+                        url.searchParams.delete("south");
+                        url.searchParams.delete("east");
+                        url.searchParams.delete("north");
 
-                      setFilterMapBoundsState({
-                        west: null,
-                        south: null,
-                        east: null,
-                        north: null,
-                      })
-                      window.history.replaceState({}, "", url.toString());
+                        setFilterMapBoundsState({
+                          west: null,
+                          south: null,
+                          east: null,
+                          north: null,
+                        });
+                        window.history.replaceState({}, "", url.toString());
 
-                      // Refetch without coordinates
-                      // fetchSites(currentPage, pageSize, true, false);
-                    }}
-                  >
-                    ×
-                  </button>
+                        // Refetch without coordinates
+                        // fetchSites(currentPage, pageSize, true, false);
+                      }}
+                    >
+                      ×
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
             {locationValue && locationType && (
               <div className="mb-4 px-2 md:px-0">
                 <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
-                  <span>{locationType.toUpperCase()}: {locationValue}</span>
+                  <span>
+                    {locationType.toUpperCase()}: {locationValue}
+                  </span>
                   <button
                     className="ml-2 text-blue-800"
                     onClick={() => {
@@ -950,10 +960,11 @@ function ListView({
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                className={`h-6 w-6 transform ${expandedCards.includes(index)
-                                  ? "rotate-180"
-                                  : ""
-                                  }`}
+                                className={`h-6 w-6 transform ${
+                                  expandedCards.includes(index)
+                                    ? "rotate-180"
+                                    : ""
+                                }`}
                                 fill="none"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
@@ -986,8 +997,9 @@ function ListView({
                           </span>
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
-                            className={`h-5 w-5 transform ${expandedCards.includes(index) ? "rotate-180" : ""
-                              }`}
+                            className={`h-5 w-5 transform ${
+                              expandedCards.includes(index) ? "rotate-180" : ""
+                            }`}
                             fill="none"
                             viewBox="0 0 24 24"
                             stroke="currentColor"
@@ -1080,18 +1092,17 @@ function ListView({
 
                             {/* sponsor Section */}
                             <div>
-                              {site.sponsor &&
-                                site.sponsor.length > 0 && (
-                                  <>
-                                    <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                                      sponsor Worked for:
-                                    </h3>
-                                    <ChipItems
-                                      items={site.sponsor}
-                                      chipColor="warning"
-                                    />
-                                  </>
-                                )}
+                              {site.sponsor && site.sponsor.length > 0 && (
+                                <>
+                                  <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                                    sponsor Worked for:
+                                  </h3>
+                                  <ChipItems
+                                    items={site.sponsor}
+                                    chipColor="warning"
+                                  />
+                                </>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -1112,7 +1123,9 @@ function ListView({
                           <span className="mr-2">Page</span>
                           <select
                             value={currentPage + 1}
-                            onChange={(e) => handlePageChange(Number(e.target.value) - 1)}
+                            onChange={(e) =>
+                              handlePageChange(Number(e.target.value) - 1)
+                            }
                             className="px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                           >
                             {Array.from({ length: totalPages }, (_, i) => (
@@ -1136,10 +1149,11 @@ function ListView({
                         <button
                           onClick={() => handlePageChange(currentPage - 1)}
                           disabled={currentPage === 0}
-                          className={`p-2 rounded ${currentPage === 0
-                            ? "text-gray-300 cursor-not-allowed"
-                            : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
-                            }`}
+                          className={`p-2 rounded ${
+                            currentPage === 0
+                              ? "text-gray-300 cursor-not-allowed"
+                              : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
+                          }`}
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -1176,7 +1190,10 @@ function ListView({
 
                               // Show pages around current page
                               const start = Math.max(1, currentPage - 1);
-                              const end = Math.min(totalPages - 2, currentPage + 1);
+                              const end = Math.min(
+                                totalPages - 2,
+                                currentPage + 1
+                              );
 
                               for (let i = start; i <= end; i++) {
                                 if (i !== 0 && i !== totalPages - 1) {
@@ -1197,13 +1214,19 @@ function ListView({
                             return pageNumbers.map((pageNum, index) => {
                               if (pageNum === "...") {
                                 return (
-                                  <span key={`ellipsis-${index}`} className="px-2 py-1 text-gray-500">
+                                  <span
+                                    key={`ellipsis-${index}`}
+                                    className="px-2 py-1 text-gray-500"
+                                  >
                                     ...
                                   </span>
                                 );
                               }
 
-                              const pageNumber = typeof pageNum === 'number' ? pageNum : parseInt(pageNum);
+                              const pageNumber =
+                                typeof pageNum === "number"
+                                  ? pageNum
+                                  : parseInt(pageNum);
                               const displayNumber = pageNumber + 1;
                               const isCurrentPage = currentPage === pageNumber;
 
@@ -1211,12 +1234,13 @@ function ListView({
                                 <button
                                   key={pageNumber}
                                   onClick={() => handlePageChange(pageNumber)}
-                                  className={`min-w-[2rem] px-2 py-1 text-sm font-medium rounded transition-colors ${isCurrentPage
-                                    ? "bg-[#E3E7F099] text-[#133882]"
-                                    : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
-                                    }`}
+                                  className={`min-w-[2rem] px-2 py-1 text-sm font-medium rounded transition-colors ${
+                                    isCurrentPage
+                                      ? "bg-[#E3E7F099] text-[#133882]"
+                                      : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
+                                  }`}
                                 >
-                                  {displayNumber.toString().padStart(2, '0')}
+                                  {displayNumber.toString().padStart(2, "0")}
                                 </button>
                               );
                             });
@@ -1227,10 +1251,11 @@ function ListView({
                         <button
                           onClick={() => handlePageChange(currentPage + 1)}
                           disabled={currentPage === totalPages - 1}
-                          className={`p-2 rounded ${currentPage === totalPages - 1
-                            ? "text-gray-300 cursor-not-allowed"
-                            : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
-                            }`}
+                          className={`p-2 rounded ${
+                            currentPage === totalPages - 1
+                              ? "text-gray-300 cursor-not-allowed"
+                              : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
+                          }`}
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
