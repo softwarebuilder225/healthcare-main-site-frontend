@@ -79,8 +79,8 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
 
       const response = await getSiteDetails({
         profile_id: String(profileId),
-        page: page,
-        limit: pageSize,
+        trials_page: page,
+        trials_limit: pageSize,
       });
 
       if (response.status !== 'success') {
