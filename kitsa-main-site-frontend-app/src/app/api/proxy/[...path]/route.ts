@@ -15,11 +15,13 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Create the backend URL
-    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}`;
-
     // Get all query parameters
     const searchParams = request.nextUrl.searchParams;
+
+    // Create the backend URL with query parameters
+    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${
+      searchParams.toString() ? `?${searchParams.toString()}` : ""
+    }`;
 
     // Create headers for the backend request
     const headers = new Headers({
@@ -39,13 +41,17 @@ export async function GET(request: NextRequest) {
       cache: "no-cache",
     };
 
+    console.log(`Proxying request to: ${backendPath}`);
+
     // Make the fetch request to the backend
     const response = await fetch(backendPath, fetchOptions);
 
     // If the response is not OK, return an error
     if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      console.error(`Backend error (${response.status}):`, errorData);
       return NextResponse.json(
-        { error: `Backend returned ${response.status}` },
+        { error: `Backend returned ${response.status}`, details: errorData },
         { status: response.status }
       );
     }
@@ -80,8 +86,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create the backend URL
-    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}`;
+    // Get all query parameters
+    const searchParams = request.nextUrl.searchParams;
+
+    // Create the backend URL with query parameters
+    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${
+      searchParams.toString() ? `?${searchParams.toString()}` : ""
+    }`;
 
     // Get the request body
     const body = await request.json();
@@ -106,13 +117,17 @@ export async function POST(request: NextRequest) {
       cache: "no-cache",
     };
 
+    console.log(`Proxying request to: ${backendPath}`);
+
     // Make the fetch request to the backend
     const response = await fetch(backendPath, fetchOptions);
 
     // If the response is not OK, return an error
     if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      console.error(`Backend error (${response.status}):`, errorData);
       return NextResponse.json(
-        { error: `Backend returned ${response.status}` },
+        { error: `Backend returned ${response.status}`, details: errorData },
         { status: response.status }
       );
     }

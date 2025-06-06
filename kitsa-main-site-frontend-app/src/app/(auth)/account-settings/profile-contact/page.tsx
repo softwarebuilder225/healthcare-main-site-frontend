@@ -4,7 +4,13 @@ import RequireAuth from "@/components/Contexts/RequireAuth";
 import CustomButton from "@/components/SharedComponent/CustomButton";
 import CustomInput from "@/components/SharedComponent/CustomInput";
 import { useAuth } from "@/components/Contexts/AuthContext";
-import { User, PersonalInfo, CountryOption, ContactInfo, UserProfile } from "@/types/user";
+import {
+  User,
+  PersonalInfo,
+  CountryOption,
+  ContactInfo,
+  UserProfile,
+} from "@/types/user";
 import { getUserProfile, updateUserProfile } from "@/app/api/user/profile";
 import Link from "next/link";
 import { useState, useEffect, FormEvent, useMemo, useRef } from "react";
@@ -44,7 +50,6 @@ export interface TouchedFields {
   state: boolean;
   postal_code: boolean;
 }
-
 
 export default function AccountProfileContactPage() {
   const { user, token } = useAuth();
@@ -122,85 +127,87 @@ export default function AccountProfileContactPage() {
     if (!token) return;
 
     setIsLoading(true);
-    try {
-      const response = await getUserProfile();
-      if (response?.status !== "success") {
-        throw new Error(response?.message || "No user profile data found");
-      }
-
-      const profile = response?.data || {};
-
-      // Extract user data, handling the specific response format
-      const userData: Partial<UserProfile> = {
-        user_id: profile?.user_id || "",
-        name: profile?.name || "",
-        email: user?.email || "",
-        date_of_birth: profile?.date_of_birth || "",
-        company_name: profile?.company_name || "",
-        phone_primary: profile?.phone_primary || "",
-        address_line1: profile?.address_line1 || "",
-        address_line2: profile?.address_line2 || "",
-        city: profile?.city || "",
-        state: profile?.state || "",
-        postal_code: profile?.postal_code || "",
-        country: profile?.country || "",
-      };
-
-      // Update personal info
-      setPersonalInfo({
-        user_id: userData.user_id?.toString() || "",
-        name: userData.name || "",
-        email: userData.email || "",
-        date_of_birth: userData.date_of_birth
-          ? formatDateForDisplay(userData.date_of_birth)
-          : "",
-        company_name: userData.company_name || "",
-      });
-
-      // Convert alpha-3 country code to alpha-2 if it exists
-      let countryValue = userData.country || "";
-      let countryObject: CountryOption | null = null;
-
-      if (countryValue && countryValue.length === 3) {
-        try {
-          // Convert alpha-3 code to alpha-2 for dropdown display
-          const alpha2Code = countries.alpha3ToAlpha2(countryValue);
-
-          if (alpha2Code) {
-            // Find country object that matches the alpha-2 code
-            const foundCountry = countryOptions.find(
-              (option) => option.value === alpha2Code
-            );
-
-            if (foundCountry) {
-              countryObject = foundCountry;
-            }
-          }
-        } catch (error) {
-          console.warn(
-            `Could not convert country code: ${countryValue}`,
-            error
-          );
+    if (user?.id) {
+      try {
+        const response = await getUserProfile({ user_id: user?.id });
+        if (response?.status !== "success") {
+          throw new Error(response?.message || "No user profile data found");
         }
-      }
 
-      // Update contact info
-      setContactInfo({
-        phone_primary: userData.phone_primary || "",
-        address_line1: userData.address_line1 || "",
-        address_line2: userData.address_line2 || "",
-        city: userData.city || "",
-        state: userData.state || "",
-        postal_code: userData.postal_code || "",
-        country: countryObject,
-      });
-    } catch (error) {
-      console.error("Error fetching user profile:", error);
-      toast.error(
-        "Could not load profile information. Please try again later."
-      );
-    } finally {
-      setIsLoading(false);
+        const profile = response?.data || {};
+
+        // Extract user data, handling the specific response format
+        const userData: Partial<UserProfile> = {
+          user_id: profile?.user_id || "",
+          name: profile?.name || "",
+          email: user?.email || "",
+          date_of_birth: profile?.date_of_birth || "",
+          company_name: profile?.company_name || "",
+          phone_primary: profile?.phone_primary || "",
+          address_line1: profile?.address_line1 || "",
+          address_line2: profile?.address_line2 || "",
+          city: profile?.city || "",
+          state: profile?.state || "",
+          postal_code: profile?.postal_code || "",
+          country: profile?.country || "",
+        };
+
+        // Update personal info
+        setPersonalInfo({
+          user_id: userData.user_id?.toString() || "",
+          name: userData.name || "",
+          email: userData.email || "",
+          date_of_birth: userData.date_of_birth
+            ? formatDateForDisplay(userData.date_of_birth)
+            : "",
+          company_name: userData.company_name || "",
+        });
+
+        // Convert alpha-3 country code to alpha-2 if it exists
+        let countryValue = userData.country || "";
+        let countryObject: CountryOption | null = null;
+
+        if (countryValue && countryValue.length === 3) {
+          try {
+            // Convert alpha-3 code to alpha-2 for dropdown display
+            const alpha2Code = countries.alpha3ToAlpha2(countryValue);
+
+            if (alpha2Code) {
+              // Find country object that matches the alpha-2 code
+              const foundCountry = countryOptions.find(
+                (option) => option.value === alpha2Code
+              );
+
+              if (foundCountry) {
+                countryObject = foundCountry;
+              }
+            }
+          } catch (error) {
+            console.warn(
+              `Could not convert country code: ${countryValue}`,
+              error
+            );
+          }
+        }
+
+        // Update contact info
+        setContactInfo({
+          phone_primary: userData.phone_primary || "",
+          address_line1: userData.address_line1 || "",
+          address_line2: userData.address_line2 || "",
+          city: userData.city || "",
+          state: userData.state || "",
+          postal_code: userData.postal_code || "",
+          country: countryObject,
+        });
+      } catch (error) {
+        console.error("Error fetching user profile:", error);
+        toast.error(
+          "Could not load profile information. Please try again later."
+        );
+      } finally {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -283,7 +290,10 @@ export default function AccountProfileContactPage() {
     }
 
     // Date of Birth validation (optional)
-    if (personalInfo.date_of_birth && !validateDate(personalInfo.date_of_birth)) {
+    if (
+      personalInfo.date_of_birth &&
+      !validateDate(personalInfo.date_of_birth)
+    ) {
       newErrors.date_of_birth = {
         error: true,
         message: "Please enter a valid date (MM/DD/YYYY)",
@@ -480,18 +490,16 @@ export default function AccountProfileContactPage() {
 
         // Prepare data for API based on the schema
         const profileData = {
-          user_id: parseInt(personalInfo.user_id) || 0,
+          user_id: personalInfo.user_id,
           name: personalInfo.name,
           email: user?.email || "",
-          date_of_birth: formattedDate,
-          company_name: personalInfo.company_name || undefined,
-          phone_primary: contactInfo.phone_primary || undefined,
-          address_line1: contactInfo.address_line1 || undefined,
-          address_line2: contactInfo.address_line2 || undefined,
-          city: contactInfo.city || undefined,
-          state: contactInfo.state || undefined,
-          postal_code: contactInfo.postal_code || undefined,
-          country: countryCode,
+          phone_primary: contactInfo.phone_primary || "",
+          address_line1: contactInfo.address_line1 || "",
+          address_line2: contactInfo.address_line2 || "",
+          city: contactInfo.city || "",
+          state: contactInfo.state || "",
+          postal_code: contactInfo.postal_code || "",
+          country: countryCode || "",
         };
         // Send data to API
         const response = await updateUserProfile(profileData);
@@ -546,7 +554,7 @@ export default function AccountProfileContactPage() {
   // Function to handle phone number input - only allow digits and limit to 15 characters
   const handlePhoneNumberChange = (value: string) => {
     // Filter out non-numeric characters
-    const numericValue = value.replace(/\D/g, '');
+    const numericValue = value.replace(/\D/g, "");
 
     // Limit to 15 digits
     const limitedValue = numericValue.slice(0, 15);
@@ -694,9 +702,13 @@ export default function AccountProfileContactPage() {
                     company_name: value,
                   })
                 }
-                onBlur={() => handleBlur("company_name", personalInfo.company_name)}
+                onBlur={() =>
+                  handleBlur("company_name", personalInfo.company_name)
+                }
                 error={touched.company_name && errors.company_name.error}
-                helperText={touched.company_name ? errors.company_name.message : ""}
+                helperText={
+                  touched.company_name ? errors.company_name.message : ""
+                }
                 required
               />
             </div>
@@ -843,8 +855,8 @@ export default function AccountProfileContactPage() {
                         backgroundColor: state.isSelected
                           ? "#EFF6FF"
                           : state.isFocused
-                            ? "#F9FAFB"
-                            : "white",
+                          ? "#F9FAFB"
+                          : "white",
                         color: state.isSelected ? "#1E40AF" : "#4B5563",
                         "&:active": {
                           backgroundColor: "#EFF6FF",

@@ -20,8 +20,8 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
-import { getUser, updateUser } from "@/app/api/user";
-import { changePassword } from "@/app/api/auth";
+import { getUserProfile, updateUserProfile } from "@/app/api/user/profile";
+import { changePassword } from "@/app/api/auth/change-password";
 
 const initialProfile = {
   name: "",
@@ -93,9 +93,7 @@ export default function UserSettingsPage() {
     const fetchData = async () => {
       setLoading(true);
       try {
-        if (user?.id) {
-          await fetchUser(user.id);
-        }
+        await fetchUser();
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -105,12 +103,14 @@ export default function UserSettingsPage() {
     fetchData();
   }, [user]);
 
-  const fetchUser = async (userId: string) => {
-    try {
-      const responseData = await getUser({ user_id: userId });
-      setProfile(responseData);
-    } catch (err: any) {
-      toast.error(err?.message || "Failed to fetch user");
+  const fetchUser = async () => {
+    if (user?.id) {
+      try {
+        const responseData = await getUserProfile({ user_id: user?.id });
+        setProfile(responseData);
+      } catch (err: any) {
+        toast.error(err?.message || "Failed to fetch user");
+      }
     }
   };
 
@@ -170,7 +170,7 @@ export default function UserSettingsPage() {
     try {
       setIsProfileUpdating(true);
       if (user?.id) {
-        await updateUser({
+        await updateUserProfile({
           user_id: user?.id,
           name: data.name,
           email: data.email,
@@ -200,7 +200,6 @@ export default function UserSettingsPage() {
         await changePassword({
           current_password: currentPassword,
           new_password: newPassword,
-          user_id: user?.id,
         });
         toast.success("Password updated successfully");
       } catch (err: any) {

@@ -23,8 +23,8 @@ export default function OAuthGoogleCallbackPage() {
       requestSentRef.current = true;
 
       try {
-        const code = searchParams.get("code");
-        const state = searchParams.get("state");
+        const code = searchParams?.get("code");
+        const state = searchParams?.get("state");
 
         if (!code || !state) {
           toast.error("Invalid oauth callback link");
@@ -35,7 +35,7 @@ export default function OAuthGoogleCallbackPage() {
         // Process the OAuth callback
         const responseData = await handleGoogleOAuthCallback({
           code: code,
-          state: state
+          state: state,
         });
 
         if (responseData.status === "success") {
@@ -62,7 +62,9 @@ export default function OAuthGoogleCallbackPage() {
 
           if (success) {
             router.push("/");
-            toast.success(responseData.message || "Successfully authenticated with Google");
+            toast.success(
+              responseData.message || "Successfully authenticated with Google"
+            );
           } else {
             router.push("/");
             toast.error("Failed to process authentication data");
@@ -79,9 +81,9 @@ export default function OAuthGoogleCallbackPage() {
         setIsVerifying(false);
       }
     }
-    
+
     OAuthCallback();
-    
+
     // Add cleanup function
     return () => {
       // This ensures cleanup happens correctly
