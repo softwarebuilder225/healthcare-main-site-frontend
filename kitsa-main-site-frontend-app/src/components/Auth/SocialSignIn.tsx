@@ -10,7 +10,7 @@ const SocialSignIn = () => {
   const [loading, setLoading] = useState<boolean>(false);
 
   // Get the redirect path from the URL if it exists
-  const redirectPath = searchParams.get("redirect") || window.location.pathname;
+  const redirectPath = searchParams?.get("redirect") || window.location.pathname;
 
   const NEXTAUTH_URL = process.env.NEXT_PUBLIC_NEXTAUTH_URL;
 

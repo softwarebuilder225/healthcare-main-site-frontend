@@ -323,7 +323,6 @@ const createPopupContent = (
     .filter(Boolean)
     .join(", ");
   const siteId = feature.properties.i || "unknown";
-  console.log('DDDDDDDDDDDDDDDDDDD', feature.properties)
 
   // Use Profile ID (k) if available, otherwise fall back to internal ID (i)
   const profileId = feature.properties.p || siteId;

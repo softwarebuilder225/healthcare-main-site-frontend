@@ -31,7 +31,7 @@ const Header: React.FC = () => {
 
   // **** Authorization Temporary Logic for Site Agent ****
   // AuthorizedDemoUsers are having these email (rohit@kitsa.com, ajay@kitsa.com, rohit.banga@gmail.com, ajay@nyamati.org, ajay.nyamati@gmail.com)
-  const isAuthorizedDemoUser = isAuthenticated && (user?.email === "rohit@kitsa.com" || user?.email === "ajay@kitsa.com" || user?.email === "rohit.banga@gmail.com" || user?.email === "ajay@nyamati.org" || user?.email === "ajay.nyamati@gmail.com" || user?.email === "fulai+1@kitsa.ai");
+  const isAuthorizedDemoUser = isAuthenticated && (user?.email === "rohit@kitsa.com" || user?.email === "ajay@kitsa.com" || user?.email === "rohit.banga@gmail.com" || user?.email === "ajay@nyamati.org" || user?.email === "ajay.nyamati@gmail.com" || user?.email === "fulai@kitsa.ai");
   const filteredSiteFinderHeaderMenuData = isAuthorizedDemoUser
     ? siteFinderHeaderMenuData
     : siteFinderHeaderMenuData.filter(item => item.id !== "site-agent");
@@ -60,7 +60,7 @@ const Header: React.FC = () => {
   const isSiteFinder = pathname === "/sites";
   const isSiteAgent = pathname === "/site-agent";
   const isSavedSites = pathname === "/saved-sites";
-  const isAccountSettings = pathname.includes("account-settings");
+  const isAccountSettings = pathname?.includes("account-settings");
 
   const handleClickSiteFinder = () => {
     if (navbarOpen) {
