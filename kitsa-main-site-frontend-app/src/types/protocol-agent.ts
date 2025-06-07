@@ -55,4 +55,6 @@ export type ConversationStep =
   | "waiting_for_confirmation"
   | "generating_protocol"
   | "protocol_ready"
-  | "completed";
+  | "completed"
+  | "workflow_stopped"
+  | "processing";

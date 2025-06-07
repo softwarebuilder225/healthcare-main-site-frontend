@@ -42,10 +42,10 @@ const useAuthorizationFilter = (isAuthenticated: boolean, userEmail?: string) =>
     return {
       filteredSiteFinderHeaderMenuData: isAuthorizedDemoUser
         ? siteFinderHeaderMenuData
-        : siteFinderHeaderMenuData.filter(item => item.id !== "site-agent" && item.id !== "protocol-finder"),
+        : siteFinderHeaderMenuData.filter(item => item.id !== "site-agent" && item.id !== "protocol-agent"),
       filteredHeaderAuthMenuData: isAuthorizedDemoUser
         ? headerAuthMenuData
-        : headerAuthMenuData.filter(item => item.id !== "site-agent" && item.id !== "protocol-finder")
+        : headerAuthMenuData.filter(item => item.id !== "site-agent" && item.id !== "protocol-agent")
     };
   }, [isAuthenticated, userEmail]);
 };
@@ -54,7 +54,7 @@ const usePageDetection = (pathname: string | null) => {
   return useMemo(() => ({
     isSiteFinder: pathname === "/sites",
     isSiteAgent: pathname === "/site-agent",
-    isProtocolFinder: pathname === "/protocol-finder",
+    isProtocolAgent: pathname === "/protocol-agent",
     isSavedSites: pathname === "/saved-sites",
     isAccountSettings: pathname ? pathname.includes("account-settings") : false
   }), [pathname]);
@@ -153,7 +153,7 @@ const Header: React.FC = () => {
             <div className="items-center gap-8 hidden md:flex">
               <Logo />
               <div className="flex items-center gap-3">
-                {!pageDetection.isSiteFinder && !pageDetection.isSavedSites && !pageDetection.isSiteAgent && !pageDetection.isProtocolFinder ? (
+                {!pageDetection.isSiteFinder && !pageDetection.isSavedSites && !pageDetection.isSiteAgent && !pageDetection.isProtocolAgent ? (
                   <CustomButton
                     name="Site Finder"
                     onClick={handleClickSiteFinder}
@@ -171,7 +171,7 @@ const Header: React.FC = () => {
             <div className="flex items-center">
               <div className="hidden md:flex items-center gap-6">
                 <nav className="flex items-center gap-3">
-                  {pageDetection.isSiteFinder || pageDetection.isSavedSites || pageDetection.isSiteAgent ? (
+                  {pageDetection.isSiteFinder || pageDetection.isSavedSites || pageDetection.isSiteAgent || !pageDetection.isProtocolAgent ? (
                     <a href="/" className="text-gray-800 hover:text-blue-600">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"

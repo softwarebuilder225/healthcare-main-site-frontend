@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ChatMessage, ConversationStep, ResponseItem } from "@/types/protocol-finder";
+import { ChatMessage, ConversationStep, ResponseItem } from "@/types/protocol-agent";
 import RequireAuth from "@/components/Contexts/RequireAuth";
 import { useAuth } from "@/components/Contexts/AuthContext";
 import { useState, useRef, useEffect } from "react";
@@ -24,10 +24,10 @@ export default function ProtocolWritingAgentPage() {
         query: "",
         response: [
           "Hello! I'm your Protocol Writing Agent. I'm here to help you create a Study Protocol for your clinical trial.",
-          "If you've already run a Protocol Feasibility analysis on Kitsa, please enter the Trial ID. Otherwise, just type \"No\".",
+          "If you've already run a Protocol Feasibility analysis on Kitsa, please enter the Trial ID.",
           {
             type: "suggestion",
-            suggestions: ["No"]
+            suggestions: ["NCT02760030", "Did not run"]
           }
         ],
         isUser: false,
@@ -122,18 +122,19 @@ export default function ProtocolWritingAgentPage() {
 
     switch (conversationStep) {
       case "waiting_for_trial_id":
-        if (userQuery.toLowerCase() === "no") {
+        if (userQuery.toLowerCase() === "no" || userQuery === "Did not run") {
           agentMessage = {
             query: "",
             response: [
-              "I understand you don't have a previous feasibility analysis. I can help you create a protocol from scratch.",
-              "Would you like to start with a specific therapeutic area or condition?"
+              "I understand you haven't run a Protocol Feasibility analysis yet.",
+              "To create a comprehensive Study Protocol, I recommend running a Protocol Feasibility analysis first. This will provide the necessary foundation for generating an accurate protocol.",
+              "Please run a Protocol Feasibility analysis and return with the Trial ID when ready."
             ],
             isUser: false,
             timestamp: new Date(),
             showTyping: true
           };
-          setConversationStep("completed");
+          setConversationStep("workflow_stopped");
         } else {
           // Assume it's a trial ID
           setSelectedTrialId(userQuery);
@@ -152,6 +153,41 @@ export default function ProtocolWritingAgentPage() {
             showTyping: true
           };
           setConversationStep("waiting_for_scenario");
+        }
+        setChatHistory(prev => [...prev, agentMessage]);
+        break;
+
+      case "workflow_stopped":
+        // Check if user provided a trial ID (assuming trial IDs start with "NCT" or are alphanumeric)
+        if (userQuery.trim().length > 0 && (userQuery.startsWith("NCT") || /^[A-Za-z0-9]+$/.test(userQuery.trim()))) {
+          // Treat as trial ID and proceed with workflow
+          setSelectedTrialId(userQuery);
+          agentMessage = {
+            query: "",
+            response: [
+              `Thank you. Let me retrieve information for Trial ID ${userQuery}.`,
+              "I found the trial. Please select the scenario you'd like to generate the protocol for:",
+              {
+                type: "scenario_options",
+                options: ["1", "2", "3"]
+              }
+            ],
+            isUser: false,
+            timestamp: new Date(),
+            showTyping: true
+          };
+          setConversationStep("waiting_for_scenario");
+        } else {
+          // Still no valid trial ID provided
+          agentMessage = {
+            query: "",
+            response: [
+              "Please complete a Protocol Feasibility analysis first, then return with your Trial ID to generate a Study Protocol."
+            ],
+            isUser: false,
+            timestamp: new Date(),
+            showTyping: true
+          };
         }
         setChatHistory(prev => [...prev, agentMessage]);
         break;
@@ -237,22 +273,49 @@ export default function ProtocolWritingAgentPage() {
 
       case "waiting_for_confirmation":
         if (userQuery.toLowerCase() === "no") {
+          // Start processing - single message that will be updated
           agentMessage = {
             query: "",
             response: [
-              "Thank you for confirming. Generating your protocol now...",
+              "Thank you for confirming. I'll now generate your comprehensive Study Protocol document.",
               {
-                type: "document",
-                fileName: `${selectedTrialId} - Study Protocol.docx`,
-                fileSize: "3.2 MB"
-              },
-              "If you'd like to revise any section, regenerate a specific part, or understand the rationale behind the content, just let me know."
+                type: "loading",
+                message: "Generating your protocol now..."
+              }
             ],
             isUser: false,
             timestamp: new Date(),
             showTyping: true
           };
-          setConversationStep("protocol_ready");
+
+          setChatHistory(prev => [...prev, agentMessage]);
+          setConversationStep("processing");
+
+          // Simulate processing time and then update the same message
+          setTimeout(() => {
+            setChatHistory(prev => {
+              const updatedHistory = [...prev];
+              const lastMessageIndex = updatedHistory.length - 1;
+
+              // Update the last message to replace loading with document
+              updatedHistory[lastMessageIndex] = {
+                ...updatedHistory[lastMessageIndex],
+                response: [
+                  "Thank you for confirming. I'll now generate your comprehensive Study Protocol document.",
+                  "Excellent! I've generated your complete Study Protocol document based on your trial information and requirements.",
+                  {
+                    type: "document",
+                    fileName: `${selectedTrialId} - Study Protocol.docx`,
+                    fileSize: "3.2 MB"
+                  },
+                  "If you'd like to revise any section, regenerate a specific part, or understand the rationale behind the content, just let me know."
+                ],
+                showTyping: false // Don't animate this update
+              };
+              return updatedHistory;
+            });
+            setConversationStep("protocol_ready");
+          }, 6000);
         } else {
           agentMessage = {
             query: "",
@@ -263,9 +326,9 @@ export default function ProtocolWritingAgentPage() {
             timestamp: new Date(),
             showTyping: true
           };
+          setChatHistory(prev => [...prev, agentMessage]);
           setConversationStep("waiting_for_confirmation");
         }
-        setChatHistory(prev => [...prev, agentMessage]);
         break;
 
       default:
@@ -388,10 +451,6 @@ export default function ProtocolWritingAgentPage() {
       case "trial_info":
         return (
           <div key={index} className="mt-4 bg-gray-50 border border-gray-200 rounded-lg p-4">
-            <div className="border-b border-gray-300 pb-4 mb-4">
-              <h3 className="text-lg font-bold text-gray-900">##########################################</h3>
-            </div>
-
             <div className="space-y-4">
               <div>
                 <strong>Trial:</strong> {item.trialId}<br />
@@ -449,10 +508,6 @@ export default function ProtocolWritingAgentPage() {
                   {item.relevantTrials.join(', ')}
                 </div>
               </div>
-            </div>
-
-            <div className="border-t border-gray-300 pt-4 mt-4">
-              <h3 className="text-lg font-bold text-gray-900">##########################################</h3>
             </div>
           </div>
         );
@@ -528,7 +583,7 @@ export default function ProtocolWritingAgentPage() {
         {/* Sticky header */}
         <div className="sticky top-0 z-10 bg-white py-2">
           <h1 className="text-xl md:text-h4 text-secondary-900 font-semibold">
-            Protocol Writing Agent
+            Protocol Agent
           </h1>
         </div>
 

@@ -34,12 +34,12 @@ export const siteFinderHeaderMenuData: HeaderItem[] = [
   { label: "Site Finder", href: "/sites", id: "site-finder", path: "/sites" },
   { label: "Saved Sites", href: "/saved-sites", id: "saved-sites", path: "/saved-sites" },
   { label: "Site Agent", href: "/site-agent", id: "site-agent", path: "/site-agent" },
-  { label: "Protocol Finder", href: "/protocol-finder", id: "protocol-finder", path: "/protocol-finder" },
+  { label: "Protocol Agent", href: "/protocol-agent", id: "protocol-agent", path: "/protocol-agent" },
 ];
 
 export const headerAuthMenuData: HeaderItem[] = [
   { label: "Saved Sites", href: "/saved-sites", id: "saved-sites", path: "/saved-sites" },
   { label: "Site Agent", href: "/site-agent", id: "site-agent", path: "/site-agent" },
-  { label: "Protocol Finder", href: "/protocol-finder", id: "protocol-finder", path: "/protocol-finder" },
+  { label: "Protocol Agent", href: "/protocol-agent", id: "protocol-agent", path: "/protocol-agent" },
   { label: "Account Settings", href: "/account-settings", id: "account-settings", path: "/account-settings" },
 ];
