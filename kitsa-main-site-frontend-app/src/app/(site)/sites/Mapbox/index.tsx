@@ -888,7 +888,7 @@ const Mapbox = ({
   // Listen for set-map-location events from URL params
   useEffect(() => {
     const handleSetMapLocation = (event: CustomEvent) => {
-      const { lng, lat, zoom } = event.detail;
+      const { lng, lat, zoom = 8 } = event.detail;
 
       if (!mapRef.current || !mapLoaded) {
         console.log("Map not ready yet, will handle location when loaded");
@@ -909,7 +909,7 @@ const Mapbox = ({
         // Fly to the location
         mapRef.current.flyTo({
           center: [lng, lat],
-          zoom: zoom || 12,
+          zoom: zoom || 8,
           essential: true
         });
 

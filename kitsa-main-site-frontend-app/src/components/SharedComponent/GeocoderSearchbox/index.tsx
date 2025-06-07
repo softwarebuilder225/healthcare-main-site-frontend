@@ -136,7 +136,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
     const [lng, lat] = result.geometry.coordinates;
     if (lng && lat) {
       if (pathname === "/") {
-        router.push(`/map?lng=${lng}&lat=${lat}&zoom=8`);
+        router.push(`/sites?lng=${lng}&lat=${lat}&zoom=8`);
         return;
       } else {
         window.dispatchEvent(new CustomEvent('set-map-location', {
