@@ -4,71 +4,7 @@ import RequireAuth from "@/components/Contexts/RequireAuth";
 import { useAuth } from "@/components/Contexts/AuthContext";
 import { useState, useRef, useEffect } from "react";
 import { TypeAnimation } from 'react-type-animation';
-
-// Define the data structure types
-interface ListItem {
-  name: string;
-  description: string;
-}
-
-interface SiteItem {
-  name: string;
-  address: string;
-  activeTrials: number;
-  pastTrials: number;
-  profileId: string;
-}
-
-interface FileUploadResponse {
-  type: "file_upload";
-}
-
-interface SiteListResponse {
-  type: "site_list";
-  sites: SiteItem[];
-}
-
-interface ListResponse {
-  type: "list";
-  items: ListItem[];
-}
-
-interface LoadingResponse {
-  type: "loading";
-  message: string;
-}
-
-interface DocumentResponse {
-  type: "document";
-  fileName: string;
-  fileSize: string;
-}
-
-interface SuggestionResponse {
-  type: "suggestion";
-  suggestions: string[];
-}
-
-type ResponseItem = string | ListResponse | FileUploadResponse | SiteListResponse | LoadingResponse | DocumentResponse | SuggestionResponse;
-
-interface ChatMessage {
-  query: string;
-  response: ResponseItem[];
-  isUser: boolean;
-  timestamp: Date;
-  showTyping?: boolean; // Flag to control when to show typing animation
-}
-
-type ConversationStep =
-  | "initial"
-  | "waiting_for_file"
-  | "waiting_for_demographic"
-  | "processing"
-  | "document_ready"
-  | "waiting_for_download"
-  | "waiting_for_sites_confirmation"
-  | "showing_sites"
-  | "completed";
+import { ChatMessage, ConversationStep, ResponseItem } from "@/types/site-agent";
 
 export default function SiteAgentPage() {
   const { isAuthenticated, user } = useAuth();

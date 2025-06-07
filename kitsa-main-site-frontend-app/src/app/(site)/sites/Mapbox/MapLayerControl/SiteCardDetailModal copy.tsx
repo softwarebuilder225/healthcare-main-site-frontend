@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from "react";
 import HeaderLink from "@/components/Layout/Header/Navigation/HeaderLink";
 import ChipItems from "@/components/SharedComponent/ChipItems";
 import Table from "@/components/SharedComponent/Table";
-import { HeaderItem } from "@/types/menu";
+import { HeaderItem } from "@/types/header-menu";
 import { ColumnDef } from "@tanstack/react-table";
 import Slider from "react-slick";
 import type { Settings } from "react-slick";
