@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { HeaderItem } from "@/types/menu";
+import { HeaderItem } from "@/types/header-menu";
 
 interface MobileHeaderLinkProps {
   item: HeaderItem;

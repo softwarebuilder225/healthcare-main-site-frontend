@@ -6,7 +6,7 @@ import ChipItems from "@/components/SharedComponent/ChipItems";
 import CustomBox from "@/components/SharedComponent/CustomBox";
 import { getSiteDetails } from "@/app/api/site/detail";
 import { SiteCardDetailModalProps } from "@/types/sites/details";
-import { HeaderItem } from "@/types/menu";
+import { HeaderItem } from "@/types/header-menu";
 import { Icon } from "@iconify/react";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
