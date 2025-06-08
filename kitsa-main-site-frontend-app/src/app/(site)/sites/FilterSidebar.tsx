@@ -148,10 +148,15 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               </div>
             </div> */}
             <div className="mb-6">
-              <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
+              <label
+                htmlFor="condition-input"
+                className="block text-sm font-medium text-[#1F4BA4] mb-2"
+              >
                 Condition
               </label>
               <input
+                id="condition-input"
+                name="condition"
                 type="text"
                 placeholder="e.g. Breast Cancer, Diabetes"
                 value={selectedCondition}
@@ -181,10 +186,15 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               </div>
             </div> */}
             <div className="mb-6">
-              <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
+              <label
+                htmlFor="sponsor-input"
+                className="block text-sm font-medium text-[#1F4BA4] mb-2"
+              >
                 Sponsor
               </label>
               <input
+                id="sponsor-input"
+                name="sponsor"
                 type="text"
                 placeholder="e.g. Pfizer, Moderna"
                 value={selectedSponsor}
@@ -194,10 +204,15 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
             </div>
 
             <div className="mb-6">
-              <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
+              <label
+                htmlFor="facility-name-input"
+                className="block text-sm font-medium text-[#1F4BA4] mb-2"
+              >
                 Facility Name
               </label>
               <input
+                id="facility-name-input"
+                name="facilityName"
                 type="text"
                 placeholder="Enter Facility Name"
                 value={selectedFacilityName}
@@ -207,10 +222,15 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
             </div>
 
             <div className="mb-6">
-              <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
+              <label
+                htmlFor="nct-id-input"
+                className="block text-sm font-medium text-[#1F4BA4] mb-2"
+              >
                 NCT ID
               </label>
               <input
+                id="nct-id-input"
+                name="nctID"
                 type="text"
                 placeholder="Enter NCT ID"
                 value={selectedNctID}
@@ -348,7 +368,10 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
             </div>
 
             <div className="py-1 mb-2">
-              <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2">
+              <label
+                htmlFor="location-input"
+                className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2"
+              >
                 {selectedLocationType === "city"
                   ? "Enter city name"
                   : selectedLocationType === "state"
@@ -356,6 +379,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   : "Enter ZIP code"}
               </label>
               <input
+                id="location-input"
                 type="text"
                 value={selectedLocationValue}
                 onChange={(e) => onLocationValueChange?.(e.target.value)}

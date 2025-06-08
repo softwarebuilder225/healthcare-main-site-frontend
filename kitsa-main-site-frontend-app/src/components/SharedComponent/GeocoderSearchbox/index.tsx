@@ -1,8 +1,17 @@
-import React, { useState, useEffect, useRef, KeyboardEvent, ChangeEvent } from 'react';
-import { Search, X } from 'lucide-react';
-import { GeocoderSearchboxProps, GeocodingFeature, GeocodingResponse } from '@/types/geocoder';
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  KeyboardEvent,
+  ChangeEvent,
+} from "react";
+import { Search, X } from "lucide-react";
+import {
+  GeocoderSearchboxProps,
+  GeocodingFeature,
+  GeocodingResponse,
+} from "@/types/geocoder";
 import { usePathname, useRouter } from "next/navigation";
-
 
 const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
   onSelect,
@@ -12,14 +21,19 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
   debounceMs = 300,
   limit = 5,
   types = ["place", "locality", "neighborhood"],
-  country = null
+  country = null,
 }) => {
   const router = useRouter();
   const pathname = usePathname();
 
+  // Generate a unique ID for this instance
+  const uniqueId = useRef(
+    `geocoder-search-${Math.random().toString(36).substr(2, 9)}`
+  );
+
   const accessToken: string = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || "";
 
-  const [query, setQuery] = useState<string>('');
+  const [query, setQuery] = useState<string>("");
   const [results, setResults] = useState<GeocodingFeature[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -35,18 +49,21 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
   // Handle click outside to close dropdown
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
         setIsOpen(false);
         setSelectedIndex(-1);
       }
     };
 
     if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener("mousedown", handleClickOutside);
     }
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isOpen]);
 
@@ -75,7 +92,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
 
   const searchLocations = async (searchQuery: string): Promise<void> => {
     if (!accessToken) {
-      setError('Mapbox access token is required');
+      setError("Mapbox access token is required");
       return;
     }
 
@@ -93,11 +110,11 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
         q: searchQuery,
         access_token: accessToken,
         limit: limit.toString(),
-        types: types.join(',')
+        types: types.join(","),
       });
 
       if (country) {
-        params.append('country', country);
+        params.append("country", country);
       }
 
       const response = await fetch(
@@ -114,7 +131,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
       setIsOpen(true);
       setSelectedIndex(-1);
     } catch (err) {
-      if (err instanceof Error && err.name !== 'AbortError') {
+      if (err instanceof Error && err.name !== "AbortError") {
         setError(err.message);
         setResults([]);
       }
@@ -139,13 +156,15 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
         router.push(`/sites?lng=${lng}&lat=${lat}&zoom=8`);
         return;
       } else {
-        window.dispatchEvent(new CustomEvent('set-map-location', {
-          detail: {
-            lng: parseFloat(lng.toString()),
-            lat: parseFloat(lat.toString()),
-            zoom: 8
-          }
-        }));
+        window.dispatchEvent(
+          new CustomEvent("set-map-location", {
+            detail: {
+              lng: parseFloat(lng.toString()),
+              lat: parseFloat(lat.toString()),
+              zoom: 8,
+            },
+          })
+        );
         onSelect?.(result);
       }
     }
@@ -155,23 +174,23 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
     if (!isOpen || results.length === 0) return;
 
     switch (e.key) {
-      case 'ArrowDown':
+      case "ArrowDown":
         e.preventDefault();
-        setSelectedIndex(prev =>
+        setSelectedIndex((prev) =>
           prev < results.length - 1 ? prev + 1 : prev
         );
         break;
-      case 'ArrowUp':
+      case "ArrowUp":
         e.preventDefault();
-        setSelectedIndex(prev => prev > 0 ? prev - 1 : -1);
+        setSelectedIndex((prev) => (prev > 0 ? prev - 1 : -1));
         break;
-      case 'Enter':
+      case "Enter":
         e.preventDefault();
         if (selectedIndex >= 0) {
           handleResultSelect(results[selectedIndex]);
         }
         break;
-      case 'Escape':
+      case "Escape":
         setIsOpen(false);
         setSelectedIndex(-1);
         break;
@@ -179,7 +198,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
   };
 
   const clearSearch = (): void => {
-    setQuery('');
+    setQuery("");
     setResults([]);
     setIsOpen(false);
     setSelectedIndex(-1);
@@ -187,8 +206,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
     inputRef.current?.focus();
   };
 
-
-  const [view, setView] = useState<'map' | 'list'>('map');
+  const [view, setView] = useState<"map" | "list">("map");
   // Add or update this useEffect to handle toggling between map and list views
   useEffect(() => {
     const handleToggleMapList = (event: CustomEvent) => {
@@ -196,117 +214,132 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
       setView(view);
     };
 
-    window.addEventListener('toggle-map-list-view', handleToggleMapList as EventListener);
+    window.addEventListener(
+      "toggle-map-list-view",
+      handleToggleMapList as EventListener
+    );
 
     return () => {
-      window.removeEventListener('toggle-map-list-view', handleToggleMapList as EventListener);
+      window.removeEventListener(
+        "toggle-map-list-view",
+        handleToggleMapList as EventListener
+      );
     };
   }, []);
 
+  return view === "map" || pathname === "/" ? (
+    <div
+      ref={containerRef}
+      className={`relative geocoder-container ${
+        className ? ` ${className}` : "w-[244px]"
+      }`}
+    >
+      <style jsx>{`
+        .geocoder-input {
+          width: 100%;
+        }
+        .geocoder-input::placeholder {
+          color: #8fa0c1;
+          opacity: 0.8;
+        }
+      `}</style>
+      {/* Search Input */}
+      <div className="relative">
+        <input
+          ref={inputRef}
+          id={uniqueId.current}
+          name={`geocoderSearch-${uniqueId.current}`}
+          type="text"
+          value={query}
+          onChange={handleInputChange}
+          onKeyDown={handleKeyDown}
+          onFocus={() => {
+            if (results.length > 0) setIsOpen(true);
+          }}
+          placeholder={placeholder}
+          className="geocoder-input rounded-full focus:outline-none focus:border-transparent"
+          style={{
+            height: "40px",
+            paddingLeft: "16px",
+            paddingRight: query ? "48px" : "48px", // Account for icons
+            border: "1px solid #DDDDDD",
+            fontFamily: "Inter",
+            fontWeight: 400,
+            fontSize: "14px",
+            lineHeight: "100%",
+            letterSpacing: "0%",
+            color: "#8FA0C1",
+            ...style,
+          }}
+        />
 
-  return (
-    (view === "map" || pathname === "/") ? (
-      <div ref={containerRef} className={`relative geocoder-container ${className ? ` ${className}` : 'w-[244px]'}`}>
-        <style jsx>{`
-          .geocoder-input {
-            width: 100%;
-          }
-          .geocoder-input::placeholder {
-            color: #8FA0C1;
-            opacity: 0.8;
-          }
-        `}</style>
-        {/* Search Input */}
-        <div className="relative">
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={handleInputChange}
-            onKeyDown={handleKeyDown}
-            onFocus={() => {
-              if (results.length > 0) setIsOpen(true);
-            }}
-            placeholder={placeholder}
-            className="geocoder-input rounded-full focus:outline-none focus:border-transparent"
-            style={{
-              height: "40px",
-              paddingLeft: "16px",
-              paddingRight: query ? "48px" : "48px", // Account for icons
-              border: "1px solid #DDDDDD",
-              fontFamily: "Inter",
-              fontWeight: 400,
-              fontSize: "14px",
-              lineHeight: "100%",
-              letterSpacing: "0%",
-              color: "#8FA0C1",
-              ...style,
-            }}
-          />
-
-          {/* Icons */}
-          <div className="absolute inset-y-0 right-0 flex items-center pr-4 z-10">
-            {isLoading && (
-              <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2" />
-            )}
-            {query && !isLoading && (
-              <button
-                onClick={clearSearch}
-                className="mr-2 p-1 hover:bg-white hover:bg-opacity-20 rounded-full transition-colors"
-                type="button"
-              >
-                <X size={14} color="#4B679F" />
-              </button>
-            )}
-            <Search size={16} color="#4B679F" />
-          </div>
+        {/* Icons */}
+        <div className="absolute inset-y-0 right-0 flex items-center pr-4 z-10">
+          {isLoading && (
+            <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2" />
+          )}
+          {query && !isLoading && (
+            <button
+              onClick={clearSearch}
+              className="mr-2 p-1 hover:bg-white hover:bg-opacity-20 rounded-full transition-colors"
+              type="button"
+            >
+              <X size={14} color="#4B679F" />
+            </button>
+          )}
+          <Search size={16} color="#4B679F" />
         </div>
+      </div>
 
-        {/* Error Display */}
-        {error && (
-          <div className="absolute top-full left-0 right-0 mt-1 p-3 bg-red-50 border border-red-200 rounded-2xl text-red-700 text-sm z-50">
-            {error}
-          </div>
-        )}
+      {/* Error Display */}
+      {error && (
+        <div className="absolute top-full left-0 right-0 mt-1 p-3 bg-red-50 border border-red-200 rounded-2xl text-red-700 text-sm z-50">
+          {error}
+        </div>
+      )}
 
-        {/* Results Dropdown */}
-        {isOpen && results.length > 0 && (
-          <div
-            ref={resultsRef}
-            className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg max-h-120 overflow-y-auto z-50"
-          >
-            {results.map((result, index) => (
-              <div
-                key={result.id}
-                onClick={() => handleResultSelect(result)}
-                className={`flex items-center px-3 py-2 cursor-pointer transition-colors ${index === selectedIndex
-                  ? 'bg-blue-50 border-l-4 border-blue-500'
-                  : 'hover:bg-gray-50'
-                  }`}
-              >
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium text-gray-900 truncate">
-                    {result.properties.name}
-                  </div>
-                  <div className="text-sm text-gray-500 truncate">
-                    {result.properties.place_formatted}
-                  </div>
+      {/* Results Dropdown */}
+      {isOpen && results.length > 0 && (
+        <div
+          ref={resultsRef}
+          className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg max-h-120 overflow-y-auto z-50"
+        >
+          {results.map((result, index) => (
+            <div
+              key={result.id}
+              onClick={() => handleResultSelect(result)}
+              className={`flex items-center px-3 py-2 cursor-pointer transition-colors ${
+                index === selectedIndex
+                  ? "bg-blue-50 border-l-4 border-blue-500"
+                  : "hover:bg-gray-50"
+              }`}
+            >
+              <div className="flex-1 min-w-0">
+                <div className="font-medium text-gray-900 truncate">
+                  {result.properties.name}
+                </div>
+                <div className="text-sm text-gray-500 truncate">
+                  {result.properties.place_formatted}
                 </div>
               </div>
-            ))}
-          </div>
-        )}
+            </div>
+          ))}
+        </div>
+      )}
 
-        {/* No results message */}
-        {isOpen && query.length >= 2 && results.length === 0 && !isLoading && !error && (
+      {/* No results message */}
+      {isOpen &&
+        query.length >= 2 &&
+        results.length === 0 &&
+        !isLoading &&
+        !error && (
           <div className="absolute top-full left-0 right-0 mt-1 p-3 bg-white border border-gray-200 rounded-lg shadow-lg text-gray-500 text-sm z-50">
             No locations found for "{query}"
           </div>
         )}
-      </div>
-    ) : (
-      <div></div>
-    )
+    </div>
+  ) : (
+    <div></div>
   );
 };
 

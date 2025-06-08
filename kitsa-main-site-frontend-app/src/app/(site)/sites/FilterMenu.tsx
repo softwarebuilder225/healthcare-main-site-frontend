@@ -6,7 +6,11 @@ import { createPortal } from "react-dom";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import Select from "react-select";
 import GeocoderSearchbox from "@/components/SharedComponent/GeocoderSearchbox";
-import { Layer, SelectOption, FilterMenuProps } from "@/types/sites/site-finder";
+import {
+  Layer,
+  SelectOption,
+  FilterMenuProps,
+} from "@/types/sites/site-finder";
 
 const FilterMenu = ({
   mapLoaded = false,
@@ -30,7 +34,7 @@ const FilterMenu = ({
   // State to track filter panel visibility
   const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
 
-  const [currentView, setCurrentView] = useState<'map' | 'list'>('map');
+  const [currentView, setCurrentView] = useState<"map" | "list">("map");
 
   // References for click-outside detection
   const filterDropdownRef = useRef<HTMLDivElement>(null);
@@ -78,8 +82,8 @@ const FilterMenu = ({
       backgroundColor: state.isSelected
         ? "#EFF6FF"
         : state.isFocused
-          ? "#F9FAFB"
-          : "white",
+        ? "#F9FAFB"
+        : "white",
       color: state.isSelected ? "#1E40AF" : "#4B5563",
       "&:active": {
         backgroundColor: "#EFF6FF",
@@ -105,12 +109,14 @@ const FilterMenu = ({
   };
 
   // Handle toggle between map and list views
-  const handleToggleView = (view: 'map' | 'list') => {
+  const handleToggleView = (view: "map" | "list") => {
     setCurrentView?.(view);
 
-    window.dispatchEvent(new CustomEvent('toggle-map-list-view', {
-      detail: { view }
-    }));
+    window.dispatchEvent(
+      new CustomEvent("toggle-map-list-view", {
+        detail: { view },
+      })
+    );
   };
 
   // Handle filter toggle
@@ -120,7 +126,7 @@ const FilterMenu = ({
 
     // Only call setOpenFilterSidebar if it exists
     if (setOpenFilterSidebar) {
-      setOpenFilterSidebar(prev => !prev);
+      setOpenFilterSidebar((prev) => !prev);
     }
   };
 
@@ -188,7 +194,9 @@ const FilterMenu = ({
         }
       } catch (error) {
         console.warn(
-          `Error change cancer layer visibility: ${error instanceof Error ? error.message : "Unknown error"}`
+          `Error change cancer layer visibility: ${
+            error instanceof Error ? error.message : "Unknown error"
+          }`
         );
       }
     });
@@ -215,7 +223,13 @@ const FilterMenu = ({
 
   // Helper function to check if there are active filters
   const hasActiveFilters = () => {
-    return selectedCondition?.trim() !== "" || selectedSponsor.trim() !== "" || selectedFacilityName.trim() !== "" || selectedNctID.trim() !== "" || selectedLocationValue.trim() !== "";
+    return (
+      selectedCondition?.trim() !== "" ||
+      selectedSponsor.trim() !== "" ||
+      selectedFacilityName.trim() !== "" ||
+      selectedNctID.trim() !== "" ||
+      selectedLocationValue.trim() !== ""
+    );
   };
 
   // Helper function to get the number of active filters
@@ -237,7 +251,9 @@ const FilterMenu = ({
         dataLayersDropdownRef.current &&
         !dataLayersDropdownRef.current.contains(event.target as Node)
       ) {
-        const dropdownPanel = document.querySelector('.map-layers-dropdown-panel');
+        const dropdownPanel = document.querySelector(
+          ".map-layers-dropdown-panel"
+        );
         if (dropdownPanel && !dropdownPanel.contains(event.target as Node)) {
           setIsDataLayersOpen(false);
         }
@@ -268,15 +284,22 @@ const FilterMenu = ({
                 <button
                   onClick={isFiltersLoading ? undefined : toggleFilters}
                   disabled={isFiltersLoading}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                    } ${hasActiveFilters() ? "border-blue-500" : "border-gray-300"}`}
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
+                    isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                  } ${
+                    hasActiveFilters() ? "border-blue-500" : "border-gray-300"
+                  }`}
                   style={{
                     height: "40px",
                     paddingLeft: "12px",
                     paddingRight: "12px",
-                    border: `1px solid ${hasActiveFilters() ? "#4B679F" : "#DDDDDD"}`,
-                    gap: "8px"
+                    border: `1px solid ${
+                      hasActiveFilters() ? "#4B679F" : "#DDDDDD"
+                    }`,
+                    gap: "8px",
                   }}
+                  id="filters-toggle"
+                  name="filtersToggle"
                 >
                   {isFiltersLoading ? (
                     <svg
@@ -285,17 +308,33 @@ const FilterMenu = ({
                       fill="none"
                       viewBox="0 0 24 24"
                     >
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      <circle
+                        className="opacity-25"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      ></circle>
+                      <path
+                        className="opacity-75"
+                        fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                      ></path>
                     </svg>
                   ) : (
-                    <Filter size={16} color={hasActiveFilters() ? "#4B679F" : "#4B679F"} />
+                    <Filter
+                      size={16}
+                      color={hasActiveFilters() ? "#4B679F" : "#4B679F"}
+                    />
                   )}
-                  <span style={{
-                    fontWeight: 400,
-                    fontSize: "14px",
-                    color: "#4B679F"
-                  }}>
+                  <span
+                    style={{
+                      fontWeight: 400,
+                      fontSize: "14px",
+                      color: "#4B679F",
+                    }}
+                  >
                     {isFiltersLoading ? "Filtering..." : "Filters"}
                     {hasActiveFilters() && !isFiltersLoading && (
                       <span className="ml-1 inline-flex items-center justify-center w-4 h-4 text-xs font-bold text-white bg-blue-500 rounded-full">
@@ -312,136 +351,174 @@ const FilterMenu = ({
               <div ref={dataLayersDropdownRef} className="relative">
                 <button
                   onClick={toggleDataLayers}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-                    } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
+                    !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+                  } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
                   style={{
                     height: "40px",
                     paddingLeft: "12px",
                     paddingRight: "12px",
-                    border: `1px solid ${selectedLayer ? "#4B679F" : "#DDDDDD"}`,
-                    gap: "8px"
+                    border: `1px solid ${
+                      selectedLayer ? "#4B679F" : "#DDDDDD"
+                    }`,
+                    gap: "8px",
                   }}
                   disabled={!mapLoaded || isLayerLoading}
+                  id="map-layers-toggle"
+                  name="mapLayersToggle"
                 >
-                  <span style={{
-                    fontWeight: 400,
-                    fontSize: "14px",
-                    color: "#4B679F",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                  }}>
+                  <span
+                    style={{
+                      fontWeight: 400,
+                      fontSize: "14px",
+                      color: "#4B679F",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                      overflow: "hidden",
+                    }}
+                  >
                     Map Layers
                   </span>
                   <ChevronDown size={16} color="#4B679F" />
                 </button>
 
                 {/* Enhanced Map Layers Panel */}
-                {isDataLayersOpen && createPortal(
-                  <div
-                    className="fixed bg-white map-layers-dropdown-panel"
-                    style={{
-                      width: "280px",
-                      top: dataLayersDropdownRef.current ?
-                        dataLayersDropdownRef.current.getBoundingClientRect().bottom + 8 : 0,
-                      left: dataLayersDropdownRef.current ?
-                        dataLayersDropdownRef.current.getBoundingClientRect().left : 0,
-                      borderRadius: "16px",
-                      boxShadow: "0px 1px 2px 0px #0000000F, 0px 1px 3px 0px #0000001A",
-                      border: "1px solid #DDDDDD",
-                      padding: "16px 8px",
-                      fontFamily: "Inter, sans-serif",
-                      overflow: "hidden",
-                      zIndex: 1000
-                    }}
-                  >
-                    {/* Map Layers Section */}
-                    <div className="space-y-0">
-                      {layers.map((layer, index) => (
-                        <div
-                          key={index}
-                          className={`transition-all duration-200 ${selectedLayer === layer.id ? "bg-blue-50" : ""
+                {isDataLayersOpen &&
+                  createPortal(
+                    <div
+                      className="fixed bg-white map-layers-dropdown-panel"
+                      style={{
+                        width: "280px",
+                        top: dataLayersDropdownRef.current
+                          ? dataLayersDropdownRef.current.getBoundingClientRect()
+                              .bottom + 8
+                          : 0,
+                        left: dataLayersDropdownRef.current
+                          ? dataLayersDropdownRef.current.getBoundingClientRect()
+                              .left
+                          : 0,
+                        borderRadius: "16px",
+                        boxShadow:
+                          "0px 1px 2px 0px #0000000F, 0px 1px 3px 0px #0000001A",
+                        border: "1px solid #DDDDDD",
+                        padding: "16px 8px",
+                        fontFamily: "Inter, sans-serif",
+                        overflow: "hidden",
+                        zIndex: 1000,
+                      }}
+                    >
+                      {/* Map Layers Section */}
+                      <div className="space-y-0">
+                        {layers.map((layer, index) => (
+                          <div
+                            key={index}
+                            className={`transition-all duration-200 ${
+                              selectedLayer === layer.id ? "bg-blue-50" : ""
                             }`}
-                          style={{
-                            borderBottom: index < layers.length - 1 ? "1px solid #DDDDDD" : "none",
-                            paddingBottom: "2px",
-                            margin: "2px 0"
-                          }}
-                        >
-                          <button
-                            onClick={() => handleLayerToggle(layer)}
-                            className={`flex items-center w-full text-left transition-colors duration-200 ${isLayerLoading ? "opacity-60 cursor-wait" : ""
-                              } ${selectedLayer === layer.id ? "" : "hover:bg-gray-50"}`}
-                            disabled={isLayerLoading}
                             style={{
-                              height: "auto",
-                              padding: "12px 8px",
-                              // Remove borderRadius from the button as well
-                              borderRadius: "8px",
-                              width: "100%"
+                              borderBottom:
+                                index < layers.length - 1
+                                  ? "1px solid #DDDDDD"
+                                  : "none",
+                              paddingBottom: "2px",
+                              margin: "2px 0",
                             }}
                           >
-                            <div className="flex items-start gap-2 w-full">
-                              <div className="flex items-center justify-center relative">
-                                <div
-                                  className={`flex items-center justify-center transition-colors ${selectedLayer === layer.id
-                                    ? "border-blue-500 bg-white"
-                                    : "border-gray-300"
+                            <button
+                              onClick={() => handleLayerToggle(layer)}
+                              className={`flex items-center w-full text-left transition-colors duration-200 ${
+                                isLayerLoading ? "opacity-60 cursor-wait" : ""
+                              } ${
+                                selectedLayer === layer.id
+                                  ? ""
+                                  : "hover:bg-gray-50"
+                              }`}
+                              disabled={isLayerLoading}
+                              style={{
+                                height: "auto",
+                                padding: "12px 8px",
+                                // Remove borderRadius from the button as well
+                                borderRadius: "8px",
+                                width: "100%",
+                              }}
+                            >
+                              <div className="flex items-start gap-2 w-full">
+                                <div className="flex items-center justify-center relative">
+                                  <div
+                                    className={`flex items-center justify-center transition-colors ${
+                                      selectedLayer === layer.id
+                                        ? "border-blue-500 bg-white"
+                                        : "border-gray-300"
                                     }`}
+                                    style={{
+                                      width: "18px",
+                                      height: "18px",
+                                      borderRadius: "50%",
+                                      border:
+                                        selectedLayer === layer.id
+                                          ? "2px solid #133882"
+                                          : "2px solid #D1D5DB",
+                                      flexShrink: 0,
+                                    }}
+                                  >
+                                    {selectedLayer === layer.id && (
+                                      <div
+                                        className="rounded-full bg-[#133882]"
+                                        style={{ width: "8px", height: "8px" }}
+                                      ></div>
+                                    )}
+                                  </div>
+                                </div>
+                                <span
+                                  className={`${
+                                    selectedLayer === layer.id
+                                      ? "text-[#133882]"
+                                      : "text-gray-700"
+                                  }`}
                                   style={{
-                                    width: "18px",
-                                    height: "18px",
-                                    borderRadius: "50%",
-                                    border: selectedLayer === layer.id ? "2px solid #133882" : "2px solid #D1D5DB",
-                                    flexShrink: 0
+                                    fontFamily: "Inter, sans-serif",
+                                    fontWeight: 400,
+                                    fontSize: "14px",
+                                    lineHeight: "18px",
                                   }}
                                 >
-                                  {selectedLayer === layer.id && (
-                                    <div className="rounded-full bg-[#133882]" style={{ width: "8px", height: "8px" }}></div>
-                                  )}
-                                </div>
+                                  {layer.name}
+                                </span>
                               </div>
-                              <span
-                                className={`${selectedLayer === layer.id ? "text-[#133882]" : "text-gray-700"}`}
-                                style={{
-                                  fontFamily: "Inter, sans-serif",
-                                  fontWeight: 400,
-                                  fontSize: "14px",
-                                  lineHeight: "18px"
-                                }}
-                              >
-                                {layer.name}
-                              </span>
-                            </div>
-                          </button>
+                            </button>
 
-                          {/* Cancer type select remains unchanged */}
-                          {selectedLayer === layer.id &&
-                            selectedLayer === "2016-2020-county-cancer-profile" && (
-                              <div className="pb-2 mx-8">
-                                <label className="block text-xs font-medium text-gray-600 mb-2">
-                                  Cancer Type
-                                </label>
-                                <Select
-                                  value={selectedCancerOption}
-                                  onChange={handleChangeCancerType}
-                                  options={cancerTypeOptions}
-                                  placeholder="Select cancer type"
-                                  styles={selectStyles}
-                                  isDisabled={isLayerLoading}
-                                  menuPortalTarget={document.body}
-                                  classNamePrefix="cancer-select"
-                                  className="text-sm"
-                                />
-                              </div>
-                            )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>,
-                  document.body
-                )}
-              </div>)}
+                            {/* Cancer type select remains unchanged */}
+                            {selectedLayer === layer.id &&
+                              selectedLayer ===
+                                "2016-2020-county-cancer-profile" && (
+                                <div className="pb-2 mx-8">
+                                  <label
+                                    htmlFor="cancer-type-select"
+                                    className="block text-xs font-medium text-gray-600 mb-2"
+                                  >
+                                    Cancer Type
+                                  </label>
+                                  <Select
+                                    id="cancer-type-select"
+                                    name="cancerType"
+                                    value={selectedCancerOption}
+                                    onChange={handleChangeCancerType}
+                                    options={cancerTypeOptions}
+                                    styles={selectStyles}
+                                    isDisabled={isLayerLoading}
+                                    placeholder="Select cancer type..."
+                                    menuPortalTarget={document.body}
+                                  />
+                                </div>
+                              )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>,
+                    document.body
+                  )}
+              </div>
+            )}
           </div>
 
           {/* Right side - Search Bar and Map/List Toggle */}
@@ -452,7 +529,7 @@ const FilterMenu = ({
               style={{
                 width: "244px",
                 overflow: "visible",
-                zIndex: 20
+                zIndex: 20,
               }}
             >
               <GeocoderSearchbox />
@@ -468,15 +545,20 @@ const FilterMenu = ({
               }}
             >
               <button
+                id="map-view-button"
+                name="mapView"
                 className="flex-1 flex items-center justify-center rounded-full transition-colors"
                 style={{
                   height: "100%",
                   fontWeight: 500,
                   fontSize: "14px",
-                  color: currentView === 'map' ? "#0E82FF" : "#4B679F",
-                  backgroundColor: currentView === 'map' ? "rgba(14, 130, 255, 0.08)" : "transparent"
+                  color: currentView === "map" ? "#0E82FF" : "#4B679F",
+                  backgroundColor:
+                    currentView === "map"
+                      ? "rgba(14, 130, 255, 0.08)"
+                      : "transparent",
                 }}
-                onClick={() => handleToggleView('map')}
+                onClick={() => handleToggleView("map")}
               >
                 Map
               </button>
@@ -485,19 +567,24 @@ const FilterMenu = ({
                   width: "1px",
                   height: "24px",
                   backgroundColor: "#DDDDDD",
-                  alignSelf: "center"
+                  alignSelf: "center",
                 }}
               ></div>
               <button
+                id="list-view-button"
+                name="listView"
                 className="flex-1 flex items-center justify-center rounded-full transition-colors hover:bg-gray-50"
                 style={{
                   height: "100%",
                   fontWeight: 500,
                   fontSize: "14px",
-                  color: currentView === 'list' ? "#0E82FF" : "#4B679F",
-                  backgroundColor: currentView === 'list' ? "rgba(14, 130, 255, 0.08)" : "transparent"
+                  color: currentView === "list" ? "#0E82FF" : "#4B679F",
+                  backgroundColor:
+                    currentView === "list"
+                      ? "rgba(14, 130, 255, 0.08)"
+                      : "transparent",
                 }}
-                onClick={() => handleToggleView('list')}
+                onClick={() => handleToggleView("list")}
               >
                 List
               </button>
@@ -511,7 +598,9 @@ const FilterMenu = ({
         <div className="fixed inset-0 bg-black bg-opacity-25 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-4 flex items-center gap-3">
             <div className="w-6 h-6 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin"></div>
-            <span className="text-sm font-medium text-gray-700">Loading layer...</span>
+            <span className="text-sm font-medium text-gray-700">
+              Loading layer...
+            </span>
           </div>
         </div>
       )}

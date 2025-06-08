@@ -35,7 +35,10 @@ interface Layer {
 // Define default layers
 const DEFAULT_LAYERS: Layer[] = [
   { id: "2015-2019-acs-counties", name: "US County-Level Demographic" },
-  { id: "2016-2020-county-cancer-profile", name: "2016 - 2020 County Cancer Profile" },
+  {
+    id: "2016-2020-county-cancer-profile",
+    name: "2016 - 2020 County Cancer Profile",
+  },
   // { id: "world-bank-indicators", name: "2023 World bank indicators" },
   // { id: "cbsa-demographic", name: "2015 - 2019 US CBSA Level Demographic" },
   // { id: "nvss-mortality-2021", name: "2021 NVSS Mortality" },
@@ -43,9 +46,25 @@ const DEFAULT_LAYERS: Layer[] = [
 ];
 
 const CANCER_TYPES = [
-  "Breast", "Bladder", "Brain", "Cervix", "Childhood", "Colon",
-  "Esophagus", "Kidney", "Leukemia", "Liver", "Lung", "Skin",
-  "Oral", "Ovary", "Pancreas", "Prostate", "Stomach", "Thyroid", "Uterus",
+  "Breast",
+  "Bladder",
+  "Brain",
+  "Cervix",
+  "Childhood",
+  "Colon",
+  "Esophagus",
+  "Kidney",
+  "Leukemia",
+  "Liver",
+  "Lung",
+  "Skin",
+  "Oral",
+  "Ovary",
+  "Pancreas",
+  "Prostate",
+  "Stomach",
+  "Thyroid",
+  "Uterus",
 ];
 
 /**
@@ -65,7 +84,9 @@ export default function SiteFinderLayout({
 
   // Available states for FilterMenu integration
   const [availableConditions] = useState<string[]>([
-    "All", "Breast Cancer", "Diabetes"
+    "All",
+    "Breast Cancer",
+    "Diabetes",
   ]);
   const [availableSponsors] = useState<string[]>(["All"]);
 
@@ -77,7 +98,9 @@ export default function SiteFinderLayout({
   const [sponsor, setSponsor] = useState<string>("");
   const [facilityName, setFacilityName] = useState<string>("");
   const [nctID, setNctID] = useState<string>("");
-  const [locationType, setLocationType] = useState<"state" | "city" | "zip">("state");
+  const [locationType, setLocationType] = useState<"state" | "city" | "zip">(
+    "state"
+  );
   const [locationValue, setLocationValue] = useState<string>("");
 
   const [view, setView] = useState<string>("map");
@@ -106,7 +129,9 @@ export default function SiteFinderLayout({
   // New states for FilterMenu integration
   const [mapLoaded, setMapLoaded] = useState<boolean>(false);
   const [selectedLayer, setSelectedLayer] = useState<string | null>(null);
-  const [selectedCancerType, setSelectedCancerType] = useState<string>(CANCER_TYPES[0]);
+  const [selectedCancerType, setSelectedCancerType] = useState<string>(
+    CANCER_TYPES[0]
+  );
   const [layerControls, setLayerControls] = useState<any>(null);
   const [filterMetadata, setFilterMetadata] = useState<any>(null);
   const [isFiltersLoading, setIsFiltersLoading] = useState<boolean>(false);
@@ -117,7 +142,10 @@ export default function SiteFinderLayout({
       const url = new URL(window.location.href);
 
       // Update condition if it exists in applied filters
-      if (filterMetadata?.conditions && filterMetadata?.conditions?.length > 0) {
+      if (
+        filterMetadata?.conditions &&
+        filterMetadata?.conditions?.length > 0
+      ) {
         setCondition(filterMetadata.conditions[0]);
         url.searchParams.set("condition", filterMetadata.conditions[0]);
       } else {
@@ -177,7 +205,10 @@ export default function SiteFinderLayout({
   const fetchFilterMetadata = useCallback(async (endpoint: string) => {
     try {
       // Extract the base URL and query parameters
-      const originalUrl = new URL(endpoint.replace(/{z}\/{x}\/{y}\.pbf/, ""), window.location.origin);
+      const originalUrl = new URL(
+        endpoint.replace(/{z}\/{x}\/{y}\.pbf/, ""),
+        window.location.origin
+      );
 
       // Keep just the query parameters
       const filterEndpoint = `/api/site/filter-metadata${originalUrl.search}`;
@@ -185,11 +216,11 @@ export default function SiteFinderLayout({
       console.log("Fetching filter metadata from:", filterEndpoint);
 
       const response = await fetch(filterEndpoint, {
-        method: 'GET',
+        method: "GET",
         headers: {
-          'Accept': 'application/json',
+          Accept: "application/json",
         },
-        cache: 'no-cache'
+        cache: "no-cache",
       });
 
       if (!response.ok) {
@@ -252,7 +283,14 @@ export default function SiteFinderLayout({
     }
 
     // If any filter was applied, trigger the filter application
-    if (conditionParam || sponsorParam || facilityNameParam || nctIDParam || locationTypeParam || locationValueParam) {
+    if (
+      conditionParam ||
+      sponsorParam ||
+      facilityNameParam ||
+      nctIDParam ||
+      locationTypeParam ||
+      locationValueParam
+    ) {
       console.log("Loaded filters from URL parameters");
       // Use a slight delay to ensure the state has been updated
       setTimeout(() => {
@@ -368,14 +406,32 @@ export default function SiteFinderLayout({
       setLayerControls(controls);
     };
 
-    window.addEventListener("filter-loading-change", handleFilterLoadingChange as EventListener);
-    window.addEventListener("map-loaded-change", handleMapLoadedChange as EventListener);
-    window.addEventListener("layer-controls-change", handleLayerControlsChange as EventListener);
+    window.addEventListener(
+      "filter-loading-change",
+      handleFilterLoadingChange as EventListener
+    );
+    window.addEventListener(
+      "map-loaded-change",
+      handleMapLoadedChange as EventListener
+    );
+    window.addEventListener(
+      "layer-controls-change",
+      handleLayerControlsChange as EventListener
+    );
 
     return () => {
-      window.removeEventListener("filter-loading-change", handleFilterLoadingChange as EventListener);
-      window.removeEventListener("map-loaded-change", handleMapLoadedChange as EventListener);
-      window.removeEventListener("layer-controls-change", handleLayerControlsChange as EventListener);
+      window.removeEventListener(
+        "filter-loading-change",
+        handleFilterLoadingChange as EventListener
+      );
+      window.removeEventListener(
+        "map-loaded-change",
+        handleMapLoadedChange as EventListener
+      );
+      window.removeEventListener(
+        "layer-controls-change",
+        handleLayerControlsChange as EventListener
+      );
     };
   }, []);
 
@@ -597,7 +653,7 @@ export default function SiteFinderLayout({
     updateURLWithFilters();
 
     // Dispatch an event to apply all filters
-    if (view === 'map') {
+    if (view === "map") {
       const filterEvent = new CustomEvent("apply-filters-map", {
         detail: filterData,
       });
@@ -648,9 +704,11 @@ export default function SiteFinderLayout({
     setSelectedLayer(layerId);
 
     // Dispatch event for other components
-    window.dispatchEvent(new CustomEvent('layer-toggle', {
-      detail: { layerId, isActive: layerId !== null }
-    }));
+    window.dispatchEvent(
+      new CustomEvent("layer-toggle", {
+        detail: { layerId, isActive: layerId !== null },
+      })
+    );
   };
 
   // Add this to the SiteFinder component to sync filter values when switching back to map view
@@ -661,7 +719,7 @@ export default function SiteFinderLayout({
         "MapView shown - applying filters from URL to map components"
       );
 
-      setView('map');
+      setView("map");
 
       // Get current URL parameters
       const url = new URL(window.location.href);
@@ -670,7 +728,8 @@ export default function SiteFinderLayout({
       const sponsorParam = url.searchParams.get("sponsor") || "";
       const facilityNameParam = url.searchParams.get("facility_name") || "";
       const nctIDParam = url.searchParams.get("nct_id") || "";
-      const locationTypeParam = url.searchParams.get("location-type") || "state";
+      const locationTypeParam =
+        url.searchParams.get("location-type") || "state";
       const locationValueParam = url.searchParams.get("location-value") || "";
 
       // Always update state to match URL
@@ -687,7 +746,8 @@ export default function SiteFinderLayout({
       if (sponsorParam) filterData.sponsor = sponsorParam;
       if (facilityNameParam) filterData.facility_name = facilityNameParam;
       if (nctIDParam) filterData.nct_id = nctIDParam;
-      if (locationTypeParam && locationValueParam) filterData[locationTypeParam] = locationValueParam;
+      if (locationTypeParam && locationValueParam)
+        filterData[locationTypeParam] = locationValueParam;
 
       // Always apply filters to map view
       console.log("Applying filters to map:", filterData);
@@ -704,13 +764,7 @@ export default function SiteFinderLayout({
     return () => {
       window.removeEventListener("mapview-shown", handleMapViewShown);
     };
-  }, [
-    searchQuery,
-    condition,
-    sponsor,
-    locationType,
-    locationValue,
-  ]);
+  }, [searchQuery, condition, sponsor, locationType, locationValue]);
 
   // Add or update this useEffect to handle toggling between map and list views
   useEffect(() => {
@@ -722,7 +776,7 @@ export default function SiteFinderLayout({
       console.log(`Toggle button clicked, switching to ${view} view`);
 
       // Set showListModal based on the view
-      const newShowListModal = view === 'list';
+      const newShowListModal = view === "list";
 
       // If switching TO list view FROM map view
       if (newShowListModal && !showListModal) {
@@ -771,25 +825,31 @@ export default function SiteFinderLayout({
       setShowListModal(newShowListModal);
     };
 
-    window.addEventListener('toggle-map-list-view', handleToggleMapList as EventListener);
+    window.addEventListener(
+      "toggle-map-list-view",
+      handleToggleMapList as EventListener
+    );
 
     return () => {
-      window.removeEventListener('toggle-map-list-view', handleToggleMapList as EventListener);
+      window.removeEventListener(
+        "toggle-map-list-view",
+        handleToggleMapList as EventListener
+      );
     };
   }, [mapRef, showListModal]);
 
   // Add this effect:
   useEffect(() => {
     // Sync toggle button state with current view
-    const mapToggle = document.querySelector('.map-toggle');
-    const listToggle = document.querySelector('.list-toggle');
+    const mapToggle = document.querySelector(".map-toggle");
+    const listToggle = document.querySelector(".list-toggle");
 
     if (showListModal) {
-      mapToggle?.classList.remove('active');
-      listToggle?.classList.add('active');
+      mapToggle?.classList.remove("active");
+      listToggle?.classList.add("active");
     } else {
-      listToggle?.classList.remove('active');
-      mapToggle?.classList.add('active');
+      listToggle?.classList.remove("active");
+      mapToggle?.classList.add("active");
     }
   }, [showListModal]);
 
@@ -804,33 +864,46 @@ export default function SiteFinderLayout({
 
     // Clear URL parameters
     const url = new URL(window.location.href);
-    url.searchParams.delete('condition');
-    url.searchParams.delete('sponsor');
-    url.searchParams.delete('facility_name');
-    url.searchParams.delete('nct_id');
-    url.searchParams.delete('location-type');
-    url.searchParams.delete('location-value');
-    url.searchParams.delete('west');
-    url.searchParams.delete('south');
-    url.searchParams.delete('east');
-    url.searchParams.delete('north');
-    window.history.replaceState({}, '', url.toString());
+    url.searchParams.delete("condition");
+    url.searchParams.delete("sponsor");
+    url.searchParams.delete("facility_name");
+    url.searchParams.delete("nct_id");
+    url.searchParams.delete("location-type");
+    url.searchParams.delete("location-value");
+    url.searchParams.delete("west");
+    url.searchParams.delete("south");
+    url.searchParams.delete("east");
+    url.searchParams.delete("north");
+    window.history.replaceState({}, "", url.toString());
 
-    console.log("Filters reset - cleared all filter fields and URL parameters", view);
+    console.log(
+      "Filters reset - cleared all filter fields and URL parameters",
+      view
+    );
 
     // Dispatch an event to clear all filters
     window.dispatchEvent(new CustomEvent(`${view}-filters-cleared`));
-  }
+  };
 
   return (
-    <FilterSidebar showFilter={openFilterSidebar} setOpenFilterSidebar={setOpenFilterSidebar}
-      availableConditions={availableConditions} availableSponsors={availableSponsors}
-      selectedCondition={condition} selectedSponsor={sponsor}
-      selectedFacilityName={facilityName} selectedNctID={nctID}
-      selectedLocationType={locationType} selectedLocationValue={locationValue}
-      onConditionChange={setCondition} onSponsorChange={setSponsor}
-      onFacilityNameChange={setFacilityName} onNctIDChange={setNctID}
-      onLocationTypeChange={(value: string) => setLocationType(value as "state" | "city" | "zip")}
+    <FilterSidebar
+      showFilter={openFilterSidebar}
+      setOpenFilterSidebar={setOpenFilterSidebar}
+      availableConditions={availableConditions}
+      availableSponsors={availableSponsors}
+      selectedCondition={condition}
+      selectedSponsor={sponsor}
+      selectedFacilityName={facilityName}
+      selectedNctID={nctID}
+      selectedLocationType={locationType}
+      selectedLocationValue={locationValue}
+      onConditionChange={setCondition}
+      onSponsorChange={setSponsor}
+      onFacilityNameChange={setFacilityName}
+      onNctIDChange={setNctID}
+      onLocationTypeChange={(value: string) =>
+        setLocationType(value as "state" | "city" | "zip")
+      }
       onLocationValueChange={setLocationValue}
       onReset={resetFilter}
       onApply={handleApplyFilters}
@@ -890,10 +963,11 @@ export default function SiteFinderLayout({
         )}
 
         {/* List View Modal with immediate animation */}
-        {view === 'list' && (
+        {view === "list" && (
           <div
-            className={`absolute left-0 right-0 top-0 z-30 bg-white dark:bg-gray-800 list-modal ${showListModal ? "list-open" : "list-closed"
-              }`}
+            className={`absolute left-0 right-0 top-0 z-30 bg-white dark:bg-gray-800 list-modal ${
+              showListModal ? "list-open" : "list-closed"
+            }`}
             style={{
               ...positionStyles,
               display:
@@ -915,7 +989,9 @@ export default function SiteFinderLayout({
               setSponsor={setSponsor}
               setFacilityName={setFacilityName}
               setNctID={setNctID}
-              setLocationType={(value) => setLocationType(value as "state" | "city" | "zip")}
+              setLocationType={(value) =>
+                setLocationType(value as "state" | "city" | "zip")
+              }
               setLocationValue={setLocationValue}
               setFilterMetadata={setFilterMetadata}
               setIsFiltersLoading={setIsFiltersLoading}
@@ -979,68 +1055,68 @@ export default function SiteFinderLayout({
 
         {/* Add CSS for smooth animations */}
         <style jsx global>{`
-        /* Desktop panel animations */
-        .info-panel-desktop {
-          transition: transform 300ms ease-in-out, opacity 300ms ease-in-out;
-        }
+          /* Desktop panel animations */
+          .info-panel-desktop {
+            transition: transform 300ms ease-in-out, opacity 300ms ease-in-out;
+          }
 
-        .info-panel-desktop.pre-open {
-          transform: translateX(100%);
-          opacity: 0;
-        }
+          .info-panel-desktop.pre-open {
+            transform: translateX(100%);
+            opacity: 0;
+          }
 
-        .info-panel-desktop.open {
-          transform: translateX(0);
-          opacity: 1;
-        }
+          .info-panel-desktop.open {
+            transform: translateX(0);
+            opacity: 1;
+          }
 
-        .info-panel-desktop.closed {
-          transform: translateX(100%);
-          opacity: 0;
-        }
+          .info-panel-desktop.closed {
+            transform: translateX(100%);
+            opacity: 0;
+          }
 
-        /* Mobile panel animations */
-        .info-panel-mobile {
-          transition: transform 300ms ease-in-out, opacity 300ms ease-in-out;
-          transform-origin: bottom center;
-        }
+          /* Mobile panel animations */
+          .info-panel-mobile {
+            transition: transform 300ms ease-in-out, opacity 300ms ease-in-out;
+            transform-origin: bottom center;
+          }
 
-        .info-panel-mobile.pre-open {
-          transform: translateY(30%);
-          opacity: 0;
-        }
+          .info-panel-mobile.pre-open {
+            transform: translateY(30%);
+            opacity: 0;
+          }
 
-        .info-panel-mobile.open {
-          transform: translateY(0);
-          opacity: 1;
-        }
+          .info-panel-mobile.open {
+            transform: translateY(0);
+            opacity: 1;
+          }
 
-        .info-panel-mobile.closed {
-          transform: translateY(30%);
-          opacity: 0;
-        }
+          .info-panel-mobile.closed {
+            transform: translateY(30%);
+            opacity: 0;
+          }
 
-        /* List modal animations */
-        .list-modal {
-          /* Set initial state before animation starts */
-          transform: translateY(100%);
-          opacity: 0;
-          /* Fast transition for responsive feel */
-          transition: transform 200ms ease-out, opacity 200ms ease-out;
-          /* Ensure animation starts immediately */
-          will-change: transform, opacity;
-        }
+          /* List modal animations */
+          .list-modal {
+            /* Set initial state before animation starts */
+            transform: translateY(100%);
+            opacity: 0;
+            /* Fast transition for responsive feel */
+            transition: transform 200ms ease-out, opacity 200ms ease-out;
+            /* Ensure animation starts immediately */
+            will-change: transform, opacity;
+          }
 
-        .list-modal.list-open {
-          transform: translateY(0);
-          opacity: 1;
-        }
+          .list-modal.list-open {
+            transform: translateY(0);
+            opacity: 1;
+          }
 
-        .list-modal.list-closed {
-          transform: translateY(100%);
-          opacity: 0;
-        }
-      `}</style>
+          .list-modal.list-closed {
+            transform: translateY(100%);
+            opacity: 0;
+          }
+        `}</style>
         {children}
       </div>
     </FilterSidebar>
