@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import { ModalState } from "@/types/sites/site-finder";
 import HeaderLink from "@/components/Layout/Header/Navigation/HeaderLink";
 import ChipItems from "@/components/SharedComponent/ChipItems";
 import CustomBox from "@/components/SharedComponent/CustomBox";
@@ -19,17 +20,6 @@ const HEADER_TABS: HeaderItem[] = [
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
 const DEFAULT_PAGE_SIZE = 5;
-
-// Types
-interface ModalState {
-  isLoading: boolean;
-  error: string | null;
-  apiResponse: any;
-  siteId: number | null;
-  isFavorite: boolean;
-  currentTrialPage: number;
-  trialPageSize: number;
-}
 
 const INITIAL_MODAL_STATE: ModalState = {
   isLoading: false,
@@ -295,9 +285,9 @@ const TrialCard: React.FC<{ trial: any; formatDate: (date: string) => string }> 
   <CustomBox className="bg-white relative">
     <div className="p-5">
       <div className={`absolute top-4 right-0 rounded-br-none rounded-tr-none px-3 py-1 rounded-full text-xs font-medium ${trial.overall_status === "RECRUITING" ? "bg-green-100 text-green-800" :
-          trial.overall_status === "COMPLETED" ? "bg-blue-100 text-blue-800" :
-            trial.overall_status === "ACTIVE_NOT_RECRUITING" ? "bg-yellow-100 text-yellow-800" :
-              "bg-gray-100 text-gray-800"
+        trial.overall_status === "COMPLETED" ? "bg-blue-100 text-blue-800" :
+          trial.overall_status === "ACTIVE_NOT_RECRUITING" ? "bg-yellow-100 text-yellow-800" :
+            "bg-gray-100 text-gray-800"
         }`}>
         {trial.overall_status?.toLowerCase() === "recruiting" ? "Actively Recruiting" : trial.overall_status}
       </div>
@@ -453,8 +443,8 @@ const PaginationControls: React.FC<{
               key={pageNum}
               onClick={() => onPageChange(pageNum)}
               className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${currentPage === pageNum
-                  ? "bg-brand text-white z-10"
-                  : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
+                ? "bg-brand text-white z-10"
+                : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
                 }`}
             >
               {pageNum + 1}

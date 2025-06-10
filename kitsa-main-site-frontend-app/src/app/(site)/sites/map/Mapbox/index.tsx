@@ -4,32 +4,13 @@ import { useRef, useEffect, useState, useCallback, useMemo } from "react";
 import mapboxgl from "mapbox-gl";
 
 // project imports
-import { MapboxProps, Feature } from "@/types/sites/site-finder";
+import { OptimizedMapboxProps, Feature } from "@/types/sites/site-finder";
 import useCustomLayers from "./MockupLayers";
 import initMap from "./InitMap";
 import dataLayers from "./MapLayerControl/dataLayers";
 import initBaseLayer from "./MapLayerControl/initBaseLayer";
 import { useAuth } from "@/components/Contexts/AuthContext";
 import { useRouter } from "next/navigation";
-
-// Simplified props interface with consolidated state
-interface OptimizedMapboxProps extends Omit<MapboxProps, 'onLoadingStateChange'> {
-  loadingState: {
-    isLoading: boolean;
-    type: "initial" | "search" | "filter" | "area";
-    message: string;
-  };
-  onLoadingStateChange: (isLoading: boolean, type?: "initial" | "search" | "filter" | "area", message?: string) => void;
-  onMapLoaded: React.Dispatch<React.SetStateAction<boolean>>;
-  onLayerControlsChange: (controls: any) => void;
-  selectedCancerType?: string;
-}
-
-const CANCER_TYPES = [
-  "Breast", "Bladder", "Brain", "Cervix", "Childhood", "Colon",
-  "Esophagus", "Kidney", "Leukemia", "Liver", "Lung", "Skin",
-  "Oral", "Ovary", "Pancreas", "Prostate", "Stomach", "Thyroid", "Uterus",
-];
 
 const Mapbox = ({
   setLayerName,
@@ -42,7 +23,7 @@ const Mapbox = ({
   onLoadingStateChange,
   onMapLoaded,
   onLayerControlsChange,
-  selectedCancerType = CANCER_TYPES[0],
+  selectedCancerType,
   fetchFilterMetadata,
 }: OptimizedMapboxProps) => {
   const { user, token } = useAuth();

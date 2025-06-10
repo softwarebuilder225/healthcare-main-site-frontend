@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useState, useEffect, useRef, ReactNode, useCallback, useMemo } from "react";
 import Loader from "@/components/Common/Loader";
-import { Layer, LayerData } from "@/types/sites/site-finder";
+import { LoadingState, FilterState, Layer, LayerData } from "@/types/sites/site-finder";
 import FilterSidebar from "@/components/Sites/FilterSidebar";
 import InfoPanel from "@/components/Sites/InfoPanel";
 import NLQFilter from "@/components/Sites/NLQFilter";
@@ -33,24 +33,6 @@ const CANCER_TYPES = [
   "Esophagus", "Kidney", "Leukemia", "Liver", "Lung", "Skin",
   "Oral", "Ovary", "Pancreas", "Prostate", "Stomach", "Thyroid", "Uterus",
 ];
-
-// Consolidated loading state type
-interface LoadingState {
-  isLoading: boolean;
-  type: "initial" | "search" | "filter" | "area";
-  message: string;
-}
-
-// Consolidated filter state type
-interface FilterState {
-  condition: string;
-  sponsor: string;
-  facilityName: string;
-  nctID: string;
-  locationType: "state" | "city" | "zip";
-  locationValue: string;
-  searchQuery: string;
-}
 
 const DEFAULT_FILTER_STATE: FilterState = {
   condition: "",

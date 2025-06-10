@@ -61,7 +61,7 @@ const dataLayers = (
   setData: Dispatch<SetStateAction<Record<string, any>>>,
   setLayerFullData: Dispatch<SetStateAction<Record<string, any>>>,
   handleOpenDrawer: () => void,
-  initialCancerType: string
+  initialCancerType: string | undefined
 ) => {
   const loadedSources = new Set<string>();
   let currentLegendControl: any = null;
@@ -162,19 +162,17 @@ const dataLayers = (
       <div style="color: #000000;">
         <strong>${title}</strong>
         <br>
-        <span>Original value: ${
-          originalValue !== undefined
-            ? parseFloat(originalValue).toLocaleString("en-US", {
-                maximumFractionDigits: 2,
-              })
-            : "N/A"
-        }</span>
+        <span>Original value: ${originalValue !== undefined
+        ? parseFloat(originalValue).toLocaleString("en-US", {
+          maximumFractionDigits: 2,
+        })
+        : "N/A"
+      }</span>
         <br>
-        <span>Percentile: ${
-          normalizedValue !== undefined
-            ? parseFloat(normalizedValue).toFixed(1) + "%"
-            : "N/A"
-        }</span>
+        <span>Percentile: ${normalizedValue !== undefined
+        ? parseFloat(normalizedValue).toFixed(1) + "%"
+        : "N/A"
+      }</span>
       </div>
     `;
 
