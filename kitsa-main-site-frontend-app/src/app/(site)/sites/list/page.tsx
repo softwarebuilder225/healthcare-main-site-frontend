@@ -1,330 +1,300 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { getPositionStyles } from "../utils";
+import { useState, useEffect, useCallback, useRef } from "react";
 import FilterMenu from "@/components/Sites/FilterMenu";
 import FilterSidebar from "@/components/Sites/FilterSidebar";
 import ListView from "./ListView";
 
+// Types
+interface FilterState {
+  condition: string;
+  sponsor: string;
+  facilityName: string;
+  nctID: string;
+  locationType: "state" | "city" | "zip";
+  locationValue: string;
+}
+
+// Constants
+const INITIAL_FILTER_STATE: FilterState = {
+  condition: "",
+  sponsor: "",
+  facilityName: "",
+  nctID: "",
+  locationType: "state",
+  locationValue: "",
+};
+
+const AVAILABLE_CONDITIONS = ["All", "Breast Cancer", "Diabetes"];
+const AVAILABLE_SPONSORS = ["All"];
+
+const URL_PARAM_MAP = {
+  condition: "condition",
+  sponsor: "sponsor", 
+  facilityName: "facility_name",
+  nctID: "nct_id",
+  locationType: "location-type",
+  locationValue: "location-value",
+} as const;
+
+const MAP_PARAMS_TO_REMOVE = ["lng", "lat", "zoom"];
+const BOUNDS_PARAMS_TO_REMOVE = ["west", "south", "east", "north"];
+
 /**
- * Client component wrapper that creates a static height for the main content area
- * based on the header height
+ * Utility functions
+ */
+const filterUtils = {
+  // Check if filter value is active
+  isActive: (value: string): boolean => Boolean(value?.trim()),
+
+  // Get active filters only
+  getActiveFilters: (filters: FilterState): Record<string, string> => {
+    return Object.entries(filters).reduce((acc, [key, value]) => {
+      if (filterUtils.isActive(value as string) && key !== 'locationType') {
+        acc[key] = (value as string).trim();
+      }
+      return acc;
+    }, {} as Record<string, string>);
+  },
+
+  // Update URL parameters
+  updateURL: (filters: FilterState): void => {
+    const url = new URL(window.location.href);
+    
+    // Remove map-related parameters
+    MAP_PARAMS_TO_REMOVE.forEach(param => url.searchParams.delete(param));
+
+    // Update filter parameters
+    Object.entries(URL_PARAM_MAP).forEach(([filterKey, urlKey]) => {
+      const value = filters[filterKey as keyof FilterState];
+      
+      if (filterUtils.isActive(value as string)) {
+        url.searchParams.set(urlKey, value as string);
+      } else {
+        url.searchParams.delete(urlKey);
+      }
+    });
+
+    window.history.replaceState({}, "", url.toString());
+  },
+
+  // Load filters from URL
+  loadFromURL: (): Partial<FilterState> => {
+    const params = new URLSearchParams(window.location.search);
+    const filters: Partial<FilterState> = {};
+
+    Object.entries(URL_PARAM_MAP).forEach(([filterKey, urlKey]) => {
+      const value = params.get(urlKey);
+      if (value) {
+        (filters as any)[filterKey] = value;
+      }
+    });
+
+    return filters;
+  },
+
+  // Clear all URL parameters
+  clearURL: (): void => {
+    const url = new URL(window.location.href);
+    
+    Object.values(URL_PARAM_MAP).forEach(param => url.searchParams.delete(param));
+    BOUNDS_PARAMS_TO_REMOVE.forEach(param => url.searchParams.delete(param));
+    
+    window.history.replaceState({}, "", url.toString());
+  },
+
+  // Map metadata to filter state
+  mapMetadataToFilters: (metadata: any): Partial<FilterState> => {
+    if (!metadata) return {};
+
+    const filters: Partial<FilterState> = {};
+
+    if (metadata.conditions?.length > 0) {
+      filters.condition = metadata.conditions[0];
+    }
+
+    if (metadata.sponsors?.length > 0) {
+      filters.sponsor = metadata.sponsors[0];
+    }
+
+    if (metadata.facility_name) {
+      filters.facilityName = metadata.facility_name;
+    }
+
+    if (metadata.nct_id) {
+      filters.nctID = metadata.nct_id;
+    }
+
+    // Handle location data
+    if (metadata.state) {
+      filters.locationType = "state";
+      filters.locationValue = metadata.state;
+    } else if (metadata.city) {
+      filters.locationType = "city";
+      filters.locationValue = metadata.city;
+    } else if (metadata.zip) {
+      filters.locationType = "zip";
+      filters.locationValue = metadata.zip;
+    }
+
+    return filters;
+  }
+};
+
+/**
+ * Main component
  */
 export default function SiteFinderListView() {
-  // Available states for FilterMenu integration
-  const [availableConditions] = useState<string[]>([
-    "All",
-    "Breast Cancer",
-    "Diabetes",
-  ]);
-  const [availableSponsors] = useState<string[]>(["All"]);
-
-  // Filter states - managed at parent level for synchronization
-  const [openFilterSidebar, setOpenFilterSidebar] = useState<boolean>(false);
-
+  // Core state
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [condition, setCondition] = useState<string>("");
-  const [sponsor, setSponsor] = useState<string>("");
-  const [facilityName, setFacilityName] = useState<string>("");
-  const [nctID, setNctID] = useState<string>("");
-  const [locationType, setLocationType] = useState<"state" | "city" | "zip">(
-    "state"
-  );
-  const [locationValue, setLocationValue] = useState<string>("");
-
-  // NLQ search loading state
-  // const [isNlqSearchLoading, setIsNlqSearchLoading] = useState<boolean>(false);
-
-  // Other existing states
-  const [isMobile, setIsMobile] = useState<boolean>(false);
+  const [openFilterSidebar, setOpenFilterSidebar] = useState<boolean>(false);
   const [filterMetadata, setFilterMetadata] = useState<any>(null);
   const [isFiltersLoading, setIsFiltersLoading] = useState<boolean>(false);
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+  
+  // Consolidated filter state
+  const [filters, setFilters] = useState<FilterState>(INITIAL_FILTER_STATE);
 
-  const positionStyles = getPositionStyles(isMobile);
+  // Refs for preventing duplicate operations
+  const eventListenersAttached = useRef(false);
+  const isInitialized = useRef(false);
 
-  // Check if the screen is mobile-sized
-  useEffect(() => {
-    const checkIfMobile = () => {
-      setIsMobile(window.innerWidth < 768); // md breakpoint in Tailwind
-    };
-
-    // Initial check
-    checkIfMobile();
-
-    // Add event listener for window resize
-    window.addEventListener("resize", checkIfMobile);
-
-    // Clean up
-    return () => window.removeEventListener("resize", checkIfMobile);
+  // Responsive handler
+  const handleResize = useCallback(() => {
+    setIsMobile(window.innerWidth < 768);
   }, []);
 
-  // Update condition and sponsor from filter metadata when it changes
+  // Filter update handlers
+  const updateFilter = useCallback(<K extends keyof FilterState>(
+    key: K, 
+    value: FilterState[K]
+  ) => {
+    setFilters(prev => {
+      const newFilters = { ...prev, [key]: value };
+      filterUtils.updateURL(newFilters);
+      return newFilters;
+    });
+  }, []);
+
+  const updateFilters = useCallback((updates: Partial<FilterState>) => {
+    setFilters(prev => {
+      const newFilters = { ...prev, ...updates };
+      filterUtils.updateURL(newFilters);
+      return newFilters;
+    });
+  }, []);
+
+  // Event handlers
+  const handleApplyFilters = useCallback(() => {
+    const activeFilters = filterUtils.getActiveFilters(filters);
+    console.log("Applying filters:", activeFilters);
+
+    filterUtils.updateURL(filters);
+    
+    window.dispatchEvent(new CustomEvent("apply-filters-list", {
+      detail: activeFilters,
+    }));
+  }, [filters]);
+
+  const handleResetFilters = useCallback(() => {
+    setFilters(INITIAL_FILTER_STATE);
+    filterUtils.clearURL();
+    window.dispatchEvent(new CustomEvent("list-filters-cleared"));
+  }, []);
+
+  // Initialize responsive state
+  useEffect(() => {
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [handleResize]);
+
+  // Initialize filters from URL on mount
+  useEffect(() => {
+    if (!isInitialized.current) {
+      const urlFilters = filterUtils.loadFromURL();
+      
+      if (Object.keys(urlFilters).length > 0) {
+        setFilters(prev => ({ ...prev, ...urlFilters }));
+      }
+      
+      // Dispatch initial filter application
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent("apply-filters-list"));
+      }, 100);
+      
+      isInitialized.current = true;
+    }
+  }, []);
+
+  // Handle filter metadata changes
   useEffect(() => {
     if (filterMetadata) {
-      const url = new URL(window.location.href);
-
-      // Update condition if it exists in applied filters
-      if (
-        filterMetadata?.conditions &&
-        filterMetadata?.conditions?.length > 0
-      ) {
-        setCondition(filterMetadata.conditions[0]);
-        url.searchParams.set("condition", filterMetadata.conditions[0]);
-      } else {
-        url.searchParams.delete("condition");
+      const mappedFilters = filterUtils.mapMetadataToFilters(filterMetadata);
+      
+      if (Object.keys(mappedFilters).length > 0) {
+        updateFilters(mappedFilters);
       }
-
-      // Update sponsor if it exists in applied filters
-      if (filterMetadata?.sponsors && filterMetadata?.sponsors.length > 0) {
-        setSponsor(filterMetadata.sponsors[0]);
-        url.searchParams.set("sponsor", filterMetadata.sponsors[0]);
-      } else {
-        url.searchParams.delete("sponsor");
-      }
-
-      // Update FacilityName if it exists in applied filters
-      if (filterMetadata?.facility_name) {
-        setFacilityName(filterMetadata.facility_name);
-        url.searchParams.set("facility_name", filterMetadata.facility_name);
-      } else {
-        url.searchParams.delete("facility_name");
-      }
-
-      // Update NCT ID if it exists in applied filters
-      if (filterMetadata?.nct_id) {
-        setNctID(filterMetadata.nct_id);
-        url.searchParams.set("nct_id", filterMetadata.nct_id);
-      } else {
-        url.searchParams.delete("nct_id");
-      }
-
-      if (filterMetadata?.state) {
-        setLocationType("state");
-        setLocationValue(filterMetadata.state);
-      } else if (filterMetadata?.city) {
-        setLocationType("city");
-        setLocationValue(filterMetadata.city);
-      } else if (filterMetadata?.zip) {
-        setLocationType("zip");
-        setLocationValue(filterMetadata.zip);
-      }
-
-      setTimeout(() => {
-        if (locationType && locationValue) {
-          url.searchParams.set("location-type", locationType);
-          url.searchParams.set("location-value", locationValue);
-        } else {
-          url.searchParams.delete("location-type", locationType);
-          url.searchParams.delete("location-value", locationValue);
-        }
-      }, 100);
-
-      window.history.replaceState({}, "", url.toString());
     }
-  }, [filterMetadata]);
+  }, [filterMetadata, updateFilters]);
 
-  // Add a function to load filters from URL parameters on page load
-  const loadFiltersFromURL = () => {
-    // Get URL parameters
-    const params = new URLSearchParams(window.location.search);
-
-    console.log("Loading filters from URL parameters:", params.toString());
-
-    // Get filter values from URL
-    const conditionParam = params.get("condition");
-    const sponsorParam = params.get("sponsor");
-    const facilityNameParam = params.get("facility_name");
-    const nctIDParam = params.get("nct_id");
-    const locationTypeParam = params.get("location-type");
-    const locationValueParam = params.get("location-value");
-
-    if (conditionParam) {
-      setCondition(conditionParam);
-    }
-
-    if (sponsorParam) {
-      setSponsor(sponsorParam);
-    }
-
-    if (facilityNameParam) {
-      setFacilityName(facilityNameParam);
-    }
-
-    if (nctIDParam) {
-      setNctID(nctIDParam);
-    }
-
-    if (locationTypeParam) {
-      setLocationType(locationTypeParam as "state" | "city" | "zip");
-    }
-
-    if (locationValueParam) {
-      setLocationValue(locationValueParam);
-    }
-
-    window.dispatchEvent(new CustomEvent("apply-filters-list"));
-  };
-
-  // Add useEffect to load filters from URL on initial page load
+  // Setup event listeners
   useEffect(() => {
-    loadFiltersFromURL();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (eventListenersAttached.current) return;
+
+    const handleFilterEvent = (event: CustomEvent) => {
+      console.log("Filter event received:", event.detail);
+    };
+
+    const handleClearEvent = () => {
+      console.log("Clear filter event received");
+    };
+
+    window.addEventListener("apply-filters-list", handleFilterEvent as EventListener);
+    window.addEventListener("list-filters-cleared", handleClearEvent);
+    
+    eventListenersAttached.current = true;
+
+    return () => {
+      window.removeEventListener("apply-filters-list", handleFilterEvent as EventListener);
+      window.removeEventListener("list-filters-cleared", handleClearEvent);
+      eventListenersAttached.current = false;
+    };
   }, []);
 
-  // Add/modify this function to update URL with all filter parameters
-  const updateURLWithFilters = () => {
-    // Create a new URL object from the current location
-    const url = new URL(window.location.href);
-
-    // Update URL with condition if it exists
-    if (condition.trim()) {
-      url.searchParams.set("condition", condition);
-    } else {
-      url.searchParams.delete("condition");
-    }
-
-    // Update URL with sponsor if it exists
-    if (sponsor.trim()) {
-      url.searchParams.set("sponsor", sponsor);
-    } else {
-      url.searchParams.delete("sponsor");
-    }
-
-    // Update URL with facilityName if it exists
-    if (facilityName.trim()) {
-      url.searchParams.set("facility_name", facilityName);
-    } else {
-      url.searchParams.delete("facility_name");
-    }
-
-    // Update URL with NCT ID if it exists
-    if (nctID.trim()) {
-      url.searchParams.set("nct_id", nctID);
-    } else {
-      url.searchParams.delete("nct_id");
-    }
-
-    // Update URL with location information if it exists
-    if (locationType.trim() && locationValue) {
-      url.searchParams.set("location-type", locationType);
-      url.searchParams.set("location-value", locationValue);
-    } else {
-      url.searchParams.delete("location-type");
-      url.searchParams.delete("location-value");
-    }
-
-    // Update browser history without reloading the page
-    window.history.replaceState({}, "", url.toString());
-
-    console.log("Updated URL with filters:", url.toString());
-  };
-
-  // Modify the handleApplyFilters function to update URL parameters
-  const handleApplyFilters = () => {
-    // Create filter object
-    const filterData: any = {};
-
-    // Add condition filter if provided
-    if (condition.trim()) {
-      filterData.condition = condition.trim();
-    }
-
-    // Add sponsor filter if provided
-    if (sponsor.trim()) {
-      filterData.sponsor = sponsor.trim();
-    }
-
-    // Add facilityName filter if provided
-    if (facilityName.trim()) {
-      filterData.facilityName = facilityName.trim();
-    }
-
-    // Add NCT ID filter if provided
-    if (nctID.trim()) {
-      filterData.nctID = nctID.trim();
-    }
-
-    // Add location filter if provided
-    if (locationValue.trim() && locationType) {
-      filterData.locationType = locationType.trim();
-      filterData.locationValue = locationValue.trim();
-    }
-
-    // Log the filters being applied
-    console.log("Applying filters:", filterData);
-
-    // Update URL with current filter values
-    updateURLWithFilters();
-
-    // Dispatch an event to apply all filters
-    const filterEvent = new CustomEvent("apply-filters-list", {
-      detail: filterData,
-    });
-    window.dispatchEvent(filterEvent);
-  };
-
-  const resetFilter = () => {
-    // Clear all filter fields
-    setCondition("");
-    setSponsor("");
-    setLocationType("state");
-    setLocationValue("");
-
-    // Clear URL parameters
-    const url = new URL(window.location.href);
-    url.searchParams.delete("condition");
-    url.searchParams.delete("sponsor");
-    url.searchParams.delete("facility_name");
-    url.searchParams.delete("nct_id");
-    url.searchParams.delete("location-type");
-    url.searchParams.delete("location-value");
-    url.searchParams.delete("west");
-    url.searchParams.delete("south");
-    url.searchParams.delete("east");
-    url.searchParams.delete("north");
-    window.history.replaceState({}, "", url.toString());
-
-    // Dispatch an event to clear all filters
-    window.dispatchEvent(new CustomEvent(`list-filters-cleared`));
-  };
+  // Calculate dynamic height
+  const listViewHeight = `calc(100vh - ${isMobile ? "44px" : "64px"} - ${isMobile ? "64px" : "72px"})`;
 
   return (
     <FilterSidebar
       showFilter={openFilterSidebar}
       setOpenFilterSidebar={setOpenFilterSidebar}
-      availableConditions={availableConditions}
-      availableSponsors={availableSponsors}
-      selectedCondition={condition}
-      selectedSponsor={sponsor}
-      selectedFacilityName={facilityName}
-      selectedNctID={nctID}
-      selectedLocationType={locationType}
-      selectedLocationValue={locationValue}
-      onConditionChange={setCondition}
-      onSponsorChange={setSponsor}
-      onFacilityNameChange={setFacilityName}
-      onNctIDChange={setNctID}
-      onLocationTypeChange={(value: string) =>
-        setLocationType(value as "state" | "city" | "zip")
-      }
-      onLocationValueChange={setLocationValue}
-      onReset={resetFilter}
+      availableConditions={AVAILABLE_CONDITIONS}
+      availableSponsors={AVAILABLE_SPONSORS}
+      selectedCondition={filters.condition}
+      selectedSponsor={filters.sponsor}
+      selectedFacilityName={filters.facilityName}
+      selectedNctID={filters.nctID}
+      selectedLocationType={filters.locationType}
+      selectedLocationValue={filters.locationValue}
+      onConditionChange={(value) => updateFilter('condition', value)}
+      onSponsorChange={(value) => updateFilter('sponsor', value)}
+      onFacilityNameChange={(value) => updateFilter('facilityName', value)}
+      onNctIDChange={(value) => updateFilter('nctID', value)}
+      onLocationTypeChange={(value) => updateFilter('locationType', value as "state" | "city" | "zip")}
+      onLocationValueChange={(value) => updateFilter('locationValue', value)}
+      onReset={handleResetFilters}
       onApply={handleApplyFilters}
       isFiltersLoading={isFiltersLoading}
     >
-      {/* FilterMenu component with fixed position at the top and enhanced props */}
-      <div
-        className="w-full"
-        style={{
-          height: "72px", // Fixed height as specified
-        }}
-      >
+      {/* Filter Menu */}
+      <div className="w-full h-[72px]">
         <FilterMenu
-          selectedCondition={condition}
-          selectedSponsor={sponsor}
-          selectedFacilityName={facilityName}
-          selectedNctID={nctID}
-          selectedLocationValue={locationValue}
+          selectedCondition={filters.condition}
+          selectedSponsor={filters.sponsor}
+          selectedFacilityName={filters.facilityName}
+          selectedNctID={filters.nctID}
+          selectedLocationValue={filters.locationValue}
           isFiltersLoading={isFiltersLoading}
           openFilterSidebar={openFilterSidebar}
           setOpenFilterSidebar={setOpenFilterSidebar}
@@ -333,35 +303,31 @@ export default function SiteFinderListView() {
         />
       </div>
 
+      {/* List View Container */}
       <div className="relative">
         <div
-            className={`absolute left-0 right-0 top-0 z-30 bg-white dark:bg-gray-800 list-modal list-open"
-            }`}
-            style={{
-              ...positionStyles,
-            }}
-          >
-            <ListView
-              searchQuery={searchQuery}
-              condition={condition}
-              sponsor={sponsor}
-              facilityName={facilityName}
-              nctID={nctID}
-              locationType={locationType}
-              locationValue={locationValue}
-              setSearchQuery={setSearchQuery}
-              setCondition={setCondition}
-              setSponsor={setSponsor}
-              setFacilityName={setFacilityName}
-              setNctID={setNctID}
-              setLocationType={(value) =>
-                setLocationType(value as "state" | "city" | "zip")
-              }
-              setLocationValue={setLocationValue}
-              setFilterMetadata={setFilterMetadata}
-              setIsFiltersLoading={setIsFiltersLoading}
-            />
-          </div>
+          className="absolute left-0 right-0 top-0 z-30 bg-white dark:bg-gray-800 list-modal list-open"
+          style={{ height: listViewHeight }}
+        >
+          <ListView
+            searchQuery={searchQuery}
+            condition={filters.condition}
+            sponsor={filters.sponsor}
+            facilityName={filters.facilityName}
+            nctID={filters.nctID}
+            locationType={filters.locationType}
+            locationValue={filters.locationValue}
+            setSearchQuery={setSearchQuery}
+            setCondition={(value) => updateFilter('condition', value)}
+            setSponsor={(value) => updateFilter('sponsor', value)}
+            setFacilityName={(value) => updateFilter('facilityName', value)}
+            setNctID={(value) => updateFilter('nctID', value)}
+            setLocationType={(value) => updateFilter('locationType', value as "state" | "city" | "zip")}
+            setLocationValue={(value) => updateFilter('locationValue', value)}
+            setFilterMetadata={setFilterMetadata}
+            setIsFiltersLoading={setIsFiltersLoading}
+          />
+        </div>
       </div>
     </FilterSidebar>
   );

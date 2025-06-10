@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Filter } from "lucide-react";
+import { ChevronDown, Filter, LoaderCircle } from "lucide-react";
 import { createPortal } from "react-dom";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import Select from "react-select";
@@ -275,11 +275,7 @@ const FilterMenu = ({
   return (
     <div
       id="site-filter-menu"
-      className="w-full h-[72px]"
-      style={{
-        backgroundColor: "#FAFAFA",
-        boxShadow: "0 1px 0 0 #E5E7EB",
-      }}
+      className="w-full h-[72px] bg-[#FAFAFA] shadow-[0_1px_0_0_#E5E7EB]"
     >
       <div className="container mx-auto pl-2 pr-4 h-full">
         <div className="flex justify-between items-center h-full">
@@ -291,41 +287,18 @@ const FilterMenu = ({
                 <button
                   onClick={isFiltersLoading ? undefined : toggleFilters}
                   disabled={isFiltersLoading}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors h-10 pl-3 pr-3 gap-2 ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
                     } ${hasActiveFilters() ? "border-blue-500" : "border-gray-300"
                     }`}
                   style={{
-                    height: "40px",
-                    paddingLeft: "12px",
-                    paddingRight: "12px",
                     border: `1px solid ${hasActiveFilters() ? "#4B679F" : "#DDDDDD"
                       }`,
-                    gap: "8px",
                   }}
                   id="filters-toggle"
                   name="filtersToggle"
                 >
                   {isFiltersLoading ? (
-                    <svg
-                      className="animate-spin h-4 w-4 text-blue-500"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
-                      <circle
-                        className="opacity-25"
-                        cx="12"
-                        cy="12"
-                        r="10"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                      ></circle>
-                      <path
-                        className="opacity-75"
-                        fill="currentColor"
-                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                      ></path>
-                    </svg>
+                    <LoaderCircle size={24} className="animate-spin text-blue-500" />
                   ) : (
                     <Filter
                       size={16}

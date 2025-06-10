@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import { useState, useEffect, useRef, ReactNode, useCallback } from "react";
 import Loader from "@/components/Common/Loader";
-import { getPositionStyles } from "../utils";
 import { Layer, LayerData } from "@/types/sites/site-finder";
 import FilterSidebar from "@/components/Sites/FilterSidebar";
 import InfoPanel from "@/components/Sites/InfoPanel";
@@ -135,8 +134,6 @@ export default function SiteFinderLayout({
   const [layerControls, setLayerControls] = useState<any>(null);
   const [filterMetadata, setFilterMetadata] = useState<any>(null);
   const [isFiltersLoading, setIsFiltersLoading] = useState<boolean>(false);
-
-  const positionStyles = getPositionStyles(isMobile);
 
   // Check if the screen is mobile-sized
   useEffect(() => {
@@ -693,7 +690,7 @@ export default function SiteFinderLayout({
             className=""
             aria-labelledby="map-title"
             role="application"
-            style={positionStyles} // This now accounts for FilterMenu height
+            style={{ height: `calc(100vh - ${isMobile ? "44px" : "64px"} - ${isMobile ? "64px" : "72px"})` }}
           >
             <Mapbox
               setLayerName={setLayerName}
@@ -713,11 +710,7 @@ export default function SiteFinderLayout({
 
         {/* NLQFilter component with fixed position - updated for center alignment */}
         <div
-          className="absolute z-20 w-full max-w-screen-md mx-auto left-0 right-0"
-          style={{
-            top: "auto",
-            bottom: isMobile ? "20px" : "40px",
-          }}
+          className="absolute z-20 w-full max-w-screen-md mx-auto left-0 right-0 b-[20px] md:b-[40px]"
         >
           <NLQFilter
             searchQuery={searchQuery}
@@ -735,7 +728,7 @@ export default function SiteFinderLayout({
           <div
             className={`fixed top-20 right-1.5 bottom-0 z-40 w-96 flex flex-col info-panel-desktop ${getAnimationClass(animationState)}`}
             role="presentation"
-            style={{ height: positionStyles.height }}
+            style={{ height: `calc(100vh - ${isMobile ? "44px" : "64px"} - ${isMobile ? "64px" : "72px"})` }}
           >
             <InfoPanel
               fullData={layerFullData}
@@ -753,7 +746,7 @@ export default function SiteFinderLayout({
             className={`fixed inset-0 z-50 overflow-hidden flex flex-col info-panel-mobile ${getAnimationClass(animationState)}`}
             role="dialog"
             aria-modal="true"
-            style={positionStyles}
+            style={{ height: `calc(100vh - ${isMobile ? "44px" : "64px"} - ${isMobile ? "64px" : "72px"})` }}
           >
             <InfoPanel
               fullData={layerFullData}
