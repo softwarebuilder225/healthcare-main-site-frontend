@@ -1,11 +1,12 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useCallback } from "react";
+import { X } from "lucide-react";
 
 // Import shared scaling utilities
 import {
   getColorForValue,
   determineOptimalScalingMethod,
   applyScaling,
-} from "./Mapbox/MapLayerControl/scaling";
+} from "../../app/(site)/sites/map/Mapbox/MapLayerControl/scaling";
 import { InfoPanelProps, DataField, CategorizedData, ProcessedDataMetrics } from "@/types/sites/site-finder";
 
 // Define skip fields as module-level constant (outside of component)
@@ -26,6 +27,157 @@ const SKIP_FIELDS = [
   "_percentile", // Skip raw percentile fields
 ];
 
+// Define category patterns as module-level constant
+const CATEGORY_PATTERNS: Record<string, string[]> = {
+  location: [
+    "name",
+    "county",
+    "state",
+    "country",
+    "latitude",
+    "longitude",
+    "coordinates",
+    "square miles",
+    "area",
+  ],
+  population: [
+    "population",
+    "density",
+    "households",
+    "household size",
+    "household income",
+    "urban",
+    "rural",
+    "housing",
+    "vacant",
+    "homeowners",
+    "renters",
+    "age",
+    "dependency",
+    "gini",
+  ],
+  demographics: [
+    "foreign born",
+    "veteran",
+    "disabled",
+    "bachelor",
+    "graduate",
+    "education",
+    "unemployment",
+    "work",
+    "commute",
+    "drove",
+    "transit",
+    "walk",
+    "bike",
+    "vehicle",
+    "broadband",
+    "school",
+    "enrollment",
+    "race",
+    "ethnicity",
+    "under",
+    "65 plus",
+    "women",
+    "mothers",
+    "fertility",
+    "womenaged15to50",
+  ],
+  health: [
+    "health",
+    "mortality",
+    "death",
+    "death_rate",
+    "birth",
+    "cancer",
+    "heart",
+    "covid",
+    "accidents",
+    "stroke",
+    "alzheimer",
+    "diabetes",
+    "life expectancy",
+    "kidney",
+    "liver",
+    "lung",
+    "suicide",
+    "bladder",
+    "brain",
+    "breast",
+    "cervix",
+    "childhood",
+    "colon",
+    "esophagus",
+    "leukemia",
+    "skin",
+    "lymphoma",
+    "oral",
+    "ovary",
+    "pancreas",
+    "prostate",
+    "stomach",
+    "thyroid",
+    "uterus",
+    "weight",
+    "bmi",
+    "immunized",
+    "vaccination",
+    "births",
+    "gestational",
+    "prenatal",
+    "surgeons",
+    "tuberculosis",
+    "hiv",
+    "per 100k", // Explicitly include per 100k fields
+  ],
+  environment: [
+    "forest",
+    "agricultural",
+    "arable",
+    "co2",
+    "elevation",
+    "water",
+    "irrigation",
+    "land",
+    "energy",
+    "renewable",
+    "fertilizer",
+  ],
+  economy: [
+    "gdp",
+    "income",
+    "agriculture",
+    "industry",
+    "mortgage",
+    "rent",
+    "military",
+  ],
+};
+
+// Cancer-related field patterns for health categorization
+const CANCER_PATTERNS = [
+  "per 100k",
+  "cancer",
+  "breast",
+  "lung",
+  "prostate",
+  "colon",
+  "bladder",
+  "brain",
+  "cervix",
+  "esophagus",
+  "kidney",
+  "leukemia",
+  "liver",
+  "skin",
+  "oral",
+  "ovary",
+  "pancreas",
+  "stomach",
+  "thyroid",
+  "uterus",
+];
+
 /**
  * Enhanced Information Panel Component
  * Handles multiple types of geographic data with intelligent categorization and visualization
@@ -37,11 +189,10 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
   onClose,
   isMobile,
 }) => {
-  // Format numbers appropriately based on type
-  const formatValue = (value: any, key: string = ""): string => {
+  // Memoized utility functions
+  const formatValue = useCallback((value: any, key: string = ""): string => {
     if (value === null || value === undefined) return "—"; // Em dash for null values
 
-    // Handle different number formats based on key name patterns
     const lowerKey = key.toLowerCase();
 
     // For percentage values
@@ -121,19 +272,17 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
     if (typeof value === "number" || !isNaN(parseFloat(String(value)))) {
       const numValue = parseFloat(String(value));
       if (numValue % 1 === 0) return numValue.toString();
-      // Use 1 decimal place for floating point values
       return numValue.toFixed(1);
     }
 
     return String(value);
-  };
+  }, []);
 
-  // Helper to format labels from key names
-  const formatLabel = (key: string): string => {
-    // Replace underscores/dashes with spaces
+  // Memoized label formatter
+  const formatLabel = useCallback((key: string): string => {
     let formattedKey = key.replace(/[_-]/g, " ");
 
-    // Remove per 100k/1k and place it at the end if present
+    // Handle per 100k/1k suffix
     let suffix = "";
     if (formattedKey.toLowerCase().includes("per 100k")) {
       suffix = " (per 100k)";
@@ -143,32 +292,25 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       formattedKey = formattedKey.replace(/per 1k/i, "");
     }
 
-    // Capitalize first letter of each word
-    formattedKey = formattedKey.replace(/\b\w/g, (c) => c.toUpperCase());
-
-    // Ensure "MOE" is all caps if present
-    formattedKey = formattedKey.replace(/\bMoe\b/g, "MOE");
-
-    // Ensure common abbreviations are properly cased
-    formattedKey = formattedKey.replace(/\bGdp\b/g, "GDP");
-    formattedKey = formattedKey.replace(/\bCo2\b/g, "CO₂");
-    formattedKey = formattedKey.replace(/\bBmi\b/g, "BMI");
-    formattedKey = formattedKey.replace(/\bHiv\b/g, "HIV");
-
-    // Handle "to" in phrases like "Aged 15 To 50"
-    formattedKey = formattedKey.replace(/\bTo\b/g, "to");
+    // Capitalize and handle abbreviations
+    formattedKey = formattedKey
+      .replace(/\b\w/g, (c) => c.toUpperCase())
+      .replace(/\bMoe\b/g, "MOE")
+      .replace(/\bGdp\b/g, "GDP")
+      .replace(/\bCo2\b/g, "CO₂")
+      .replace(/\bBmi\b/g, "BMI")
+      .replace(/\bHiv\b/g, "HIV")
+      .replace(/\bTo\b/g, "to");
 
     return formattedKey + suffix;
-  };
+  }, []);
 
-  // Determine type of value for visualization
-  const determineValueType = (key: string, value: any): DataField["type"] => {
+  // Memoized value type determination
+  const determineValueType = useCallback((key: string, value: any): DataField["type"] => {
     const lowerKey = key.toLowerCase();
 
-    // Handle null/undefined values
     if (value === null || value === undefined) return "text";
 
-    // Check for percentage values
     if (
       lowerKey.includes("percent") ||
       lowerKey.endsWith("pct") ||
@@ -177,7 +319,6 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       return "percentage";
     }
 
-    // Check for rates (per 100k, per 1k)
     if (
       lowerKey.includes("per 100k") ||
       lowerKey.includes("per 1k") ||
@@ -186,17 +327,8 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       return "rate";
     }
 
-    // Check for prevalence fields (often percentages)
-    if (lowerKey.includes("prevalence")) {
-      return "percentage";
-    }
-
-    // Check for years (age, etc.)
-    if (lowerKey.includes("age") || lowerKey.includes("years")) {
-      return "years";
-    }
-
-    // Check for money values
+    if (lowerKey.includes("prevalence")) return "percentage";
+    if (lowerKey.includes("age") || lowerKey.includes("years")) return "years";
     if (
       lowerKey.includes("income") ||
       lowerKey.includes("mortgage") ||
@@ -206,40 +338,37 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       return "money";
     }
 
-    // Default to text for strings, number for numbers
     if (typeof value === "number" || !isNaN(parseFloat(String(value)))) {
       return "number";
     }
 
     return "text";
-  };
+  }, []);
 
-  // Clean special fields that need custom handling
-  const cleanSpecialFields = (): Record<string, any> => {
+  // Optimized field cleaning with memoization
+  const processedData = useMemo(() => {
     const cleanedData: Record<string, any> = { ...data };
 
-    // Handle multi-word fields that might have awkward breaks
+    // Batch process special field renaming
+    const fieldMappings = [
+      { from: "women aged", to: "WomenAged15to50" },
+      { from: "enrolled in school", to: "EnrolledInSchool" },
+      { from: "k 12 enrollment", to: "K12Enrollment" },
+    ];
+
     Object.keys(cleanedData).forEach((key) => {
-      if (key.toLowerCase().includes("women aged")) {
-        const value = cleanedData[key];
-        delete cleanedData[key];
-        cleanedData["WomenAged15to50"] = value;
+      const lowerKey = key.toLowerCase();
+
+      for (const mapping of fieldMappings) {
+        if (lowerKey.includes(mapping.from)) {
+          const value = cleanedData[key];
+          delete cleanedData[key];
+          cleanedData[mapping.to] = value;
+          break;
+        }
       }
 
-      // Fix enrollment fields that might be formatted oddly
-      if (key.toLowerCase().includes("enrolled in school")) {
-        const value = cleanedData[key];
-        delete cleanedData[key];
-        cleanedData["EnrolledInSchool"] = value;
-      }
-
-      if (key.toLowerCase().includes("k 12 enrollment")) {
-        const value = cleanedData[key];
-        delete cleanedData[key];
-        cleanedData["K12Enrollment"] = value;
-      }
-
-      // Fix country name field
+      // Handle country name field
       if (key === "Country Name") {
         cleanedData["CountryName"] = cleanedData[key];
         delete cleanedData["Country Name"];
@@ -247,14 +376,10 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
     });
 
     return cleanedData;
-  };
+  }, [data]);
 
-  // Process data with cleaned special fields
-  const processedData = useMemo(() => cleanSpecialFields(), [data]);
-
-  // Process data and determine which fields need normalization and progress bars
+  // Optimized data processing with metrics
   const processedDataWithMetrics = useMemo<ProcessedDataMetrics>(() => {
-    // Skip if no data or fullData
     if (
       !processedData ||
       Object.keys(processedData).length === 0 ||
@@ -274,21 +399,17 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
     const normalizedFields = new Set<string>();
     const processedFields: Record<string, DataField> = {};
 
-    // First, filter out auxiliary fields with _percentile and _scaling before processing
+    // Pre-filter keys to avoid repeated filtering
     const keysToProcess = Object.keys(processedData).filter((key) => {
       const lowerKey = key.toLowerCase();
-      if (
+      return !(
         (lowerKey.includes("_percentile") || lowerKey.includes("_scaling")) &&
         lowerKey.includes("per 100k")
-      ) {
-        return false;
-      }
-      return true;
+      );
     });
 
-    // Rule 1: Identify fields that should have progress bars
+    // Process fields in batches
     keysToProcess.forEach((key) => {
-      // Skip metadata or null fields
       if (
         key.endsWith("_percentile") ||
         key.endsWith("_scaling") ||
@@ -302,26 +423,17 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       const value = processedData[key];
       const lowerKey = key.toLowerCase();
 
-      // Skip fields that should be filtered out (case-insensitive)
-      let shouldSkip = false;
-      for (const skipField of SKIP_FIELDS) {
-        if (
-          lowerKey.includes(skipField.toLowerCase()) ||
-          lowerKey === skipField.toLowerCase() ||
-          lowerKey === "st"
-        ) {
-          shouldSkip = true;
-          break;
-        }
-      }
+      // Check skip fields efficiently
+      const shouldSkip = SKIP_FIELDS.some(skipField =>
+        lowerKey.includes(skipField.toLowerCase()) ||
+        lowerKey === skipField.toLowerCase() ||
+        lowerKey === "st"
+      );
 
-      if (shouldSkip) {
-        return;
-      }
+      if (shouldSkip) return;
 
       const valueType = determineValueType(key, value);
 
-      // Store processed field data
       processedFields[key] = {
         key,
         value,
@@ -333,20 +445,11 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
         moe: null,
       };
 
-      // Determine if field should have a progress bar
-      let shouldShowBar = false;
-
-      // Show progress bar for percentage/rate types
-      if (
+      // Determine progress bar eligibility
+      const shouldShowBar =
         valueType === "percentage" ||
         valueType === "rate" ||
-        valueType === "percentile"
-      ) {
-        shouldShowBar = true;
-      }
-
-      // Show progress bar for specific fields - be inclusive with cancer-related fields
-      if (
+        valueType === "percentile" ||
         lowerKey.includes("per 100k") ||
         lowerKey.includes("per 1k") ||
         lowerKey.includes("cancer") ||
@@ -366,10 +469,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
             lowerKey.includes("age") ||
             lowerKey.includes("gini") ||
             lowerKey.includes("vacant") ||
-            lowerKey.includes("commute")))
-      ) {
-        shouldShowBar = true;
-      }
+            lowerKey.includes("commute")));
 
       if (shouldShowBar) {
         progressBarFields.add(key);
@@ -377,32 +477,24 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       }
     });
 
-    // Rule 2: Normalize each field that needs it using fullData
+    // Normalize fields that need it
     normalizedFields.forEach((key) => {
       const field = processedFields[key];
       const value = field.value;
       const numValue = parseFloat(String(value));
 
-      // Skip non-numeric values
-      if (isNaN(numValue)) {
-        return;
-      }
+      if (isNaN(numValue)) return;
 
-      // Check if we already have a percentile from the map data
-      const existingPercentile =
-        processedData[`${key}_percentile`] !== undefined
-          ? parseFloat(String(processedData[`${key}_percentile`]))
-          : undefined;
-
+      // Check for existing percentile data
+      const existingPercentile = processedData[`${key}_percentile`];
       const existingScalingMethod = processedData[`${key}_scaling`];
 
-      if (existingPercentile !== undefined && !isNaN(existingPercentile)) {
-        // Field already has percentile data - just update our field record
-        field.percentile = existingPercentile;
+      if (existingPercentile !== undefined && !isNaN(parseFloat(String(existingPercentile)))) {
+        field.percentile = parseFloat(String(existingPercentile));
         field.scalingMethod = existingScalingMethod;
         field.normalized = true;
       } else {
-        // Extract all values for this field from fullData
+        // Calculate percentile from fullData
         const allValues = fullData.features
           .map((feature: { properties?: Record<string, any> }) => {
             if (feature.properties && feature.properties[key] !== undefined) {
@@ -410,32 +502,16 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
             }
             return null;
           })
-          .filter(
-            (val: number | null): val is number => val !== null && !isNaN(val)
-          );
+          .filter((val: number | null): val is number => val !== null && !isNaN(val));
 
-        if (allValues.length === 0) {
-          return;
-        }
+        if (allValues.length === 0) return;
 
-        // Calculate min/max and sort values
         const min = Math.min(...allValues);
         const max = Math.max(...allValues);
         const sortedValues = [...allValues].sort((a, b) => a - b);
-
-        // Determine the best scaling method
         const method = determineOptimalScalingMethod(min, max, sortedValues);
+        const percentile = applyScaling(numValue, min, max, method, sortedValues);
 
-        // Calculate percentile for this field's value
-        const percentile = applyScaling(
-          numValue,
-          min,
-          max,
-          method,
-          sortedValues
-        );
-
-        // Update field with normalized data
         field.percentile = Math.min(100, Math.max(0, percentile));
         field.scalingMethod = method;
         field.normalized = true;
@@ -449,11 +525,45 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       progressBarFields,
       normalizedFields,
     };
-  }, [processedData, fullData]);
+  }, [processedData, fullData, determineValueType, formatLabel]);
 
-  // Intelligently categorize data fields
+  // Optimized category helper function
+  const getCategoryForField = useCallback((field: string): keyof CategorizedData | null => {
+    const lowerField = field.toLowerCase();
+
+    // Skip fields check
+    if (SKIP_FIELDS.some(skipField =>
+      lowerField.includes(skipField.toLowerCase()) ||
+      lowerField === skipField.toLowerCase()
+    )) {
+      return null;
+    }
+
+    // Special cases for health
+    if (lowerField.includes("cancer") || lowerField.includes("per 100k")) {
+      return "health";
+    }
+
+    if (
+      lowerField === "death_rate" ||
+      lowerField === "death rate" ||
+      lowerField === "deaths"
+    ) {
+      return "health";
+    }
+
+    // Check categories efficiently
+    for (const [category, patterns] of Object.entries(CATEGORY_PATTERNS)) {
+      if (patterns.some((pattern) => lowerField.includes(pattern.toLowerCase()))) {
+        return category as keyof CategorizedData;
+      }
+    }
+
+    return "other";
+  }, []);
+
+  // Optimized categorization
   const categories = useMemo<CategorizedData>(() => {
-    // Structure to store categorized data
     const categorized: CategorizedData = {
       location: [],
       population: [],
@@ -464,188 +574,15 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       other: [],
     };
 
-    // Define category patterns
-    const categoryPatterns: Record<string, string[]> = {
-      location: [
-        "name",
-        "county",
-        "state",
-        "country",
-        "latitude",
-        "longitude",
-        "coordinates",
-        "square miles",
-        "area",
-      ],
-      population: [
-        "population",
-        "density",
-        "households",
-        "household size",
-        "household income",
-        "urban",
-        "rural",
-        "housing",
-        "vacant",
-        "homeowners",
-        "renters",
-        "age",
-        "dependency",
-        "gini",
-      ],
-      demographics: [
-        "foreign born",
-        "veteran",
-        "disabled",
-        "bachelor",
-        "graduate",
-        "education",
-        "unemployment",
-        "work",
-        "commute",
-        "drove",
-        "transit",
-        "walk",
-        "bike",
-        "vehicle",
-        "broadband",
-        "school",
-        "enrollment",
-        "race",
-        "ethnicity",
-        "under",
-        "65 plus",
-        "women",
-        "mothers",
-        "fertility",
-        "womenaged15to50",
-      ],
-      health: [
-        "health",
-        "mortality",
-        "death",
-        "death_rate",
-        "birth",
-        "cancer",
-        "heart",
-        "covid",
-        "accidents",
-        "stroke",
-        "alzheimer",
-        "diabetes",
-        "life expectancy",
-        "kidney",
-        "liver",
-        "lung",
-        "suicide",
-        "bladder",
-        "brain",
-        "breast",
-        "cervix",
-        "childhood",
-        "colon",
-        "esophagus",
-        "leukemia",
-        "skin",
-        "lymphoma",
-        "oral",
-        "ovary",
-        "pancreas",
-        "prostate",
-        "stomach",
-        "thyroid",
-        "uterus",
-        "weight",
-        "bmi",
-        "immunized",
-        "vaccination",
-        "births",
-        "gestational",
-        "prenatal",
-        "surgeons",
-        "tuberculosis",
-        "hiv",
-        "per 100k", // Explicitly include per 100k fields
-      ],
-      environment: [
-        "forest",
-        "agricultural",
-        "arable",
-        "co2",
-        "elevation",
-        "water",
-        "irrigation",
-        "land",
-        "energy",
-        "renewable",
-        "fertilizer",
-      ],
-      economy: [
-        "gdp",
-        "income",
-        "agriculture",
-        "industry",
-        "mortgage",
-        "rent",
-        "military",
-      ],
-    };
-
-    // Helper to check if a field belongs to a category
-    const getCategoryForField = (
-      field: string
-    ): keyof CategorizedData | null => {
-      const lowerField = field.toLowerCase();
-
-      // Skip fields that should be filtered out - using case-insensitive comparison
-      for (const skipField of SKIP_FIELDS) {
-        // Check if field contains or equals any skip field (case-insensitive)
-        if (
-          lowerField.includes(skipField.toLowerCase()) ||
-          lowerField === skipField.toLowerCase()
-        ) {
-          return null;
-        }
-      }
-
-      // Special case for cancer-related fields - make sure these are always categorized as health
-      if (lowerField.includes("cancer") || lowerField.includes("per 100k")) {
-        return "health";
-      }
-
-      if (
-        lowerField === "death_rate" ||
-        lowerField === "death rate" ||
-        lowerField === "deaths"
-      ) {
-        return "health";
-      }
-
-      // Check each category for matches
-      for (const [category, patterns] of Object.entries(categoryPatterns)) {
-        if (
-          patterns.some((pattern) => lowerField.includes(pattern.toLowerCase()))
-        ) {
-          return category as keyof CategorizedData;
-        }
-      }
-
-      return "other";
-    };
-
-    // Group data fields by their categories
-    const moePairs: Record<string, string> = {}; // Store margin of error pairs
-
-    // First, identify MOE fields
+    // Find MOE pairs efficiently
+    const moePairs: Record<string, string> = {};
     Object.keys(processedData).forEach((key) => {
-      const lowerKey = key.toLowerCase();
-      if (lowerKey.includes("moe")) {
-        const baseKey = lowerKey.replace(/\s+moe\s*$/, "").trim();
+      if (key.toLowerCase().includes("moe")) {
+        const baseKey = key.toLowerCase().replace(/\s+moe\s*$/, "").trim();
         const mainKey = Object.keys(processedData).find(
           (k) =>
             k.toLowerCase() === baseKey ||
-            k.toLowerCase().replace(/[^a-z0-9]/g, "") ===
-            baseKey.replace(/[^a-z0-9]/g, "")
+            k.toLowerCase().replace(/[^a-z0-9]/g, "") === baseKey.replace(/[^a-z0-9]/g, "")
         );
         if (mainKey) {
           moePairs[mainKey] = key;
@@ -653,12 +590,9 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       }
     });
 
-    // Now categorize fields using our processed data, skipping auxiliary fields
+    // Categorize fields
     Object.keys(processedDataWithMetrics.fields).forEach((key) => {
-      const fieldInfo = processedDataWithMetrics.fields[key] as Record<
-        string,
-        any
-      >;
+      const fieldInfo = processedDataWithMetrics.fields[key] as Record<string, any>;
       const category = getCategoryForField(key);
       if (!category) return;
 
@@ -676,35 +610,27 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       });
     });
 
-    // Filter out ALL auxiliary target cancer fields regardless of whether we have a main field
+    // Filter health fields
     categorized.health = categorized.health.filter((f) => {
       const lowerKey = f.key.toLowerCase();
-      // Filter out target percentile and target scaling fields
-      if (
+      return !(
         (lowerKey.includes("_percentile") || lowerKey.includes("_scaling")) &&
         lowerKey.includes("per 100k")
-      ) {
-        return false;
-      }
-      return true;
+      );
     });
-    return categorized;
-  }, [processedData, processedDataWithMetrics]);
 
-  // Render an individual data field (modified to hide scaling method)
-  const renderDataField = (field: DataField) => {
+    return categorized;
+  }, [processedData, processedDataWithMetrics, getCategoryForField]);
+
+  // Optimized field renderer
+  const renderDataField = useCallback((field: DataField) => {
     const { key, label, value, moe, type, percentile } = field;
 
-    // Skip showing empty values
     if (value === null || value === undefined) return null;
 
-    // Format values for display
     const formattedValue = formatValue(value, key);
-
-    // Check if this field should have a progress bar
     const shouldShowBar = processedDataWithMetrics.progressBarFields.has(key);
 
-    // If it's not a progress bar field, render simple value display
     if (!shouldShowBar) {
       return (
         <div key={key} className="col-span-2">
@@ -725,84 +651,51 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       );
     }
 
-    // For progress bar width and color
+    // Calculate progress bar properties
     let progressWidth: number;
     let progressColor: string;
     let percentileText: string | null = null;
 
-    // Handle percentage types differently from percentile-based types
     if (type === "percentage") {
-      // For percentage fields, use the actual percentage value (0-100%)
       const percentValue = parseFloat(String(value).replace("%", ""));
-      progressWidth = isNaN(percentValue)
-        ? 0
-        : Math.min(100, Math.max(0, percentValue));
+      progressWidth = isNaN(percentValue) ? 0 : Math.min(100, Math.max(0, percentValue));
       progressColor = getColorForValue(progressWidth);
     } else if (percentile !== undefined) {
-      // For fields with percentile data from normalized values
       progressWidth = percentile;
       progressColor = getColorForValue(percentile);
       percentileText = `${percentile.toFixed(1)}%`;
-
-      // Removed scaling method from percentile text display
     } else {
-      // Default fallback - should rarely happen with our new logic
+      // Fallback calculation
       const numValue = parseFloat(String(value));
-
       if (isNaN(numValue)) {
         progressWidth = 0;
         progressColor = getColorForValue(0);
       } else {
-        // Use a simple linear scale as fallback
         let estimatedPercentile = 50;
-
         if (type === "rate") {
-          if (key.toLowerCase().includes("per 100k")) {
-            estimatedPercentile = Math.min(100, (numValue / 100) * 100);
-          } else {
-            estimatedPercentile = Math.min(100, (numValue / 10) * 100);
-          }
+          estimatedPercentile = key.toLowerCase().includes("per 100k")
+            ? Math.min(100, (numValue / 100) * 100)
+            : Math.min(100, (numValue / 10) * 100);
         } else if (type === "years") {
-          estimatedPercentile = Math.min(
-            100,
-            Math.max(0, ((numValue - 50) / 40) * 100)
-          );
+          estimatedPercentile = Math.min(100, Math.max(0, ((numValue - 50) / 40) * 100));
         } else {
-          estimatedPercentile = Math.min(
-            100,
-            Math.max(0, (numValue / 100) * 100)
-          );
+          estimatedPercentile = Math.min(100, Math.max(0, (numValue / 100) * 100));
         }
-
         progressWidth = estimatedPercentile;
         progressColor = getColorForValue(estimatedPercentile);
       }
     }
 
-    // Field information for tooltip (including min/max if available)
-    const fieldInfo = processedDataWithMetrics.fields[key] as Record<
-      string,
-      any
-    >;
-    let tooltipText =
-      type === "percentage"
-        ? `Value: ${formattedValue}`
-        : `Value: ${formattedValue}`;
+    // Create tooltip
+    const fieldInfo = processedDataWithMetrics.fields[key] as Record<string, any>;
+    let tooltipText = `Value: ${formattedValue}`;
 
     if (percentileText) {
       tooltipText += `, Percentile: ${percentileText}`;
     }
 
-    // Include min/max range in tooltip but not scaling method
-    if (
-      fieldInfo &&
-      fieldInfo.min !== undefined &&
-      fieldInfo.max !== undefined
-    ) {
-      tooltipText += `, Range: ${formatValue(
-        fieldInfo.min,
-        key
-      )} - ${formatValue(fieldInfo.max, key)}`;
+    if (fieldInfo?.min !== undefined && fieldInfo?.max !== undefined) {
+      tooltipText += `, Range: ${formatValue(fieldInfo.min, key)} - ${formatValue(fieldInfo.max, key)}`;
     }
 
     return (
@@ -830,9 +723,8 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
                 backgroundColor: progressColor,
               }}
               title={tooltipText}
-            ></div>
+            />
           </div>
-          {/* Show percentile text if available */}
           {percentileText && (
             <div className="text-xs text-gray-500 mt-0.5 text-right">
               {percentileText}
@@ -841,10 +733,10 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
         </div>
       </div>
     );
-  };
+  }, [formatValue, processedDataWithMetrics]);
 
-  // Render a category section if it has data
-  const renderCategory = (
+  // Optimized category renderer
+  const renderCategory = useCallback((
     title: string,
     categoryKey: keyof CategorizedData,
     colorClass: string
@@ -852,17 +744,11 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
     const fields = categories[categoryKey];
     if (!fields || fields.length === 0) return null;
 
-    // Special case for location fields
+    // Special handling for location category
     if (categoryKey === "location") {
-      // Find latitude and longitude fields
-      const latField = fields.find((f: DataField) =>
-        f.key.toLowerCase().includes("latitude")
-      );
-      const longField = fields.find((f: DataField) =>
-        f.key.toLowerCase().includes("longitude")
-      );
+      const latField = fields.find((f: DataField) => f.key.toLowerCase().includes("latitude"));
+      const longField = fields.find((f: DataField) => f.key.toLowerCase().includes("longitude"));
 
-      // Remove them from the fields list if both exist
       let otherFields = fields;
       let hasCoordinates = false;
 
@@ -876,32 +762,25 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       }
 
       return (
-        <div className="mb-5">
+        <div className="mb-5" key={categoryKey}>
           <div className="flex items-center mb-2">
-            <i className={`mr-2 ${colorClass}`}></i>
+            <i className={`mr-2 ${colorClass}`} />
             <h3 className={`text-lg font-semibold ${colorClass}`}>{title}</h3>
           </div>
           <div className="bg-white dark:bg-gray-800 rounded-lg p-2 shadow-sm">
             <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-              {/* Render normal fields */}
               {otherFields.map((field: DataField) => renderDataField(field))}
-
-              {/* Special case for coordinates */}
               {hasCoordinates && latField && longField && (
                 <div key="coordinates" className="col-span-2">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2 mt-2">
                     <div className="flex-1">
-                      <p className="text-sm text-gray-600 dark:text-gray-300">
-                        {latField.label}
-                      </p>
+                      <p className="text-sm text-gray-600 dark:text-gray-300">{latField.label}</p>
                       <p className="font-medium text-gray-800 dark:text-white">
                         {formatValue(latField.value, latField.key)}
                       </p>
                     </div>
                     <div className="flex-1">
-                      <p className="text-sm text-gray-600 dark:text-gray-300">
-                        {longField.label}
-                      </p>
+                      <p className="text-sm text-gray-600 dark:text-gray-300">{longField.label}</p>
                       <p className="font-medium text-gray-800 dark:text-white">
                         {formatValue(longField.value, longField.key)}
                       </p>
@@ -915,102 +794,49 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       );
     }
 
-    // Special handling for health section (cancer types)
+    // Special handling for health category
     if (categoryKey === "health") {
-      // Find cancer-related fields and filter out the target auxiliary fields first
       const filteredFields = fields.filter((f: DataField) => {
         const lowerKey = f.key.toLowerCase();
-        // Explicitly filter out the auxiliary target cancer fields
-        if (
+        return !(
           (lowerKey.includes("_percentile") || lowerKey.includes("_scaling")) &&
           lowerKey.includes("per 100k")
-        ) {
-          return false;
-        }
-        return true;
+        );
       });
 
-      // Now proceed with normal categorization of the filtered fields
       const cancerFields = filteredFields
         .filter((f: DataField) => {
           const lowerKey = f.key.toLowerCase();
-          return (
-            lowerKey.includes("per 100k") ||
-            lowerKey.includes("cancer") ||
-            lowerKey.includes("breast") ||
-            lowerKey.includes("lung") ||
-            lowerKey.includes("prostate") ||
-            lowerKey.includes("colon") ||
-            lowerKey.includes("bladder") ||
-            lowerKey.includes("brain") ||
-            lowerKey.includes("cervix") ||
-            lowerKey.includes("esophagus") ||
-            lowerKey.includes("kidney") ||
-            lowerKey.includes("leukemia") ||
-            lowerKey.includes("liver") ||
-            lowerKey.includes("skin") ||
-            lowerKey.includes("oral") ||
-            lowerKey.includes("ovary") ||
-            lowerKey.includes("pancreas") ||
-            lowerKey.includes("stomach") ||
-            lowerKey.includes("thyroid") ||
-            lowerKey.includes("uterus")
-          );
+          return CANCER_PATTERNS.some(pattern => lowerKey.includes(pattern));
         })
         .sort((a: DataField, b: DataField) => a.key.localeCompare(b.key));
 
       const otherHealthFields = filteredFields.filter((f: DataField) => {
         const lowerKey = f.key.toLowerCase();
-        return !(
-          lowerKey.includes("per 100k") ||
-          lowerKey.includes("cancer") ||
-          lowerKey.includes("breast") ||
-          lowerKey.includes("lung") ||
-          lowerKey.includes("prostate") ||
-          lowerKey.includes("colon") ||
-          lowerKey.includes("bladder") ||
-          lowerKey.includes("brain") ||
-          lowerKey.includes("cervix") ||
-          lowerKey.includes("esophagus") ||
-          lowerKey.includes("kidney") ||
-          lowerKey.includes("leukemia") ||
-          lowerKey.includes("liver") ||
-          lowerKey.includes("skin") ||
-          lowerKey.includes("oral") ||
-          lowerKey.includes("ovary") ||
-          lowerKey.includes("pancreas") ||
-          lowerKey.includes("stomach") ||
-          lowerKey.includes("thyroid") ||
-          lowerKey.includes("uterus")
-        );
+        return !CANCER_PATTERNS.some(pattern => lowerKey.includes(pattern));
       });
 
       return (
-        <div className="mb-5">
+        <div className="mb-5" key={categoryKey}>
           <div className="flex items-center mb-2">
-            <i className={`mr-2 ${colorClass}`}></i>
+            <i className={`mr-2 ${colorClass}`} />
             <h3 className={`text-lg font-semibold ${colorClass}`}>{title}</h3>
           </div>
           <div className="bg-white dark:bg-gray-800 rounded-lg p-2 shadow-sm">
             <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-              {/* Cancer fields first */}
               {cancerFields.map((field: DataField) => renderDataField(field))}
-
-              {/* Other health fields */}
-              {otherHealthFields.map((field: DataField) =>
-                renderDataField(field)
-              )}
+              {otherHealthFields.map((field: DataField) => renderDataField(field))}
             </div>
           </div>
         </div>
       );
     }
 
-    // Standard category rendering for other categories
+    // Standard category rendering
     return (
-      <div className="mb-5">
+      <div className="mb-5" key={categoryKey}>
         <div className="flex items-center mb-2">
-          <i className={`mr-2 ${colorClass}`}></i>
+          <i className={`mr-2 ${colorClass}`} />
           <h3 className={`text-lg font-semibold ${colorClass}`}>{title}</h3>
         </div>
         <div className="bg-white dark:bg-gray-800 rounded-lg p-2 shadow-sm">
@@ -1020,7 +846,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
         </div>
       </div>
     );
-  };
+  }, [categories, renderDataField, formatValue]);
 
   return (
     <div className="rounded-lg shadow-lg overflow-hidden h-full flex flex-col">
@@ -1028,8 +854,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
       <div
         className="px-6 py-4 flex justify-between items-center"
         style={{
-          backgroundColor: `${isMobile ? "rgba(240, 242, 245)" : "rgba(240, 242, 245, 0.85)"
-            }`,
+          backgroundColor: `${isMobile ? "rgba(240, 242, 245)" : "rgba(240, 242, 245, 0.85)"}`,
           backdropFilter: isMobile ? "none" : "blur(2px)",
         }}
       >
@@ -1041,57 +866,19 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
           className="text-high hover:text-gray-200 focus:outline-none rounded-full hover:bg-blue-700 p-1"
           aria-label="Close"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-6 w-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
+          <X className="h-6 w-6" />
         </button>
       </div>
 
       {/* Main content area with scrolling */}
       <div className="bg-white dark:bg-gray-800 p-5 overflow-y-auto flex-grow">
-        {/* Render each category section */}
-        {renderCategory(
-          "Location",
-          "location",
-          "text-indigo-600 dark:text-indigo-400"
-        )}
-        {renderCategory(
-          "Population",
-          "population",
-          "text-blue-600 dark:text-blue-400"
-        )}
-        {renderCategory(
-          "Demographics",
-          "demographics",
-          "text-emerald-600 dark:text-emerald-400"
-        )}
+        {renderCategory("Location", "location", "text-indigo-600 dark:text-indigo-400")}
+        {renderCategory("Population", "population", "text-blue-600 dark:text-blue-400")}
+        {renderCategory("Demographics", "demographics", "text-emerald-600 dark:text-emerald-400")}
         {renderCategory("Health", "health", "text-rose-600 dark:text-rose-400")}
-        {renderCategory(
-          "Environment",
-          "environment",
-          "text-green-600 dark:text-green-400"
-        )}
-        {renderCategory(
-          "Economy",
-          "economy",
-          "text-amber-600 dark:text-amber-400"
-        )}
-        {renderCategory(
-          "Additional Information",
-          "other",
-          "text-gray-600 dark:text-gray-400"
-        )}
+        {renderCategory("Environment", "environment", "text-green-600 dark:text-green-400")}
+        {renderCategory("Economy", "economy", "text-amber-600 dark:text-amber-400")}
+        {renderCategory("Additional Information", "other", "text-gray-600 dark:text-gray-400")}
       </div>
     </div>
   );

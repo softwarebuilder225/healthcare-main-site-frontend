@@ -2,6 +2,24 @@
 
 import { Dispatch, SetStateAction } from "react";
 
+// Consolidated loading state type
+export interface LoadingState {
+  isLoading: boolean;
+  type: "initial" | "search" | "filter" | "area";
+  message: string;
+}
+
+// Consolidated filter state type
+export interface FilterState {
+  condition: string;
+  sponsor: string;
+  facilityName: string;
+  nctID: string;
+  locationType: "state" | "city" | "zip";
+  locationValue: string;
+  searchQuery: string;
+}
+
 export interface SiteState {
   currentlyRecruiting: number;
   sponsorRelationships: number;
@@ -26,6 +44,19 @@ export interface MapboxProps {
   mapRef: React.MutableRefObject<mapboxgl.Map | null>;
   onLoadingStateChange?: (loadingState: any) => void;
   fetchFilterMetadata?: (tileEndpoint: string) => void;
+}
+
+// Simplified props interface with consolidated state
+export interface OptimizedMapboxProps extends Omit<MapboxProps, 'onLoadingStateChange'> {
+  loadingState: {
+    isLoading: boolean;
+    type: "initial" | "search" | "filter" | "area";
+    message: string;
+  };
+  onLoadingStateChange: (isLoading: boolean, type?: "initial" | "search" | "filter" | "area", message?: string) => void;
+  onMapLoaded: React.Dispatch<React.SetStateAction<boolean>>;
+  onLayerControlsChange: (controls: any) => void;
+  selectedCancerType?: string;
 }
 
 export interface FacilityData {
@@ -231,6 +262,8 @@ export interface FilterMenuProps {
   setOpenFilterSidebar?: React.Dispatch<React.SetStateAction<boolean>>;
   availableConditions?: string[];
   availableSponsors?: string[];
+  isMapView?: boolean;
+  isListView?: boolean;
 }
 
 /****
@@ -259,4 +292,15 @@ export interface NLQFilterProps {
   onSubmit?: (query: string) => void;
   fullwidth?: boolean;
   isSearchLoading?: boolean;
+}
+
+// SiteCardDetailModal Types
+export interface ModalState {
+  isLoading: boolean;
+  error: string | null;
+  apiResponse: any;
+  siteId: number | null;
+  isFavorite: boolean;
+  currentTrialPage: number;
+  trialPageSize: number;
 }

@@ -52,7 +52,8 @@ const useAuthorizationFilter = (isAuthenticated: boolean, userEmail?: string) =>
 
 const usePageDetection = (pathname: string | null) => {
   return useMemo(() => ({
-    isSiteFinder: pathname === "/sites",
+    isMapView: pathname === "/sites/map",
+    isSiteFinder: pathname === "/sites/map" || pathname ==="/sites/list",
     isSiteAgent: pathname === "/site-agent",
     isProtocolAgent: pathname === "/protocol-agent",
     isSavedSites: pathname === "/saved-sites",
@@ -87,7 +88,7 @@ const Header: React.FC = () => {
   // Handlers
   const handleClickSiteFinder = useCallback(() => {
     if (navbarOpen) setNavbarOpen(false);
-    router.push("/sites");
+    router.push("/sites/map");
   }, [navbarOpen, router]);
 
   const handleLogout = useCallback(async () => {
@@ -136,7 +137,13 @@ const Header: React.FC = () => {
         <div className="h-full flex items-center">
           <div className={`container mx-auto flex items-center justify-between h-full ${containerPadding} ${containerVerticalPadding}`}>
 
-            <MobileGeoSearch isSiteFinder={pageDetection.isSiteFinder} />
+            {pageDetection.isSiteFinder && (
+              <>
+                {pageDetection.isMapView ? (
+                  <MobileGeoSearch isSiteFinder={pageDetection.isSiteFinder} />
+                ) : (<div className="block md:hidden"></div>)}
+              </>
+            )}
 
             {!pageDetection.isSiteFinder && (
               <div className="flex items-center justify-between w-full md:hidden">
