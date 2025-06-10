@@ -10,9 +10,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import SiteCardDetailModal from "@/app/(site)/sites/Mapbox/MapLayerControl/SiteCardDetailModal";
+import SiteCardDetailModal from "@/app/(site)/sites/map/Mapbox/MapLayerControl/SiteCardDetailModal";
 import FilterMenu from "./FilterMenu";
-import FilterSidebar from "@/app/(site)/sites/FilterSidebar";
+import FilterSidebar from "@/components/Sites/FilterSidebar";
 
 
 export default function SavedSitesPage() {
@@ -1065,7 +1065,7 @@ export default function SavedSitesPage() {
                       and click the heart icon to add sites to your favorites.
                     </p>
                     <Link
-                      href="/sites"
+                      href="/sites/map"
                       className="px-6 py-2 bg-brand text-white rounded-md hover:bg-brand-600 transition-colors"
                     >
                       Explore Sites

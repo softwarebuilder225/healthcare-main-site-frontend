@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { ChevronDown, Filter } from "lucide-react";
 import { createPortal } from "react-dom";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
@@ -14,7 +15,7 @@ import {
 
 const FilterMenu = ({
   mapLoaded = false,
-  map,
+  map = null,
   layers = [],
   selectedLayer,
   onToggleLayer,
@@ -30,11 +31,13 @@ const FilterMenu = ({
   isFiltersLoading = false,
   openFilterSidebar,
   setOpenFilterSidebar,
+  isMapView,
+  isListView,
 }: FilterMenuProps) => {
   // State to track filter panel visibility
-  const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
+  const router = useRouter();
 
-  const [currentView, setCurrentView] = useState<"map" | "list">("map");
+  const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
 
   // References for click-outside detection
   const filterDropdownRef = useRef<HTMLDivElement>(null);
@@ -82,8 +85,8 @@ const FilterMenu = ({
       backgroundColor: state.isSelected
         ? "#EFF6FF"
         : state.isFocused
-        ? "#F9FAFB"
-        : "white",
+          ? "#F9FAFB"
+          : "white",
       color: state.isSelected ? "#1E40AF" : "#4B5563",
       "&:active": {
         backgroundColor: "#EFF6FF",
@@ -110,13 +113,18 @@ const FilterMenu = ({
 
   // Handle toggle between map and list views
   const handleToggleView = (view: "map" | "list") => {
-    setCurrentView?.(view);
+    // Don't toggle if loading
+    if (isFiltersLoading) return;
 
-    window.dispatchEvent(
-      new CustomEvent("toggle-map-list-view", {
-        detail: { view },
-      })
-    );
+    // Please add current search params into the pushed url
+    const currentSearchParams = new URLSearchParams(window.location.search);
+    const searchParams = currentSearchParams.toString()
+      ? `?${currentSearchParams.toString()}`
+      : "";
+    router.push(`/sites/${view}${searchParams}`);
+
+    // Close any open filter sidebar
+    setOpenFilterSidebar?.(false);
   };
 
   // Handle filter toggle
@@ -194,8 +202,7 @@ const FilterMenu = ({
         }
       } catch (error) {
         console.warn(
-          `Error change cancer layer visibility: ${
-            error instanceof Error ? error.message : "Unknown error"
+          `Error change cancer layer visibility: ${error instanceof Error ? error.message : "Unknown error"
           }`
         );
       }
@@ -284,18 +291,15 @@ const FilterMenu = ({
                 <button
                   onClick={isFiltersLoading ? undefined : toggleFilters}
                   disabled={isFiltersLoading}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
-                    isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                  } ${
-                    hasActiveFilters() ? "border-blue-500" : "border-gray-300"
-                  }`}
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                    } ${hasActiveFilters() ? "border-blue-500" : "border-gray-300"
+                    }`}
                   style={{
                     height: "40px",
                     paddingLeft: "12px",
                     paddingRight: "12px",
-                    border: `1px solid ${
-                      hasActiveFilters() ? "#4B679F" : "#DDDDDD"
-                    }`,
+                    border: `1px solid ${hasActiveFilters() ? "#4B679F" : "#DDDDDD"
+                      }`,
                     gap: "8px",
                   }}
                   id="filters-toggle"
@@ -329,11 +333,7 @@ const FilterMenu = ({
                     />
                   )}
                   <span
-                    style={{
-                      fontWeight: 400,
-                      fontSize: "14px",
-                      color: "#4B679F",
-                    }}
+                    className="text-xs md:text-sm font-normal text-[#4B679F]"
                   >
                     {isFiltersLoading ? "Filtering..." : "Filters"}
                     {hasActiveFilters() && !isFiltersLoading && (
@@ -347,20 +347,18 @@ const FilterMenu = ({
             )}
 
             {/* Enhanced Map Layers Dropdown */}
-            {currentView === "map" && (
+            {isMapView && (
               <div ref={dataLayersDropdownRef} className="relative">
                 <button
                   onClick={toggleDataLayers}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
-                    !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-                  } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+                    } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
                   style={{
                     height: "40px",
                     paddingLeft: "12px",
                     paddingRight: "12px",
-                    border: `1px solid ${
-                      selectedLayer ? "#4B679F" : "#DDDDDD"
-                    }`,
+                    border: `1px solid ${selectedLayer ? "#4B679F" : "#DDDDDD"
+                      }`,
                     gap: "8px",
                   }}
                   disabled={!mapLoaded || isLayerLoading}
@@ -368,10 +366,8 @@ const FilterMenu = ({
                   name="mapLayersToggle"
                 >
                   <span
+                    className="text-xs md:text-sm font-normal text-[#4B679F]"
                     style={{
-                      fontWeight: 400,
-                      fontSize: "14px",
-                      color: "#4B679F",
                       textOverflow: "ellipsis",
                       whiteSpace: "nowrap",
                       overflow: "hidden",
@@ -391,11 +387,11 @@ const FilterMenu = ({
                         width: "280px",
                         top: dataLayersDropdownRef.current
                           ? dataLayersDropdownRef.current.getBoundingClientRect()
-                              .bottom + 8
+                            .bottom + 8
                           : 0,
                         left: dataLayersDropdownRef.current
                           ? dataLayersDropdownRef.current.getBoundingClientRect()
-                              .left
+                            .left
                           : 0,
                         borderRadius: "16px",
                         boxShadow:
@@ -412,9 +408,8 @@ const FilterMenu = ({
                         {layers.map((layer, index) => (
                           <div
                             key={index}
-                            className={`transition-all duration-200 ${
-                              selectedLayer === layer.id ? "bg-blue-50" : ""
-                            }`}
+                            className={`transition-all duration-200 ${selectedLayer === layer.id ? "bg-blue-50" : ""
+                              }`}
                             style={{
                               borderBottom:
                                 index < layers.length - 1
@@ -426,13 +421,11 @@ const FilterMenu = ({
                           >
                             <button
                               onClick={() => handleLayerToggle(layer)}
-                              className={`flex items-center w-full text-left transition-colors duration-200 ${
-                                isLayerLoading ? "opacity-60 cursor-wait" : ""
-                              } ${
-                                selectedLayer === layer.id
+                              className={`flex items-center w-full text-left transition-colors duration-200 ${isLayerLoading ? "opacity-60 cursor-wait" : ""
+                                } ${selectedLayer === layer.id
                                   ? ""
                                   : "hover:bg-gray-50"
-                              }`}
+                                }`}
                               disabled={isLayerLoading}
                               style={{
                                 height: "auto",
@@ -445,11 +438,10 @@ const FilterMenu = ({
                               <div className="flex items-start gap-2 w-full">
                                 <div className="flex items-center justify-center relative">
                                   <div
-                                    className={`flex items-center justify-center transition-colors ${
-                                      selectedLayer === layer.id
-                                        ? "border-blue-500 bg-white"
-                                        : "border-gray-300"
-                                    }`}
+                                    className={`flex items-center justify-center transition-colors ${selectedLayer === layer.id
+                                      ? "border-blue-500 bg-white"
+                                      : "border-gray-300"
+                                      }`}
                                     style={{
                                       width: "18px",
                                       height: "18px",
@@ -470,17 +462,10 @@ const FilterMenu = ({
                                   </div>
                                 </div>
                                 <span
-                                  className={`${
-                                    selectedLayer === layer.id
-                                      ? "text-[#133882]"
-                                      : "text-gray-700"
-                                  }`}
-                                  style={{
-                                    fontFamily: "Inter, sans-serif",
-                                    fontWeight: 400,
-                                    fontSize: "14px",
-                                    lineHeight: "18px",
-                                  }}
+                                  className={`text-xs md:text-sm font-normal leading-[18px] ${selectedLayer === layer.id
+                                    ? "text-[#133882]"
+                                    : "text-gray-700"
+                                    }`}
                                 >
                                   {layer.name}
                                 </span>
@@ -490,7 +475,7 @@ const FilterMenu = ({
                             {/* Cancer type select remains unchanged */}
                             {selectedLayer === layer.id &&
                               selectedLayer ===
-                                "2016-2020-county-cancer-profile" && (
+                              "2016-2020-county-cancer-profile" && (
                                 <div className="pb-2 mx-8">
                                   <label
                                     htmlFor="cancer-type-select"
@@ -532,7 +517,11 @@ const FilterMenu = ({
                 zIndex: 20,
               }}
             >
-              <GeocoderSearchbox />
+              {isMapView ? (
+                <GeocoderSearchbox />
+              ) : (
+                <div></div>
+              )}
             </div>
             {/* Map/List Toggle */}
             <div
@@ -547,14 +536,11 @@ const FilterMenu = ({
               <button
                 id="map-view-button"
                 name="mapView"
-                className="flex-1 flex items-center justify-center rounded-full transition-colors"
+                className="flex-1 flex items-center justify-center rounded-full transition-colors text-xs md:text-sm font-normal"
                 style={{
-                  height: "100%",
-                  fontWeight: 500,
-                  fontSize: "14px",
-                  color: currentView === "map" ? "#0E82FF" : "#4B679F",
+                  color: isMapView ? "#0E82FF" : "#4B679F",
                   backgroundColor:
-                    currentView === "map"
+                    isMapView
                       ? "rgba(14, 130, 255, 0.08)"
                       : "transparent",
                 }}
@@ -573,18 +559,18 @@ const FilterMenu = ({
               <button
                 id="list-view-button"
                 name="listView"
-                className="flex-1 flex items-center justify-center rounded-full transition-colors hover:bg-gray-50"
+                className="flex-1 flex items-center justify-center rounded-full transition-colors hover:bg-gray-50 text-xs md:text-sm font-normal"
                 style={{
-                  height: "100%",
-                  fontWeight: 500,
-                  fontSize: "14px",
-                  color: currentView === "list" ? "#0E82FF" : "#4B679F",
+                  color: isListView ? "#0E82FF" : "#4B679F",
                   backgroundColor:
-                    currentView === "list"
+                    isListView
                       ? "rgba(14, 130, 255, 0.08)"
                       : "transparent",
                 }}
-                onClick={() => handleToggleView("list")}
+                onClick={async () => {
+                  await window.dispatchEvent(new CustomEvent("toggle-map-to-list"));
+                  await handleToggleView("list");
+                }}
               >
                 List
               </button>

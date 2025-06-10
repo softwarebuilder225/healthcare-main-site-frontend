@@ -231,6 +231,8 @@ export interface FilterMenuProps {
   setOpenFilterSidebar?: React.Dispatch<React.SetStateAction<boolean>>;
   availableConditions?: string[];
   availableSponsors?: string[];
+  isMapView?: boolean;
+  isListView?: boolean;
 }
 
 /****

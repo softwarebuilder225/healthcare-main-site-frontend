@@ -5,7 +5,7 @@ import {
   getColorForValue,
   determineOptimalScalingMethod,
   applyScaling,
-} from "./Mapbox/MapLayerControl/scaling";
+} from "../../app/(site)/sites/map/Mapbox/MapLayerControl/scaling";
 import { InfoPanelProps, DataField, CategorizedData, ProcessedDataMetrics } from "@/types/sites/site-finder";
 
 // Define skip fields as module-level constant (outside of component)

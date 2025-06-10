@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import NLQFilter from "./NLQFilter";
+import NLQFilter from "@/components/Sites/NLQFilter";
 import ChipItems from "@/components/SharedComponent/ChipItems";
 import { updateSavedSite } from "@/app/api/user/saved-sites";
 import { toast } from "react-toastify";
@@ -237,8 +237,8 @@ function ListView({
       // Validate that the value is one of the allowed types
       const validLocationType =
         currentLocationType === "city" ||
-        currentLocationType === "state" ||
-        currentLocationType === "zip"
+          currentLocationType === "state" ||
+          currentLocationType === "zip"
           ? currentLocationType
           : "state";
       setLocationType(validLocationType);
@@ -389,18 +389,11 @@ function ListView({
     dropdownRefs.current[index] = el;
   };
 
-  // Update the listview-shown event handler to properly use URL parameters
   useEffect(() => {
     // Prevent attaching event listener multiple times
     if (eventHandlerAttachedRef.current) {
       return;
     }
-
-    const handleListViewShown = () => {
-      if (sites.length === 0) {
-        fetchSites(0, pageSize);
-      }
-    };
 
     const handleApplyFiltersList = (event: CustomEvent) => {
       const filterData = event.detail;
@@ -419,7 +412,6 @@ function ListView({
     };
 
     // Listen for the custom event
-    window.addEventListener("listview-shown", handleListViewShown);
     window.addEventListener(
       "apply-filters-list",
       handleApplyFiltersList as EventListener
@@ -428,7 +420,6 @@ function ListView({
     eventHandlerAttachedRef.current = true;
 
     return () => {
-      window.removeEventListener("listview-shown", handleListViewShown);
       window.removeEventListener(
         "apply-filters-list",
         handleApplyFiltersList as EventListener
@@ -438,31 +429,16 @@ function ListView({
     };
   }, [sites.length, pageSize]);
 
-  // Add event listener for when the modal is closed
-  useEffect(() => {
-    const handleMapViewShown = () => {
-      // Reset the data loaded flag when modal is closed
-      dataLoadedRef.current = false;
-      isFetchingRef.current = false;
-    };
-
-    window.addEventListener("mapview-shown", handleMapViewShown);
-
-    return () => {
-      window.removeEventListener("mapview-shown", handleMapViewShown);
-    };
-  }, []);
-
   // Add a function to handle opening the modal
   const handleViewSiteDetails = (site: any) => {
-    router.push(`${pathname}/${site.profile_id || site.id}`);
+    router.push(`/sites/map/${site.profile_id || site.id}`);
   };
 
   return (
     <div className="container flex flex-col md:flex-row justify-center mx-auto p-4 md:p-0 h-full">
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top search NLQFilter */}
-        <div className="relative my-4 bg-white z-10 rounded-[10px]">
+        {/* <div className="relative my-4 bg-white z-10 rounded-[10px]">
           <NLQFilter
             searchQuery={searchQuery}
             setSearchQuery={(query) => {
@@ -502,33 +478,23 @@ function ListView({
             }}
             fullwidth={true}
           />
-        </div>
+        </div> */}
 
         {/* Main content area with scrolling */}
         <div className="flex-1 overflow-hidden flex flex-col px-4 pt-4">
           <div className="flex flex-wrap gap-1">
-            <h5
-              style={{
-                fontFamily: "Inter",
-                fontWeight: 400,
-                fontSize: "14px",
-                lineHeight: "100%",
-                letterSpacing: "0%",
-                textAlign: "center",
-                color: "#133882",
-                padding: "4px 12px",
-                marginRight: "8px",
-              }}
-            >
-              Filters:
-            </h5>
+            {((filterMapBoundsState.west && filterMapBoundsState.south && filterMapBoundsState.east && filterMapBoundsState.north) || (locationValue && locationType) || condition || sponsor || facilityName || nctID) && (
+              <h5 className="text-xs md:text-sm font-normal leading-none tracking-normal text-center text-[#133882] px-3 py-1 mr-2">
+                Filters:
+              </h5>
+            )}
             {/* Display map coordinates if available */}
             {filterMapBoundsState.west &&
               filterMapBoundsState.south &&
               filterMapBoundsState.east &&
               filterMapBoundsState.north && (
-                <div className="mb-4 px-2 md:px-0">
-                  <div className="inline-flex items-center bg-purple-100 text-purple-800 rounded-md px-3 py-1 text-sm">
+                <div className="md:mb-4 px-2 md:px-0">
+                  <div className="inline-flex items-center bg-purple-100 text-purple-800 rounded-md px-3 py-1 text-xs md:text-sm">
                     <span>Map Bounds</span>
                     <button
                       className="ml-2 text-purple-800"
@@ -559,8 +525,8 @@ function ListView({
               )}
 
             {locationValue && locationType && (
-              <div className="mb-4 px-2 md:px-0">
-                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
+              <div className="md:mb-4 px-2 md:px-0">
+                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-xs md:text-sm">
                   <span>
                     {locationType.toUpperCase()}: {locationValue}
                   </span>
@@ -578,8 +544,8 @@ function ListView({
             )}
 
             {condition && (
-              <div className="mb-4 px-2 md:px-0">
-                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
+              <div className="md:mb-4 px-2 md:px-0">
+                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-xs md:text-sm">
                   <span>Condition: {condition}</span>
                   <button
                     className="ml-2 text-blue-800"
@@ -593,8 +559,8 @@ function ListView({
               </div>
             )}
             {sponsor && (
-              <div className="mb-4 px-2 md:px-0">
-                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
+              <div className="md:mb-4 px-2 md:px-0">
+                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-xs md:text-sm">
                   <span>Sponsor: {sponsor}</span>
                   <button
                     className="ml-2 text-blue-800"
@@ -608,8 +574,8 @@ function ListView({
               </div>
             )}
             {facilityName && (
-              <div className="mb-4 px-2 md:px-0">
-                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
+              <div className="md:mb-4 px-2 md:px-0">
+                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-xs md:text-sm">
                   <span>Facility Name: {facilityName}</span>
                   <button
                     className="ml-2 text-blue-800"
@@ -623,8 +589,8 @@ function ListView({
               </div>
             )}
             {nctID && (
-              <div className="mb-4 px-2 md:px-0">
-                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
+              <div className="md:mb-4 px-2 md:px-0">
+                <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-xs md:text-sm">
                   <span>NCT ID: {nctID}</span>
                   <button
                     className="ml-2 text-blue-800"
@@ -640,14 +606,7 @@ function ListView({
           </div>
 
           {/* Site cards */}
-          <div
-            className="overflow-y-auto flex-1 pr-4 md:pr-0 pb-4"
-            style={{
-              scrollBehavior: "smooth",
-              overscrollBehavior: "auto",
-              WebkitOverflowScrolling: "touch",
-            }}
-          >
+          <div className="overflow-y-auto flex-1 pr-4 md:pr-0 pb-4 scroll-smooth overscroll-auto">
             {loading ? (
               <div className="flex justify-center items-center h-[calc(100vh-300px)]">
                 <div className="flex flex-col items-center">
@@ -960,11 +919,10 @@ function ListView({
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                className={`h-6 w-6 transform ${
-                                  expandedCards.includes(index)
-                                    ? "rotate-180"
-                                    : ""
-                                }`}
+                                className={`h-6 w-6 transform ${expandedCards.includes(index)
+                                  ? "rotate-180"
+                                  : ""
+                                  }`}
                                 fill="none"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
@@ -997,9 +955,8 @@ function ListView({
                           </span>
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
-                            className={`h-5 w-5 transform ${
-                              expandedCards.includes(index) ? "rotate-180" : ""
-                            }`}
+                            className={`h-5 w-5 transform ${expandedCards.includes(index) ? "rotate-180" : ""
+                              }`}
                             fill="none"
                             viewBox="0 0 24 24"
                             stroke="currentColor"
@@ -1149,11 +1106,10 @@ function ListView({
                         <button
                           onClick={() => handlePageChange(currentPage - 1)}
                           disabled={currentPage === 0}
-                          className={`p-2 rounded ${
-                            currentPage === 0
-                              ? "text-gray-300 cursor-not-allowed"
-                              : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
-                          }`}
+                          className={`p-2 rounded ${currentPage === 0
+                            ? "text-gray-300 cursor-not-allowed"
+                            : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
+                            }`}
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"
@@ -1234,11 +1190,10 @@ function ListView({
                                 <button
                                   key={pageNumber}
                                   onClick={() => handlePageChange(pageNumber)}
-                                  className={`min-w-[2rem] px-2 py-1 text-sm font-medium rounded transition-colors ${
-                                    isCurrentPage
-                                      ? "bg-[#E3E7F099] text-[#133882]"
-                                      : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
-                                  }`}
+                                  className={`min-w-[2rem] px-2 py-1 text-sm font-medium rounded transition-colors ${isCurrentPage
+                                    ? "bg-[#E3E7F099] text-[#133882]"
+                                    : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
+                                    }`}
                                 >
                                   {displayNumber.toString().padStart(2, "0")}
                                 </button>
@@ -1251,11 +1206,10 @@ function ListView({
                         <button
                           onClick={() => handlePageChange(currentPage + 1)}
                           disabled={currentPage === totalPages - 1}
-                          className={`p-2 rounded ${
-                            currentPage === totalPages - 1
-                              ? "text-gray-300 cursor-not-allowed"
-                              : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
-                          }`}
+                          className={`p-2 rounded ${currentPage === totalPages - 1
+                            ? "text-gray-300 cursor-not-allowed"
+                            : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
+                            }`}
                         >
                           <svg
                             xmlns="http://www.w3.org/2000/svg"

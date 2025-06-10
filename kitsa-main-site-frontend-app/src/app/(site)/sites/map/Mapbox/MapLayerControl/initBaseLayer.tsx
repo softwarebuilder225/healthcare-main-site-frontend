@@ -187,7 +187,6 @@ if (typeof window !== "undefined") {
 
       // Construct the new pathname with the profileId
       const newPathname = `${basePath}/${profileId}`;
-      console.log('&&&&&&&&&&&&', newPathname)
 
       // Keep the existing search parameters
       const searchParams = url.search;
