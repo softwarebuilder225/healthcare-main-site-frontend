@@ -30,7 +30,7 @@ const RequireAuth = ({ children }: RequireAuthProps) => {
       console.log("RequireAuth: User not authenticated, opening sign-in modal");
 
       // Store the current path for redirect after login
-      const currentPath = pathname;
+      const currentPath = pathname || '/';
       const encodedRedirect = encodeURIComponent(currentPath);
 
       // Open the sign-in modal
