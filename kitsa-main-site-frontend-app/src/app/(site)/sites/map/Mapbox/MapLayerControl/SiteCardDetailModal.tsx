@@ -645,7 +645,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     >
       <div className="relative flex flex-col w-11/12 max-w-6xl h-full min-h-[90vh] overflow-hidden bg-white rounded-lg shadow-lg animate-slideIn">
         {/* Modal Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between p-3 bg-white border-b border-gray-200 shadow-sm">
+        <div className="sticky top-0 z-50 flex items-center justify-between p-3 bg-white border-b border-gray-200 shadow-sm">
           <div className="flex-none min-w-12 md:min-w-16">
             <button
               className="flex items-center gap-1 px-3 py-2 text-sm bg-transparent border-none cursor-pointer transition-all duration-200"

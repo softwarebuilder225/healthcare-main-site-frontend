@@ -139,6 +139,39 @@
   display: none !important; /* Hide the Mapbox attribution */
 }
 
+/* Custom styles for InfoPanel in SiteFinder MapView */
+.info-panel-desktop {
+  transition: transform 300ms ease-in-out, opacity 300ms ease-in-out;
+}
+.info-panel-desktop.pre-open {
+  transform: translateX(100%);
+  opacity: 0;
+}
+.info-panel-desktop.open {
+  transform: translateX(0);
+  opacity: 1;
+}
+.info-panel-desktop.closed {
+  transform: translateX(100%);
+  opacity: 0;
+}
+.info-panel-mobile {
+  transition: transform 300ms ease-in-out, opacity 300ms ease-in-out;
+  transform-origin: bottom center;
+}
+.info-panel-mobile.pre-open {
+  transform: translateY(30%);
+  opacity: 0;
+}
+.info-panel-mobile.open {
+  transform: translateY(0);
+  opacity: 1;
+}
+.info-panel-mobile.closed {
+  transform: translateY(30%);
+  opacity: 0;
+}
+
 /* Ensure toast container doesn't take up space in document flow */
 .toast-container-custom {
   position: fixed !important;

@@ -1,3 +1,5 @@
+import { SiteProps } from "./saved-site";
+
 export interface ListViewProps {
   searchQuery: string;
   condition: string;
@@ -15,6 +17,7 @@ export interface ListViewProps {
   setLocationValue: (value: string) => void;
   setFilterMetadata: (metadata: any) => void;
   setIsFiltersLoading: (loading: boolean) => void;
+  handleViewSiteDetails: (site: SiteProps) => void;
 }
 
 export interface GetSiteListData {
@@ -40,6 +43,11 @@ export interface Site {
   id: number;                      // number, not string
   profile_id: string;
   name: string;
+  image?: string; // can be null
+  phone?: string; // can be null
+  email?: string; // can be null
+  website?: string; // can be null
+  nct_id?: string; // can be null
   address: string | null;          // can be null
   city?: string;
   state?: string;
@@ -92,4 +100,14 @@ export interface SiteListResponse {
   data: SiteListData;
   status: string;
   message: string;
+}
+
+export interface SiteCardProps {
+  site: Site;
+  index: number;
+  isExpanded: boolean;
+  isFavorited: boolean;
+  onToggleExpand: (index: number) => void;
+  onToggleFavorite: (siteId: number, event: React.MouseEvent) => Promise<void>;
+  handleViewSiteDetails: (site: Site) => void;
 }

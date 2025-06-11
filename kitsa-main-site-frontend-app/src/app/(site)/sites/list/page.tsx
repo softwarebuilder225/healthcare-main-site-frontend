@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import FilterMenu from "@/components/Sites/FilterMenu";
 import FilterSidebar from "@/components/Sites/FilterSidebar";
 import ListView from "./ListView";
+import { SiteProps } from "@/types/sites/saved-site";
+import SiteCardDetailModal from "@/app/(site)/sites/map/Mapbox/MapLayerControl/SiteCardDetailModal";
 
 // Types
 interface FilterState {
@@ -30,7 +32,7 @@ const AVAILABLE_SPONSORS = ["All"];
 
 const URL_PARAM_MAP = {
   condition: "condition",
-  sponsor: "sponsor", 
+  sponsor: "sponsor",
   facilityName: "facility_name",
   nctID: "nct_id",
   locationType: "location-type",
@@ -60,14 +62,14 @@ const filterUtils = {
   // Update URL parameters
   updateURL: (filters: FilterState): void => {
     const url = new URL(window.location.href);
-    
+
     // Remove map-related parameters
     MAP_PARAMS_TO_REMOVE.forEach(param => url.searchParams.delete(param));
 
     // Update filter parameters
     Object.entries(URL_PARAM_MAP).forEach(([filterKey, urlKey]) => {
       const value = filters[filterKey as keyof FilterState];
-      
+
       if (filterUtils.isActive(value as string)) {
         url.searchParams.set(urlKey, value as string);
       } else {
@@ -96,10 +98,10 @@ const filterUtils = {
   // Clear all URL parameters
   clearURL: (): void => {
     const url = new URL(window.location.href);
-    
+
     Object.values(URL_PARAM_MAP).forEach(param => url.searchParams.delete(param));
     BOUNDS_PARAMS_TO_REMOVE.forEach(param => url.searchParams.delete(param));
-    
+
     window.history.replaceState({}, "", url.toString());
   },
 
@@ -151,7 +153,18 @@ export default function SiteFinderListView() {
   const [filterMetadata, setFilterMetadata] = useState<any>(null);
   const [isFiltersLoading, setIsFiltersLoading] = useState<boolean>(false);
   const [isMobile, setIsMobile] = useState<boolean>(false);
-  
+
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [selectedSiteId, setSelectedSiteId] = useState<string | number | null>(null);
+  const [selectedSiteName, setSelectedSiteName] = useState<string>("");
+
+
+  const handleViewSiteDetails = (site: SiteProps) => {
+    setSelectedSiteId(site.profile_id || site.id || null);
+    setSelectedSiteName(site.name);
+    setIsModalOpen(true);
+  };
+
   // Consolidated filter state
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTER_STATE);
 
@@ -166,7 +179,7 @@ export default function SiteFinderListView() {
 
   // Filter update handlers
   const updateFilter = useCallback(<K extends keyof FilterState>(
-    key: K, 
+    key: K,
     value: FilterState[K]
   ) => {
     setFilters(prev => {
@@ -190,7 +203,7 @@ export default function SiteFinderListView() {
     console.log("Applying filters:", activeFilters);
 
     filterUtils.updateURL(filters);
-    
+
     window.dispatchEvent(new CustomEvent("apply-filters-list", {
       detail: activeFilters,
     }));
@@ -213,16 +226,16 @@ export default function SiteFinderListView() {
   useEffect(() => {
     if (!isInitialized.current) {
       const urlFilters = filterUtils.loadFromURL();
-      
+
       if (Object.keys(urlFilters).length > 0) {
         setFilters(prev => ({ ...prev, ...urlFilters }));
       }
-      
+
       // Dispatch initial filter application
       setTimeout(() => {
         window.dispatchEvent(new CustomEvent("apply-filters-list"));
       }, 100);
-      
+
       isInitialized.current = true;
     }
   }, []);
@@ -231,7 +244,7 @@ export default function SiteFinderListView() {
   useEffect(() => {
     if (filterMetadata) {
       const mappedFilters = filterUtils.mapMetadataToFilters(filterMetadata);
-      
+
       if (Object.keys(mappedFilters).length > 0) {
         updateFilters(mappedFilters);
       }
@@ -252,7 +265,7 @@ export default function SiteFinderListView() {
 
     window.addEventListener("apply-filters-list", handleFilterEvent as EventListener);
     window.addEventListener("list-filters-cleared", handleClearEvent);
-    
+
     eventListenersAttached.current = true;
 
     return () => {
@@ -326,8 +339,16 @@ export default function SiteFinderListView() {
             setLocationValue={(value) => updateFilter('locationValue', value)}
             setFilterMetadata={setFilterMetadata}
             setIsFiltersLoading={setIsFiltersLoading}
+            handleViewSiteDetails={handleViewSiteDetails}
           />
+
         </div>
+        <SiteCardDetailModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          facilityId={selectedSiteId || undefined}
+          facilityName={selectedSiteName}
+        />
       </div>
     </FilterSidebar>
   );
