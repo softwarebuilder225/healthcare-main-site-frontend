@@ -28,6 +28,9 @@ const createMapState = () => {
   let popup: mapboxgl.Popup | null = null;
   let currentHighlightedId: string | number | undefined = undefined;
   let originalScrollZoomHandler: ((e: WheelEvent) => void) | null = null;
+  let currentAbortController: AbortController | null = null;
+  let currentMapInstance: mapboxgl.Map | null = null;
+  let pendingTileRequests = new Set<string>();
 
   // Favorites cache
   const favorites = new Map<string, boolean>();
@@ -70,6 +73,59 @@ const createMapState = () => {
     });
 
     map.getContainer().classList.remove('zoom-disabled');
+  };
+
+  // NEW: Request cancellation methods
+  const cancelAllRequests = () => {
+    if (currentAbortController) {
+      currentAbortController.abort();
+      currentAbortController = null;
+    }
+    pendingTileRequests.clear();
+  };
+
+  const createNewAbortController = () => {
+    cancelAllRequests();
+    currentAbortController = new AbortController();
+    return currentAbortController;
+  };
+
+  const cancelTileRequests = () => {
+    if (currentMapInstance) {
+      try {
+        // Force remove all sources and layers to cancel pending requests
+        const style = currentMapInstance.getStyle();
+        if (style?.sources) {
+          Object.keys(style.sources).forEach(sourceId => {
+            try {
+              if (sourceId.includes('base_layer') || sourceId.includes('tile')) {
+                // Remove layers using this source first
+                if (style.layers) {
+                  style.layers.forEach(layer => {
+                    if (layer.source === sourceId && currentMapInstance?.getLayer(layer.id)) {
+                      currentMapInstance.removeLayer(layer.id);
+                    }
+                  });
+                }
+                // Then remove the source
+                if (currentMapInstance?.getSource(sourceId)) {
+                  currentMapInstance.removeSource(sourceId);
+                }
+              }
+            } catch (error) {
+              console.warn(`Error removing source ${sourceId}:`, error);
+            }
+          });
+        }
+      } catch (error) {
+        console.warn('Error canceling tile requests:', error);
+      }
+    }
+    cancelAllRequests();
+  };
+
+  const setMapInstance = (map: mapboxgl.Map | null) => {
+    currentMapInstance = map;
   };
 
   const setFavorite = (siteId: string, isFavorite: boolean) => {
@@ -119,12 +175,14 @@ const createMapState = () => {
     getPinnedFeatureId: () => pinnedFeatureId,
     getPopup: () => popup,
     getCurrentHighlightedId: () => currentHighlightedId,
+    getCurrentAbortController: () => currentAbortController,
 
     // Setters
     setIsPinned: (value: boolean) => { isPinned = value; },
     setPinnedFeatureId: (value: string | number | null) => { pinnedFeatureId = value; },
     setPopup: (value: mapboxgl.Popup | null) => { popup = value; },
     setCurrentHighlightedId: (value: string | number | undefined) => { currentHighlightedId = value; },
+    setMapInstance,
 
     // Methods
     resetPinned,
@@ -134,6 +192,11 @@ const createMapState = () => {
     isFavorite,
     getAllFavorites,
     initFavorites,
+    
+    // NEW: Request cancellation methods
+    cancelAllRequests,
+    createNewAbortController,
+    cancelTileRequests,
   };
 };
 
@@ -556,7 +619,7 @@ const createLayerManager = (map: mapboxgl.Map, tileEndpoint: string, sourceLayer
     moveLayersToTop();
   };
 
-  return { addLayers, moveLayersToTop };
+  return { addLayers, moveLayersToTop, removeExistingLayers };
 };
 
 // Initialize global functions
@@ -575,6 +638,11 @@ if (typeof window !== "undefined") {
     if (siteId !== undefined && isFavorite !== undefined) {
       mapState.setFavorite(siteId, isFavorite);
     }
+  });
+
+  // NEW: Listen for view toggle to cancel requests
+  window.addEventListener('toggle-map-to-list', () => {
+    mapState.cancelTileRequests();
   });
 
   // Global functions
@@ -658,6 +726,11 @@ if (typeof window !== "undefined") {
     return false;
   };
 
+  // NEW: Global function to cancel map requests
+  window.cancelMapRequests = () => {
+    mapState.cancelTileRequests();
+  };
+
   // Add popup styles
   const addPopupStyles = () => {
     const styleId = "facility-popup-styles";
@@ -690,6 +763,7 @@ declare global {
     openFacilityModal: (facilityId: string | number, facilityName: string, facilityData?: any) => void;
     toggleFacilityFavorite: (facilityId: string, event: Event) => Promise<boolean>;
     closePopup: (event: Event) => boolean;
+    cancelMapRequests: () => void;
   }
 }
 
@@ -709,6 +783,9 @@ const initBaseLayer = (
 
   window._router = _router;
   window._mapboxInstance = map.current;
+  
+  // NEW: Set map instance for request cancellation
+  mapState.setMapInstance(map.current);
 
   const popup = new mapboxgl.Popup({
     closeButton: false,

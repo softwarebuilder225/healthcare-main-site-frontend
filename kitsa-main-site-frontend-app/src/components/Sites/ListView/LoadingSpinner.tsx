@@ -11,7 +11,6 @@ const LoadingSpinner = () => {
         {/* Loading text */}
         <div className="text-center">
           <p className="text-lg font-medium text-gray-700">Loading sites...</p>
-          <p className="text-sm text-gray-500 mt-1">Please wait while we fetch the latest data</p>
         </div>
 
         {/* Pulse dots */}

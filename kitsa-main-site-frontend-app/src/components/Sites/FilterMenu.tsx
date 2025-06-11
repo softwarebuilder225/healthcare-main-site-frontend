@@ -236,17 +236,23 @@ const FilterMenu = ({
     gap: "8px",
   }), [selectedLayer]);
 
-  // Optimized event handlers
+  // OPTIMIZED: Immediate view toggle with request cancellation
   const handleToggleView = useCallback((view: "map" | "list") => {
-    if (isFiltersLoading) return;
-
+    // Cancel any pending requests immediately
+    if (typeof window !== 'undefined' && window.cancelMapRequests) {
+      window.cancelMapRequests();
+    }
+    
+    // Close sidebar immediately for better UX
+    setOpenFilterSidebar?.(false);
+    
+    // Navigate immediately
     const currentSearchParams = new URLSearchParams(window.location.search);
     const searchParams = currentSearchParams.toString()
       ? `?${currentSearchParams.toString()}`
       : "";
     router.push(`/sites/${view}${searchParams}`);
-    setOpenFilterSidebar?.(false);
-  }, [isFiltersLoading, router, setOpenFilterSidebar]);
+  }, [router, setOpenFilterSidebar]);
 
   const toggleFilters = useCallback(() => {
     if (isFiltersLoading) return;
@@ -340,9 +346,18 @@ const FilterMenu = ({
     }
   }, [setSelectedCancerType, map, layerControls, removeCancerLayers, selectedLayer]);
 
-  const handleListViewToggle = useCallback(async () => {
-    await window.dispatchEvent(new CustomEvent("toggle-map-to-list"));
-    await handleToggleView("list");
+  // OPTIMIZED: Cancel requests immediately and navigate without waiting
+  const handleListViewToggle = useCallback(() => {
+    // Cancel all pending tile requests immediately
+    if (typeof window !== 'undefined' && window.cancelMapRequests) {
+      window.cancelMapRequests();
+    }
+    
+    // Trigger map-to-list event in the background (non-blocking)
+    window.dispatchEvent(new CustomEvent("toggle-map-to-list"));
+    
+    // Navigate immediately without waiting
+    handleToggleView("list");
   }, [handleToggleView]);
 
   // Optimized click outside handler

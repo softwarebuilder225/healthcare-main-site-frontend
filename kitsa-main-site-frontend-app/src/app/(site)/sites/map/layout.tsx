@@ -3,11 +3,12 @@
 import dynamic from "next/dynamic";
 import { useState, useEffect, useRef, ReactNode, useCallback, useMemo } from "react";
 import Loader from "@/components/Common/Loader";
-import { LoadingState, FilterState, Layer, LayerData } from "@/types/sites/site-finder";
+import { LoadingState, FilterState, LayerData } from "@/types/sites/site-finder";
 import FilterSidebar from "@/components/Sites/FilterSidebar";
 import InfoPanel from "@/components/Sites/InfoPanel";
 import NLQFilter from "@/components/Sites/NLQFilter";
 import FilterMenu from "@/components/Sites/FilterMenu";
+import { DEFAULT_LAYERS, CANCER_TYPES, DEFAULT_FILTER_STATE } from "@/constants/sites";
 
 // Use dynamic import for Mapbox
 const Mapbox = dynamic(() => import("./Mapbox"), {
@@ -21,28 +22,6 @@ const Mapbox = dynamic(() => import("./Mapbox"), {
   ),
   ssr: false,
 });
-
-// Constants
-const DEFAULT_LAYERS: Layer[] = [
-  { id: "2015-2019-acs-counties", name: "US County-Level Demographic" },
-  { id: "2016-2020-county-cancer-profile", name: "2016 - 2020 County Cancer Profile" },
-];
-
-const CANCER_TYPES = [
-  "Breast", "Bladder", "Brain", "Cervix", "Childhood", "Colon",
-  "Esophagus", "Kidney", "Leukemia", "Liver", "Lung", "Skin",
-  "Oral", "Ovary", "Pancreas", "Prostate", "Stomach", "Thyroid", "Uterus",
-];
-
-const DEFAULT_FILTER_STATE: FilterState = {
-  condition: "",
-  sponsor: "",
-  facilityName: "",
-  nctID: "",
-  locationType: "state",
-  locationValue: "",
-  searchQuery: "",
-};
 
 // Helper function to get animation class
 const getAnimationClass = (animationState: "initial" | "opening" | "open" | "closing") => {
@@ -88,6 +67,11 @@ export default function SiteFinderLayout({ children }: { children: ReactNode }) 
   // Refs
   const animationTimer = useRef<NodeJS.Timeout | null>(null);
   const mapRef = useRef<any>(null);
+  // Add ref for AbortController to handle cancelling filter metadata requests
+  const filterMetadataAbortController = useRef<AbortController | null>(null);
+  // Add refs for debouncing and caching
+  const debounceTimer = useRef<NodeJS.Timeout | null>(null);
+  const lastEndpoint = useRef<string>("");
 
   // Available options for filters
   const availableConditions = useMemo(() => ["All", "Breast Cancer", "Diabetes"], []);
@@ -132,9 +116,26 @@ export default function SiteFinderLayout({ children }: { children: ReactNode }) 
     window.history.replaceState({}, "", url.toString());
   }, []);
 
-  // Filter metadata fetching
-  const fetchFilterMetadata = useCallback(async (endpoint: string) => {
+  // Cancel any pending filter metadata requests
+  const cancelFilterMetadataRequest = useCallback(() => {
+    if (filterMetadataAbortController.current) {
+      filterMetadataAbortController.current.abort();
+      filterMetadataAbortController.current = null;
+    }
+
+    // Clear debounce timer
+    if (debounceTimer.current) {
+      clearTimeout(debounceTimer.current);
+      debounceTimer.current = null;
+    }
+  }, []);
+
+  // Internal function to perform the actual fetch
+  const performFilterMetadataFetch = useCallback(async (endpoint: string) => {
     try {
+      // Create new AbortController for this request
+      filterMetadataAbortController.current = new AbortController();
+
       const originalUrl = new URL(endpoint.replace(/{z}\/{x}\/{y}\.pbf/, ""), window.location.origin);
       const filterEndpoint = `/api/site/filter-metadata${originalUrl.search}`;
 
@@ -142,6 +143,7 @@ export default function SiteFinderLayout({ children }: { children: ReactNode }) 
         method: "GET",
         headers: { Accept: "application/json" },
         cache: "no-cache",
+        signal: filterMetadataAbortController.current.signal,
       });
 
       if (response.ok) {
@@ -149,10 +151,35 @@ export default function SiteFinderLayout({ children }: { children: ReactNode }) 
         setFilterMetadata(data?.filters || null);
       }
     } catch (error) {
-      console.error("Error fetching filter metadata:", error);
-      setFilterMetadata(null);
+      // Only log non-abort errors
+      if (error instanceof Error && error.name !== 'AbortError') {
+        console.error("Error fetching filter metadata:", error);
+        setFilterMetadata(null);
+      }
+    } finally {
+      // Clear the controller reference when request completes
+      filterMetadataAbortController.current = null;
     }
   }, []);
+
+  // Filter metadata fetching with debouncing and duplicate prevention
+  const fetchFilterMetadata = useCallback(async (endpoint: string) => {
+    // Skip if same endpoint is already being requested
+    if (lastEndpoint.current === endpoint && filterMetadataAbortController.current) {
+      return;
+    }
+
+    // Cancel any existing request
+    cancelFilterMetadataRequest();
+
+    // Store the current endpoint
+    lastEndpoint.current = endpoint;
+
+    // Debounce rapid calls (wait 100ms for additional calls)
+    debounceTimer.current = setTimeout(() => {
+      performFilterMetadataFetch(endpoint);
+    }, 100);
+  }, [cancelFilterMetadataRequest, performFilterMetadataFetch]);
 
   // Initialize mobile detection and map readiness
   useEffect(() => {
@@ -163,6 +190,16 @@ export default function SiteFinderLayout({ children }: { children: ReactNode }) 
 
     return () => window.removeEventListener("resize", checkIfMobile);
   }, []);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      // Cancel any pending filter metadata requests on unmount
+      cancelFilterMetadataRequest();
+      // Clear endpoint reference
+      lastEndpoint.current = "";
+    };
+  }, [cancelFilterMetadataRequest]);
 
   // Update filter state from metadata
   useEffect(() => {
@@ -270,8 +307,11 @@ export default function SiteFinderLayout({ children }: { children: ReactNode }) 
       }));
     };
 
-    // Handle toggle from map to list view
+    // Handle toggle from map to list view - now cancels pending filter metadata requests
     const handleToggleMapList = () => {
+      // Cancel any pending filter metadata requests
+      cancelFilterMetadataRequest();
+
       if (mapRef.current?.getCenter) {
         try {
           const bounds = mapRef.current.getBounds();
@@ -314,7 +354,7 @@ export default function SiteFinderLayout({ children }: { children: ReactNode }) 
         window.removeEventListener(event, handler as EventListener);
       });
     };
-  }, [filterState, updateLoadingState, updateFilterState, updateURLWithFilters]);
+  }, [filterState, updateLoadingState, updateFilterState, updateURLWithFilters, cancelFilterMetadataRequest]);
 
   // Panel animation management
   useEffect(() => {
@@ -410,7 +450,7 @@ export default function SiteFinderLayout({ children }: { children: ReactNode }) 
           selectedCancerType={selectedCancerType}
           setSelectedCancerType={setSelectedCancerType}
           layerControls={layerControls}
-          isFiltersLoading={loadingState.isLoading}
+          isFiltersLoading={loadingState.isLoading && loadingState.type === "filter"}
           openFilterSidebar={openFilterSidebar}
           setOpenFilterSidebar={setOpenFilterSidebar}
           isMapView={true}
@@ -489,42 +529,6 @@ export default function SiteFinderLayout({ children }: { children: ReactNode }) 
             />
           </div>
         )}
-
-        {/* CSS for animations */}
-        <style jsx global>{`
-          .info-panel-desktop {
-            transition: transform 300ms ease-in-out, opacity 300ms ease-in-out;
-          }
-          .info-panel-desktop.pre-open {
-            transform: translateX(100%);
-            opacity: 0;
-          }
-          .info-panel-desktop.open {
-            transform: translateX(0);
-            opacity: 1;
-          }
-          .info-panel-desktop.closed {
-            transform: translateX(100%);
-            opacity: 0;
-          }
-          .info-panel-mobile {
-            transition: transform 300ms ease-in-out, opacity 300ms ease-in-out;
-            transform-origin: bottom center;
-          }
-          .info-panel-mobile.pre-open {
-            transform: translateY(30%);
-            opacity: 0;
-          }
-          .info-panel-mobile.open {
-            transform: translateY(0);
-            opacity: 1;
-          }
-          .info-panel-mobile.closed {
-            transform: translateY(30%);
-            opacity: 0;
-          }
-        `}</style>
-
         {children}
       </div>
     </FilterSidebar>

@@ -14,31 +14,8 @@ import LoadingSpinner from "@/components/Sites/ListView/LoadingSpinner";
 // Custom hooks
 import { useFavorites } from "@/hooks/useFavorites";
 import { useDebounce } from "@/hooks/useDebounce";
-
-// Types
-interface Site {
-  id: number;
-  profile_id?: number | string;
-  name: string;
-  city?: string;
-  state?: string;
-  zip?: string;
-  email?: string;
-  phone?: string;
-  image?: string;
-  recruiting_trials_count?: number;
-  total_trials_count?: number;
-  all_conditions?: string[];
-  sponsor?: string[];
-  is_saved?: boolean;
-}
-
-interface FilterBounds {
-  west: string | null;
-  south: string | null;
-  east: string | null;
-  north: string | null;
-}
+import { Site } from "@/types/sites/list";
+import { FilterBounds } from "@/types/sites/filter";
 
 function ListView({
   searchQuery,
@@ -57,6 +34,7 @@ function ListView({
   setLocationValue,
   setFilterMetadata,
   setIsFiltersLoading,
+  handleViewSiteDetails,
 }: ListViewProps) {
   const router = useRouter();
 
@@ -254,11 +232,6 @@ function ListView({
     }
   }, [totalPages, pageSize, fetchSites]);
 
-  // Handle site details view
-  const handleViewSiteDetails = useCallback((site: Site) => {
-    router.push(`/sites/map/${site.profile_id || site.id}`);
-  }, [router]);
-
   // Effect for custom events
   useEffect(() => {
     if (eventHandlerAttachedRef.current) return;
@@ -359,7 +332,7 @@ function ListView({
                     isFavorited={favoritedSites.has(site.id)}
                     onToggleExpand={toggleExpand}
                     onToggleFavorite={toggleFavorite}
-                    onViewDetails={handleViewSiteDetails}
+                    handleViewSiteDetails={handleViewSiteDetails}
                   />
                 ))}
               </div>
