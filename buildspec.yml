@@ -9,7 +9,6 @@ phases:
       - npm install -g aws-cdk
       - pip install -r requirements.txt
       - cd kitsa-main-site-frontend-app
-      - npm cache clean --force
       - npm install
       - NODE_OPTIONS="--max-old-space-size=8192"
       - cd ..
