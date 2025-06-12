@@ -5,7 +5,7 @@ import FilterMenu from "@/components/Sites/FilterMenu";
 import FilterSidebar from "@/components/Sites/FilterSidebar";
 import ListView from "./ListView";
 import { SiteProps } from "@/types/sites/saved-site";
-import SiteCardDetailModal from "@/app/(site)/sites/map/Mapbox/MapLayerControl/SiteCardDetailModal";
+import SiteCardDetailModal from "@/app/(site)/s/Mapbox/MapLayerControl/SiteCardDetailModal";
 
 // Types
 interface FilterState {
@@ -52,7 +52,7 @@ const filterUtils = {
   // Get active filters only
   getActiveFilters: (filters: FilterState): Record<string, string> => {
     return Object.entries(filters).reduce((acc, [key, value]) => {
-      if (filterUtils.isActive(value as string) && key !== 'locationType') {
+      if (filterUtils.isActive(value as string) && key !== "locationType") {
         acc[key] = (value as string).trim();
       }
       return acc;
@@ -64,7 +64,7 @@ const filterUtils = {
     const url = new URL(window.location.href);
 
     // Remove map-related parameters
-    MAP_PARAMS_TO_REMOVE.forEach(param => url.searchParams.delete(param));
+    MAP_PARAMS_TO_REMOVE.forEach((param) => url.searchParams.delete(param));
 
     // Update filter parameters
     Object.entries(URL_PARAM_MAP).forEach(([filterKey, urlKey]) => {
@@ -99,8 +99,10 @@ const filterUtils = {
   clearURL: (): void => {
     const url = new URL(window.location.href);
 
-    Object.values(URL_PARAM_MAP).forEach(param => url.searchParams.delete(param));
-    BOUNDS_PARAMS_TO_REMOVE.forEach(param => url.searchParams.delete(param));
+    Object.values(URL_PARAM_MAP).forEach((param) =>
+      url.searchParams.delete(param)
+    );
+    BOUNDS_PARAMS_TO_REMOVE.forEach((param) => url.searchParams.delete(param));
 
     window.history.replaceState({}, "", url.toString());
   },
@@ -140,7 +142,7 @@ const filterUtils = {
     }
 
     return filters;
-  }
+  },
 };
 
 /**
@@ -155,9 +157,10 @@ export default function SiteFinderListView() {
   const [isMobile, setIsMobile] = useState<boolean>(false);
 
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [selectedSiteId, setSelectedSiteId] = useState<string | number | null>(null);
+  const [selectedSiteId, setSelectedSiteId] = useState<string | number | null>(
+    null
+  );
   const [selectedSiteName, setSelectedSiteName] = useState<string>("");
-
 
   const handleViewSiteDetails = (site: SiteProps) => {
     setSelectedSiteId(site.profile_id || site.id || null);
@@ -178,19 +181,19 @@ export default function SiteFinderListView() {
   }, []);
 
   // Filter update handlers
-  const updateFilter = useCallback(<K extends keyof FilterState>(
-    key: K,
-    value: FilterState[K]
-  ) => {
-    setFilters(prev => {
-      const newFilters = { ...prev, [key]: value };
-      filterUtils.updateURL(newFilters);
-      return newFilters;
-    });
-  }, []);
+  const updateFilter = useCallback(
+    <K extends keyof FilterState>(key: K, value: FilterState[K]) => {
+      setFilters((prev) => {
+        const newFilters = { ...prev, [key]: value };
+        filterUtils.updateURL(newFilters);
+        return newFilters;
+      });
+    },
+    []
+  );
 
   const updateFilters = useCallback((updates: Partial<FilterState>) => {
-    setFilters(prev => {
+    setFilters((prev) => {
       const newFilters = { ...prev, ...updates };
       filterUtils.updateURL(newFilters);
       return newFilters;
@@ -204,9 +207,11 @@ export default function SiteFinderListView() {
 
     filterUtils.updateURL(filters);
 
-    window.dispatchEvent(new CustomEvent("apply-filters-list", {
-      detail: activeFilters,
-    }));
+    window.dispatchEvent(
+      new CustomEvent("apply-filters-list", {
+        detail: activeFilters,
+      })
+    );
   }, [filters]);
 
   const handleResetFilters = useCallback(() => {
@@ -228,7 +233,7 @@ export default function SiteFinderListView() {
       const urlFilters = filterUtils.loadFromURL();
 
       if (Object.keys(urlFilters).length > 0) {
-        setFilters(prev => ({ ...prev, ...urlFilters }));
+        setFilters((prev) => ({ ...prev, ...urlFilters }));
       }
 
       // Dispatch initial filter application
@@ -263,20 +268,28 @@ export default function SiteFinderListView() {
       console.log("Clear filter event received");
     };
 
-    window.addEventListener("apply-filters-list", handleFilterEvent as EventListener);
+    window.addEventListener(
+      "apply-filters-list",
+      handleFilterEvent as EventListener
+    );
     window.addEventListener("list-filters-cleared", handleClearEvent);
 
     eventListenersAttached.current = true;
 
     return () => {
-      window.removeEventListener("apply-filters-list", handleFilterEvent as EventListener);
+      window.removeEventListener(
+        "apply-filters-list",
+        handleFilterEvent as EventListener
+      );
       window.removeEventListener("list-filters-cleared", handleClearEvent);
       eventListenersAttached.current = false;
     };
   }, []);
 
   // Calculate dynamic height
-  const listViewHeight = `calc(100vh - ${isMobile ? "44px" : "64px"} - ${isMobile ? "64px" : "72px"})`;
+  const listViewHeight = `calc(100vh - ${isMobile ? "44px" : "64px"} - ${
+    isMobile ? "64px" : "72px"
+  })`;
 
   return (
     <FilterSidebar
@@ -290,12 +303,14 @@ export default function SiteFinderListView() {
       selectedNctID={filters.nctID}
       selectedLocationType={filters.locationType}
       selectedLocationValue={filters.locationValue}
-      onConditionChange={(value) => updateFilter('condition', value)}
-      onSponsorChange={(value) => updateFilter('sponsor', value)}
-      onFacilityNameChange={(value) => updateFilter('facilityName', value)}
-      onNctIDChange={(value) => updateFilter('nctID', value)}
-      onLocationTypeChange={(value) => updateFilter('locationType', value as "state" | "city" | "zip")}
-      onLocationValueChange={(value) => updateFilter('locationValue', value)}
+      onConditionChange={(value) => updateFilter("condition", value)}
+      onSponsorChange={(value) => updateFilter("sponsor", value)}
+      onFacilityNameChange={(value) => updateFilter("facilityName", value)}
+      onNctIDChange={(value) => updateFilter("nctID", value)}
+      onLocationTypeChange={(value) =>
+        updateFilter("locationType", value as "state" | "city" | "zip")
+      }
+      onLocationValueChange={(value) => updateFilter("locationValue", value)}
       onReset={handleResetFilters}
       onApply={handleApplyFilters}
       isFiltersLoading={isFiltersLoading}
@@ -331,17 +346,18 @@ export default function SiteFinderListView() {
             locationType={filters.locationType}
             locationValue={filters.locationValue}
             setSearchQuery={setSearchQuery}
-            setCondition={(value) => updateFilter('condition', value)}
-            setSponsor={(value) => updateFilter('sponsor', value)}
-            setFacilityName={(value) => updateFilter('facilityName', value)}
-            setNctID={(value) => updateFilter('nctID', value)}
-            setLocationType={(value) => updateFilter('locationType', value as "state" | "city" | "zip")}
-            setLocationValue={(value) => updateFilter('locationValue', value)}
+            setCondition={(value) => updateFilter("condition", value)}
+            setSponsor={(value) => updateFilter("sponsor", value)}
+            setFacilityName={(value) => updateFilter("facilityName", value)}
+            setNctID={(value) => updateFilter("nctID", value)}
+            setLocationType={(value) =>
+              updateFilter("locationType", value as "state" | "city" | "zip")
+            }
+            setLocationValue={(value) => updateFilter("locationValue", value)}
             setFilterMetadata={setFilterMetadata}
             setIsFiltersLoading={setIsFiltersLoading}
             handleViewSiteDetails={handleViewSiteDetails}
           />
-
         </div>
         <SiteCardDetailModal
           isOpen={isModalOpen}

@@ -3,16 +3,23 @@ import Image from "next/image";
 import RequireAuth from "@/components/Contexts/RequireAuth";
 import { useAuth } from "@/components/Contexts/AuthContext";
 import { useState, useRef, useEffect } from "react";
-import { TypeAnimation } from 'react-type-animation';
-import { ChatMessage, ConversationStep, ResponseItem } from "@/types/site-agent";
+import { TypeAnimation } from "react-type-animation";
+import {
+  ChatMessage,
+  ConversationStep,
+  ResponseItem,
+} from "@/types/site-agent";
 
 export default function SiteAgentPage() {
   const { isAuthenticated, user } = useAuth();
   const [query, setQuery] = useState<string>("");
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
-  const [conversationStep, setConversationStep] = useState<ConversationStep>("initial");
+  const [conversationStep, setConversationStep] =
+    useState<ConversationStep>("initial");
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const [typingComplete, setTypingComplete] = useState<{ [key: number]: boolean }>({});
+  const [typingComplete, setTypingComplete] = useState<{
+    [key: number]: boolean;
+  }>({});
   const chatContainerRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -24,11 +31,11 @@ export default function SiteAgentPage() {
         response: [
           "Hello! I'm Kitsa, your Site Selection Agent. I'm here to help you create an effective site selection strategy for your clinical trial.",
           "Please share the protocol to create Site Selection Strategy:",
-          { type: "file_upload" }
+          { type: "file_upload" },
         ],
         isUser: false,
         timestamp: new Date(),
-        showTyping: true
+        showTyping: true,
       };
       setChatHistory([initialMessage]);
       setConversationStep("waiting_for_file");
@@ -41,15 +48,17 @@ export default function SiteAgentPage() {
 
     chatHistory.forEach((message, messageIndex) => {
       if (message.showTyping && !typingComplete[messageIndex]) {
-        const textItems = message.response.filter(item => typeof item === "string") as string[];
-        const fullText = textItems.join('\n\n');
+        const textItems = message.response.filter(
+          (item) => typeof item === "string"
+        ) as string[];
+        const fullText = textItems.join("\n\n");
         const textLength = fullText.length;
         const typingDuration = Math.max(3000, textLength * 25); // At least 3 seconds, or based on text length
 
         const timer = setTimeout(() => {
-          setTypingComplete(prev => ({
+          setTypingComplete((prev) => ({
             ...prev,
-            [messageIndex]: true
+            [messageIndex]: true,
           }));
         }, typingDuration);
 
@@ -58,14 +67,15 @@ export default function SiteAgentPage() {
     });
 
     return () => {
-      timers.forEach(timer => clearTimeout(timer));
+      timers.forEach((timer) => clearTimeout(timer));
     };
   }, [chatHistory, typingComplete]);
 
   // Auto-scroll to bottom when new messages are added
   useEffect(() => {
     if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+      chatContainerRef.current.scrollTop =
+        chatContainerRef.current.scrollHeight;
     }
   }, [chatHistory]);
 
@@ -79,7 +89,7 @@ export default function SiteAgentPage() {
         query: `Uploaded: ${file.name}`,
         response: [],
         isUser: true,
-        timestamp: new Date()
+        timestamp: new Date(),
       };
 
       // Add thinking message immediately
@@ -87,10 +97,10 @@ export default function SiteAgentPage() {
         query: "",
         response: [{ type: "loading", message: "Analyzing your protocol..." }],
         isUser: false,
-        timestamp: new Date()
+        timestamp: new Date(),
       };
 
-      setChatHistory(prev => [...prev, userMessage, thinkingMessage]);
+      setChatHistory((prev) => [...prev, userMessage, thinkingMessage]);
 
       // After thinking delay, replace with actual response
       setTimeout(() => {
@@ -102,15 +112,17 @@ export default function SiteAgentPage() {
             "Would you like to target any particular demographic?",
             {
               type: "suggestion",
-              suggestions: ["I would like to include more african americans in my trial."]
-            }
+              suggestions: [
+                "I would like to include more african americans in my trial.",
+              ],
+            },
           ],
           isUser: false,
           timestamp: new Date(),
-          showTyping: true
+          showTyping: true,
         };
 
-        setChatHistory(prev => {
+        setChatHistory((prev) => {
           // Replace thinking message with actual response
           const newHistory = [...prev.slice(0, -1), agentMessage];
           return newHistory;
@@ -132,7 +144,7 @@ export default function SiteAgentPage() {
       query: query,
       response: [],
       isUser: true,
-      timestamp: new Date()
+      timestamp: new Date(),
     };
 
     // Choose appropriate thinking message based on conversation step
@@ -148,15 +160,15 @@ export default function SiteAgentPage() {
       query: "",
       response: [{ type: "loading", message: thinkingText }],
       isUser: false,
-      timestamp: new Date()
+      timestamp: new Date(),
     };
 
-    setChatHistory(prev => [...prev, userMessage, thinkingMessage]);
+    setChatHistory((prev) => [...prev, userMessage, thinkingMessage]);
 
     // Handle different conversation steps after thinking delay
     setTimeout(() => {
       // Remove thinking message and add actual response
-      setChatHistory(prev => prev.slice(0, -1)); // Remove last message (thinking)
+      setChatHistory((prev) => prev.slice(0, -1)); // Remove last message (thinking)
       handleAgentResponse(query);
     }, 1500); // 1.5 second thinking time
 
@@ -175,20 +187,20 @@ export default function SiteAgentPage() {
             "Perfect! I understand you'd like to focus on increasing African American participation in your trial. This is crucial for ensuring diverse and representative clinical research.",
             {
               type: "loading",
-              message: "Creating Site Strategy Document..."
-            }
+              message: "Creating Site Strategy Document...",
+            },
           ],
           isUser: false,
           timestamp: new Date(),
-          showTyping: true
+          showTyping: true,
         };
 
-        setChatHistory(prev => [...prev, agentMessage]);
+        setChatHistory((prev) => [...prev, agentMessage]);
         setConversationStep("processing");
 
         // Simulate processing time and then update the same message
         setTimeout(() => {
-          setChatHistory(prev => {
+          setChatHistory((prev) => {
             const updatedHistory = [...prev];
             const lastMessageIndex = updatedHistory.length - 1;
 
@@ -202,10 +214,10 @@ export default function SiteAgentPage() {
                 {
                   type: "document",
                   fileName: "ITI-1284 - Site Selection Strategy Document.docx",
-                  fileSize: "2.4 MB"
-                }
+                  fileSize: "2.4 MB",
+                },
               ],
-              showTyping: false // Don't animate this update
+              showTyping: false, // Don't animate this update
             };
             return updatedHistory;
           });
@@ -227,66 +239,66 @@ export default function SiteAgentPage() {
                     address: "Fayetteville, North Carolina, 28314",
                     activeTrials: 2,
                     pastTrials: 5,
-                    profileId: "care-access-f-fayettevil-north-carolina-234eb1"
+                    profileId: "care-access-f-fayettevil-north-carolina-234eb1",
                   },
                   {
                     name: "Axsome Study Site",
                     address: "Richmond, Virginia, 23235",
                     activeTrials: 0,
                     pastTrials: 1,
-                    profileId: "axsome-study-si-richmond-virginia-d94ea7"
+                    profileId: "axsome-study-si-richmond-virginia-d94ea7",
                   },
                   {
                     name: "Center for Cognitive Medicine, Vanderbilt University Medical Center",
                     address: "Nashville, Tennessee, 37212",
                     activeTrials: 0,
                     pastTrials: 1,
-                    profileId: "center-for-cogn-nashville-tennessee-b79fd9"
+                    profileId: "center-for-cogn-nashville-tennessee-b79fd9",
                   },
                   {
                     name: "Allegheny Health Network",
                     address: "Pittsburgh, Pennsylvania, 15212",
                     activeTrials: 19,
                     pastTrials: 48,
-                    profileId: "allegheny-healt-pittsburgh-pennsylvania-82088c"
+                    profileId: "allegheny-healt-pittsburgh-pennsylvania-82088c",
                   },
                   {
                     name: "Accel Research Sites - Neurostudies",
                     address: "Decatur, Georgia, 30030",
                     activeTrials: 0,
                     pastTrials: 4,
-                    profileId: "accel-research-decatur-georgia-fb39da"
+                    profileId: "accel-research-decatur-georgia-fb39da",
                   },
                   {
                     name: "ANI Neurology, PLLC, dba Alzheimer's Memory Center",
                     address: "Charlotte, North Carolina, 28270",
                     activeTrials: 0,
                     pastTrials: 1,
-                    profileId: "ani-neurology-charlotte-north-carolina-dbc010"
+                    profileId: "ani-neurology-charlotte-north-carolina-dbc010",
                   },
                   {
                     name: "Wasatch Clinical Research, LLC",
                     address: "Salt Lake City, Utah, 84107",
                     activeTrials: 1,
                     pastTrials: 20,
-                    profileId: "wasatch-clinica-salt-lake--utah-537eef"
+                    profileId: "wasatch-clinica-salt-lake--utah-537eef",
                   },
                   {
                     name: "Via Christi Research",
                     address: "Wichita, Kansas, 67214",
                     activeTrials: 0,
                     pastTrials: 5,
-                    profileId: "via-christi-res-wichita-kansas-ebe815"
-                  }
-                ]
+                    profileId: "via-christi-res-wichita-kansas-ebe815",
+                  },
+                ],
               },
-              "These sites have been selected based on their location in areas with significant African American populations, their experience with diversity-focused recruitment, and their proven track record in clinical trial execution."
+              "These sites have been selected based on their location in areas with significant African American populations, their experience with diversity-focused recruitment, and their proven track record in clinical trial execution.",
             ],
             isUser: false,
             timestamp: new Date(),
-            showTyping: true
+            showTyping: true,
           };
-          setChatHistory(prev => [...prev, agentMessage]);
+          setChatHistory((prev) => [...prev, agentMessage]);
           setConversationStep("showing_sites");
         }
         break;
@@ -294,12 +306,14 @@ export default function SiteAgentPage() {
       default:
         agentMessage = {
           query: "",
-          response: ["I'm here to help with your site selection needs. How can I assist you further?"],
+          response: [
+            "I'm here to help with your site selection needs. How can I assist you further?",
+          ],
           isUser: false,
           timestamp: new Date(),
-          showTyping: true
+          showTyping: true,
         };
-        setChatHistory(prev => [...prev, agentMessage]);
+        setChatHistory((prev) => [...prev, agentMessage]);
         break;
     }
   };
@@ -320,10 +334,10 @@ export default function SiteAgentPage() {
         query: "",
         response: [{ type: "loading", message: "Processing..." }],
         isUser: false,
-        timestamp: new Date()
+        timestamp: new Date(),
       };
 
-      setChatHistory(prev => [...prev, thinkingMessage]);
+      setChatHistory((prev) => [...prev, thinkingMessage]);
 
       setTimeout(() => {
         const sitesQuestion: ChatMessage = {
@@ -332,15 +346,15 @@ export default function SiteAgentPage() {
             "If you are satisfied with the Site Selection Strategy, would you like to show the list of Sites?",
             {
               type: "suggestion",
-              suggestions: ["Yes"]
-            }
+              suggestions: ["Yes"],
+            },
           ],
           isUser: false,
           timestamp: new Date(),
-          showTyping: true
+          showTyping: true,
         };
 
-        setChatHistory(prev => {
+        setChatHistory((prev) => {
           // Replace thinking message with actual response
           const newHistory = [...prev.slice(0, -1), sitesQuestion];
           return newHistory;
@@ -357,8 +371,18 @@ export default function SiteAgentPage() {
     const hour12 = hours % 12 || 12;
 
     const months = [
-      "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-      "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
     ];
     const month = months[date.getMonth()];
     const day = date.getDate();
@@ -390,16 +414,23 @@ export default function SiteAgentPage() {
     }
   };
 
-  const renderResponseItem = (item: ResponseItem, index: number, message: ChatMessage, messageIndex: number) => {
+  const renderResponseItem = (
+    item: ResponseItem,
+    index: number,
+    message: ChatMessage,
+    messageIndex: number
+  ) => {
     // Handle typing animation for text items
     if (typeof item === "string") {
       // If this is a typing message and this is the first text item, show typing animation for all text items
       if (message.showTyping && index === 0) {
         // Get all string items from the response
-        const textItems = message.response.filter(item => typeof item === "string") as string[];
+        const textItems = message.response.filter(
+          (item) => typeof item === "string"
+        ) as string[];
 
         // Create the complete text with proper spacing
-        const fullText = textItems.join('\n\n');
+        const fullText = textItems.join("\n\n");
 
         return (
           <div key={index}>
@@ -407,7 +438,7 @@ export default function SiteAgentPage() {
               sequence={[fullText]}
               wrapper="div"
               speed={70}
-              style={{ whiteSpace: 'pre-line' }}
+              style={{ whiteSpace: "pre-line" }}
               cursor={false}
               repeat={0}
               omitDeletionAnimation={true}
@@ -447,8 +478,18 @@ export default function SiteAgentPage() {
               onClick={() => fileInputRef.current?.click()}
               className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                />
               </svg>
               Upload Protocol File
             </button>
@@ -475,8 +516,14 @@ export default function SiteAgentPage() {
           <div key={index} className="mt-3 flex items-center gap-3">
             <div className="flex items-center space-x-1">
               <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"></div>
-              <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-              <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+              <div
+                className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"
+                style={{ animationDelay: "0.1s" }}
+              ></div>
+              <div
+                className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"
+                style={{ animationDelay: "0.2s" }}
+              ></div>
             </div>
             <span className="text-gray-600 italic">{item.message}</span>
           </div>
@@ -489,21 +536,45 @@ export default function SiteAgentPage() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="bg-green-100 p-2 rounded">
-                    <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    <svg
+                      className="w-5 h-5 text-green-600"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
                     </svg>
                   </div>
                   <div>
-                    <div className="font-medium text-green-800">{item.fileName}</div>
-                    <div className="text-sm text-green-600">{item.fileSize}</div>
+                    <div className="font-medium text-green-800">
+                      {item.fileName}
+                    </div>
+                    <div className="text-sm text-green-600">
+                      {item.fileSize}
+                    </div>
                   </div>
                 </div>
                 <button
                   onClick={handleDownloadDocument}
                   className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors"
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                    />
                   </svg>
                   Download
                 </button>
@@ -518,7 +589,7 @@ export default function SiteAgentPage() {
             {item.sites.map((site, i) => (
               <a
                 key={i}
-                href={`/sites/${site.profileId}`}
+                href={`/s/${site.profileId}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block transition-shadow hover:shadow-md"
@@ -532,23 +603,40 @@ export default function SiteAgentPage() {
                           src="/images/mock-default.png"
                           alt="Site"
                           className="w-6 h-6 object-contain"
-                          style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "8px" }}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                            borderRadius: "8px",
+                          }}
                         />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-gray-900">{site.name}</h3>
-                        <p className="text-sm text-gray-600 mt-1">{site.address}</p>
+                        <h3 className="font-semibold text-gray-900">
+                          {site.name}
+                        </h3>
+                        <p className="text-sm text-gray-600 mt-1">
+                          {site.address}
+                        </p>
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="flex gap-4">
                         <div className="text-center">
-                          <div className="text-2xl font-bold text-blue-600">{site.activeTrials}</div>
-                          <div className="text-xs text-gray-500">Active Trials</div>
+                          <div className="text-2xl font-bold text-blue-600">
+                            {site.activeTrials}
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            Active Trials
+                          </div>
                         </div>
                         <div className="text-center">
-                          <div className="text-2xl font-bold text-gray-600">{site.pastTrials}</div>
-                          <div className="text-xs text-gray-500">Past Trials</div>
+                          <div className="text-2xl font-bold text-gray-600">
+                            {site.pastTrials}
+                          </div>
+                          <div className="text-xs text-gray-500">
+                            Past Trials
+                          </div>
                         </div>
                       </div>
                     </div>

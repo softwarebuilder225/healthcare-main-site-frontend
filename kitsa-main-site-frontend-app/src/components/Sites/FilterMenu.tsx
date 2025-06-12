@@ -41,8 +41,8 @@ const SELECT_STYLES = {
     backgroundColor: state.isSelected
       ? "#EFF6FF"
       : state.isFocused
-        ? "#F9FAFB"
-        : "white",
+      ? "#F9FAFB"
+      : "white",
     color: state.isSelected ? "#1E40AF" : "#4B5563",
     "&:active": {
       backgroundColor: "#EFF6FF",
@@ -93,7 +93,7 @@ const LayerButton = ({
   layer,
   isSelected,
   isLoading,
-  onToggle
+  onToggle,
 }: {
   layer: Layer;
   isSelected: boolean;
@@ -102,8 +102,9 @@ const LayerButton = ({
 }) => (
   <button
     onClick={() => onToggle(layer)}
-    className={`flex items-center w-full text-left transition-colors duration-200 ${isLoading ? "opacity-60 cursor-wait" : ""
-      } ${isSelected ? "" : "hover:bg-gray-50"}`}
+    className={`flex items-center w-full text-left transition-colors duration-200 ${
+      isLoading ? "opacity-60 cursor-wait" : ""
+    } ${isSelected ? "" : "hover:bg-gray-50"}`}
     disabled={isLoading}
     style={{
       height: "auto",
@@ -115,8 +116,9 @@ const LayerButton = ({
     <div className="flex items-start gap-2 w-full">
       <div className="flex items-center justify-center relative">
         <div
-          className={`flex items-center justify-center transition-colors ${isSelected ? "border-blue-500 bg-white" : "border-gray-300"
-            }`}
+          className={`flex items-center justify-center transition-colors ${
+            isSelected ? "border-blue-500 bg-white" : "border-gray-300"
+          }`}
           style={{
             width: "18px",
             height: "18px",
@@ -134,8 +136,9 @@ const LayerButton = ({
         </div>
       </div>
       <span
-        className={`text-xs md:text-sm font-normal leading-[18px] ${isSelected ? "text-[#133882]" : "text-gray-700"
-          }`}
+        className={`text-xs md:text-sm font-normal leading-[18px] ${
+          isSelected ? "text-[#133882]" : "text-gray-700"
+        }`}
       >
         {layer.name}
       </span>
@@ -147,7 +150,9 @@ const LoadingIndicator = () => (
   <div style={LOADING_OVERLAY_STYLES}>
     <div className="bg-white rounded-lg p-4 flex items-center gap-3">
       <div className="w-6 h-6 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin" />
-      <span className="text-sm font-medium text-gray-700">Loading layer...</span>
+      <span className="text-sm font-medium text-gray-700">
+        Loading layer...
+      </span>
     </div>
   </div>
 );
@@ -189,32 +194,42 @@ const FilterMenu = ({
       selectedFacilityName,
       selectedNctID,
       selectedLocationValue,
-    ].filter(filter => filter.trim() !== "");
+    ].filter((filter) => filter.trim() !== "");
 
     return {
       count: filters.length,
       hasActive: filters.length > 0,
     };
-  }, [selectedCondition, selectedSponsor, selectedFacilityName, selectedNctID, selectedLocationValue]);
+  }, [
+    selectedCondition,
+    selectedSponsor,
+    selectedFacilityName,
+    selectedNctID,
+    selectedLocationValue,
+  ]);
 
   // Memoized cancer type options
   const cancerTypeOptions = useMemo(
-    (): SelectOption[] => cancerTypes.map((cancer) => ({
-      value: cancer,
-      label: cancer,
-    })),
+    (): SelectOption[] =>
+      cancerTypes.map((cancer) => ({
+        value: cancer,
+        label: cancer,
+      })),
     [cancerTypes]
   );
 
   // Memoized selected cancer option
   const selectedCancerOption = useMemo(
-    () => cancerTypeOptions.find((option) => option.value === selectedCancerType) || null,
+    () =>
+      cancerTypeOptions.find((option) => option.value === selectedCancerType) ||
+      null,
     [cancerTypeOptions, selectedCancerType]
   );
 
   // Memoized dropdown position calculation
   const dropdownPosition = useMemo(() => {
-    if (!dataLayersDropdownRef.current || !isDataLayersOpen) return { top: 0, left: 0 };
+    if (!dataLayersDropdownRef.current || !isDataLayersOpen)
+      return { top: 0, left: 0 };
 
     const rect = dataLayersDropdownRef.current.getBoundingClientRect();
     return {
@@ -224,43 +239,53 @@ const FilterMenu = ({
   }, [isDataLayersOpen]);
 
   // Memoized filter button styles
-  const filterButtonStyles = useMemo(() => ({
-    border: `1px solid ${activeFilters.hasActive ? "#4B679F" : "#DDDDDD"}`,
-  }), [activeFilters.hasActive]);
+  const filterButtonStyles = useMemo(
+    () => ({
+      border: `1px solid ${activeFilters.hasActive ? "#4B679F" : "#DDDDDD"}`,
+    }),
+    [activeFilters.hasActive]
+  );
 
-  const mapLayerButtonStyles = useMemo(() => ({
-    height: "40px",
-    paddingLeft: "12px",
-    paddingRight: "12px",
-    border: `1px solid ${selectedLayer ? "#4B679F" : "#DDDDDD"}`,
-    gap: "8px",
-  }), [selectedLayer]);
+  const mapLayerButtonStyles = useMemo(
+    () => ({
+      height: "40px",
+      paddingLeft: "12px",
+      paddingRight: "12px",
+      border: `1px solid ${selectedLayer ? "#4B679F" : "#DDDDDD"}`,
+      gap: "8px",
+    }),
+    [selectedLayer]
+  );
 
   // OPTIMIZED: Immediate view toggle with request cancellation
-  const handleToggleView = useCallback((view: "map" | "list") => {
-    // Cancel any pending requests immediately
-    if (typeof window !== 'undefined' && window.cancelMapRequests) {
-      window.cancelMapRequests();
-    }
-    
-    // Close sidebar immediately for better UX
-    setOpenFilterSidebar?.(false);
-    
-    // Navigate immediately
-    const currentSearchParams = new URLSearchParams(window.location.search);
-    const searchParams = currentSearchParams.toString()
-      ? `?${currentSearchParams.toString()}`
-      : "";
-    router.push(`/sites/${view}${searchParams}`);
-  }, [router, setOpenFilterSidebar]);
+  const handleToggleView = useCallback(
+    (view: "map" | "list") => {
+      // Cancel any pending requests immediately
+      if (typeof window !== "undefined" && window.cancelMapRequests) {
+        window.cancelMapRequests();
+      }
+
+      // Close sidebar immediately for better UX
+      setOpenFilterSidebar?.(false);
+
+      // Navigate immediately
+      const currentSearchParams = new URLSearchParams(window.location.search);
+      const searchParams = currentSearchParams.toString()
+        ? `?${currentSearchParams.toString()}`
+        : "";
+      const prefix = view === "map" ? "s" : "l";
+      router.push(`/${prefix}${searchParams}`);
+    },
+    [router, setOpenFilterSidebar]
+  );
 
   const toggleFilters = useCallback(() => {
     if (isFiltersLoading) return;
-    setOpenFilterSidebar?.(prev => !prev);
+    setOpenFilterSidebar?.((prev) => !prev);
   }, [isFiltersLoading, setOpenFilterSidebar]);
 
   const toggleDataLayers = useCallback(() => {
-    setIsDataLayersOpen(prev => !prev);
+    setIsDataLayersOpen((prev) => !prev);
   }, []);
 
   const removeCancerLayers = useCallback(() => {
@@ -278,84 +303,108 @@ const FilterMenu = ({
         }
       } catch (error) {
         console.warn(
-          `Error change cancer layer visibility: ${error instanceof Error ? error.message : "Unknown error"
+          `Error change cancer layer visibility: ${
+            error instanceof Error ? error.message : "Unknown error"
           }`
         );
       }
     });
   }, [map, cancerTypes]);
 
-  const handleLayerToggle = useCallback(async (layer: Layer) => {
-    if (!map || !layerControls) return;
+  const handleLayerToggle = useCallback(
+    async (layer: Layer) => {
+      if (!map || !layerControls) return;
 
-    setIsLayerLoading(true);
+      setIsLayerLoading(true);
 
-    // Hide all layers first
-    layers.forEach((l) => {
-      const lId = l.id;
-      const lOutlineId = `${l.id}-outline`;
+      // Hide all layers first
+      layers.forEach((l) => {
+        const lId = l.id;
+        const lOutlineId = `${l.id}-outline`;
+        try {
+          if (map.getLayer(lId)) {
+            map.setLayoutProperty(lId, "visibility", "none");
+          }
+          if (map.getLayer(lOutlineId)) {
+            map.setLayoutProperty(lOutlineId, "visibility", "none");
+          }
+        } catch (error) {
+          // Ignore errors for layers that might not exist yet
+        }
+      });
+
+      removeCancerLayers();
+
       try {
-        if (map.getLayer(lId)) {
-          map.setLayoutProperty(lId, "visibility", "none");
-        }
-        if (map.getLayer(lOutlineId)) {
-          map.setLayoutProperty(lOutlineId, "visibility", "none");
-        }
-      } catch (error) {
-        // Ignore errors for layers that might not exist yet
-      }
-    });
-
-    removeCancerLayers();
-
-    try {
-      if (selectedLayer === layer.id) {
-        onToggleLayer?.(null);
-        layerControls.removeLegend();
-      } else {
-        onToggleLayer?.(layer.id);
-
-        if (layer.id === "2016-2020-county-cancer-profile") {
-          await layerControls.loadLayer(layer.id, selectedCancerType);
+        if (selectedLayer === layer.id) {
+          onToggleLayer?.(null);
+          layerControls.removeLegend();
         } else {
-          await layerControls.loadLayer(layer.id);
+          onToggleLayer?.(layer.id);
+
+          if (layer.id === "2016-2020-county-cancer-profile") {
+            await layerControls.loadLayer(layer.id, selectedCancerType);
+          } else {
+            await layerControls.loadLayer(layer.id);
+          }
         }
+      } finally {
+        setIsLayerLoading(false);
       }
-    } finally {
-      setIsLayerLoading(false);
-    }
-  }, [map, layerControls, layers, removeCancerLayers, selectedLayer, onToggleLayer, selectedCancerType]);
+    },
+    [
+      map,
+      layerControls,
+      layers,
+      removeCancerLayers,
+      selectedLayer,
+      onToggleLayer,
+      selectedCancerType,
+    ]
+  );
 
-  const handleChangeCancerType = useCallback(async (option: SelectOption | null) => {
-    if (!option || !setSelectedCancerType) return;
+  const handleChangeCancerType = useCallback(
+    async (option: SelectOption | null) => {
+      if (!option || !setSelectedCancerType) return;
 
-    const newCancerType = option.value;
-    setSelectedCancerType(newCancerType);
+      const newCancerType = option.value;
+      setSelectedCancerType(newCancerType);
 
-    if (!map || !layerControls) return;
+      if (!map || !layerControls) return;
 
-    setIsLayerLoading(true);
-    removeCancerLayers();
+      setIsLayerLoading(true);
+      removeCancerLayers();
 
-    try {
-      if (selectedLayer && selectedLayer === "2016-2020-county-cancer-profile") {
-        await layerControls.loadLayer(selectedLayer, newCancerType);
+      try {
+        if (
+          selectedLayer &&
+          selectedLayer === "2016-2020-county-cancer-profile"
+        ) {
+          await layerControls.loadLayer(selectedLayer, newCancerType);
+        }
+      } finally {
+        setIsLayerLoading(false);
       }
-    } finally {
-      setIsLayerLoading(false);
-    }
-  }, [setSelectedCancerType, map, layerControls, removeCancerLayers, selectedLayer]);
+    },
+    [
+      setSelectedCancerType,
+      map,
+      layerControls,
+      removeCancerLayers,
+      selectedLayer,
+    ]
+  );
 
   // OPTIMIZED: Cancel requests immediately and navigate without waiting
   const handleListViewToggle = useCallback(() => {
     // Cancel all pending tile requests immediately
-    if (typeof window !== 'undefined' && window.cancelMapRequests) {
+    if (typeof window !== "undefined" && window.cancelMapRequests) {
       window.cancelMapRequests();
     }
-    
+
     // Trigger map-to-list event in the background (non-blocking)
     window.dispatchEvent(new CustomEvent("toggle-map-to-list"));
-    
+
     // Navigate immediately without waiting
     handleToggleView("list");
   }, [handleToggleView]);
@@ -367,7 +416,9 @@ const FilterMenu = ({
         dataLayersDropdownRef.current &&
         !dataLayersDropdownRef.current.contains(event.target as Node)
       ) {
-        const dropdownPanel = document.querySelector(".map-layers-dropdown-panel");
+        const dropdownPanel = document.querySelector(
+          ".map-layers-dropdown-panel"
+        );
         if (dropdownPanel && !dropdownPanel.contains(event.target as Node)) {
           setIsDataLayersOpen(false);
         }
@@ -376,7 +427,8 @@ const FilterMenu = ({
 
     if (isDataLayersOpen) {
       document.addEventListener("mousedown", handleClickOutside);
-      return () => document.removeEventListener("mousedown", handleClickOutside);
+      return () =>
+        document.removeEventListener("mousedown", handleClickOutside);
     }
   }, [isDataLayersOpen]);
 
@@ -397,10 +449,12 @@ const FilterMenu = ({
           {layers.map((layer, index) => (
             <div
               key={layer.id}
-              className={`transition-all duration-200 ${selectedLayer === layer.id ? "bg-blue-50" : ""
-                }`}
+              className={`transition-all duration-200 ${
+                selectedLayer === layer.id ? "bg-blue-50" : ""
+              }`}
               style={{
-                borderBottom: index < layers.length - 1 ? "1px solid #DDDDDD" : "none",
+                borderBottom:
+                  index < layers.length - 1 ? "1px solid #DDDDDD" : "none",
                 paddingBottom: "2px",
                 margin: "2px 0",
               }}
@@ -467,14 +521,22 @@ const FilterMenu = ({
                 <button
                   onClick={isFiltersLoading ? undefined : toggleFilters}
                   disabled={isFiltersLoading}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors h-10 pl-3 pr-3 gap-2 ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                    } ${activeFilters.hasActive ? "border-blue-500" : "border-gray-300"}`}
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors h-10 pl-3 pr-3 gap-2 ${
+                    isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                  } ${
+                    activeFilters.hasActive
+                      ? "border-blue-500"
+                      : "border-gray-300"
+                  }`}
                   style={filterButtonStyles}
                   id="filters-toggle"
                   name="filtersToggle"
                 >
                   {isFiltersLoading ? (
-                    <LoaderCircle size={24} className="animate-spin text-blue-500" />
+                    <LoaderCircle
+                      size={24}
+                      className="animate-spin text-blue-500"
+                    />
                   ) : (
                     <Filter size={16} color="#4B679F" />
                   )}
@@ -495,8 +557,9 @@ const FilterMenu = ({
               <div ref={dataLayersDropdownRef} className="relative">
                 <button
                   onClick={toggleDataLayers}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-                    } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
+                    !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+                  } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
                   style={mapLayerButtonStyles}
                   disabled={!mapLoaded || isLayerLoading}
                   id="map-layers-toggle"
@@ -550,7 +613,9 @@ const FilterMenu = ({
                 className="flex-1 flex items-center justify-center rounded-full transition-colors text-xs md:text-sm font-normal"
                 style={{
                   color: isMapView ? "#0E82FF" : "#4B679F",
-                  backgroundColor: isMapView ? "rgba(14, 130, 255, 0.08)" : "transparent",
+                  backgroundColor: isMapView
+                    ? "rgba(14, 130, 255, 0.08)"
+                    : "transparent",
                 }}
                 onClick={() => handleToggleView("map")}
               >
@@ -570,7 +635,9 @@ const FilterMenu = ({
                 className="flex-1 flex items-center justify-center rounded-full transition-colors hover:bg-gray-50 text-xs md:text-sm font-normal"
                 style={{
                   color: isListView ? "#0E82FF" : "#4B679F",
-                  backgroundColor: isListView ? "rgba(14, 130, 255, 0.08)" : "transparent",
+                  backgroundColor: isListView
+                    ? "rgba(14, 130, 255, 0.08)"
+                    : "transparent",
                 }}
                 onClick={handleListViewToggle}
               >

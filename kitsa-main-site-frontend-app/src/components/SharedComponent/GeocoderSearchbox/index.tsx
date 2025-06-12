@@ -153,7 +153,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
     const [lng, lat] = result.geometry.coordinates;
     if (lng && lat) {
       if (pathname === "/") {
-        router.push(`/sites/map?lng=${lng}&lat=${lat}&zoom=8`);
+        router.push(`/s?lng=${lng}&lat=${lat}&zoom=8`);
         return;
       } else {
         window.dispatchEvent(
@@ -209,8 +209,9 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`relative geocoder-container ${className ? ` ${className}` : "w-[244px]"
-        }`}
+      className={`relative geocoder-container ${
+        className ? ` ${className}` : "w-[244px]"
+      }`}
     >
       <style jsx>{`
         .geocoder-input {
@@ -286,10 +287,11 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
             <div
               key={result.id}
               onClick={() => handleResultSelect(result)}
-              className={`flex items-center px-3 py-2 cursor-pointer transition-colors ${index === selectedIndex
+              className={`flex items-center px-3 py-2 cursor-pointer transition-colors ${
+                index === selectedIndex
                   ? "bg-blue-50 border-l-4 border-blue-500"
                   : "hover:bg-gray-50"
-                }`}
+              }`}
             >
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-gray-900 truncate">

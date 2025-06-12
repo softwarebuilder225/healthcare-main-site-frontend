@@ -31,34 +31,49 @@ const AUTHORIZED_DEMO_EMAILS = [
   "rohit.banga@gmail.com",
   "ajay@nyamati.org",
   "ajay.nyamati@gmail.com",
-  "fulai@kitsa.ai"
+  "fulai@kitsa.ai",
 ];
 
 // Custom Hooks
-const useAuthorizationFilter = (isAuthenticated: boolean, userEmail?: string) => {
+const useAuthorizationFilter = (
+  isAuthenticated: boolean,
+  userEmail?: string
+) => {
   return useMemo(() => {
-    const isAuthorizedDemoUser = isAuthenticated && userEmail && AUTHORIZED_DEMO_EMAILS.includes(userEmail);
+    const isAuthorizedDemoUser =
+      isAuthenticated &&
+      userEmail &&
+      AUTHORIZED_DEMO_EMAILS.includes(userEmail);
 
     return {
       filteredSiteFinderHeaderMenuData: isAuthorizedDemoUser
         ? siteFinderHeaderMenuData
-        : siteFinderHeaderMenuData.filter(item => item.id !== "site-agent" && item.id !== "protocol-agent"),
+        : siteFinderHeaderMenuData.filter(
+            (item) => item.id !== "site-agent" && item.id !== "protocol-agent"
+          ),
       filteredHeaderAuthMenuData: isAuthorizedDemoUser
         ? headerAuthMenuData
-        : headerAuthMenuData.filter(item => item.id !== "site-agent" && item.id !== "protocol-agent")
+        : headerAuthMenuData.filter(
+            (item) => item.id !== "site-agent" && item.id !== "protocol-agent"
+          ),
     };
   }, [isAuthenticated, userEmail]);
 };
 
 const usePageDetection = (pathname: string | null) => {
-  return useMemo(() => ({
-    isMapView: pathname === "/sites/map",
-    isSiteFinder: pathname === "/sites/map" || pathname ==="/sites/list",
-    isSiteAgent: pathname === "/site-agent",
-    isProtocolAgent: pathname === "/protocol-agent",
-    isSavedSites: pathname === "/saved-sites",
-    isAccountSettings: pathname ? pathname.includes("account-settings") : false
-  }), [pathname]);
+  return useMemo(
+    () => ({
+      isMapView: pathname === "/s",
+      isSiteFinder: pathname === "/s" || pathname === "/l",
+      isSiteAgent: pathname === "/site-agent",
+      isProtocolAgent: pathname === "/protocol-agent",
+      isSavedSites: pathname === "/saved-sites",
+      isAccountSettings: pathname
+        ? pathname.includes("account-settings")
+        : false,
+    }),
+    [pathname]
+  );
 };
 
 // Main Header Component
@@ -88,7 +103,7 @@ const Header: React.FC = () => {
   // Handlers
   const handleClickSiteFinder = useCallback(() => {
     if (navbarOpen) setNavbarOpen(false);
-    router.push("/sites/map");
+    router.push("/s");
   }, [navbarOpen, router]);
 
   const handleLogout = useCallback(async () => {
@@ -97,27 +112,44 @@ const Header: React.FC = () => {
   }, [logout]);
 
   const handleSignIn = useCallback(() => {
-    modalState.openModal('signIn');
+    modalState.openModal("signIn");
     setAccountNavbarOpen(false);
   }, [modalState]);
 
   // Header styling
-  const headerHeight = pageDetection.isSiteFinder ? 'h-[45px] md:h-16' : 'h-14 md:h-16';
-  const containerPadding = pageDetection.isSiteFinder || pageDetection.isSiteAgent
-    ? 'px-[8.5px] md:px-[23.5px]'
-    : 'px-4';
-  const containerVerticalPadding = pageDetection.isSiteFinder ? 'py-[2px] md:py-0' : '';
+  const headerHeight = pageDetection.isSiteFinder
+    ? "h-[45px] md:h-16"
+    : "h-14 md:h-16";
+  const containerPadding =
+    pageDetection.isSiteFinder || pageDetection.isSiteAgent
+      ? "px-[8.5px] md:px-[23.5px]"
+      : "px-4";
+  const containerVerticalPadding = pageDetection.isSiteFinder
+    ? "py-[2px] md:py-0"
+    : "";
 
   return (
     <AuthModalEventHandler
       isSignInOpen={modalState.modals.signIn}
-      setIsSignInOpen={(open) => open ? modalState.openModal('signIn') : modalState.closeModal('signIn')}
+      setIsSignInOpen={(open) =>
+        open ? modalState.openModal("signIn") : modalState.closeModal("signIn")
+      }
       isSignUpOpen={modalState.modals.signUp}
-      setIsSignUpOpen={(open) => open ? modalState.openModal('signUp') : modalState.closeModal('signUp')}
+      setIsSignUpOpen={(open) =>
+        open ? modalState.openModal("signUp") : modalState.closeModal("signUp")
+      }
       isForgotPasswordOpen={modalState.modals.forgotPassword}
-      setIsForgotPasswordOpen={(open) => open ? modalState.openModal('forgotPassword') : modalState.closeModal('forgotPassword')}
+      setIsForgotPasswordOpen={(open) =>
+        open
+          ? modalState.openModal("forgotPassword")
+          : modalState.closeModal("forgotPassword")
+      }
       isResetPasswordOpen={modalState.modals.resetPassword}
-      setIsResetPasswordOpen={(open) => open ? modalState.openModal('resetPassword') : modalState.closeModal('resetPassword')}
+      setIsResetPasswordOpen={(open) =>
+        open
+          ? modalState.openModal("resetPassword")
+          : modalState.closeModal("resetPassword")
+      }
       setResetPasswordData={modalState.setResetPasswordData}
       navbarOpen={navbarOpen}
       setNavbarOpen={setNavbarOpen}
@@ -135,13 +167,16 @@ const Header: React.FC = () => {
         style={{ boxShadow: "rgb(0 0 0 / 8%) 0 1px 0" }}
       >
         <div className="h-full flex items-center">
-          <div className={`container mx-auto flex items-center justify-between h-full ${containerPadding} ${containerVerticalPadding}`}>
-
+          <div
+            className={`container mx-auto flex items-center justify-between h-full ${containerPadding} ${containerVerticalPadding}`}
+          >
             {pageDetection.isSiteFinder && (
               <>
                 {pageDetection.isMapView ? (
                   <MobileGeoSearch isSiteFinder={pageDetection.isSiteFinder} />
-                ) : (<div className="block md:hidden"></div>)}
+                ) : (
+                  <div className="block md:hidden"></div>
+                )}
               </>
             )}
 
@@ -160,7 +195,10 @@ const Header: React.FC = () => {
             <div className="items-center gap-8 hidden md:flex">
               <Logo />
               <div className="flex items-center gap-3">
-                {!pageDetection.isSiteFinder && !pageDetection.isSavedSites && !pageDetection.isSiteAgent && !pageDetection.isProtocolAgent ? (
+                {!pageDetection.isSiteFinder &&
+                !pageDetection.isSavedSites &&
+                !pageDetection.isSiteAgent &&
+                !pageDetection.isProtocolAgent ? (
                   <CustomButton
                     name="Site Finder"
                     onClick={handleClickSiteFinder}
@@ -168,9 +206,12 @@ const Header: React.FC = () => {
                     color="white"
                   />
                 ) : (
-                  isAuthenticated && filteredSiteFinderHeaderMenuData.map((item: HeaderItem, index: number) => (
-                    <HeaderLink key={index} item={item} />
-                  ))
+                  isAuthenticated &&
+                  filteredSiteFinderHeaderMenuData.map(
+                    (item: HeaderItem, index: number) => (
+                      <HeaderLink key={index} item={item} />
+                    )
+                  )
                 )}
               </div>
             </div>
@@ -178,7 +219,10 @@ const Header: React.FC = () => {
             <div className="flex items-center">
               <div className="hidden md:flex items-center gap-6">
                 <nav className="flex items-center gap-3">
-                  {pageDetection.isSiteFinder || pageDetection.isSavedSites || pageDetection.isSiteAgent || !pageDetection.isProtocolAgent ? (
+                  {pageDetection.isSiteFinder ||
+                  pageDetection.isSavedSites ||
+                  pageDetection.isSiteAgent ||
+                  !pageDetection.isProtocolAgent ? (
                     <a href="/" className="text-gray-800 hover:text-blue-600">
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -237,7 +281,7 @@ const Header: React.FC = () => {
 
         <Modal
           isOpen={modalState.modals.signIn}
-          onClose={() => modalState.closeModal('signIn')}
+          onClose={() => modalState.closeModal("signIn")}
           ariaLabel="Close Sign In Modal"
         >
           <Signin />
@@ -245,7 +289,7 @@ const Header: React.FC = () => {
 
         <Modal
           isOpen={modalState.modals.signUp}
-          onClose={() => modalState.closeModal('signUp')}
+          onClose={() => modalState.closeModal("signUp")}
           ariaLabel="Close Sign Up Modal"
         >
           <SignUp />
@@ -253,7 +297,7 @@ const Header: React.FC = () => {
 
         <Modal
           isOpen={modalState.modals.forgotPassword}
-          onClose={() => modalState.closeModal('forgotPassword')}
+          onClose={() => modalState.closeModal("forgotPassword")}
           ariaLabel="Close Forgot Password Modal"
         >
           <ForgotPassword />
@@ -261,7 +305,7 @@ const Header: React.FC = () => {
 
         <Modal
           isOpen={modalState.modals.resetPassword}
-          onClose={() => modalState.closeModal('resetPassword')}
+          onClose={() => modalState.closeModal("resetPassword")}
           ariaLabel="Close Reset Password Modal"
         >
           <ResetPassword

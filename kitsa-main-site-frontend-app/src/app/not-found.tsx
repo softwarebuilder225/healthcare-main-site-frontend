@@ -9,7 +9,7 @@ const NotFound = () => {
   useEffect(() => {
     // Redirect to homepage after a short delay
     const redirectTimer = setTimeout(() => {
-      router.replace("/sites/map");
+      router.replace("/s");
     }, 1500); // Add a small delay so users can see the loading state
 
     // Clear timeout on component unmount

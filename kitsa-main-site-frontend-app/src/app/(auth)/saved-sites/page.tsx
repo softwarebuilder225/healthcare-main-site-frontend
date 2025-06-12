@@ -10,10 +10,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import SiteCardDetailModal from "@/app/(site)/sites/map/Mapbox/MapLayerControl/SiteCardDetailModal";
+import SiteCardDetailModal from "@/app/(site)/s/Mapbox/MapLayerControl/SiteCardDetailModal";
 import FilterMenu from "./FilterMenu";
 import FilterSidebar from "@/components/Sites/FilterSidebar";
-
 
 export default function SavedSitesPage() {
   const { user, token, isAuthenticated } = useAuth();
@@ -36,7 +35,9 @@ export default function SavedSitesPage() {
   const [sponsor, setSponsor] = useState<string>("");
   const [facilityName, setFacilityName] = useState<string>("");
   const [nctID, setNctID] = useState<string>("");
-  const [locationType, setLocationType] = useState<"city" | "state" | "zip">("state");
+  const [locationType, setLocationType] = useState<"city" | "state" | "zip">(
+    "state"
+  );
   const [locationValue, setLocationValue] = useState<string>("");
   const [recruitmentStatus, setRecruitmentStatus] = useState<string>("");
 
@@ -45,7 +46,9 @@ export default function SavedSitesPage() {
 
   // Inside the SavedSitesPage component, add these states to manage the modal
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [selectedSiteId, setSelectedSiteId] = useState<string | number | null>(null);
+  const [selectedSiteId, setSelectedSiteId] = useState<string | number | null>(
+    null
+  );
   const [selectedSiteName, setSelectedSiteName] = useState<string>("");
   // const [selectedSiteData, setSelectedSiteData] = useState<any>({});
 
@@ -89,9 +92,11 @@ export default function SavedSitesPage() {
 
   useEffect(() => {
     if (filterMetadata) {
-
       // Update condition if it exists in applied filters
-      if (filterMetadata?.conditions && filterMetadata?.conditions?.length > 0) {
+      if (
+        filterMetadata?.conditions &&
+        filterMetadata?.conditions?.length > 0
+      ) {
         setCondition(filterMetadata.conditions[0]);
       }
 
@@ -123,7 +128,6 @@ export default function SavedSitesPage() {
     }
   }, [filterMetadata]);
 
-
   // Fetch saved sites with pagination and filters
   const fetchSavedSites = async (page = currentPage, limit = pageSize) => {
     if (!token) {
@@ -152,9 +156,7 @@ export default function SavedSitesPage() {
         throw new Error(response?.message || "Failed to fetch saved sites");
       }
 
-      if (response?.data &&
-        Array.isArray(response.data.saved_sites)
-      ) {
+      if (response?.data && Array.isArray(response.data.saved_sites)) {
         // Transform API data to match our SiteProps interface
         const sites = response.data.saved_sites.map((item: any) => {
           const siteData = item.site || {};
@@ -201,7 +203,9 @@ export default function SavedSitesPage() {
       }
     } catch (error) {
       console.error("Error fetching saved sites:", error);
-      toast.error(error instanceof Error ? error.message : "Failed to load saved sites.");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to load saved sites."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -286,7 +290,9 @@ export default function SavedSitesPage() {
         site_id: Number(siteId),
       });
       if (response?.status !== "success") {
-        throw new Error(response?.message || "Failed to update favorite status");
+        throw new Error(
+          response?.message || "Failed to update favorite status"
+        );
       }
 
       // Remove from UI after a brief delay for animation
@@ -373,7 +379,9 @@ export default function SavedSitesPage() {
         onSponsorChange={setSponsor}
         onFacilityNameChange={setFacilityName}
         onNctIDChange={setNctID}
-        onLocationTypeChange={(v) => setLocationType(v as "city" | "state" | "zip")}
+        onLocationTypeChange={(v) =>
+          setLocationType(v as "city" | "state" | "zip")
+        }
         onLocationValueChange={setLocationValue}
         onReset={clearFilters}
         onApply={applyFilters}
@@ -404,7 +412,9 @@ export default function SavedSitesPage() {
               {locationValue && locationType && (
                 <div className="mb-4 px-2 md:px-0">
                   <div className="inline-flex items-center bg-blue-100 text-blue-800 rounded-md px-3 py-1 text-sm">
-                    <span>{locationType.toUpperCase()}: {locationValue}</span>
+                    <span>
+                      {locationType.toUpperCase()}: {locationValue}
+                    </span>
                     <button
                       className="ml-2 text-blue-800"
                       onClick={() => {
@@ -515,8 +525,9 @@ export default function SavedSitesPage() {
                       {savedSites.map((site, index) => (
                         <div
                           key={site.id}
-                          className={`md:mr-1 bg-white rounded-2xl shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out hover:shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.05),0_4px_12px_-2px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:z-10 relative ${site.isRemoving ? "opacity-50 scale-95" : ""
-                            }`}
+                          className={`md:mr-1 bg-white rounded-2xl shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] transition-all duration-300 ease-in-out hover:shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.05),0_4px_12px_-2px_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:z-10 relative ${
+                            site.isRemoving ? "opacity-50 scale-95" : ""
+                          }`}
                         >
                           {/* Card Content - Add onClick handler to the entire card */}
                           <div
@@ -544,10 +555,13 @@ export default function SavedSitesPage() {
                                 >
                                   {/* Heart/Favorite button */}
                                   <button
-                                    className={`text-blue-500 p-1 mt-2 ${site.isRemoving ? "opacity-50" : ""}`}
+                                    className={`text-blue-500 p-1 mt-2 ${
+                                      site.isRemoving ? "opacity-50" : ""
+                                    }`}
                                     onClick={(e) => {
                                       e.stopPropagation(); // Prevent card expansion
-                                      site.site_id !== undefined && toggleFavorite(site.site_id, index);
+                                      site.site_id !== undefined &&
+                                        toggleFavorite(site.site_id, index);
                                     }}
                                     aria-label="Remove from saved sites"
                                     title="Remove from saved sites"
@@ -594,7 +608,9 @@ export default function SavedSitesPage() {
                                     </button>
                                   </div>
                                   {/* Dropdown menu */}
-                                  {openMenu === index && <div ref={setDropdownRef(index)}></div>}
+                                  {openMenu === index && (
+                                    <div ref={setDropdownRef(index)}></div>
+                                  )}
                                 </div>
                               </div>
                             </div>
@@ -632,7 +648,9 @@ export default function SavedSitesPage() {
                                       d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
                                     />
                                   </svg>
-                                  <span className="truncate">{site.location}</span>
+                                  <span className="truncate">
+                                    {site.location}
+                                  </span>
                                 </div>
 
                                 {/* Contacts Section - Always visible */}
@@ -653,7 +671,9 @@ export default function SavedSitesPage() {
                                           d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
                                         />
                                       </svg>
-                                      <span className="truncate">{site.email}</span>
+                                      <span className="truncate">
+                                        {site.email}
+                                      </span>
                                     </div>
                                   )}
                                   {site.phone && (
@@ -731,10 +751,13 @@ export default function SavedSitesPage() {
                                 <div className="flex items-start space-x-2">
                                   {/* Heart/Favorite button */}
                                   <button
-                                    className={`text-blue-500 p-1 transition-all duration-200 transform hover:scale-110 ${site.isRemoving ? "opacity-50" : ""}`}
+                                    className={`text-blue-500 p-1 transition-all duration-200 transform hover:scale-110 ${
+                                      site.isRemoving ? "opacity-50" : ""
+                                    }`}
                                     onClick={(e) => {
                                       e.stopPropagation(); // Prevent card expansion
-                                      site.site_id !== undefined && toggleFavorite(site.site_id, index);
+                                      site.site_id !== undefined &&
+                                        toggleFavorite(site.site_id, index);
                                     }}
                                     aria-label="Remove from saved sites"
                                     title="Remove from saved sites"
@@ -781,7 +804,9 @@ export default function SavedSitesPage() {
                                     </button>
 
                                     {/* Dropdown menu */}
-                                    {openMenu === index && <div ref={setDropdownRef(index)}></div>}
+                                    {openMenu === index && (
+                                      <div ref={setDropdownRef(index)}></div>
+                                    )}
                                   </div>
                                 </div>
 
@@ -795,7 +820,11 @@ export default function SavedSitesPage() {
                                 >
                                   <svg
                                     xmlns="http://www.w3.org/2000/svg"
-                                    className={`h-6 w-6 transform ${expandedCards.includes(index) ? "rotate-180" : ""}`}
+                                    className={`h-6 w-6 transform ${
+                                      expandedCards.includes(index)
+                                        ? "rotate-180"
+                                        : ""
+                                    }`}
                                     fill="none"
                                     viewBox="0 0 24 24"
                                     stroke="currentColor"
@@ -825,7 +854,11 @@ export default function SavedSitesPage() {
                               </span>
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                className={`h-5 w-5 transform ${expandedCards.includes(index) ? "rotate-180" : ""}`}
+                                className={`h-5 w-5 transform ${
+                                  expandedCards.includes(index)
+                                    ? "rotate-180"
+                                    : ""
+                                }`}
                                 fill="none"
                                 viewBox="0 0 24 24"
                                 stroke="currentColor"
@@ -861,29 +894,31 @@ export default function SavedSitesPage() {
 
                                 {/* Conditions Section */}
                                 <div>
-                                  {site.conditions && site.conditions.length > 0 && (
-                                    <>
-                                      <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                                        Conditions:
-                                      </h3>
-                                      <ChipItems items={site.conditions} />
-                                    </>
-                                  )}
+                                  {site.conditions &&
+                                    site.conditions.length > 0 && (
+                                      <>
+                                        <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                                          Conditions:
+                                        </h3>
+                                        <ChipItems items={site.conditions} />
+                                      </>
+                                    )}
                                 </div>
 
                                 {/* Sponsors Section */}
                                 <div>
-                                  {site.sponsors && site.sponsors.length > 0 && (
-                                    <>
-                                      <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
-                                        Sponsors Worked for:
-                                      </h3>
-                                      <ChipItems
-                                        items={site.sponsors}
-                                        chipColor="warning"
-                                      />
-                                    </>
-                                  )}
+                                  {site.sponsors &&
+                                    site.sponsors.length > 0 && (
+                                      <>
+                                        <h3 className="text-body-sm font-bold text-secondary-900 mb-2">
+                                          Sponsors Worked for:
+                                        </h3>
+                                        <ChipItems
+                                          items={site.sponsors}
+                                          chipColor="warning"
+                                        />
+                                      </>
+                                    )}
                                 </div>
                               </div>
                             </div>
@@ -904,7 +939,9 @@ export default function SavedSitesPage() {
                               <span className="mr-2">Page</span>
                               <select
                                 value={currentPage + 1}
-                                onChange={(e) => handlePageChange(Number(e.target.value) - 1)}
+                                onChange={(e) =>
+                                  handlePageChange(Number(e.target.value) - 1)
+                                }
                                 className="px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                               >
                                 {Array.from({ length: totalPages }, (_, i) => (
@@ -928,10 +965,11 @@ export default function SavedSitesPage() {
                             <button
                               onClick={() => handlePageChange(currentPage - 1)}
                               disabled={currentPage === 0}
-                              className={`p-2 rounded ${currentPage === 0
-                                ? "text-gray-300 cursor-not-allowed"
-                                : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
-                                }`}
+                              className={`p-2 rounded ${
+                                currentPage === 0
+                                  ? "text-gray-300 cursor-not-allowed"
+                                  : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
+                              }`}
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -968,7 +1006,10 @@ export default function SavedSitesPage() {
 
                                   // Show pages around current page
                                   const start = Math.max(1, currentPage - 1);
-                                  const end = Math.min(totalPages - 2, currentPage + 1);
+                                  const end = Math.min(
+                                    totalPages - 2,
+                                    currentPage + 1
+                                  );
 
                                   for (let i = start; i <= end; i++) {
                                     if (i !== 0 && i !== totalPages - 1) {
@@ -989,26 +1030,38 @@ export default function SavedSitesPage() {
                                 return pageNumbers.map((pageNum, index) => {
                                   if (pageNum === "...") {
                                     return (
-                                      <span key={`ellipsis-${index}`} className="px-2 py-1 text-gray-500">
+                                      <span
+                                        key={`ellipsis-${index}`}
+                                        className="px-2 py-1 text-gray-500"
+                                      >
                                         ...
                                       </span>
                                     );
                                   }
 
-                                  const pageNumber = typeof pageNum === 'number' ? pageNum : parseInt(pageNum);
+                                  const pageNumber =
+                                    typeof pageNum === "number"
+                                      ? pageNum
+                                      : parseInt(pageNum);
                                   const displayNumber = pageNumber + 1;
-                                  const isCurrentPage = currentPage === pageNumber;
+                                  const isCurrentPage =
+                                    currentPage === pageNumber;
 
                                   return (
                                     <button
                                       key={pageNumber}
-                                      onClick={() => handlePageChange(pageNumber)}
-                                      className={`min-w-[2rem] px-2 py-1 text-sm font-medium rounded transition-colors ${isCurrentPage
-                                        ? "bg-[#E3E7F099] text-[#133882]"
-                                        : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
-                                        }`}
+                                      onClick={() =>
+                                        handlePageChange(pageNumber)
+                                      }
+                                      className={`min-w-[2rem] px-2 py-1 text-sm font-medium rounded transition-colors ${
+                                        isCurrentPage
+                                          ? "bg-[#E3E7F099] text-[#133882]"
+                                          : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
+                                      }`}
                                     >
-                                      {displayNumber.toString().padStart(2, '0')}
+                                      {displayNumber
+                                        .toString()
+                                        .padStart(2, "0")}
                                     </button>
                                   );
                                 });
@@ -1019,10 +1072,11 @@ export default function SavedSitesPage() {
                             <button
                               onClick={() => handlePageChange(currentPage + 1)}
                               disabled={currentPage === totalPages - 1}
-                              className={`p-2 rounded ${currentPage === totalPages - 1
-                                ? "text-gray-300 cursor-not-allowed"
-                                : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
-                                }`}
+                              className={`p-2 rounded ${
+                                currentPage === totalPages - 1
+                                  ? "text-gray-300 cursor-not-allowed"
+                                  : "text-gray-600 hover:text-blue-600 hover:bg-gray-50"
+                              }`}
                             >
                               <svg
                                 xmlns="http://www.w3.org/2000/svg"
@@ -1059,13 +1113,16 @@ export default function SavedSitesPage() {
                     >
                       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                     </svg>
-                    <h2 className="text-xl font-semibold mb-2">No Saved Sites Yet</h2>
+                    <h2 className="text-xl font-semibold mb-2">
+                      No Saved Sites Yet
+                    </h2>
                     <p className="text-gray-600 mb-6 max-w-md">
-                      You haven't added any sites to your favorites. Start exploring
-                      and click the heart icon to add sites to your favorites.
+                      You haven't added any sites to your favorites. Start
+                      exploring and click the heart icon to add sites to your
+                      favorites.
                     </p>
                     <Link
-                      href="/sites/map"
+                      href="/s"
                       className="px-6 py-2 bg-brand text-white rounded-md hover:bg-brand-600 transition-colors"
                     >
                       Explore Sites

@@ -3,9 +3,9 @@ import { HeaderItem } from "@/types/header-menu";
 export const headerMenuButtonData: HeaderItem[] = [
   {
     label: "Site Finder",
-    href: "/sites/map",
+    href: "/s",
     id: "site-finder",
-    path: "/sites/map",
+    path: "/s",
   },
 ];
 
@@ -31,15 +31,55 @@ export const headerMenuData: HeaderItem[] = [
 ];
 
 export const siteFinderHeaderMenuData: HeaderItem[] = [
-  { label: "Site Finder", href: "/sites/map", id: "site-finder", path: "/sites/map" },
-  { label: "Saved Sites", href: "/saved-sites", id: "saved-sites", path: "/saved-sites" },
-  { label: "Site Agent", href: "/site-agent", id: "site-agent", path: "/site-agent" },
-  { label: "Protocol Agent", href: "/protocol-agent", id: "protocol-agent", path: "/protocol-agent" },
+  {
+    label: "Site Finder",
+    href: "/s",
+    id: "site-finder",
+    path: "/s",
+  },
+  {
+    label: "Saved Sites",
+    href: "/saved-sites",
+    id: "saved-sites",
+    path: "/saved-sites",
+  },
+  {
+    label: "Site Agent",
+    href: "/site-agent",
+    id: "site-agent",
+    path: "/site-agent",
+  },
+  {
+    label: "Protocol Agent",
+    href: "/protocol-agent",
+    id: "protocol-agent",
+    path: "/protocol-agent",
+  },
 ];
 
 export const headerAuthMenuData: HeaderItem[] = [
-  { label: "Saved Sites", href: "/saved-sites", id: "saved-sites", path: "/saved-sites" },
-  { label: "Site Agent", href: "/site-agent", id: "site-agent", path: "/site-agent" },
-  { label: "Protocol Agent", href: "/protocol-agent", id: "protocol-agent", path: "/protocol-agent" },
-  { label: "Account Settings", href: "/account-settings", id: "account-settings", path: "/account-settings" },
+  {
+    label: "Saved Sites",
+    href: "/saved-sites",
+    id: "saved-sites",
+    path: "/saved-sites",
+  },
+  {
+    label: "Site Agent",
+    href: "/site-agent",
+    id: "site-agent",
+    path: "/site-agent",
+  },
+  {
+    label: "Protocol Agent",
+    href: "/protocol-agent",
+    id: "protocol-agent",
+    path: "/protocol-agent",
+  },
+  {
+    label: "Account Settings",
+    href: "/account-settings",
+    id: "account-settings",
+    path: "/account-settings",
+  },
 ];
