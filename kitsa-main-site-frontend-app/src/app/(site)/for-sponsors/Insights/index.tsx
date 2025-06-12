@@ -4,23 +4,6 @@ import { useState, useEffect } from "react";
 const InsightsByNumbers = () => {
   // State to track which card is being hovered
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
-  const [isSmallScreen, setIsSmallScreen] = useState(false);
-
-  // Effect to handle screen size detection
-  useEffect(() => {
-    const checkScreenSize = () => {
-      setIsSmallScreen(window.innerWidth < 640);
-    };
-
-    // Initial check
-    checkScreenSize();
-
-    // Add event listener for resize
-    window.addEventListener("resize", checkScreenSize);
-
-    // Cleanup
-    return () => window.removeEventListener("resize", checkScreenSize);
-  }, []);
 
   // Array of expertise cards data
   const expertiseCards = [
@@ -74,16 +57,14 @@ const InsightsByNumbers = () => {
                 onMouseLeave={() => setHoveredCard(null)}
                 onTouchStart={() => setHoveredCard(index)}
                 onTouchEnd={() => setHoveredCard(null)}
-                className={`relative transition-all duration-300 ease-in-out ${
-                  hoveredCard === index ? "z-10" : ""
-                }`}
+                className={`relative transition-all duration-300 ease-in-out ${hoveredCard === index ? "z-10" : ""
+                  }`}
               >
                 <div
-                  className={`border border-gray-200 rounded-2xl p-6 text-center transition-all duration-300 ease-in-out ${
-                    hoveredCard === index
+                  className={`border border-gray-200 rounded-2xl p-6 text-center transition-all duration-300 ease-in-out ${hoveredCard === index
                       ? "shadow-lg transform scale-105 bg-white"
                       : "bg-white"
-                  }`}
+                    }`}
                   style={{
                     transformOrigin: "50% 50% 0px",
                   }}

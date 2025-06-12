@@ -3,7 +3,7 @@ import Home from "@/app/(site)/home";
 
 export const metadata: Metadata = {
   title: "Kitsa",
-  description: "Making clinical trials accessible to anyone, anywhere!",
+  description: "Find the best sites for your Clinical Trials",
   keywords: [
     "clinical trials",
     "approach",
@@ -16,10 +16,10 @@ export const metadata: Metadata = {
     url: "https://kitsa.com",
     type: "website",
     title: "Kitsa",
-    description: "Making clinical trials accessible to anyone, anywhere!",
+    description: "Find the best sites for your Clinical Trials",
     images: [
       {
-        url: "/images/Landing/banner-image.png",
+        url: "/images/Logo/logo.png",
         width: 1200,
         height: 630,
         alt: "dminhvu",
