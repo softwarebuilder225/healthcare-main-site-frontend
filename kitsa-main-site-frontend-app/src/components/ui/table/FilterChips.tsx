@@ -48,11 +48,11 @@ export default function FilterChips({
     <div className="flex justify-between items-center mb-2 w-full">
       {/* Left: Filters and actions */}
       <div className="flex items-center gap-2 text-sm">
-        <span className="text-gray-700">Filters added:</span>
+        <span className="text-[#212121]">Filters added:</span>
         {activeFilters.map((f) => (
           <span
             key={f.key}
-            className="flex w-fit h-[36px] ml-1 bg-[#F6F6F6] text-[#262626] text-[0.75rem] rounded-[24px] px-[15px] py-0 hover:bg-[#DDDDDD] transition-colors items-center justify-center"
+            className="flex w-fit ml-1 bg-[#F6F6F6] text-[#212121] text-[0.75rem] rounded-[24px] px-[10px] py-[5px] hover:bg-[#F6F6F6] transition-colors items-center justify-center"
           >
             {f.chipLabel}
             {f.showNot && f.not && f.value && typeof f.value === "string"
@@ -97,23 +97,23 @@ export default function FilterChips({
               type="button"
               aria-label="Remove filter"
             >
-              <CloseOutlined style={{ fontSize: "10px" }} />
+              <CloseOutlined style={{ fontSize: "9px", color: "#212121" }} />
             </button>
           </span>
         ))}
         <button
-          className="text-primary font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
+          className="text-[#1677FF] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
           onClick={onApply}
           type="button"
         >
-          Apply Filters
+          Apply
         </button>
         <button
-          className="text-primary font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
+          className="text-link-50 font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
           onClick={onReset}
           type="button"
         >
-          Reset Filters
+          Clear
         </button>
       </div>
       {/* Right: Buttons */}

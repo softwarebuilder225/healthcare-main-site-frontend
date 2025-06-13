@@ -1,21 +1,21 @@
 import Image from "next/image";
-import {
-  EnvironmentOutlined,
-  MailOutlined,
-  PhoneOutlined,
-} from "@ant-design/icons";
+import { EnvironmentOutlined } from "@ant-design/icons";
+import Button from "@/components/ui/Button";
 
 type SiteDetailCellProps = {
   row: any;
+  onViewDetails?: () => void;
 };
 
-export default function SiteDetailCell({ row }: SiteDetailCellProps) {
+export default function SiteDetailCell({
+  row,
+  onViewDetails,
+}: SiteDetailCellProps) {
   const { site } = row;
   const { location } = site;
-  const { statistics } = site;
 
   return (
-    <div className="p-3 md:p-4 flex flex-col md:flex-row md:items-center cursor-pointer">
+    <div className="p-3 md:p-4 flex flex-col md:flex-row md:items-center cursor-pointer relative">
       <div
         className="w-full md:w-24 h-20 mb-3 md:mb-0 md:mr-4 rounded-md overflow-hidden flex-shrink-0 flex items-center"
         onClick={(e) => e.stopPropagation()} // Prevent image clicks from triggering expand
@@ -35,7 +35,7 @@ export default function SiteDetailCell({ row }: SiteDetailCellProps) {
         {/* Title row */}
         <div className="mb-1">
           <h2 className="text-primary md:text-body-lg font-semibold text-secondary-900 md:pr-0 line-clamp-2">
-            {site.name || "Unknown Site"}
+            {site.name || site.profile_id}
           </h2>
         </div>
 
@@ -48,22 +48,22 @@ export default function SiteDetailCell({ row }: SiteDetailCellProps) {
               .join(", ")}
           </span>
         </div>
-
-        {/* Contacts Section - Always visible */}
-        <div className="flex items-center space-x-4 mt-2">
-          {site.email && (
-            <div className="flex items-center text-body-sm text-secondary-900">
-              <MailOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
-              <span className="truncate">{site.email}</span>
-            </div>
-          )}
-          {site.phone && (
-            <div className="flex items-center text-body-sm text-secondary-900">
-              <PhoneOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
-              {site.phone}
-            </div>
-          )}
-        </div>
+      </div>
+      <div>
+        {/* View Site Details Button */}
+        {onViewDetails && (
+          <div className="mt-3">
+            <Button
+              variant="primary"
+              title="View Site Details"
+              onClick={(e) => {
+                e.stopPropagation();
+                onViewDetails();
+              }}
+              className="py-2 md:py-1 px-4 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 text-sm font-medium transition-colors"
+            />
+          </div>
+        )}
       </div>
     </div>
   );

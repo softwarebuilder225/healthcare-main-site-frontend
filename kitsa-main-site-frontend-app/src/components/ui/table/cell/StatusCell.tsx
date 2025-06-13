@@ -1,9 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import { toast } from "react-toastify";
 import { CaretDownOutlined } from "@ant-design/icons";
 
 import Chip from "@/components/ui/Chip";
 import Spin from "@/components/ui/Spin";
+
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 type StatusOption = { value: string; label: string };
 
@@ -61,10 +62,10 @@ const StatusCell: React.FC<StatusCellProps> = ({
     try {
       await api(buildPayload(row, newValue));
       setStatus(newValue);
-      toast.success("Successfully updated status");
+      showSuccessToast("Successfully updated status");
       setOpen(false);
     } catch (err: any) {
-      toast.error(err?.message || "Failed to update status");
+      showErrorToast(err?.message || "Failed to update status");
     } finally {
       setSaving(false);
     }

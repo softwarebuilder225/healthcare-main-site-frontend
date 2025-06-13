@@ -1,6 +1,9 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
-import { UpdateSavedSiteData, GetSavedSitesData } from "@/types/sites/saved-site";
+import {
+  UpdateSavedSiteData,
+  GetSavedSitesData,
+} from "@/types/sites/saved-site";
 
 // PUT Saved Sites - Save/Update a site for user
 const UpdateSavedSiteSchema = Yup.object().shape({
@@ -42,8 +45,6 @@ const GetSavedSitesSchema = Yup.object().shape({
   location_value: Yup.string().optional(),
 });
 
-
-
 export const getSavedSites = async (data: GetSavedSitesData = {}) => {
   try {
     await GetSavedSitesSchema.validate(data);
@@ -82,7 +83,9 @@ export const getSavedSites = async (data: GetSavedSitesData = {}) => {
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while fetching saved sites");
+      throw new Error(
+        "An unexpected error occurred while fetching saved sites"
+      );
     }
   }
 };

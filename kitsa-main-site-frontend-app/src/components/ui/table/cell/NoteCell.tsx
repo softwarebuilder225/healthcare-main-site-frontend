@@ -4,15 +4,16 @@ import {
   CloseCircleOutlined,
   SaveOutlined,
 } from "@ant-design/icons";
+
 import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
-import { toast } from "react-toastify";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 type NoteCellProps = {
   row: any;
   value?: string;
-  api: (payload: any) => Promise<any>;
+  api: any;
   buildPayload: (row: any, notes: string) => any;
   onSave?: (notes: string) => void;
 };
@@ -40,9 +41,9 @@ export default function NoteCell({
       await api(buildPayload(row, notes));
       setEdit(false);
       onSave?.(notes);
-      toast.success("Successfully saved notes");
+      showSuccessToast("Successfully saved notes");
     } catch (err: any) {
-      toast.error(err?.message || "Failed to save notes");
+      showErrorToast(err?.message || "Failed to save notes");
     } finally {
       setSaving(false);
     }
@@ -68,7 +69,11 @@ export default function NoteCell({
             size="small"
             onClick={handleCancel}
             title=""
-            endIcon={<CloseCircleOutlined style={{ fontSize: "16px" }} />}
+            endIcon={
+              <CloseCircleOutlined
+                style={{ fontSize: "16px", color: "#212121" }}
+              />
+            }
             noGap
             className="border-none px-[0px]"
           />
@@ -81,7 +86,7 @@ export default function NoteCell({
               saving ? (
                 <Spin size="small" />
               ) : (
-                <SaveOutlined style={{ fontSize: "16px" }} />
+                <SaveOutlined style={{ fontSize: "16px", color: "#212121" }} />
               )
             }
             disabled={saving}
@@ -97,7 +102,9 @@ export default function NoteCell({
             size="small"
             onClick={() => setEdit(true)}
             title=""
-            endIcon={<EditOutlined style={{ fontSize: "16px" }} />}
+            endIcon={
+              <EditOutlined style={{ fontSize: "16px", color: "#212121" }} />
+            }
             noGap
             className="border-none px-[0px]"
           />

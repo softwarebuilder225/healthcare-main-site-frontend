@@ -1,11 +1,12 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { twMerge } from "tailwind-merge";
 import {
-  CaretDownOutlined,
-  CaretUpOutlined,
+  DownOutlined,
+  UpOutlined,
   MenuOutlined,
   MinusOutlined,
   PlusOutlined,
+  RightOutlined,
 } from "@ant-design/icons";
 import { Range } from "react-range";
 
@@ -378,8 +379,8 @@ export function LeftDrawer({
           </div>
         ))}
         <div className="flex gap-2 mt-4 justify-between">
-          <Button title="Reset Filters" variant="tertiary" onClick={onReset} />
-          <Button title="Apply Filters" variant="primary" onClick={onApply} />
+          <Button title="Reset" variant="tertiary" onClick={onReset} />
+          <Button title="Apply" variant="primary" onClick={onApply} />
         </div>
       </div>
     </MainCard>
@@ -512,9 +513,9 @@ export default function Table<T extends object>({
           <div className="flex items-center gap-4">
             <Button
               variant="tertiary"
-              title={drawerOpen ? "Hide Filters" : "Show Filters"}
+              title={"Filters"}
               onClick={() => setDrawerOpen((prev) => !prev)}
-              className="h-[40px] rounded-[10px] px-[10px]"
+              className="h-[40px] rounded-[48px] px-[10px] font-normal"
               startIcon={
                 drawerOpen ? (
                   <MenuOutlined style={{ color: "#FF5722", fontSize: 20 }} />
@@ -528,18 +529,19 @@ export default function Table<T extends object>({
               <DebouncedInput
                 value={searchValue || ""}
                 onChange={onSearch}
-                placeholder={searchPlaceholder || "Search all columns..."}
-                className="h-[40px]"
+                placeholder={searchPlaceholder || "Search"}
+                className="h-[40px] rounded-[48px]"
               />
             )}
             {/* --- Add this span for "Showing X of Y" --- */}
             {pagination && (
-              <span className="ml-4 text-sm text-gray-700 whitespace-nowrap">
+              <span className="text-sm text-gray-700 whitespace-nowrap">
                 Showing{" "}
                 <span className="font-bold">
-                  {Math.min(pagination.pageSize, pagination.total)}
+                  {Math.min(data.length, pagination.total)}
                 </span>{" "}
-                of <span className="font-bold">{pagination.total}</span>
+                <span className="font-bold">of</span>{" "}
+                <span className="font-bold">{pagination.total}</span>
               </span>
             )}
           </div>
@@ -576,15 +578,15 @@ export default function Table<T extends object>({
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto bg-white rounded-[20px] border border-[#DDDDDD]">
+        <div className="overflow-x-auto bg-white rounded-[16px] border border-[#F6F6F6]">
           <table className="min-w-full divide-y divide-gray-200">
             <thead>
-              <tr className="bg-[#F5F5F5]">
+              <tr className="bg-[#F6F6F6]">
                 {expandableRows && <th className="w-8"></th>}
                 {visibleColumns.map((col) => (
                   <th
                     key={col.accessor as string}
-                    className={`px-4 py-2 text-left font-semibold text-sm select-none ${
+                    className={`px-4 py-2 text-left text-sm text-[#212121] font-medium select-none ${
                       col.sortable ? "cursor-pointer group" : ""
                     }`}
                     style={col.width ? { width: col.width } : undefined}
@@ -609,21 +611,23 @@ export default function Table<T extends object>({
                     <span className="inline-flex items-center gap-1">
                       {col.label}
                       {col.sortable && (
-                        <span className="flex flex-col ml-1">
-                          <CaretUpOutlined
+                        <span className="flex flex-col ml-1 gap-[2px]">
+                          <UpOutlined
                             className={`text-xs ${
                               sortBy === col.accessor && sortDirection === "asc"
                                 ? "text-orange-500"
-                                : "text-gray-300"
+                                : "text-[#8FA0C1]"
                             }`}
+                            style={{ fontSize: "9px" }}
                           />
-                          <CaretDownOutlined
+                          <DownOutlined
                             className={`text-xs -mt-1 ${
                               sortBy === col.accessor &&
                               sortDirection === "desc"
                                 ? "text-orange-500"
-                                : "text-gray-300"
+                                : "text-[#8FA0C1]"
                             }`}
+                            style={{ fontSize: "9px" }}
                           />
                         </span>
                       )}
@@ -656,12 +660,12 @@ export default function Table<T extends object>({
                   <React.Fragment key={idx}>
                     <tr className="hover:bg-gray-50">
                       {expandableRows && (
-                        <td>
+                        <td className="pl-4">
                           <button onClick={() => handleExpand(idx)}>
                             {expandedRows[idx] ? (
-                              <CaretUpOutlined style={{ fontSize: 16 }} />
+                              <DownOutlined style={{ fontSize: 12 }} />
                             ) : (
-                              <CaretDownOutlined style={{ fontSize: 16 }} />
+                              <RightOutlined style={{ fontSize: 12 }} />
                             )}
                           </button>
                         </td>

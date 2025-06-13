@@ -48,14 +48,15 @@ export default function ColumnVisibility<T extends object>({
     <div className="relative" ref={ref}>
       <Button
         variant="quaternary"
-        title="Show/Hide Columns"
+        title="Show/Hide"
         onClick={() => setOpen((prev) => !prev)}
         startIcon={<SettingOutlined />}
+        className="px-[10px] font-normal border-[#DDDDDD]"
       />
 
       {open && (
         <div className="absolute right-0 bg-white border rounded z-50 px-4 py-2">
-          <div className="flex flex-col gap-2 max-h-64 overflow-y-auto">
+          <div className="flex flex-col gap-2 max-h-64 overflow-y-auto w-max">
             {columns.map((col) => (
               <label
                 key={col.accessor as string}

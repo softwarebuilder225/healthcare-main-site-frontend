@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { CaretDownOutlined } from "@ant-design/icons";
+import { DownOutlined, RightOutlined, LeftOutlined } from "@ant-design/icons";
 
 import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
@@ -12,54 +12,6 @@ type TableFooterProps = {
   onPageSizeChange: (size: number) => void;
 };
 
-const FirstPageIcon = ({ style }: { style?: React.CSSProperties }) => (
-  <svg
-    viewBox="0 0 24 24"
-    width={18}
-    height={18}
-    aria-hidden="true"
-    style={style}
-  >
-    <path d="M18.41 16.59L13.82 12l4.59-4.59L17 6l-6 6 6 6zM6 6h2v12H6z"></path>
-  </svg>
-);
-
-const PrevPageIcon = ({ style }: { style?: React.CSSProperties }) => (
-  <svg
-    viewBox="0 0 24 24"
-    width={18}
-    height={18}
-    aria-hidden="true"
-    style={style}
-  >
-    <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"></path>
-  </svg>
-);
-
-const NextPageIcon = ({ style }: { style?: React.CSSProperties }) => (
-  <svg
-    viewBox="0 0 24 24"
-    width={18}
-    height={18}
-    aria-hidden="true"
-    style={style}
-  >
-    <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path>
-  </svg>
-);
-
-const LastPageIcon = ({ style }: { style?: React.CSSProperties }) => (
-  <svg
-    viewBox="0 0 24 24"
-    width={18}
-    height={18}
-    aria-hidden="true"
-    style={style}
-  >
-    <path d="M5.59 7.41L10.18 12l-4.59 4.59L7 18l6-6-6-6zM16 6h2v12h-2z"></path>
-  </svg>
-);
-
 export default function TableFooter({
   page,
   pageSize,
@@ -70,7 +22,7 @@ export default function TableFooter({
   const [goto, setGoto] = useState(page);
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const pageNumbers = getPageNumbers(page, totalPages);
+  const pageNumbers = getCustomPageNumbers(page, totalPages);
 
   function handleGoto(e: React.FormEvent) {
     e.preventDefault();
@@ -83,12 +35,15 @@ export default function TableFooter({
     <div className="flex items-center justify-between mt-2 px-2 py-4">
       {/* Left: Row per page and Go to */}
       <div className="flex items-center gap-4">
-        <span className="text-sm text-link-50">Row per page</span>
-        <div className="relative">
+        <span className="text-sm text-black flex items-center h-[36px]">
+          Row per page
+        </span>
+        <div className="relative flex items-center h-[36px]">
           <select
-            className="border rounded px-2 py-1 text-sm appearance-none pr-7 focus:outline-none"
+            className="border border-gray-300 rounded-[48px] px-4 py-1 text-sm appearance-none pr-7 focus:outline-none h-[36px]"
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
+            style={{ textAlignLast: "center" }}
           >
             {[5, 10, 25, 50, 100].map((size) => (
               <option key={size} value={size}>
@@ -96,12 +51,14 @@ export default function TableFooter({
               </option>
             ))}
           </select>
-          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-gray-400">
-            <CaretDownOutlined style={{ fontSize: 12 }} />
+          <span className="pointer-events-none absolute right-[20px] top-1/2 -translate-y-1/2 flex items-center">
+            <DownOutlined style={{ fontSize: 10, color: "#212121" }} />
           </span>
         </div>
         <form onSubmit={handleGoto} className="flex items-center gap-2">
-          <span className="text-sm text-link-50">Go to</span>
+          <span className="text-sm text-black flex items-center h-[36px]">
+            Go to
+          </span>
           <TextField
             variant="primary"
             type="number"
@@ -109,7 +66,7 @@ export default function TableFooter({
             max={totalPages}
             value={goto}
             onChange={(e) => setGoto(Number(e.target.value))}
-            className="h-[29px] text-sm"
+            className="h-[36px] text-sm rounded-[48px] text-center no-spinner"
           />
         </form>
       </div>
@@ -118,88 +75,96 @@ export default function TableFooter({
         <Button
           variant="tertiary"
           title=""
-          onClick={() => onPageChange(1)}
+          onClick={() => onPageChange(Math.max(1, page - 1))}
           disabled={page === 1}
-          endIcon={<FirstPageIcon style={{ fontSize: 16 }} />}
+          endIcon={
+            <LeftOutlined
+              style={{
+                fontSize: 14,
+                color: page === 1 ? "#A0A0A0" : "#212121",
+              }}
+            />
+          }
           noleftborder
           norightborder
           noGap
-          className="px-[5px] h-[32px]"
-        />
-        <Button
-          variant="tertiary"
-          title=""
-          onClick={() => onPageChange(page - 1)}
-          disabled={page === 1}
-          endIcon={<PrevPageIcon style={{ fontSize: 16 }} />}
-          noleftborder
-          norightborder
-          noGap
-          className="px-[5px] h-[32px]"
+          className="px-[5px] h-[32px] border-none"
         />
         {pageNumbers.map((num, idx) =>
           num === "..." ? (
-            <span key={idx} className="px-2 py-1 text-gray-400">
+            <span
+              key={idx}
+              className="flex items-center justify-center text-center text-sm text-[#212121] w-[32px] h-[32px] rounded-[6px] select-none"
+            >
               ...
             </span>
+          ) : num === page ? (
+            <span
+              key={idx}
+              className="flex items-center justify-center text-center text-sm text-[#212121] w-[32px] h-[32px] rounded-[6px] bg-[#E3E7F0]"
+            >
+              {num.toString()}
+            </span>
           ) : (
-            <Button
-              key={num}
-              title={num.toString()}
-              variant={num === page ? "secondary" : "tertiary"}
+            <button
+              key={idx}
               onClick={() => onPageChange(num as number)}
-              disabled={num === page}
-              noleftborder
-              norightborder
-              className="px-[11px] h-[32px] text-[0.825rem]"
-            />
+              className="flex items-center justify-center text-center text-sm text-[#212121] w-[32px] h-[32px] rounded-[6px] hover:bg-[#F0F2F5] transition-colors"
+              style={{ cursor: "pointer" }}
+            >
+              {num.toString()}
+            </button>
           )
         )}
         <Button
           variant="tertiary"
           title=""
-          onClick={() => onPageChange(page + 1)}
+          onClick={() => onPageChange(Math.min(totalPages, page + 1))}
           disabled={page === totalPages}
-          endIcon={<NextPageIcon style={{ fontSize: 16 }} />}
+          endIcon={
+            <RightOutlined
+              style={{
+                fontSize: 14,
+                color: page === totalPages ? "#A0A0A0" : "#212121",
+              }}
+            />
+          }
           noleftborder
           norightborder
           noGap
-          className="px-[5px] h-[32px]"
-        />
-        <Button
-          variant="tertiary"
-          title=""
-          onClick={() => onPageChange(totalPages)}
-          disabled={page === totalPages}
-          endIcon={<LastPageIcon style={{ fontSize: 16 }} />}
-          noleftborder
-          norightborder
-          noGap
-          className="px-[5px] h-[32px]"
+          className="px-[5px] h-[32px] border-none"
         />
       </div>
     </div>
   );
 }
 
-// Helper to generate page numbers with ellipsis
-function getPageNumbers(current: number, total: number) {
-  const delta = 2;
-  const range = [];
-  for (
-    let i = Math.max(2, current - delta);
-    i <= Math.min(total - 1, current + delta);
-    i++
-  ) {
-    range.push(i);
+// Custom pagination logic for your requirements
+function getCustomPageNumbers(current: number, total: number) {
+  const pages: (number | string)[] = [];
+  if (total <= 5) {
+    for (let i = 1; i <= total; i++) pages.push(i);
+    return pages;
   }
-  if (current - delta > 2) {
-    range.unshift("...");
+  // Always show first page
+  pages.push(1);
+  // If current page is 1
+  if (current === 1) {
+    pages.push(2, 3, "...", total);
+  } else if (current === 2) {
+    pages.push(1, 2, 3, "...", total);
+    pages.splice(1, 1); // Remove duplicate 1
+  } else if (current === 3) {
+    pages.push(2, 3, 4, "...", total);
+  } else if (current === total - 1) {
+    pages.push("...", total - 2, total - 1, total);
+    pages.splice(1, 1); // Remove duplicate total
+  } else if (current === total) {
+    pages.push("...", total - 2, total - 1, total);
+    pages.splice(1, 1); // Remove duplicate total
+  } else {
+    pages.push("...", current - 1, current, current + 1, "...", total);
   }
-  if (current + delta < total - 1) {
-    range.push("...");
-  }
-  range.unshift(1);
-  if (total > 1) range.push(total);
-  return Array.from(new Set(range));
+  // Remove duplicates
+  return Array.from(new Set(pages));
 }

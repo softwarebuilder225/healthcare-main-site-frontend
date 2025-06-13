@@ -4,12 +4,12 @@ import {
   CloseCircleOutlined,
   SaveOutlined,
 } from "@ant-design/icons";
-import { toast } from "react-toastify";
 
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import Tags from "@/components/ui/Tags";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 const TagCell = ({
   row,
@@ -54,9 +54,9 @@ const TagCell = ({
       );
       setEdit(false);
       onSave && onSave(tags.map((t: any) => t.value));
-      toast.success("Successfully saved tags");
+      showSuccessToast("Successfully saved tags");
     } catch (err: any) {
-      toast.error(err?.message || "Failed to save tags");
+      showErrorToast(err?.message || "Failed to save tags");
     } finally {
       setSaving(false);
     }
@@ -119,7 +119,9 @@ const TagCell = ({
             size="small"
             onClick={() => setEdit(true)}
             title=""
-            endIcon={<EditOutlined style={{ fontSize: "16px" }} />}
+            endIcon={
+              <EditOutlined style={{ fontSize: "16px", color: "#212121" }} />
+            }
             noGap
             className="border-none px-[0px]"
           />

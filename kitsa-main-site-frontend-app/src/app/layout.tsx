@@ -3,6 +3,7 @@ import "@fontsource/inter";
 import type { Viewport, Metadata } from "next";
 import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
 
+import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "./globals.css";
 import "../Style/style.css";
@@ -16,8 +17,8 @@ import PathErrorHandler from "@/components/Contexts/PathErrorHandler";
 // Load Inter font
 const font = Inter({
   subsets: ["latin"],
-  variable: '--font-inter',
-  fallback: ['Helvetica', 'sans-serif'],
+  variable: "--font-inter",
+  fallback: ["Helvetica", "sans-serif"],
   display: "swap",
 });
 
@@ -46,6 +47,13 @@ export default function RootLayout({
           <PathErrorHandler>
             <Header />
             {children}
+            <ToastContainer
+              position="bottom-right"
+              hideProgressBar
+              closeButton={false}
+              newestOnTop
+              draggable={false}
+            />
             <Footer />
             <ScrollToTop />
           </PathErrorHandler>
