@@ -6,7 +6,7 @@ import Image from "next/image";
 
 const metadata: Metadata = {
   title: "Kitsa",
-  description: "Making clinical trials accessible to anyone, anywhere!",
+  description: "Kitsa's Privacy Policy. Learn how we collect, use, and protect your personal information and electronic health records in our AI-powered clinical trial matching platform.",
   keywords: [
     "Privacy Policy",
     "Introduction",
@@ -24,7 +24,7 @@ const metadata: Metadata = {
     url: "https://kitsa.com",
     type: "website",
     title: "Kitsa",
-    description: "Making clinical trials accessible to anyone, anywhere!",
+    description: "Kitsa's Privacy Policy. Learn how we collect, use, and protect your personal information and electronic health records in our AI-powered clinical trial matching platform.",
     images: [],
   },
   alternates: {
