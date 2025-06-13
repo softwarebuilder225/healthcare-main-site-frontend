@@ -9,17 +9,16 @@ const ConnectEHRs: React.FC = () => {
       { name: "athenahealth", logo: "/images/Sites/Prescreener/athena-logo.png" },
       { name: "NextGen", logo: "/images/Sites/Prescreener/nextgen-logo.png" },
       { name: "ModMed", logo: "/images/Sites/Prescreener/modmed-logo.png" },
-    ],
-    // Bottom row
-    [
       { name: "Cerner", logo: "/images/Sites/Prescreener/cerner-logo.png" },
       { name: "Sevocity", logo: "/images/Sites/Prescreener/sevocity-logo.png" },
       { name: "eClinicalWorks", logo: "/images/Sites/Prescreener/eclinicalworks-logo.png" },
     ],
+    // Bottom row
+    [],
   ];
 
   return (
-    <section className="py-16">
+    <section className="py-12 relative">
       <div className="container mx-auto px-6">
         {/* Header */}
         <div className="text-center mb-16">
@@ -29,9 +28,9 @@ const ConnectEHRs: React.FC = () => {
         </div>
 
         {/* EHR Logos Grid */}
-        <div className="mb-16">
-          {/* Top row - 4 logos */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8 justify-items-center max-w-5xl mx-auto">
+        <div className="mb-6 md:mb-32">
+          {/* Top row - 7 logos */}
+          <div className="grid grid-cols-2 md:grid-cols-7 gap-8 mb-8 justify-items-center">
             {ehrLogos[0].map((ehr, index) => (
               <div
                 key={index}
@@ -47,7 +46,7 @@ const ConnectEHRs: React.FC = () => {
           </div>
 
           {/* Bottom row - 3 logos (centered) */}
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-8 justify-items-center max-w-4xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-8 justify-items-center">
             {ehrLogos[1].map((ehr, index) => (
               <div
                 key={index}
@@ -64,21 +63,25 @@ const ConnectEHRs: React.FC = () => {
         </div>
 
         {/* Call to Action Section */}
-        <div className="bg-blue-600 rounded-3xl p-8 md:p-12">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-            {/* Left side - Content (1/2 width) */}
-            <div className="lg:col-span-1">
-              <h3 className="text-2xl md:text-3xl font-bold text-white mb-4">
-                Time to stop missing eligible patients?
+
+      </div>
+      <div className="flex items-center justify-center left-0 right-0 md:absolute md:bottom-[-60px] z-10 px-6">
+        <div className="bg-blue-50 rounded-3xl p-8 md:p-12 mx-auto max-w-5xl w-full">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-8">
+            {/* Left side - Content */}
+            <div className="flex-1 text-center lg:text-left">
+              <h3 className="text-xl md:text-3xl font-bold text-blue-900 mb-4">
+                No More Overlooked Patients!
               </h3>
-              <p className="text-lg text-blue-100 leading-relaxed">
-                Join leading clinical research sites who are already accelerating their patient recruitment with K-Screener
+              <p className="text-base md:text-lg text-gray-600 leading-relaxed">
+                Join leading clinical research sites who are already accelerating
+                their patient recruitment with Kitsa's Pre-Screener
               </p>
             </div>
 
-            {/* Right side - Button (1/2 width) */}
-            <div className="lg:col-span-1 flex justify-center lg:justify-end">
-              <button className="bg-white text-blue-600 font-semibold px-8 py-3 rounded-full hover:bg-blue-50 transition-colors duration-200">
+            {/* Right side - Button */}
+            <div className="flex-shrink-0">
+              <button className="bg-blue-500 text-white font-medium px-8 py-2 md:py-4 rounded-full hover:bg-blue-600 transition-colors duration-200 text-base md:text-lg">
                 Schedule a Demo
               </button>
             </div>

@@ -3,7 +3,7 @@ import EasyToSetup from "./EasyToSetup";
 import AIwithHuman from "./AIwithHuman";
 import CustomersVouch from "./CustomersVouch";
 import ConnectEHRs from "./ConnectEHRs";
-import GetInTouch from "../../home/GetInTouch";
+import StickyTalkButton from "./StickyTalkButton";
 
 function PrescreenerPage() {
   return (
@@ -13,7 +13,7 @@ function PrescreenerPage() {
       <AIwithHuman />
       <CustomersVouch />
       <ConnectEHRs />
-      <GetInTouch />
+      <StickyTalkButton />
     </>
   );
 }
