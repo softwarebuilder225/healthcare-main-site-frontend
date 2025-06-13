@@ -271,7 +271,7 @@ export default function ListViewPage() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchSites(false)]);
+        await Promise.all([fetchSites(false, 1)]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -288,14 +288,16 @@ export default function ListViewPage() {
 
     const fetchData = async () => {
       setLoading(true);
-      await fetchSites(false);
+      await fetchSites(false, pagination.page);
       setLoading(false);
     };
+
+    if (loading) return;
 
     fetchData();
   }, [pagination.page, pagination.pageSize]);
 
-  const fetchSites = async (isReset: boolean) => {
+  const fetchSites = async (isReset: boolean, page: number) => {
     try {
       type PayloadType = {
         conditions?: string;
@@ -356,7 +358,7 @@ export default function ListViewPage() {
       }
 
       const responseData = await getSiteList({
-        page: pagination.page - 1,
+        page: page - 1,
         limit: pagination.pageSize,
         ...payload,
       });
@@ -386,12 +388,12 @@ export default function ListViewPage() {
   };
 
   const handleApplyFilters = async () => {
+    setLoading(true);
+    await fetchSites(false, 1);
     setPagination((p) => ({
       ...p,
       page: 1,
     }));
-    setLoading(true);
-    await fetchSites(false);
     setLoading(false);
   };
 
@@ -406,12 +408,13 @@ export default function ListViewPage() {
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
+
+    setLoading(true);
+    await fetchSites(true, 1);
     setPagination((p) => ({
       ...p,
       page: 1,
     }));
-    setLoading(true);
-    await fetchSites(true);
     setLoading(false);
   };
 

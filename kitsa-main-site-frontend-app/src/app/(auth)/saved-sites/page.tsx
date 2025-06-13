@@ -296,7 +296,7 @@ export default function SavedSitesPage() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchSavedSites(false)]);
+        await Promise.all([fetchSavedSites(false, 1)]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -313,14 +313,16 @@ export default function SavedSitesPage() {
 
     const fetchData = async () => {
       setLoading(true);
-      await fetchSavedSites(false);
+      await fetchSavedSites(false, pagination.page);
       setLoading(false);
     };
+
+    if (loading) return;
 
     fetchData();
   }, [pagination.page, pagination.pageSize]);
 
-  const fetchSavedSites = async (isReset: boolean) => {
+  const fetchSavedSites = async (isReset: boolean, page: number) => {
     try {
       const payload = isReset
         ? {}
@@ -353,7 +355,7 @@ export default function SavedSitesPage() {
           };
 
       const responseData = await getSavedSites({
-        page: pagination.page - 1,
+        page: page - 1,
         limit: pagination.pageSize,
         ...payload,
       });
@@ -380,7 +382,11 @@ export default function SavedSitesPage() {
 
   const handleApplyFilters = async () => {
     setLoading(true);
-    await fetchSavedSites(false);
+    await fetchSavedSites(false, 1);
+    setPagination((p) => ({
+      ...p,
+      page: 1,
+    }));
     setLoading(false);
   };
 
@@ -390,7 +396,11 @@ export default function SavedSitesPage() {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
     setLoading(true);
-    await fetchSavedSites(true);
+    await fetchSavedSites(true, 1);
+    setPagination((p) => ({
+      ...p,
+      page: 1,
+    }));
     setLoading(false);
   };
 
