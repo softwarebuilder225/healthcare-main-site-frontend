@@ -1,9 +1,11 @@
 import { Metadata } from "next";
 
-import Finds from "./Find";
+import SponsorHero from "./Hero";
 import InsightsByNumbers from "./Insights";
+import KeyFeatures from "./KeyFeatures";
 // import InSites from "./InSites";
-import Keys from "./Keys";
+// import Keys from "./Keys";
+import KeyBenefits from "./KeyBenefits";
 
 // import SiteSelectionMain from "./SiteSelection/Main";
 // import FindRightSites from "./SiteSelection/FindRightSites";
@@ -39,10 +41,12 @@ export const metadata: Metadata = {
 function Sponsors() {
   return (
     <>
-      <Finds />
+      <SponsorHero />
       <InsightsByNumbers />
+      <KeyFeatures />
       {/* <InSites /> */}
-      <Keys />
+      {/* <Keys /> */}
+      <KeyBenefits />
     </>
   );
 }

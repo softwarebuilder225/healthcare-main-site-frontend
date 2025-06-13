@@ -1,5 +1,6 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { Hospital, Users, BriefcaseBusiness, Ribbon } from 'lucide-react';
 
 const InsightsByNumbers = () => {
   // State to track which card is being hovered
@@ -8,22 +9,22 @@ const InsightsByNumbers = () => {
   // Array of expertise cards data
   const expertiseCards = [
     {
-      imgSrc: "/images/Sponsors/Group.png",
+      imgSrc: <Hospital size={36} color={"#3B82F6"} />,
       title: "150,000+",
       description: "Clinical Trial Sites",
     },
     {
-      imgSrc: "/images/Sponsors/patients.png",
+      imgSrc: <Users size={36} color={"#3B82F6"} />,
       title: "80M+",
       description: "Patient Lives Covered",
     },
     {
-      imgSrc: "/images/Sponsors/past trials.png",
+      imgSrc: <BriefcaseBusiness size={36} color={"#3B82F6"} />,
       title: "100+",
       description: "Total Trials Recruited",
     },
     {
-      imgSrc: "/images/Sponsors/sponsors.png",
+      imgSrc: <Ribbon size={36} color={"#3B82F6"} />,
       title: "5+",
       description: "Sponsors worked with",
     },
@@ -61,20 +62,16 @@ const InsightsByNumbers = () => {
                   }`}
               >
                 <div
-                  className={`border border-gray-200 rounded-2xl p-6 text-center transition-all duration-300 ease-in-out ${hoveredCard === index
-                      ? "shadow-lg transform scale-105 bg-white"
-                      : "bg-white"
+                  className={`border border-gray-200 rounded-2xl p-6 transition-all duration-300 ease-in-out ${hoveredCard === index
+                    ? "shadow-lg transform scale-105 bg-white"
+                    : "bg-white"
                     }`}
                   style={{
                     transformOrigin: "50% 50% 0px",
                   }}
                 >
-                  <div className="mx-auto mb-4 w-12 h-12 bg-blue-50 flex items-center justify-center rounded-[12.8px]">
-                    <img
-                      src={card.imgSrc}
-                      alt={card.description}
-                      className="w-6 h-6"
-                    />
+                  <div className="mb-4 w-12 h-12 rounded-[12.8px]">
+                    {card.imgSrc}
                   </div>
                   <h3 className="text-[30px] font-semibold text-brand mb-2">
                     {card.title}
