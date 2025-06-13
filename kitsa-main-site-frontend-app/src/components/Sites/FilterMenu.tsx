@@ -507,10 +507,7 @@ const FilterMenu = ({
   ]);
 
   return (
-    <div
-      id="site-filter-menu"
-      className="w-full h-[72px] bg-[#FAFAFA] shadow-[0_1px_0_0_#E5E7EB]"
-    >
+    <div id="site-filter-menu" className="w-full h-[72px]">
       <div className="container mx-auto pl-2 pr-4 h-full">
         <div className="flex justify-between items-center h-full">
           {/* Left side - Filters and Map Layers */}

@@ -361,12 +361,17 @@ export default function ListViewPage() {
         ...payload,
       });
 
-      const siteList = responseData.data.sites || [];
+      if (responseData.status === "error") {
+        showErrorToast(responseData.message || "Failed to fetch sites.");
+        return;
+      }
+
+      const siteList = responseData.data?.sites || [];
 
       setData(siteList || []);
       setPagination((p) => ({
         ...p,
-        total: responseData.data.pagination?.total_items || 0,
+        total: responseData.data?.pagination?.total_items || 0,
       }));
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch saved sites.");
@@ -381,6 +386,10 @@ export default function ListViewPage() {
   };
 
   const handleApplyFilters = async () => {
+    setPagination((p) => ({
+      ...p,
+      page: 1,
+    }));
     setLoading(true);
     await fetchSites(false);
     setLoading(false);
@@ -397,13 +406,17 @@ export default function ListViewPage() {
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
+    setPagination((p) => ({
+      ...p,
+      page: 1,
+    }));
     setLoading(true);
     await fetchSites(true);
     setLoading(false);
   };
 
   const handleRemoveFilter = (key: string) => {
-    setPagination((p) => ({ ...p, page: 0, pageSize: 10 }));
+    setPagination((p) => ({ ...p, page: 1, pageSize: 10 }));
     setFilters((prev) =>
       prev.map((f) =>
         f.key === key

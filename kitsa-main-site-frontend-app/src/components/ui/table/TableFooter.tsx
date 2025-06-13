@@ -94,14 +94,14 @@ export default function TableFooter({
           num === "..." ? (
             <span
               key={idx}
-              className="flex items-center justify-center text-center text-sm text-[#212121] w-[32px] h-[32px] rounded-[6px] select-none"
+              className="flex items-center justify-center text-center text-sm text-[#212121] min-w-[32px] min-h-[32px] rounded-[6px] select-none"
             >
               ...
             </span>
           ) : num === page ? (
             <span
               key={idx}
-              className="flex items-center justify-center text-center text-sm text-[#212121] w-[32px] h-[32px] rounded-[6px] bg-[#E3E7F0]"
+              className="flex items-center justify-center text-center text-sm text-[#212121] min-w-[32px] min-h-[32px] rounded-[6px] bg-[#E3E7F0] px-[5px]"
             >
               {num.toString()}
             </span>
@@ -109,7 +109,7 @@ export default function TableFooter({
             <button
               key={idx}
               onClick={() => onPageChange(num as number)}
-              className="flex items-center justify-center text-center text-sm text-[#212121] w-[32px] h-[32px] rounded-[6px] hover:bg-[#F0F2F5] transition-colors"
+              className="flex items-center justify-center text-center text-sm text-[#212121] min-w-[32px] min-h-[32px] rounded-[6px] hover:bg-[#F0F2F5] transition-colors px-[5px]"
               style={{ cursor: "pointer" }}
             >
               {num.toString()}
@@ -142,29 +142,38 @@ export default function TableFooter({
 // Custom pagination logic for your requirements
 function getCustomPageNumbers(current: number, total: number) {
   const pages: (number | string)[] = [];
-  if (total <= 5) {
-    for (let i = 1; i <= total; i++) pages.push(i);
+
+  // Always add first page
+  pages.push(1);
+
+  if (total <= 3) {
+    // If total pages is 3 or less, show all pages
+    for (let i = 2; i <= total; i++) {
+      pages.push(i);
+    }
     return pages;
   }
-  // Always show first page
-  pages.push(1);
-  // If current page is 1
+
   if (current === 1) {
-    pages.push(2, 3, "...", total);
+    // First page: 1, 2, ..., total
+    pages.push(2, "...", total);
   } else if (current === 2) {
-    pages.push(1, 2, 3, "...", total);
-    pages.splice(1, 1); // Remove duplicate 1
+    // Second page: 1, 2, 3, ..., total
+    pages.push(2, 3, "...", total);
   } else if (current === 3) {
+    // Third page: 1, 2, 3, 4, ..., total
     pages.push(2, 3, 4, "...", total);
   } else if (current === total - 1) {
+    // Second to last page: 1, ..., total-2, total-1, total
     pages.push("...", total - 2, total - 1, total);
-    pages.splice(1, 1); // Remove duplicate total
   } else if (current === total) {
-    pages.push("...", total - 2, total - 1, total);
-    pages.splice(1, 1); // Remove duplicate total
+    // Last page: 1, ..., total-1, total
+    pages.push("...", total - 1, total);
   } else {
+    // Middle pages: 1, ..., current-1, current, current+1, ..., total
     pages.push("...", current - 1, current, current + 1, "...", total);
   }
-  // Remove duplicates
+
+  // Remove duplicates and return
   return Array.from(new Set(pages));
 }

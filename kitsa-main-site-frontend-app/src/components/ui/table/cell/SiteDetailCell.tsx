@@ -15,7 +15,7 @@ export default function SiteDetailCell({
   const { location } = site;
 
   return (
-    <div className="p-3 md:p-4 flex flex-col md:flex-row md:items-center cursor-pointer relative">
+    <div className="px-3 md:px-4 flex flex-col md:flex-row md:items-center cursor-pointer relative">
       <div
         className="w-full md:w-24 h-20 mb-3 md:mb-0 md:mr-4 rounded-md overflow-hidden flex-shrink-0 flex items-center"
         onClick={(e) => e.stopPropagation()} // Prevent image clicks from triggering expand
@@ -52,7 +52,7 @@ export default function SiteDetailCell({
       <div>
         {/* View Site Details Button */}
         {onViewDetails && (
-          <div className="mt-3">
+          <div>
             <Button
               variant="primary"
               title="View Site Details"
