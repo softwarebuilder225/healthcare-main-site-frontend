@@ -1,0 +1,156 @@
+"use client";
+import { useState } from 'react';
+import { BarChart3, Star, Globe, Package, Database, BookText, Settings, Package2 } from 'lucide-react';
+
+const KeyFeatures = () => {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  const topFeatures = [
+    {
+      icon: BarChart3,
+      title: "Comprehensive site profiles with therapeutic experience",
+    },
+    {
+      icon: Star,
+      title: "Performance metrics and investigator qualifications",
+    },
+    {
+      icon: Globe,
+      title: "Geographic patient distribution data",
+    },
+    {
+      icon: Package,
+      title: "Performance metrics and investigator qualifications",
+    }
+  ];
+
+  const additionalTools = [
+    {
+      icon: <Package2 size={24} color="#3B82F6" />,
+      title: "Export to Excel/CSV"
+    },
+    {
+      icon: <Database size={24} color="#3B82F6" />,
+      title: "Budgeting Support"
+    },
+    {
+      icon: <BookText size={24} color="#3B82F6" />,
+      title: "Study Startup Integration"
+    },
+    {
+      icon: <Settings size={24} color="#3B82F6" />,
+      title: "CDA Automation"
+    }
+  ];
+
+  return (
+    <div className="bg-[#F0F7FF] min-h-screen py-12 sm:py-16 px-4 sm:px-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-8 sm:mb-12 mx-auto lg:max-w-[60%] px-6">
+          {/* Title */}
+          <h2 className="text-h2 font-bold text-primary dark:text-white mx-auto hidden sm:block">
+            Key Features
+          </h2>
+          <h4 className="text-h4 font-semibold text-primary dark:text-white mx-auto block sm:hidden">
+            Key Features
+          </h4>
+        </div>
+
+        {/* Top Feature Cards */}
+        <div className="flex flex-col lg:grid lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-0 mb-6 sm:mb-8">
+          {topFeatures.map((feature, index) => {
+            const isHighlighted = hoveredIndex === index;
+
+            return (
+              <div
+                key={index}
+                onMouseEnter={() => setHoveredIndex(index)}
+                onMouseLeave={() => setHoveredIndex(null)}
+                className={`
+                  ${isHighlighted
+                    ? "bg-blue-500 text-white"
+                    : "text-gray-700 hover:bg-blue-500 hover:text-white"
+                  }
+                  ${index !== 0 && !isHighlighted ? "lg:border-l lg:border-gray-200" : ""}
+                  p-4 sm:p-6
+                  rounded-lg lg:rounded-none
+                  shadow-sm lg:shadow-none
+                  hover:shadow-lg lg:hover:rounded-lg 
+                  transition-all duration-300 
+                  flex flex-col
+                  group
+                  min-h-[120px] sm:min-h-[140px]
+                  cursor-pointer
+                `}
+              >
+                <div className="mb-3 sm:mb-4">
+                  <feature.icon
+                    size={32}
+                    className={`
+                      transition-colors duration-300 
+                      ${isHighlighted
+                        ? "text-white"
+                        : "text-blue-500 group-hover:text-white"
+                      }
+                    `}
+                  />
+                </div>
+                <p className="text-sm sm:text-body-lg font-medium leading-relaxed mt-auto">
+                  {feature.title}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-col lg:flex-row gap-4 sm:gap-6">
+          {/* Map Section */}
+          <div className="flex-1 relative">
+            <div className="rounded-lg py-8 sm:py-16 px-3 sm:px-6 h-auto w-auto relative overflow-hidden">
+              <img
+                src="/images/Sponsors/map.png"
+                alt="map"
+                className="w-full h-full object-cover"
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="absolute top-1 sm:top-2 right-2 sm:right-14 bg-white rounded-lg shadow-xl border z-10 w-32 sm:w-48 lg:w-auto">
+                <img
+                  src="/images/Sponsors/demosites.png"
+                  alt="demosites"
+                  className="w-full h-auto object-contain"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Additional Tools Sidebar */}
+          <div className="w-full lg:w-64 py-16">
+            <h2 className="text-lg font-bold text-blue-900 mb-4">
+              Additional Tools
+            </h2>
+            <div className="grid grid-cols-1 gap-3 sm:gap-4">
+              {additionalTools.map((tool, index) => (
+                <div
+                  key={index}
+                  className="p-4 bg-white rounded-[16px] border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
+                >
+                  <div className="flex-shrink-0 mb-4">
+                    {tool.icon}
+                  </div>
+                  <span className="text-sm font-medium text-gray-700">
+                    {tool.title}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default KeyFeatures;
