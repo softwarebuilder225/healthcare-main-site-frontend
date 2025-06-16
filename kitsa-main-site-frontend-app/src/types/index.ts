@@ -18,4 +18,5 @@ export type FilterField = {
   max?: number;
   step?: number;
   horizontal?: boolean;
+  placeholder?: string;
 };

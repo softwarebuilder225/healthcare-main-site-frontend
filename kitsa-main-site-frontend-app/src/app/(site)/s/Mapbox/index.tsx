@@ -50,7 +50,8 @@ const Mapbox = ({
 
   // Local state
   const [selectedFeature, setSelectedFeature] = useState<Feature | null>(null);
-  const [showSearchAreaButton, setShowSearchAreaButton] = useState<boolean>(false);
+  const [showSearchAreaButton, setShowSearchAreaButton] =
+    useState<boolean>(false);
 
   // Memoized vector tile endpoint
   const vectorTileEndpoint = useMemo(() => {
@@ -73,14 +74,21 @@ const Mapbox = ({
     mapStateRef.current.facilityDataLoaded = true;
 
     // Show search button if map has moved
-    if (mapStateRef.current.mapMoved && mapStateRef.current.initialLoadCompleted) {
+    if (
+      mapStateRef.current.mapMoved &&
+      mapStateRef.current.initialLoadCompleted
+    ) {
       setShowSearchAreaButton(true);
     }
   }, [onLoadingStateChange]);
 
   // Main function for loading facility data
   const loadFacilityData = useCallback(
-    async (searchQuery?: string, forceRefresh: boolean = false, loadingSource?: string) => {
+    async (
+      searchQuery?: string,
+      forceRefresh: boolean = false,
+      loadingSource?: string
+    ) => {
       if (!mapRef.current) return;
 
       // Create the tile endpoint with query parameters
@@ -92,48 +100,77 @@ const Mapbox = ({
         queryParams.push(`nlq=${encodeURIComponent(searchQuery)}`);
       }
 
-      // Get URL parameters for filters
-      const url = new URL(window.location.href);
-      const filterParams = [
-        ['condition', 'conditions'],
-        ['sponsor', 'sponsors'],
-        ['facility_name', 'facility_name'],
-        ['nct_id', 'nct_id'],
-      ] as const;
+      // Get filter values from localStorage
+      if (typeof window !== "undefined") {
+        const stored = localStorage.getItem("list-view-table-filters");
+        if (stored) {
+          try {
+            const filters = JSON.parse(stored);
 
-      filterParams.forEach(([urlParam, apiParam]) => {
-        const value = url.searchParams.get(urlParam);
-        if (value) {
-          queryParams.push(`${apiParam}=${encodeURIComponent(value)}`);
+            // Add filter parameters
+            const filterParams = [
+              ["condition", "conditions"],
+              ["sponsor", "sponsors"],
+              ["facility_name", "facility_name"],
+              ["nct_id", "nct_id"],
+            ] as const;
+
+            filterParams.forEach(([filterKey, apiParam]) => {
+              const filter = filters.find((f: any) => f.key === filterKey);
+              if (filter?.value) {
+                queryParams.push(
+                  `${apiParam}=${encodeURIComponent(filter.value)}`
+                );
+              }
+            });
+
+            // Handle location parameters
+            const stateValue = filters.find(
+              (f: any) => f.key === "state"
+            )?.value;
+            const cityValue = filters.find((f: any) => f.key === "city")?.value;
+            const zipValue = filters.find((f: any) => f.key === "zip")?.value;
+
+            if (stateValue) {
+              queryParams.push(`state=${encodeURIComponent(stateValue)}`);
+            } else if (cityValue) {
+              queryParams.push(`city=${encodeURIComponent(cityValue)}`);
+            } else if (zipValue) {
+              queryParams.push(`zip=${encodeURIComponent(zipValue)}`);
+            }
+          } catch (err) {
+            console.error("Error parsing filters from localStorage:", err);
+          }
         }
-      });
-
-      // Handle location parameters
-      const locationType = url.searchParams.get("location-type");
-      const locationValue = url.searchParams.get("location-value");
-      if (locationType && locationValue) {
-        queryParams.push(`${encodeURIComponent(locationType)}=${encodeURIComponent(locationValue)}`);
       }
 
       // Add query parameters to endpoint
       if (queryParams.length > 0) {
-        tileEndpoint = `${tileEndpoint}${tileEndpoint.includes("?") ? "&" : "?"}${queryParams.join("&")}`;
+        tileEndpoint = `${tileEndpoint}${
+          tileEndpoint.includes("?") ? "&" : "?"
+        }${queryParams.join("&")}`;
       }
 
       // Only reload if different URL or forced refresh
-      if (!forceRefresh && tileEndpoint === mapStateRef.current.currentTileUrl && mapStateRef.current.facilityDataLoaded) {
+      if (
+        !forceRefresh &&
+        tileEndpoint === mapStateRef.current.currentTileUrl &&
+        mapStateRef.current.facilityDataLoaded
+      ) {
         return;
       }
 
       console.log(`Loading facility data: ${tileEndpoint}`);
 
       // Set loading state
-      const loadingType = (loadingSource as "initial" | "search" | "filter" | "area") || (searchQuery ? "search" : "initial");
+      const loadingType =
+        (loadingSource as "initial" | "search" | "filter" | "area") ||
+        (searchQuery ? "search" : "initial");
       const message = searchQuery
         ? `Searching for "${searchQuery}"...`
         : loadingSource === "area"
-          ? "Searching this map area..."
-          : "Loading site data...";
+        ? "Searching this map area..."
+        : "Loading site data...";
 
       onLoadingStateChange(true, loadingType, message);
       mapStateRef.current.lastLoadTime = Date.now();
@@ -147,7 +184,10 @@ const Mapbox = ({
         // Remove previous source and layers
         if ((mapRef.current as mapboxgl.Map).getSource("base_layer")) {
           ["base_layer", "base_layer-outline"].forEach((layerId) => {
-            if (mapRef.current && (mapRef.current as mapboxgl.Map).getLayer(layerId)) {
+            if (
+              mapRef.current &&
+              (mapRef.current as mapboxgl.Map).getLayer(layerId)
+            ) {
               (mapRef.current as mapboxgl.Map).removeLayer(layerId);
             }
           });
@@ -188,7 +228,6 @@ const Mapbox = ({
         loadingTimeoutRef.current = setTimeout(() => {
           clearLoadingState();
         }, 10000);
-
       } catch (error) {
         console.error("Error in loadFacilityData:", error);
         mapStateRef.current.facilityDataLoaded = true;
@@ -196,7 +235,14 @@ const Mapbox = ({
         clearLoadingState();
       }
     },
-    [vectorTileEndpoint, user, token, fetchFilterMetadata, clearLoadingState, onLoadingStateChange]
+    [
+      vectorTileEndpoint,
+      user,
+      token,
+      fetchFilterMetadata,
+      clearLoadingState,
+      onLoadingStateChange,
+    ]
   );
 
   // Handler for searching the current map area
@@ -255,7 +301,18 @@ const Mapbox = ({
       if (locationMarkerRef.current) locationMarkerRef.current.remove();
       if (loadingTimeoutRef.current) clearTimeout(loadingTimeoutRef.current);
     };
-  }, [customLayers, handleOpenDrawer, isMobile, setLayerData, setLayerName, setLayerFullData, selectedCancerType, onMapLoaded, onLayerControlsChange, onLoadingStateChange]);
+  }, [
+    customLayers,
+    handleOpenDrawer,
+    isMobile,
+    setLayerData,
+    setLayerName,
+    setLayerFullData,
+    selectedCancerType,
+    onMapLoaded,
+    onLayerControlsChange,
+    onLoadingStateChange,
+  ]);
 
   // Track map movement for "Search this area" button
   useEffect(() => {
@@ -299,7 +356,10 @@ const Mapbox = ({
         clearTimeout(tileLoadTimeout);
 
         tileLoadTimeout = setTimeout(() => {
-          mapStateRef.current.activeRequests = Math.max(0, mapStateRef.current.activeRequests - 1);
+          mapStateRef.current.activeRequests = Math.max(
+            0,
+            mapStateRef.current.activeRequests - 1
+          );
 
           if (mapStateRef.current.activeRequests <= 0) {
             // Dispatch event when search loading completes
@@ -310,7 +370,10 @@ const Mapbox = ({
             clearLoadingState();
 
             // Restore search button if needed
-            if (mapStateRef.current.mapMoved && mapStateRef.current.initialLoadCompleted) {
+            if (
+              mapStateRef.current.mapMoved &&
+              mapStateRef.current.initialLoadCompleted
+            ) {
               setShowSearchAreaButton(true);
             }
           }
@@ -320,7 +383,10 @@ const Mapbox = ({
 
     const handleError = () => {
       clearLoadingState();
-      if (mapStateRef.current.mapMoved && mapStateRef.current.initialLoadCompleted) {
+      if (
+        mapStateRef.current.mapMoved &&
+        mapStateRef.current.initialLoadCompleted
+      ) {
         setShowSearchAreaButton(true);
       }
     };
@@ -377,7 +443,7 @@ const Mapbox = ({
           if (mapRef.current) {
             const map = mapRef.current as mapboxgl.Map;
             try {
-              [layerId, `${layerId}-outline`].forEach(id => {
+              [layerId, `${layerId}-outline`].forEach((id) => {
                 if (map.getLayer(id)) {
                   map.setLayoutProperty(id, "visibility", "none");
                 }
@@ -396,7 +462,10 @@ const Mapbox = ({
 
       if (!mapRef.current) {
         const storedCoords = { lng, lat, zoom };
-        sessionStorage.setItem("pending-map-location", JSON.stringify(storedCoords));
+        sessionStorage.setItem(
+          "pending-map-location",
+          JSON.stringify(storedCoords)
+        );
         return;
       }
 
@@ -427,12 +496,24 @@ const Mapbox = ({
 
     window.addEventListener("map-search", handleMapSearch as EventListener);
     window.addEventListener("layer-toggle", handleLayerToggle as EventListener);
-    window.addEventListener("set-map-location", handleSetMapLocation as EventListener);
+    window.addEventListener(
+      "set-map-location",
+      handleSetMapLocation as EventListener
+    );
 
     return () => {
-      window.removeEventListener("map-search", handleMapSearch as EventListener);
-      window.removeEventListener("layer-toggle", handleLayerToggle as EventListener);
-      window.removeEventListener("set-map-location", handleSetMapLocation as EventListener);
+      window.removeEventListener(
+        "map-search",
+        handleMapSearch as EventListener
+      );
+      window.removeEventListener(
+        "layer-toggle",
+        handleLayerToggle as EventListener
+      );
+      window.removeEventListener(
+        "set-map-location",
+        handleSetMapLocation as EventListener
+      );
     };
   }, [loadFacilityData, selectedCancerType]);
 
@@ -459,7 +540,9 @@ const Mapbox = ({
         try {
           const pendingLocation = JSON.parse(pendingLocationStr);
           sessionStorage.removeItem("pending-map-location");
-          window.dispatchEvent(new CustomEvent("set-map-location", { detail: pendingLocation }));
+          window.dispatchEvent(
+            new CustomEvent("set-map-location", { detail: pendingLocation })
+          );
         } catch (error) {
           console.error("Error processing stored map location:", error);
         }
@@ -470,9 +553,11 @@ const Mapbox = ({
       const lng = url.searchParams.get("lng");
       const lat = url.searchParams.get("lat");
       if (lng && lat) {
-        window.dispatchEvent(new CustomEvent("set-map-location", {
-          detail: { lng: parseFloat(lng), lat: parseFloat(lat), zoom: 8 }
-        }));
+        window.dispatchEvent(
+          new CustomEvent("set-map-location", {
+            detail: { lng: parseFloat(lng), lat: parseFloat(lat), zoom: 8 },
+          })
+        );
       }
     }
   }, []);
@@ -496,10 +581,14 @@ const Mapbox = ({
 
   return (
     <div className="relative h-full">
-      <div ref={mapContainerRef} className="map-container absolute top-0 w-full" />
+      <div
+        ref={mapContainerRef}
+        className="map-container absolute top-0 w-full"
+      />
 
       {/* Search this area button */}
-      {(showSearchAreaButton || (loadingState.isLoading && loadingState.type === "area")) && (
+      {(showSearchAreaButton ||
+        (loadingState.isLoading && loadingState.type === "area")) && (
         <button
           onClick={loadingState.isLoading ? undefined : handleSearchArea}
           disabled={loadingState.isLoading}
@@ -508,19 +597,47 @@ const Mapbox = ({
             transition-all duration-400 ease-in-out opacity-100 scale-100"
         >
           {loadingState.isLoading && loadingState.type === "area" ? (
-            <svg className="animate-spin h-4 w-4 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            <svg
+              className="animate-spin h-4 w-4 text-blue-500"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle
+                className="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                strokeWidth="4"
+              ></circle>
+              <path
+                className="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              ></path>
             </svg>
           ) : (
             <div className="h-4 w-4 text-blue-500">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
               </svg>
             </div>
           )}
           <span className="text-sm font-medium">
-            {loadingState.isLoading && loadingState.type === "area" ? "Searching..." : "Search this area"}
+            {loadingState.isLoading && loadingState.type === "area"
+              ? "Searching..."
+              : "Search this area"}
           </span>
         </button>
       )}
