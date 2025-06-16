@@ -43,14 +43,14 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
 
   return (
     <div
-      className="flex h-full"
+      className="flex h-full max-md:relative"
       style={{ marginTop: isMobile ? "44px" : "64px" }}
     >
       {/* Sidebar - Always expanded on desktop, collapsed on mobile */}
       {showFilter && (
         <aside
-          className={`bg-white transform transition-all duration-300 ease-in-out w-80 flex flex-col relative z-10 border-r border-gray-200`}
-          style={{ height: "calc(100vh - 64px)" }}
+          className={`bg-white transform transition-all duration-300 ease-in-out w-80 flex flex-col relative z-10 border-r border-gray-200 max-md:absolute max-md:z-[50]`}
+          style={{ height: `calc(100vh - ${isMobile ? "44px" : "64px"})` }}
         >
           <div className="flex items-center justify-between border-b border-gray-200 px-6 h-[72px]">
             <h2 className="text-lg font-semibold text-gray-900 text-[#133882]">

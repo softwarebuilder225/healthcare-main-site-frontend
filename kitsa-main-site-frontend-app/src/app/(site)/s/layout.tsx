@@ -573,9 +573,7 @@ export default function SiteFinderLayout({
             aria-labelledby="map-title"
             role="application"
             style={{
-              height: `calc(100vh - ${isMobile ? "44px" : "64px"} - ${
-                isMobile ? "64px" : "72px"
-              })`,
+              height: `calc(100vh - ${isMobile ? "44px" : "64px"} - 72px)`,
             }}
           >
             <Mapbox
@@ -618,9 +616,7 @@ export default function SiteFinderLayout({
             )}`}
             role="presentation"
             style={{
-              height: `calc(100vh - ${isMobile ? "44px" : "64px"} - ${
-                isMobile ? "64px" : "72px"
-              })`,
+              height: `calc(100vh - ${isMobile ? "44px" : "64px"} - 72px)`,
             }}
           >
             <InfoPanel
@@ -642,9 +638,7 @@ export default function SiteFinderLayout({
             role="dialog"
             aria-modal="true"
             style={{
-              height: `calc(100vh - ${isMobile ? "44px" : "64px"} - ${
-                isMobile ? "64px" : "72px"
-              })`,
+              height: `calc(100vh - ${isMobile ? "44px" : "64px"} - 72px)`,
             }}
           >
             <InfoPanel

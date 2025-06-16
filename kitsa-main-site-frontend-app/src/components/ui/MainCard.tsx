@@ -19,7 +19,7 @@ export default function MainCard({
         border ? "border border-[#DDDDDD]" : ""
       } ${
         boxShadow ? "shadow-[0px_1px_4px_rgba(0,0,0,0.08)]" : ""
-      } overflow-hidden ${className}`}
+      } ${className}`}
     >
       {children}
     </div>

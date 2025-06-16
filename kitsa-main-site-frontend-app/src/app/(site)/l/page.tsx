@@ -472,7 +472,7 @@ export default function ListViewPage() {
   };
 
   return (
-    <div className="flex-1 flex flex-row">
+    <div className="flex-1 flex flex-row max-md:relative">
       <LeftDrawer
         loading={loading}
         open={drawerOpen}
@@ -485,14 +485,17 @@ export default function ListViewPage() {
         locationType={locationType}
       />
 
-      <div className="flex-1 flex-col">
+      <div className="flex-1 flex-col w-full">
         <Toggle
           isListView={true}
           filterCount={filters.filter((f) => f.value).length}
           drawerOpen={drawerOpen}
           setDrawerOpen={setDrawerOpen}
         />
-        <MainCard className="relative w-full p-[20px] flex-1" border={true}>
+        <MainCard
+          className="relative w-full p-[20px] flex-1 overflow-x-auto"
+          border={true}
+        >
           <Table
             id={"list-view-table"}
             columns={columns}

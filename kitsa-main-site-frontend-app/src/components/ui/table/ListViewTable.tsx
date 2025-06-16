@@ -304,9 +304,19 @@ export default function Table<T extends object>({
               ) : (
                 sortedData.map((row, idx) => (
                   <React.Fragment key={idx}>
-                    <tr className="hover:bg-gray-50">
+                    <tr
+                      className={`hover:bg-gray-50 ${
+                        expandableRows ? "cursor-pointer" : ""
+                      }`}
+                      onClick={
+                        expandableRows ? () => handleExpand(idx) : undefined
+                      }
+                    >
                       {expandableRows && (
-                        <td className="pl-4">
+                        <td
+                          className="pl-4"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <button onClick={() => handleExpand(idx)}>
                             {expandedRows[idx] ? (
                               <DownOutlined style={{ fontSize: 12 }} />
