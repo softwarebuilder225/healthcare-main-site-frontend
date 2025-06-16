@@ -1,30 +1,30 @@
 "use client";
-import { useState } from "react";
-import { FileText, Files, Scan, Users } from "lucide-react";
+// import { useState } from "react";
+// import { FileText, Files, Scan, Users } from "lucide-react";
 
 const AIwithHuman = () => {
-  // State to track which card is being hovered
-  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
+  // // State to track which card is being hovered
+  // const [hoveredCard, setHoveredCard] = useState<number | null>(null);
 
-  // Array of feature cards data
-  const featureCards = [
-    {
-      icon: FileText,
-      title: "Comprehensive Data Analysis",
-    },
-    {
-      icon: Files,
-      title: "Faster Patient Screening",
-    },
-    {
-      icon: Scan,
-      title: "Reduced Manual Work",
-    },
-    {
-      icon: Users,
-      title: "Expert CRC Support",
-    },
-  ];
+  // // Array of feature cards data
+  // const featureCards = [
+  //   {
+  //     icon: FileText,
+  //     title: "Comprehensive Data Analysis",
+  //   },
+  //   {
+  //     icon: Files,
+  //     title: "Faster Patient Screening",
+  //   },
+  //   {
+  //     icon: Scan,
+  //     title: "Reduced Manual Work",
+  //   },
+  //   {
+  //     icon: Users,
+  //     title: "Expert CRC Support",
+  //   },
+  // ];
 
   return (
     <section className="py-16 bg-gray-50 bg-[#EEF7FF]">
@@ -39,7 +39,7 @@ const AIwithHuman = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 items-start items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-1 items-start items-center">
           {/* Left side content */}
           <div className="space-y-6">
             <p className="text-gray-700 leading-relaxed">
@@ -51,7 +51,7 @@ const AIwithHuman = () => {
           </div>
 
           {/* Right side - Feature cards grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {featureCards.map((card, index) => {
               const IconComponent = card.icon;
               return (
@@ -83,7 +83,7 @@ const AIwithHuman = () => {
                 </div>
               );
             })}
-          </div>
+          </div> */}
         </div>
       </div>
     </section>

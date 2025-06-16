@@ -15,13 +15,16 @@ const EasyToSetup: React.FC = () => {
         </div>
 
         {/* Feature 01 */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-12">
           <div className="order-2 lg:order-1">
-            <img
-              src="/images/Sites/Prescreener/trial-map.png"
-              alt="Trial search map interface"
-              className="rounded-lg"
-            />
+            <div className="rounded-2xl overflow-hidden shadow-lg h-auto">
+              <img
+                src="/images/Sites/Prescreener/1.png"
+                alt="Trial search map interface"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
           </div>
           <div className="px-6 order-1 lg:order-2">
             <div className="w-9 h-9 rounded-full border-2 border-purple-200 flex items-center justify-center mb-6">
@@ -31,13 +34,13 @@ const EasyToSetup: React.FC = () => {
               Find the Right Trial in Seconds
             </h3>
             <p className="text-gray-600 leading-relaxed">
-              Search for your target trial using its NCT ID or Sponsor Code from our comprehensive database and add it to your personalized “My Trials” list - no setup headaches.
+              Search for your target trial using its NCT ID or Sponsor Code from our comprehensive database and add it to your personalized "My Trials" list - no setup headaches.
             </p>
           </div>
         </div>
 
         {/* Feature 02 */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-12">
           <div className="px-6">
             <div className="w-9 h-9 rounded-full border-2 border-purple-200 flex items-center justify-center mb-6">
               <div className="text-sm font-medium text-blue-600">02</div>
@@ -50,32 +53,38 @@ const EasyToSetup: React.FC = () => {
             </p>
           </div>
           <div className="flex justify-end">
-            <img
-              src="/images/Sites/Prescreener/patient-matches.png"
-              alt="Patient matches table"
-              className="rounded-lg"
-            />
+            <div className="rounded-2xl overflow-hidden shadow-lg h-auto">
+              <img
+                src="/images/Sites/Prescreener/2.png"
+                alt="Patient matches table"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
           </div>
         </div>
 
         {/* Feature 03 */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="order-2 lg:order-1">
-            <img
-              src="/images/Sites/Prescreener/patient-profile.png"
-              alt="Patient profile details"
-              className="rounded-lg"
-            />
+            <div className="rounded-2xl overflow-hidden shadow-lg h-auto">
+              <img
+                src="/images/Sites/Prescreener/3.png"
+                alt="Patient profile details"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
           </div>
           <div className="px-6 order-1 lg:order-2">
             <div className="w-9 h-9 rounded-full border-2 border-purple-200 flex items-center justify-center mb-6">
               <div className="text-sm font-medium text-blue-600">03</div>
             </div>
             <h3 className="text-lg md:text-2xl font-bold text-gray-900 mb-4">
-              Understand the ‘Why’ Behind Every Match
+              Understand the 'Why' Behind Every Match
             </h3>
             <p className="text-gray-600 leading-relaxed">
-              Every patient recommendation comes with a clear, system-generated rationale, showing exactly why they match (or don’t match) your trial criteria, so your team can prioritize with confidence.
+              Every patient recommendation comes with a clear, system-generated rationale, showing exactly why they match (or don't match) your trial criteria, so your team can prioritize with confidence.
             </p>
           </div>
         </div>
