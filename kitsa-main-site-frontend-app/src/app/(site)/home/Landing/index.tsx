@@ -13,10 +13,10 @@ const Landing = () => {
     >
       {/* Left side GIF background */}
       <div
-        className="absolute left-0 top-0 w-32 sm:w-48 md:w-64 lg:w-80 h-full opacity-20 pointer-events-none"
+        className="absolute left-0 top-0 w-40 sm:w-56 md:w-72 lg:w-96 h-full opacity-40 pointer-events-none" // Increased opacity from 20 to 40 and made wider
         style={{
           backgroundImage: "url('/images/Landing/landing-bg-animation-left.gif')",
-          backgroundSize: "contain",
+          backgroundSize: "cover", // Changed from contain to cover for larger appearance
           backgroundRepeat: "no-repeat",
           backgroundPosition: "left center",
           zIndex: 1
@@ -25,10 +25,10 @@ const Landing = () => {
 
       {/* Right side GIF background */}
       <div
-        className="absolute right-0 top-0 w-32 sm:w-48 md:w-64 lg:w-80 h-full opacity-20 pointer-events-none"
+        className="absolute right-0 top-0 w-40 sm:w-56 md:w-72 lg:w-96 h-full opacity-40 pointer-events-none" // Increased opacity from 20 to 40 and made wider
         style={{
           backgroundImage: "url('/images/Landing/landing-bg-animation-right.gif')",
-          backgroundSize: "contain",
+          backgroundSize: "cover", // Changed from contain to cover for larger appearance
           backgroundRepeat: "no-repeat",
           backgroundPosition: "right center",
           zIndex: 1
