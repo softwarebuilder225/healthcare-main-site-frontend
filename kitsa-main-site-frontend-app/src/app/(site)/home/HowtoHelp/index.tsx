@@ -1,39 +1,18 @@
 "use client";
 import { useState } from "react";
-import Image from "next/image";
-
-type CardType = "sponsor" | "site" | null;
+import { Shield, Star, BookText, MoveRight } from 'lucide-react';
+import { useRouter } from "next/navigation";
 
 const BenefitsSection = () => {
-  const [hoveredCard, setHoveredCard] = useState<CardType>(null);
-  const handleMouseEnter = (cardType: CardType) => {
-    setHoveredCard(cardType);
-  };
+  const router = useRouter();
 
-  const handleMouseLeave = () => {
-    setHoveredCard(null);
-  };
+  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
 
   const sponsorBenefits = [
     {
       id: "automate",
       icon: (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <circle cx="12" cy="12" r="9" stroke="#1A1A1A" strokeWidth="1.5" />
-          <path
-            d="M12 7V12L15 15"
-            stroke="#1A1A1A"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <Shield size={32} color="#3B82F6" />
       ),
       title: "Automate site selection",
       description:
@@ -42,20 +21,7 @@ const BenefitsSection = () => {
     {
       id: "discover",
       icon: (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <circle cx="12" cy="12" r="3.25" stroke="#1A1A1A" strokeWidth="1.5" />
-          <path
-            d="M20.188 10.9343C20.5762 11.4056 20.7703 11.6412 20.7703 12C20.7703 12.3588 20.5762 12.5944 20.188 13.0657C18.7679 14.7899 15.6357 18 12 18C8.36427 18 5.23206 14.7899 3.81197 13.0657C3.42381 12.5944 3.22973 12.3588 3.22973 12C3.22973 11.6412 3.42381 11.4056 3.81197 10.9343C5.23206 9.21014 8.36427 6 12 6C15.6357 6 18.7679 9.21014 20.188 10.9343Z"
-            stroke="#1A1A1A"
-            strokeWidth="1.5"
-          />
-        </svg>
+        <Star size={32} color="#3B82F6" />
       ),
       title: "Discover unique sites",
       description:
@@ -64,23 +30,7 @@ const BenefitsSection = () => {
     {
       id: "workflow",
       icon: (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <circle cx="5" cy="5" r="2.5" stroke="#333333" strokeWidth="2" />
-          <circle cx="5" cy="17" r="2.5" stroke="#333333" strokeWidth="2" />
-          <circle cx="17" cy="5" r="2.5" stroke="#333333" strokeWidth="2" />
-          <path d="M5 7.5V14.5" stroke="#333333" strokeWidth="2" />
-          <path
-            d="M5 17H11C11 17 17 17 17 11V7.5"
-            stroke="#333333"
-            strokeWidth="2"
-          />
-        </svg>
+        <BookText size={32} color="#3B82F6" />
       ),
       title: "Online workflows",
       description: "Streamline CDA, budgeting and site-feasibility processes",
@@ -91,20 +41,7 @@ const BenefitsSection = () => {
     {
       id: "get-discovered",
       icon: (
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-          <circle cx="12" cy="10" r="3"></circle>
-        </svg>
+        <Shield size={32} color="#3B82F6" />
       ),
       title: "Get discovered",
       description:
@@ -113,29 +50,7 @@ const BenefitsSection = () => {
     {
       id: "self-service",
       icon: (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <rect
-            x="3"
-            y="7"
-            width="18"
-            height="10"
-            rx="1"
-            stroke="#1A1A1A"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M7 12H17"
-            stroke="#1A1A1A"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
+        <Star size={32} color="#3B82F6" />
       ),
       title: "Self-service tools",
       description: "Manage your profile and information to be shared",
@@ -143,223 +58,121 @@ const BenefitsSection = () => {
     {
       id: "online-repository",
       icon: (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <rect
-            x="3"
-            y="3"
-            width="18"
-            height="18"
-            rx="2"
-            stroke="#1A1A1A"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M14 3V10H21"
-            stroke="#1A1A1A"
-            strokeWidth="1.5"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <BookText size={32} color="#3B82F6" />
       ),
       title: "Online repository",
       description: "Secure document storage with digital signatures",
     },
   ];
 
+  const allBenefits = [...sponsorBenefits, ...siteBenefits];
+
   return (
-    <div className="container mx-auto px-6">
-      <div className="text-center mb-12">
-        <h2 className="text-h2 font-bold text-primary mb-2">
-          How can we help you?
-        </h2>
-        <p className="text-secondary max-w-3xl mx-auto">
-          Kitsa bridges the gap between sponsors and sites, making clinical
-          trials more accessible.
-        </p>
-      </div>
-      <div className="flex flex-col md:flex-row gap-12">
-        {/* Sponsor Card */}
-        <div
-          className={`bg-white overflow-hidden border border-secondary-50 ${
-            hoveredCard === "sponsor" ? "shadow-2xl scale-[1.03]" : "shadow-sm"
-          } rounded-2xl p-6 flex-1 transition-all duration-300 transform`}
-          onMouseEnter={() => handleMouseEnter("sponsor")}
-          onMouseLeave={handleMouseLeave}
-        >
-          <div className="flex items-center mb-6">
-            <div
-              className={`w-10 h-10 flex items-center justify-center ${
-                hoveredCard === "sponsor" ? "bg-brand" : "bg-primary-50"
-              } rounded-lg mr-3 transition-colors duration-300`}
-            >
-              {hoveredCard === "sponsor" ? (
-                <Image
-                  src="/images/Landing/sponsor-tiers.png"
-                  alt="Sponsor Relationships"
-                  width={20}
-                  height={20}
-                  style={{ color: "white" }}
-                />
-              ) : (
-                <Image
-                  src="/images/Landing/sponsor-tiers-dark.png"
-                  alt="Sponsor Relationships"
-                  width={20}
-                  height={20}
-                  style={{ color: "white" }}
-                />
-              )}
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold">Sponsors</h3>
-              <p className="text-gray-600 text-sm">
-                Streamline your trial setup process
-              </p>
-            </div>
+    <div className="bg-[#EEF7FF] py-16">
+      <div className="container mx-auto px-6">
+        <div className="text-center mb-16">
+          <h2 className="text-4xl font-bold text-gray-900 mb-4">
+            How can we help you ?
+          </h2>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            Kitsa bridges the gap between sponsors and sites, making clinical trials more accessible.
+          </p>
+        </div>
+
+        {/* Sponsor Section */}
+        <div className="mb-16">
+          <div className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-2">Sponsor</h3>
+            <p className="text-gray-600">Streamline your trial setup process</p>
           </div>
 
-          <div className="space-y-6">
-            {sponsorBenefits.map((benefit) => (
-              <div key={benefit.id} className="flex items-start">
-                <div className="mt-1 mr-3 flex-shrink-0 text-gray-700">
-                  {benefit.icon}
-                </div>
-                <div>
-                  <h4 className="text-sm font-medium text-gray-900">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-20">
+            {sponsorBenefits.map((benefit, index) => (
+              <div
+                key={benefit.id}
+                onMouseEnter={() => setHoveredCard(index)}
+                onMouseLeave={() => setHoveredCard(null)}
+                onTouchStart={() => setHoveredCard(index)}
+                onTouchEnd={() => setHoveredCard(null)}
+                className={`relative transition-all duration-300 ease-in-out ${hoveredCard === index ? "z-10" : ""
+                  }`}
+              >
+                <div
+                  className={`bg-white border border-gray-200 rounded-2xl p-6 h-48 flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === index
+                    ? "shadow-lg transform scale-105"
+                    : "shadow-sm"
+                    }`}
+                  style={{
+                    transformOrigin: "50% 50% 0px",
+                  }}
+                >
+                  <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center mb-4">
+                    {benefit.icon}
+                  </div>
+                  <h4 className="text-lg font-semibold text-gray-900 mb-3">
                     {benefit.title}
                   </h4>
-                  <p className="text-sm text-gray-600">{benefit.description}</p>
+                  <p className="text-gray-600 text-sm leading-relaxed flex-grow">
+                    {benefit.description}
+                  </p>
                 </div>
               </div>
             ))}
-          </div>
-
-          <div className="mt-6">
-            <a
-              href="/s"
-              className={`text-blue-600 font-medium inline-flex items-center ${
-                hoveredCard === "sponsor" ? "underline" : "hover:underline"
-              }`}
-            >
-              Launch Your Search
-              <svg
-                className="ml-1 h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M5 12H19"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M12 5L19 12L12 19"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </a>
           </div>
         </div>
 
-        {/* Site Card */}
-        <div
-          className={`bg-white overflow-hidden border border-secondary-50 ${
-            hoveredCard === "site" ? "shadow-2xl scale-[1.03]" : "shadow-sm"
-          } rounded-2xl p-6 flex-1 transition-all duration-300 transform`}
-          onMouseEnter={() => handleMouseEnter("site")}
-          onMouseLeave={handleMouseLeave}
-        >
-          <div className="flex items-center mb-6">
-            <div
-              className={`w-10 h-10 flex items-center justify-center ${
-                hoveredCard === "site" ? "bg-brand" : "bg-primary-50"
-              } rounded-lg mr-3 transition-colors duration-300`}
-            >
-              {hoveredCard === "site" ? (
-                <Image
-                  src="/images/Landing/lucide_hospital.png"
-                  alt="Sponsor Relationships"
-                  width={20}
-                  height={20}
-                  style={{ color: "white" }}
-                />
-              ) : (
-                <Image
-                  src="/images/Landing/lucide_hospital_dark.png"
-                  alt="Sponsor Relationships"
-                  width={20}
-                  height={20}
-                  style={{ color: "white" }}
-                />
-              )}
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold">Sites</h3>
-              <p className="text-gray-600 text-sm">
-                Maximize your research potential
-              </p>
-            </div>
+        {/* Sites Section */}
+        <div className="mb-12">
+          <div className="mb-8">
+            <h3 className="text-2xl font-semibold text-gray-900 mb-2">Sites</h3>
+            <p className="text-gray-600">Maximize your research potential</p>
           </div>
 
-          <div className="space-y-6">
-            {siteBenefits.map((benefit) => (
-              <div key={benefit.id} className="flex items-start">
-                <div className="mt-1 mr-3 flex-shrink-0 text-gray-700">
-                  {benefit.icon}
-                </div>
-                <div>
-                  <h4 className="text-sm font-medium text-gray-900">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-20">
+            {siteBenefits.map((benefit, index) => (
+              <div
+                key={benefit.id}
+                onMouseEnter={() => setHoveredCard(index + 3)}
+                onMouseLeave={() => setHoveredCard(null)}
+                onTouchStart={() => setHoveredCard(index + 3)}
+                onTouchEnd={() => setHoveredCard(null)}
+                className={`relative transition-all duration-300 ease-in-out ${hoveredCard === index + 3 ? "z-10" : ""
+                  }`}
+              >
+                <div
+                  className={`bg-white border border-gray-200 rounded-2xl p-6 h-48 flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === index + 3
+                    ? "shadow-lg transform scale-105"
+                    : "shadow-sm"
+                    }`}
+                  style={{
+                    transformOrigin: "50% 50% 0px",
+                  }}
+                >
+                  <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center mb-4">
+                    {benefit.icon}
+                  </div>
+                  <h4 className="text-lg font-semibold text-gray-900 mb-3">
                     {benefit.title}
                   </h4>
-                  <p className="text-sm text-gray-600">{benefit.description}</p>
+                  <p className="text-gray-600 text-sm leading-relaxed flex-grow">
+                    {benefit.description}
+                  </p>
                 </div>
               </div>
             ))}
           </div>
+        </div>
 
-          <div className="mt-6">
-            <a
-              href="/s"
-              className={`text-blue-600 font-medium inline-flex items-center ${
-                hoveredCard === "site" ? "underline" : "hover:underline"
-              }`}
-            >
-              Find Your Site
-              <svg
-                className="ml-1 h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M5 12H19"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M12 5L19 12L12 19"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </a>
-          </div>
+        {/* CTA Button */}
+        <div className="text-center">
+          <button
+            className="bg-white hover:bg-secondary-50 active:bg-secondary-100 text-sm text-[#133882] font-medium rounded-full transition-colors duration-200 inline-flex items-center border-[1px] border-gray-300"
+            style={{ height: '40px', padding: '16px 12px' }}
+            onClick={() => router.push("/s")}
+          >
+            Launch Your Search
+            <MoveRight size={16} style={{ marginLeft: 4 }} />
+          </button>
         </div>
       </div>
     </div>

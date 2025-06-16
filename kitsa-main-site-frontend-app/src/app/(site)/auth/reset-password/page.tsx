@@ -10,8 +10,8 @@ const ResetPasswordPage: React.FC = () => {
 
   useEffect(() => {
     // Extract email and token from URL parameters
-    const email = searchParams.get("email");
-    const token = searchParams.get("token");
+    const email = searchParams?.get("email");
+    const token = searchParams?.get("token");
 
     if (!email || !token) {
       toast.error("Invalid password reset link");
