@@ -4,10 +4,12 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import U from "map-gl-utils";
 import StylesControl from "@mapbox-controls/styles";
 import "@mapbox-controls/styles/src/index.css";
+import { signalMapReady } from "@/components/SharedComponent/GeocoderSearchbox/service";
 import {
-  signalMapReady,
-} from "@/components/SharedComponent/GeocoderSearchbox/service";
-import { MapRef, MapContainerRef, InitMapOptions } from "@/types/sites/site-finder";
+  MapRef,
+  MapContainerRef,
+  InitMapOptions,
+} from "@/types/sites/site-finder";
 
 // Keep a reference to the navigation control
 let navigationControl: mapboxgl.NavigationControl | null = null;
@@ -29,35 +31,60 @@ const initMap = (
     return null;
   }
 
+  // Get stored bounds from localStorage
+  let initialCenter: [number, number] = [-101.47, 41.34];
+  let initialZoom = 4;
+
+  if (typeof window !== "undefined") {
+    const storedBounds = localStorage.getItem("map-bounds");
+    if (storedBounds) {
+      try {
+        const bounds = JSON.parse(storedBounds);
+        // Calculate center from bounds
+        initialCenter = [
+          (bounds.west + bounds.east) / 2,
+          (bounds.south + bounds.north) / 2,
+        ] as [number, number];
+        // Use stored zoom if available, otherwise use default
+        initialZoom = bounds.zoom || 8;
+      } catch (error) {
+        console.error("Error parsing stored map bounds:", error);
+      }
+    }
+  }
+
   // Create the map instance with transformRequest
   map.current = new mapboxgl.Map({
     container: mapContainer.current,
     style: "mapbox://styles/mapbox/streets-v9",
-    center: [-101.47, 41.34],
-    zoom: 4,
+    center: initialCenter,
+    zoom: initialZoom,
     renderWorldCopies: false,
     maxZoom: 15,
     attributionControl: false,
     transformRequest: (url, resourceType) => {
       // Only intercept vector tile requests for your facility data
-      if (resourceType === 'Tile' && url.includes('/api/site/site_list_map/')) {
+      if (resourceType === "Tile" && url.includes("/api/site/site_list_map/")) {
         if (mapStateRef) {
           // Allow tile loading in these cases:
           // 1. Initial load (!facilityDataLoaded)
           // 2. Explicit search (currentTileUrl === null)
           // 3. The URL matches the explicitly set currentTileUrl
-          if (!mapStateRef.current.facilityDataLoaded ||
+          if (
+            !mapStateRef.current.facilityDataLoaded ||
             mapStateRef.current.currentTileUrl === null ||
-            url.includes(mapStateRef.current.currentTileUrl)) {
-
+            url.includes(mapStateRef.current.currentTileUrl)
+          ) {
             setTimeout(() => {
-              mapStateRef.current.facilityDataLoaded = true
+              mapStateRef.current.facilityDataLoaded = true;
             }, 500);
 
             return { url };
           } else {
             // Block this tile request - return a transparent tile or cancel
-            console.log('Blocking facility tile request - map moved but search not clicked');
+            console.log(
+              "Blocking facility tile request - map moved but search not clicked"
+            );
 
             // Two options:
             // 1. Return a blank transparent tile
@@ -71,7 +98,7 @@ const initMap = (
 
       // For all other requests (base map tiles, etc.), proceed normally
       return { url };
-    }
+    },
   });
 
   // Store map instance in window for access from other components

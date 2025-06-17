@@ -402,13 +402,19 @@ export default function SiteFinderLayout({
           const bounds = mapRef.current.getBounds();
           const ne = bounds.getNorthEast();
           const sw = bounds.getSouthWest();
+          const zoom = mapRef.current.getZoom();
 
-          const url = new URL(window.location.href);
-          url.searchParams.set("west", sw.lng.toString());
-          url.searchParams.set("south", sw.lat.toString());
-          url.searchParams.set("east", ne.lng.toString());
-          url.searchParams.set("north", ne.lat.toString());
-          window.history.replaceState({}, "", url.toString());
+          // Store bounds and zoom in localStorage
+          localStorage.setItem(
+            "map-bounds",
+            JSON.stringify({
+              west: sw.lng,
+              south: sw.lat,
+              east: ne.lng,
+              north: ne.lat,
+              zoom: zoom,
+            })
+          );
         } catch (error) {
           console.error("Error getting map coordinates:", error);
         }

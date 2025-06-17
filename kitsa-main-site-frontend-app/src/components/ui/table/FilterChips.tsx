@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 
 import Button from "@/components/ui/Button";
@@ -27,6 +27,24 @@ export default function FilterChips({
   onReset,
   onRemoveFilter,
 }: FilterChipsProps) {
+  const [mapBoundsExist, setMapBoundsExist] = useState(false);
+
+  useEffect(() => {
+    const checkMapBounds = () => {
+      const exists =
+        typeof window !== "undefined" &&
+        localStorage.getItem("map-bounds") !== null;
+      setMapBoundsExist(exists);
+    };
+
+    // Check initially
+    checkMapBounds();
+
+    // Add event listener for storage changes
+    window.addEventListener("storage", checkMapBounds);
+    return () => window.removeEventListener("storage", checkMapBounds);
+  }, []);
+
   // Only show filters with a value (or NOT checked)
   const activeFilters = filters.filter(
     (f) =>
@@ -43,6 +61,11 @@ export default function FilterChips({
       ) &&
       !(f.showNot && f.value === "" && f.type === "text")
   );
+
+  const handleRemoveMapBounds = () => {
+    localStorage.removeItem("map-bounds");
+    setMapBoundsExist(false);
+  };
 
   return (
     <div className="flex justify-between items-center mb-2 w-full">
@@ -101,6 +124,22 @@ export default function FilterChips({
             </button>
           </span>
         ))}
+
+        {/* Show map bounds chip if exists */}
+        {mapBoundsExist && (
+          <span className="flex w-fit ml-1 bg-[#F6F6F6] text-[#212121] text-[0.75rem] rounded-[24px] px-[10px] py-[5px] hover:bg-[#F6F6F6] transition-colors items-center justify-center">
+            Map Bounds
+            <button
+              className="ml-2 text-gray-400 hover:text-red-500 focus:outline-none"
+              onClick={handleRemoveMapBounds}
+              type="button"
+              aria-label="Remove map bounds"
+            >
+              <CloseOutlined style={{ fontSize: "9px", color: "#212121" }} />
+            </button>
+          </span>
+        )}
+
         <button
           className="text-[#1677FF] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
           onClick={onApply}
@@ -110,7 +149,11 @@ export default function FilterChips({
         </button>
         <button
           className="text-link-50 font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
-          onClick={onReset}
+          onClick={() => {
+            localStorage.removeItem("map-bounds");
+            setMapBoundsExist(false);
+            onReset();
+          }}
           type="button"
         >
           Clear

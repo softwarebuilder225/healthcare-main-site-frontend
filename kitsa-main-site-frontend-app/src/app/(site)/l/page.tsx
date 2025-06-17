@@ -374,18 +374,14 @@ export default function ListViewPage() {
               "",
           };
 
-      const url = new URL(window.location.href);
-      const bounds = {
-        west: url.searchParams.get("west"),
-        south: url.searchParams.get("south"),
-        east: url.searchParams.get("east"),
-        north: url.searchParams.get("north"),
-      };
-      if (bounds.west && bounds.south && bounds.east && bounds.north) {
-        payload.west = parseFloat(bounds.west);
-        payload.south = parseFloat(bounds.south);
-        payload.east = parseFloat(bounds.east);
-        payload.north = parseFloat(bounds.north);
+      // Get bounds from localStorage
+      const storedBounds = localStorage.getItem("map-bounds");
+      if (storedBounds && !isReset) {
+        const bounds = JSON.parse(storedBounds);
+        payload.west = bounds.west;
+        payload.south = bounds.south;
+        payload.east = bounds.east;
+        payload.north = bounds.north;
       }
 
       const responseData = await getSiteList({
