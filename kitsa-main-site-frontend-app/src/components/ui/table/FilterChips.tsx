@@ -18,6 +18,7 @@ type FilterChipsProps = {
   onApply: () => void;
   onReset: () => void;
   onRemoveFilter: (key: string) => void;
+  showMapBounds?: boolean;
 };
 
 export default function FilterChips({
@@ -26,6 +27,7 @@ export default function FilterChips({
   onApply,
   onReset,
   onRemoveFilter,
+  showMapBounds = false,
 }: FilterChipsProps) {
   const [mapBoundsExist, setMapBoundsExist] = useState(false);
 
@@ -126,7 +128,7 @@ export default function FilterChips({
         ))}
 
         {/* Show map bounds chip if exists */}
-        {mapBoundsExist && (
+        {showMapBounds && mapBoundsExist && (
           <span className="flex w-fit ml-1 bg-[#F6F6F6] text-[#212121] text-[0.75rem] rounded-[24px] px-[10px] py-[5px] hover:bg-[#F6F6F6] transition-colors items-center justify-center">
             Map Bounds
             <button

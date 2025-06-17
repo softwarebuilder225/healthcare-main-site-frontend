@@ -220,6 +220,7 @@ export default function Table<T extends object>({
             onApply={onApplyFilters}
             onReset={onResetFilters}
             onRemoveFilter={onRemoveFilter}
+            showMapBounds={true}
           />
         </div>
 
