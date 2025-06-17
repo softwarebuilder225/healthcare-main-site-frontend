@@ -1,7 +1,9 @@
-import React, { FC } from "react";
+"use client";
+
+import React, { FC, useState } from "react";
 import { Metadata } from "next";
 import Image from "next/image";
-import { Linkedin } from 'lucide-react';
+import { Icon } from "@iconify/react";
 
 const LeadershipTeamsData: {
   name: string;
@@ -56,7 +58,7 @@ const AdvisoryTeamsData: {
     },
   ];
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Kitsa",
   description: "Meet the Kitsa team. Learn about our experienced leadership and advisory teams bringing decades of expertise in clinical trials, digital health, and medical research to advance patient-trial matching.",
   keywords: [
@@ -82,6 +84,8 @@ export const metadata: Metadata = {
 };
 
 const AboutUs: FC = () => {
+  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
+
   return (
     <section className="relative">
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 mt-14">
@@ -103,8 +107,24 @@ const AboutUs: FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mb-16">
           {LeadershipTeamsData.map((member, index) => (
-            <div key={index} className="bg-white dark:bg-gray-800 rounded-xl  shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] flex-1">
-              <div className="flex flex-col p-6">
+            <div
+              key={`leadership-${index}`}
+              onMouseEnter={() => setHoveredCard(`leadership-${index}`)}
+              onMouseLeave={() => setHoveredCard(null)}
+              onTouchStart={() => setHoveredCard(`leadership-${index}`)}
+              onTouchEnd={() => setHoveredCard(null)}
+              className={`bg-white dark:bg-gray-800 rounded-xl relative transition-all duration-300 ease-in-out h-120 ${hoveredCard === `leadership-${index}` ? "z-10" : ""
+                }`}
+            >
+              <div
+                className={`border border-gray-200 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === `leadership-${index}`
+                  ? "shadow-lg transform scale-105 bg-white"
+                  : "bg-white"
+                  }`}
+                style={{
+                  transformOrigin: "50% 50% 0px",
+                }}
+              >
                 <div className="flex items-center gap-6 mb-4">
                   <div className="w-28 h-40 relative flex-shrink-0">
                     <Image
@@ -126,15 +146,16 @@ const AboutUs: FC = () => {
                         href={member.linkedinUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-block w-8 h-8 bg-[#133882] rounded flex items-center justify-center hover:bg-[#1a4da6] transition-colors duration-200"
+                        className="inline-block w-6 h-6 bg-[#133882] rounded flex items-center justify-center hover:bg-[#1a4da6] transition-colors duration-200"
                         aria-label={`Visit ${member.name}'s LinkedIn profile`}
                       >
-                        <Linkedin color="#FFFFFF" size={18} />
+                        <Icon icon="fa6-brands:linkedin-in" color="#FFFFFF" width="18" height="18" />
+
                       </a>
                     </div>
                   </div>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed flex-1">
                   {member.bio}
                 </p>
               </div>
@@ -154,8 +175,24 @@ const AboutUs: FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 mb-16">
           {AdvisoryTeamsData.map((member, index) => (
-            <div key={index} className="bg-white dark:bg-gray-800 rounded-xl  shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] flex-1">
-              <div className="flex flex-col p-6">
+            <div
+              key={`advisory-${index}`}
+              onMouseEnter={() => setHoveredCard(`advisory-${index}`)}
+              onMouseLeave={() => setHoveredCard(null)}
+              onTouchStart={() => setHoveredCard(`advisory-${index}`)}
+              onTouchEnd={() => setHoveredCard(null)}
+              className={`bg-white dark:bg-gray-800 rounded-xl relative transition-all duration-300 ease-in-out h-120 ${hoveredCard === `advisory-${index}` ? "z-10" : ""
+                }`}
+            >
+              <div
+                className={`border border-gray-200 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === `advisory-${index}`
+                  ? "shadow-lg transform scale-105 bg-white"
+                  : "bg-white"
+                  }`}
+                style={{
+                  transformOrigin: "50% 50% 0px",
+                }}
+              >
                 <div className="flex items-center gap-6 mb-4">
                   <div className="w-28 h-40 relative flex-shrink-0">
                     <Image
@@ -177,15 +214,15 @@ const AboutUs: FC = () => {
                         href={member.linkedinUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-block w-8 h-8 bg-[#133882] rounded flex items-center justify-center hover:bg-[#1a4da6] transition-colors duration-200"
+                        className="inline-block w-6 h-6 bg-[#133882] rounded flex items-center justify-center hover:bg-[#1a4da6] transition-colors duration-200"
                         aria-label={`Visit ${member.name}'s LinkedIn profile`}
                       >
-                        <Linkedin color="#FFFFFF" size={18} />
+                        <Icon icon="fa6-brands:linkedin-in" color="#FFFFFF" width="18" height="18" />
                       </a>
                     </div>
                   </div>
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-base leading-relaxed flex-1">
                   {member.bio}
                 </p>
               </div>

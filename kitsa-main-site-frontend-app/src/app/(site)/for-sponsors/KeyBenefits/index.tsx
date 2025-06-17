@@ -10,19 +10,19 @@ const KeyBenefits = () => {
   const expertiseCards = [
     {
       imgSrc: <Users size={36} color={"#3B82F6"} />,
-      description: "Access unique patient populations through rural and physician practices",
+      description: "Unlock Access to Diverse and Underrepresented Patient Populations",
     },
     {
       imgSrc: <Layers size={36} color={"#3B82F6"} />,
-      description: "Leverage aggregated data from multiple sources to increase study startup success",
+      description: "Reduce Operational Risk with Broader Networks and Data-Driven strategy",
     },
     {
       imgSrc: <Clock size={36} color={"#3B82F6"} />,
-      description: "Reduce site selection time from months to days",
+      description: "Accelerate Site Selection from Months to Days",
     },
     {
       imgSrc: <TrendingUp size={36} color={"#3B82F6"} />,
-      description: "Improve trial diversity with broader site networks",
+      description: "Smarter Budgets with Targeted Outreach",
     },
   ];
 
