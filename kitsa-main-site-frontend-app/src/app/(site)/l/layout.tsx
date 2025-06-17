@@ -37,7 +37,7 @@ export default function ClientMainContent({
   return (
     <main
       style={{
-        minHeight: `calc(100vh - ${headerHeight}px)`,
+        minHeight: `calc(100dvh - ${headerHeight}px)`,
         marginTop: `${headerHeight}px`,
       }}
     >

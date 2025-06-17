@@ -50,7 +50,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       {showFilter && (
         <aside
           className={`bg-white transform transition-all duration-300 ease-in-out w-80 flex flex-col relative z-10 border-r border-gray-200 max-md:absolute max-md:z-[50]`}
-          style={{ height: `calc(100vh - ${isMobile ? "44px" : "64px"})` }}
+          style={{ height: `calc(100dvh - ${isMobile ? "44px" : "64px"})` }}
         >
           <div className="flex items-center justify-between border-b border-gray-200 px-6 h-[72px]">
             <h2 className="text-lg font-semibold text-gray-900 text-[#133882]">
@@ -254,7 +254,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       {/* Main content - adjust margin to accommodate sidebar width */}
       <main
         className={`flex-1 transition-all duration-300 ease-in-out`}
-        style={{ height: "calc(100vh - 64px)" }}
+        style={{ height: "calc(100dvh - 64px)" }}
       >
         {children}
       </main>
