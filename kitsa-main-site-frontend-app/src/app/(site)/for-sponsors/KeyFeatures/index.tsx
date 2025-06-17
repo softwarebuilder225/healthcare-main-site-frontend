@@ -8,37 +8,37 @@ const KeyFeatures = () => {
   const topFeatures = [
     {
       icon: BarChart3,
-      title: "Comprehensive site profiles with therapeutic experience",
+      title: "Comprehensive site profiles",
     },
     {
       icon: Star,
-      title: "Performance metrics and investigator qualifications",
+      title: "Recent ICD-10 Disease Prevalence by County",
     },
     {
       icon: Globe,
-      title: "Geographic patient distribution data",
+      title: "County-Level Population Demographics",
     },
     {
       icon: Package,
-      title: "Performance metrics and investigator qualifications",
+      title: "Agentic AI for Site Discovery",
     }
   ];
 
   const additionalTools = [
     {
-      icon: <Package2 size={24} color="#3B82F6" />,
-      title: "Export to Excel/CSV"
+      icon: <Package2 size={24} color="#1F4BA4" />,
+      title: "Configurable Site Selection Strategy"
     },
     {
-      icon: <Database size={24} color="#3B82F6" />,
+      icon: <Database size={24} color="#0E82FF" />,
       title: "Budgeting Support"
     },
     {
-      icon: <BookText size={24} color="#3B82F6" />,
+      icon: <BookText size={24} color="#DF8F44" />,
       title: "Study Startup Integration"
     },
     {
-      icon: <Settings size={24} color="#3B82F6" />,
+      icon: <Settings size={24} color="#16C0A5" />,
       title: "CDA Automation"
     }
   ];
@@ -103,9 +103,9 @@ const KeyFeatures = () => {
           })}
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-4 sm:gap-6">
+        <div className="flex items-start gap-6 sm:gap-8 lg:gap-12">
           {/* Map Section */}
-          <div className="flex-1 relative">
+          {/* <div className="flex-1 relative">
             <div className="rounded-lg py-8 sm:py-16 px-3 sm:px-6 h-auto w-auto relative overflow-hidden">
               <img
                 src="/images/Sponsors/map.png"
@@ -124,20 +124,30 @@ const KeyFeatures = () => {
                 />
               </div>
             </div>
+          </div> */}
+
+          <div className="relative pl-6">
+            <img
+              src="/images/Sponsors/map.jfif"
+              alt="map"
+              className="w-full h-auto rounded-[16px] shadow-md"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
 
           {/* Additional Tools Sidebar */}
-          <div className="w-full lg:w-64 py-16">
-            <h2 className="text-lg font-bold text-blue-900 mb-4">
+          <div className="w-full lg:w-80">
+            <h2 className="text-lg font-bold text-blue-900 mb-2">
               Additional Tools
             </h2>
-            <div className="grid grid-cols-1 gap-3 sm:gap-4">
+            <div className="grid grid-cols-1 gap-1">
               {additionalTools.map((tool, index) => (
                 <div
                   key={index}
                   className="p-4 bg-white rounded-[16px] border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
                 >
-                  <div className="flex-shrink-0 mb-4">
+                  <div className="flex-shrink-0 mb-2">
                     {tool.icon}
                   </div>
                   <span className="text-sm font-medium text-gray-700">

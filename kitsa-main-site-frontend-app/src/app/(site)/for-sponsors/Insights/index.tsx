@@ -10,7 +10,7 @@ const InsightsByNumbers = () => {
   const expertiseCards = [
     {
       imgSrc: <Hospital size={36} color={"#3B82F6"} />,
-      title: "150,000+",
+      title: "100,000+",
       description: "Clinical Trial Sites",
     },
     {
@@ -20,7 +20,7 @@ const InsightsByNumbers = () => {
     },
     {
       imgSrc: <BriefcaseBusiness size={36} color={"#3B82F6"} />,
-      title: "100+",
+      title: "50+",
       description: "Total Trials Recruited",
     },
     {
