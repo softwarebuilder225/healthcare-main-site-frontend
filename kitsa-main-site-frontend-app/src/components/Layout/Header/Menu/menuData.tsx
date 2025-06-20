@@ -49,12 +49,12 @@ export const siteFinderHeaderMenuData: HeaderItem[] = [
     id: "site-agent",
     path: "/site-agent",
   },
-  {
-    label: "Protocol Agent",
-    href: "/protocol-agent",
-    id: "protocol-agent",
-    path: "/protocol-agent",
-  },
+  // {
+  //   label: "Protocol Agent",
+  //   href: "/protocol-agent",
+  //   id: "protocol-agent",
+  //   path: "/protocol-agent",
+  // },
 ];
 
 export const headerAuthMenuData: HeaderItem[] = [
@@ -70,12 +70,12 @@ export const headerAuthMenuData: HeaderItem[] = [
     id: "site-agent",
     path: "/site-agent",
   },
-  {
-    label: "Protocol Agent",
-    href: "/protocol-agent",
-    id: "protocol-agent",
-    path: "/protocol-agent",
-  },
+  // {
+  //   label: "Protocol Agent",
+  //   href: "/protocol-agent",
+  //   id: "protocol-agent",
+  //   path: "/protocol-agent",
+  // },
   {
     label: "Account Settings",
     href: "/account-settings",

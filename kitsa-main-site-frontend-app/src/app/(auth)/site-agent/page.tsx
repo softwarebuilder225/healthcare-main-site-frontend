@@ -213,7 +213,7 @@ export default function SiteAgentPage() {
                 "The strategy includes site recommendations, diversity metrics, and recruitment strategies specifically designed to enhance African American participation.",
                 {
                   type: "document",
-                  fileName: "ITI-1284 - Site Selection Strategy Document.docx",
+                  fileName: "KT00021 - Site Selection Strategy Document.docx",
                   fileSize: "2.4 MB",
                 },
               ],
@@ -319,10 +319,10 @@ export default function SiteAgentPage() {
   };
 
   const handleDownloadDocument = () => {
-    // Download the actual docx file from public/data/ITI-1284 - Site Selection Strategy Document.docx
+    // Download the actual docx file from public/data/KT00021 - Site Selection Strategy Document.docx
     const element = document.createElement("a");
-    element.href = "/data/ITI-1284 - Site Selection Strategy Document.docx";
-    element.download = "ITI-1284 - Site Selection Strategy Document.docx";
+    element.href = "/data/KT00021 - Site Selection Strategy Document.docx";
+    element.download = "KT00021 - Site Selection Strategy Document.docx";
     document.body.appendChild(element);
     element.click();
     document.body.removeChild(element);

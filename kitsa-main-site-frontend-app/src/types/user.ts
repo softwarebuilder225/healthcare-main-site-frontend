@@ -62,3 +62,23 @@ export interface ChangePasswordResponse {
   message?: string;
   [key: string]: any; // Allow for other response properties
 }
+
+
+export interface GetUserData {
+  user_id: string;
+}
+
+
+export interface UpdateUserData {
+  user_id: string;
+  email: string;
+  name: string;
+
+  phone_primary: string;
+  address_line1: string;
+  address_line2: string;
+  city: string;
+  state: string;
+  postal_code: string;
+  country: string;
+}
