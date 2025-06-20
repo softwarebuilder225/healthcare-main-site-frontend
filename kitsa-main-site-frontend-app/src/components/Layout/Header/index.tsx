@@ -32,6 +32,7 @@ const AUTHORIZED_DEMO_EMAILS = [
   "ajay@nyamati.org",
   "ajay.nyamati@gmail.com",
   "fulai@kitsa.ai",
+  "devm1023@gmail.com",
 ];
 
 // Custom Hooks
