@@ -56,6 +56,7 @@ export interface OptimizedMapboxProps extends Omit<MapboxProps, 'onLoadingStateC
   onLoadingStateChange: (isLoading: boolean, type?: "initial" | "search" | "filter" | "area", message?: string) => void;
   onMapLoaded: React.Dispatch<React.SetStateAction<boolean>>;
   onLayerControlsChange: (controls: any) => void;
+  saveMapBounds: (mapRef: any) => void;
   selectedCancerType?: string;
 }
 
@@ -173,13 +174,13 @@ export interface DataField {
   value: any;
   moe: any | null;
   type:
-    | "percentage"
-    | "rate"
-    | "years"
-    | "money"
-    | "number"
-    | "text"
-    | "percentile";
+  | "percentage"
+  | "rate"
+  | "years"
+  | "money"
+  | "number"
+  | "text"
+  | "percentile";
   percentile?: number; // Percentile from map layer
   scalingMethod?: string; // The scaling method used for this field
   normalized?: boolean;
