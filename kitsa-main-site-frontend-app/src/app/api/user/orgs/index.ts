@@ -6,21 +6,6 @@ const GetUserOrgsSchema = Yup.object().shape({
   user_id: Yup.string().required(),
 });
 
-const UpdateUserDataSchema = Yup.object().shape({
-  user_id: Yup.string().required(),
-  email: Yup.string().required(),
-  name: Yup.string().required(),
-
-  phone_primary: Yup.string(),
-  address_line1: Yup.string(),
-  address_line2: Yup.string(),
-  city: Yup.string(),
-  state: Yup.string(),
-  postal_code: Yup.string(),
-  country: Yup.string(),
-});
-
-
 export const getUserOrgs = async (data: GetUserData) => {
   try {
     await GetUserOrgsSchema.validate(data);
