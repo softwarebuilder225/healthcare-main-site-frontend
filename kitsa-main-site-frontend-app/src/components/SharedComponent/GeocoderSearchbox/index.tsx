@@ -153,7 +153,12 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
     const [lng, lat] = result.geometry.coordinates;
     if (lng && lat) {
       if (pathname === "/") {
-        router.push(`/s?lng=${lng}&lat=${lat}&zoom=8`);
+        const storedCoords = { lng, lat, zoom: 8 };
+        localStorage.setItem(
+          "pending-map-location",
+          JSON.stringify(storedCoords)
+        );
+        router.push(`/s`);
         return;
       } else {
         window.dispatchEvent(
@@ -269,7 +274,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
         />
 
         {/* Icons */}
-        <div className="absolute inset-y-0 right-0 flex items-center pr-4 z-10">
+        <div className="absolute inset-y-0 right-0 flex items-center pr-2 z-10">
           {isLoading && (
             <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2" />
           )}

@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useState, useCallback, useMemo } from "react";
 import mapboxgl from "mapbox-gl";
-import { LoaderCircle, Search } from 'lucide-react';
+import { LoaderCircle, Search } from "lucide-react";
 
 // project imports
 import { OptimizedMapboxProps, Feature } from "@/types/sites/site-finder";
@@ -26,7 +26,7 @@ const Mapbox = ({
   onLayerControlsChange,
   selectedCancerType,
   fetchFilterMetadata,
-  saveMapBounds
+  saveMapBounds,
 }: OptimizedMapboxProps) => {
   const { user, token } = useAuth();
   const customLayers = useCustomLayers();
@@ -148,8 +148,9 @@ const Mapbox = ({
 
       // Add query parameters to endpoint
       if (queryParams.length > 0) {
-        tileEndpoint = `${tileEndpoint}${tileEndpoint.includes("?") ? "&" : "?"
-          }${queryParams.join("&")}`;
+        tileEndpoint = `${tileEndpoint}${
+          tileEndpoint.includes("?") ? "&" : "?"
+        }${queryParams.join("&")}`;
       }
 
       // Only reload if different URL or forced refresh
@@ -170,8 +171,8 @@ const Mapbox = ({
       const message = searchQuery
         ? `Searching for "${searchQuery}"...`
         : loadingSource === "area"
-          ? "Searching this map area..."
-          : "Loading site data...";
+        ? "Searching this map area..."
+        : "Loading site data...";
 
       onLoadingStateChange(true, loadingType, message);
       mapStateRef.current.lastLoadTime = Date.now();
@@ -537,29 +538,17 @@ const Mapbox = ({
   // Handle pending location from session storage
   useEffect(() => {
     if (mapRef.current) {
-      const pendingLocationStr = sessionStorage.getItem("pending-map-location");
+      const pendingLocationStr = localStorage.getItem("pending-map-location");
       if (pendingLocationStr) {
         try {
           const pendingLocation = JSON.parse(pendingLocationStr);
-          sessionStorage.removeItem("pending-map-location");
+          localStorage.removeItem("pending-map-location");
           window.dispatchEvent(
             new CustomEvent("set-map-location", { detail: pendingLocation })
           );
         } catch (error) {
           console.error("Error processing stored map location:", error);
         }
-      }
-
-      // Check URL parameters
-      const url = new URL(window.location.href);
-      const lng = url.searchParams.get("lng");
-      const lat = url.searchParams.get("lat");
-      if (lng && lat) {
-        window.dispatchEvent(
-          new CustomEvent("set-map-location", {
-            detail: { lng: parseFloat(lng), lat: parseFloat(lat), zoom: 8 },
-          })
-        );
       }
     }
   }, []);
@@ -591,25 +580,25 @@ const Mapbox = ({
       {/* Search this area button */}
       {(showSearchAreaButton ||
         (loadingState.isLoading && loadingState.type === "area")) && (
-          <button
-            onClick={loadingState.isLoading ? undefined : handleSearchArea}
-            disabled={loadingState.isLoading}
-            className="absolute top-6 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
+        <button
+          onClick={loadingState.isLoading ? undefined : handleSearchArea}
+          disabled={loadingState.isLoading}
+          className="absolute top-6 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
             px-4 py-2 rounded-full shadow-lg z-10 flex items-center space-x-2
             transition-all duration-400 ease-in-out opacity-100 scale-100"
-          >
-            {loadingState.isLoading && loadingState.type === "area" ? (
-              <LoaderCircle className="animate-spin h-4 w-4 text-blue-500" />
-            ) : (
-              <Search className="h-4 w-4 text-blue-500" />
-            )}
-            <span className="text-sm font-medium">
-              {loadingState.isLoading && loadingState.type === "area"
-                ? "Searching..."
-                : "Search this area"}
-            </span>
-          </button>
-        )}
+        >
+          {loadingState.isLoading && loadingState.type === "area" ? (
+            <LoaderCircle className="animate-spin h-4 w-4 text-blue-500" />
+          ) : (
+            <Search className="h-4 w-4 text-blue-500" />
+          )}
+          <span className="text-sm font-medium">
+            {loadingState.isLoading && loadingState.type === "area"
+              ? "Searching..."
+              : "Search this area"}
+          </span>
+        </button>
+      )}
     </div>
   );
 };
