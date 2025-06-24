@@ -594,7 +594,7 @@ const FilterMenu = ({
             <div
               className="hidden md:block relative"
               style={{
-                width: "244px",
+                width: "300px",
                 overflow: "visible",
                 zIndex: 20,
               }}

@@ -206,11 +206,27 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
     inputRef.current?.focus();
   };
 
+  // Helper function to extract city name from full_address for postcode results
+  const extractCityFromFullAddress = (
+    fullAddress: string,
+    zipcode: string
+  ): string => {
+    // Remove the zipcode from the full_address
+    let addressWithoutZip = fullAddress.replace(zipcode, "").trim();
+
+    // Remove leading/trailing commas and spaces
+    addressWithoutZip = addressWithoutZip.replace(/^[,,\s]+|[,,\s]+$/g, "");
+
+    // Split by comma and take the first part (city)
+    const parts = addressWithoutZip.split(",").map((part) => part.trim());
+    return parts[0] || fullAddress; // Fallback to full_address if extraction fails
+  };
+
   return (
     <div
       ref={containerRef}
       className={`relative geocoder-container ${
-        className ? ` ${className}` : "w-[244px]"
+        className ? ` ${className}` : "w-[300px]"
       }`}
     >
       <style jsx>{`
@@ -295,10 +311,15 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
             >
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-gray-900 truncate">
-                  {result.properties.name}
+                  {result.properties.feature_type === "postcode"
+                    ? extractCityFromFullAddress(
+                        result.properties.full_address,
+                        result.properties.name
+                      )
+                    : result.properties.name}
                 </div>
-                <div className="text-sm text-gray-500 truncate">
-                  {result.properties.place_formatted}
+                <div className="text-xs text-gray-500 break-words leading-tight">
+                  {result.properties.full_address}
                 </div>
               </div>
             </div>

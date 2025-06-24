@@ -1,4 +1,3 @@
-
 import { useCallback } from "react";
 import { headerMenuData } from "./menuData";
 import MobileHeaderLink from "../Navigation/MobileHeaderLink";
@@ -13,7 +12,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
   isAuthenticated,
   filteredHeaderAuthMenuData,
   onSignIn,
-  onLogout
+  onLogout,
 }) => {
   const closeMenu = useCallback(() => setNavbarOpen(false), [setNavbarOpen]);
 
@@ -25,8 +24,9 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
 
       <div
         ref={mobileMenuRef}
-        className={`lg:hidden fixed top-0 right-0 w-full bg-darkmode shadow-lg transform transition-transform duration-300 max-w-xs ${navbarOpen ? "translate-x-0" : "translate-x-full"
-          } z-50 bg-white pb-2 overflow-y-auto`}
+        className={`lg:hidden fixed top-0 right-0 w-full bg-darkmode shadow-lg transform transition-transform duration-300 max-w-xs ${
+          navbarOpen ? "translate-x-0" : "translate-x-full"
+        } z-50 bg-white pb-2 overflow-y-auto`}
         style={{ maxHeight: "80vh" }}
       >
         <div className="flex justify-between items-center p-4 border-b">
@@ -55,20 +55,19 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
 
         <nav className="flex flex-col items-start p-4">
           {headerMenuData.map((item: HeaderItem, index: number) => (
-            <MobileHeaderLink
-              key={index}
-              item={item}
-              closeMenu={closeMenu}
-            />
+            <MobileHeaderLink key={index} item={item} closeMenu={closeMenu} />
           ))}
 
-          {isAuthenticated && filteredHeaderAuthMenuData.map((item: HeaderItem, index: number) => (
-            <MobileHeaderLink
-              key={index}
-              item={item}
-              closeMenu={closeMenu}
-            />
-          ))}
+          {isAuthenticated &&
+            filteredHeaderAuthMenuData.map(
+              (item: HeaderItem, index: number) => (
+                <MobileHeaderLink
+                  key={index}
+                  item={item}
+                  closeMenu={closeMenu}
+                />
+              )
+            )}
 
           <div className="mt-4 px-3 w-full">
             <button
@@ -91,13 +90,15 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
   );
 };
 
-export const MobileGeoSearch: React.FC<MobileGeoSearchProps> = ({ isSiteFinder }) => {
+export const MobileGeoSearch: React.FC<MobileGeoSearchProps> = ({
+  isSiteFinder,
+}) => {
   if (!isSiteFinder) return null;
 
   return (
     <div
       className="block md:hidden relative"
-      style={{ width: "244px", overflow: "visible", zIndex: 20 }}
+      style={{ width: "300px", overflow: "visible", zIndex: 20 }}
     >
       <GeocoderSearchbox
         style={{

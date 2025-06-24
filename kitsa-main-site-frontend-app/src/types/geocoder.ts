@@ -54,7 +54,8 @@ export interface Properties {
     | "neighborhood"
     | "district"
     | "region"
-    | "country";
+    | "country"
+    | "postcode";
   full_address: string;
   name: string;
   name_preferred: string;
