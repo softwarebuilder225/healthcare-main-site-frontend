@@ -263,7 +263,7 @@ const FilterMenu = ({
     (view: "map" | "list") => {
       // Check if we're already in the target view
       const targetPrefix = view === "map" ? "/s" : "/l";
-      if (pathname.startsWith(targetPrefix)) {
+      if (pathname?.startsWith(targetPrefix)) {
         // Already in the target view, don't navigate
         return;
       }
