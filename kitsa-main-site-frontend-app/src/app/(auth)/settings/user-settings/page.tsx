@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   MailOutlined,
   PhoneOutlined,
@@ -42,13 +42,15 @@ const personalInfoSchema = Yup.object({
     .required("Email is required"),
   phone_primary: Yup.string()
     .matches(/^\d*$/, "Phone must be numbers only")
-    .required("Phone is required"),
-  address_line1: Yup.string().required(""),
-  address_line2: Yup.string().required(""),
-  city: Yup.string().required(""),
-  state: Yup.string().required(""),
-  postal_code: Yup.string().required(""),
-  country: Yup.string().required(""),
+    .optional()
+    .nullable()
+    .default(null),
+  address_line1: Yup.string().optional().nullable().default(null),
+  address_line2: Yup.string().optional().nullable().default(null),
+  city: Yup.string().optional().nullable().default(null),
+  state: Yup.string().optional().nullable().default(null),
+  postal_code: Yup.string().optional().nullable().default(null),
+  country: Yup.string().optional().nullable().default(null),
 });
 
 type PersonalInfoFormValues = Yup.InferType<typeof personalInfoSchema>;
@@ -67,6 +69,9 @@ export default function UserSettingsPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isPasswordUpdating, setIsPasswordUpdating] = useState(false);
 
+  // Track if we've already fetched the user profile to prevent duplicate calls
+  const hasFetchedProfile = useRef(false);
+
   // react-hook-form for personal info
   const {
     register,
@@ -77,8 +82,8 @@ export default function UserSettingsPage() {
   } = useForm<PersonalInfoFormValues>({
     resolver: yupResolver(personalInfoSchema),
     defaultValues: {
-      name: profile.name ?? "",
-      email: profile.email ?? "",
+      name: profile.name ?? user?.name ?? "",
+      email: profile.email ?? user?.email,
       phone_primary: profile.phone_primary ?? "",
       address_line1: profile.address_line1 ?? "",
       address_line2: profile.address_line2 ?? "",
@@ -89,27 +94,41 @@ export default function UserSettingsPage() {
     },
   });
 
+  // Optimized effect - only depends on user.id and tracks if already fetched
   useEffect(() => {
     const fetchData = async () => {
-      setLoading(true);
-      try {
-        await fetchUser();
-      } catch (error) {
-        console.log("Error initializing data: " + error);
-      } finally {
+      // Only fetch if we have a user ID and haven't fetched before
+      if (user?.id && !hasFetchedProfile.current) {
+        setLoading(true);
+        hasFetchedProfile.current = true; // Mark as fetched to prevent duplicate calls
+
+        try {
+          await fetchUser();
+        } catch (error) {
+          console.log("Error initializing data: " + error);
+          hasFetchedProfile.current = false; // Reset on error to allow retry
+        } finally {
+          setLoading(false);
+        }
+      } else if (!user?.id) {
+        // Reset if user is logged out
+        hasFetchedProfile.current = false;
+        setProfile(initialProfile);
         setLoading(false);
       }
     };
+
     fetchData();
-  }, [user]);
+  }, [user?.id]); // Only depend on user ID, not the entire user object
 
   const fetchUser = async () => {
     if (user?.id) {
       try {
         const responseData = await getUserProfile({ user_id: user?.id });
-        setProfile(responseData);
+        setProfile({ ...user, ...responseData });
       } catch (err: any) {
         toast.error(err?.message || "Failed to fetch user");
+        throw err; // Re-throw to handle in the calling effect
       }
     }
   };
@@ -174,15 +193,20 @@ export default function UserSettingsPage() {
           user_id: user?.id,
           name: data.name,
           email: data.email,
-          phone_primary: data.phone_primary,
-          address_line1: data.address_line1,
-          address_line2: data.address_line2,
-          city: data.city,
-          state: data.state,
-          postal_code: data.postal_code,
-          country: data.country,
+          phone_primary: data.phone_primary || "",
+          address_line1: data.address_line1 || "",
+          address_line2: data.address_line2 || "",
+          city: data.city || "",
+          state: data.state || "",
+          postal_code: data.postal_code || "",
+          country: data.country || "",
         });
-        setProfile((prev) => ({ ...prev, ...data }));
+        setProfile((prev) => ({
+          ...prev,
+          ...Object.fromEntries(
+            Object.entries(data).map(([key, value]) => [key, value ?? ""])
+          )
+        }));
         setEditMode(false);
         setShowAddress(false);
         toast.success("Profile updated successfully");
@@ -203,6 +227,10 @@ export default function UserSettingsPage() {
           new_password: newPassword,
         });
         toast.success("Password updated successfully");
+        // Clear password fields after successful update
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
       } catch (err: any) {
         toast.error(err?.message || "Failed to update password");
       } finally {
@@ -213,8 +241,8 @@ export default function UserSettingsPage() {
 
   // Address info section
   const AddressInfo = editMode ? (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-      <div className="col-span-2 flex flex-col gap-2">
+    <div className="grid grid-cols-1 gap-4 mt-4">
+      <div className="flex flex-col gap-4">
         <TextField
           label="Address Line 1"
           fullWidth
@@ -226,19 +254,21 @@ export default function UserSettingsPage() {
           {...register("address_line2")}
         />
       </div>
-      <TextField label="City" fullWidth {...register("city")} />
-      <TextField label="State" fullWidth {...register("state")} />
-      <TextField label="Postal Code" fullWidth {...register("postal_code")} />
-      <TextField label="Country" fullWidth {...register("country")} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <TextField label="City" fullWidth {...register("city")} />
+        <TextField label="State" fullWidth {...register("state")} />
+        <TextField label="Postal Code" fullWidth {...register("postal_code")} />
+        <TextField label="Country" fullWidth {...register("country")} />
+      </div>
     </div>
   ) : (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-      <div className="col-span-2 flex flex-col gap-2">
+    <div className="grid grid-cols-1 gap-4 mt-4">
+      <div className="flex flex-col gap-4">
         <div>
           <span className="block text-xs text-gray-500 font-medium mb-1">
             Address Line 1
           </span>
-          <span className="block text-md font-medium text-link-300">
+          <span className="block text-sm sm:text-md font-medium text-link-300 break-words">
             {profile.address_line1 || "_"}
           </span>
         </div>
@@ -246,42 +276,44 @@ export default function UserSettingsPage() {
           <span className="block text-xs text-gray-500 font-medium mb-1">
             Address Line 2
           </span>
-          <span className="block text-md font-medium text-link-300">
+          <span className="block text-sm sm:text-md font-medium text-link-300 break-words">
             {profile.address_line2 || "_"}
           </span>
         </div>
       </div>
-      <div>
-        <span className="block text-xs text-gray-500 font-medium mb-1">
-          City
-        </span>
-        <span className="block text-md font-medium text-link-300">
-          {profile.city || "_"}
-        </span>
-      </div>
-      <div>
-        <span className="block text-xs text-gray-500 font-medium mb-1">
-          State
-        </span>
-        <span className="block text-md font-medium text-link-300">
-          {profile.state || "_"}
-        </span>
-      </div>
-      <div>
-        <span className="block text-xs text-gray-500 font-medium mb-1">
-          Zip code
-        </span>
-        <span className="block text-md font-medium text-link-300">
-          {profile.postal_code || "_"}
-        </span>
-      </div>
-      <div>
-        <span className="block text-xs text-gray-500 font-medium mb-1">
-          Country
-        </span>
-        <span className="block text-md font-medium text-link-300">
-          {profile.country || "_"}
-        </span>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <span className="block text-xs text-gray-500 font-medium mb-1">
+            City
+          </span>
+          <span className="block text-sm sm:text-md font-medium text-link-300">
+            {profile.city || "_"}
+          </span>
+        </div>
+        <div>
+          <span className="block text-xs text-gray-500 font-medium mb-1">
+            State
+          </span>
+          <span className="block text-sm sm:text-md font-medium text-link-300">
+            {profile.state || "_"}
+          </span>
+        </div>
+        <div>
+          <span className="block text-xs text-gray-500 font-medium mb-1">
+            Zip code
+          </span>
+          <span className="block text-sm sm:text-md font-medium text-link-300">
+            {profile.postal_code || "_"}
+          </span>
+        </div>
+        <div>
+          <span className="block text-xs text-gray-500 font-medium mb-1">
+            Country
+          </span>
+          <span className="block text-sm sm:text-md font-medium text-link-300">
+            {profile.country || "_"}
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -308,30 +340,34 @@ export default function UserSettingsPage() {
     );
   }
 
+  console.log('HHHHHHHHHHHHHHHHH', profile, user)
+
   return (
-    <div className="flex flex-col md:flex-row md:items-start gap-6">
+    <div className="flex flex-col lg:flex-row lg:items-start gap-4 sm:gap-6 p-4 sm:p-0">
       {/* Profile Card */}
       <MainCard
-        className="flex flex-col items-center w-full md:w-1/3 p-8"
+        className="flex flex-col items-center w-full lg:w-1/3 p-4 sm:p-6 lg:p-8"
         border={true}
       >
         <img
-          src="/avatar.png"
+          src={`${user?.image || "/images/profile.png"}`}
           alt="Profile"
-          className="w-20 h-20 rounded-full object-cover mb-3"
+          className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover mb-3"
         />
-        <div className="text-2xl font-semibold">{profile.name}</div>
-        <div className="flex flex-col gap-4 w-full mb-6">
+        <div className="text-lg sm:text-xl lg:text-2xl font-semibold text-center mb-4">
+          {profile.name}
+        </div>
+        <div className="flex flex-col gap-3 sm:gap-4 w-full mb-4 sm:mb-6">
           {/* Email */}
-          {profile.email && (
+          {user?.email && (
             <div className="flex items-start gap-3 text-gray-700">
-              <span className="bg-blue-50 rounded-[8px] w-[38px] h-[38px] flex items-center justify-center">
-                <MailOutlined className="text-lg text-blue-500" />
+              <span className="bg-blue-50 rounded-[8px] w-[32px] h-[32px] sm:w-[38px] sm:h-[38px] flex items-center justify-center flex-shrink-0">
+                <MailOutlined className="text-sm sm:text-lg text-blue-500" />
               </span>
-              <div className="flex flex-col">
+              <div className="flex flex-col min-w-0 flex-1">
                 <span className="text-xs text-gray-500 font-medium">Email</span>
-                <span className="text-sm font-medium text-link-300 break-all">
-                  {profile.email}
+                <span className="text-xs sm:text-sm font-medium text-link-300 break-all">
+                  {user.email}
                 </span>
               </div>
             </div>
@@ -339,12 +375,12 @@ export default function UserSettingsPage() {
           {/* Phone */}
           {profile.phone_primary && (
             <div className="flex items-start gap-3 text-gray-700">
-              <span className="bg-blue-50 rounded-[8px] w-[38px] h-[38px] flex items-center justify-center">
-                <PhoneOutlined className="text-lg text-blue-500" />
+              <span className="bg-blue-50 rounded-[8px] w-[32px] h-[32px] sm:w-[38px] sm:h-[38px] flex items-center justify-center flex-shrink-0">
+                <PhoneOutlined className="text-sm sm:text-lg text-blue-500" />
               </span>
-              <div className="flex flex-col">
+              <div className="flex flex-col min-w-0 flex-1">
                 <span className="text-xs text-gray-500 font-medium">Phone</span>
-                <span className="text-sm font-medium text-link-300">
+                <span className="text-xs sm:text-sm font-medium text-link-300">
                   {profile.phone_primary}
                 </span>
               </div>
@@ -353,14 +389,14 @@ export default function UserSettingsPage() {
           {/* Location */}
           {profile.city && profile.state && profile.country && (
             <div className="flex items-start gap-3 text-gray-700">
-              <span className="bg-blue-50 rounded-[8px] w-[38px] h-[38px] flex items-center justify-center">
-                <EnvironmentOutlined className="text-lg text-blue-500" />
+              <span className="bg-blue-50 rounded-[8px] w-[32px] h-[32px] sm:w-[38px] sm:h-[38px] flex items-center justify-center flex-shrink-0">
+                <EnvironmentOutlined className="text-sm sm:text-lg text-blue-500" />
               </span>
-              <div className="flex flex-col">
+              <div className="flex flex-col min-w-0 flex-1">
                 <span className="text-xs text-gray-500 font-medium">
                   Location
                 </span>
-                <span className="text-sm font-medium text-link-300">
+                <span className="text-xs sm:text-sm font-medium text-link-300">
                   {profile.city}, {profile.state}, {profile.country}
                 </span>
               </div>
@@ -372,18 +408,19 @@ export default function UserSettingsPage() {
           variant="tertiary"
           size="large"
           onClick={editMode ? handleCancelEdit : handleEditToggle}
+          className="w-full sm:w-auto"
         />
       </MainCard>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col gap-6">
+      <div className="flex-1 flex flex-col gap-4 sm:gap-6">
         {/* Personal Info */}
-        <MainCard className="p-8" border={true}>
-          <div className="text-lg font-semibold mb-6">Personal Information</div>
+        <MainCard className="p-4 sm:p-6 lg:p-8" border={true}>
+          <div className="text-base sm:text-lg font-semibold mb-4 sm:mb-6">Personal Information</div>
           <form onSubmit={handleSubmit(handleSavePersonalInfo)}>
             {editMode ? (
               <>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                   <TextField
                     label="Display Name"
                     fullWidth
@@ -399,17 +436,19 @@ export default function UserSettingsPage() {
                     disabled
                     {...register("email")}
                   />
-                  <TextField
-                    label="Phone"
-                    fullWidth
-                    type="tel"
-                    error={!!errors.phone_primary}
-                    helperText={errors.phone_primary?.message}
-                    {...register("phone_primary")}
-                  />
+                  <div className="sm:col-span-2">
+                    <TextField
+                      label="Phone"
+                      fullWidth
+                      type="tel"
+                      error={!!errors.phone_primary}
+                      helperText={errors.phone_primary?.message}
+                      {...register("phone_primary")}
+                    />
+                  </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-                  <div className="col-span-2 flex flex-col gap-2">
+                <div className="grid grid-cols-1 gap-4 mt-4">
+                  <div className="flex flex-col gap-4">
                     <TextField
                       label="Address Line 1"
                       fullWidth
@@ -421,29 +460,31 @@ export default function UserSettingsPage() {
                       {...register("address_line2")}
                     />
                   </div>
-                  <TextField label="City" fullWidth {...register("city")} />
-                  <TextField label="State" fullWidth {...register("state")} />
-                  <TextField
-                    label="Postal Code"
-                    fullWidth
-                    {...register("postal_code")}
-                  />
-                  <TextField
-                    label="Country"
-                    fullWidth
-                    {...register("country")}
-                    placeholder="e.g., USA, CAN, GBR"
-                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <TextField label="City" fullWidth {...register("city")} />
+                    <TextField label="State" fullWidth {...register("state")} />
+                    <TextField
+                      label="Postal Code"
+                      fullWidth
+                      {...register("postal_code")}
+                    />
+                    <TextField
+                      label="Country"
+                      fullWidth
+                      {...register("country")}
+                      placeholder="e.g., USA, CAN, GBR"
+                    />
+                  </div>
                 </div>
               </>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="col-span-2 flex flex-row gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <div className="sm:col-span-2">
                   <div>
                     <span className="block text-xs text-gray-500 font-medium mb-1">
                       Display Name
                     </span>
-                    <span className="block text-md font-medium text-link-300">
+                    <span className="block text-sm sm:text-md font-medium text-link-300">
                       {profile.name || "_"}
                     </span>
                   </div>
@@ -452,7 +493,7 @@ export default function UserSettingsPage() {
                   <span className="block text-xs text-gray-500 font-medium mb-1">
                     Email
                   </span>
-                  <span className="block text-md font-medium text-link-300 break-all">
+                  <span className="block text-sm sm:text-md font-medium text-link-300 break-all">
                     {profile.email || "_"}
                   </span>
                 </div>
@@ -460,7 +501,7 @@ export default function UserSettingsPage() {
                   <span className="block text-xs text-gray-500 font-medium mb-1">
                     Phone
                   </span>
-                  <span className="block text-md font-medium text-link-300">
+                  <span className="block text-sm sm:text-md font-medium text-link-300">
                     {profile.phone_primary || "_"}
                   </span>
                 </div>
@@ -470,7 +511,7 @@ export default function UserSettingsPage() {
             <div className="mt-6">
               <button
                 type="button"
-                className="flex items-center gap-2 text-base font-medium text-[#212121]"
+                className="flex items-center gap-2 text-sm sm:text-base font-medium text-[#212121] min-h-[44px] w-full justify-start"
                 onClick={() => setShowAddress((v) => !v)}
                 tabIndex={-1}
                 disabled={editMode}
@@ -488,13 +529,14 @@ export default function UserSettingsPage() {
               )}
             </div>
             {editMode && (
-              <div className="flex justify-end gap-3 mt-8">
+              <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6 sm:mt-8">
                 <Button
                   title="Cancel"
                   variant="tertiary"
                   size="large"
                   type="button"
                   onClick={handleCancelEdit}
+                  className="w-full sm:w-auto order-2 sm:order-1"
                 />
                 <Button
                   title="Save"
@@ -502,6 +544,7 @@ export default function UserSettingsPage() {
                   size="large"
                   type="submit"
                   disabled={!isDirty}
+                  className="w-full sm:w-auto order-1 sm:order-2"
                   endIcon={
                     isProfileUpdating ? (
                       <Spin size="small" color="white" />
@@ -514,9 +557,9 @@ export default function UserSettingsPage() {
         </MainCard>
 
         {/* Change Password */}
-        <MainCard className="p-8" border={true}>
-          <div className="text-lg font-semibold mb-6">Change Password</div>
-          <div className="flex flex-row gap-4">
+        <MainCard className="p-4 sm:p-6 lg:p-8" border={true}>
+          <div className="text-base sm:text-lg font-semibold mb-4 sm:mb-6">Change Password</div>
+          <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
             <div className="flex flex-col w-full gap-4">
               <TextField
                 label="Current Password"
@@ -543,71 +586,72 @@ export default function UserSettingsPage() {
                 onChange={(e) => setConfirmPassword(e.target.value)}
               />
             </div>
-            <div className="flex flex-col w-full">
+            <div className="flex flex-col w-full lg:max-w-sm">
               <div className="bg-gray-50 rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-gray-600 w-full">
-                <div className="font-medium mb-2 text-link-400">
+                <div className="font-medium mb-3 text-link-400 text-sm">
                   Password Requirements
                 </div>
                 <ul className="space-y-3">
                   <li className="flex items-center gap-2">
                     {passwordLength ? (
-                      <CheckOutlined className="text-[#475569]" />
+                      <CheckOutlined className="text-[#475569] flex-shrink-0" />
                     ) : (
-                      <CloseOutlined className="text-red-500" />
+                      <CloseOutlined className="text-red-500 flex-shrink-0" />
                     )}
-                    At least 8 characters
+                    <span className="text-xs">At least 8 characters</span>
                   </li>
                   <li className="flex items-center gap-2">
                     {hasLowercase ? (
-                      <CheckOutlined className="text-[#475569]" />
+                      <CheckOutlined className="text-[#475569] flex-shrink-0" />
                     ) : (
-                      <CloseOutlined className="text-red-500" />
+                      <CloseOutlined className="text-red-500 flex-shrink-0" />
                     )}
-                    One lowercase letter
+                    <span className="text-xs">One lowercase letter</span>
                   </li>
                   <li className="flex items-center gap-2">
                     {hasUppercase ? (
-                      <CheckOutlined className="text-[#475569]" />
+                      <CheckOutlined className="text-[#475569] flex-shrink-0" />
                     ) : (
-                      <CloseOutlined className="text-red-500" />
+                      <CloseOutlined className="text-red-500 flex-shrink-0" />
                     )}
-                    One uppercase letter
+                    <span className="text-xs">One uppercase letter</span>
                   </li>
                   <li className="flex items-center gap-2">
                     {hasNumber ? (
-                      <CheckOutlined className="text-[#475569]" />
+                      <CheckOutlined className="text-[#475569] flex-shrink-0" />
                     ) : (
-                      <CloseOutlined className="text-red-500" />
+                      <CloseOutlined className="text-red-500 flex-shrink-0" />
                     )}
-                    One number
+                    <span className="text-xs">One number</span>
                   </li>
                   <li className="flex items-center gap-2">
                     {hasSpecial ? (
-                      <CheckOutlined className="text-[#475569]" />
+                      <CheckOutlined className="text-[#475569] flex-shrink-0" />
                     ) : (
-                      <CloseOutlined className="text-red-500" />
+                      <CloseOutlined className="text-red-500 flex-shrink-0" />
                     )}
-                    One special character (e.g. ! @ # $ %)
+                    <span className="text-xs">One special character (e.g. ! @ # $ %)</span>
                   </li>
                   <li className="flex items-center gap-2">
                     {passwordsMatch ? (
-                      <CheckOutlined className="text-[#475569]" />
+                      <CheckOutlined className="text-[#475569] flex-shrink-0" />
                     ) : (
-                      <CloseOutlined className="text-red-500" />
+                      <CloseOutlined className="text-red-500 flex-shrink-0" />
                     )}
-                    Passwords match
+                    <span className="text-xs">Passwords match</span>
                   </li>
                 </ul>
               </div>
             </div>
           </div>
-          <div className="flex gap-3 mt-4 justify-end">
+          <div className="flex justify-end mt-4 sm:mt-6">
             <Button
               title="Update Password"
               variant="secondary"
               size="large"
               onClick={handleUpdatePassword}
               disabled={!allRequirementsMet || isPasswordUpdating}
+              className="w-full sm:w-auto"
               endIcon={
                 isPasswordUpdating ? (
                   <Spin size="small" color="white" />

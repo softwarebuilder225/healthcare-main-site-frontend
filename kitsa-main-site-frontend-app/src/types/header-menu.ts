@@ -1,3 +1,5 @@
+import { User, UserOrg } from "./auth";
+
 export type SubmenuItem = {
   label: string;
   href: string;
@@ -19,7 +21,12 @@ export interface AccountDropdownProps {
   onSignIn: () => void;
   onLogout: () => void;
   accountMenuRef: React.RefObject<HTMLDivElement>;
-  user?: { name?: string; image?: string | null } | null;
+  user?: User;
+  activeOrganization: UserOrg | null;
+  availableOrganizations: UserOrg[];
+  handleOrganizationSelect: (orgId: string) => void;
+  showOrgSwitcher: boolean;
+  setShowOrgSwitcher: (show: boolean) => void;
 }
 
 export interface MobileMenuProps {
@@ -30,6 +37,12 @@ export interface MobileMenuProps {
   filteredHeaderAuthMenuData: HeaderItem[];
   onSignIn: () => void;
   onLogout: () => void;
+  user?: User;
+  activeOrganization: UserOrg | null;
+  availableOrganizations: UserOrg[];
+  handleOrganizationSelect: (orgId: string) => void;
+  showOrgSwitcher: boolean;
+  setShowOrgSwitcher: (show: boolean) => void;
 }
 
 export interface ModalProps {

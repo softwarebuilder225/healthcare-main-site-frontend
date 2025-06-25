@@ -77,9 +77,9 @@ export const headerAuthMenuData: HeaderItem[] = [
   //   path: "/protocol-agent",
   // },
   {
-    label: "Account Settings",
-    href: "/account-settings",
-    id: "account-settings",
-    path: "/account-settings",
+    label: "User Settings",
+    href: "/settings/user-settings",
+    id: "user-settings",
+    path: "/settings/user-settings",
   },
 ];

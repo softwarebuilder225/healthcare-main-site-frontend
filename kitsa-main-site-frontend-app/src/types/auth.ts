@@ -10,6 +10,16 @@ export interface RegisterData {
   lastName?: string;
 }
 
+export interface UserOrg {
+  id: string;
+  name: string;
+  org_type: string;
+  org_uq_id: string;
+  is_active?: boolean;
+  logo_url?: string | null;
+  role: string;
+}
+
 
 export interface User {
   id: string;
@@ -29,6 +39,8 @@ export interface User {
     userType?: string;
     image?: string | null;
   };
+  active_organization?: UserOrg | null;
+  available_organizations?: UserOrg[];
 }
 
 export interface RegisterResponse {

@@ -121,10 +121,16 @@ const FeaturedSites = () => {
       <div className="container mx-auto px-4">
         <div className="mb-10 flex justify-between items-center">
           <div>
-            <h2 className="text-h2 font-bold text-primary mb-2">
+            <h2 className="text-h2 font-bold text-primary dark:text-white text-center hidden sm:block">
               Featured Sites
             </h2>
-            <p className="text-secondary">
+            <h3 className="text-28 font-semibold text-primary dark:text-white mb-5 block sm:hidden">
+              Featured Sites
+            </h3>
+            <p className="text-body font-normal text-primary dark:text-white/50 mt-4 text-center hidden sm:block">
+              Discover top-performing research facilities in your area
+            </p>
+            <p className="text-body-sm font-normal text-primary dark:text-white/50 block sm:hidden">
               Discover top-performing research facilities in your area
             </p>
           </div>
