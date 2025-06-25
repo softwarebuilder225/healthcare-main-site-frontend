@@ -1,0 +1,100 @@
+// Define the organization type based on the actual API response
+export interface GetOrgUsersData {
+  page: number;
+  limit: number;
+}
+
+export interface GetOrgsData {
+  page: number;
+  limit: number;
+  org_uq_id?: string;
+  name?: string;
+  org_type?: string;
+}
+
+export type OrganizationData = {
+  id: number;
+  org_uq_id: string;
+  name: string;
+  org_type: string;
+  description: string | null;
+  website: string | null;
+  logo_url: string | null;
+  address: {
+    address1: string | null;
+    address2: string | null;
+    city: string | null;
+    state: string | null;
+    postal_code: string | null;
+    country: string | null;
+  };
+  contact: {
+    phone: string | null;
+    email: string | null;
+  };
+};
+
+// Form data type for the modal
+export type OrganizationFormData = {
+  name: string;
+  website: string;
+  phone: string;
+  email: string;
+  description: string;
+  address1: string;
+  address2: string;
+  city: string;
+  state: string;
+  postal_code: string;
+  country: string;
+  org_type: string;
+  user_id?: string;
+  org_uq_id: string;
+};
+
+export type OrgUserData = {
+  user_id: number;
+  name: string;
+  email: string;
+  role: string | null;
+  is_email_verified: boolean;
+  org_name: string;
+  org_id: string | number;
+};
+
+export type UpdateOrgUserData = {
+  user_id: number;
+  name: string;
+  email: string;
+  role: string | null;
+  is_email_verified: boolean;
+  org_name: string;
+  org_id: string | number;
+  // Profile fields that may come from detailed user data
+  date_of_birth?: string;
+  company_name?: string;
+  phone_primary?: string;
+  address_line1?: string;
+  address_line2?: string;
+  city?: string;
+  state?: string;
+  postal_code?: string;
+  country?: string;
+};
+
+export type AdminUpdateUserForm = {
+  name?: string;
+  date_of_birth?: string;
+  company_name?: string;
+  phone_primary?: string;
+  address_line1?: string;
+  address_line2?: string;
+  city?: string;
+  state?: string;
+  postal_code?: string;
+  country?: string;
+};
+
+export type OrgUserRoleData = {
+  role: string;
+};

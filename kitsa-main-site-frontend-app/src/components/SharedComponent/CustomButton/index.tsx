@@ -13,6 +13,7 @@ interface CustomButtonProps {
   loading?: boolean;
   /** Button type (button, submit, or reset) */
   type?: "button" | "submit" | "reset";
+  customClassName?: string;
 }
 
 interface LoaderProps {
@@ -44,6 +45,7 @@ const CustomButton: React.FC<CustomButtonProps> = ({
   color = "default",
   loading = false,
   type = "button",
+  customClassName = "",
 }) => {
   // Determine size class based on prop
   const sizeClass = size === "small" ? "h-8" : "h-10";
@@ -63,7 +65,7 @@ const CustomButton: React.FC<CustomButtonProps> = ({
       onClick={onClick}
       disabled={loading}
       type={type}
-      className={`${textClass} rounded-full flex items-center justify-center transition-all duration-500 ease-in-out ${sizeClass} ${colorClass} ${paddingClass} ${disabledClass}`}
+      className={`${customClassName} ${textClass} rounded-full flex items-center justify-center transition-all duration-500 ease-in-out ${sizeClass} ${colorClass} ${paddingClass} ${disabledClass}`}
     >
       {loading ? (
         <>

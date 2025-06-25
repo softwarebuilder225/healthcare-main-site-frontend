@@ -71,10 +71,16 @@ const BenefitsSection = () => {
     <div className="bg-[#EEF7FF] py-16">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold text-gray-900 mb-4">
+          <h2 className="text-h2 font-bold text-primary dark:text-white text-center hidden sm:block">
             How can we help you ?
           </h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+          <h3 className="text-28 font-semibold text-primary dark:text-white text-center mb-5 block sm:hidden">
+            How can we help you ?
+          </h3>
+          <p className="text-body font-normal text-primary dark:text-white/50 mt-4 text-center hidden sm:block">
+            Kitsa bridges the gap between sponsors and sites, making clinical trials more accessible.
+          </p>
+          <p className="text-body-sm font-normal text-primary dark:text-white/50 text-center block sm:hidden">
             Kitsa bridges the gap between sponsors and sites, making clinical trials more accessible.
           </p>
         </div>
@@ -82,8 +88,10 @@ const BenefitsSection = () => {
         {/* Sponsor Section */}
         <div className="mb-16">
           <div className="mb-8">
-            <h3 className="text-2xl font-semibold text-gray-900 mb-2">Sponsor</h3>
-            <p className="text-gray-600">Streamline your trial setup process</p>
+            <h3 className="text-2xl font-semibold text-gray-900 mb-2 hidden sm:block">Sponsor</h3>
+            <h3 className="text-xl font-semibold text-gray-900 mb-2 block sm:hidden">Sponsor</h3>
+            <p className="text-gray-600 hidden sm:block">Streamline your trial setup process</p>
+            <p className="text-sm text-gray-600 block sm:hidden">Streamline your trial setup process</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-20">
@@ -124,8 +132,10 @@ const BenefitsSection = () => {
         {/* Sites Section */}
         <div className="mb-12">
           <div className="mb-8">
-            <h3 className="text-2xl font-semibold text-gray-900 mb-2">Sites</h3>
-            <p className="text-gray-600">Maximize your research potential</p>
+            <h3 className="text-2xl font-semibold text-gray-900 mb-2 hidden sm:block">Sites</h3>
+            <h3 className="text-xl font-semibold text-gray-900 mb-2 block sm:hidden">Sites</h3>
+            <p className="text-gray-600 hidden sm:block">Maximize your research potential</p>
+            <p className="text-sm text-gray-600 block sm:hidden">Maximize your research potential</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-20">

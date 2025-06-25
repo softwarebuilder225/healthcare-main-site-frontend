@@ -102,9 +102,8 @@ export function LeftDrawer({
         {filters.map((filter, idx) => (
           <div
             key={filter.key}
-            className={`flex ${
-              filter.showNot ? "flex-row gap-1 justify-between" : "flex-col"
-            }`}
+            className={`flex ${filter.showNot ? "flex-row gap-1 justify-between" : "flex-col"
+              }`}
           >
             <div className={`${filter.showNot ? "flex-1" : ""}`}>
               {filter.type !== "range" && (
@@ -198,8 +197,8 @@ export function LeftDrawer({
                   const newFilters = [...filters];
                   newFilters[idx].value =
                     typeof selected === "object" &&
-                    selected !== null &&
-                    "value" in selected
+                      selected !== null &&
+                      "value" in selected
                       ? selected.value
                       : "";
                   onChange(newFilters);
@@ -229,8 +228,8 @@ export function LeftDrawer({
                       <Range
                         values={
                           Array.isArray(filter.value) &&
-                          filter.value[0] !== null &&
-                          filter.value[1] !== null
+                            filter.value[0] !== null &&
+                            filter.value[1] !== null
                             ? filter.value
                             : [MIN, MAX]
                         }
@@ -246,7 +245,7 @@ export function LeftDrawer({
                           // Calculate left and width for the colored track
                           const left =
                             (((Array.isArray(filter.value) &&
-                            filter.value[0] !== null
+                              filter.value[0] !== null
                               ? filter.value[0]
                               : MIN) -
                               MIN) /
@@ -254,7 +253,7 @@ export function LeftDrawer({
                             100;
                           const right =
                             (((Array.isArray(filter.value) &&
-                            filter.value[1] !== null
+                              filter.value[1] !== null
                               ? filter.value[1]
                               : MAX) -
                               MIN) /
@@ -327,11 +326,10 @@ export function LeftDrawer({
               Array.isArray(filter.options) &&
               filter.options.length > 0 && (
                 <div
-                  className={`flex ${
-                    filter.horizontal
-                      ? "flex-wrap justify-between flex-row gap-4"
-                      : "flex-col gap-2"
-                  } mt-1`}
+                  className={`flex ${filter.horizontal
+                    ? "flex-wrap justify-between flex-row gap-4"
+                    : "flex-col gap-2"
+                    } mt-1`}
                 >
                   {filter.options.map((opt, optIdx) => (
                     <label
@@ -416,6 +414,37 @@ export default function Table<T extends object>({
     null
   );
 
+  // Handle closing drawer on mobile when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (drawerOpen && window.innerWidth < 1024) { // lg breakpoint
+        const target = event.target as Element;
+        const drawer = document.querySelector('[data-drawer="true"]');
+        const filterButton = document.querySelector('[data-filter-button="true"]');
+
+        if (drawer && !drawer.contains(target) && filterButton && !filterButton.contains(target)) {
+          setDrawerOpen(false);
+        }
+      }
+    }
+
+    if (drawerOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      // Prevent body scroll on mobile when drawer is open
+      if (window.innerWidth < 1024) {
+        document.body.style.overflow = 'hidden';
+      }
+    } else {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.body.style.overflow = 'unset';
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.body.style.overflow = 'unset';
+    };
+  }, [drawerOpen]);
+
   // Helper to get the full visibility map
   function getFullVisibilityMap(base: Record<string, boolean> = {}) {
     const map: Record<string, boolean> = {};
@@ -435,7 +464,7 @@ export default function Table<T extends object>({
       if (stored) {
         try {
           return getFullVisibilityMap(JSON.parse(stored));
-        } catch {}
+        } catch { }
       }
     }
     return getFullVisibilityMap();
@@ -466,12 +495,28 @@ export default function Table<T extends object>({
     [columns, columnVisibility]
   );
 
-  // Sorting logic (client-side)
-  const sortedData = useMemo(() => {
-    if (!sortBy || !sortDirection) return data;
+  // Search and sorting logic (client-side)
+  const searchedAndSortedData = useMemo(() => {
+    let filteredData = data;
+
+    // Apply search filter first
+    if (searchValue && searchValue.trim() !== "") {
+      const searchTerm = searchValue.toLowerCase().trim();
+      filteredData = data.filter((row) => {
+        // Search across all string fields in the row
+        return Object.values(row).some((value) => {
+          if (value == null) return false;
+          return String(value).toLowerCase().includes(searchTerm);
+        });
+      });
+    }
+
+    // Apply sorting
+    if (!sortBy || !sortDirection) return filteredData;
     const col = columns.find((c) => c.accessor === sortBy);
-    if (!col) return data;
-    return [...data].sort((a, b) => {
+    if (!col) return filteredData;
+
+    return [...filteredData].sort((a, b) => {
       const aValue = a[sortBy as keyof T];
       const bValue = b[sortBy as keyof T];
       if (aValue == null && bValue == null) return 0;
@@ -484,16 +529,28 @@ export default function Table<T extends object>({
         ? String(aValue).localeCompare(String(bValue))
         : String(bValue).localeCompare(String(aValue));
     });
-  }, [data, sortBy, sortDirection, columns]);
+  }, [data, searchValue, sortBy, sortDirection, columns]);
 
   // Row expansion
   const handleExpand = (idx: number) => {
     setExpandedRows((prev) => {
       const next = { ...prev, [idx]: !prev[idx] };
-      onRowExpand?.(data[idx], next[idx]);
+      onRowExpand?.(searchedAndSortedData[idx], next[idx]);
       return next;
     });
   };
+
+  // Calculate current page data range for display
+  const getCurrentPageRange = () => {
+    if (!pagination) return { start: 0, end: 0 };
+
+    const start = (pagination.page - 1) * pagination.pageSize + 1;
+    const end = Math.min(pagination.page * pagination.pageSize, pagination.total);
+
+    return { start, end };
+  };
+
+  const { start, end } = getCurrentPageRange();
 
   return (
     <div className={`flex w-full ${drawerOpen ? "gap-2" : ""} `}>
@@ -533,15 +590,28 @@ export default function Table<T extends object>({
                 className="h-[40px] rounded-[48px]"
               />
             )}
-            {/* --- Add this span for "Showing X of Y" --- */}
-            {pagination && (
+
+            {/* Updated pagination display with search-aware counts */}
+            {pagination && pagination.total > 0 && (
               <span className="text-sm text-gray-700 whitespace-nowrap">
-                Showing{" "}
-                <span className="font-bold">
-                  {Math.min(data.length, pagination.total)}
-                </span>{" "}
-                <span className="font-bold">of</span>{" "}
-                <span className="font-bold">{pagination.total}</span>
+                {searchValue && searchValue.trim() !== "" ? (
+                  <>
+                    Found{" "}
+                    <span className="font-bold">{searchedAndSortedData.length}</span>
+                    {" of "}
+                    <span className="font-bold">{pagination.total}</span>
+                    {" results"}
+                  </>
+                ) : (
+                  <>
+                    Showing{" "}
+                    <span className="font-bold">{start}</span>
+                    {" - "}
+                    <span className="font-bold">{end}</span>
+                    {" of "}
+                    <span className="font-bold">{pagination.total}</span>
+                  </>
+                )}
               </span>
             )}
           </div>
@@ -586,25 +656,24 @@ export default function Table<T extends object>({
                 {visibleColumns.map((col) => (
                   <th
                     key={col.accessor as string}
-                    className={`px-4 py-2 text-left text-sm text-[#212121] font-medium select-none ${
-                      col.sortable ? "cursor-pointer group" : ""
-                    }`}
+                    className={`px-4 py-2 text-left text-sm text-[#212121] font-medium select-none ${col.sortable ? "cursor-pointer group" : ""
+                      }`}
                     style={col.width ? { width: col.width } : undefined}
                     onClick={
                       col.sortable
                         ? () => {
-                            if (sortBy !== col.accessor) {
-                              setSortBy(col.accessor as string);
-                              setSortDirection("asc");
-                            } else if (sortDirection === "asc") {
-                              setSortDirection("desc");
-                            } else if (sortDirection === "desc") {
-                              setSortBy(null);
-                              setSortDirection(null);
-                            } else {
-                              setSortDirection("asc");
-                            }
+                          if (sortBy !== col.accessor) {
+                            setSortBy(col.accessor as string);
+                            setSortDirection("asc");
+                          } else if (sortDirection === "asc") {
+                            setSortDirection("desc");
+                          } else if (sortDirection === "desc") {
+                            setSortBy(null);
+                            setSortDirection(null);
+                          } else {
+                            setSortDirection("asc");
                           }
+                        }
                         : undefined
                     }
                   >
@@ -613,20 +682,18 @@ export default function Table<T extends object>({
                       {col.sortable && (
                         <span className="flex flex-col ml-1 gap-[2px]">
                           <UpOutlined
-                            className={`text-xs ${
-                              sortBy === col.accessor && sortDirection === "asc"
-                                ? "text-orange-500"
-                                : "text-[#8FA0C1]"
-                            }`}
+                            className={`text-xs ${sortBy === col.accessor && sortDirection === "asc"
+                              ? "text-orange-500"
+                              : "text-[#8FA0C1]"
+                              }`}
                             style={{ fontSize: "9px" }}
                           />
                           <DownOutlined
-                            className={`text-xs -mt-1 ${
-                              sortBy === col.accessor &&
+                            className={`text-xs -mt-1 ${sortBy === col.accessor &&
                               sortDirection === "desc"
-                                ? "text-orange-500"
-                                : "text-[#8FA0C1]"
-                            }`}
+                              ? "text-orange-500"
+                              : "text-[#8FA0C1]"
+                              }`}
                             style={{ fontSize: "9px" }}
                           />
                         </span>
@@ -656,7 +723,7 @@ export default function Table<T extends object>({
                   </td>
                 </tr>
               ) : (
-                sortedData.map((row, idx) => (
+                searchedAndSortedData?.map((row, idx) => (
                   <React.Fragment key={idx}>
                     <tr className="hover:bg-gray-50">
                       {expandableRows && (
@@ -696,7 +763,7 @@ export default function Table<T extends object>({
                             col.renderCell(
                               row,
                               row[col.accessor as keyof T],
-                              () => {}
+                              () => { }
                             )
                           ) : (
                             (row[col.accessor as keyof T] as any)
@@ -723,14 +790,17 @@ export default function Table<T extends object>({
           </table>
         </div>
 
+        {/* Pagination */}
         {pagination && (
-          <TableFooter
-            page={pagination.page}
-            pageSize={pagination.pageSize}
-            total={pagination.total}
-            onPageChange={pagination.onPageChange}
-            onPageSizeChange={pagination.onPageSizeChange}
-          />
+          <div className="mt-4">
+            <TableFooter
+              page={pagination.page}
+              pageSize={pagination.pageSize}
+              total={pagination.total}
+              onPageChange={pagination.onPageChange}
+              onPageSizeChange={pagination.onPageSizeChange}
+            />
+          </div>
         )}
       </div>
     </div>

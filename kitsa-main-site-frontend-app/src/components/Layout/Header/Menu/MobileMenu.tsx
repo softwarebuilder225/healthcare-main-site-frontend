@@ -1,9 +1,13 @@
-
 import { useCallback } from "react";
+import { X, ChevronRight, Check } from 'lucide-react';
+import Image from "next/image";
+import Link from "next/link";
 import { headerMenuData } from "./menuData";
 import MobileHeaderLink from "../Navigation/MobileHeaderLink";
 import { MobileMenuProps, HeaderItem } from "@/types/header-menu";
+import { UserAvatar } from "@/components/Common/UserAvartar";
 import GeocoderSearchbox from "@/components/SharedComponent/GeocoderSearchbox";
+import CustomButton from "@/components/SharedComponent/CustomButton";
 import { MobileGeoSearchProps } from "@/types/header-menu";
 
 export const MobileMenu: React.FC<MobileMenuProps> = ({
@@ -13,9 +17,28 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
   isAuthenticated,
   filteredHeaderAuthMenuData,
   onSignIn,
-  onLogout
+  onLogout,
+  user,
+  activeOrganization,
+  availableOrganizations,
+  handleOrganizationSelect,
+  showOrgSwitcher,
+  setShowOrgSwitcher
 }) => {
-  const closeMenu = useCallback(() => setNavbarOpen(false), [setNavbarOpen]);
+
+  const closeMenu = useCallback(() => {
+    setNavbarOpen(false);
+    setShowOrgSwitcher(false);
+  }, [setNavbarOpen]);
+
+  const handleOrgSwitchClick = () => {
+    setShowOrgSwitcher(true);
+  };
+
+  const handleOrganizationClick = (orgUqId: string) => {
+    handleOrganizationSelect(orgUqId);
+    setShowOrgSwitcher(false);
+  };
 
   return (
     <>
@@ -25,67 +48,175 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
 
       <div
         ref={mobileMenuRef}
-        className={`lg:hidden fixed top-0 right-0 w-full bg-darkmode shadow-lg transform transition-transform duration-300 max-w-xs ${navbarOpen ? "translate-x-0" : "translate-x-full"
-          } z-50 bg-white pb-2 overflow-y-auto`}
-        style={{ maxHeight: "80vh" }}
+        className={`lg:hidden fixed top-0 right-0 w-full bg-white shadow-lg transform transition-transform duration-300 max-w-sm ${navbarOpen ? "translate-x-0" : "translate-x-full"
+          } z-50 overflow-y-auto`}
+        style={{ maxHeight: "100vh" }}
       >
-        <div className="flex justify-between items-center p-4 border-b">
-          <h2 className="text-lg font-medium">Menu</h2>
+        {/* Header */}
+        <div className="flex justify-between items-center p-4 border-b bg-white sticky top-0 z-10">
+          {isAuthenticated ? (
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-teal-500 flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
+                <UserAvatar isAuthenticated={isAuthenticated} user={user} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="font-semibold text-gray-900 truncate">
+                  {user?.name}
+                </h3>
+                <p className="text-sm text-gray-500 truncate">
+                  {user?.email}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <h2 className="text-lg font-medium">Menu</h2>
+          )}
           <button
             onClick={closeMenu}
             className="p-2 rounded-full hover:bg-gray-200"
             aria-label="Close menu"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+            <X size={20} />
           </button>
         </div>
 
-        <nav className="flex flex-col items-start p-4">
-          {headerMenuData.map((item: HeaderItem, index: number) => (
-            <MobileHeaderLink
-              key={index}
-              item={item}
-              closeMenu={closeMenu}
-            />
-          ))}
+        <div className="pb-4">
+          {showOrgSwitcher ? (
+            // Organization Switcher View
+            <div className="px-4 pt-4">
+              <div className="space-y-2">
+                {availableOrganizations?.map((org: any) => (
+                  <button
+                    key={org.id}
+                    className="flex items-center w-full p-3 text-left hover:bg-gray-50 rounded-lg transition-colors border border-gray-100"
+                    onClick={() => handleOrganizationClick(org.org_uq_id)}
+                  >
+                    <div className="flex items-center gap-3 w-full">
+                      <div className="relative flex-shrink-0">
+                        {activeOrganization?.id === org.id ? (
+                          <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
+                            <Check className="w-4 h-4 text-white" />
+                          </div>
+                        ) : (
+                          <div className="w-6 h-6 rounded-full border-2 border-gray-300"></div>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span className="text-gray-900 block truncate">
+                          {org.name}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            // Main Menu View
+            <>
+              {/* User Profile Section */}
+              {isAuthenticated && activeOrganization && (
+                <div className="p-4 border-b border-gray-100">
+                  {/* Organization Section */}
+                  <div className="mb-4">
+                    <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                      <div className="w-10 h-10 rounded-lg bg-blue-500 flex items-center justify-center text-white font-semibold flex-shrink-0">
+                        {activeOrganization?.logo_url ? (
+                          <Image
+                            src={activeOrganization.logo_url}
+                            alt="Org avatar"
+                            width={24}
+                            height={24}
+                            className="h-full w-full object-cover rounded-lg"
+                            priority
+                            unoptimized
+                          />
+                        ) : (
+                          <span className="text-sm">{activeOrganization?.name.charAt(0).toUpperCase()}</span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="font-medium text-gray-900 text-sm truncate">
+                          {activeOrganization?.name}
+                        </h4>
+                        <p className="text-xs text-gray-500 truncate">
+                          {activeOrganization?.role}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  {/* Quick Actions */}
+                  <div className="space-y-1">
+                    <Link
+                      href="/settings/user-organizations"
+                      className="flex items-center w-full p-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
+                      onClick={closeMenu}
+                    >
+                      User Organizations
+                    </Link>
 
-          {isAuthenticated && filteredHeaderAuthMenuData.map((item: HeaderItem, index: number) => (
-            <MobileHeaderLink
-              key={index}
-              item={item}
-              closeMenu={closeMenu}
-            />
-          ))}
+                    <Link
+                      href="/members"
+                      className="flex items-center w-full p-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
+                      onClick={closeMenu}
+                    >
+                      Members
+                    </Link>
 
-          <div className="mt-4 px-3 w-full">
-            <button
-              className="text-button text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 rounded-lg h-8 w-full flex items-center justify-center px-3.5 transition-all duration-500 ease-in-out"
-              onClick={() => {
-                if (isAuthenticated) {
-                  onLogout();
-                } else {
-                  onSignIn();
-                }
-                closeMenu();
-              }}
-            >
-              {isAuthenticated ? "Sign Out" : "Login"}
-            </button>
-          </div>
-        </nav>
+                    {availableOrganizations.length > 0 && (
+                      <button
+                        className="flex items-center justify-between w-full p-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
+                        onClick={handleOrgSwitchClick}
+                      >
+                        <span>Switch Organization</span>
+                        <ChevronRight className="h-4 w-4 text-gray-400" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Navigation Links */}
+              <nav className="px-4">
+                <div className="space-y-1">
+                  {headerMenuData.map((item: HeaderItem, index: number) => (
+                    <MobileHeaderLink
+                      key={index}
+                      item={item}
+                      closeMenu={closeMenu}
+                    />
+                  ))}
+
+                  {isAuthenticated && filteredHeaderAuthMenuData.map((item: HeaderItem, index: number) => (
+                    <MobileHeaderLink
+                      key={index}
+                      item={item}
+                      closeMenu={closeMenu}
+                    />
+                  ))}
+                </div>
+
+                {/* Login/Logout Button */}
+                <div className="mt-6 border-gray-100">
+                  <CustomButton
+                    name={isAuthenticated ? "Sign Out" : "Login"}
+                    size="small"
+                    color={isAuthenticated ? "white" : "default"}
+                    customClassName={`mx-auto w-full`}
+                    onClick={() => {
+                      if (isAuthenticated) {
+                        onLogout();
+                      } else {
+                        onSignIn();
+                      }
+                      closeMenu();
+                    }}
+                  />
+                </div>
+              </nav>
+            </>
+          )}
+        </div>
       </div>
     </>
   );

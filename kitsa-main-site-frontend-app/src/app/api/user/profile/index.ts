@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
+import { GetUserData, UpdateUserData } from "@/types/user";
 
 const GetUserDataSchema = Yup.object().shape({
   user_id: Yup.string().required(),
@@ -19,23 +20,6 @@ const UpdateUserDataSchema = Yup.object().shape({
   country: Yup.string(),
 });
 
-interface GetUserData {
-  user_id: string;
-}
-
-interface UpdateUserData {
-  user_id: string;
-  email: string;
-  name: string;
-
-  phone_primary: string;
-  address_line1: string;
-  address_line2: string;
-  city: string;
-  state: string;
-  postal_code: string;
-  country: string;
-}
 
 export const getUserProfile = async (data: GetUserData) => {
   try {

@@ -14,7 +14,8 @@ import PageLoader from "@/components/Common/PageLoader";
 import { jwtDecode } from "jwt-decode";
 import { toast } from "react-toastify";
 import { login as userLogin } from "@/app/api/auth/login";
-import { AuthContextType, User, LoginData, OAuthData } from "@/types/auth";
+import { getUserOrgs, getUserActiveOrg } from "@/app/api/user/orgs";
+import { AuthContextType, User, UserOrg, LoginData, OAuthData } from "@/types/auth";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -27,6 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [sessionError, setSessionError] = useState(false);
+  const [isLoadingUserData, setIsLoadingUserData] = useState(false);
   const loading = status === "loading" && !sessionError;
   const router = useRouter();
   const tokenCheckIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -44,6 +46,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error("Error decoding token:", error);
       return true; // Treat decoding errors as expired tokens
+    }
+  };
+
+  // Optimized function to fetch and set user organization data
+  const fetchUserOrgData = async (userId: string) => {
+    if (!userId || isLoadingUserData) return;
+    
+    setIsLoadingUserData(true);
+    try {
+      const [activeOrgResponse, userOrgsResponse] = await Promise.all([
+        getUserActiveOrg({ user_id: userId }),
+        getUserOrgs({ user_id: userId })
+      ]);
+
+      // Combine all organization data into a single update
+      setUser((prevUser) => {
+        if (prevUser === null) return null;
+        
+        const updatedUser = { ...prevUser };
+        
+        // Set active organization from activeOrgResponse
+        if (activeOrgResponse?.active_organization) {
+          updatedUser.active_organization = activeOrgResponse.active_organization as UserOrg;
+        }
+        
+        // Prioritize available_organizations from userOrgsResponse, fallback to activeOrgResponse
+        if (userOrgsResponse?.orgs) {
+          updatedUser.available_organizations = userOrgsResponse.orgs as UserOrg[];
+        } else if (activeOrgResponse?.available_organizations) {
+          updatedUser.available_organizations = activeOrgResponse.available_organizations as UserOrg[];
+        }
+        
+        return updatedUser;
+      });
+    } catch (error) {
+      console.error("Error fetching user organization data:", error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Failed to fetch user organization data. Please try again."
+      );
+    } finally {
+      setIsLoadingUserData(false);
     }
   };
 
@@ -145,6 +190,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [token]);
 
+  // Optimized effect for fetching user organization data
+  useEffect(() => {
+    // Only fetch org data when user is authenticated and we have a user ID
+    if (isAuthenticated && user?.id && !user.active_organization && !isLoadingUserData) {
+      setSessionError(false);
+      fetchUserOrgData(user.id);
+    } else if (!isAuthenticated) {
+      // Reset user organization data if not authenticated
+      setUser((prevUser) => {
+        if (prevUser === null) return null;
+        return {
+          ...prevUser,
+          active_organization: null,
+          available_organizations: [],
+        };
+      });
+    }
+  }, [isAuthenticated, user?.id]); // Only depend on authentication status and user ID
+
   // Login function
   const login = async (loginData: LoginData): Promise<boolean> => {
     try {
@@ -191,9 +255,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Close all Signin modals
       const event = new CustomEvent("closeSignInModal");
       window.dispatchEvent(event);
-
-      // Skip NextAuth sync for now as it's causing issues
-      // We already have our own authentication working
 
       return true;
     } catch (error) {
@@ -242,8 +303,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // Attempt to sync with NextAuth session
       try {
-        // You could call your backend to create a NextAuth session
-        // Or use signIn method with the credentials provider
         signIn("credentials", {
           redirect: false,
           token: access_token,
@@ -277,6 +336,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAuthenticated(false);
       setUser(null);
       setToken(null);
+      setIsLoadingUserData(false);
 
       // Clean up interval
       if (tokenCheckIntervalRef.current) {
@@ -306,7 +366,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         logout,
         openSignInModal,
-        loading,
+        loading: loading || isLoadingUserData,
         handleOAuthSuccess,
       }}
     >
