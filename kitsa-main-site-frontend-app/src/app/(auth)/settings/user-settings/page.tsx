@@ -340,8 +340,6 @@ export default function UserSettingsPage() {
     );
   }
 
-  console.log('HHHHHHHHHHHHHHHHH', profile, user)
-
   return (
     <div className="flex flex-col lg:flex-row lg:items-start gap-4 sm:gap-6 p-4 sm:p-0">
       {/* Profile Card */}
