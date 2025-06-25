@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { ChevronDown, Filter, LoaderCircle } from "lucide-react";
 import { createPortal } from "react-dom";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
@@ -179,6 +179,7 @@ const FilterMenu = ({
   isListView,
 }: FilterMenuProps) => {
   const router = useRouter();
+  const pathname = usePathname();
   const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
   const [isLayerLoading, setIsLayerLoading] = useState(false);
 
@@ -260,6 +261,13 @@ const FilterMenu = ({
   // OPTIMIZED: Immediate view toggle with request cancellation
   const handleToggleView = useCallback(
     (view: "map" | "list") => {
+      // Check if we're already in the target view
+      const targetPrefix = view === "map" ? "/s" : "/l";
+      if (pathname?.startsWith(targetPrefix)) {
+        // Already in the target view, don't navigate
+        return;
+      }
+
       // Cancel any pending requests immediately
       if (typeof window !== "undefined" && window.cancelMapRequests) {
         window.cancelMapRequests();
@@ -276,7 +284,7 @@ const FilterMenu = ({
       const prefix = view === "map" ? "s" : "l";
       router.push(`/${prefix}${searchParams}`);
     },
-    [router, setOpenFilterSidebar]
+    [router, pathname, setOpenFilterSidebar]
   );
 
   const toggleFilters = useCallback(() => {
@@ -586,7 +594,7 @@ const FilterMenu = ({
             <div
               className="hidden md:block relative"
               style={{
-                width: "244px",
+                width: "300px",
                 overflow: "visible",
                 zIndex: 20,
               }}
@@ -615,6 +623,8 @@ const FilterMenu = ({
                     : "transparent",
                 }}
                 onClick={() => handleToggleView("map")}
+                disabled={isMapView}
+                title={isMapView ? "Already in map view" : "Switch to map view"}
               >
                 Map
               </button>
@@ -637,6 +647,10 @@ const FilterMenu = ({
                     : "transparent",
                 }}
                 onClick={handleListViewToggle}
+                disabled={isListView}
+                title={
+                  isListView ? "Already in list view" : "Switch to list view"
+                }
               >
                 List
               </button>

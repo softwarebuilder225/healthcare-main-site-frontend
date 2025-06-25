@@ -20,7 +20,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
   className = "",
   debounceMs = 300,
   limit = 5,
-  types = ["place", "locality", "neighborhood"],
+  types = ["place", "locality", "neighborhood", "postcode"],
   country = null,
 }) => {
   const router = useRouter();
@@ -153,7 +153,12 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
     const [lng, lat] = result.geometry.coordinates;
     if (lng && lat) {
       if (pathname === "/") {
-        router.push(`/s?lng=${lng}&lat=${lat}&zoom=8`);
+        const storedCoords = { lng, lat, zoom: 8 };
+        localStorage.setItem(
+          "pending-map-location",
+          JSON.stringify(storedCoords)
+        );
+        router.push(`/s`);
         return;
       } else {
         window.dispatchEvent(
@@ -206,11 +211,27 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
     inputRef.current?.focus();
   };
 
+  // Helper function to extract city name from full_address for postcode results
+  const extractCityFromFullAddress = (
+    fullAddress: string,
+    zipcode: string
+  ): string => {
+    // Remove the zipcode from the full_address
+    let addressWithoutZip = fullAddress.replace(zipcode, "").trim();
+
+    // Remove leading/trailing commas and spaces
+    addressWithoutZip = addressWithoutZip.replace(/^[,,\s]+|[,,\s]+$/g, "");
+
+    // Split by comma and take the first part (city)
+    const parts = addressWithoutZip.split(",").map((part) => part.trim());
+    return parts[0] || fullAddress; // Fallback to full_address if extraction fails
+  };
+
   return (
     <div
       ref={containerRef}
       className={`relative geocoder-container ${
-        className ? ` ${className}` : "w-[244px]"
+        className ? ` ${className}` : "w-[300px]"
       }`}
     >
       <style jsx>{`
@@ -253,7 +274,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
         />
 
         {/* Icons */}
-        <div className="absolute inset-y-0 right-0 flex items-center pr-4 z-10">
+        <div className="absolute inset-y-0 right-0 flex items-center pr-2 z-10">
           {isLoading && (
             <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2" />
           )}
@@ -295,10 +316,15 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
             >
               <div className="flex-1 min-w-0">
                 <div className="font-medium text-gray-900 truncate">
-                  {result.properties.name}
+                  {result.properties.feature_type === "postcode"
+                    ? extractCityFromFullAddress(
+                        result.properties.full_address,
+                        result.properties.name
+                      )
+                    : result.properties.name}
                 </div>
-                <div className="text-sm text-gray-500 truncate">
-                  {result.properties.place_formatted}
+                <div className="text-xs text-gray-500 break-words leading-tight">
+                  {result.properties.full_address}
                 </div>
               </div>
             </div>

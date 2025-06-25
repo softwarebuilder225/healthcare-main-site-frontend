@@ -1,4 +1,4 @@
-import { CSSProperties } from 'react';
+import { CSSProperties } from "react";
 
 export interface Coordinates {
   longitude: number;
@@ -48,7 +48,14 @@ export interface Context {
 
 export interface Properties {
   mapbox_id: string;
-  feature_type: 'place' | 'locality' | 'neighborhood' | 'district' | 'region' | 'country';
+  feature_type:
+    | "place"
+    | "locality"
+    | "neighborhood"
+    | "district"
+    | "region"
+    | "country"
+    | "postcode";
   full_address: string;
   name: string;
   name_preferred: string;
@@ -59,19 +66,19 @@ export interface Properties {
 }
 
 export interface Geometry {
-  type: 'Point';
+  type: "Point";
   coordinates: [number, number]; // [longitude, latitude]
 }
 
 export interface GeocodingFeature {
-  type: 'Feature';
+  type: "Feature";
   id: string;
   geometry: Geometry;
   properties: Properties;
 }
 
 export interface GeocodingResponse {
-  type: 'FeatureCollection';
+  type: "FeatureCollection";
   features: GeocodingFeature[];
   attribution: string;
 }
@@ -84,6 +91,14 @@ export interface GeocoderSearchboxProps {
   className?: string;
   debounceMs?: number;
   limit?: number;
-  types?: Array<'place' | 'locality' | 'neighborhood' | 'district' | 'region' | 'country'>;
+  types?: Array<
+    | "place"
+    | "locality"
+    | "neighborhood"
+    | "district"
+    | "region"
+    | "country"
+    | "postcode"
+  >;
   country?: string | null;
 }

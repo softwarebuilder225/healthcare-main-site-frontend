@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { Filter, LoaderCircle } from "lucide-react";
 
 export interface ToggleProps {
@@ -18,9 +18,17 @@ const Toggle = ({
   filterCount,
 }: ToggleProps) => {
   const router = useRouter();
+  const pathname = usePathname();
 
   const handleToggleView = useCallback(
     (view: "map" | "list") => {
+      // Check if we're already in the target view
+      const targetPrefix = view === "map" ? "/s" : "/l";
+      if (pathname?.startsWith(targetPrefix)) {
+        // Already in the target view, don't navigate
+        return;
+      }
+
       const currentSearchParams = new URLSearchParams(window.location.search);
       const searchParams = currentSearchParams.toString()
         ? `?${currentSearchParams.toString()}`
@@ -28,7 +36,7 @@ const Toggle = ({
       const prefix = view === "map" ? "s" : "l";
       router.push(`/${prefix}${searchParams}`);
     },
-    [router]
+    [router, pathname]
   );
 
   return (
@@ -79,6 +87,10 @@ const Toggle = ({
                     : "transparent",
                 }}
                 onClick={() => handleToggleView("map")}
+                disabled={!isListView}
+                title={
+                  !isListView ? "Already in map view" : "Switch to map view"
+                }
               >
                 Map
               </button>
@@ -101,6 +113,10 @@ const Toggle = ({
                     : "transparent",
                 }}
                 onClick={() => handleToggleView("list")}
+                disabled={isListView}
+                title={
+                  isListView ? "Already in list view" : "Switch to list view"
+                }
               >
                 List
               </button>

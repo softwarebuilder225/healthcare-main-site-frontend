@@ -159,14 +159,14 @@ export default function SiteFinderLayout({
             locationType: stateValue
               ? "state"
               : cityValue
-              ? "city"
-              : zipValue
-              ? "zip"
-              : "state",
+                ? "city"
+                : zipValue
+                  ? "zip"
+                  : "state",
             locationValue: stateValue || cityValue || zipValue || "",
             searchQuery: "",
           };
-        } catch {}
+        } catch { }
       }
     }
     return DEFAULT_FILTER_STATE;
@@ -181,24 +181,24 @@ export default function SiteFinderLayout({
           filter.key === "condition"
             ? filterState.condition
             : filter.key === "sponsor"
-            ? filterState.sponsor
-            : filter.key === "facility_name"
-            ? filterState.facilityName
-            : filter.key === "nct_id"
-            ? filterState.nctID
-            : filter.key === "state"
-            ? filterState.locationType === "state"
-              ? filterState.locationValue
-              : ""
-            : filter.key === "city"
-            ? filterState.locationType === "city"
-              ? filterState.locationValue
-              : ""
-            : filter.key === "zip"
-            ? filterState.locationType === "zip"
-              ? filterState.locationValue
-              : ""
-            : "",
+              ? filterState.sponsor
+              : filter.key === "facility_name"
+                ? filterState.facilityName
+                : filter.key === "nct_id"
+                  ? filterState.nctID
+                  : filter.key === "state"
+                    ? filterState.locationType === "state"
+                      ? filterState.locationValue
+                      : ""
+                    : filter.key === "city"
+                      ? filterState.locationType === "city"
+                        ? filterState.locationValue
+                        : ""
+                      : filter.key === "zip"
+                        ? filterState.locationType === "zip"
+                          ? filterState.locationValue
+                          : ""
+                        : "",
       }));
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(filters));
     }
@@ -390,6 +390,31 @@ export default function SiteFinderLayout({
       );
   }, [updateFilterState]);
 
+  const saveMapBounds = (mapRef: any) => {
+    if (mapRef.current?.getCenter) {
+      try {
+        const bounds = mapRef.current.getBounds();
+        const ne = bounds.getNorthEast();
+        const sw = bounds.getSouthWest();
+        const zoom = mapRef.current.getZoom();
+
+        // Store bounds and zoom in localStorage
+        localStorage.setItem(
+          "map-bounds",
+          JSON.stringify({
+            west: sw.lng,
+            south: sw.lat,
+            east: ne.lng,
+            north: ne.lat,
+            zoom: zoom,
+          })
+        );
+      } catch (error) {
+        console.error("Error getting map coordinates:", error);
+      }
+    }
+  }
+
   // Consolidated event handling
   useEffect(() => {
     // Handle toggle from map to list view - only updates URL with map bounds
@@ -397,28 +422,7 @@ export default function SiteFinderLayout({
       // Cancel any pending filter metadata requests
       cancelFilterMetadataRequest();
 
-      if (mapRef.current?.getCenter) {
-        try {
-          const bounds = mapRef.current.getBounds();
-          const ne = bounds.getNorthEast();
-          const sw = bounds.getSouthWest();
-          const zoom = mapRef.current.getZoom();
-
-          // Store bounds and zoom in localStorage
-          localStorage.setItem(
-            "map-bounds",
-            JSON.stringify({
-              west: sw.lng,
-              south: sw.lat,
-              east: ne.lng,
-              north: ne.lat,
-              zoom: zoom,
-            })
-          );
-        } catch (error) {
-          console.error("Error getting map coordinates:", error);
-        }
-      }
+      saveMapBounds(mapRef);
     };
 
     // Add event listeners
@@ -595,6 +599,7 @@ export default function SiteFinderLayout({
               onMapLoaded={setMapLoaded}
               onLayerControlsChange={setLayerControls}
               fetchFilterMetadata={fetchFilterMetadata}
+              saveMapBounds={saveMapBounds}
             />
           </div>
         )}

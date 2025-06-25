@@ -222,13 +222,15 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
   );
 };
 
-export const MobileGeoSearch: React.FC<MobileGeoSearchProps> = ({ isSiteFinder }) => {
+export const MobileGeoSearch: React.FC<MobileGeoSearchProps> = ({
+  isSiteFinder,
+}) => {
   if (!isSiteFinder) return null;
 
   return (
     <div
       className="block md:hidden relative"
-      style={{ width: "244px", overflow: "visible", zIndex: 20 }}
+      style={{ width: "300px", overflow: "visible", zIndex: 20 }}
     >
       <GeocoderSearchbox
         style={{
