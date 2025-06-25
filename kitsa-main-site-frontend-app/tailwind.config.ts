@@ -15,7 +15,7 @@ const config: Config = {
       colors: {
         primary: {
           DEFAULT: "#3395FF",
-          0: "F8F8F8",
+          0: "#F8F8F8",
           50: "#F0F7FF",
           100: "#E0EEFF",
           200: "#C2DDFF",
@@ -169,6 +169,14 @@ const config: Config = {
         ],
         caption: ["12px", "150%"],
         "label-xs": ["10px", "auto"],
+        sm: "0.875rem", // Customize text-sm (14px)
+        xs: "0.75rem", // 12px
+        base: "1rem", // 16px
+        lg: "1.125rem", // 18px
+        xl: "1.25rem", // 20px
+        "2xl": "1.5rem", // 24px
+        "3xl": "1.875rem", // 30px
+        "4xl": "2.25rem", // 36px
       },
       boxShadow: {
         card: "-2px 0px 5px #0000002e",

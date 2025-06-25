@@ -26,7 +26,7 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
               {...otherProps}
             />
             <svg
-              className="pointer-events-none absolute h-3 w-3 text-white opacity-0 peer-checked:opacity-100 transition-opacity duration-200"
+              className="absolute h-3 w-3 text-white opacity-0 peer-checked:opacity-100 transition-opacity duration-200"
               style={{
                 left: "50%",
                 top: "50%",

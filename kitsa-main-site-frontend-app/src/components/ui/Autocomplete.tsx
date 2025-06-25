@@ -13,6 +13,7 @@ interface AutocompleteProps {
   value?: any;
   onChange?: (value: any) => void;
   placeholder?: string;
+  isDisabled?: boolean;
 }
 
 const Autocomplete = forwardRef<any, AutocompleteProps>(
@@ -28,6 +29,7 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
       value,
       onChange,
       placeholder,
+      isDisabled,
       ...otherProps
     },
     ref
@@ -149,6 +151,7 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
           placeholder={placeholder}
           {...otherProps}
           components={{ ClearIndicator: () => null }}
+          isDisabled={isDisabled}
         />
         {helperText && (
           <p

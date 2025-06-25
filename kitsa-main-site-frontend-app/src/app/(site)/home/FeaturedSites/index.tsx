@@ -70,7 +70,7 @@ const FeaturedSites = () => {
       id: 1,
       name: "Clinical Research Philadelphia",
       address: "Philadelphia, Pennsylvania, 19114, United States",
-      imgSrc: "/images/FeaturedSites/sites-1.png",
+      imgSrc: "/images/FeaturedSites/philadelphia.png",
       stats: {
         currentlyRecruiting: 15,
         sponsorRelationships: 18,
@@ -81,9 +81,8 @@ const FeaturedSites = () => {
     {
       id: 2,
       name: "Care United Research",
-      address:
-        "Forney, Texas, 75126, United States",
-      imgSrc: "/images/FeaturedSites/sites-1.png",
+      address: "Forney, Texas, 75126, United States",
+      imgSrc: "/images/FeaturedSites/care_united.png",
       stats: {
         currentlyRecruiting: 3,
         sponsorRelationships: 13,
@@ -95,7 +94,7 @@ const FeaturedSites = () => {
       id: 3,
       name: "Omega Research Group",
       address: "Orlando, Florida, 32810, United States",
-      imgSrc: "/images/FeaturedSites/sites-1.png",
+      imgSrc: "/images/FeaturedSites/omega.png",
       stats: {
         currentlyRecruiting: 13,
         sponsorRelationships: 69,
@@ -107,7 +106,7 @@ const FeaturedSites = () => {
       id: 4,
       name: "Arizona Kidney Disease & Hypertension Centers",
       address: "Phoenix, Arizona, 85012, United States",
-      imgSrc: "/images/FeaturedSites/sites-1.png",
+      imgSrc: "/images/FeaturedSites/arizona.png",
       stats: {
         currentlyRecruiting: 3,
         sponsorRelationships: 25,
@@ -137,24 +136,36 @@ const FeaturedSites = () => {
               className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-100"
               aria-label="Previous slide"
             >
-              <Icon icon="material-symbols:keyboard-arrow-left" width="24" height="24" />
+              <Icon
+                icon="material-symbols:keyboard-arrow-left"
+                width="24"
+                height="24"
+              />
             </button>
             <button
               onClick={goToNext}
               className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-100"
               aria-label="Next slide"
             >
-              <Icon icon="material-symbols:keyboard-arrow-right" width="24" height="24" />
+              <Icon
+                icon="material-symbols:keyboard-arrow-right"
+                width="24"
+                height="24"
+              />
             </button>
           </div>
         </div>
 
         <div className="mx-auto">
-          <Slider ref={sliderRef} {...settings} className="featured-sites-slider">
+          <Slider
+            ref={sliderRef}
+            {...settings}
+            className="featured-sites-slider"
+          >
             {sites.map((site) => (
               <div key={site.id} className="h-full">
-                <Link href={`/sites`} className="block h-full">
-                  <div className="bg-white overflow-hidden border border-secondary-50 rounded-lg hover:shadow-lg transition-shadow duration-300 cursor-pointer h-full flex flex-col mx-1">
+                <Link href={`/sites`} className="block h-full pb-2">
+                  <div className="bg-white overflow-hidden border border-[#F5F5F5] rounded-[12px] shadow-sm transition-shadow duration-300 cursor-pointer h-full flex flex-col mx-1 p-2">
                     <div
                       className="relative w-full"
                       style={{ height: "170px" }}
@@ -163,132 +174,122 @@ const FeaturedSites = () => {
                         src={site.imgSrc}
                         alt={site.name}
                         fill
-                        style={{ objectFit: "cover" }}
+                        style={{ objectFit: "cover", borderRadius: "8px" }}
                       />
                     </div>
-                    <div className="p-6 flex flex-col flex-grow"> {/* Use p-6 instead of inline style */}
-                      <h3 className="text-xl font-semibold text-gray-800 mb-1">
-                        {site.name}
-                      </h3>
-                      <div className="flex items-start mb-2">
-                        <Icon icon="material-symbols:location-on-rounded" width="16" height="16" color="#4b5563" />
-                        <p className="text-xs text-gray-600 line-clamp-2">
-                          {site.address}
-                        </p>
+                    <div className="p-2 flex flex-col flex-grow justify-between">
+                      <div>
+                        <h3 className="text-xl font-semibold text-[#133882] mb-1">
+                          {site.name}
+                        </h3>
+                        <div className="flex items-start mb-2">
+                          <p className="text-xs text-[#133882] line-clamp-2">
+                            {site.address}
+                          </p>
+                        </div>
                       </div>
-
-                      <div className="mt-1">
+                      <div className="mt-1 flex flex-col gap-2">
                         {/* Stats section with divider lines between items */}
-                        <div className="flex items-center justify-between py-2">
+                        <div className="flex items-center justify-between py-2 pl-2 pr-3 bg-[#F6F6F6] rounded-[8px]">
                           <div className="flex items-center">
                             <div
                               className="mr-2"
                               style={{
-                                width: "16px",
-                                height: "16px",
+                                width: "24px",
+                                height: "24px",
                                 flexShrink: 0,
                               }}
                             >
                               <Image
-                                src="/images/FeaturedSites/recruiting_icon.png"
+                                src="/images/FeaturedSites/person.svg"
                                 alt="Currently Recruiting"
-                                width={16}
-                                height={16}
-                                style={{ width: "16px", height: "16px" }}
+                                width={24}
+                                height={24}
                               />
                             </div>
-                            <span className="text-sm text-gray-600">
+                            <span className="text-sm text-[#133882]">
                               Currently Recruiting
                             </span>
                           </div>
-                          <span className="text-sm font-semibold text-gray-800">
+                          <span className="text-md font-semibold text-[#133882]">
                             {site.stats.currentlyRecruiting}
                           </span>
                         </div>
 
-                        <div className="border-t border-secondary-50"></div>
-
-                        <div className="flex items-center justify-between py-2">
+                        <div className="flex items-center justify-between py-2 pl-2 pr-3 bg-[#F6F6F6] rounded-[8px]">
                           <div className="flex items-center">
                             <div
                               className="mr-2"
                               style={{
-                                width: "16px",
-                                height: "16px",
+                                width: "24px",
+                                height: "24px",
                                 flexShrink: 0,
                               }}
                             >
                               <Image
-                                src="/images/FeaturedSites/sponsor_relationship_icon.png"
+                                src="/images/FeaturedSites/trophy.svg"
                                 alt="Sponsor Relationships"
-                                width={16}
-                                height={16}
-                                style={{ width: "16px", height: "16px" }}
+                                width={24}
+                                height={24}
                               />
                             </div>
-                            <span className="text-sm text-gray-600">
+                            <span className="text-sm text-[#133882]">
                               Sponsor Relationships
                             </span>
                           </div>
-                          <span className="text-sm font-semibold text-gray-800">
+                          <span className="text-md font-semibold text-[#133882]">
                             {site.stats.sponsorRelationships}
                           </span>
                         </div>
 
-                        <div className="border-t border-secondary-50"></div>
-
-                        <div className="flex items-center justify-between py-2">
+                        <div className="flex items-center justify-between py-2 pl-2 pr-3 bg-[#F6F6F6] rounded-[8px]">
                           <div className="flex items-center">
                             <div
                               className="mr-2"
                               style={{
-                                width: "16px",
-                                height: "16px",
+                                width: "24px",
+                                height: "24px",
                                 flexShrink: 0,
                               }}
                             >
                               <Image
-                                src="/images/FeaturedSites/condition_icon.png"
+                                src="/images/FeaturedSites/list.svg"
                                 alt="Conditions"
-                                width={16}
-                                height={16}
-                                style={{ width: "16px", height: "16px" }}
+                                width={24}
+                                height={24}
                               />
                             </div>
-                            <span className="text-sm text-gray-600">
+                            <span className="text-sm text-[#133882]">
                               Conditions
                             </span>
                           </div>
-                          <span className="text-sm font-semibold text-gray-800">
+                          <span className="text-md font-semibold text-[#133882]">
                             {site.stats.conditions}
                           </span>
                         </div>
 
-                        <div className="border-t border-secondary-50"></div>
-
-                        <div className="flex items-center justify-between py-2">
+                        <div className="flex items-center justify-between py-2 pl-2 pr-3 bg-[#F6F6F6] rounded-[8px]">
                           <div className="flex items-center">
                             <div
                               className="mr-2"
                               style={{
-                                width: "16px",
-                                height: "16px",
+                                width: "24px",
+                                height: "24px",
                                 flexShrink: 0,
                               }}
                             >
                               <Image
-                                src="/images/FeaturedSites/past_trials_icon.png"
+                                src="/images/FeaturedSites/clock.svg"
                                 alt="Total Trials"
-                                width={16}
-                                height={16}
-                                style={{ width: "16px", height: "16px" }}
+                                width={24}
+                                height={24}
                               />
                             </div>
-                            <span className="text-sm text-gray-600">
+                            <span className="text-sm text-[#133882]">
                               Total Trials
                             </span>
                           </div>
-                          <span className="text-sm font-semibold text-gray-800">
+                          <span className="text-md font-semibold text-[#133882]">
                             {site.stats.totalTrials}
                           </span>
                         </div>
