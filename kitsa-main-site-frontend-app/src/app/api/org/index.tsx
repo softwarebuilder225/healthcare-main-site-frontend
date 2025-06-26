@@ -177,3 +177,18 @@ export const deleteOrgUser = async (org_uq_id: string, target_user_id: string | 
     }
   }
 };
+
+export const deleteOrg = async (orgUqId: string) => {
+  try {
+    const response = await apiClient.delete(`/api/organizations/${orgUqId}`);
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(response.data.exception || "Failed to delete user");
+    }
+  } catch (error) {
+    console.error('Error deleting organization:', error);
+    throw error;
+  }
+};

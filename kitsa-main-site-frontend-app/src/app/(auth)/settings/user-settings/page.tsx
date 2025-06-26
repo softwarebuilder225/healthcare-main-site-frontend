@@ -26,6 +26,8 @@ import { changePassword } from "@/app/api/auth/change-password";
 const initialProfile = {
   name: "",
   email: "",
+  company_name: "",
+  date_of_birth: "",
   phone_primary: "",
   address_line1: "",
   address_line2: "",
@@ -40,17 +42,54 @@ const personalInfoSchema = Yup.object({
   email: Yup.string()
     .email("Must be a valid email address")
     .required("Email is required"),
-  phone_primary: Yup.string()
-    .matches(/^\d*$/, "Phone must be numbers only")
+  company_name: Yup.string().notRequired().nullable().default(null),
+  date_of_birth: Yup.string()
+    .matches(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format")
+    .test('age-validation', 'User must be at least 18 years old', function (value) {
+      if (!value) return true; // Allow null/undefined since it's optional
+
+      const birthDate = new Date(value);
+      const today = new Date();
+
+      // Check if date is valid
+      if (isNaN(birthDate.getTime())) {
+        return false;
+      }
+
+      // Check if date is in the future
+      if (birthDate > today) {
+        return this.createError({ message: 'Date of birth cannot be in the future' });
+      }
+
+      // Calculate age
+      let age = today.getFullYear() - birthDate.getFullYear();
+      const monthDiff = today.getMonth() - birthDate.getMonth();
+
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+
+      return age >= 18;
+    })
     .optional()
     .nullable()
     .default(null),
-  address_line1: Yup.string().optional().nullable().default(null),
-  address_line2: Yup.string().optional().nullable().default(null),
-  city: Yup.string().optional().nullable().default(null),
-  state: Yup.string().optional().nullable().default(null),
-  postal_code: Yup.string().optional().nullable().default(null),
-  country: Yup.string().optional().nullable().default(null),
+  phone_primary: Yup.string()
+    .matches(/^(\+)?\d{1,17}$/, "Phone must start with optional + and contain 1-17 digits")
+    .notRequired()
+    .nullable()
+    .default(null),
+  address_line1: Yup.string().notRequired().nullable().default(null),
+  address_line2: Yup.string().notRequired().nullable().default(null),
+  city: Yup.string().notRequired().nullable().default(null),
+  state: Yup.string().notRequired().nullable().default(null),
+  postal_code: Yup.string().notRequired().nullable().default(null),
+  country: Yup.string()
+    .matches(/^[A-Z]{3}$/, "Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)")
+    .transform(val => val ? val.toUpperCase() : val)
+    .notRequired()
+    .nullable()
+    .default(null),
 });
 
 type PersonalInfoFormValues = Yup.InferType<typeof personalInfoSchema>;
@@ -82,8 +121,10 @@ export default function UserSettingsPage() {
   } = useForm<PersonalInfoFormValues>({
     resolver: yupResolver(personalInfoSchema),
     defaultValues: {
-      name: profile.name ?? user?.name ?? "",
+      name: profile.name ?? "",
       email: profile.email ?? user?.email,
+      company_name: profile.company_name ?? "",
+      date_of_birth: profile.date_of_birth ?? "",
       phone_primary: profile.phone_primary ?? "",
       address_line1: profile.address_line1 ?? "",
       address_line2: profile.address_line2 ?? "",
@@ -127,7 +168,7 @@ export default function UserSettingsPage() {
         const responseData = await getUserProfile({ user_id: user?.id });
         setProfile({ ...user, ...responseData });
       } catch (err: any) {
-        toast.error(err?.message || "Failed to fetch user");
+        // toast.error(err?.message || "Failed to fetch user");
         throw err; // Re-throw to handle in the calling effect
       }
     }
@@ -193,6 +234,8 @@ export default function UserSettingsPage() {
           user_id: user?.id,
           name: data.name,
           email: data.email,
+          company_name: data.company_name || "",
+          date_of_birth: data.date_of_birth || "",
           phone_primary: data.phone_primary || "",
           address_line1: data.address_line1 || "",
           address_line2: data.address_line2 || "",
@@ -209,10 +252,11 @@ export default function UserSettingsPage() {
         }));
         setEditMode(false);
         setShowAddress(false);
-        toast.success("Profile updated successfully");
+        // toast.success("Profile updated successfully");
       }
     } catch (err: any) {
-      toast.error(err?.message || "Failed to update profile");
+      // toast.error(err?.message || "Failed to update profile");
+      console.error(err?.message);
     } finally {
       setIsProfileUpdating(false);
     }
@@ -226,13 +270,14 @@ export default function UserSettingsPage() {
           current_password: currentPassword,
           new_password: newPassword,
         });
-        toast.success("Password updated successfully");
+        // toast.success("Password updated successfully");
         // Clear password fields after successful update
         setCurrentPassword("");
         setNewPassword("");
         setConfirmPassword("");
       } catch (err: any) {
-        toast.error(err?.message || "Failed to update password");
+        // toast.error(err?.message || "Failed to update password");
+        console.error(err?.message);
       } finally {
         setIsPasswordUpdating(false);
       }
@@ -341,7 +386,7 @@ export default function UserSettingsPage() {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-start gap-4 sm:gap-6 p-4 sm:p-0">
+    <div className="flex flex-col lg:flex-row lg:items-start gap-4 sm:gap-6 p-0">
       {/* Profile Card */}
       <MainCard
         className="flex flex-col items-center w-full lg:w-1/3 p-4 sm:p-6 lg:p-8"
@@ -419,12 +464,37 @@ export default function UserSettingsPage() {
             {editMode ? (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                  <div className="sm:col-span-2">
+                    <TextField
+                      label="Full Name"
+                      fullWidth
+                      error={!!errors.name}
+                      helperText={errors.name?.message}
+                      {...register("name")}
+                    />
+                  </div>
                   <TextField
-                    label="Display Name"
+                    label="Date of Birth"
+                    type="date"
                     fullWidth
-                    error={!!errors.name}
-                    helperText={errors.name?.message}
-                    {...register("name")}
+                    error={!!errors.date_of_birth}
+                    helperText={errors.date_of_birth?.message}
+                    {...register("date_of_birth")}
+                  />
+                  <TextField
+                    label="Company Name"
+                    fullWidth
+                    error={!!errors.company_name}
+                    helperText={errors.company_name?.message}
+                    {...register("company_name")}
+                  />
+                  <TextField
+                    label="Phone"
+                    fullWidth
+                    type="tel"
+                    error={!!errors.phone_primary}
+                    helperText={errors.phone_primary?.message}
+                    {...register("phone_primary")}
                   />
                   <TextField
                     label="Email"
@@ -434,16 +504,6 @@ export default function UserSettingsPage() {
                     disabled
                     {...register("email")}
                   />
-                  <div className="sm:col-span-2">
-                    <TextField
-                      label="Phone"
-                      fullWidth
-                      type="tel"
-                      error={!!errors.phone_primary}
-                      helperText={errors.phone_primary?.message}
-                      {...register("phone_primary")}
-                    />
-                  </div>
                 </div>
                 <div className="grid grid-cols-1 gap-4 mt-4">
                   <div className="flex flex-col gap-4">
@@ -480,12 +540,28 @@ export default function UserSettingsPage() {
                 <div className="sm:col-span-2">
                   <div>
                     <span className="block text-xs text-gray-500 font-medium mb-1">
-                      Display Name
+                      Full Name
                     </span>
                     <span className="block text-sm sm:text-md font-medium text-link-300">
                       {profile.name || "_"}
                     </span>
                   </div>
+                </div>
+                <div>
+                  <span className="block text-xs text-gray-500 font-medium mb-1">
+                    Date of Birth
+                  </span>
+                  <span className="block text-sm sm:text-md font-medium text-link-300 break-all">
+                    {profile.date_of_birth || "_"}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-xs text-gray-500 font-medium mb-1">
+                    Company Name
+                  </span>
+                  <span className="block text-sm sm:text-md font-medium text-link-300 break-all">
+                    {profile.company_name || "_"}
+                  </span>
                 </div>
                 <div>
                   <span className="block text-xs text-gray-500 font-medium mb-1">
@@ -505,28 +581,7 @@ export default function UserSettingsPage() {
                 </div>
               </div>
             )}
-            {/* Address Info Accordion */}
-            <div className="mt-6">
-              <button
-                type="button"
-                className="flex items-center gap-2 text-sm sm:text-base font-medium text-[#212121] min-h-[44px] w-full justify-start"
-                onClick={() => setShowAddress((v) => !v)}
-                tabIndex={-1}
-                disabled={editMode}
-              >
-                {showAddress ? (
-                  <DownOutlined className="text-xs text-[#212121]" />
-                ) : (
-                  <RightOutlined className="text-xs text-[#212121]" />
-                )}
-                <EnvironmentOutlined className="text-[#212121]" />
-                Address Information
-              </button>
-              {(showAddress || editMode) && !editMode && (
-                <div className="transition-all duration-200">{AddressInfo}</div>
-              )}
-            </div>
-            {editMode && (
+            {editMode ? (
               <div className="flex flex-col sm:flex-row justify-end gap-3 mt-6 sm:mt-8">
                 <Button
                   title="Cancel"
@@ -549,6 +604,28 @@ export default function UserSettingsPage() {
                     ) : undefined
                   }
                 />
+              </div>
+            ) : (
+              /* Address Info Accordion */
+              <div className="mt-6">
+                <button
+                  type="button"
+                  className="flex items-center gap-2 text-sm sm:text-base font-medium text-[#212121] min-h-[44px] w-full justify-start"
+                  onClick={() => setShowAddress((v) => !v)}
+                  tabIndex={-1}
+                  disabled={editMode}
+                >
+                  {showAddress ? (
+                    <DownOutlined className="text-xs text-[#212121]" />
+                  ) : (
+                    <RightOutlined className="text-xs text-[#212121]" />
+                  )}
+                  <EnvironmentOutlined className="text-[#212121]" />
+                  Address Information
+                </button>
+                {(showAddress || editMode) && !editMode && (
+                  <div className="transition-all duration-200">{AddressInfo}</div>
+                )}
               </div>
             )}
           </form>

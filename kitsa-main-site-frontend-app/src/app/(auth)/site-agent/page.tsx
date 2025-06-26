@@ -1,6 +1,5 @@
 "use client";
 import Image from "next/image";
-import RequireAuth from "@/components/Contexts/RequireAuth";
 import { useAuth } from "@/components/Contexts/AuthContext";
 import { useState, useRef, useEffect } from "react";
 import { TypeAnimation } from "react-type-animation";
@@ -667,133 +666,131 @@ export default function SiteAgentPage() {
   };
 
   return (
-    <RequireAuth>
-      <div
-        className="container mx-auto py-2 md:py-4 px-4 md:px-6 flex flex-col"
-        style={{ height: "calc(100vh - 64px)" }}
-      >
-        {/* Sticky header */}
-        <div className="sticky top-0 z-10 bg-white py-2">
-          <h1 className="text-xl md:text-h4 text-secondary-900 font-semibold">
-            Site Agent
-          </h1>
+    <div
+      className="container mx-auto py-2 md:py-4 px-4 md:px-6 flex flex-col"
+      style={{ height: "calc(100vh - 64px)" }}
+    >
+      {/* Sticky header */}
+      <div className="sticky top-0 z-10 bg-white py-2">
+        <h1 className="text-xl md:text-h4 text-secondary-900 font-semibold">
+          Site Agent
+        </h1>
+      </div>
+
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Chat messages container */}
+        <div
+          ref={chatContainerRef}
+          className="flex-1 overflow-y-auto p-4 rounded-lg"
+          style={{
+            scrollbarWidth: "thin",
+            WebkitOverflowScrolling: "touch",
+            touchAction: "auto",
+            position: "relative",
+            zIndex: 1,
+          }}
+        >
+          <div className="space-y-4 pb-2">
+            {chatHistory.map((chat, chatIndex) => (
+              <div key={chatIndex} className="mb-4">
+                {chat.isUser ? (
+                  /* User message */
+                  <div className="flex justify-end mb-1">
+                    <div className="max-w-full">
+                      <div className="flex items-start justify-end">
+                        <div className="bg-blue-500 text-white p-3 rounded-l-2xl rounded-tr-2xl rounded-br-sm max-w-xs md:max-w-md">
+                          {chat.query}
+                        </div>
+                        <div className="ml-2 mt-1">
+                          <div className="h-8 w-8 overflow-hidden rounded-md bg-primary text-white flex items-center justify-center">
+                            {renderUserAvatar()}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-xs text-gray-500 text-right mt-1">
+                        {formatTimestamp(chat.timestamp)}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  /* Assistant message */
+                  <div className="flex justify-start mb-1">
+                    <div className="max-w-full">
+                      <div className="flex items-start">
+                        <div className="mr-2 mt-1">
+                          <div className="w-8 h-8 flex rounded-sm items-center justify-center overflow-hidden">
+                            <img
+                              src="/images/Logo/logo-small.png"
+                              alt="Kitsa Agent"
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        </div>
+                        <div className="bg-gray-50 text-gray-800 p-3 rounded-r-2xl rounded-tl-2xl rounded-bl-sm shadow-sm max-w-2xl">
+                          {chat.response.map((item, index) =>
+                            renderResponseItem(item, index, chat, chatIndex)
+                          )}
+                        </div>
+                      </div>
+                      <div className="text-xs text-gray-500 ml-10 mt-1">
+                        {formatTimestamp(chat.timestamp)}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Chat messages container */}
-          <div
-            ref={chatContainerRef}
-            className="flex-1 overflow-y-auto p-4 rounded-lg"
-            style={{
-              scrollbarWidth: "thin",
-              WebkitOverflowScrolling: "touch",
-              touchAction: "auto",
-              position: "relative",
-              zIndex: 1,
-            }}
-          >
-            <div className="space-y-4 pb-2">
-              {chatHistory.map((chat, chatIndex) => (
-                <div key={chatIndex} className="mb-4">
-                  {chat.isUser ? (
-                    /* User message */
-                    <div className="flex justify-end mb-1">
-                      <div className="max-w-full">
-                        <div className="flex items-start justify-end">
-                          <div className="bg-blue-500 text-white p-3 rounded-l-2xl rounded-tr-2xl rounded-br-sm max-w-xs md:max-w-md">
-                            {chat.query}
-                          </div>
-                          <div className="ml-2 mt-1">
-                            <div className="h-8 w-8 overflow-hidden rounded-md bg-primary text-white flex items-center justify-center">
-                              {renderUserAvatar()}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="text-xs text-gray-500 text-right mt-1">
-                          {formatTimestamp(chat.timestamp)}
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    /* Assistant message */
-                    <div className="flex justify-start mb-1">
-                      <div className="max-w-full">
-                        <div className="flex items-start">
-                          <div className="mr-2 mt-1">
-                            <div className="w-8 h-8 flex rounded-sm items-center justify-center overflow-hidden">
-                              <img
-                                src="/images/Logo/logo-small.png"
-                                alt="Kitsa Agent"
-                                className="w-full h-full object-cover"
-                              />
-                            </div>
-                          </div>
-                          <div className="bg-gray-50 text-gray-800 p-3 rounded-r-2xl rounded-tl-2xl rounded-bl-sm shadow-sm max-w-2xl">
-                            {chat.response.map((item, index) =>
-                              renderResponseItem(item, index, chat, chatIndex)
-                            )}
-                          </div>
-                        </div>
-                        <div className="text-xs text-gray-500 ml-10 mt-1">
-                          {formatTimestamp(chat.timestamp)}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+        {/* Chat input container - fixed at bottom */}
+        <div className="border border-gray-200 rounded-3xl shadow-sm bg-white flex-shrink-0">
+          <div className="px-4 pt-3">
+            <input
+              type="text"
+              className="w-full border-none outline-none text-sm text-gray-700 placeholder-gray-400"
+              placeholder="Type your message..."
+              value={query}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setQuery(e.target.value)
+              }
+              onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                if (e.key === "Enter") {
+                  handleSubmit(e);
+                }
+              }}
+            />
           </div>
 
-          {/* Chat input container - fixed at bottom */}
-          <div className="border border-gray-200 rounded-3xl shadow-sm bg-white flex-shrink-0">
-            <div className="px-4 pt-3">
-              <input
-                type="text"
-                className="w-full border-none outline-none text-sm text-gray-700 placeholder-gray-400"
-                placeholder="Type your message..."
-                value={query}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                  setQuery(e.target.value)
-                }
-                onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
-                  if (e.key === "Enter") {
-                    handleSubmit(e);
-                  }
-                }}
-              />
+          <div className="flex items-center justify-between px-4 py-2">
+            <div className="flex items-center overflow-x-auto">
+              <button className="text-gray-500 mr-3 text-xl">+</button>
+              <button className="text-gray-500">•••</button>
             </div>
 
-            <div className="flex items-center justify-between px-4 py-2">
-              <div className="flex items-center overflow-x-auto">
-                <button className="text-gray-500 mr-3 text-xl">+</button>
-                <button className="text-gray-500">•••</button>
-              </div>
-
-              <div className="flex items-center flex-shrink-0 ml-2">
-                <button
-                  className="bg-black text-white w-7 h-7 rounded-full flex items-center justify-center disabled:opacity-50"
-                  onClick={(e: React.MouseEvent<HTMLButtonElement>) =>
-                    handleSubmit(e)
-                  }
-                  disabled={!query.trim()}
+            <div className="flex items-center flex-shrink-0 ml-2">
+              <button
+                className="bg-black text-white w-7 h-7 rounded-full flex items-center justify-center disabled:opacity-50"
+                onClick={(e: React.MouseEvent<HTMLButtonElement>) =>
+                  handleSubmit(e)
+                }
+                disabled={!query.trim()}
+              >
+                <svg
+                  className="w-3.5 h-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="white"
+                  strokeWidth="2"
                 >
-                  <svg
-                    className="w-3.5 h-3.5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="white"
-                    strokeWidth="2"
-                  >
-                    <path d="M22 2L11 13" />
-                    <path d="M22 2l-7 20-4-9-9-4 20-7z" />
-                  </svg>
-                </button>
-              </div>
+                  <path d="M22 2L11 13" />
+                  <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+                </svg>
+              </button>
             </div>
           </div>
         </div>
       </div>
-    </RequireAuth>
+    </div>
   );
 }

@@ -52,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Optimized function to fetch and set user organization data
   const fetchUserOrgData = async (userId: string) => {
     if (!userId || isLoadingUserData) return;
-    
+
     setIsLoadingUserData(true);
     try {
       const [activeOrgResponse, userOrgsResponse] = await Promise.all([
@@ -63,21 +63,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Combine all organization data into a single update
       setUser((prevUser) => {
         if (prevUser === null) return null;
-        
+
         const updatedUser = { ...prevUser };
-        
+
         // Set active organization from activeOrgResponse
-        if (activeOrgResponse?.active_organization) {
-          updatedUser.active_organization = activeOrgResponse.active_organization as UserOrg;
+        if (activeOrgResponse?.active_org) {
+          updatedUser.active_organization = activeOrgResponse.active_org as UserOrg;
         }
-        
+
         // Prioritize available_organizations from userOrgsResponse, fallback to activeOrgResponse
         if (userOrgsResponse?.orgs) {
           updatedUser.available_organizations = userOrgsResponse.orgs as UserOrg[];
-        } else if (activeOrgResponse?.available_organizations) {
-          updatedUser.available_organizations = activeOrgResponse.available_organizations as UserOrg[];
         }
-        
+
         return updatedUser;
       });
     } catch (error) {
@@ -255,6 +253,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Close all Signin modals
       const event = new CustomEvent("closeSignInModal");
       window.dispatchEvent(event);
+
+      // await fetchUserOrgData(userInfo.id);
 
       return true;
     } catch (error) {

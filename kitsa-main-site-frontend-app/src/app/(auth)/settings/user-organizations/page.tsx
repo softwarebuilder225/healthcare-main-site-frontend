@@ -85,15 +85,12 @@ export default function OrganizationManagementPage() {
   };
 
   const handleDeleteOrganization = async (orgId: number, orgName: string) => {
-    if (window.confirm(`Are you sure you want to delete "${orgName}"?`)) {
-      try {
-        console.log("Delete organization", orgId);
-        toast.info("Delete organization functionality not implemented yet");
-        // After successful API call, refresh the data
-        // await fetchOrganizationData(false);
-      } catch (err: any) {
-        toast.error(err.message || "Failed to delete organization");
-      }
+    try {
+      console.log("Delete organization", orgId);
+      // After successful API call, refresh the data
+      // await fetchOrganizationData(false);
+    } catch (err: any) {
+      toast.error(err.message || "Failed to delete organization");
     }
   };
 
