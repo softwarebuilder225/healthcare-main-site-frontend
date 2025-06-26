@@ -40,6 +40,8 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
     setShowOrgSwitcher(false);
   };
 
+  console.log('activeOrganization::::::::::::::', activeOrganization);
+
   return (
     <>
       {navbarOpen && (
@@ -132,7 +134,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                             unoptimized
                           />
                         ) : (
-                          <span className="text-sm">{activeOrganization?.name.charAt(0).toUpperCase()}</span>
+                          <span className="text-sm">{activeOrganization?.name?.charAt(0)?.toUpperCase()}</span>
                         )}
                       </div>
                       <div className="min-w-0 flex-1">

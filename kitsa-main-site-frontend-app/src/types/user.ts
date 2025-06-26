@@ -68,12 +68,17 @@ export interface GetUserData {
   user_id: string;
 }
 
+export interface UpdateUserActiveOrgData {
+  org_id: number;
+  user_id: number;
+}
 
 export interface UpdateUserData {
   user_id: string;
   email: string;
   name: string;
-
+  company_name?: string;
+  date_of_birth?: string;
   phone_primary: string;
   address_line1: string;
   address_line2: string;

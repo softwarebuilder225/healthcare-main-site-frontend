@@ -15,6 +15,7 @@ import CustomButton from "@/components/SharedComponent/CustomButton";
 import AuthModalEventHandler from "@/components/Contexts/AuthModalEventHandler";
 import { AccountDropdown } from "./Menu/AccountDropdown";
 import { MobileMenu, MobileGeoSearch } from "./Menu/MobileMenu";
+import { updateUserActiveOrg } from "@/app/api/user/orgs";
 
 import {
   headerMenuData,
@@ -128,8 +129,27 @@ const Header: React.FC = () => {
 
   // Handlers
   const handleOrganizationSelect = useCallback(async (orgUqId: string) => {
+    try {
+      // Find the organization by unique ID to get the numeric ID
+      const organization = availableOrganizations.find(org => org.org_uq_id === orgUqId);
 
-  }, [user]);
+      if (!organization) {
+        throw new Error('Organization not found');
+      }
+
+      // Call the API with the numeric org_id
+      await updateUserActiveOrg({ org_id: Number(organization.id), user_id: Number(user?.id || 0) });
+
+      // Update local state with the result
+      setActiveOrganization(organization);
+
+    } catch (error) {
+      console.error('Failed to update active organization:', error);
+      // Handle error (show toast, etc.)
+      // You might want to add a toast notification here:
+      // toast.error('Failed to update active organization');
+    }
+  }, [availableOrganizations]);
 
   const handleClickSiteFinder = useCallback(() => {
     if (navbarOpen) setNavbarOpen(false);

@@ -6,10 +6,10 @@ import { AccountDropdownProps } from "@/types/header-menu";
 import { AlignJustify, ChevronRight, Check, ChevronLeft } from 'lucide-react';
 
 const DROPDOWN_DIMENSIONS = {
-  authenticated: { width: 220, height: 150 },
-  unauthenticated: { width: 220, height: 48 },
-  hasActiveOrg: { width: 220, height: 184 },
-  orgSwitcher: { width: 220, height: 'auto' }, // Dynamic height for org list
+  authenticated: { width: 250, height: 150 },
+  unauthenticated: { width: 250, height: 48 },
+  hasActiveOrg: { width: 250, height: 184 },
+  orgSwitcher: { width: 250, height: 'auto' }, // Dynamic height for org list
 };
 
 export const AccountDropdown: React.FC<AccountDropdownProps> = ({
@@ -56,14 +56,14 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
         aria-haspopup="true"
       >
         <AlignJustify className="h-6 w-6 text-gray-600" />
-        <div className="h-8 w-8 overflow-hidden rounded-md bg-primary text-white flex items-center justify-center">
+        <div className="h-8 w-8 overflow-hidden rounded-full bg-primary text-white flex items-center justify-center">
           <UserAvatar isAuthenticated={isAuthenticated} user={user} />
         </div>
       </button>
 
       {accountNavbarOpen && (
         <div
-          className="absolute right-0 mt-2 top-full rounded-lg bg-white shadow-lg focus:outline-none z-50"
+          className="absolute right-0 mt-2 top-full rounded-2xl bg-white shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] focus:outline-none z-50"
           style={{
             width: dimensions.width,
             minHeight: typeof dimensions.height === 'string' ? undefined : dimensions.height
@@ -120,7 +120,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                 {/* Organization Section */}
                 {activeOrganization && (
                   <>
-                    <div className="px-4 pt-4 pb-2">
+                    <div className="px-4 pt-4">
                       <div className="flex items-center gap-3 mb-4">
                         <div className="w-12 h-12 rounded-xl bg-blue-500 flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
                           {activeOrganization.logo_url ? (
@@ -134,22 +134,22 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                               unoptimized
                             />
                           ) : (
-                            <span>{activeOrganization.name.charAt(0).toUpperCase()}</span>
+                            <span>{activeOrganization?.name?.charAt(0)?.toUpperCase()}</span>
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
                           <h3 className="font-semibold text-gray-900 text-base truncate">
-                            {activeOrganization.name}
+                            {activeOrganization?.name}
                           </h3>
                           <p className="text-sm text-gray-500 truncate">
-                            {activeOrganization.role}
+                            {activeOrganization?.role}
                           </p>
                         </div>
                       </div>
                     </div>
 
                     {/* Organization Menu Items */}
-                    <div className="px-2 mb-2">
+                    <div className="mb-2 px-1">
                       <Link
                         href="/settings/user-organizations"
                         className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
@@ -160,7 +160,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                       </Link>
 
                       <Link
-                        href="/members"
+                        href="/settings/organization-users"
                         className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
                         role="menuitem"
                         onClick={() => setAccountNavbarOpen(false)}
@@ -178,12 +178,14 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                     </div>
 
                     {/* Divider */}
-                    <div className="border-t border-gray-200 my-3"></div>
+                    <div className="px-4 my-3">
+                      <hr className="border-gray-200" />
+                    </div>
                   </>
                 )}
 
                 {/* User Section */}
-                <div className="px-4 pb-2">
+                <div className="px-4 pt-2">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-12 h-12 rounded-xl bg-teal-500 flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
                       <UserAvatar isAuthenticated={isAuthenticated} user={user} />
@@ -200,7 +202,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                 </div>
 
                 {/* User Menu Items */}
-                <div className="px-2 pb-3">
+                <div className="pb-3 px-1">
                   <Link
                     href="/settings/user-settings"
                     className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
@@ -209,25 +211,27 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                   >
                     User Settings
                   </Link>
-
-                  <CustomButton
-                    name="Log out"
-                    color="white"
-                    size="small"
-                    customClassName="mx-auto w-[180px] mt-2"
+                  <Link
+                    href="#"
+                    className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                    role="menuitem"
                     onClick={onLogout}
-                  />
+                  >
+                    Log out
+                  </Link>
                 </div>
               </div>
             )
           ) : (
-            <div className="py-1" role="menu" aria-orientation="vertical">
-              <CustomButton
-                name="Log in"
-                size="default"
-                customClassName="w-[200px] mx-auto"
+            <div className="py-2">
+              <Link
+                href="#"
+                className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                role="menuitem"
                 onClick={onSignIn}
-              />
+              >
+                Log in
+              </Link>
             </div>
           )}
         </div>

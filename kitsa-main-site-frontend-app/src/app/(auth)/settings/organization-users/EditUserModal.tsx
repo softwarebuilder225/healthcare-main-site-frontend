@@ -4,7 +4,9 @@ import { CloseOutlined } from "@ant-design/icons";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
+import Spin from "@/components/ui/Spin";
 import { UpdateOrgUserData, AdminUpdateUserForm } from "@/types/org";
+import { getUserProfile } from "@/app/api/user/profile";
 
 // Edit User Modal Component
 export default function EditUserModal({
@@ -30,25 +32,29 @@ export default function EditUserModal({
     postal_code: "",
     country: ""
   });
+
+  const [fetchLoading, setFetchLoading] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // Populate form when user changes
+  // Fetch user data when modal opens
   useEffect(() => {
-    if (user) {
-      setFormData({
-        name: user.name || "",
-        date_of_birth: user.date_of_birth || "",
-        company_name: user.company_name || "",
-        phone_primary: user.phone_primary || "",
-        address_line1: user.address_line1 || "",
-        address_line2: user.address_line2 || "",
-        city: user.city || "",
-        state: user.state || "",
-        postal_code: user.postal_code || "",
-        country: user.country || ""
-      });
-    }
-  }, [user]);
+    const fetchUser = async () => {
+      if (isOpen && user) {
+        setFetchLoading(true);
+        try {
+          const responseData = await getUserProfile({ user_id: user?.user_id.toString() });
+          setFormData(responseData);
+        } catch (error) {
+          console.error("Error fetching user:", error);
+          // Optionally show error toast here
+        } finally {
+          setFetchLoading(false);
+        }
+      }
+    };
+
+    fetchUser();
+  }, [isOpen, user]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -83,19 +89,6 @@ export default function EditUserModal({
 
   const handleClose = () => {
     onClose();
-    // Reset form data
-    setFormData({
-      name: "",
-      date_of_birth: "",
-      company_name: "",
-      phone_primary: "",
-      address_line1: "",
-      address_line2: "",
-      city: "",
-      state: "",
-      postal_code: "",
-      country: ""
-    });
   };
 
   if (!isOpen) return null;
@@ -116,118 +109,125 @@ export default function EditUserModal({
 
         {/* Modal Content */}
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* User Information */}
-            <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">Personal Information</div>
+          {fetchLoading ? (
+            <div
+              className="text-center py-8"
+            >
+              <Spin size="medium" color="#1677ff" />
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* User Information */}
+              <MainCard className="p-6" border={true}>
+                <div className="text-lg font-semibold mb-6">Personal Information</div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <TextField
-                  label="Full Name"
-                  name="name"
-                  value={formData.name || ""}
-                  onChange={handleChange}
-                  fullWidth
-                  placeholder="Enter user's display name"
-                />
-
-                <TextField
-                  label="Date of Birth"
-                  name="date_of_birth"
-                  type="date"
-                  value={formData.date_of_birth || ""}
-                  onChange={handleChange}
-                  fullWidth
-                />
-
-                <TextField
-                  label="Company Name"
-                  name="company_name"
-                  value={formData.company_name || ""}
-                  onChange={handleChange}
-                  fullWidth
-                  placeholder="User's company or organization"
-                />
-
-                <TextField
-                  label="Primary Phone"
-                  name="phone_primary"
-                  type="tel"
-                  value={formData.phone_primary || ""}
-                  onChange={handleChange}
-                  fullWidth
-                  placeholder="Primary contact phone number"
-                />
-              </div>
-            </MainCard>
-
-            {/* Address Information */}
-            <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">Address Information</div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="col-span-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <TextField
-                    label="Address Line 1"
-                    name="address_line1"
-                    value={formData.address_line1 || ""}
+                    label="Full Name"
+                    name="name"
+                    value={formData.name || ""}
                     onChange={handleChange}
                     fullWidth
-                    placeholder="Street address, P.O. box, company name"
+                    placeholder="Enter user's display name"
                   />
-                </div>
 
-                <div className="col-span-2">
                   <TextField
-                    label="Address Line 2"
-                    name="address_line2"
-                    value={formData.address_line2 || ""}
+                    label="Date of Birth"
+                    name="date_of_birth"
+                    type="date"
+                    value={formData.date_of_birth || ""}
                     onChange={handleChange}
                     fullWidth
-                    placeholder="Apartment, suite, unit, building, floor, etc."
+                  />
+
+                  <TextField
+                    label="Company Name"
+                    name="company_name"
+                    value={formData.company_name || ""}
+                    onChange={handleChange}
+                    fullWidth
+                    placeholder="User's company or organization"
+                  />
+
+                  <TextField
+                    label="Primary Phone"
+                    name="phone_primary"
+                    type="tel"
+                    value={formData.phone_primary || ""}
+                    onChange={handleChange}
+                    fullWidth
+                    placeholder="Primary contact phone number"
                   />
                 </div>
+              </MainCard>
 
-                <TextField
-                  label="City"
-                  name="city"
-                  value={formData.city || ""}
-                  onChange={handleChange}
-                  fullWidth
-                  placeholder="City"
-                />
+              {/* Address Information */}
+              <MainCard className="p-6" border={true}>
+                <div className="text-lg font-semibold mb-6">Address Information</div>
 
-                <TextField
-                  label="State/Province"
-                  name="state"
-                  value={formData.state || ""}
-                  onChange={handleChange}
-                  fullWidth
-                  placeholder="State or Province"
-                />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="col-span-2">
+                    <TextField
+                      label="Address Line 1"
+                      name="address_line1"
+                      value={formData.address_line1 || ""}
+                      onChange={handleChange}
+                      fullWidth
+                      placeholder="Street address, P.O. box, company name"
+                    />
+                  </div>
 
-                <TextField
-                  label="Postal Code"
-                  name="postal_code"
-                  value={formData.postal_code || ""}
-                  onChange={handleChange}
-                  fullWidth
-                  placeholder="ZIP or Postal Code"
-                />
+                  <div className="col-span-2">
+                    <TextField
+                      label="Address Line 2"
+                      name="address_line2"
+                      value={formData.address_line2 || ""}
+                      onChange={handleChange}
+                      fullWidth
+                      placeholder="Apartment, suite, unit, building, floor, etc."
+                    />
+                  </div>
 
-                <TextField
-                  label="Country"
-                  name="country"
-                  value={formData.country || ""}
-                  onChange={handleChange}
-                  fullWidth
-                  placeholder="ISO 3166-3 alpha-3 code (e.g., USA, CAN, GBR)"
-                />
-              </div>
-            </MainCard>
+                  <TextField
+                    label="City"
+                    name="city"
+                    value={formData.city || ""}
+                    onChange={handleChange}
+                    fullWidth
+                    placeholder="City"
+                  />
 
-            {/* Read-Only Account Information */}
-            {/* <MainCard className="p-6" border={true}>
+                  <TextField
+                    label="State/Province"
+                    name="state"
+                    value={formData.state || ""}
+                    onChange={handleChange}
+                    fullWidth
+                    placeholder="State or Province"
+                  />
+
+                  <TextField
+                    label="Postal Code"
+                    name="postal_code"
+                    value={formData.postal_code || ""}
+                    onChange={handleChange}
+                    fullWidth
+                    placeholder="ZIP or Postal Code"
+                  />
+
+                  <TextField
+                    label="Country"
+                    name="country"
+                    value={formData.country || ""}
+                    onChange={handleChange}
+                    fullWidth
+                    placeholder="ISO 3166-3 alpha-3 code (e.g., USA, CAN, GBR)"
+                  />
+                </div>
+              </MainCard>
+
+              {/* Read-Only Account Information */}
+              {/* <MainCard className="p-6" border={true}>
               <div className="text-lg font-semibold mb-6">Account Information (Read Only)</div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -284,7 +284,8 @@ export default function EditUserModal({
                 </div>
               </div>
             </MainCard> */}
-          </form>
+            </form>
+          )}
         </div>
 
         {/* Modal Footer */}

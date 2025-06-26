@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { HeaderItem } from "@/types/header-menu";
 
@@ -34,40 +35,25 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
         {item.submenu ? (
           <button
             onClick={toggleSubmenu}
-            className={`text-button flex items-center justify-between w-full px-3 py-2 rounded-md transition-colors duration-200 ${
-              pathname === item.href
+            className={`text-button flex items-center justify-between w-full px-3 py-2 rounded-md transition-colors duration-200 ${pathname === item.href
                 ? "text-brand hover:bg-secondary"
-                : "text-secondary-900 dark:text-white hover:bg-secondary dark:hover:text-brand"
-            }`}
+                : "text-gray-700 dark:text-white hover:bg-secondary dark:hover:text-brand"
+              }`}
           >
             {item.label}
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              className={`ml-1 transform transition-transform ${
-                submenuOpen ? "rotate-180" : ""
-              }`}
-            >
-              <path
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="m6 9l6 6l6-6"
-              />
-            </svg>
+            {submenuOpen ? (
+              <ChevronUp className="ml-1 w-4 h-4" />
+            ) : (
+              <ChevronDown className="ml-1 w-4 h-4" />
+            )}
           </button>
         ) : (
           <Link
             href={item.href}
-            className={`text-button block w-full px-3 py-2 rounded-md transition-colors duration-200 ${
-              pathname === item.href
+            className={`text-button block w-full px-3 py-2 rounded-md transition-colors duration-200 ${pathname === item.href
                 ? "text-brand hover:bg-secondary"
-                : "text-secondary-900 dark:text-white hover:bg-secondary dark:hover:text-brand"
-            }`}
+                : "text-gray-700 dark:text-white hover:bg-secondary dark:hover:text-brand"
+              }`}
             onClick={handleClick}
           >
             {item.label}
@@ -80,11 +66,10 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
             <Link
               key={index}
               href={subItem.href}
-              className={`text-button font-medium block py-2 px-3 my-1 rounded-md ${
-                pathname === subItem.href
+              className={`text-button font-medium block py-2 px-3 my-1 rounded-md ${pathname === subItem.href
                   ? "text-brand hover:bg-secondary"
-                  : "text-secondary-900 dark:text-white hover:bg-secondary hover:text-brand"
-              }`}
+                  : "text-gray-700 dark:text-white hover:bg-secondary hover:text-brand"
+                }`}
               onClick={handleClick}
             >
               {subItem.label}

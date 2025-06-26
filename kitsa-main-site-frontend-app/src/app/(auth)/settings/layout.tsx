@@ -55,19 +55,19 @@ export default function SettingsLayout({
   }, [user?.active_organization, pathname, router]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="mx-auto py-4 sm:py-6 lg:py-8 px-4 sm:px-6 lg:px-16">
-        <div className="mb-4 sm:mb-6">
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold mb-1 sm:mb-2">
+    <div className="container mx-auto min-h-screen bg-gray-50">
+      <div className="py-2 md:py-4 px-4 md:px-6">
+        <div className="mb-2 md:mb-4">
+          <h1 className="text-xl md:text-2xl lg:text-3xl font-semibold">
             Settings
           </h1>
-          <p className="text-sm sm:text-base text-gray-500">
+          <p className="text-sm md:text-base text-gray-500">
             Manage your account and organization preferences
           </p>
         </div>
 
         {/* Mobile: Horizontal scrolling tabs */}
-        <div className="mb-6 sm:mb-8">
+        <div className="mb-2 md:mb-4">
           <div className="flex space-x-1 sm:space-x-2 overflow-x-auto scrollbar-hide pb-1">
             {availableTabs.map((tab) => (
               <Link key={tab.name} href={tab.href} legacyBehavior>
