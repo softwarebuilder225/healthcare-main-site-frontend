@@ -40,8 +40,6 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
     setShowOrgSwitcher(false);
   };
 
-  console.log('activeOrganization::::::::::::::', activeOrganization);
-
   return (
     <>
       {navbarOpen && (

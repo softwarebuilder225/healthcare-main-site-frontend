@@ -180,6 +180,8 @@ export default function UserSettingsPage() {
       resetPersonalInfo({
         name: profile.name,
         email: profile.email,
+        company_name: profile.company_name || "",
+        date_of_birth: profile.date_of_birth,
         phone_primary: profile.phone_primary,
         address_line1: profile.address_line1,
         address_line2: profile.address_line2,
@@ -198,6 +200,8 @@ export default function UserSettingsPage() {
     resetPersonalInfo({
       name: profile.name,
       email: profile.email,
+      company_name: profile.company_name || "",
+      date_of_birth: profile.date_of_birth,
       phone_primary: profile.phone_primary,
       address_line1: profile.address_line1,
       address_line2: profile.address_line2,
@@ -215,6 +219,8 @@ export default function UserSettingsPage() {
     resetPersonalInfo({
       name: profile.name,
       email: profile.email,
+      company_name: profile.company_name || "",
+      date_of_birth: profile.date_of_birth,
       phone_primary: profile.phone_primary,
       address_line1: profile.address_line1,
       address_line2: profile.address_line2,
