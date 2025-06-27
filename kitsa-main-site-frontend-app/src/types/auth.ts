@@ -30,6 +30,7 @@ export interface User {
   access_token?: string; // Optional, if your API returns a token
   image?: string | null;
   is_email_verified?: boolean;
+  has_password?: boolean | true;
   user?: {
     id: string;
     name?: string;
@@ -41,6 +42,7 @@ export interface User {
   };
   active_organization?: UserOrg | null;
   available_organizations?: UserOrg[];
+  provider?: string;
 }
 
 export interface RegisterResponse {
@@ -171,26 +173,24 @@ export interface GoogleOAuthCallbackResponse {
     is_new_user: boolean;
     provider: string;
     redirect_uri: string;
+    has_password: boolean;
   };
   message?: string;
 }
 
-export interface OAuthData {
+export type OAuthData = {
   access_token: string;
-  token_type: string;
-  expires_at: number;
   user: {
-    id: number;
+    id: string | number;
     email: string;
     name: string;
-    image?: string;
+    image?: string | null;
     is_email_verified: boolean;
+    has_password?: boolean;
   };
-  session_token: string;
-  is_new_user: boolean;
+  session_token?: string;
   provider: string;
-  redirect_uri?: string;
-}
+};
 
 export interface AuthContextType {
   isAuthenticated: boolean;
@@ -198,7 +198,8 @@ export interface AuthContextType {
   token: string | null;
   login: (loginData: LoginData) => Promise<boolean>;
   logout: () => Promise<void>;
+  updateUser: (updates: Partial<User>) => void;
   openSignInModal: () => void;
   loading: boolean;
-  handleOAuthSuccess: (oauthData: OAuthData) => boolean;
+  handleOAuthSuccess: (oauthData: OAuthData) => Promise<boolean>;
 }

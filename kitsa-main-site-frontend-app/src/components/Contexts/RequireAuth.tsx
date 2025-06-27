@@ -11,7 +11,7 @@ interface RequireAuthProps {
 }
 
 const RequireAuth = ({ children }: RequireAuthProps) => {
-  const { isAuthenticated, openSignInModal, loading } = useAuth();
+  const { isAuthenticated, openSignInModal, loading, user } = useAuth();
   const { status } = useSession();
   const router = useRouter();
   const pathname = usePathname();

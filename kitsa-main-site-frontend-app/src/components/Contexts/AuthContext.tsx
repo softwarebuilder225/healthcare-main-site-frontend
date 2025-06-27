@@ -264,22 +264,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   // Handle OAuth login success
-  const handleOAuthSuccess = (oauthData: OAuthData) => {
+  const handleOAuthSuccess = async (oauthData: OAuthData): Promise<boolean> => {
     try {
-      if (!oauthData || !oauthData.access_token || !oauthData.user) {
-        throw new Error("Invalid OAuth data");
+      // Validate input data
+      if (!oauthData) {
+        throw new Error("Invalid OAuth data - no data provided");
       }
 
-      const { access_token, user: oauthUser } = oauthData;
+      if (!oauthData.access_token) {
+        throw new Error("Invalid OAuth data - no access token");
+      }
 
-      // Create user object from OAuth data
+      if (!oauthData.user) {
+        throw new Error("Invalid OAuth data - no user data");
+      }
+
+      const { access_token, user: oauthUser, provider } = oauthData;
+
+      // Create user object from OAuth data with better type handling
       const userData: User = {
-        id: oauthUser.id?.toString() || "",
+        id: oauthUser.id ? String(oauthUser.id) : "",
         name: oauthUser.name || "",
         email: oauthUser.email || "",
         role: "user", // Default role
         image: oauthUser.image || null,
-        is_email_verified: oauthUser.is_email_verified,
+        is_email_verified: Boolean(oauthUser.is_email_verified),
+        has_password: Boolean(oauthUser.has_password),
+        provider: provider
       };
 
       // Store session data in localStorage
@@ -289,6 +300,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Store the session token if available
       if (oauthData.session_token) {
         localStorage.setItem("session-token", oauthData.session_token);
+      } else {
+        console.log("⚠️ No session token provided");
       }
 
       // Update state
@@ -303,19 +316,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // Attempt to sync with NextAuth session
       try {
-        signIn("credentials", {
+        await signIn("credentials", {
           redirect: false,
           token: access_token,
           userData: JSON.stringify(userData),
+          provider: oauthData.provider,
         });
       } catch (nextAuthError) {
-        console.error("Failed to sync with NextAuth:", nextAuthError);
+        console.error("❌ Failed to sync with NextAuth:", nextAuthError);
         // Continue anyway as we have local auth
       }
-
       return true;
     } catch (error) {
-      console.error("OAuth login error:", error);
+      console.error("💥 OAuth login error in handleOAuthSuccess:", error);
+
       toast.error(
         error instanceof Error
           ? error.message
@@ -352,6 +366,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const updateUser = (updates: any) => {
+    setUser(prevUser => ({ ...prevUser, ...updates }));
+  };
+
   const openSignInModal = () => {
     const event = new CustomEvent("openSignInModal");
     window.dispatchEvent(event);
@@ -365,6 +383,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         token,
         login,
         logout,
+        updateUser,
         openSignInModal,
         loading: loading || isLoadingUserData,
         handleOAuthSuccess,
