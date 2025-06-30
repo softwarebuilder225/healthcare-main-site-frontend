@@ -1,11 +1,15 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
-import { ChangePasswordData, ChangePasswordResponse } from "@/types/user";
+import { ChangePasswordData, ChangePasswordResponse, SetPasswordData } from "@/types/user";
 
 // POST Change Password - Update user's password
 const ChangePasswordSchema = Yup.object().shape({
   current_password: Yup.string().optional().default(""),
   new_password: Yup.string().required("New password is required"),
+});
+
+const SetPasswordSchema = Yup.object().shape({
+  new_password: Yup.string().required("Password is required"),
 });
 
 export const changePassword = async (
@@ -14,22 +18,12 @@ export const changePassword = async (
   try {
     await ChangePasswordSchema.validate(data);
 
-    console.log("Making password change request");
-
-    const requestPayload = {
-      current_password: data.current_password,
-      new_password: data.new_password,
-    };
-
-    console.log("Request payload prepared");
-
     const response = await apiClient.post(
       "/auth/change-password",
-      requestPayload
+      data
     );
 
     if (response.status === 200) {
-      console.log("Password changed successfully:", response.data);
       return {
         success: true,
         message: "Password changed successfully",
@@ -39,12 +33,39 @@ export const changePassword = async (
       throw new Error(response.data.message || "Failed to change password");
     }
   } catch (error) {
-    console.error("Error changing password:", error);
-
     if (error instanceof Error) {
       throw error;
     } else {
       throw new Error("An unexpected error occurred while changing password");
+    }
+  }
+};
+
+export const setPassword = async (
+  data: SetPasswordData
+): Promise<ChangePasswordResponse> => {
+  try {
+    await SetPasswordSchema.validate(data);
+
+    const response = await apiClient.post(
+      "/auth/set-password",
+      data
+    );
+
+    if (response.status === 200) {
+      return {
+        success: true,
+        message: "Password set successfully",
+        ...response.data,
+      };
+    } else {
+      throw new Error(response.data.message || "Failed to set password");
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while setting password");
     }
   }
 };

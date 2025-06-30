@@ -57,6 +57,10 @@ export interface ChangePasswordData {
   new_password: string;
 }
 
+export interface SetPasswordData {
+  new_password: string;
+}
+
 export interface ChangePasswordResponse {
   success: boolean;
   message?: string;

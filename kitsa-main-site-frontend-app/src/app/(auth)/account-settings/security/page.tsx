@@ -3,7 +3,7 @@
 import RequireAuth from "@/components/Contexts/RequireAuth";
 import CustomButton from "@/components/SharedComponent/CustomButton";
 import CustomInput from "@/components/SharedComponent/CustomInput";
-import { changePassword } from "@/app/api/auth/change-password";
+import { changePassword } from "@/app/api/user/password";
 import Link from "next/link";
 import { useState } from "react";
 import { useAuth } from "@/components/Contexts/AuthContext";

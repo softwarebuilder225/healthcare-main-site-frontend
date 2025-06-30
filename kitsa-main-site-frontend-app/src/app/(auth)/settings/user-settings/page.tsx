@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   MailOutlined,
   PhoneOutlined,
@@ -10,7 +10,6 @@ import {
   CheckOutlined,
   CloseOutlined,
 } from "@ant-design/icons";
-import { toast } from "react-toastify";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
@@ -21,7 +20,7 @@ import TextField from "@/components/ui/TextField";
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
 import { getUserProfile, updateUserProfile } from "@/app/api/user/profile";
-import { changePassword } from "@/app/api/auth/change-password";
+import { changePassword, setPassword } from "@/app/api/user/password";
 
 const initialProfile = {
   name: "",
@@ -95,7 +94,7 @@ const personalInfoSchema = Yup.object({
 type PersonalInfoFormValues = Yup.InferType<typeof personalInfoSchema>;
 
 export default function UserSettingsPage() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [editMode, setEditMode] = useState(false);
@@ -110,6 +109,9 @@ export default function UserSettingsPage() {
 
   // Track if we've already fetched the user profile to prevent duplicate calls
   const hasFetchedProfile = useRef(false);
+
+  // Determine if user should see "Set Password" instead of "Change Password"
+  const shouldShowSetPassword = user?.has_password === false && user?.provider === 'google';
 
   // react-hook-form for personal info
   const {
@@ -290,6 +292,30 @@ export default function UserSettingsPage() {
     }
   };
 
+  const handleSetPassword = async () => {
+    if (user?.id) {
+      try {
+        setIsPasswordUpdating(true);
+        await setPassword({
+          new_password: newPassword,
+        });
+        // toast.success("Password set successfully! You can now login with email and password.");
+        // Clear password fields after successful update
+        setNewPassword("");
+        setConfirmPassword("");
+        updateUser({ has_password: true });
+
+        // Optionally refresh user data to update has_password status
+        // You might want to update the user context here
+      } catch (err: any) {
+        // toast.error(err?.message || "Failed to set password");
+        console.error(err?.message);
+      } finally {
+        setIsPasswordUpdating(false);
+      }
+    }
+  };
+
   // Address info section
   const AddressInfo = editMode ? (
     <div className="grid grid-cols-1 gap-4 mt-4">
@@ -375,13 +401,11 @@ export default function UserSettingsPage() {
   const hasNumber = /[0-9]/.test(newPassword);
   const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(newPassword);
   const passwordsMatch = newPassword === confirmPassword && newPassword !== "";
-  const allRequirementsMet =
-    passwordLength &&
-    hasLowercase &&
-    hasUppercase &&
-    hasNumber &&
-    hasSpecial &&
-    passwordsMatch;
+
+  // For set password, we don't need current password validation
+  const allRequirementsMet = shouldShowSetPassword
+    ? passwordLength && hasLowercase && hasUppercase && hasNumber && hasSpecial && passwordsMatch
+    : passwordLength && hasLowercase && hasUppercase && hasNumber && hasSpecial && passwordsMatch && currentPassword !== "";
 
   if (loading) {
     return (
@@ -637,108 +661,123 @@ export default function UserSettingsPage() {
           </form>
         </MainCard>
 
-        {/* Change Password */}
+        {/* Set Password or Change Password */}
         <MainCard className="p-4 sm:p-6 lg:p-8" border={true}>
-          <div className="text-base sm:text-lg font-semibold mb-4 sm:mb-6">Change Password</div>
-          <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
-            <div className="flex flex-col w-full gap-4">
-              <TextField
-                label="Current Password"
-                type="password"
-                autoComplete="current-password"
-                fullWidth
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-              />
-              <TextField
-                label="New Password"
-                type="password"
-                autoComplete="new-password"
-                fullWidth
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-              />
-              <TextField
-                label="Confirm Password"
-                type="password"
-                autoComplete="new-password"
-                fullWidth
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
+          <div id="change-password">
+            <div className="text-base sm:text-lg font-semibold mb-4 sm:mb-6">
+              {shouldShowSetPassword ? "Set Password" : "Change Password"}
             </div>
-            <div className="flex flex-col w-full lg:max-w-sm">
-              <div className="bg-gray-50 rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-gray-600 w-full">
-                <div className="font-medium mb-3 text-link-400 text-sm">
-                  Password Requirements
+
+            {shouldShowSetPassword && (
+              <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <p className="text-sm text-blue-800">
+                  <strong>Set up a password</strong> to enable email/password login in addition to your Google account.
+                </p>
+              </div>
+            )}
+
+            <div className="flex flex-col lg:flex-row gap-4 lg:gap-6">
+              <div className="flex flex-col w-full gap-4">
+                {!shouldShowSetPassword && (
+                  <TextField
+                    label="Current Password"
+                    type="password"
+                    autoComplete="current-password"
+                    fullWidth
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                  />
+                )}
+                <TextField
+                  label="New Password"
+                  type="password"
+                  autoComplete="new-password"
+                  fullWidth
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+                <TextField
+                  label="Confirm Password"
+                  type="password"
+                  autoComplete="new-password"
+                  fullWidth
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-col w-full lg:max-w-sm">
+                <div className="bg-gray-50 rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-gray-600 w-full">
+                  <div className="font-medium mb-3 text-link-400 text-sm">
+                    Password Requirements
+                  </div>
+                  <ul className="space-y-3">
+                    <li className="flex items-center gap-2">
+                      {passwordLength ? (
+                        <CheckOutlined className="text-[#475569] flex-shrink-0" />
+                      ) : (
+                        <CloseOutlined className="text-red-500 flex-shrink-0" />
+                      )}
+                      <span className="text-xs">At least 8 characters</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      {hasLowercase ? (
+                        <CheckOutlined className="text-[#475569] flex-shrink-0" />
+                      ) : (
+                        <CloseOutlined className="text-red-500 flex-shrink-0" />
+                      )}
+                      <span className="text-xs">One lowercase letter</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      {hasUppercase ? (
+                        <CheckOutlined className="text-[#475569] flex-shrink-0" />
+                      ) : (
+                        <CloseOutlined className="text-red-500 flex-shrink-0" />
+                      )}
+                      <span className="text-xs">One uppercase letter</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      {hasNumber ? (
+                        <CheckOutlined className="text-[#475569] flex-shrink-0" />
+                      ) : (
+                        <CloseOutlined className="text-red-500 flex-shrink-0" />
+                      )}
+                      <span className="text-xs">One number</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      {hasSpecial ? (
+                        <CheckOutlined className="text-[#475569] flex-shrink-0" />
+                      ) : (
+                        <CloseOutlined className="text-red-500 flex-shrink-0" />
+                      )}
+                      <span className="text-xs">One special character (e.g. ! @ # $ %)</span>
+                    </li>
+                    <li className="flex items-center gap-2">
+                      {passwordsMatch ? (
+                        <CheckOutlined className="text-[#475569] flex-shrink-0" />
+                      ) : (
+                        <CloseOutlined className="text-red-500 flex-shrink-0" />
+                      )}
+                      <span className="text-xs">Passwords match</span>
+                    </li>
+                  </ul>
                 </div>
-                <ul className="space-y-3">
-                  <li className="flex items-center gap-2">
-                    {passwordLength ? (
-                      <CheckOutlined className="text-[#475569] flex-shrink-0" />
-                    ) : (
-                      <CloseOutlined className="text-red-500 flex-shrink-0" />
-                    )}
-                    <span className="text-xs">At least 8 characters</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    {hasLowercase ? (
-                      <CheckOutlined className="text-[#475569] flex-shrink-0" />
-                    ) : (
-                      <CloseOutlined className="text-red-500 flex-shrink-0" />
-                    )}
-                    <span className="text-xs">One lowercase letter</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    {hasUppercase ? (
-                      <CheckOutlined className="text-[#475569] flex-shrink-0" />
-                    ) : (
-                      <CloseOutlined className="text-red-500 flex-shrink-0" />
-                    )}
-                    <span className="text-xs">One uppercase letter</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    {hasNumber ? (
-                      <CheckOutlined className="text-[#475569] flex-shrink-0" />
-                    ) : (
-                      <CloseOutlined className="text-red-500 flex-shrink-0" />
-                    )}
-                    <span className="text-xs">One number</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    {hasSpecial ? (
-                      <CheckOutlined className="text-[#475569] flex-shrink-0" />
-                    ) : (
-                      <CloseOutlined className="text-red-500 flex-shrink-0" />
-                    )}
-                    <span className="text-xs">One special character (e.g. ! @ # $ %)</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    {passwordsMatch ? (
-                      <CheckOutlined className="text-[#475569] flex-shrink-0" />
-                    ) : (
-                      <CloseOutlined className="text-red-500 flex-shrink-0" />
-                    )}
-                    <span className="text-xs">Passwords match</span>
-                  </li>
-                </ul>
               </div>
             </div>
-          </div>
-          <div className="flex justify-end mt-4 sm:mt-6">
-            <Button
-              title="Update Password"
-              variant="secondary"
-              size="large"
-              onClick={handleUpdatePassword}
-              disabled={!allRequirementsMet || isPasswordUpdating}
-              className="w-full sm:w-auto"
-              endIcon={
-                isPasswordUpdating ? (
-                  <Spin size="small" color="white" />
-                ) : undefined
-              }
-            />
+            <div className="flex justify-end mt-4 sm:mt-6">
+              <Button
+                title={shouldShowSetPassword ? "Set Password" : "Update Password"}
+                variant="secondary"
+                size="large"
+                onClick={shouldShowSetPassword ? handleSetPassword : handleUpdatePassword}
+                disabled={!allRequirementsMet || isPasswordUpdating}
+                className="w-full sm:w-auto"
+                endIcon={
+                  isPasswordUpdating ? (
+                    <Spin size="small" color="white" />
+                  ) : undefined
+                }
+              />
+            </div>
           </div>
         </MainCard>
       </div>
