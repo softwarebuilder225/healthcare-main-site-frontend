@@ -19,6 +19,7 @@ import { updateUserActiveOrg } from "@/app/api/user/orgs";
 
 import {
   headerMenuData,
+  kitsaMenuData,
   headerAuthMenuData,
   siteFinderHeaderMenuData,
 } from "./Menu/menuData";
@@ -269,6 +270,17 @@ const Header: React.FC = () => {
                   )
                 )}
               </div>
+              {
+                isAuthenticated && activeOrganization?.org_type === "kitsa" && (
+                  <>
+                    {
+                      kitsaMenuData.map((item: HeaderItem, index: number) => (
+                        <HeaderLink key={index} item={item} />
+                      ))
+                    }
+                  </>
+                )
+              }
             </div>
 
             <div className="flex items-center">

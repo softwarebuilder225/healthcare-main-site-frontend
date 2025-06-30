@@ -72,6 +72,8 @@ type TableProps<T> = {
   headerActions?: React.ReactNode;
   pagination?: Pagination;
   loading?: boolean;
+  mode?: "add" | "edit";
+  onAddNew?: () => void;
 };
 
 type LeftDrawerProps = {
@@ -406,6 +408,8 @@ export default function Table<T extends object>({
   headerActions,
   pagination,
   loading,
+  mode = "edit",
+  onAddNew
 }: TableProps<T>) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expandedRows, setExpandedRows] = useState<Record<number, boolean>>({});
@@ -637,14 +641,28 @@ export default function Table<T extends object>({
             />
           </div>
         </div>
-        <div className="flex mb-2 pl-[10px]">
-          <FilterChips
-            filters={filters}
-            buttons={buttons}
-            onApply={onApplyFilters}
-            onReset={onResetFilters}
-            onRemoveFilter={onRemoveFilter}
-          />
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div className="flex pl-[10px]">
+            <FilterChips
+              filters={filters}
+              buttons={buttons}
+              onApply={onApplyFilters}
+              onReset={onResetFilters}
+              onRemoveFilter={onRemoveFilter}
+            />
+          </div>
+          {mode === 'add' && (
+            <div className="flex items-center gap-2">
+              <Button
+                variant="primary"
+                title={"Add New"}
+                startIcon={<PlusOutlined />}
+                onClick={onAddNew}
+                className="px-[10px] font-normal"
+              />
+            </div>
+          )}
+
         </div>
 
         {/* Table */}

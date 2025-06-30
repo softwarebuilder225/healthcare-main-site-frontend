@@ -30,6 +30,18 @@ export const headerMenuData: HeaderItem[] = [
   },
 ];
 
+export const kitsaMenuData: HeaderItem[] = [
+  {
+    label: "Kitsa Admin",
+    href: "#",
+    id: "kitsa-admin",
+    path: "#",
+    submenu: [
+      { label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" },
+    ],
+  },
+];
+
 export const siteFinderHeaderMenuData: HeaderItem[] = [
   {
     label: "Site Finder",

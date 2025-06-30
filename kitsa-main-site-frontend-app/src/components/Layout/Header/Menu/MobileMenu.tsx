@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { X, ChevronRight, Check } from 'lucide-react';
 import Image from "next/image";
 import Link from "next/link";
-import { headerMenuData } from "./menuData";
+import { headerMenuData, kitsaMenuData } from "./menuData";
 import MobileHeaderLink from "../Navigation/MobileHeaderLink";
 import { MobileMenuProps, HeaderItem } from "@/types/header-menu";
 import { UserAvatar } from "@/components/Common/UserAvartar";
@@ -162,6 +162,18 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                     >
                       Members
                     </Link>
+
+                    {
+                      activeOrganization?.org_type === "kitsa" && (
+                        <>
+                          {
+                            kitsaMenuData.map((item: HeaderItem, index: number) => (
+                              <MobileHeaderLink key={index} item={item} closeMenu={closeMenu} />
+                            ))
+                          }
+                        </>
+                      )
+                    }
 
                     {availableOrganizations.length > 0 && (
                       <button
