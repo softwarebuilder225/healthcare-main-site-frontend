@@ -19,6 +19,8 @@ export default function OAuthGoogleCallbackPage() {
   // Memoize the callback to prevent recreating on every render
   const processOAuthCallback = useCallback(async () => {
     // Prevent multiple executions
+    const redirect = localStorage.getItem("login-redirect");
+
     if (requestSentRef.current || hasProcessed) {
       console.log("⏭️ OAuth callback already processed, skipping");
       return;
@@ -79,21 +81,22 @@ export default function OAuthGoogleCallbackPage() {
 
         await handleOAuthSuccess(oauthPayload);
 
-        const userHasPassword = oauthPayload.user.has_password;
+        // const userHasPassword = oauthPayload.user.has_password;
 
         // Small delay to ensure state updates complete
         setTimeout(() => {
-          if (userHasPassword) {
-            router.push("/");
-          } else {
-            window.location.href = "/settings/user-settings#change-password";
-          }
+          window.location.href = redirect || "/";
+          // if (userHasPassword) {
+          //   router.push(redirect || "/");
+          // } else {
+          //   window.location.href = "/settings/user-settings#change-password";
+          // }
         }, 100);
       } else {
-        router.push("/");
+        router.push(redirect || "/");
       }
     } catch (error) {
-      router.push("/");
+      router.push(redirect || "/");
     } finally {
       // Clear timeout
       if (timeoutRef.current) {

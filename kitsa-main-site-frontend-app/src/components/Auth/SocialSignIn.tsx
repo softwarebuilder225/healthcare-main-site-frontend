@@ -38,6 +38,8 @@ const SocialSignIn = () => {
         ? redirectPath
         : `/${redirectPath}`;
 
+      localStorage.setItem("login-redirect", finalRedirect);
+
       // Call your custom API for OAuth
       const response = await fetch(
         `/api/auth/oauth/${provider}?redirect_uri=${encodeURIComponent(

@@ -345,6 +345,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem("user-data");
       localStorage.removeItem("auth-token");
       localStorage.removeItem("session-token");
+      localStorage.removeItem("login-redirect");
 
       // Reset state
       setIsAuthenticated(false);
