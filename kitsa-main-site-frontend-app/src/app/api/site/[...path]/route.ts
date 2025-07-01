@@ -14,7 +14,7 @@ export async function GET(
     const authFromQuery = url.searchParams.get("auth");
 
     // Get backend URL from environment variables
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
+    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL;
 
     if (!backendUrl) {
       return NextResponse.json(
@@ -25,24 +25,24 @@ export async function GET(
 
     // Start building the backend URL
     let backendPath = `${backendUrl.replace(/\/+$/, "")}/site/${targetPath}`;
-    
+
     // Reconstruct query parameters for the backend request
     // but exclude the auth parameter which will be sent as a header
     const backendParams = new URLSearchParams();
-    
+
     // Copy all original query parameters except "auth" and "forceRefresh"
     url.searchParams.forEach((value, key) => {
       if (key !== "auth" && key !== "forceRefresh") {
         backendParams.append(key, value);
       }
     });
-    
+
     // Add params to the backend URL if we have any
     const paramsString = backendParams.toString();
     if (paramsString) {
       backendPath += `?${paramsString}`;
     }
-    
+
     // Create headers for the backend request
     const headers = new Headers({
       // Explicitly request uncompressed content
@@ -121,7 +121,10 @@ export async function GET(
     }
 
     // Always prevent caching for all responses
-    responseHeaders.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    responseHeaders.set(
+      "Cache-Control",
+      "no-store, no-cache, must-revalidate, proxy-revalidate"
+    );
     responseHeaders.set("Pragma", "no-cache");
     responseHeaders.set("Expires", "0");
 

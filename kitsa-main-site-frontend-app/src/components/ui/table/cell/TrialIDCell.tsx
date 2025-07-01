@@ -14,8 +14,8 @@ export default function TrialIDCell({ row }: NameCellProps) {
     : trialId;
 
   const link = isSponsor()
-    ? `/my-trials/protocol-feasibility/trial/${trialId}`
-    : `/my-trials/details/${trialId}`;
+    ? `/my-protocols/protocol-feasibility/trial/${trialId}`
+    : `/my-protocols/details/${trialId}`;
 
   return (
     <Link

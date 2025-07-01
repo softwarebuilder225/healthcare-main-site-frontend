@@ -8,28 +8,32 @@ import { forgotPassword } from "@/app/api/auth/forgot-password";
 const ForgotPassword: React.FC = () => {
   const [email, setEmail] = useState<string>("");
   const [loader, setLoader] = useState<boolean>(false);
+  const [message, setMessage] = useState<string>("");
+  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
 
     if (!email) {
-      toast.error("Please enter your email address.");
+      setMessage("Please enter your email address.");
+      setMessageType('error');
       return;
     }
 
     setLoader(true);
+    setMessage("");
+    setMessageType("");
 
     try {
       const response = await forgotPassword({ email });
-      console.log("Response from forgotPassword API:", response);
-
 
       if (!response.success) {
         throw new Error(response.error || "Failed to send reset password link");
       }
 
       if (response.success && response.token) {
-        toast.success(response.message || "Password reset link has been sent to your email");
+        setMessage(response.message || "Password reset link has been sent to your email");
+        setMessageType('success');
 
         // Close the forgot password modal
         if (typeof window !== "undefined") {
@@ -46,11 +50,13 @@ const ForgotPassword: React.FC = () => {
           window.dispatchEvent(openResetEvent);
         }
       } else {
-        toast.info(response.message || "Failed to send reset password link");
+        setMessage(response.message || "Failed to send reset password link");
+        setMessageType('info');
       }
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Failed to send reset password link";
-      toast.error(errorMessage);
+      setMessage(errorMessage);
+      setMessageType('error');
     } finally {
       setLoader(false);
     }
@@ -64,6 +70,24 @@ const ForgotPassword: React.FC = () => {
       });
       window.dispatchEvent(event);
     }
+  };
+
+  // Render message
+  const renderMessage = () => {
+    if (!message) return null;
+
+    const messageClasses = {
+      success: "bg-green-50 border-green-200 text-green-800",
+      error: "bg-red-50 border-red-200 text-red-800",
+      info: "bg-blue-50 border-blue-200 text-blue-800",
+      "": "" // Add empty string case
+    };
+
+    return (
+      <div className={`mb-4 p-3 rounded-md border text-sm ${messageClasses[messageType]}`}>
+        {message}
+      </div>
+    );
   };
 
   return (
@@ -80,6 +104,9 @@ const ForgotPassword: React.FC = () => {
         Enter your email address and we'll send you a link to reset your
         password.
       </p>
+
+      {/* Display message */}
+      {renderMessage()}
 
       <form onSubmit={handleSubmit}>
         <div className="mb-[22px]">

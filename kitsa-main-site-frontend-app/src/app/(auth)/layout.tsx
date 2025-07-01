@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, ReactNode } from "react";
+import RequireAuth from "@/components/Contexts/RequireAuth";
 
 /**
  * Client component wrapper that creates a static height for the main content area
@@ -41,7 +42,9 @@ export default function ClientMainContent({
         marginTop: `${headerHeight}px`,
       }}
     >
-      {children}
+      <RequireAuth>
+        {children}
+      </RequireAuth>
     </main>
   );
 }

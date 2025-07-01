@@ -1,10 +1,15 @@
 import Link from "next/link";
+import Image from "next/image";
 import { UserAvatar } from "@/components/Common/UserAvartar";
+import CustomButton from "@/components/SharedComponent/CustomButton";
 import { AccountDropdownProps } from "@/types/header-menu";
+import { AlignJustify, ChevronRight, Check, ChevronLeft } from 'lucide-react';
 
 const DROPDOWN_DIMENSIONS = {
-  authenticated: { width: 178, height: 96 },
-  unauthenticated: { width: 178, height: 52 }
+  authenticated: { width: 250, height: 150 },
+  unauthenticated: { width: 250, height: 48 },
+  hasActiveOrg: { width: 250, height: 184 },
+  orgSwitcher: { width: 250, height: 'auto' }, // Dynamic height for org list
 };
 
 export const AccountDropdown: React.FC<AccountDropdownProps> = ({
@@ -14,9 +19,32 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
   onSignIn,
   onLogout,
   accountMenuRef,
-  user
+  user,
+  activeOrganization,
+  availableOrganizations,
+  handleOrganizationSelect,
+  showOrgSwitcher,
+  setShowOrgSwitcher
 }) => {
-  const dimensions = isAuthenticated ? DROPDOWN_DIMENSIONS.authenticated : DROPDOWN_DIMENSIONS.unauthenticated;
+
+  const dimensions = showOrgSwitcher
+    ? DROPDOWN_DIMENSIONS.orgSwitcher
+    : isAuthenticated
+      ? (activeOrganization ? DROPDOWN_DIMENSIONS.hasActiveOrg : DROPDOWN_DIMENSIONS.authenticated)
+      : DROPDOWN_DIMENSIONS.unauthenticated;
+
+  const handleOrgSwitchClick = () => {
+    setShowOrgSwitcher(true);
+  };
+
+  const handleBackToMain = () => {
+    setShowOrgSwitcher(false);
+  };
+
+  const handleOrganizationClick = (orgUqId: string) => {
+    handleOrganizationSelect(orgUqId);
+    setShowOrgSwitcher(false); // Go back to main view after selection
+  };
 
   return (
     <div className="relative" ref={accountMenuRef}>
@@ -27,60 +55,185 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
         aria-expanded={accountNavbarOpen}
         aria-haspopup="true"
       >
-        <svg
-          className="h-6 w-6 text-gray-600"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <line x1="4" y1="6" x2="20" y2="6" />
-          <line x1="4" y1="12" x2="20" y2="12" />
-          <line x1="4" y1="18" x2="20" y2="18" />
-        </svg>
-        <div className="h-8 w-8 overflow-hidden rounded-md bg-primary text-white flex items-center justify-center">
+        <AlignJustify className="h-6 w-6 text-gray-600" />
+        <div className="h-8 w-8 overflow-hidden rounded-full bg-primary text-white flex items-center justify-center">
           <UserAvatar isAuthenticated={isAuthenticated} user={user} />
         </div>
       </button>
 
       {accountNavbarOpen && (
         <div
-          className="absolute right-0 mt-2 top-full rounded-lg bg-white shadow-lg focus:outline-none z-50 p-1"
-          style={{ width: dimensions.width, height: dimensions.height }}
+          className="absolute right-0 mt-2 top-full rounded-2xl bg-white shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] focus:outline-none z-50"
+          style={{
+            width: dimensions.width,
+            minHeight: typeof dimensions.height === 'string' ? undefined : dimensions.height
+          }}
         >
-          <div className="py-1" role="menu" aria-orientation="vertical">
-            {isAuthenticated ? (
-              <>
-                <Link
-                  href="/account-settings"
-                  className="flex items-center w-full px-4 h-10 w-[170px] text-button text-dark-gray hover:text-black hover:bg-secondary rounded-md"
-                  role="menuitem"
-                  onClick={() => setAccountNavbarOpen(false)}
-                >
-                  Account Settings
-                </Link>
-                <div className="border-t border-[#E6E6E6] mt-[2px] mb-[2px]" />
-                <button
-                  className="flex items-center w-full px-4 h-10 w-[170px] text-button text-dark-gray hover:text-black hover:bg-secondary rounded-md"
-                  role="menuitem"
-                  onClick={onLogout}
-                >
-                  Sign Out
-                </button>
-              </>
+          {isAuthenticated ? (
+            showOrgSwitcher ? (
+              // Organization Switcher View
+              <div className="py-3">
+                {/* Header with back button */}
+                <div className="flex items-center gap-2 px-4 pb-3 border-b border-gray-200">
+                  <button
+                    onClick={handleBackToMain}
+                    className="p-1 hover:bg-gray-100 rounded"
+                  >
+                    <ChevronLeft className="w-4 h-4 text-gray-500" />
+                  </button>
+                  <span className="text-sm font-medium text-gray-700">Switch Organization</span>
+                </div>
+
+                {/* Organizations List */}
+                <div className="pt-2 max-h-64 overflow-y-auto">
+                  <div className="space-y-1">
+                    {availableOrganizations?.map((org) => (
+                      <button
+                        key={org.id}
+                        className="flex items-center w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors group"
+                        onClick={() => handleOrganizationClick(org.org_uq_id)}
+                      >
+                        <div className="flex items-center gap-3 w-full">
+                          <div className="relative flex-shrink-0">
+                            {activeOrganization?.id === org.id ? (
+                              <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center">
+                                <Check className="w-3 h-3 text-white" />
+                              </div>
+                            ) : (
+                              <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400"></div>
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <span className="text-gray-900 text-sm block truncate">
+                              {org.name}
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
             ) : (
-              <button
-                className="flex items-center w-full px-4 h-10 w-[170px] text-button text-dark-gray hover:text-black hover:bg-secondary rounded-md"
+              // Main Dropdown View
+              <div>
+                {/* Organization Section */}
+                {activeOrganization && (
+                  <>
+                    <div className="px-4 pt-4">
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="w-12 h-12 rounded-xl bg-blue-500 flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
+                          {activeOrganization.logo_url ? (
+                            <Image
+                              src={activeOrganization.logo_url}
+                              alt="Org avatar"
+                              width={32}
+                              height={32}
+                              className="h-full w-full object-cover rounded-xl"
+                              priority
+                              unoptimized
+                            />
+                          ) : (
+                            <span>{activeOrganization?.name?.charAt(0)?.toUpperCase()}</span>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-semibold text-gray-900 text-base truncate">
+                            {activeOrganization?.name}
+                          </h3>
+                          <p className="text-sm text-gray-500 truncate">
+                            {activeOrganization?.role}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Organization Menu Items */}
+                    <div className="mb-2 px-1">
+                      <Link
+                        href="/settings/user-organizations"
+                        className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                        role="menuitem"
+                        onClick={() => setAccountNavbarOpen(false)}
+                      >
+                        User Organizations
+                      </Link>
+
+                      <Link
+                        href="/settings/organization-users"
+                        className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                        role="menuitem"
+                        onClick={() => setAccountNavbarOpen(false)}
+                      >
+                        Members
+                      </Link>
+
+                      <button
+                        className="flex items-center justify-between w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                        onClick={handleOrgSwitchClick}
+                      >
+                        <span>Switch organization</span>
+                        <ChevronRight className="h-4 w-4 text-gray-400" />
+                      </button>
+                    </div>
+
+                    {/* Divider */}
+                    <div className="px-4 my-3">
+                      <hr className="border-gray-200" />
+                    </div>
+                  </>
+                )}
+
+                {/* User Section */}
+                <div className="px-4 pt-2">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-12 h-12 rounded-xl bg-teal-500 flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
+                      <UserAvatar isAuthenticated={isAuthenticated} user={user} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-semibold text-gray-900 text-base truncate">
+                        {user?.name}
+                      </h3>
+                      <p className="text-sm text-gray-500 truncate">
+                        {user?.email}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* User Menu Items */}
+                <div className="pb-3 px-1">
+                  <Link
+                    href="/settings/user-settings"
+                    className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                    role="menuitem"
+                    onClick={() => setAccountNavbarOpen(false)}
+                  >
+                    User Settings
+                  </Link>
+                  <Link
+                    href="#"
+                    className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                    role="menuitem"
+                    onClick={onLogout}
+                  >
+                    Log out
+                  </Link>
+                </div>
+              </div>
+            )
+          ) : (
+            <div className="py-2">
+              <Link
+                href="#"
+                className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
                 role="menuitem"
                 onClick={onSignIn}
               >
                 Log in
-              </button>
-            )}
-          </div>
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </div>

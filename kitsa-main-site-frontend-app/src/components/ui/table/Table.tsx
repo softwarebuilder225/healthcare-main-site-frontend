@@ -76,6 +76,8 @@ type TableProps<T> = {
   headerActions?: React.ReactNode;
   pagination?: Pagination;
   loading?: boolean;
+  mode?: "add" | "edit";
+  onAddNew?: () => void;
 };
 
 type LeftDrawerProps = {
@@ -428,6 +430,8 @@ export default function Table<T extends object>({
   headerActions,
   pagination,
   loading,
+  mode = "edit",
+  onAddNew,
 }: TableProps<T>) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expandedRows, setExpandedRows] = useState<Record<number, boolean>>({});
@@ -450,6 +454,44 @@ export default function Table<T extends object>({
 
   // Ref for select all checkbox
   const selectAllCheckboxRef = useRef<HTMLInputElement>(null);
+  // Handle closing drawer on mobile when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (drawerOpen && window.innerWidth < 1024) {
+        // lg breakpoint
+        const target = event.target as Element;
+        const drawer = document.querySelector('[data-drawer="true"]');
+        const filterButton = document.querySelector(
+          '[data-filter-button="true"]'
+        );
+
+        if (
+          drawer &&
+          !drawer.contains(target) &&
+          filterButton &&
+          !filterButton.contains(target)
+        ) {
+          setDrawerOpen(false);
+        }
+      }
+    }
+
+    if (drawerOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+      // Prevent body scroll on mobile when drawer is open
+      if (window.innerWidth < 1024) {
+        document.body.style.overflow = "hidden";
+      }
+    } else {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.body.style.overflow = "unset";
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.body.style.overflow = "unset";
+    };
+  }, [drawerOpen]);
 
   // Helper to get the full visibility map
   function getFullVisibilityMap(base: Record<string, boolean> = {}) {
@@ -501,12 +543,28 @@ export default function Table<T extends object>({
     [columns, columnVisibility]
   );
 
-  // Sorting logic (client-side)
-  const sortedData = useMemo(() => {
-    if (!sortBy || !sortDirection) return data;
+  // Search and sorting logic (client-side)
+  const searchedAndSortedData = useMemo(() => {
+    let filteredData = data;
+
+    // Apply search filter first
+    if (searchValue && searchValue.trim() !== "") {
+      const searchTerm = searchValue.toLowerCase().trim();
+      filteredData = data.filter((row) => {
+        // Search across all string fields in the row
+        return Object.values(row).some((value) => {
+          if (value == null) return false;
+          return String(value).toLowerCase().includes(searchTerm);
+        });
+      });
+    }
+
+    // Apply sorting
+    if (!sortBy || !sortDirection) return filteredData;
     const col = columns.find((c) => c.accessor === sortBy);
-    if (!col) return data;
-    return [...data].sort((a, b) => {
+    if (!col) return filteredData;
+
+    return [...filteredData].sort((a, b) => {
       const aValue = a[sortBy as keyof T];
       const bValue = b[sortBy as keyof T];
       if (aValue == null && bValue == null) return 0;
@@ -519,13 +577,13 @@ export default function Table<T extends object>({
         ? String(aValue).localeCompare(String(bValue))
         : String(bValue).localeCompare(String(aValue));
     });
-  }, [data, sortBy, sortDirection, columns]);
+  }, [data, searchValue, sortBy, sortDirection, columns]);
 
   // Row expansion
   const handleExpand = (idx: number) => {
     setExpandedRows((prev) => {
       const next = { ...prev, [idx]: !prev[idx] };
-      onRowExpand?.(data[idx], next[idx]);
+      onRowExpand?.(searchedAndSortedData[idx], next[idx]);
       return next;
     });
   };
@@ -539,7 +597,7 @@ export default function Table<T extends object>({
   const handleSelectAll = (selected: boolean) => {
     const newSelectedRows: Record<number, boolean> = {};
     if (selected) {
-      sortedData.forEach((_, idx) => {
+      searchedAndSortedData.forEach((_, idx) => {
         newSelectedRows[idx] = true;
       });
     }
@@ -547,9 +605,10 @@ export default function Table<T extends object>({
   };
 
   const isAllSelected =
-    sortedData.length > 0 && sortedData.every((_, idx) => selectedRows[idx]);
+    searchedAndSortedData.length > 0 &&
+    searchedAndSortedData.every((_, idx) => selectedRows[idx]);
   const isIndeterminate =
-    !isAllSelected && sortedData.some((_, idx) => selectedRows[idx]);
+    !isAllSelected && searchedAndSortedData.some((_, idx) => selectedRows[idx]);
 
   // Set indeterminate state on select all checkbox
   useEffect(() => {
@@ -557,6 +616,20 @@ export default function Table<T extends object>({
       selectAllCheckboxRef.current.indeterminate = isIndeterminate;
     }
   }, [isIndeterminate]);
+  // Calculate current page data range for display
+  const getCurrentPageRange = () => {
+    if (!pagination) return { start: 0, end: 0 };
+
+    const start = (pagination.page - 1) * pagination.pageSize + 1;
+    const end = Math.min(
+      pagination.page * pagination.pageSize,
+      pagination.total
+    );
+
+    return { start, end };
+  };
+
+  const { start, end } = getCurrentPageRange();
 
   return (
     <div className={`flex w-full ${drawerOpen ? "gap-2" : ""} `}>
@@ -596,15 +669,29 @@ export default function Table<T extends object>({
                 className="h-[40px] rounded-[48px]"
               />
             )}
-            {/* --- Add this span for "Showing X of Y" --- */}
-            {pagination && (
+
+            {/* Updated pagination display with search-aware counts */}
+            {pagination && pagination.total > 0 && (
               <span className="text-sm text-gray-700 whitespace-nowrap">
-                Showing{" "}
-                <span className="font-bold">
-                  {Math.min(pagination.pageSize, pagination.total)}
-                </span>{" "}
-                <span className="font-bold">of</span>{" "}
-                <span className="font-bold">{pagination.total}</span>
+                {searchValue && searchValue.trim() !== "" ? (
+                  <>
+                    Found{" "}
+                    <span className="font-bold">
+                      {searchedAndSortedData.length}
+                    </span>
+                    {" of "}
+                    <span className="font-bold">{pagination.total}</span>
+                    {" results"}
+                  </>
+                ) : (
+                  <>
+                    Showing <span className="font-semibold">{start}</span>
+                    {" - "}
+                    <span className="font-semibold">{end}</span>
+                    {" of "}
+                    <span className="font-semibold">{pagination.total}</span>
+                  </>
+                )}
               </span>
             )}
           </div>
@@ -630,14 +717,27 @@ export default function Table<T extends object>({
             />
           </div>
         </div>
-        <div className="flex mb-2 pl-[10px]">
-          <FilterChips
-            filters={filters}
-            buttons={buttons}
-            onApply={onApplyFilters}
-            onReset={onResetFilters}
-            onRemoveFilter={onRemoveFilter}
-          />
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div className="flex pl-[10px]">
+            <FilterChips
+              filters={filters}
+              buttons={buttons}
+              onApply={onApplyFilters}
+              onReset={onResetFilters}
+              onRemoveFilter={onRemoveFilter}
+            />
+          </div>
+          {mode === "add" && (
+            <div className="flex items-center gap-2">
+              <Button
+                variant="primary"
+                title={"Add New"}
+                startIcon={<PlusOutlined />}
+                onClick={onAddNew}
+                className="px-[10px] font-normal"
+              />
+            </div>
+          )}
         </div>
 
         {/* Table */}
@@ -736,7 +836,7 @@ export default function Table<T extends object>({
                   </td>
                 </tr>
               ) : (
-                sortedData.map((row, idx) => (
+                searchedAndSortedData?.map((row, idx) => (
                   <React.Fragment key={idx}>
                     <tr className="hover:bg-gray-50">
                       {selectableRows && (
@@ -817,14 +917,17 @@ export default function Table<T extends object>({
           </table>
         </div>
 
+        {/* Pagination */}
         {pagination && (
-          <TableFooter
-            page={pagination.page}
-            pageSize={pagination.pageSize}
-            total={pagination.total}
-            onPageChange={pagination.onPageChange}
-            onPageSizeChange={pagination.onPageSizeChange}
-          />
+          <div className="mt-4">
+            <TableFooter
+              page={pagination.page}
+              pageSize={pagination.pageSize}
+              total={pagination.total}
+              onPageChange={pagination.onPageChange}
+              onPageSizeChange={pagination.onPageSizeChange}
+            />
+          </div>
         )}
       </div>
     </div>

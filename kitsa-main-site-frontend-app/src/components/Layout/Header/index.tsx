@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState, useCallback, useMemo } from "react";
+import { useRef, useState, useCallback, useMemo, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ToastContainer } from "react-toastify";
+import { House } from "lucide-react";
 
 import { HeaderItem } from "@/types/header-menu";
+import { UserOrg } from "@/types/auth";
 import Signin from "@/components/Auth/SignIn";
 import SignUp from "@/components/Auth/SignUp";
 import ForgotPassword from "@/components/Auth/ForgotPassword";
@@ -13,9 +15,11 @@ import CustomButton from "@/components/SharedComponent/CustomButton";
 import AuthModalEventHandler from "@/components/Contexts/AuthModalEventHandler";
 import { AccountDropdown } from "./Menu/AccountDropdown";
 import { MobileMenu, MobileGeoSearch } from "./Menu/MobileMenu";
+import { updateUserActiveOrg } from "@/app/api/user/orgs";
 
 import {
   headerMenuData,
+  kitsaMenuData,
   headerAuthMenuData,
   siteFinderHeaderMenuData,
 } from "./Menu/menuData";
@@ -38,24 +42,35 @@ const AUTHORIZED_DEMO_EMAILS = [
 // Custom Hooks
 const useAuthorizationFilter = (
   isAuthenticated: boolean,
-  userEmail?: string
+  userEmail?: string,
+  activeOrganization?: UserOrg
 ) => {
+  console.log("activeOrganization", activeOrganization);
   return useMemo(() => {
     const isAuthorizedDemoUser =
       isAuthenticated &&
       userEmail &&
-      AUTHORIZED_DEMO_EMAILS.includes(userEmail);
+      activeOrganization &&
+      activeOrganization.org_type === "kitsa";
 
     return {
       filteredSiteFinderHeaderMenuData: isAuthorizedDemoUser
         ? siteFinderHeaderMenuData
         : siteFinderHeaderMenuData.filter(
-            (item) => item.id !== "site-agent" && item.id !== "protocol-agent"
+            (item) =>
+              item.id !== "site-agent" &&
+              item.id !== "protocol-agent" &&
+              item.id !== "my-protocols" &&
+              item.id !== "trial-finder"
           ),
       filteredHeaderAuthMenuData: isAuthorizedDemoUser
         ? headerAuthMenuData
         : headerAuthMenuData.filter(
-            (item) => item.id !== "site-agent" && item.id !== "protocol-agent"
+            (item) =>
+              item.id !== "site-agent" &&
+              item.id !== "protocol-agent" &&
+              item.id !== "my-protocols" &&
+              item.id !== "trial-finder"
           ),
     };
   }, [isAuthenticated, userEmail]);
@@ -85,13 +100,18 @@ const Header: React.FC = () => {
 
   // Custom hooks
   const { filteredSiteFinderHeaderMenuData, filteredHeaderAuthMenuData } =
-    useAuthorizationFilter(isAuthenticated, user?.email);
+    useAuthorizationFilter(
+      isAuthenticated,
+      user?.email,
+      user?.active_organization || undefined
+    );
   const pageDetection = usePageDetection(pathname);
   const modalState = useModalState();
 
   // Navigation state
   const [navbarOpen, setNavbarOpen] = useState(false);
   const [accountNavbarOpen, setAccountNavbarOpen] = useState(false);
+  const [showOrgSwitcher, setShowOrgSwitcher] = useState(false);
 
   // Refs
   const mobileMenuRef = useRef<HTMLDivElement>(null);
@@ -101,15 +121,76 @@ const Header: React.FC = () => {
   const forgotPasswordRef = useRef<HTMLDivElement>(null);
   const resetPasswordRef = useRef<HTMLDivElement>(null);
 
+  // Active organization state - derived from user data
+  const [activeOrganization, setActiveOrganization] = useState<UserOrg | null>(
+    null
+  );
+  const [availableOrganizations, setAvailableOrganizations] = useState<
+    UserOrg[]
+  >([]);
+
+  // Sync activeOrganization with user data when user changes
+  useEffect(() => {
+    if (user && isAuthenticated) {
+      setActiveOrganization(user?.active_organization || null);
+      setAvailableOrganizations(user.available_organizations || []);
+    } else {
+      setActiveOrganization(null);
+      setAvailableOrganizations([]);
+    }
+  }, [user, isAuthenticated]);
+
+  // Close org switcher when account dropdown closes
+  useEffect(() => {
+    if (!accountNavbarOpen) {
+      setShowOrgSwitcher(false);
+    }
+  }, [accountNavbarOpen]);
+
   // Handlers
+  const handleOrganizationSelect = useCallback(
+    async (orgUqId: string) => {
+      try {
+        // Find the organization by unique ID to get the numeric ID
+        const organization = availableOrganizations.find(
+          (org) => org.org_uq_id === orgUqId
+        );
+
+        if (!organization) {
+          throw new Error("Organization not found");
+        }
+
+        // Call the API with the numeric org_id
+        await updateUserActiveOrg({
+          org_id: Number(organization.id),
+          user_id: Number(user?.id || 0),
+        });
+
+        // Update local state with the result
+        setActiveOrganization(organization);
+      } catch (error) {
+        console.error("Failed to update active organization:", error);
+        // Handle error (show toast, etc.)
+        // You might want to add a toast notification here:
+        // toast.error('Failed to update active organization');
+      }
+    },
+    [availableOrganizations]
+  );
+
   const handleClickSiteFinder = useCallback(() => {
     if (navbarOpen) setNavbarOpen(false);
     router.push("/s");
   }, [navbarOpen, router]);
 
   const handleLogout = useCallback(async () => {
-    await logout();
-    setAccountNavbarOpen(false);
+    try {
+      await logout();
+      setAccountNavbarOpen(false);
+      setActiveOrganization(null); // Clear active organization on logout
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
   }, [logout]);
 
   const handleSignIn = useCallback(() => {
@@ -215,6 +296,13 @@ const Header: React.FC = () => {
                   )
                 )}
               </div>
+              {isAuthenticated && activeOrganization?.org_type === "kitsa" && (
+                <>
+                  {kitsaMenuData.map((item: HeaderItem, index: number) => (
+                    <HeaderLink key={index} item={item} />
+                  ))}
+                </>
+              )}
             </div>
 
             <div className="flex items-center">
@@ -224,19 +312,11 @@ const Header: React.FC = () => {
                   pageDetection.isSavedSites ||
                   pageDetection.isSiteAgent ||
                   !pageDetection.isProtocolAgent ? (
-                    <a href="/" className="text-gray-800 hover:text-blue-600">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-6 w-6"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.3"
-                      >
-                        <path d="M3 10.182V22h18V10.182L12 2L3 10.182Z" />
-                        <path d="M9 22V16h6v6" />
-                      </svg>
-                    </a>
+                    <House
+                      size={24}
+                      onClick={() => router.push("/")}
+                      className="text-gray-800 hover:text-brand cursor-pointer transition-colors duration-200"
+                    />
                   ) : (
                     headerMenuData.map((item: HeaderItem, index: number) => (
                       <HeaderLink key={index} item={item} />
@@ -251,19 +331,24 @@ const Header: React.FC = () => {
                   onSignIn={handleSignIn}
                   onLogout={handleLogout}
                   accountMenuRef={accountMenuRef}
-                  user={user}
+                  user={user ?? undefined}
+                  activeOrganization={activeOrganization}
+                  availableOrganizations={availableOrganizations}
+                  handleOrganizationSelect={handleOrganizationSelect}
+                  showOrgSwitcher={showOrgSwitcher}
+                  setShowOrgSwitcher={setShowOrgSwitcher}
                 />
               </div>
 
               <div className="flex items-center gap-2 md:hidden">
                 <button
                   onClick={() => setNavbarOpen(!navbarOpen)}
-                  className="p-2 rounded-lg bg-gray-50 ml-2"
+                  className="p-2 rounded-lg bg-gray-50 ml-2 transition-colors duration-200 hover:bg-gray-100"
                   aria-label="Toggle mobile menu"
                 >
-                  <span className="block w-6 h-0.5 bg-gray-900" />
-                  <span className="block w-6 h-0.5 bg-gray-900 mt-1.5" />
-                  <span className="block w-6 h-0.5 bg-gray-900 mt-1.5" />
+                  <span className="block w-6 h-0.5 bg-gray-900 transition-all duration-200" />
+                  <span className="block w-6 h-0.5 bg-gray-900 mt-1.5 transition-all duration-200" />
+                  <span className="block w-6 h-0.5 bg-gray-900 mt-1.5 transition-all duration-200" />
                 </button>
               </div>
             </div>
@@ -278,6 +363,12 @@ const Header: React.FC = () => {
           filteredHeaderAuthMenuData={filteredHeaderAuthMenuData}
           onSignIn={handleSignIn}
           onLogout={handleLogout}
+          user={user ?? undefined}
+          activeOrganization={activeOrganization}
+          availableOrganizations={availableOrganizations}
+          handleOrganizationSelect={handleOrganizationSelect}
+          showOrgSwitcher={showOrgSwitcher}
+          setShowOrgSwitcher={setShowOrgSwitcher}
         />
 
         <Modal

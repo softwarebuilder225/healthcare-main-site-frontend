@@ -1,5 +1,5 @@
 import * as Yup from "yup";
-import apiClient from "../client";
+import portalClient from "../portalClient";
 
 const protocolRepositoryDashboardSchema = Yup.object().shape({
   page: Yup.number().required(),
@@ -21,6 +21,12 @@ const protocolRepositoryDeleteSchema = Yup.object().shape({
 const protocolSponsorTrialsDashboardSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
+  org_id: Yup.number().required(),
+  status: Yup.array().of(Yup.string()).optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+  sort_by: Yup.string().optional(),
+  sort_dir: Yup.string().optional(),
 });
 
 const protocolSponsorTrialsAddSchema = Yup.object().shape({
@@ -99,7 +105,7 @@ const protocolAnalysisStatusUpdateSchema = Yup.object().shape({
 const protocolRepositoryDashboard = async (data: any) => {
   try {
     await protocolRepositoryDashboardSchema.validate(data);
-    const response = await apiClient.post(
+    const response = await portalClient.post(
       "/protocol/repository/dashboard",
       data
     );
@@ -125,7 +131,7 @@ const protocolRepositoryDashboard = async (data: any) => {
 const protocolRepositoryAdd = async (data: any) => {
   try {
     await protocolRepositoryAddSchema.validate(data);
-    const response = await apiClient.post("/protocol/repository/add", data);
+    const response = await portalClient.post("/protocol/repository/add", data);
     if (response.status === 200) {
       return response.data;
     } else {
@@ -147,7 +153,10 @@ const protocolRepositoryAdd = async (data: any) => {
 const protocolRepositoryUpdate = async (data: any) => {
   try {
     await protocolRepositoryUpdateSchema.validate(data);
-    const response = await apiClient.post("/protocol/repository/update", data);
+    const response = await portalClient.post(
+      "/protocol/repository/update",
+      data
+    );
     if (response.status === 200) {
       return response.data;
     } else {
@@ -169,7 +178,10 @@ const protocolRepositoryUpdate = async (data: any) => {
 const protocolRepositoryDelete = async (data: any) => {
   try {
     await protocolRepositoryDeleteSchema.validate(data);
-    const response = await apiClient.post("/protocol/repository/delete", data);
+    const response = await portalClient.post(
+      "/protocol/repository/delete",
+      data
+    );
     if (response.status === 200) {
       return response.data;
     } else {
@@ -191,10 +203,14 @@ const protocolRepositoryDelete = async (data: any) => {
 const protocolSponsorTrialsDashboard = async (data: any) => {
   try {
     await protocolSponsorTrialsDashboardSchema.validate(data);
-    const response = await apiClient.post(
-      "/protocol/sponsor_trials/dashboard",
-      data
-    );
+    const { org_id, ...queryParams } = data;
+    const response = await portalClient.get(`/protocol/list/${org_id}`, {
+      params: {
+        ...queryParams,
+        sort_by: queryParams.sort_by || "updated_at",
+        sort_dir: queryParams.sort_dir || "desc",
+      },
+    });
     if (response.status === 200) {
       return response.data;
     } else {
@@ -216,7 +232,10 @@ const protocolSponsorTrialsDashboard = async (data: any) => {
 const protocolSponsorTrialsAdd = async (data: any) => {
   try {
     await protocolSponsorTrialsAddSchema.validate(data);
-    const response = await apiClient.post("/protocol/sponsor_trials/add", data);
+    const response = await portalClient.post(
+      "/protocol/sponsor_trials/add",
+      data
+    );
     if (response.status === 200) {
       return response.data;
     } else {
@@ -236,7 +255,7 @@ const protocolSponsorTrialsAdd = async (data: any) => {
 const protocolSponsorTrialsDetail = async (data: any) => {
   try {
     await protocolSponsorTrialsDetailSchema.validate(data);
-    const response = await apiClient.post(
+    const response = await portalClient.post(
       "/protocol/sponsor_trials/detail",
       data
     );
@@ -261,7 +280,7 @@ const protocolSponsorTrialsDetail = async (data: any) => {
 const protocolSponsorTrialsDelete = async (data: any) => {
   try {
     await protocolSponsorTrialsDeleteSchema.validate(data);
-    const response = await apiClient.post(
+    const response = await portalClient.post(
       "/protocol/sponsor_trials/delete",
       data
     );
@@ -286,7 +305,10 @@ const protocolSponsorTrialsDelete = async (data: any) => {
 const protocolScenarioDashboard = async (data: any) => {
   try {
     await protocolScenarioDashboardSchema.validate(data);
-    const response = await apiClient.post("/protocol/scenario/dashboard", data);
+    const response = await portalClient.post(
+      "/protocol/scenario/dashboard",
+      data
+    );
     if (response.status === 200) {
       return response.data;
     } else {
@@ -308,7 +330,7 @@ const protocolScenarioDashboard = async (data: any) => {
 const protocolScenarioAdd = async (data: any) => {
   try {
     await protocolScenarioAddSchema.validate(data);
-    const response = await apiClient.post("/protocol/scenario/add", data);
+    const response = await portalClient.post("/protocol/scenario/add", data);
     if (response.status === 200) {
       return response.data;
     } else {
@@ -326,7 +348,7 @@ const protocolScenarioAdd = async (data: any) => {
 const protocolScenarioDelete = async (data: any) => {
   try {
     await protocolScenarioDeleteSchema.validate(data);
-    const response = await apiClient.post("/protocol/scenario/delete", data);
+    const response = await portalClient.post("/protocol/scenario/delete", data);
     if (response.status === 200) {
       return response.data;
     } else {
@@ -344,7 +366,7 @@ const protocolScenarioDelete = async (data: any) => {
 const protocolScenarioDetail = async (data: any) => {
   try {
     await protocolScenarioDetailSchema.validate(data);
-    const response = await apiClient.post("/protocol/scenario/detail", data);
+    const response = await portalClient.post("/protocol/scenario/detail", data);
     if (response.status === 200) {
       return response.data;
     } else {
@@ -366,7 +388,7 @@ const protocolScenarioDetail = async (data: any) => {
 const protocolRelevantDashboard = async (data: any) => {
   try {
     await protocolRelevantDashboardSchema.validate(data);
-    const response = await apiClient.post(
+    const response = await portalClient.post(
       "/protocol/scenario/relevant/dashboard",
       data
     );
@@ -391,7 +413,7 @@ const protocolRelevantDashboard = async (data: any) => {
 const protocolRelevantAdd = async (data: any) => {
   try {
     await protocolRelevantAddSchema.validate(data);
-    const response = await apiClient.post(
+    const response = await portalClient.post(
       "/protocol/scenario/relevant/add",
       data
     );
@@ -416,7 +438,7 @@ const protocolRelevantAdd = async (data: any) => {
 const protocolRelevantDelete = async (data: any) => {
   try {
     await protocolRelevantDeleteSchema.validate(data);
-    const response = await apiClient.post(
+    const response = await portalClient.post(
       "/protocol/scenario/relevant/delete",
       data
     );
@@ -441,7 +463,10 @@ const protocolRelevantDelete = async (data: any) => {
 const protocolAnalysisMedical = async (data: any) => {
   try {
     await protocolAnalysisMedicalSchema.validate(data);
-    const response = await apiClient.post("/protocol/analysis/medical", data);
+    const response = await portalClient.post(
+      "/protocol/analysis/medical",
+      data
+    );
     if (response.status === 200) {
       return response.data;
     } else {
@@ -463,7 +488,7 @@ const protocolAnalysisMedical = async (data: any) => {
 const protocolAnalysisGenerateCriteria = async (data: any) => {
   try {
     await protocolAnalysisGenerateCriteriaSchema.validate(data);
-    const response = await apiClient.post(
+    const response = await portalClient.post(
       "/protocol/analysis/generate_criteria",
       data
     );
@@ -488,7 +513,7 @@ const protocolAnalysisGenerateCriteria = async (data: any) => {
 const protocolAnalysisStatusUpdate = async (data: any) => {
   try {
     await protocolAnalysisStatusUpdateSchema.validate(data);
-    const response = await apiClient.post(
+    const response = await portalClient.post(
       "/protocol/analysis/status_update",
       data
     );

@@ -10,7 +10,7 @@ import Table from "@/components/ui/table/Table";
 import { showErrorToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { generalFilterValues } from "@/app/api/common";
-import { trialFinderSmartSearch } from "@/app/api/my-trials";
+import { trialFinderSmartSearch } from "@/app/api/my-protocols";
 import { convertSingleOptions } from "@/utils";
 
 // Dynamically import ApexCharts to avoid SSR issues

@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(request: NextRequest) {
   try {
     // Get the redirect_uri from the request
-    const API_URL = process.env.NEXT_PUBLIC_BACKEND_API_URL;
+    const API_URL = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL;
 
     const url = new URL(request.url);
     const redirectUri = url.searchParams.get("redirect_uri");

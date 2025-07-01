@@ -1,14 +1,14 @@
 import axios from "axios";
 
-const getBaseUrl = () => {
+const getWebsiteUrl = () => {
   if (process.env.NODE_ENV === "development") {
-    return "/api/proxy";
+    return "/api/website-proxy";
   }
-  return "/api/proxy";
+  return "/api/website-proxy";
 };
 
 const apiClient = axios.create({
-  baseURL: getBaseUrl(),
+  baseURL: getWebsiteUrl(),
   headers: {
     "Content-Type": "application/json",
   },
