@@ -13,7 +13,7 @@ type BreadcrumbsProps = {
 
 const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ heading, links }) => {
   return (
-    <div className="flex flex-col gap-1 mb-2">
+    <div className="flex flex-col gap-1 mb-4">
       {/* Breadcrumb Navigation */}
       <nav aria-label="breadcrumb">
         <ol className="flex items-center gap-2">

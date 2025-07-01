@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { twMerge } from "tailwind-merge";
 import {
   DownOutlined,
@@ -22,6 +22,7 @@ import TableFooter from "@/components/ui/table/TableFooter";
 import { FilterField } from "@/types";
 import Autocomplete from "@/components/ui/Autocomplete";
 import Spin from "@/components/ui/Spin";
+import DateTimePicker from "@/components/ui/DateTimePicker";
 
 type Column<T> = {
   label: string;
@@ -66,6 +67,9 @@ type TableProps<T> = {
   expandableRows?: boolean;
   renderExpandedRow?: (row: T) => React.ReactNode;
   onRowExpand?: (row: T, expanded: boolean) => void;
+  selectableRows?: boolean;
+  selectedRows?: Record<number, boolean>;
+  onRowSelectionChange?: (selectedRows: Record<number, boolean>) => void;
   searchPlaceholder?: string;
   onSearch?: (query: string) => void;
   searchValue?: string;
@@ -120,6 +124,7 @@ export function LeftDrawer({
                     newFilters[idx].value = e.target.value;
                     onChange(newFilters);
                   }}
+                  placeholder={filter.placeholder || ""}
                 />
               )}
             </div>
@@ -183,7 +188,7 @@ export function LeftDrawer({
                   newFilters[idx].value = newValue;
                   onChange(newFilters);
                 }}
-                placeholder=""
+                placeholder={filter.placeholder || ""}
                 className="min-w-[200px]"
               />
             )}
@@ -323,6 +328,18 @@ export function LeftDrawer({
                 })()}
               </div>
             )}
+            {filter.type === "date" && (
+              <DateTimePicker
+                value={filter.value || ""}
+                minDate={filter.min_date || ""}
+                maxDate={filter.max_date || ""}
+                onChange={(newValue) => {
+                  const newFilters = [...filters];
+                  newFilters[idx].value = newValue;
+                  onChange(newFilters);
+                }}
+              />
+            )}
             {filter.type === "checkbox" &&
               Array.isArray(filter.options) &&
               filter.options.length > 0 && (
@@ -402,6 +419,9 @@ export default function Table<T extends object>({
   expandableRows,
   renderExpandedRow,
   onRowExpand,
+  selectableRows,
+  selectedRows: externalSelectedRows,
+  onRowSelectionChange,
   searchPlaceholder,
   onSearch,
   searchValue,
@@ -415,6 +435,21 @@ export default function Table<T extends object>({
   const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>(
     null
   );
+
+  // Internal selected rows state (used when no external state is provided)
+  const [internalSelectedRows, setInternalSelectedRows] = useState<
+    Record<number, boolean>
+  >({});
+
+  // Use external or internal selected rows
+  const selectedRows =
+    externalSelectedRows !== undefined
+      ? externalSelectedRows
+      : internalSelectedRows;
+  const setSelectedRows = onRowSelectionChange || setInternalSelectedRows;
+
+  // Ref for select all checkbox
+  const selectAllCheckboxRef = useRef<HTMLInputElement>(null);
 
   // Helper to get the full visibility map
   function getFullVisibilityMap(base: Record<string, boolean> = {}) {
@@ -495,6 +530,34 @@ export default function Table<T extends object>({
     });
   };
 
+  // Row selection handlers
+  const handleRowSelect = (idx: number, selected: boolean) => {
+    const newSelectedRows = { ...selectedRows, [idx]: selected };
+    setSelectedRows(newSelectedRows);
+  };
+
+  const handleSelectAll = (selected: boolean) => {
+    const newSelectedRows: Record<number, boolean> = {};
+    if (selected) {
+      sortedData.forEach((_, idx) => {
+        newSelectedRows[idx] = true;
+      });
+    }
+    setSelectedRows(newSelectedRows);
+  };
+
+  const isAllSelected =
+    sortedData.length > 0 && sortedData.every((_, idx) => selectedRows[idx]);
+  const isIndeterminate =
+    !isAllSelected && sortedData.some((_, idx) => selectedRows[idx]);
+
+  // Set indeterminate state on select all checkbox
+  useEffect(() => {
+    if (selectAllCheckboxRef.current) {
+      selectAllCheckboxRef.current.indeterminate = isIndeterminate;
+    }
+  }, [isIndeterminate]);
+
   return (
     <div className={`flex w-full ${drawerOpen ? "gap-2" : ""} `}>
       {/* LeftDrawer */}
@@ -538,7 +601,7 @@ export default function Table<T extends object>({
               <span className="text-sm text-gray-700 whitespace-nowrap">
                 Showing{" "}
                 <span className="font-bold">
-                  {Math.min(data.length, pagination.total)}
+                  {Math.min(pagination.pageSize, pagination.total)}
                 </span>{" "}
                 <span className="font-bold">of</span>{" "}
                 <span className="font-bold">{pagination.total}</span>
@@ -582,6 +645,15 @@ export default function Table<T extends object>({
           <table className="min-w-full divide-y divide-gray-200">
             <thead>
               <tr className="bg-[#F6F6F6]">
+                {selectableRows && (
+                  <th className="w-8 px-4 py-2">
+                    <Checkbox
+                      ref={selectAllCheckboxRef}
+                      checked={isAllSelected}
+                      onChange={(e) => handleSelectAll(e.target.checked)}
+                    />
+                  </th>
+                )}
                 {expandableRows && <th className="w-8"></th>}
                 {visibleColumns.map((col) => (
                   <th
@@ -640,7 +712,11 @@ export default function Table<T extends object>({
               {loading ? (
                 <tr>
                   <td
-                    colSpan={visibleColumns.length + (expandableRows ? 1 : 0)}
+                    colSpan={
+                      visibleColumns.length +
+                      (expandableRows ? 1 : 0) +
+                      (selectableRows ? 1 : 0)
+                    }
                     className="text-center py-8"
                   >
                     <Spin size="medium" color="#1677ff" />
@@ -649,7 +725,11 @@ export default function Table<T extends object>({
               ) : data.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={visibleColumns.length + (expandableRows ? 1 : 0)}
+                    colSpan={
+                      visibleColumns.length +
+                      (expandableRows ? 1 : 0) +
+                      (selectableRows ? 1 : 0)
+                    }
                     className="text-center py-8 text-gray-500 text-sm"
                   >
                     No available data found
@@ -659,6 +739,16 @@ export default function Table<T extends object>({
                 sortedData.map((row, idx) => (
                   <React.Fragment key={idx}>
                     <tr className="hover:bg-gray-50">
+                      {selectableRows && (
+                        <td className="px-4 py-2">
+                          <Checkbox
+                            checked={!!selectedRows[idx]}
+                            onChange={(e) =>
+                              handleRowSelect(idx, e.target.checked)
+                            }
+                          />
+                        </td>
+                      )}
                       {expandableRows && (
                         <td className="pl-4">
                           <button onClick={() => handleExpand(idx)}>
@@ -709,7 +799,11 @@ export default function Table<T extends object>({
                       renderExpandedRow && (
                         <tr>
                           <td
-                            colSpan={visibleColumns.length + 1}
+                            colSpan={
+                              visibleColumns.length +
+                              (selectableRows ? 1 : 0) +
+                              1
+                            }
                             className="bg-gray-50"
                           >
                             {renderExpandedRow(row)}

@@ -14,10 +14,10 @@ const statusStyles: Record<string, string> = {
 };
 
 const borderColors: Record<string, string> = {
-  in_process: "border-l-4 border-cyan-400",
-  error: "border-l-4 border-red-600",
-  success: "border-l-4 border-green-500",
-  not_started: "border-l-4 border-gray-400",
+  in_process: "",
+  error: "",
+  success: "",
+  not_started: "",
   tag: "",
   tag1: "",
   active: "border-green-500",
@@ -38,7 +38,7 @@ const Chip: React.FC<CustomChipProps> = ({
   ...props
 }) => {
   const base =
-    "inline-block rounded-full px-3 py-1 text-xs font-medium mr-1 align-middle";
+    "inline-block rounded-full px-3 py-1 text-xs font-normal mr-1 align-middle";
   const colorClass = statusStyles[status] || "bg-gray-100 text-gray-700";
   const borderClass = borderColors[status] || "";
 

@@ -1,0 +1,236 @@
+import React, { useState, useRef, useEffect } from "react";
+import { CalendarOutlined } from "@ant-design/icons";
+import { format } from "date-fns";
+
+interface DateTimePickerProps {
+  value?: string;
+  onChange?: (date: string) => void;
+  minDate?: string;
+  maxDate?: string;
+  placeholder?: string;
+  className?: string;
+}
+
+export default function DateTimePicker({
+  value,
+  onChange,
+  minDate,
+  maxDate,
+  placeholder = "MM/DD/YYYY",
+  className = "",
+}: DateTimePickerProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(
+    value ? new Date(value) : null
+  );
+  const [selectedTime, setSelectedTime] = useState<string>(
+    value ? format(new Date(value), "HH:mm") : "00:00"
+  );
+  const [currentMonth, setCurrentMonth] = useState<Date>(
+    selectedDate || new Date()
+  );
+  const pickerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (value) {
+      const date = new Date(value);
+      setSelectedDate(date);
+      setSelectedTime(format(date, "HH:mm"));
+      setCurrentMonth(date);
+    }
+  }, [value]);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        pickerRef.current &&
+        !pickerRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    }
+
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isOpen]);
+
+  const getDaysInMonth = (date: Date) => {
+    const year = date.getFullYear();
+    const month = date.getMonth();
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const daysInMonth = lastDay.getDate();
+    const firstDayOfWeek = firstDay.getDay();
+
+    const days = [];
+    // Add empty cells for days before the first day of the month
+    for (let i = 0; i < firstDayOfWeek; i++) {
+      days.push(null);
+    }
+    // Add days of the month
+    for (let i = 1; i <= daysInMonth; i++) {
+      days.push(new Date(year, month, i));
+    }
+    return days;
+  };
+
+  const handleDateSelect = (date: Date) => {
+    setSelectedDate(date);
+    if (selectedTime) {
+      const [hours, minutes] = selectedTime.split(":");
+      date.setHours(parseInt(hours), parseInt(minutes));
+    }
+    onChange?.(date.toISOString().split("T")[0]);
+  };
+
+  const handleTimeChange = (time: string) => {
+    setSelectedTime(time);
+    if (selectedDate) {
+      const [hours, minutes] = time.split(":");
+      const newDate = new Date(selectedDate);
+      newDate.setHours(parseInt(hours), parseInt(minutes));
+      onChange?.(newDate.toISOString().split("T")[0]);
+    }
+  };
+
+  const isDateDisabled = (date: Date) => {
+    if (minDate && date < new Date(minDate)) return true;
+    if (maxDate && date > new Date(maxDate)) return true;
+    return false;
+  };
+
+  const isDateSelected = (date: Date) => {
+    return (
+      selectedDate &&
+      format(date, "yyyy-MM-dd") === format(selectedDate, "yyyy-MM-dd")
+    );
+  };
+
+  const isToday = (date: Date) => {
+    return format(date, "yyyy-MM-dd") === format(new Date(), "yyyy-MM-dd");
+  };
+
+  const navigateMonth = (direction: "prev" | "next") => {
+    setCurrentMonth((prev) => {
+      const newMonth = new Date(prev);
+      if (direction === "prev") {
+        newMonth.setMonth(newMonth.getMonth() - 1);
+      } else {
+        newMonth.setMonth(newMonth.getMonth() + 1);
+      }
+      return newMonth;
+    });
+  };
+
+  const days = getDaysInMonth(currentMonth);
+  const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+  return (
+    <div className={`relative ${className}`} ref={pickerRef}>
+      <div
+        className="flex items-center justify-between w-full px-3 py-2 border border-gray-300 rounded-lg bg-white cursor-pointer hover:border-gray-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        <span className={selectedDate ? "text-gray-900" : "text-gray-500"}>
+          {selectedDate ? format(selectedDate, "MM/dd/yyyy") : placeholder}
+        </span>
+        <CalendarOutlined className="text-gray-400" />
+      </div>
+
+      {isOpen && (
+        <div className="absolute z-50 mt-1 bg-white border border-gray-300 rounded-lg shadow-lg p-4 min-w-[280px]">
+          {/* Header */}
+          <div className="flex items-center justify-between mb-4">
+            <button
+              onClick={() => navigateMonth("prev")}
+              className="p-1 hover:bg-gray-100 rounded"
+            >
+              ←
+            </button>
+            <span className="font-medium">
+              {format(currentMonth, "MMMM yyyy")}
+            </span>
+            <button
+              onClick={() => navigateMonth("next")}
+              className="p-1 hover:bg-gray-100 rounded"
+            >
+              →
+            </button>
+          </div>
+
+          {/* Calendar Grid */}
+          <div className="grid grid-cols-7 gap-1 mb-4">
+            {weekDays.map((day) => (
+              <div
+                key={day}
+                className="text-center text-xs font-medium text-gray-500 py-1"
+              >
+                {day}
+              </div>
+            ))}
+            {days.map((day, index) => (
+              <div key={index} className="text-center">
+                {day ? (
+                  <button
+                    onClick={() => handleDateSelect(day)}
+                    disabled={isDateDisabled(day)}
+                    className={`
+                      w-8 h-8 text-sm rounded-full
+                      ${
+                        isDateSelected(day)
+                          ? "bg-blue-500 text-white"
+                          : isToday(day)
+                          ? "bg-gray-100 text-gray-900"
+                          : "text-gray-900 hover:bg-gray-100"
+                      }
+                      ${
+                        isDateDisabled(day)
+                          ? "opacity-50 cursor-not-allowed"
+                          : "cursor-pointer"
+                      }
+                    `}
+                  >
+                    {day.getDate()}
+                  </button>
+                ) : (
+                  <div className="w-8 h-8" />
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Time Picker */}
+          <div className="border-t pt-4">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Time
+            </label>
+            <input
+              type="time"
+              value={selectedTime}
+              onChange={(e) => handleTimeChange(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            />
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex justify-end gap-2 mt-4 pt-4 border-t">
+            <button
+              onClick={() => setIsOpen(false)}
+              className="px-3 py-1 text-sm text-gray-600 hover:text-gray-800"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={() => setIsOpen(false)}
+              className="px-3 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600"
+            >
+              Accept
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

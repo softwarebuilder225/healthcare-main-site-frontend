@@ -1,0 +1,599 @@
+"use client";
+import React, { useEffect, useState, useMemo } from "react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import {
+  DeleteOutlined,
+  SaveOutlined,
+  LoadingOutlined,
+} from "@ant-design/icons";
+
+import MainCard from "@/components/ui/MainCard";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Button from "@/components/ui/Button";
+import ActionButtons from "@/components/ui/ActionButtons";
+import Table from "@/components/ui/table/Table";
+import TagCell from "@/components/ui/table/cell/TagCell";
+import StatusCell from "@/components/ui/table/cell/StatusCell";
+import ActionCell from "@/components/ui/table/cell/ActionCell";
+import NoteCell from "@/components/ui/table/cell/NoteCell";
+import Chip from "@/components/ui/Chip";
+import TextField from "@/components/ui/TextField";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { FilterField } from "@/types";
+import { generalFilterValues } from "@/app/api/common";
+import { myTrialsUpdateDetails } from "@/app/api/my-trials";
+import {
+  protocolScenarioDashboard,
+  protocolSponsorTrialsDetail,
+} from "@/app/api/protocol";
+import {
+  protocolSponsorTrialsAdd,
+  protocolSponsorTrialsDelete,
+} from "@/app/api/protocol";
+import { convertSingleOptions } from "@/utils";
+import { myVolunteersUpdateDetails } from "@/app/api/volunteer";
+
+export default function ProtocolFeasibilityPage() {
+  const router = useRouter();
+  const params = useParams();
+  const trialId = params?.id as string;
+
+  const FILTERS_STORAGE_KEY = "protocol-feasibility-table-filters";
+
+  const defaultFilters: FilterField[] = [
+    {
+      key: "section_name",
+      label: "Section Name",
+      chipLabel: "Section Name",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "tags",
+      label: "Tags",
+      chipLabel: "Tags",
+      type: "autocomplete" as const,
+      value: [],
+      options: [],
+    },
+    {
+      key: "search_notes",
+      label: "Search Notes",
+      chipLabel: "Notes",
+      type: "text" as const,
+      value: "",
+    },
+  ];
+
+  const [filters, setFilters] = useState<FilterField[]>(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
+      if (stored) {
+        try {
+          return JSON.parse(stored);
+        } catch {}
+      }
+    }
+    return defaultFilters;
+  });
+
+  const [sponsorTrial, setSponsorTrial] = useState<any>({});
+  const [notes, setNotes] = useState("");
+  const [isNoteUpdating, setIsNoteUpdating] = useState(false);
+
+  const [data, setData] = useState<any[]>([]);
+  const columns = [
+    {
+      label: "Section ID",
+      accessor: "id",
+      renderCell: (row: any) => (
+        <Link
+          href={`/my-trials/protocol-feasibility/trial/${trialId}/section/${row.id}`}
+          className="text-[#1677FF] hover:underline cursor-pointer font-normal"
+        >
+          {row.id}
+        </Link>
+      ),
+      sortable: true,
+      width: "150px",
+    },
+    {
+      label: "Section",
+      accessor: "scenario_name",
+      sortable: true,
+    },
+    {
+      label: "Section Analysis",
+      accessor: "eligibility_criteria_insights",
+      renderCell: (row: any) => {
+        const sectionName = row.scenario_name;
+
+        return (
+          <Button
+            variant="primary"
+            title={"Analysis"}
+            onClick={() => {
+              localStorage.setItem(
+                "protocol-feasibility-section-name",
+                sectionName
+              );
+              router.push(
+                `/my-trials/protocol-feasibility/${trialId}/eligibility-criteria/${row.id}`
+              );
+            }}
+          />
+        );
+      },
+      sortable: true,
+    },
+    {
+      label: "Status",
+      accessor: "status",
+      renderCell: (row: any) => {
+        const sectionId = row.id;
+
+        if (sectionId === 1) {
+          return <Chip label="Approved" status="active" className="text-xs" />;
+        } else if (sectionId === 2) {
+          return <Chip label="Draft" status="prospect" className="text-xs" />;
+        } else if (sectionId === 3) {
+          return (
+            <Chip label="In Review" status="prospect" className="text-xs" />
+          );
+        } else if (sectionId === 4) {
+          return <Chip label="Approved" status="active" className="text-xs" />;
+        } else if (sectionId === 5) {
+          return <Chip label="Approved" status="active" className="text-xs" />;
+        } else if (sectionId === 6) {
+          return <Chip label="Approved" status="active" className="text-xs" />;
+        } else if (sectionId === 7) {
+          return <Chip label="Approved" status="active" className="text-xs" />;
+        }
+
+        return null;
+      },
+      sortable: true,
+    },
+    {
+      label: "Notes",
+      accessor: "notes",
+      editable: true,
+      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
+        <NoteCell
+          row={row}
+          value={value}
+          api={myVolunteersUpdateDetails}
+          buildPayload={(row, notes) => ({
+            volunteer_id: row.volunteer_id,
+            notes,
+            ...(row.org_id ? { org_id: row.org_id } : {}),
+          })}
+        />
+      ),
+      sortable: true,
+      width: "500px",
+    },
+    {
+      label: "Tags",
+      accessor: "tags",
+      sortable: true,
+      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
+        <TagCell
+          row={row}
+          api={protocolSponsorTrialsAdd}
+          buildPayload={(row: any, tags: any) => ({
+            trial_id: row.trial_id,
+            tags: tags,
+          })}
+          tagOptions={[]}
+          onSave={onEdit}
+          volunteerListNames={row.tags}
+        />
+      ),
+      width: "300px",
+    },
+    {
+      label: "Action",
+      accessor: "action",
+      renderCell: (row: any) => (
+        <ActionCell
+          buttons={[
+            {
+              icon: <DeleteOutlined className="text-[#EF4444]" />,
+              onClick: () => handleDeleteTrial(row.trial_id),
+              ariaLabel: "trial-delete",
+            },
+          ]}
+        />
+      ),
+    },
+  ];
+
+  const [loading, setLoading] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: 25,
+    total: 0,
+    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
+    onPageSizeChange: (pageSize: number) =>
+      setPagination((p) => ({ ...p, pageSize })),
+  });
+  const [search, setSearch] = useState("");
+
+  // Initialize data
+  useEffect(() => {
+    const initializeData = async () => {
+      setLoading(true);
+      try {
+        await Promise.all([
+          fetchProtocolSponsorTrialDetail(),
+          fetchFilterValues(),
+          fetchSectionDashboard(false),
+        ]);
+      } catch (error) {
+        console.log("Error initializing data: " + error);
+      } finally {
+        setLoading(false);
+        setIsInitialLoad(false);
+      }
+    };
+
+    initializeData();
+  }, []);
+
+  // Handle pagination changes
+  useEffect(() => {
+    if (isInitialLoad) return;
+
+    const fetchData = async () => {
+      setLoading(true);
+      await fetchSectionDashboard(false);
+      setLoading(false);
+    };
+
+    fetchData();
+  }, [pagination.page, pagination.pageSize]);
+
+  const fetchProtocolSponsorTrialDetail = async () => {
+    try {
+      const responseData = await protocolSponsorTrialsDetail({
+        trial_id: trialId,
+      });
+      setSponsorTrial(responseData);
+      setNotes(responseData?.notes || "");
+    } catch (err: any) {
+      showErrorToast(
+        err?.message || "Failed to fetch protocol sponsor trial detail"
+      );
+    }
+  };
+
+  const fetchFilterValues = async () => {
+    try {
+      const responseData = await generalFilterValues({
+        module: "scenario_dashboard",
+      });
+
+      setFilters((prev) =>
+        prev.map((f) => {
+          switch (f.key) {
+            case "tags":
+              return {
+                ...f,
+                options: convertSingleOptions(responseData?.tags || []),
+              };
+            default:
+              return f;
+          }
+        })
+      );
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to fetch filter values");
+    }
+  };
+
+  const fetchSectionDashboard = async (isReset: boolean) => {
+    try {
+      const payload = isReset
+        ? {
+            scenario_name: "",
+            tags: [],
+            notes: "",
+          }
+        : {
+            scenario_name:
+              filters
+                .filter((f) => f.key === "scenario_name")
+                .map((f) => f.value)[0] || "",
+            tags:
+              filters
+                .filter((f) => f.key === "tags")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+            notes:
+              filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
+              "",
+          };
+
+      const responseData = await protocolScenarioDashboard({
+        page: pagination.page - 1,
+        limit: pagination.pageSize,
+        trial_id: trialId,
+        ...payload,
+      });
+
+      setData(responseData?.data.sort((a: any, b: any) => a.id - b.id) || []);
+      setPagination((p) => ({ ...p, total: responseData.total }));
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to fetch my trials");
+    }
+  };
+
+  const handleFilterChange = (newFilters: FilterField[]) => {
+    setFilters(newFilters);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
+    }
+  };
+
+  const handleApplyFilters = async () => {
+    setLoading(true);
+    await fetchSectionDashboard(false);
+    setLoading(false);
+  };
+
+  const handleResetFilters = async () => {
+    setFilters(defaultFilters);
+    if (typeof window !== "undefined") {
+      localStorage.removeItem(FILTERS_STORAGE_KEY);
+    }
+    setLoading(true);
+    await fetchSectionDashboard(true);
+    setLoading(false);
+  };
+
+  const handleRemoveFilter = (key: string) => {
+    setFilters((prev) =>
+      prev.map((f) =>
+        f.key === key
+          ? {
+              ...f,
+              value:
+                f.type === "checkbox" ||
+                f.type === "select" ||
+                f.type === "autocomplete"
+                  ? []
+                  : "",
+            }
+          : f
+      )
+    );
+  };
+
+  const handleChangeNotes = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    setNotes(e.target.value);
+  };
+
+  const handleUpdateNotes = async () => {
+    setIsNoteUpdating(true);
+    try {
+      const responseData = await protocolSponsorTrialsAdd({
+        trial_id: trialId,
+        notes: notes,
+      });
+      showSuccessToast("Notes updated successfully");
+    } catch (err: any) {
+      showErrorToast(err.message || "Failed to update notes");
+    } finally {
+      setIsNoteUpdating(false);
+    }
+  };
+
+  const handleGoTrialDetail = (trialId: string) => {
+    router.push(`/trial-finder/details/${trialId}`);
+  };
+
+  const handleDeleteTrial = async (trialId: string) => {
+    const payload = { trial_id: trialId };
+    try {
+      const responseData = await protocolSponsorTrialsDelete(payload);
+      setData((prevData) =>
+        prevData.filter((item: any) => item.trial_id !== trialId)
+      );
+      showSuccessToast(responseData.message);
+    } catch (err: any) {
+      showErrorToast(err.message || "Failed to delete trial");
+    }
+  };
+
+  const downloadProtocolFile = async () => {
+    try {
+      const response = await fetch("/data/Protocol_Template.docx");
+      if (!response.ok) {
+        throw new Error("Failed to fetch the protocol file");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${trialId}_Protocol_Template.docx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      showSuccessToast("Protocol file downloaded successfully");
+    } catch (error: any) {
+      showErrorToast("Failed to download protocol file: " + error.message);
+    }
+  };
+
+  const menuItems = useMemo(
+    () => [
+      {
+        id: "add-new-section-button",
+        label: "Add Section",
+        buttonType: "secondary" as const,
+        onClick: () =>
+          router.push(
+            `/my-trials/protocol-feasibility/trial/${trialId}/section/new`
+          ),
+      },
+      {
+        id: "protocol-repository-button",
+        label: "Knowledge Base",
+        buttonType: "primary" as const,
+        onClick: () => router.push("/protocol-repository/dashboard"),
+      },
+      {
+        id: "edit-trial-button",
+        label: "Protocol Versions",
+        buttonType: "primary" as const,
+        onClick: () =>
+          router.push(`/my-trials/protocol-feasibility/trial/${trialId}`),
+      },
+    ],
+    [trialId, router]
+  );
+
+  const breadcrumbLinks = [
+    { title: "My Trials", to: "/my-trials" },
+    { title: `Generate Protocol (${trialId})` },
+  ];
+
+  return (
+    <div className="px-2 py-1 md:px-10 md:py-4 flex-1">
+      <MainCard
+        className="relative w-full p-[20px] flex-1 overflow-scroll md:overflow-hidden"
+        border={true}
+      >
+        <Breadcrumbs links={breadcrumbLinks} />
+
+        {/* Trial Header Section */}
+        <div className="grid grid-cols-12 gap-4 mb-6">
+          {/* Left Section - Trial Info */}
+          <div className="col-span-12 md:col-span-8 lg:col-span-8">
+            <div className="space-y-2">
+              <div>
+                <h1 className="text-2xl font-semibold text-gray-900">
+                  {trialId}: {sponsorTrial?.brief_title}
+                </h1>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <Button
+                  variant="primary"
+                  title="Go to Trial Detail"
+                  onClick={() => handleGoTrialDetail(sponsorTrial?.trial_id)}
+                />
+                {sponsorTrial?.tags?.map((tag: string, index: number) => (
+                  <Chip
+                    key={index}
+                    label={tag}
+                    status="tag"
+                    className="text-xs"
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Section - Actions */}
+          <div className="col-span-12 md:col-span-4 lg:col-span-4 flex justify-end items-center gap-2">
+            <Button
+              variant="primary"
+              title="Generate Protocol"
+              onClick={downloadProtocolFile}
+            />
+            <ActionButtons
+              menuItems={menuItems}
+              defaultSelected="add-new-section-button"
+            />
+          </div>
+
+          {/* Divider */}
+          <div className="col-span-12">
+            <hr className="border-gray-300 my-3" />
+          </div>
+
+          {/* Conditions Section */}
+          <div className="col-span-12 md:col-span-9 lg:col-span-9">
+            {sponsorTrial?.conditions &&
+              Array.isArray(sponsorTrial?.conditions) && (
+                <div className="grid grid-cols-12 gap-2 items-center">
+                  <div className="col-span-12 sm:col-span-2 lg:col-span-1.5">
+                    <h6 className="text-sm font-medium text-gray-900">
+                      Conditions:
+                    </h6>
+                  </div>
+                  <div className="col-span-12 sm:col-span-10 lg:col-span-10.5">
+                    <div className="flex flex-wrap gap-1">
+                      {sponsorTrial.conditions
+                        .slice(0, 15)
+                        .map((condition: string, index: number) => (
+                          <Chip
+                            key={index}
+                            label={condition}
+                            status="tag"
+                            className="text-xs"
+                          />
+                        ))}
+                      {sponsorTrial.conditions.length > 15 && (
+                        <span className="text-xs text-gray-500">
+                          +{sponsorTrial.conditions.length - 15} more
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+          </div>
+
+          {/* Notes Section */}
+          <div className="col-span-12 md:col-span-3 lg:col-span-3 flex justify-end">
+            <div className="flex items-center gap-2 w-full max-w-[400px]">
+              <div className="flex-1">
+                <TextField
+                  multiple
+                  rows={2}
+                  placeholder="Notes"
+                  value={notes}
+                  onChange={handleChangeNotes}
+                  variant="primary"
+                  className="w-full"
+                />
+              </div>
+              <button
+                onClick={handleUpdateNotes}
+                disabled={!notes.trim()}
+                className="p-2 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                aria-label="save-notes"
+              >
+                {isNoteUpdating ? <LoadingOutlined /> : <SaveOutlined />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <Table
+          id={"protocol-feasibility-table"}
+          columns={columns}
+          data={data}
+          loading={loading}
+          searchValue={search}
+          onSearch={setSearch}
+          pagination={pagination}
+          filters={filters}
+          onFilterChange={handleFilterChange}
+          onApplyFilters={handleApplyFilters}
+          onResetFilters={handleResetFilters}
+          onRemoveFilter={handleRemoveFilter}
+        />
+      </MainCard>
+    </div>
+  );
+}

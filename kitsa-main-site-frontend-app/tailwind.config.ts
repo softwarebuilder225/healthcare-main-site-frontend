@@ -130,45 +130,6 @@ const config: Config = {
         widest: "0.515em",
       },
       fontSize: {
-        h1: ["56px", "120%"],
-        h2: ["40px", "130%"],
-        h3: ["32px", "130%"],
-        "28": ["28px", "130%"],
-        h4: ["24px", "140%"],
-        "body-lg": ["18px", "150%"],
-        body: ["16px", "150%"],
-        "body-sm": ["14px", "150%"],
-        "primary-button": [
-          "16px",
-          {
-            lineHeight: "120%",
-            fontWeight: "500",
-          },
-        ],
-        link: [
-          "16px",
-          {
-            lineHeight: "150%",
-            fontWeight: "500",
-          },
-        ],
-        "sub-link": [
-          "16px",
-          {
-            lineHeight: "120%",
-            fontWeight: "500",
-          },
-        ],
-        label: ["14px", "130%"],
-        button: [
-          "14px",
-          {
-            lineHeight: "18px",
-            fontWeight: "500",
-          },
-        ],
-        caption: ["12px", "150%"],
-        "label-xs": ["10px", "auto"],
         sm: "0.875rem", // Customize text-sm (14px)
         xs: "0.75rem", // 12px
         base: "1rem", // 16px

@@ -49,7 +49,7 @@ const Button: React.FC<ButtonProps> = ({
   // Variant styles (colors)
   const variantClasses = {
     primary: "border-[#007BFF] text-[#007BFF] bg-white hover:bg-[#007BFF14]",
-    secondary: "border-[#3395FF] text-white bg-[#007BFF] hover:bg-[#1677ff]",
+    secondary: "text-white bg-[#007BFF] hover:bg-[#1677ff]",
     tertiary: "border-[#DDDDDD] text-[#757575] bg-white hover:bg-[#75757514]",
     quaternary: "border-[#757575] text-[#757575] bg-white hover:bg-[#75757514]",
   };

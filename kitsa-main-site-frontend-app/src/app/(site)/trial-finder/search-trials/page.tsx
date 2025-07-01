@@ -192,6 +192,7 @@ const LocationSearch = ({
 
 // Main Page Component
 const TrialFinderSearchTrialsPage = () => {
+  const FILTERS_STORAGE_KEY = "trial-finder-table-filters";
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [keyword, setKeyword] = useState<string[]>([]);
@@ -221,7 +222,7 @@ const TrialFinderSearchTrialsPage = () => {
 
   useEffect(() => {
     localStorage.setItem(
-      "trial_finder_query_params",
+      "trial-finder-query-params",
       JSON.stringify({
         query: searchQuery,
         keyword: keyword,
@@ -232,7 +233,7 @@ const TrialFinderSearchTrialsPage = () => {
   }, [searchQuery, keyword, gender, ageRange]);
 
   const handleClickFind = () => {
-    localStorage.removeItem("trial_finder_filter_status");
+    localStorage.removeItem(FILTERS_STORAGE_KEY);
     router.push("/trial-finder/dashboard");
   };
 

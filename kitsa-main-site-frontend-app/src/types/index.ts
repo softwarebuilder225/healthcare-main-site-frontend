@@ -19,4 +19,6 @@ export type FilterField = {
   step?: number;
   horizontal?: boolean;
   placeholder?: string;
+  min_date?: string;
+  max_date?: string;
 };
