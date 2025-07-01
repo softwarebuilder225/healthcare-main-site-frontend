@@ -1,10 +1,15 @@
 import * as Yup from "yup";
 import apiClient from "../client";
-import { GetOrgUsersData, GetOrgsData, OrganizationFormData, AdminUpdateUserForm, OrgUserRoleData } from "@/types/org";
+import { GetOrgUsersData, GetOrgsData, OrganizationFormData, AdminAddUserForm, AdminUpdateUserForm, OrgUserRoleData } from "@/types/org";
 
 const GetOrgUsersDataSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
+});
+
+const AdminAddUserFormDataSchema = Yup.object().shape({
+  email: Yup.string().email("Invalid email format").required("Email is required"),
+  role: Yup.string().required("Role is required"),
 });
 
 const GetOrgsDataSchema = Yup.object().shape({
@@ -16,8 +21,8 @@ const GetOrgsDataSchema = Yup.object().shape({
 });
 
 // Original schema for other operations that might need org_uq_id
-const OrganizationFormDataSchema = Yup.object().shape({
-  org_uq_id: Yup.string().required("Organization unique ID is required"),
+const OrganizationUpdateFormDataSchema = Yup.object().shape({
+  org_uq_id: Yup.string().required("Organization Unique ID is required"),
   name: Yup.string().required("Organization name is required"),
   org_type: Yup.string().required("Organization type is required"),
   website: Yup.string().nullable(),
@@ -31,6 +36,21 @@ const OrganizationFormDataSchema = Yup.object().shape({
   postal_code: Yup.string().nullable(),
   country: Yup.string().nullable(),
   user_id: Yup.string().required()
+});
+
+const OrganizationAddFormDataSchema = Yup.object().shape({
+  name: Yup.string().required("Organization name is required"),
+  org_type: Yup.string().required("Organization type is required"),
+  website: Yup.string().nullable(),
+  phone: Yup.string().nullable(),
+  email: Yup.string().email("Invalid email format").nullable(),
+  description: Yup.string().nullable(),
+  address1: Yup.string().nullable(),
+  address2: Yup.string().nullable(),
+  city: Yup.string().nullable(),
+  state: Yup.string().nullable(),
+  postal_code: Yup.string().nullable(),
+  country: Yup.string().nullable(),
 });
 
 const OrganizationUserProfileFormDataSchema = Yup.object().shape({
@@ -49,6 +69,51 @@ const OrganizationUserProfileFormDataSchema = Yup.object().shape({
 const OrganizationUserRoleFormDataSchema = Yup.object().shape({
   role: Yup.string().required("User role is required"),
 });
+
+
+export const addOrg = async (data: OrganizationFormData) => {
+  try {
+    // Validate the organization data (excluding org_uq_id since it's in the URL)
+    await OrganizationAddFormDataSchema.validate(data);
+
+    // Make PUT request with org_uq_id in the path and data in the body
+    const response = await apiClient.post(`/organization/make_org`, data);
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(response.data.exception || "Failed to add organization");
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while adding organization");
+    }
+  }
+};
+
+export const addOrgUser = async (org_uq_id: string, data: AdminAddUserForm) => {
+  try {
+    // Validate the user data
+    await AdminAddUserFormDataSchema.validate(data);
+
+    // Make POST request with org_uq_id in the path and data in the body
+    const response = await apiClient.post(`/organization/add_user/${org_uq_id}`, data);
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(response.data.exception || "Failed to add user to organization");
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while adding user to organization");
+    }
+  }
+};
 
 export const getOrgUsers = async (data: GetOrgUsersData) => {
   try {
@@ -95,7 +160,7 @@ export const getOrgs = async (data: GetOrgsData) => {
 export const updateOrg = async (org_uq_id: string, data: OrganizationFormData) => {
   try {
     // Validate the organization data (excluding org_uq_id since it's in the URL)
-    await OrganizationFormDataSchema.validate(data);
+    await OrganizationUpdateFormDataSchema.validate(data);
 
     // Make PUT request with org_uq_id in the path and data in the body
     const response = await apiClient.put(`/organization/update_org/${org_uq_id}`, data);
@@ -110,6 +175,28 @@ export const updateOrg = async (org_uq_id: string, data: OrganizationFormData) =
       throw error;
     } else {
       throw new Error("An unexpected error occurred while updating organization");
+    }
+  }
+};
+
+export const getOrgUserProfile = async (target_user_id: string | number) => {
+  try {
+    const response = await apiClient.get(`/organization/get_user_profile/${target_user_id}`);
+
+    if (response.status === 200) {
+      if (response.data.status === "success") {
+        return response.data.data;
+      } else {
+        throw new Error(response.data.exception || "Failed to fetch user");
+      }
+    } else {
+      throw new Error(response.data.exception || "Failed to fetch user");
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while fetching user");
     }
   }
 };

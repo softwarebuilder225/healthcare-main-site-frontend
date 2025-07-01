@@ -84,6 +84,13 @@ const usePageDetection = (pathname: string | null) => {
 // Main Header Component
 const Header: React.FC = () => {
   const { isAuthenticated, user, logout } = useAuth();
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
+  const availableOrganizations = localStorage.getItem("available-orgs")
+    ? JSON.parse(localStorage.getItem("available-orgs") || "[]")
+    : [] as UserOrg[];
+
   const router = useRouter();
   const pathname = usePathname();
 
@@ -106,21 +113,6 @@ const Header: React.FC = () => {
   const forgotPasswordRef = useRef<HTMLDivElement>(null);
   const resetPasswordRef = useRef<HTMLDivElement>(null);
 
-  // Active organization state - derived from user data
-  const [activeOrganization, setActiveOrganization] = useState<UserOrg | null>(null);
-  const [availableOrganizations, setAvailableOrganizations] = useState<UserOrg[]>([]);
-
-  // Sync activeOrganization with user data when user changes
-  useEffect(() => {
-    if (user && isAuthenticated) {
-      setActiveOrganization(user?.active_organization || null);
-      setAvailableOrganizations(user.available_organizations || []);
-    } else {
-      setActiveOrganization(null);
-      setAvailableOrganizations([]);
-    }
-  }, [user, isAuthenticated]);
-
   // Close org switcher when account dropdown closes
   useEffect(() => {
     if (!accountNavbarOpen) {
@@ -132,7 +124,7 @@ const Header: React.FC = () => {
   const handleOrganizationSelect = useCallback(async (orgUqId: string) => {
     try {
       // Find the organization by unique ID to get the numeric ID
-      const organization = availableOrganizations.find(org => org.org_uq_id === orgUqId);
+      const organization: UserOrg | undefined = availableOrganizations.find((org: UserOrg) => org.org_uq_id === orgUqId);
 
       if (!organization) {
         throw new Error('Organization not found');
@@ -142,7 +134,7 @@ const Header: React.FC = () => {
       await updateUserActiveOrg({ org_id: Number(organization.id), user_id: Number(user?.id || 0) });
 
       // Update local state with the result
-      setActiveOrganization(organization);
+      localStorage.setItem("active-org", JSON.stringify(organization));
 
     } catch (error) {
       console.error('Failed to update active organization:', error);
@@ -161,7 +153,6 @@ const Header: React.FC = () => {
     try {
       await logout();
       setAccountNavbarOpen(false);
-      setActiveOrganization(null); // Clear active organization on logout
     } catch (error) {
       console.error('Logout failed:', error);
     }

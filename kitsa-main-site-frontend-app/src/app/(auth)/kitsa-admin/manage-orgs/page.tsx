@@ -9,7 +9,7 @@ import ActionCell from "@/components/ui/table/cell/ActionCell";
 import OrganizationModal from "./AddEditOrgModal";
 import { FilterField } from "@/types";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
-import { getOrgs, updateOrg } from "@/app/api/org";
+import { getOrgs, addOrg, updateOrg } from "@/app/api/org";
 
 
 export default function OrganizationManagementPage() {
@@ -76,10 +76,10 @@ export default function OrganizationManagementPage() {
   const handleSaveOrganization = async (formData: OrganizationFormData) => {
     try {
       if (!selectedOrganization?.org_uq_id) {
-        console.log("Here is adding a new organization", formData);
+        const response = await addOrg(formData);
+        console.log("Organization added successfully", response);
       } else {
         await updateOrg(selectedOrganization.org_uq_id, formData);
-        toast.success("Organization updated successfully!");
       }
 
       // Refresh the data

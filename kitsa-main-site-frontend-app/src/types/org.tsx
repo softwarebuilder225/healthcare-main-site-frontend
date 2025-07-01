@@ -82,6 +82,11 @@ export type UpdateOrgUserData = {
   country?: string;
 };
 
+export type AdminAddUserForm = {
+  email: string;
+  role: string;
+}
+
 export type AdminUpdateUserForm = {
   name?: string;
   date_of_birth?: string;
