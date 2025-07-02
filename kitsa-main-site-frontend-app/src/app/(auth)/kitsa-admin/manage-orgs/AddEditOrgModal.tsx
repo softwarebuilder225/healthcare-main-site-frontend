@@ -6,6 +6,7 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import { useAuth } from "@/components/Contexts/AuthContext";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
+import { ORGANIZATION_TYPES } from "@/constants/orgs";
 
 // Add/Edit Organization Modal Component
 export default function OrganizationModal({
@@ -159,10 +160,14 @@ export default function OrganizationModal({
                     value={formData.org_type}
                     onChange={handleChange}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    required={isAddMode}
+                    required={!!(isAddMode || (isEditMode && !formData.org_uq_id))}
                   >
                     <option value="">Select Type</option>
-                    <option value="kitsa">Kitsa</option>
+                    {ORGANIZATION_TYPES.map((type) => (
+                      <option key={type.value} value={type.value}>
+                        {type.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
 

@@ -6,7 +6,7 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import { UpdateOrgUserData, AdminUpdateUserForm } from "@/types/org";
-import { getUserProfile } from "@/app/api/user/profile";
+import { getOrgUserProfile } from "@/app/api/org";
 
 // Edit User Modal Component
 export default function EditUserModal({
@@ -42,7 +42,7 @@ export default function EditUserModal({
       if (isOpen && user) {
         setFetchLoading(true);
         try {
-          const responseData = await getUserProfile({ user_id: user?.user_id.toString() });
+          const responseData = await getOrgUserProfile(user.user_id.toString());
           setFormData(responseData);
         } catch (error) {
           console.error("Error fetching user:", error);
@@ -128,7 +128,7 @@ export default function EditUserModal({
                     value={formData.name || ""}
                     onChange={handleChange}
                     fullWidth
-                    placeholder="Enter user's display name"
+                    placeholder="Enter user's Full Name"
                   />
 
                   <TextField

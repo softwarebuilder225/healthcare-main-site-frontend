@@ -40,8 +40,6 @@ export interface User {
     userType?: string;
     image?: string | null;
   };
-  active_organization?: UserOrg | null;
-  available_organizations?: UserOrg[];
   provider?: string;
 }
 

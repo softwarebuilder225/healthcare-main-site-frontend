@@ -28,24 +28,12 @@ import Logo from "./Logo";
 import HeaderLink from "./Navigation/HeaderLink";
 import { useAuth } from "@/components/Contexts/AuthContext";
 
-// Constants
-const AUTHORIZED_DEMO_EMAILS = [
-  "rohit@kitsa.com",
-  "ajay@kitsa.com",
-  "rohit.banga@gmail.com",
-  "ajay@nyamati.org",
-  "ajay.nyamati@gmail.com",
-  "fulai@kitsa.ai",
-  "devm1023@gmail.com",
-];
-
 // Custom Hooks
 const useAuthorizationFilter = (
   isAuthenticated: boolean,
   userEmail?: string,
   activeOrganization?: UserOrg
 ) => {
-  console.log("activeOrganization", activeOrganization);
   return useMemo(() => {
     const isAuthorizedDemoUser =
       isAuthenticated &&
@@ -57,21 +45,21 @@ const useAuthorizationFilter = (
       filteredSiteFinderHeaderMenuData: isAuthorizedDemoUser
         ? siteFinderHeaderMenuData
         : siteFinderHeaderMenuData.filter(
-            (item) =>
-              item.id !== "site-agent" &&
-              item.id !== "protocol-agent" &&
-              item.id !== "my-protocols" &&
-              item.id !== "trial-finder"
-          ),
+          (item) =>
+            item.id !== "site-agent" &&
+            item.id !== "protocol-agent" &&
+            item.id !== "my-protocols" &&
+            item.id !== "trial-finder"
+        ),
       filteredHeaderAuthMenuData: isAuthorizedDemoUser
         ? headerAuthMenuData
         : headerAuthMenuData.filter(
-            (item) =>
-              item.id !== "site-agent" &&
-              item.id !== "protocol-agent" &&
-              item.id !== "my-protocols" &&
-              item.id !== "trial-finder"
-          ),
+          (item) =>
+            item.id !== "site-agent" &&
+            item.id !== "protocol-agent" &&
+            item.id !== "my-protocols" &&
+            item.id !== "trial-finder"
+        ),
     };
   }, [isAuthenticated, userEmail]);
 };
@@ -95,6 +83,13 @@ const usePageDetection = (pathname: string | null) => {
 // Main Header Component
 const Header: React.FC = () => {
   const { isAuthenticated, user, logout } = useAuth();
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
+  const availableOrganizations = localStorage.getItem("available-orgs")
+    ? JSON.parse(localStorage.getItem("available-orgs") || "[]")
+    : [] as UserOrg[];
+
   const router = useRouter();
   const pathname = usePathname();
 
@@ -103,7 +98,7 @@ const Header: React.FC = () => {
     useAuthorizationFilter(
       isAuthenticated,
       user?.email,
-      user?.active_organization || undefined
+      activeOrganization
     );
   const pageDetection = usePageDetection(pathname);
   const modalState = useModalState();
@@ -121,25 +116,6 @@ const Header: React.FC = () => {
   const forgotPasswordRef = useRef<HTMLDivElement>(null);
   const resetPasswordRef = useRef<HTMLDivElement>(null);
 
-  // Active organization state - derived from user data
-  const [activeOrganization, setActiveOrganization] = useState<UserOrg | null>(
-    null
-  );
-  const [availableOrganizations, setAvailableOrganizations] = useState<
-    UserOrg[]
-  >([]);
-
-  // Sync activeOrganization with user data when user changes
-  useEffect(() => {
-    if (user && isAuthenticated) {
-      setActiveOrganization(user?.active_organization || null);
-      setAvailableOrganizations(user.available_organizations || []);
-    } else {
-      setActiveOrganization(null);
-      setAvailableOrganizations([]);
-    }
-  }, [user, isAuthenticated]);
-
   // Close org switcher when account dropdown closes
   useEffect(() => {
     if (!accountNavbarOpen) {
@@ -148,35 +124,28 @@ const Header: React.FC = () => {
   }, [accountNavbarOpen]);
 
   // Handlers
-  const handleOrganizationSelect = useCallback(
-    async (orgUqId: string) => {
-      try {
-        // Find the organization by unique ID to get the numeric ID
-        const organization = availableOrganizations.find(
-          (org) => org.org_uq_id === orgUqId
-        );
+  const handleOrganizationSelect = useCallback(async (orgUqId: string) => {
+    try {
+      // Find the organization by unique ID to get the numeric ID
+      const organization: UserOrg | undefined = availableOrganizations.find((org: UserOrg) => org.org_uq_id === orgUqId);
 
-        if (!organization) {
-          throw new Error("Organization not found");
-        }
-
-        // Call the API with the numeric org_id
-        await updateUserActiveOrg({
-          org_id: Number(organization.id),
-          user_id: Number(user?.id || 0),
-        });
-
-        // Update local state with the result
-        setActiveOrganization(organization);
-      } catch (error) {
-        console.error("Failed to update active organization:", error);
-        // Handle error (show toast, etc.)
-        // You might want to add a toast notification here:
-        // toast.error('Failed to update active organization');
+      if (!organization) {
+        throw new Error("Organization not found");
       }
-    },
-    [availableOrganizations]
-  );
+
+      // Call the API with the numeric org_id
+      await updateUserActiveOrg({ org_id: Number(organization.id), user_id: Number(user?.id || 0) });
+
+      // Update local state with the result
+      localStorage.setItem("active-org", JSON.stringify(organization));
+
+    } catch (error) {
+      console.error('Failed to update active organization:', error);
+      // Handle error (show toast, etc.)
+      // You might want to add a toast notification here:
+      // toast.error('Failed to update active organization');
+    }
+  }, [availableOrganizations]);
 
   const handleClickSiteFinder = useCallback(() => {
     if (navbarOpen) setNavbarOpen(false);
@@ -187,7 +156,6 @@ const Header: React.FC = () => {
     try {
       await logout();
       setAccountNavbarOpen(false);
-      setActiveOrganization(null); // Clear active organization on logout
     } catch (error) {
       console.error("Logout failed:", error);
     }
@@ -278,9 +246,9 @@ const Header: React.FC = () => {
               <Logo />
               <div className="flex items-center gap-3">
                 {!pageDetection.isSiteFinder &&
-                !pageDetection.isSavedSites &&
-                !pageDetection.isSiteAgent &&
-                !pageDetection.isProtocolAgent ? (
+                  !pageDetection.isSavedSites &&
+                  !pageDetection.isSiteAgent &&
+                  !pageDetection.isProtocolAgent ? (
                   <CustomButton
                     name="Site Finder"
                     onClick={handleClickSiteFinder}
@@ -309,9 +277,9 @@ const Header: React.FC = () => {
               <div className="hidden md:flex items-center gap-6">
                 <nav className="flex items-center gap-3">
                   {pageDetection.isSiteFinder ||
-                  pageDetection.isSavedSites ||
-                  pageDetection.isSiteAgent ||
-                  !pageDetection.isProtocolAgent ? (
+                    pageDetection.isSavedSites ||
+                    pageDetection.isSiteAgent ||
+                    !pageDetection.isProtocolAgent ? (
                     <House
                       size={24}
                       onClick={() => router.push("/")}
