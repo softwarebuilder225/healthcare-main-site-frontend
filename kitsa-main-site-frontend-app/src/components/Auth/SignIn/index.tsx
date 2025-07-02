@@ -238,10 +238,11 @@ const Signin: React.FC = () => {
             name="email"
             value={loginData.email}
             onChange={handleInputChange}
-            className={`w-full rounded-md border ${errors.email
-              ? "border-red-500"
-              : "border-dark_border border-opacity-60"
-              } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
+            className={`w-full rounded-md border ${
+              errors.email
+                ? "border-red-500"
+                : "border-dark_border border-opacity-60"
+            } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-[#2b303b] dark:focus:border-primary`}
           />
           {errors.email && (
             <p className="text-red-500 text-sm mt-1">{getEmailErrorMessage()}</p>
@@ -287,8 +288,9 @@ const Signin: React.FC = () => {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${loading ? "opacity-70 cursor-not-allowed" : ""
-              }`}
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${
+              loading ? "opacity-70 cursor-not-allowed" : ""
+            }`}
           >
             {loading ? <Loader /> : "Sign In"}
           </button>
@@ -297,14 +299,14 @@ const Signin: React.FC = () => {
 
       <button
         onClick={handleForgotPasswordClick}
-        className="mb-2 inline-block text-body text-secondary-900 hover:text-brand dark:hover:text-brand"
+        className="mb-2 inline-block text-body text-secondary-900 hover:text-[#0057c2] dark:hover:text-[#0057c2]"
       >
         Forgot Password?
       </button>
       <p className="text-body text-secondary-900">
         Not a member yet?{" "}
         <button
-          className="text-brand hover:underline"
+          className="text-[#0057c2] hover:underline"
           onClick={() => {
             // Close SignIn modal and open SignUp modal
             if (typeof window !== "undefined") {

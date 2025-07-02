@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import React from "react";
 import { Metadata } from "next";
@@ -6,7 +6,8 @@ import Image from "next/image";
 
 const metadata: Metadata = {
   title: "Kitsa",
-  description: "Kitsa's Privacy Policy. Learn how we collect, use, and protect your personal information and electronic health records in our AI-powered clinical trial matching platform.",
+  description:
+    "Kitsa's Privacy Policy. Learn how we collect, use, and protect your personal information and electronic health records in our AI-powered clinical trial matching platform.",
   keywords: [
     "Privacy Policy",
     "Introduction",
@@ -18,13 +19,14 @@ const metadata: Metadata = {
     "International Data Transfers",
     "Third-Party Links",
     "Changes to This Privacy Policy",
-    "Contact Us"
+    "Contact Us",
   ],
   openGraph: {
     url: "https://kitsa.com",
     type: "website",
     title: "Kitsa",
-    description: "Kitsa's Privacy Policy. Learn how we collect, use, and protect your personal information and electronic health records in our AI-powered clinical trial matching platform.",
+    description:
+      "Kitsa's Privacy Policy. Learn how we collect, use, and protect your personal information and electronic health records in our AI-powered clinical trial matching platform.",
     images: [],
   },
   alternates: {
@@ -52,8 +54,8 @@ const PrivacyPolicy = () => {
             </div>
 
             <div className="sm:col-span-6 flex flex-col justify-center items-center">
-              <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white">
-                Privacy <span className="text-brand">Policy</span>
+              <h2 className="text-3xl lg:text-5xl font-semibold text-[#030405] dark:text-white">
+                Privacy <span className="text-[#0057c2]">Policy</span>
               </h2>
             </div>
 
@@ -264,7 +266,7 @@ const PrivacyPolicy = () => {
               Email:{" "}
               <a
                 href="mailto:contact@kitsa.com"
-                className="text-brand hover:underline"
+                className="text-[#0057c2] hover:underline"
               >
                 contact@kitsa.com
               </a>

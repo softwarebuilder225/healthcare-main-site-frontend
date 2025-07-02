@@ -928,11 +928,11 @@ const InfoPanel: React.FC<InfoPanelProps> = ({
         }}
       >
         <div>
-          <h2 className="text-xl font-bold text-high">{title}</h2>
+          <h2 className="text-xl font-bold text-[#030405]">{title}</h2>
         </div>
         <button
           onClick={onClose}
-          className="text-high hover:text-gray-200 focus:outline-none rounded-full hover:bg-blue-700 p-1"
+          className="text-[#030405] hover:text-gray-200 focus:outline-none rounded-full hover:bg-blue-700 p-1"
           aria-label="Close"
         >
           <X className="h-6 w-6" />

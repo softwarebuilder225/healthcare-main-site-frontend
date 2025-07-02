@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Layers, Users, Clock, TrendingUp } from 'lucide-react';
+import { Layers, Users, Clock, TrendingUp } from "lucide-react";
 
 const KeyBenefits = () => {
   // State to track which card is being hovered
@@ -9,19 +9,21 @@ const KeyBenefits = () => {
   // Array of expertise cards data
   const expertiseCards = [
     {
-      imgSrc: <Users size={36} color={"#3B82F6"} />,
-      description: "Unlock Access to Diverse and Underrepresented Patient Populations",
+      imgSrc: <Users size={36} color={"#133882"} />,
+      description:
+        "Unlock Access to Diverse and Underrepresented Patient Populations",
     },
     {
-      imgSrc: <Layers size={36} color={"#3B82F6"} />,
-      description: "Reduce Operational Risk with Broader Networks and Data-Driven strategy",
+      imgSrc: <Layers size={36} color={"#133882"} />,
+      description:
+        "Reduce Operational Risk with Broader Networks and Data-Driven strategy",
     },
     {
-      imgSrc: <Clock size={36} color={"#3B82F6"} />,
+      imgSrc: <Clock size={36} color={"#133882"} />,
       description: "Accelerate Site Selection from Months to Days",
     },
     {
-      imgSrc: <TrendingUp size={36} color={"#3B82F6"} />,
+      imgSrc: <TrendingUp size={36} color={"#133882"} />,
       description: "Smarter Budgets with Targeted Outreach",
     },
   ];
@@ -31,10 +33,10 @@ const KeyBenefits = () => {
       <section className="relative pb-4 pt-12 sm:py-16" id="insights">
         <div className="container mx-auto">
           <div className="text-center mb-8 sm:mb-12 mx-auto lg:max-w-[60%] px-6">
-            <h2 className="text-h2 font-bold text-primary dark:text-white mx-auto hidden sm:block">
+            <h2 className="text-h2 font-bold text-website-100 dark:text-white mx-auto hidden sm:block">
               Key Benefits
             </h2>
-            <h4 className="text-h4 font-semibold text-primary dark:text-white mx-auto block sm:hidden">
+            <h4 className="text-h4 font-semibold text-website-100 dark:text-white mx-auto block sm:hidden">
               Key Benefits
             </h4>
           </div>
@@ -46,14 +48,16 @@ const KeyBenefits = () => {
                 onMouseLeave={() => setHoveredCard(null)}
                 onTouchStart={() => setHoveredCard(index)}
                 onTouchEnd={() => setHoveredCard(null)}
-                className={`relative h-full transition-all duration-300 ease-in-out ${hoveredCard === index ? "z-10" : ""
-                  }`}
+                className={`relative h-full transition-all duration-300 ease-in-out ${
+                  hoveredCard === index ? "z-10" : ""
+                }`}
               >
                 <div
-                  className={`border border-gray-200 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === index
-                    ? "shadow-lg transform scale-105 bg-white"
-                    : "bg-white"
-                    }`}
+                  className={`border border-gray-200 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${
+                    hoveredCard === index
+                      ? "shadow-lg transform scale-105 bg-white"
+                      : "bg-white"
+                  }`}
                   style={{
                     transformOrigin: "50% 50% 0px",
                   }}
@@ -61,7 +65,7 @@ const KeyBenefits = () => {
                   <div className="mb-4 w-12 h-12 rounded-[12.8px] flex-shrink-0">
                     {card.imgSrc}
                   </div>
-                  <p className="text-body-lg text-primary dark:text-gray-300 mt-auto">
+                  <p className="text-body-lg text-website-400 dark:text-gray-300 mt-auto">
                     {card.description}
                   </p>
                 </div>

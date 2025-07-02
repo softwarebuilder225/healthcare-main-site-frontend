@@ -100,7 +100,7 @@ export default function AccountPreferencesPage() {
           <nav className="flex py-3 text-sm">
             <Link
               href="/account-settings"
-              className="text-label font-medium text-secondary-800 hover:text-brand"
+              className="text-label font-medium text-secondary-800 hover:text-[#0057c2]"
             >
               Account Settings
             </Link>
@@ -129,10 +129,10 @@ export default function AccountPreferencesPage() {
                 <div className="mb-6">
                   <div className="flex justify-between items-start mb-1">
                     <div>
-                      <p className="text-label font-semibold text-dark-gray">
+                      <p className="text-label font-semibold text-[#212121]">
                         New Trial Matches
                       </p>
-                      <p className="text-caption text-dark-gray">
+                      <p className="text-caption text-[#212121]">
                         Get notified when new clinical trials match your profile
                       </p>
                     </div>
@@ -140,7 +140,7 @@ export default function AccountPreferencesPage() {
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          className="form-checkbox h-4 w-4 text-brand"
+                          className="form-checkbox h-4 w-4 text-[#0057c2]"
                           checked={
                             notificationPreferences.newTrialMatches.email
                           }
@@ -148,20 +148,20 @@ export default function AccountPreferencesPage() {
                             handleNotificationChange("newTrialMatches", "email")
                           }
                         />
-                        <span className="ml-2 text-label text-dark-gray">
+                        <span className="ml-2 text-label text-[#212121]">
                           Email
                         </span>
                       </label>
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          className="form-checkbox h-4 w-4 text-brand"
+                          className="form-checkbox h-4 w-4 text-[#0057c2]"
                           checked={notificationPreferences.newTrialMatches.sms}
                           onChange={() =>
                             handleNotificationChange("newTrialMatches", "sms")
                           }
                         />
-                        <span className="ml-2 text-label text-dark-gray">
+                        <span className="ml-2 text-label text-[#212121]">
                           SMS
                         </span>
                       </label>
@@ -173,10 +173,10 @@ export default function AccountPreferencesPage() {
                 <div className="mb-6">
                   <div className="flex justify-between items-start mb-1">
                     <div>
-                      <p className="text-label font-semibold text-dark-gray">
+                      <p className="text-label font-semibold text-[#212121]">
                         Upcoming Appointments
                       </p>
-                      <p className="text-caption text-dark-gray">
+                      <p className="text-caption text-[#212121]">
                         Receive reminders about scheduled visits
                       </p>
                     </div>
@@ -184,7 +184,7 @@ export default function AccountPreferencesPage() {
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          className="form-checkbox h-4 w-4 text-brand"
+                          className="form-checkbox h-4 w-4 text-[#0057c2]"
                           checked={
                             notificationPreferences.upcomingAppointments.email
                           }
@@ -195,14 +195,14 @@ export default function AccountPreferencesPage() {
                             )
                           }
                         />
-                        <span className="ml-2 text-label text-dark-gray">
+                        <span className="ml-2 text-label text-[#212121]">
                           Email
                         </span>
                       </label>
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          className="form-checkbox h-4 w-4 text-brand"
+                          className="form-checkbox h-4 w-4 text-[#0057c2]"
                           checked={
                             notificationPreferences.upcomingAppointments.sms
                           }
@@ -213,7 +213,7 @@ export default function AccountPreferencesPage() {
                             )
                           }
                         />
-                        <span className="ml-2 text-label text-dark-gray">
+                        <span className="ml-2 text-label text-[#212121]">
                           SMS
                         </span>
                       </label>
@@ -225,10 +225,10 @@ export default function AccountPreferencesPage() {
                 <div className="mb-6">
                   <div className="flex justify-between items-start mb-1">
                     <div>
-                      <p className="text-label font-semibold text-dark-gray">
+                      <p className="text-label font-semibold text-[#212121]">
                         Status Updates
                       </p>
-                      <p className="text-caption text-dark-gray">
+                      <p className="text-caption text-[#212121]">
                         Get updates on your application status
                       </p>
                     </div>
@@ -236,26 +236,26 @@ export default function AccountPreferencesPage() {
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          className="form-checkbox h-4 w-4 text-brand"
+                          className="form-checkbox h-4 w-4 text-[#0057c2]"
                           checked={notificationPreferences.statusUpdates.email}
                           onChange={() =>
                             handleNotificationChange("statusUpdates", "email")
                           }
                         />
-                        <span className="ml-2 text-label text-dark-gray">
+                        <span className="ml-2 text-label text-[#212121]">
                           Email
                         </span>
                       </label>
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          className="form-checkbox h-4 w-4 text-brand"
+                          className="form-checkbox h-4 w-4 text-[#0057c2]"
                           checked={notificationPreferences.statusUpdates.sms}
                           onChange={() =>
                             handleNotificationChange("statusUpdates", "sms")
                           }
                         />
-                        <span className="ml-2 text-label text-dark-gray">
+                        <span className="ml-2 text-label text-[#212121]">
                           SMS
                         </span>
                       </label>
@@ -284,10 +284,10 @@ export default function AccountPreferencesPage() {
                 <div className="mb-6">
                   <div className="flex justify-between items-start mb-4">
                     <div>
-                      <p className="text-label font-semibold text-dark-gray">
+                      <p className="text-label font-semibold text-[#212121]">
                         Data Sharing for Research
                       </p>
-                      <p className="text-caption text-dark-gray">
+                      <p className="text-caption text-[#212121]">
                         Allow anonymous data to be used for improving clinical
                         trial matching
                       </p>
@@ -296,11 +296,11 @@ export default function AccountPreferencesPage() {
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          className="form-checkbox h-4 w-4 text-brand"
+                          className="form-checkbox h-4 w-4 text-[#0057c2]"
                           checked={privacySettings.dataSharing}
                           onChange={() => handlePrivacyChange("dataSharing")}
                         />
-                        <span className="ml-2 text-label text-dark-gray">
+                        <span className="ml-2 text-label text-[#212121]">
                           Enabled
                         </span>
                       </label>
@@ -312,10 +312,10 @@ export default function AccountPreferencesPage() {
                 <div className="mb-6">
                   <div className="flex justify-between items-start mb-4">
                     <div>
-                      <p className="text-label font-semibold text-dark-gray">
+                      <p className="text-label font-semibold text-[#212121]">
                         Profile Visibility to Sponsors
                       </p>
-                      <p className="text-caption text-dark-gray">
+                      <p className="text-caption text-[#212121]">
                         Allow trial Sponsors to see your anonymized profile for
                         potential matching
                       </p>
@@ -324,13 +324,13 @@ export default function AccountPreferencesPage() {
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          className="form-checkbox h-4 w-4 text-brand"
+                          className="form-checkbox h-4 w-4 text-[#0057c2]"
                           checked={privacySettings.profileVisibility}
                           onChange={() =>
                             handlePrivacyChange("profileVisibility")
                           }
                         />
-                        <span className="ml-2 text-label text-dark-gray">
+                        <span className="ml-2 text-label text-[#212121]">
                           Enabled
                         </span>
                       </label>

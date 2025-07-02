@@ -34,7 +34,7 @@ const Mapbox = dynamic(() => import("./Mapbox"), {
     >
       <div className="flex flex-col items-center justify-center">
         <Loader />
-        <p className="mt-4 text-low dark:text-gray-300">Loading map...</p>
+        <p className="mt-4 text-[#525866] dark:text-gray-300">Loading map...</p>
       </div>
     </div>
   ),
@@ -159,14 +159,14 @@ export default function SiteFinderLayout({
             locationType: stateValue
               ? "state"
               : cityValue
-                ? "city"
-                : zipValue
-                  ? "zip"
-                  : "state",
+              ? "city"
+              : zipValue
+              ? "zip"
+              : "state",
             locationValue: stateValue || cityValue || zipValue || "",
             searchQuery: "",
           };
-        } catch { }
+        } catch {}
       }
     }
     return DEFAULT_FILTER_STATE;
@@ -181,24 +181,24 @@ export default function SiteFinderLayout({
           filter.key === "condition"
             ? filterState.condition
             : filter.key === "sponsor"
-              ? filterState.sponsor
-              : filter.key === "facility_name"
-                ? filterState.facilityName
-                : filter.key === "nct_id"
-                  ? filterState.nctID
-                  : filter.key === "state"
-                    ? filterState.locationType === "state"
-                      ? filterState.locationValue
-                      : ""
-                    : filter.key === "city"
-                      ? filterState.locationType === "city"
-                        ? filterState.locationValue
-                        : ""
-                      : filter.key === "zip"
-                        ? filterState.locationType === "zip"
-                          ? filterState.locationValue
-                          : ""
-                        : "",
+            ? filterState.sponsor
+            : filter.key === "facility_name"
+            ? filterState.facilityName
+            : filter.key === "nct_id"
+            ? filterState.nctID
+            : filter.key === "state"
+            ? filterState.locationType === "state"
+              ? filterState.locationValue
+              : ""
+            : filter.key === "city"
+            ? filterState.locationType === "city"
+              ? filterState.locationValue
+              : ""
+            : filter.key === "zip"
+            ? filterState.locationType === "zip"
+              ? filterState.locationValue
+              : ""
+            : "",
       }));
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(filters));
     }
@@ -413,7 +413,7 @@ export default function SiteFinderLayout({
         console.error("Error getting map coordinates:", error);
       }
     }
-  }
+  };
 
   // Consolidated event handling
   useEffect(() => {

@@ -40,6 +40,24 @@ export const kitsaMenuData: HeaderItem[] = [
   },
 ];
 
+export const myProtocolsMenuData: HeaderItem[] = [
+  {
+    label: "My Protocols",
+    href: "/my-protocols",
+    id: "my-protocols",
+    path: "/my-protocols",
+  },
+];
+
+export const trialFinderMenuData: HeaderItem[] = [
+  {
+    label: "Trial Finder",
+    href: "/trial-finder/search-trials",
+    id: "trial-finder",
+    path: "/trial-finder/search-trials",
+  },
+];
+
 export const siteFinderHeaderMenuData: HeaderItem[] = [
   {
     label: "Site Finder",
@@ -58,18 +76,6 @@ export const siteFinderHeaderMenuData: HeaderItem[] = [
     href: "/site-agent",
     id: "site-agent",
     path: "/site-agent",
-  },
-  {
-    label: "My Protocols",
-    href: "/my-protocols",
-    id: "my-protocols",
-    path: "/my-protocols",
-  },
-  {
-    label: "Trial Finder",
-    href: "/trial-finder/search-trials",
-    id: "trial-finder",
-    path: "/trial-finder/search-trials",
   },
   // {
   //   label: "Protocol Agent",

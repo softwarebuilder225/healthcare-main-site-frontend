@@ -16,7 +16,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
   const [errors, setErrors] = useState({
     newPassword: false,
     confirmPassword: false,
-    passwordMatch: false
+    passwordMatch: false,
   });
   const [message, setMessage] = useState<string>("");
   const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
@@ -121,11 +121,13 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
     const newErrors = {
       newPassword: !validatePassword(passwordData.newPassword),
       confirmPassword: !passwordData.confirmPassword,
-      passwordMatch: !passwordsMatch && passwordData.confirmPassword !== ""
+      passwordMatch: !passwordsMatch && passwordData.confirmPassword !== "",
     };
 
     setErrors(newErrors);
-    return !newErrors.newPassword && !newErrors.confirmPassword && passwordsMatch;
+    return (
+      !newErrors.newPassword && !newErrors.confirmPassword && passwordsMatch
+    );
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -334,8 +336,9 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${loading ? "opacity-70 cursor-not-allowed" : ""
-              }`}
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${
+              loading ? "opacity-70 cursor-not-allowed" : ""
+            }`}
           >
             {loading ? <Loader /> : "Reset Password"}
           </button>
@@ -345,7 +348,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
       <p className="text-center text-body text-secondary-900">
         Remember your password?{" "}
         <button
-          className="text-brand hover:underline"
+          className="text-[#0057c2] hover:underline"
           onClick={handleBackToSignIn}
         >
           Sign In

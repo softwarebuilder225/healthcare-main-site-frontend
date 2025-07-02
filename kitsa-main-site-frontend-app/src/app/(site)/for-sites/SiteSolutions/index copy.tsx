@@ -93,7 +93,7 @@ const SiteSolutions = () => {
           <div className="flex flex-col md:flex-row px-6 gap-8">
             {/* Left section - bullet points - now with vertical centering */}
             <div className="md:w-1/2 flex flex-col justify-center">
-              <h4 className="text-h4 font-semibold text-brand mb-8">
+              <h4 className="text-h4 font-semibold text-[#0057c2] mb-8">
                 Streamlined Site Management
               </h4>
 

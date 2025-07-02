@@ -78,8 +78,8 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
         href={item.href}
         className={`text-button flex items-center px-3 py-1.5 rounded-md transition-colors duration-300 ${
           pathname === item.href
-            ? "text-brand hover:bg-secondary"
-            : "text-secondary-900 hover:text-black hover:bg-secondary dark:text-white dark:hover:text-brand"
+            ? "text-[#0057c2] hover:bg-secondary"
+            : "text-secondary-900 hover:text-black hover:bg-secondary dark:text-white dark:hover:text-[#0057c2]"
         }`}
         onClick={handleParentClick}
       >
@@ -117,8 +117,8 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
               href={subItem.href}
               className={`text-button flex items-center mx-1 px-4 py-2 h-10 rounded-md transition-colors duration-200 ${
                 pathname === subItem.href
-                  ? "text-brand hover:bg-secondary"
-                  : "text-secondary-900 hover:text-black hover:bg-secondary dark:text-white dark:hover:text-brand"
+                  ? "text-[#0057c2] hover:bg-secondary"
+                  : "text-secondary-900 hover:text-black hover:bg-secondary dark:text-white dark:hover:text-[#0057c2]"
               }`}
               onClick={handleClick}
             >

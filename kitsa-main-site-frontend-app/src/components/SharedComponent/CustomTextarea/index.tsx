@@ -46,7 +46,7 @@ const CustomTextarea: React.FC<CustomTextareaProps> = ({
 
   const getLabelColor = (): string => {
     if (disabled) return "text-secondary-400";
-    if (error) return "text-error";
+    if (error) return "text-[#be123c]";
     if (isFocused) return "text-secondary-500";
     return "text-secondary-900";
   };
@@ -83,7 +83,7 @@ const CustomTextarea: React.FC<CustomTextareaProps> = ({
           className={`block text-caption mb-1 ${getLabelColor()}`}
         >
           {label}
-          {required && <span className="text-error ml-1">*</span>}
+          {required && <span className="text-[#be123c] ml-1">*</span>}
         </label>
 
         {/* Textarea */}
@@ -107,7 +107,7 @@ const CustomTextarea: React.FC<CustomTextareaProps> = ({
       {helperText && (
         <div
           className={`text-caption h-4 mt-1 px-3 transition-colors duration-300 ${
-            error ? "text-error" : "text-secondary-500"
+            error ? "text-[#be123c]" : "text-secondary-500"
           }`}
         >
           {helperText}

@@ -19,6 +19,8 @@ import { updateUserActiveOrg } from "@/app/api/user/orgs";
 import {
   headerMenuData,
   kitsaMenuData,
+  myProtocolsMenuData,
+  trialFinderMenuData,
   headerAuthMenuData,
   siteFinderHeaderMenuData,
 } from "./Menu/menuData";
@@ -44,21 +46,13 @@ const useAuthorizationFilter = (
       filteredSiteFinderHeaderMenuData: isAuthorizedDemoUser
         ? siteFinderHeaderMenuData
         : siteFinderHeaderMenuData.filter(
-          (item) =>
-            item.id !== "site-agent" &&
-            item.id !== "protocol-agent" &&
-            item.id !== "my-protocols" &&
-            item.id !== "trial-finder"
-        ),
+            (item) => item.id !== "site-agent" && item.id !== "protocol-agent"
+          ),
       filteredHeaderAuthMenuData: isAuthorizedDemoUser
         ? headerAuthMenuData
         : headerAuthMenuData.filter(
-          (item) =>
-            item.id !== "site-agent" &&
-            item.id !== "protocol-agent" &&
-            item.id !== "my-protocols" &&
-            item.id !== "trial-finder"
-        ),
+            (item) => item.id !== "site-agent" && item.id !== "protocol-agent"
+          ),
     };
   }, [isAuthenticated, userEmail]);
 };
@@ -87,18 +81,14 @@ const Header: React.FC = () => {
     : null;
   const availableOrganizations = localStorage.getItem("available-orgs")
     ? JSON.parse(localStorage.getItem("available-orgs") || "[]")
-    : [] as UserOrg[];
+    : ([] as UserOrg[]);
 
   const router = useRouter();
   const pathname = usePathname();
 
   // Custom hooks
   const { filteredSiteFinderHeaderMenuData, filteredHeaderAuthMenuData } =
-    useAuthorizationFilter(
-      isAuthenticated,
-      user?.email,
-      activeOrganization
-    );
+    useAuthorizationFilter(isAuthenticated, user?.email, activeOrganization);
   const pageDetection = usePageDetection(pathname);
   const modalState = useModalState();
 
@@ -125,14 +115,17 @@ const Header: React.FC = () => {
   }, [accountNavbarOpen]);
 
   // Handlers
-  const handleOrganizationSelect = useCallback(async (orgUqId: string) => {
-    try {
-      // Find the organization by unique ID to get the numeric ID
-      const organization: UserOrg | undefined = availableOrganizations.find((org: UserOrg) => org.org_uq_id === orgUqId);
+  const handleOrganizationSelect = useCallback(
+    async (orgUqId: string) => {
+      try {
+        // Find the organization by unique ID to get the numeric ID
+        const organization: UserOrg | undefined = availableOrganizations.find(
+          (org: UserOrg) => org.org_uq_id === orgUqId
+        );
 
-      if (!organization) {
-        throw new Error("Organization not found");
-      }
+        if (!organization) {
+          throw new Error("Organization not found");
+        }
 
       setUpdatingActiveOrg(true);
       // Call the API with the numeric org_id
@@ -247,9 +240,9 @@ const Header: React.FC = () => {
               <Logo />
               <div className="flex items-center gap-3">
                 {!pageDetection.isSiteFinder &&
-                  !pageDetection.isSavedSites &&
-                  !pageDetection.isSiteAgent &&
-                  !pageDetection.isProtocolAgent ? (
+                !pageDetection.isSavedSites &&
+                !pageDetection.isSiteAgent &&
+                !pageDetection.isProtocolAgent ? (
                   <CustomButton
                     name="Site Finder"
                     onClick={handleClickSiteFinder}
@@ -267,6 +260,24 @@ const Header: React.FC = () => {
               </div>
               {isAuthenticated && activeOrganization?.org_type === "kitsa" && (
                 <>
+                  {myProtocolsMenuData.map(
+                    (item: HeaderItem, index: number) => (
+                      <HeaderLink key={index} item={item} />
+                    )
+                  )}
+                </>
+              )}
+              {isAuthenticated && activeOrganization?.org_type === "kitsa" && (
+                <>
+                  {trialFinderMenuData.map(
+                    (item: HeaderItem, index: number) => (
+                      <HeaderLink key={index} item={item} />
+                    )
+                  )}
+                </>
+              )}
+              {isAuthenticated && activeOrganization?.org_type === "kitsa" && (
+                <>
                   {kitsaMenuData.map((item: HeaderItem, index: number) => (
                     <HeaderLink key={index} item={item} />
                   ))}
@@ -278,13 +289,13 @@ const Header: React.FC = () => {
               <div className="hidden md:flex items-center gap-6">
                 <nav className="flex items-center gap-3">
                   {pageDetection.isSiteFinder ||
-                    pageDetection.isSavedSites ||
-                    pageDetection.isSiteAgent ||
-                    !pageDetection.isProtocolAgent ? (
+                  pageDetection.isSavedSites ||
+                  pageDetection.isSiteAgent ||
+                  !pageDetection.isProtocolAgent ? (
                     <House
                       size={24}
                       onClick={() => router.push("/")}
-                      className="text-gray-800 hover:text-brand cursor-pointer transition-colors duration-200"
+                      className="text-gray-800 hover:text-[#0057c2] cursor-pointer transition-colors duration-200"
                     />
                   ) : (
                     headerMenuData.map((item: HeaderItem, index: number) => (

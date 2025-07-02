@@ -32,9 +32,9 @@ const OptimizeTrial = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
           {/* Left side content - visible on medium and large screens */}
           <div className="lg:col-span-6 flex flex-col justify-center p-6 hidden sm:flex">
-            <h3 className="text-h3 font-semibold text-mid dark:text-white leading-tight lg:leading-tight hidden sm:block">
+            <h3 className="text-h3 font-semibold text-[#2b303b] dark:text-white leading-tight lg:leading-tight hidden sm:block">
               Optimize Your Trial from{" "}
-              <span className="text-brand">Day One</span>
+              <span className="text-[#0057c2]">Day One</span>
             </h3>
             <div className="mt-auto w-full flex justify-end">
               <img
@@ -43,7 +43,7 @@ const OptimizeTrial = () => {
                 className="w-auto h-auto max-w-[64px] max-h-[12px] mr-24"
               />
             </div>
-            <p className="text-body-lg font-normal text-low dark:text-gray-300 mb-10 mt-4">
+            <p className="text-body-lg font-normal text-[#525866] dark:text-gray-300 mb-10 mt-4">
               Design Smarter, More Inclusive Trials
             </p>
             <div className="flex justify-start">
@@ -55,10 +55,10 @@ const OptimizeTrial = () => {
                   backgroundColor: "rgb(240, 242, 245)",
                 }}
               >
-                <h3 className="text-body-lg font-bold text-brand mb-2">
+                <h3 className="text-body-lg font-bold text-[#0057c2] mb-2">
                   Why It Matters
                 </h3>
-                <p className="text-base text-mid dark:text-gray-300">
+                <p className="text-base text-[#2b303b] dark:text-gray-300">
                   An optimized protocol means fewer amendments, faster
                   enrollment, and a trial designed for success from the start.
                 </p>
@@ -68,9 +68,9 @@ const OptimizeTrial = () => {
 
           {/* Same content for small screens only - at the top */}
           <div className="flex flex-col justify-center sm:hidden">
-            <h4 className="text-h4 font-semibold text-high dark:text-white text-center leading-tight">
+            <h4 className="text-h4 font-semibold text-[#030405] dark:text-white text-center leading-tight">
               Optimize Your Trial from{" "}
-              <span className="text-brand">Day One</span>
+              <span className="text-[#0057c2]">Day One</span>
             </h4>
             <div className="mt-auto w-full flex justify-end">
               <img
@@ -79,7 +79,7 @@ const OptimizeTrial = () => {
                 className="w-auto h-auto max-w-[64px] max-h-[12px] mr-8"
               />
             </div>
-            <p className="text-body font-normal text-low dark:text-gray-300 mt-4 text-center">
+            <p className="text-body font-normal text-[#525866] dark:text-gray-300 mt-4 text-center">
               Design Smarter, More Inclusive Trials
             </p>
           </div>
@@ -87,7 +87,7 @@ const OptimizeTrial = () => {
           {/* Texts for medium and large screens */}
           <div className="lg:col-span-6 justify-center relative hidden sm:flex">
             <div className="lg:col-span-6 justify-center relative hidden sm:flex flex-col w-full">
-              <p className="text-body text-high dark:text-gray-300 mb-4">
+              <p className="text-body text-[#030405] dark:text-gray-300 mb-4">
                 Kitsa helps sponsors optimize protocol design, reduce
                 amendments, and improve recruitment. Our protocol feasibility
                 services include:
@@ -99,10 +99,10 @@ const OptimizeTrial = () => {
                     key={index}
                     className="lg:col-span-6 flex flex-col justify-start"
                   >
-                    <p className="text-body-lg font-bold text-brand dark:text-gray-300">
+                    <p className="text-body-lg font-bold text-[#0057c2] dark:text-gray-300">
                       {d.title}
                     </p>
-                    <p className="text-body text-low dark:text-gray-300">
+                    <p className="text-body text-[#525866] dark:text-gray-300">
                       {d.description}
                     </p>
                   </div>
@@ -118,10 +118,10 @@ const OptimizeTrial = () => {
                   key={index}
                   className="lg:col-span-6 flex flex-col justify-start mb-4"
                 >
-                  <p className="text-body text-brand dark:text-gray-300">
+                  <p className="text-body text-[#0057c2] dark:text-gray-300">
                     {d.title}
                   </p>
-                  <p className="text-body-sm text-low dark:text-gray-300">
+                  <p className="text-body-sm text-[#525866] dark:text-gray-300">
                     {d.description}
                   </p>
                   <div className="border-t border-gray-300 dark:border-gray-700 mt-4"></div>
@@ -140,10 +140,10 @@ const OptimizeTrial = () => {
                 backgroundColor: "rgb(240, 242, 245)",
               }}
             >
-              <h3 className="text-brand text-base font-medium mb-2">
+              <h3 className="text-[#0057c2] text-base font-medium mb-2">
                 Why It Matters
               </h3>
-              <p className="text-mid text-base dark:text-gray-300">
+              <p className="text-[#2b303b] text-base dark:text-gray-300">
                 An optimized protocol means fewer amendments, faster enrollment,
                 and a trial designed for success from the start.
               </p>

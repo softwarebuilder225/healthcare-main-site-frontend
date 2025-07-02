@@ -1,6 +1,15 @@
 "use client";
-import { useState } from 'react';
-import { BarChart3, Star, Globe, Package, Database, BookText, Settings, Package2 } from 'lucide-react';
+import { useState } from "react";
+import {
+  BarChart3,
+  Star,
+  Globe,
+  Package,
+  Database,
+  BookText,
+  Settings,
+  Package2,
+} from "lucide-react";
 
 const KeyFeatures = () => {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -21,26 +30,26 @@ const KeyFeatures = () => {
     {
       icon: Package,
       title: "Agentic AI for Site Discovery",
-    }
+    },
   ];
 
   const additionalTools = [
     {
       icon: <Package2 size={24} color="#1F4BA4" />,
-      title: "Configurable Site Selection Strategy"
+      title: "Configurable Site Selection Strategy",
     },
     {
       icon: <Database size={24} color="#0E82FF" />,
-      title: "Budgeting Support"
+      title: "Budgeting Support",
     },
     {
       icon: <BookText size={24} color="#DF8F44" />,
-      title: "Study Startup Integration"
+      title: "Study Startup Integration",
     },
     {
       icon: <Settings size={24} color="#16C0A5" />,
-      title: "CDA Automation"
-    }
+      title: "CDA Automation",
+    },
   ];
 
   return (
@@ -48,10 +57,10 @@ const KeyFeatures = () => {
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-8 sm:mb-12 mx-auto lg:max-w-[60%] px-6">
           {/* Title */}
-          <h2 className="text-h2 font-bold text-primary dark:text-white mx-auto hidden sm:block">
+          <h2 className="text-h2 font-bold text-website-100 dark:text-white mx-auto hidden sm:block">
             Key Features
           </h2>
-          <h4 className="text-h4 font-semibold text-primary dark:text-white mx-auto block sm:hidden">
+          <h4 className="text-h4 font-semibold text-website-100 dark:text-white mx-auto block sm:hidden">
             Key Features
           </h4>
         </div>
@@ -67,11 +76,16 @@ const KeyFeatures = () => {
                 onMouseEnter={() => setHoveredIndex(index)}
                 onMouseLeave={() => setHoveredIndex(null)}
                 className={`
-                  ${isHighlighted
-                    ? "bg-blue-500 text-white"
-                    : "text-gray-700 hover:bg-blue-500 hover:text-white"
+                  ${
+                    isHighlighted
+                      ? "bg-blue-500 text-white"
+                      : "text-gray-700 hover:bg-blue-500 hover:text-white"
                   }
-                  ${index !== 0 && !isHighlighted ? "lg:border-l lg:border-gray-200" : ""}
+                  ${
+                    index !== 0 && !isHighlighted
+                      ? "lg:border-l lg:border-gray-200"
+                      : ""
+                  }
                   p-4 sm:p-6
                   rounded-lg lg:rounded-none
                   shadow-sm lg:shadow-none
@@ -88,14 +102,15 @@ const KeyFeatures = () => {
                     size={32}
                     className={`
                       transition-colors duration-300 
-                      ${isHighlighted
-                        ? "text-white"
-                        : "text-blue-500 group-hover:text-white"
+                      ${
+                        isHighlighted
+                          ? "text-white"
+                          : "text-website-100 group-hover:text-white"
                       }
                     `}
                   />
                 </div>
-                <p className="text-sm sm:text-body-lg font-medium leading-relaxed mt-auto">
+                <p className="text-sm sm:text-body-lg font-medium leading-relaxed mt-auto text-website-400">
                   {feature.title}
                 </p>
               </div>
@@ -138,7 +153,7 @@ const KeyFeatures = () => {
 
           {/* Additional Tools Sidebar */}
           <div className="w-full lg:w-80">
-            <h2 className="text-lg font-bold text-blue-900 mb-2">
+            <h2 className="text-lg font-bold text-website-100 mb-2">
               Additional Tools
             </h2>
             <div className="grid grid-cols-1 gap-1">
@@ -147,10 +162,8 @@ const KeyFeatures = () => {
                   key={index}
                   className="p-4 bg-white rounded-[16px] border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
                 >
-                  <div className="flex-shrink-0 mb-2">
-                    {tool.icon}
-                  </div>
-                  <span className="text-sm font-medium text-gray-700">
+                  <div className="flex-shrink-0 mb-2">{tool.icon}</div>
+                  <span className="text-sm font-medium text-website-400">
                     {tool.title}
                   </span>
                 </div>

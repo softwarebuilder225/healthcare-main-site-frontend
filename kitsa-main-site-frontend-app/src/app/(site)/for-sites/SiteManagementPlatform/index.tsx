@@ -23,20 +23,20 @@ const SiteManagementPlatform = () => {
         number: "1",
         title: "Update your Kitsa listing",
         bgColor: "bg-[#FFF4EC]",
-        rotation: "rotate(6deg)"
+        rotation: "rotate(6deg)",
       },
       {
         number: "2",
         title: "Receive feasibility requests from Sponsors",
         bgColor: "bg-[#F8EDFE]",
-        rotation: "rotate(-6deg)"
+        rotation: "rotate(-6deg)",
       },
       {
         number: "3",
         title: "Execute CDA & Run Budgeting",
         bgColor: "bg-[#F0F7FF]",
-        rotation: "rotate(1.96deg)"
-      }
+        rotation: "rotate(1.96deg)",
+      },
     ],
     // Second row
     [
@@ -44,28 +44,30 @@ const SiteManagementPlatform = () => {
         number: "4",
         title: "Study Startup",
         bgColor: "bg-[#FEEFEF]",
-        rotation: "rotate(-5.44deg)"
+        rotation: "rotate(-5.44deg)",
       },
       {
         number: "5",
         title: "Automate pre-screening with Kitsa",
         bgColor: "bg-[#E9EFFF]",
-        rotation: "rotate(1.96deg)"
+        rotation: "rotate(1.96deg)",
       },
       {
         number: "6",
         title: "Transfer data to CTMS",
         bgColor: "bg-[#E9F8FF]",
-        rotation: "rotate(-5.44deg)"
-      }
-    ]
+        rotation: "rotate(-5.44deg)",
+      },
+    ],
   ];
 
   return (
     <section className="py-20">
       <div className="container mx-auto px-4 max-w-6xl">
         <div className="text-center mb-14">
-          <h2 className="text-h2 font-bold text-primary mb-2 hidden sm:block">Site Management Platform</h2>
+          <h2 className="text-h2 font-bold text-primary mb-2 hidden sm:block">
+            Site Management Platform
+          </h2>
           <h3 className="text-28 font-semibold text-primary mb-2 block sm:hidden">
             Site Management Platform
           </h3>
@@ -116,11 +118,18 @@ const SiteManagementPlatform = () => {
                   <div
                     className={`w-[235px] p-3 rounded-[24px] transition-all duration-300 ease-in-out`}
                     style={{
-                      backgroundColor: hoveredCard === `row1-${index}` ? "rgb(255, 255, 255)" : "rgb(255, 255, 255)",
-                      transform: hoveredCard === `row1-${index}` ? "scale(1.05)" : card.rotation,
-                      boxShadow: hoveredCard === `row1-${index}` 
-                        ? "rgba(51, 62, 77, 0.008) -0.5px 1px 1px -0.01125px, rgba(51, 62, 77, 0.01) -1px 1.5px 3px -0.0625px, rgba(51, 62, 77, 0.016) -2px 2.5px 5px -0.09375px, rgba(51, 62, 77, 0.024) -4px 4px 8px -0.125px, rgba(51, 62, 77, 0.035) -6px 7px 12px -0.15625px, rgba(51, 62, 77, 0.05) -10px 12px 22px -0.1875px, rgba(51, 62, 77, 0.082) -16px 20px 35px -0.21875px, rgba(51, 62, 77, 0.14) -30px 35px 65px -0.25px"
-                        : "0px 4px 6px rgba(0, 0, 0, 0.1)",
+                      backgroundColor:
+                        hoveredCard === `row1-${index}`
+                          ? "rgb(255, 255, 255)"
+                          : "rgb(255, 255, 255)",
+                      transform:
+                        hoveredCard === `row1-${index}`
+                          ? "scale(1.05)"
+                          : card.rotation,
+                      boxShadow:
+                        hoveredCard === `row1-${index}`
+                          ? "rgba(51, 62, 77, 0.008) -0.5px 1px 1px -0.01125px, rgba(51, 62, 77, 0.01) -1px 1.5px 3px -0.0625px, rgba(51, 62, 77, 0.016) -2px 2.5px 5px -0.09375px, rgba(51, 62, 77, 0.024) -4px 4px 8px -0.125px, rgba(51, 62, 77, 0.035) -6px 7px 12px -0.15625px, rgba(51, 62, 77, 0.05) -10px 12px 22px -0.1875px, rgba(51, 62, 77, 0.082) -16px 20px 35px -0.21875px, rgba(51, 62, 77, 0.14) -30px 35px 65px -0.25px"
+                          : "0px 4px 6px rgba(0, 0, 0, 0.1)",
                       transformOrigin: "50% 50% 0px",
                     }}
                   >
@@ -135,7 +144,7 @@ const SiteManagementPlatform = () => {
                     </div>
                     <div className="mt-4 mb-4"></div> {/* 16px space */}
                     <div className={`p-6 ${card.bgColor} rounded-[16px] h-fit`}>
-                      <div className="font-bold text-body text-tertiary figma-hand mb-2">
+                      <div className="font-bold text-body text-[#717171] figma-hand mb-2">
                         {card.number}
                       </div>
                       <h3 className="font-bold text-body-lg text-primary mt-2">
@@ -163,11 +172,18 @@ const SiteManagementPlatform = () => {
                   <div
                     className={`w-[235px] p-3 rounded-[24px] transition-all duration-300 ease-in-out`}
                     style={{
-                      backgroundColor: hoveredCard === `row2-${index}` ? "rgb(255, 255, 255)" : "rgb(255, 255, 255)",
-                      transform: hoveredCard === `row2-${index}` ? "scale(1.05)" : card.rotation,
-                      boxShadow: hoveredCard === `row2-${index}` 
-                        ? "rgba(51, 62, 77, 0.008) -0.5px 1px 1px -0.01125px, rgba(51, 62, 77, 0.01) -1px 1.5px 3px -0.0625px, rgba(51, 62, 77, 0.016) -2px 2.5px 5px -0.09375px, rgba(51, 62, 77, 0.024) -4px 4px 8px -0.125px, rgba(51, 62, 77, 0.035) -6px 7px 12px -0.15625px, rgba(51, 62, 77, 0.05) -10px 12px 22px -0.1875px, rgba(51, 62, 77, 0.082) -16px 20px 35px -0.21875px, rgba(51, 62, 77, 0.14) -30px 35px 65px -0.25px"
-                        : "0px 4px 6px rgba(0, 0, 0, 0.1)",
+                      backgroundColor:
+                        hoveredCard === `row2-${index}`
+                          ? "rgb(255, 255, 255)"
+                          : "rgb(255, 255, 255)",
+                      transform:
+                        hoveredCard === `row2-${index}`
+                          ? "scale(1.05)"
+                          : card.rotation,
+                      boxShadow:
+                        hoveredCard === `row2-${index}`
+                          ? "rgba(51, 62, 77, 0.008) -0.5px 1px 1px -0.01125px, rgba(51, 62, 77, 0.01) -1px 1.5px 3px -0.0625px, rgba(51, 62, 77, 0.016) -2px 2.5px 5px -0.09375px, rgba(51, 62, 77, 0.024) -4px 4px 8px -0.125px, rgba(51, 62, 77, 0.035) -6px 7px 12px -0.15625px, rgba(51, 62, 77, 0.05) -10px 12px 22px -0.1875px, rgba(51, 62, 77, 0.082) -16px 20px 35px -0.21875px, rgba(51, 62, 77, 0.14) -30px 35px 65px -0.25px"
+                          : "0px 4px 6px rgba(0, 0, 0, 0.1)",
                       transformOrigin: "50% 50% 0px",
                     }}
                   >
@@ -182,7 +198,7 @@ const SiteManagementPlatform = () => {
                     </div>
                     <div className="mt-4 mb-4"></div> {/* 16px space */}
                     <div className={`p-6 ${card.bgColor} rounded-[16px] h-fit`}>
-                      <div className="font-bold text-body text-tertiary figma-hand mb-2">
+                      <div className="font-bold text-body text-[#717171] figma-hand mb-2">
                         {card.number}
                       </div>
                       <h3 className="font-bold text-body-lg text-primary mt-2">

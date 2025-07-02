@@ -139,7 +139,7 @@ export default function SavedSitesPage() {
   const columns = [
     {
       label: "Sites",
-      accessor: "site",
+      accessor: "site.name",
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
         <SiteDetailCell
           row={row}
@@ -154,17 +154,17 @@ export default function SavedSitesPage() {
     },
     {
       label: "Total Trials",
-      accessor: "Total Trials",
+      accessor: "site.statistics.total_trials_count",
       renderCell: (row: any) => (
         <div className="text-primary-900 text-body-sm font-semibold">
-          {row?.site?.statistics?.total_trials_count || 0}
+          {row?.site?.statistics?.total_trials_count}
         </div>
       ),
       sortable: true,
     },
     {
       label: "Active Trials",
-      accessor: "Active Trials",
+      accessor: "site.statistics.active_trials_count",
       renderCell: (row: any) => (
         <div className="text-primary-900 text-body-sm font-semibold">
           {row?.site?.statistics?.active_trials_count || 0}
@@ -172,38 +172,6 @@ export default function SavedSitesPage() {
       ),
       sortable: true,
     },
-    // {
-    //   label: "Notes",
-    //   accessor: "notes",
-    //   editable: true,
-    //   renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
-    //     <NoteCell
-    //       row={row}
-    //       value={value}
-    //       api={null}
-    //       buildPayload={(row, notes) => {}}
-    //     />
-    //   ),
-    //   sortable: true,
-    //   width: "300px",
-    // },
-    // {
-    //   label: "Tags",
-    //   accessor: "volunteer_list_names",
-    //   editable: true,
-    //   renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
-    //     <TagCell
-    //       row={row}
-    //       api={null}
-    //       buildPayload={(row: any, tags: any) => {}}
-    //       tagOptions={[]}
-    //       onSave={onEdit}
-    //       volunteerListNames={row.volunteer_list_names}
-    //     />
-    //   ),
-    //   sortable: true,
-    //   width: "200px",
-    // },
     {
       label: "Action",
       accessor: "action",

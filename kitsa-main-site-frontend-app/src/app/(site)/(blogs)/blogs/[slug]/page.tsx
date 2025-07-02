@@ -9,27 +9,32 @@ import { BlogPost, blogPosts } from "../data";
 
 // Create a slug generator function
 const createSlug = (title: string): string => {
-  return title.toLowerCase()
-    .replace(/[^\w\s-]/g, '')  // Remove special characters
-    .replace(/\s+/g, '-')      // Replace spaces with hyphens
-    .replace(/-+/g, '-');      // Remove consecutive hyphens
+  return title
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, "") // Remove special characters
+    .replace(/\s+/g, "-") // Replace spaces with hyphens
+    .replace(/-+/g, "-"); // Remove consecutive hyphens
 };
 
 // Helper component to render different paragraph types
 const ParagraphContent = ({ content }: { content: any }) => {
-  if (typeof content === 'string') {
+  if (typeof content === "string") {
     return <p className="mb-4">{content}</p>;
   }
 
   if (Array.isArray(content)) {
     // If content has text type items grouped together
-    if (content.every(item => typeof item === 'object' && item.type === 'text')) {
+    if (
+      content.every((item) => typeof item === "object" && item.type === "text")
+    ) {
       return (
         <div className="mb-6">
           {content.map((item, index) => (
             <p key={index} className="mb-4">
               {item.key && (
-                <strong className="font-bold text-high">{item.key}: </strong>
+                <strong className="font-bold text-[#030405]">
+                  {item.key}:{" "}
+                </strong>
               )}
               {item.value}
             </p>
@@ -39,11 +44,11 @@ const ParagraphContent = ({ content }: { content: any }) => {
     }
 
     // If content has list items
-    if (content.some(item => item.type === 'item')) {
+    if (content.some((item) => item.type === "item")) {
       return (
         <ul className="list-disc pl-6 mb-4">
           {content.map((item, index) => {
-            if (item.type === 'item') {
+            if (item.type === "item") {
               return (
                 <li key={index} className="mb-2">
                   {item.key ? (
@@ -67,24 +72,33 @@ const ParagraphContent = ({ content }: { content: any }) => {
     return (
       <>
         {content.map((item, index) => {
-          if (typeof item === 'string') {
-            return <p key={index} className="mb-4">{item}</p>;
+          if (typeof item === "string") {
+            return (
+              <p key={index} className="mb-4">
+                {item}
+              </p>
+            );
           }
 
-          if (item.type === 'text') {
+          if (item.type === "text") {
             return (
               <p key={index} className="mb-6">
                 {item.key && (
-                  <strong className="font-bold text-high">{item.key}: </strong>
+                  <strong className="font-bold text-[#030405]">
+                    {item.key}:{" "}
+                  </strong>
                 )}
                 {item.value}
               </p>
             );
           }
 
-          if (item.type === 'image') {
+          if (item.type === "image") {
             return (
-              <div key={index} className="my-6 relative h-64 rounded-lg overflow-hidden">
+              <div
+                key={index}
+                className="my-6 relative h-64 rounded-lg overflow-hidden"
+              >
                 <Image
                   src={item.src}
                   alt={item.alt || "Blog image"}
@@ -111,11 +125,14 @@ const SubParagraphContent = ({ subParagraph }: { subParagraph: any }) => {
   return (
     <div className="mb-6">
       {subParagraph.title && (
-        <h3 className="text-xl font-bold text-high dark:text-white mb-3">{subParagraph.title}</h3>
+        <h3 className="text-xl font-bold text-[#030405] dark:text-white mb-3">
+          {subParagraph.title}
+        </h3>
       )}
-      {subParagraph.subParagraphs && subParagraph.subParagraphs.map((content: any, index: number) => (
-        <ParagraphContent key={index} content={content} />
-      ))}
+      {subParagraph.subParagraphs &&
+        subParagraph.subParagraphs.map((content: any, index: number) => (
+          <ParagraphContent key={index} content={content} />
+        ))}
     </div>
   );
 };
@@ -141,7 +158,7 @@ const BlogDetailPage = () => {
 
       // Find the blog post that matches the URL slug
       const slug = params?.slug;
-      if (!slug || typeof slug !== 'string') {
+      if (!slug || typeof slug !== "string") {
         console.error("No slug parameter found");
         setLoading(false);
         return;
@@ -153,7 +170,7 @@ const BlogDetailPage = () => {
       let foundPost: BlogPost | undefined;
 
       // 1. First try: Find by exact slug property match
-      foundPost = blogPosts.find(p => p.slug === slug);
+      foundPost = blogPosts.find((p) => p.slug === slug);
       if (foundPost) {
         console.log("Found post by exact slug match");
       }
@@ -162,7 +179,7 @@ const BlogDetailPage = () => {
       if (!foundPost) {
         const postId = parseInt(slug);
         if (!isNaN(postId)) {
-          foundPost = blogPosts.find(p => p.id === postId);
+          foundPost = blogPosts.find((p) => p.id === postId);
           if (foundPost) {
             console.log("Found post by ID match");
           }
@@ -171,9 +188,8 @@ const BlogDetailPage = () => {
 
       // 3. Third try: Find by title match (exact or processed)
       if (!foundPost) {
-        foundPost = blogPosts.find(p =>
-          p.title === slug ||
-          createSlug(p.title) === slug
+        foundPost = blogPosts.find(
+          (p) => p.title === slug || createSlug(p.title) === slug
         );
         if (foundPost) {
           console.log("Found post by title match");
@@ -186,9 +202,10 @@ const BlogDetailPage = () => {
 
         // Find related posts (posts with matching tags)
         const related = blogPosts
-          .filter(p =>
-            p.id !== foundPost.id &&
-            p.tags.some(tag => foundPost.tags.includes(tag))
+          .filter(
+            (p) =>
+              p.id !== foundPost.id &&
+              p.tags.some((tag) => foundPost.tags.includes(tag))
           )
           .slice(0, 3);
 
@@ -221,8 +238,10 @@ const BlogDetailPage = () => {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold mb-4">Post not found</h1>
-          <p className="mb-6">The blog post you're looking for could not be found.</p>
-          <Link href="/blogs" className="text-brand hover:underline">
+          <p className="mb-6">
+            The blog post you're looking for could not be found.
+          </p>
+          <Link href="/blogs" className="text-[#0057c2] hover:underline">
             Return to Blog
           </Link>
         </div>
@@ -245,28 +264,44 @@ const BlogDetailPage = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <div className="flex items-center mb-4">
-              <Link href="/blogs" className="text-brand hover:underline flex items-center">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              <Link
+                href="/blogs"
+                className="text-[#0057c2] hover:underline flex items-center"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-4 w-4 mr-1"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                  />
                 </svg>
                 Back to Blog
               </Link>
             </div>
 
             <div className="flex items-center mb-4">
-              <span className="text-sm font-medium text-secondary">{post.date}</span>
+              <span className="text-sm font-medium text-secondary">
+                {post.date}
+              </span>
               {/* <span className="mx-2 text-gray-400">•</span>
               <span className="text-sm text-gray-600 dark:text-gray-400">{post.readTime}</span> */}
             </div>
 
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-high dark:text-white mb-6">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-[#030405] dark:text-white mb-6">
               {post.title}
             </h1>
 
             {/* <div className="flex items-center mb-8">
               <div className="w-12 h-12 rounded-full bg-gray-200 mr-4"></div>
               <div>
-                <p className="font-medium text-high dark:text-white">{post.author}</p>
+                <p className="font-medium text-[#030405] dark:text-white">{post.author}</p>
                 <p className="text-sm text-gray-600 dark:text-gray-400">{post.authorRole || 'Contributor'}</p>
               </div>
             </div> */}
@@ -275,7 +310,7 @@ const BlogDetailPage = () => {
               {post.tags.map((tag, index) => (
                 <span
                   key={index}
-                  className="px-3 py-1 bg-blue-50 dark:bg-gray-700 text-brand dark:text-blue-300 text-sm rounded-full"
+                  className="px-3 py-1 bg-blue-50 dark:bg-gray-700 text-[#0057c2] dark:text-blue-300 text-sm rounded-full"
                 >
                   {tag}
                 </span>
@@ -310,37 +345,54 @@ const BlogDetailPage = () => {
           <div className="max-w-4xl mx-auto">
             <div className="prose prose-lg max-w-none dark:prose-invert">
               {/* Render content based on the actual data structure */}
-              {post.contents && post.contents.map((contentSection, index) => {
-                if (contentSection.type === 'paragraph') {
-                  return (
-                    <div key={index} className="mb-10">
-                      {contentSection.title && (
-                        <h2 className="text-2xl font-bold text-high dark:text-white mb-4">
-                          {contentSection.title}
-                        </h2>
-                      )}
+              {post.contents &&
+                post.contents.map((contentSection, index) => {
+                  if (contentSection.type === "paragraph") {
+                    return (
+                      <div key={index} className="mb-10">
+                        {contentSection.title && (
+                          <h2 className="text-2xl font-bold text-[#030405] dark:text-white mb-4">
+                            {contentSection.title}
+                          </h2>
+                        )}
 
-                      {contentSection.paragraphs.map((paragraph: any, pIndex: number) => {
-                        if (typeof paragraph === 'string') {
-                          return <p key={pIndex} className="mb-4">{paragraph}</p>;
-                        }
+                        {contentSection.paragraphs.map(
+                          (paragraph: any, pIndex: number) => {
+                            if (typeof paragraph === "string") {
+                              return (
+                                <p key={pIndex} className="mb-4">
+                                  {paragraph}
+                                </p>
+                              );
+                            }
 
-                        if (paragraph.type === 'subParagraph') {
-                          return <SubParagraphContent key={pIndex} subParagraph={paragraph} />;
-                        }
+                            if (paragraph.type === "subParagraph") {
+                              return (
+                                <SubParagraphContent
+                                  key={pIndex}
+                                  subParagraph={paragraph}
+                                />
+                              );
+                            }
 
-                        return <ParagraphContent key={pIndex} content={paragraph} />;
-                      })}
-                    </div>
-                  );
-                }
+                            return (
+                              <ParagraphContent
+                                key={pIndex}
+                                content={paragraph}
+                              />
+                            );
+                          }
+                        )}
+                      </div>
+                    );
+                  }
 
-                return null;
-              })}
+                  return null;
+                })}
             </div>
 
             {/* <div className="border-t border-gray-200 dark:border-gray-700 my-12 pt-8">
-              <h3 className="text-xl font-bold text-high dark:text-white mb-4">Share this article</h3>
+              <h3 className="text-xl font-bold text-[#030405] dark:text-white mb-4">Share this article</h3>
               <div className="flex space-x-4">
                 <button className="p-2 bg-blue-100 dark:bg-gray-700 rounded-full text-blue-600 dark:text-blue-300">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -370,7 +422,7 @@ const BlogDetailPage = () => {
             <div className="flex flex-col md:flex-row items-center md:items-start gap-6 p-6 bg-white dark:bg-gray-700 rounded-xl shadow-sm">
               <div className="w-24 h-24 rounded-full bg-gray-200 flex-shrink-0"></div>
               <div>
-                <h3 className="text-xl font-bold text-high dark:text-white mb-2">{post.author}</h3>
+                <h3 className="text-xl font-bold text-[#030405] dark:text-white mb-2">{post.author}</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">{post.authorRole || 'Contributor'}</p>
                 <p className="text-medium dark:text-gray-300 mb-4">
                   A healthcare professional passionate about leveraging technology to improve clinical research
@@ -378,9 +430,9 @@ const BlogDetailPage = () => {
                   they bring a unique perspective to the evolving landscape of AI-powered healthcare solutions.
                 </p>
                 <div className="flex space-x-4">
-                  <a href="#" className="text-brand hover:underline">LinkedIn</a>
-                  <a href="#" className="text-brand hover:underline">Twitter</a>
-                  <a href="#" className="text-brand hover:underline">Website</a>
+                  <a href="#" className="text-[#0057c2] hover:underline">LinkedIn</a>
+                  <a href="#" className="text-[#0057c2] hover:underline">Twitter</a>
+                  <a href="#" className="text-[#0057c2] hover:underline">Website</a>
                 </div>
               </div>
             </div>
@@ -393,10 +445,17 @@ const BlogDetailPage = () => {
         <section className="relative py-12">
           <div className="container mx-auto px-4">
             <div className="max-w-5xl mx-auto">
-              <h2 className="text-2xl font-bold text-high dark:text-white mb-8 text-center">Related Articles</h2>
+              <h2 className="text-2xl font-bold text-[#030405] dark:text-white mb-8 text-center">
+                Related Articles
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {relatedPosts.map(relatedPost => (
-                  <Link href={`/blogs/${relatedPost.slug || createSlug(relatedPost.title)}`} key={relatedPost.id}>
+                {relatedPosts.map((relatedPost) => (
+                  <Link
+                    href={`/blogs/${
+                      relatedPost.slug || createSlug(relatedPost.title)
+                    }`}
+                    key={relatedPost.id}
+                  >
                     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer">
                       <div className="bg-gray-100 dark:bg-gray-700 overflow-hidden">
                         <div className="relative">
@@ -414,13 +473,13 @@ const BlogDetailPage = () => {
                         </div>
                       </div>
                       <div className="p-5">
-                        <h3 className="text-lg font-bold text-high dark:text-white mb-2 line-clamp-2">
+                        <h3 className="text-lg font-bold text-[#030405] dark:text-white mb-2 line-clamp-2">
                           {relatedPost.title}
                         </h3>
                         <p className="text-medium dark:text-gray-300 mb-4 text-sm line-clamp-2">
                           {relatedPost.summary}
                         </p>
-                        <span className="text-secondary font-medium text-sm hover:text-brand transition-colors duration-200">
+                        <span className="text-secondary font-medium text-sm hover:text-[#0057c2] transition-colors duration-200">
                           Read More →
                         </span>
                       </div>

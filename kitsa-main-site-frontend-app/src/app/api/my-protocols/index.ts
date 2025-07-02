@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import portalClient from "../portalClient";
+import websiteClient from "../client";
 
 // Schema definitions
 const TrialFinderSmartSearchSchema = Yup.object().shape({
@@ -136,7 +137,7 @@ export const trialFinderSmartSearch = async (
 ) => {
   try {
     await TrialFinderSmartSearchSchema.validate(data);
-    const response = await portalClient.post(
+    const response = await websiteClient.post(
       "/trial_finder/smart_search",
       data
     );

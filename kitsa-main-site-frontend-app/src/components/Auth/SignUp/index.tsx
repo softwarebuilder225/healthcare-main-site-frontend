@@ -256,7 +256,7 @@ const SignUp = () => {
         }} />
 
         <span className="z-1 relative my-8 block text-center before:content-[''] before:absolute before:h-px before:w-40% before:bg-dark_border before:bg-opacity-60 before:left-0 before:top-3 after:content-[''] after:absolute after:h-px after:w-40% after:bg-dark_border after:bg-opacity-60 after:top-3 after:right-0">
-          <span className="text-body-secondary relative z-10 inline-block px-3 text-base text-mid">
+          <span className="text-body-secondary relative z-10 inline-block px-3 text-base text-[#2b303b]">
             OR
           </span>
         </span>
@@ -287,10 +287,11 @@ const SignUp = () => {
             name="email"
             value={formData.email}
             onChange={handleChange}
-            className={`w-full rounded-md border ${errors.email
-              ? "border-red-500"
-              : "border-dark_border border-opacity-60"
-              } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
+            className={`w-full rounded-md border ${
+              errors.email
+                ? "border-red-500"
+                : "border-dark_border border-opacity-60"
+            } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-[#2b303b] dark:focus:border-primary`}
           />
           {errors.email && (
             <p className="text-red-500 text-sm mt-1">{getEmailErrorMessage()}</p>
@@ -340,8 +341,9 @@ const SignUp = () => {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${loading ? "opacity-70 cursor-not-allowed" : ""
-              }`}
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${
+              loading ? "opacity-70 cursor-not-allowed" : ""
+            }`}
           >
             {loading ? <Loader /> : "Sign Up"}
           </button>
@@ -352,7 +354,7 @@ const SignUp = () => {
         By creating an account you agree with our{" "}
         <a
           href="/terms-and-conditions"
-          className="text-brand hover:underline"
+          className="text-[#0057c2] hover:underline"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -361,7 +363,7 @@ const SignUp = () => {
         and{" "}
         <a
           href="/privacy-policy"
-          className="text-brand hover:underline"
+          className="text-[#0057c2] hover:underline"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -369,10 +371,10 @@ const SignUp = () => {
         </a>
       </p>
 
-      <p className="text-body-secondary text-mid text-base">
+      <p className="text-body-secondary text-[#2b303b] text-base">
         Already have an account?{" "}
         <button
-          className="text-brand hover:underline"
+          className="text-[#0057c2] hover:underline"
           onClick={() => {
             // Close SignUp modal and open SignIn modal
             if (typeof window !== "undefined") {

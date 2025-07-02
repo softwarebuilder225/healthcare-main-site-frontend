@@ -55,7 +55,7 @@ const PrescreenerHero: React.FC = () => {
             <h4 className="text-2xl text-blue-900 font-semibold text-center leading-tight">
               AI Powered Patient Pre-Screening
             </h4>
-            <p className="text-base font-normal text-low dark:text-gray-300 mt-4 text-center">
+            <p className="text-base font-normal text-[#525866] dark:text-gray-300 mt-4 text-center">
               Kitsa Pre-Screener is a HIPAA-compliant digital assistant that
               integrates directly with your patient data. It intelligently scans
               physician notes, diagnostic reports, and even eFaxes to identify

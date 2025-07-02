@@ -645,7 +645,7 @@ export default function AccountProfileContactPage() {
           <nav className="flex py-3 text-sm">
             <Link
               href="/account-settings"
-              className="text-label font-medium text-secondary-800 hover:text-brand"
+              className="text-label font-medium text-secondary-800 hover:text-[#0057c2]"
             >
               Account Settings
             </Link>

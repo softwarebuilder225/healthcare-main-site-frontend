@@ -7,7 +7,7 @@ const FindRightSites = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
           {/* Left side content - visible on medium and large screens */}
           <div className="lg:col-span-6 flex flex-col justify-center p-6 hidden sm:flex">
-            <h3 className="text-h3 font-semibold text-mid dark:text-white leading-tight lg:leading-tight">
+            <h3 className="text-h3 font-semibold text-[#2b303b] dark:text-white leading-tight lg:leading-tight">
               Find the Right Sites Faster ⚡
             </h3>
             <div className="mt-auto w-full flex justify-end">
@@ -17,7 +17,7 @@ const FindRightSites = () => {
                 className="w-auto h-auto max-w-[64px] max-h-[12px] mr-32"
               />
             </div>
-            <p className="text-body-lg font-normal text-low dark:text-gray-300 mb-10 mt-4">
+            <p className="text-body-lg font-normal text-[#525866] dark:text-gray-300 mb-10 mt-4">
               Accelerate Enrollment with Precision Site Selection
             </p>
             <div className="flex justify-start">
@@ -29,10 +29,10 @@ const FindRightSites = () => {
                   backgroundColor: "rgb(240, 242, 245)",
                 }}
               >
-                <h3 className="text-body-lg font-bold text-brand mb-2">
+                <h3 className="text-body-lg font-bold text-[#0057c2] mb-2">
                   Why It Matters
                 </h3>
-                <p className="text-body text-mid dark:text-gray-300">
+                <p className="text-body text-[#2b303b] dark:text-gray-300">
                   By leveraging our Site Finder, sponsors can confidently select
                   sites that are not just capable but also strategically
                   positioned to meet recruitment goals efficiently.
@@ -43,7 +43,7 @@ const FindRightSites = () => {
 
           {/* Same content for small screens only - at the top */}
           <div className="flex flex-col justify-center sm:hidden">
-            <h4 className="text-h4 font-semibold text-high dark:text-white text-center leading-tight">
+            <h4 className="text-h4 font-semibold text-[#030405] dark:text-white text-center leading-tight">
               Find the Right Sites Faster ⚡
             </h4>
             <div className="mt-auto w-full flex justify-end">
@@ -53,7 +53,7 @@ const FindRightSites = () => {
                 className="w-auto h-auto max-w-[64px] max-h-[12px] mr-8"
               />
             </div>
-            <p className="text-body-sm font-normal text-low dark:text-gray-300 mt-4 text-center">
+            <p className="text-body-sm font-normal text-[#525866] dark:text-gray-300 mt-4 text-center">
               Accelerate Enrollment with Precision Site Selection
             </p>
           </div>
@@ -119,10 +119,10 @@ const FindRightSites = () => {
                 backgroundColor: "rgb(240, 242, 245)",
               }}
             >
-              <h3 className="text-base font-medium text-brand mb-2">
+              <h3 className="text-base font-medium text-[#0057c2] mb-2">
                 Why It Matters
               </h3>
-              <p className="text-base text-mid dark:text-gray-300">
+              <p className="text-base text-[#2b303b] dark:text-gray-300">
                 By leveraging our Site Finder, sponsors can confidently select
                 sites that are not just capable but also strategically
                 positioned to meet recruitment goals efficiently.

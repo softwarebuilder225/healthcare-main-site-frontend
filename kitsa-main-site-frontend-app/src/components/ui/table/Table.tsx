@@ -547,6 +547,20 @@ export default function Table<T extends object>({
   const searchedAndSortedData = useMemo(() => {
     let filteredData = data;
 
+    // Helper function to get nested object values
+    const getNestedValue = (obj: any, path: string) => {
+      const result = path.split(".").reduce((current, key) => {
+        return current && current.hasOwnProperty(key) ? current[key] : null;
+      }, obj);
+      console.log(
+        `getNestedValue for path "${path}":`,
+        result,
+        "from obj:",
+        obj
+      );
+      return result;
+    };
+
     // Apply search filter first
     if (searchValue && searchValue.trim() !== "") {
       const searchTerm = searchValue.toLowerCase().trim();
@@ -564,18 +578,35 @@ export default function Table<T extends object>({
     const col = columns.find((c) => c.accessor === sortBy);
     if (!col) return filteredData;
 
+    console.log("Sorting by:", sortBy, "direction:", sortDirection);
+    console.log("Sample data before sorting:", filteredData.slice(0, 2));
+
     return [...filteredData].sort((a, b) => {
-      const aValue = a[sortBy as keyof T];
-      const bValue = b[sortBy as keyof T];
+      const aValue = getNestedValue(a, sortBy);
+      const bValue = getNestedValue(b, sortBy);
+
+      console.log("Comparing:", {
+        aValue,
+        bValue,
+        aValueType: typeof aValue,
+        bValueType: typeof bValue,
+      });
+
       if (aValue == null && bValue == null) return 0;
       if (aValue == null) return 1;
       if (bValue == null) return -1;
       if (typeof aValue === "number" && typeof bValue === "number") {
-        return sortDirection === "asc" ? aValue - bValue : bValue - aValue;
+        const result =
+          sortDirection === "asc" ? aValue - bValue : bValue - aValue;
+        console.log("Numeric comparison result:", result);
+        return result;
       }
-      return sortDirection === "asc"
-        ? String(aValue).localeCompare(String(bValue))
-        : String(bValue).localeCompare(String(aValue));
+      const result =
+        sortDirection === "asc"
+          ? String(aValue).localeCompare(String(bValue))
+          : String(bValue).localeCompare(String(aValue));
+      console.log("String comparison result:", result);
+      return result;
     });
   }, [data, searchValue, sortBy, sortDirection, columns]);
 
@@ -765,6 +796,14 @@ export default function Table<T extends object>({
                     onClick={
                       col.sortable
                         ? () => {
+                            console.log(
+                              "Column clicked:",
+                              col.accessor,
+                              "current sortBy:",
+                              sortBy,
+                              "current direction:",
+                              sortDirection
+                            );
                             if (sortBy !== col.accessor) {
                               setSortBy(col.accessor as string);
                               setSortDirection("asc");
@@ -787,7 +826,7 @@ export default function Table<T extends object>({
                           <UpOutlined
                             className={`text-xs ${
                               sortBy === col.accessor && sortDirection === "asc"
-                                ? "text-orange-500"
+                                ? "text-blue font-semibold"
                                 : "text-[#8FA0C1]"
                             }`}
                             style={{ fontSize: "9px" }}
@@ -796,7 +835,7 @@ export default function Table<T extends object>({
                             className={`text-xs -mt-1 ${
                               sortBy === col.accessor &&
                               sortDirection === "desc"
-                                ? "text-orange-500"
+                                ? "text-blue font-semibold"
                                 : "text-[#8FA0C1]"
                             }`}
                             style={{ fontSize: "9px" }}

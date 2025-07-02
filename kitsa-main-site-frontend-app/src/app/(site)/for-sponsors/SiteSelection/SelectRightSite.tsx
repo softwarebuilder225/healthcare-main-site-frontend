@@ -32,10 +32,10 @@ const SelectRightSite = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
           {/* Left side content - visible on medium and large screens */}
           <div className="lg:col-span-6 flex flex-col justify-center p-6 hidden sm:flex">
-            <h3 className="text-h3 font-semibold text-brand leading-tight lg:leading-tight">
+            <h3 className="text-h3 font-semibold text-[#0057c2] leading-tight lg:leading-tight">
               Selecting the right site is key to a trial's success
             </h3>
-            <p className="text-body-lg font-normal text-low dark:text-gray-300 mb-10 mt-4">
+            <p className="text-body-lg font-normal text-[#525866] dark:text-gray-300 mb-10 mt-4">
               Kitsa merges open-source and proprietary data into an interactive
               map, helping sponsors pinpoint top-performing sites.
             </p>
@@ -45,10 +45,10 @@ const SelectRightSite = () => {
           </div>
           {/* Same content for small screens only - at the top */}
           <div className="flex flex-col justify-center sm:hidden">
-            <h4 className="text-h4 font-semibold text-brand dark:text-white text-center leading-tight">
+            <h4 className="text-h4 font-semibold text-[#0057c2] dark:text-white text-center leading-tight">
               Selecting the right site is key to a trial's success
             </h4>
-            <p className="text-body-sm font-normal text-low dark:text-white mb-0 md:mb-10 mt-4 text-center">
+            <p className="text-body-sm font-normal text-[#525866] dark:text-white mb-0 md:mb-10 mt-4 text-center">
               Kitsa merges open-source and proprietary data into an interactive
               map, helping sponsors pinpoint top-performing sites.
             </p>
@@ -62,10 +62,10 @@ const SelectRightSite = () => {
                     <div className="h-2 w-2 rounded-full bg-black"></div>
                   </div>
                   <div>
-                    <h3 className="text-body-lg font-bold text-high dark:text-white mb-1">
+                    <h3 className="text-body-lg font-bold text-[#030405] dark:text-white mb-1">
                       {d.title}
                     </h3>
-                    <p className="text-body text-mid dark:text-gray-300">
+                    <p className="text-body text-[#2b303b] dark:text-gray-300">
                       {d.description}
                     </p>
                   </div>
@@ -81,10 +81,10 @@ const SelectRightSite = () => {
                   <div className="h-2 w-2 rounded-full bg-black"></div>
                 </div>
                 <div>
-                  <h3 className="text-base font-semibold text-high dark:text-white mb-1">
+                  <h3 className="text-base font-semibold text-[#030405] dark:text-white mb-1">
                     {d.title}
                   </h3>
-                  <p className="text-sm text-low dark:text-gray-300">
+                  <p className="text-sm text-[#525866] dark:text-gray-300">
                     {d.description}
                   </p>
                 </div>

@@ -9,8 +9,8 @@ const ARKPatientCare = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
           {/* Left side content - normal layout for medium and large screens */}
           <div className="lg:col-span-6 flex-col justify-center p-6 hidden sm:flex">
-            <h3 className="text-h3 font-bold text-high dark:text-white leading-tight lg:leading-tight">
-              How Can <span className="text-brand">ARK Help</span>?
+            <h3 className="text-h3 font-bold text-[#030405] dark:text-white leading-tight lg:leading-tight">
+              How Can <span className="text-[#0057c2]">ARK Help</span>?
             </h3>
             <div className="mt-auto w-full flex justify-center mb-10">
               <img
@@ -26,8 +26,8 @@ const ARKPatientCare = () => {
 
           {/* Left side content for small screens - without button */}
           <div className="flex-col justify-center p-2 block sm:hidden">
-            <h4 className="text-h4 font-semibold text-high dark:text-white text-center leading-tight lg:leading-tight block sm:hidden">
-              How Can <span className="text-brand">ARK Help</span>?
+            <h4 className="text-h4 font-semibold text-[#030405] dark:text-white text-center leading-tight lg:leading-tight block sm:hidden">
+              How Can <span className="text-[#0057c2]">ARK Help</span>?
             </h4>
             <div className="mt-auto w-full flex justify-end">
               <img
@@ -54,7 +54,7 @@ const ARKPatientCare = () => {
                 height="16"
                 className="text-green-500 mr-2 flex-shrink-0 mt-0.5"
               />
-              <p className="text-body-lg text-high">
+              <p className="text-body-lg text-[#030405]">
                 Reach more patients by offering innovative therapies
               </p>
             </div>
@@ -72,7 +72,7 @@ const ARKPatientCare = () => {
                 height="16"
                 className="text-green-500 mr-2 flex-shrink-0 mt-0.5"
               />
-              <p className="text-body-lg text-high">
+              <p className="text-body-lg text-[#030405]">
                 Augment your team with trained trial personnel to run clinical
                 trials
               </p>
@@ -91,7 +91,7 @@ const ARKPatientCare = () => {
                 height="16"
                 className="text-green-500 mr-2 flex-shrink-0 mt-0.5"
               />
-              <p className="text-body-lg text-high">
+              <p className="text-body-lg text-[#030405]">
                 Use automation and advanced patient engagement to accelerate
                 recruitment
               </p>
@@ -110,7 +110,7 @@ const ARKPatientCare = () => {
                 height="16"
                 className="text-green-500 mr-2 flex-shrink-0 mt-0.5"
               />
-              <p className="text-body-lg text-high">
+              <p className="text-body-lg text-[#030405]">
                 Recommend trials based on your patient cohorts
               </p>
             </div>
@@ -128,7 +128,7 @@ const ARKPatientCare = () => {
                 height="16"
                 className="text-green-500 mr-2 flex-shrink-0 mt-0.5"
               />
-              <p className="text-body-lg text-high">
+              <p className="text-body-lg text-[#030405]">
                 Provide best practices and SOPs
               </p>
             </div>

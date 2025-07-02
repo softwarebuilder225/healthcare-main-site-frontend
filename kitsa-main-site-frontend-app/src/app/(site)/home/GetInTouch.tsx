@@ -2,9 +2,10 @@
 
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import CustomButton from "@/components/SharedComponent/CustomButton";
-import CustomInput from "@/components/SharedComponent/CustomInput";
-import CustomTextarea from "@/components/SharedComponent/CustomTextarea";
+import TextField from "@/components/SharedComponent/CustomTextField";
+import Select from "@/components/SharedComponent/CustomSelect";
 import { submitContactForm } from "@/app/api/contact";
 import { GetinTouchFormData, FormValidationErrors, FormTouchedFields } from "@/types/contact";
 
@@ -186,7 +187,10 @@ const GetInTouch = () => {
   };
 
   // Handle input change
-  const handleChange = (field: keyof GetinTouchFormData, value: string): void => {
+  const handleChange = (
+    field: keyof GetinTouchFormData,
+    value: string
+  ): void => {
     setFormData((prev) => ({ ...prev, [field]: value }));
 
     // Clear any existing messages when user starts typing
@@ -321,13 +325,13 @@ const GetInTouch = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12">
             <div className="col-span-6">
               <div className="text-center lg:text-start">
-                <h3 className="text-h3 font-semibold text-primary dark:text-white hidden sm:block">
+                <h3 className="text-h3 font-semibold text-website-100 dark:text-white hidden sm:block">
                   Get in Touch
                 </h3>
-                <h3 className="text-28 font-semibold text-primary dark:text-white block sm:hidden">
+                <h3 className="text-28 font-semibold text-website-100 dark:text-white block sm:hidden">
                   Get in Touch
                 </h3>
-                <p className="text-base font-normal text-secondary mt-2 dark:text-white/50 ">
+                <p className="text-base font-normal text-website-400 mt-2 dark:text-white/50 ">
                   Start Transforming Clinical Trials Today!
                 </p>
               </div>
@@ -336,26 +340,25 @@ const GetInTouch = () => {
               <div className="mt-8 sm:mt-8 sm:flex sm:flex-col sm:items-start md:flex md:flex-col md:items-start lg:flex lg:flex-col lg:items-start hidden sm:block">
                 {/* Email */}
                 <div className="flex items-start sm:flex-row mb-4">
-                  <div className="flex-shrink-0 mr-4">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-6 w-6 text-black"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                      />
-                    </svg>
+                  <div
+                    className="flex-shrink-0 mr-2"
+                    style={{
+                      width: "20px",
+                      height: "20px",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Image
+                      src="/images/Landing/sms.svg"
+                      alt="Call"
+                      width={20}
+                      height={20}
+                    />
                   </div>
                   <div>
                     <a
                       href="mailto:contact@kitsa.com"
-                      className="text-body font-bold text-secondary dark:text-white hover:no-underline"
+                      className="text-body font-medium text-website-100 dark:text-white hover:no-underline"
                     >
                       contact@kitsa.com
                     </a>
@@ -364,28 +367,28 @@ const GetInTouch = () => {
 
                 {/* Phone */}
                 <div className="flex items-start sm:flex-row">
-                  <div className="flex-shrink-0 mr-4">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="h-6 w-6 text-black"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                      />
-                    </svg>
+                  <div
+                    className="flex-shrink-0 mr-2"
+                    style={{
+                      width: "20px",
+                      height: "20px",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Image
+                      src="/images/Landing/call-calling.svg"
+                      alt="Call"
+                      width={20}
+                      height={20}
+                    />
                   </div>
+
                   <div>
                     <a
                       href="tel:+19082802100"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-body font-bold text-secondary dark:text-white hover:no-underline"
+                      className="text-body font-medium text-website-100 dark:text-white hover:no-underline"
                     >
                       +1 908 280 2100
                     </a>
@@ -398,25 +401,26 @@ const GetInTouch = () => {
               {/* First row: Name and Company */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-[22px]">
                 {/* Name field */}
-                <CustomInput
+                <TextField
                   label="Name"
                   id="name"
-                  placeholder="Name"
+                  placeholder="Enter your name"
                   value={formData.name}
-                  onChange={(value) => handleChange("name", value)}
+                  onChange={(e) => handleChange("name", e.target.value)}
                   onBlur={() => handleBlur("name")}
                   error={touched.name && errors.name.error}
                   helperText={touched.name ? errors.name.message : ""}
+                  className="text-website-400"
                   required
                 />
 
                 {/* Company Name field */}
-                <CustomInput
+                <TextField
                   label="Company"
                   id="company_name"
-                  placeholder="Company Name"
+                  placeholder="Enter company name"
                   value={formData.company_name}
-                  onChange={(value) => handleChange("company_name", value)}
+                  onChange={(e) => handleChange("company_name", e.target.value)}
                   onBlur={() => handleBlur("company_name")}
                   error={touched.company_name && errors.company_name.error}
                   helperText={
@@ -429,13 +433,13 @@ const GetInTouch = () => {
               {/* Second row: Email and Role */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-[22px]">
                 {/* Email field */}
-                <CustomInput
+                <TextField
                   label="Email"
                   id="email"
                   type="email"
-                  placeholder="Email"
+                  placeholder="Enter your email"
                   value={formData.email}
-                  onChange={(value) => handleChange("email", value)}
+                  onChange={(e) => handleChange("email", e.target.value)}
                   onBlur={() => handleBlur("email")}
                   error={touched.email && errors.email.error}
                   helperText={touched.email ? errors.email.message : ""}
@@ -444,42 +448,42 @@ const GetInTouch = () => {
 
                 {/* Role dropdown */}
                 <div className="flex flex-col">
-                  <div className="relative border-[1.5px] border-secondary-300 rounded-lg h-14 transition-colors duration-300">
-                    <select
-                      id="role"
-                      name="role"
-                      value={formData.role}
-                      onChange={(e) => handleChange("role", e.target.value)}
-                      onBlur={() => handleBlur("role")}
-                      required
-                      className={`w-full h-full rounded-lg border-none bg-transparent px-3 py-0 text-secondary-900 focus:outline-none appearance-none ${touched.role && errors.role.error ? "border-error" : ""
-                        }`}
-                    >
-                      <option value="" disabled>
-                        Select your role
-                      </option>
-                      <option value="HealthcareProvider">
-                        Healthcare Provider
-                      </option>
-                      <option value="PI/Clinical Research Staff">
-                        PI/Clinical Research Staff
-                      </option>
-                      <option value="Pharma">Pharma</option>
-                      <option value="Patient">Patient</option>
-                      <option value="Other">Other</option>
-                    </select>
-                    <div className="pointer-events-none absolute top-1/2 transform -translate-y-1/2 right-3 flex items-center text-gray-400">
-                      <svg
-                        className="fill-current h-4 w-4"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                      >
-                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                      </svg>
-                    </div>
-                  </div>
+                  <label className="block text-sm text-website-400 mb-1">
+                    Role
+                  </label>
+                  <Select
+                    id="role"
+                    value={
+                      formData.role
+                        ? { value: formData.role, label: formData.role }
+                        : null
+                    }
+                    onChange={(option: any) =>
+                      handleChange("role", option?.value || "")
+                    }
+                    onBlur={() => handleBlur("role")}
+                    options={[
+                      {
+                        value: "HealthcareProvider",
+                        label: "Healthcare Provider",
+                      },
+                      {
+                        value: "PI/Clinical Research Staff",
+                        label: "PI/Clinical Research Staff",
+                      },
+                      { value: "Pharma", label: "Pharma" },
+                      { value: "Patient", label: "Patient" },
+                      { value: "Other", label: "Other" },
+                    ]}
+                    placeholder="Select your role"
+                    isClearable={false}
+                    isSearchable={false}
+                    className={
+                      touched.role && errors.role.error ? "border-error" : ""
+                    }
+                  />
                   {touched.role && errors.role.error && (
-                    <div className="text-caption h-4 mt-1 px-3 text-error">
+                    <div className="text-caption h-4 mt-1 px-3 text-[#be123c]">
                       {errors.role.message}
                     </div>
                   )}
@@ -487,12 +491,13 @@ const GetInTouch = () => {
               </div>
 
               {/* Message Text Area */}
-              <CustomTextarea
+              <TextField
                 label="Message"
                 id="message"
+                multiple={true}
                 placeholder="Write message"
                 value={formData.message}
-                onChange={(value) => handleChange("message", value)}
+                onChange={(e) => handleChange("message", e.target.value)}
                 onBlur={() => handleBlur("message")}
                 error={touched.message && errors.message.error}
                 helperText={touched.message ? errors.message.message : ""}
@@ -516,25 +521,24 @@ const GetInTouch = () => {
           <div className="flex flex-row justify-center gap-8 mt-8 block sm:hidden">
             {/* Email for small screens */}
             <div className="flex items-center">
-              <div className="flex-shrink-0 mr-2">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5 text-black"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                  />
-                </svg>
+              <div
+                className="flex-shrink-0 mr-2"
+                style={{
+                  width: "20px",
+                  height: "20px",
+                  flexShrink: 0,
+                }}
+              >
+                <Image
+                  src="/images/Landing/sms.svg"
+                  alt="Call"
+                  width={20}
+                  height={20}
+                />
               </div>
               <a
                 href="mailto:contact@kitsa.com"
-                className="text-sm text-mid dark:text-white hover:no-underline"
+                className="text-sm text-website-100 dark:text-white hover:no-underline"
               >
                 contact@kitsa.com
               </a>
@@ -542,27 +546,27 @@ const GetInTouch = () => {
 
             {/* Phone for small screens */}
             <div className="flex items-center">
-              <div className="flex-shrink-0 mr-2">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5 text-black"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                  />
-                </svg>
+              <div
+                className="flex-shrink-0 mr-2"
+                style={{
+                  width: "20px",
+                  height: "20px",
+                  flexShrink: 0,
+                }}
+              >
+                <Image
+                  src="/images/Landing/call-calling.svg"
+                  alt="Call"
+                  width={20}
+                  height={20}
+                />
               </div>
+
               <a
                 href="tel:+19082802100"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-sm text-mid dark:text-white hover:no-underline"
+                className="text-sm text-website-100 dark:text-white hover:no-underline"
               >
                 +1 908 280 2100
               </a>

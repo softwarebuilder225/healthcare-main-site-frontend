@@ -40,7 +40,7 @@ const Keys = () => {
             <div className="w-full h-1 bg-blue-500"></div>
 
             <div className="p-8">
-              <h4 className="text-h4 font-semibold text-brand mb-6">
+              <h4 className="text-h4 font-semibold text-[#0057c2] mb-6">
                 Key Features
               </h4>
 
@@ -59,7 +59,7 @@ const Keys = () => {
                 ))}
               </ul>
 
-              <h5 className="text-body-lg font-bold text-brand mb-4">
+              <h5 className="text-body-lg font-bold text-[#0057c2] mb-4">
                 Additional Tools
               </h5>
 
@@ -97,7 +97,7 @@ const Keys = () => {
             <div className="w-full h-1 bg-blue-500"></div>
 
             <div className="p-8 flex flex-col h-[calc(100%-1px)]">
-              <h4 className="text-h4 font-semibold text-brand mb-6">
+              <h4 className="text-h4 font-semibold text-[#0057c2] mb-6">
                 Key Benefits
               </h4>
 

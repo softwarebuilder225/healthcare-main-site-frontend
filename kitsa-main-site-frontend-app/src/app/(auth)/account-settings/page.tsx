@@ -32,10 +32,10 @@ export default function AccountSettingsPage() {
                 />
               </div>
             </div>
-            <h2 className="text-body text-dark-gray font-medium">
+            <h2 className="text-body text-[#212121] font-medium">
               Profile & Contact
             </h2>
-            <p className="text-body-sm text-mid-gray mt-1">
+            <p className="text-body-sm text-[#757575] mt-1">
               Manage your personal details, contact information, and site
               information
             </p>
@@ -56,8 +56,8 @@ export default function AccountSettingsPage() {
                 />
               </div>
             </div>
-            <h2 className="text-body text-dark-gray font-medium">Security</h2>
-            <p className="text-body-sm text-mid-gray mt-1">
+            <h2 className="text-body text-[#212121] font-medium">Security</h2>
+            <p className="text-body-sm text-[#757575] mt-1">
               Change your password effortlessly in a single click
             </p>
           </div>
@@ -77,10 +77,10 @@ export default function AccountSettingsPage() {
                 />
               </div>
             </div>
-            <h2 className="text-body text-dark-gray font-medium">
+            <h2 className="text-body text-[#212121] font-medium">
               Preferences
             </h2>
-            <p className="text-body-sm text-mid-gray mt-1">
+            <p className="text-body-sm text-[#757575] mt-1">
               Customize your account experience, notifications, and display
               settings
             </p>
