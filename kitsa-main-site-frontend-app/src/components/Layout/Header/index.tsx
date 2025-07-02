@@ -20,6 +20,8 @@ import { updateUserActiveOrg } from "@/app/api/user/orgs";
 import {
   headerMenuData,
   kitsaMenuData,
+  myProtocolsMenuData,
+  trialFinderMenuData,
   headerAuthMenuData,
   siteFinderHeaderMenuData,
 } from "./Menu/menuData";
@@ -57,20 +59,12 @@ const useAuthorizationFilter = (
       filteredSiteFinderHeaderMenuData: isAuthorizedDemoUser
         ? siteFinderHeaderMenuData
         : siteFinderHeaderMenuData.filter(
-            (item) =>
-              item.id !== "site-agent" &&
-              item.id !== "protocol-agent" &&
-              item.id !== "my-protocols" &&
-              item.id !== "trial-finder"
+            (item) => item.id !== "site-agent" && item.id !== "protocol-agent"
           ),
       filteredHeaderAuthMenuData: isAuthorizedDemoUser
         ? headerAuthMenuData
         : headerAuthMenuData.filter(
-            (item) =>
-              item.id !== "site-agent" &&
-              item.id !== "protocol-agent" &&
-              item.id !== "my-protocols" &&
-              item.id !== "trial-finder"
+            (item) => item.id !== "site-agent" && item.id !== "protocol-agent"
           ),
     };
   }, [isAuthenticated, userEmail]);
@@ -296,6 +290,24 @@ const Header: React.FC = () => {
                   )
                 )}
               </div>
+              {isAuthenticated && activeOrganization?.org_type === "kitsa" && (
+                <>
+                  {myProtocolsMenuData.map(
+                    (item: HeaderItem, index: number) => (
+                      <HeaderLink key={index} item={item} />
+                    )
+                  )}
+                </>
+              )}
+              {isAuthenticated && activeOrganization?.org_type === "kitsa" && (
+                <>
+                  {trialFinderMenuData.map(
+                    (item: HeaderItem, index: number) => (
+                      <HeaderLink key={index} item={item} />
+                    )
+                  )}
+                </>
+              )}
               {isAuthenticated && activeOrganization?.org_type === "kitsa" && (
                 <>
                   {kitsaMenuData.map((item: HeaderItem, index: number) => (
