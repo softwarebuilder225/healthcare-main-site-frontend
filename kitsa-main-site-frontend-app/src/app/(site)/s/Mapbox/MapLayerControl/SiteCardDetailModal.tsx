@@ -9,8 +9,10 @@ import { getSiteDetails } from "@/app/api/site/detail";
 import { SiteCardDetailModalProps } from "@/types/sites/details";
 import { HeaderItem } from "@/types/header-menu";
 import { Icon } from "@iconify/react";
-import { toast } from "react-toastify";
 import { updateSavedSite } from "@/app/api/user/saved-sites";
+
+// Message types
+type MessageType = 'success' | 'error' | 'info' | 'warning' | '';
 
 // Constants
 const HEADER_TABS: HeaderItem[] = [
@@ -29,6 +31,54 @@ const INITIAL_MODAL_STATE: ModalState = {
   isFavorite: false,
   currentTrialPage: 0,
   trialPageSize: DEFAULT_PAGE_SIZE,
+};
+
+// Custom message manager
+const createMessageManager = () => {
+  const [message, setMessage] = useState<string>("");
+  const [messageType, setMessageType] = useState<MessageType>("");
+
+  const showMessage = useCallback((type: MessageType, msg: string) => {
+    setMessage(msg);
+    setMessageType(type);
+
+    // Auto-clear message after 5 seconds
+    setTimeout(() => {
+      setMessage("");
+      setMessageType("");
+    }, 5000);
+  }, []);
+
+  const clearMessage = useCallback(() => {
+    setMessage("");
+    setMessageType("");
+  }, []);
+
+  const showSuccess = useCallback((msg: string) => {
+    showMessage('success', msg);
+  }, [showMessage]);
+
+  const showError = useCallback((msg: string) => {
+    showMessage('error', msg);
+  }, [showMessage]);
+
+  const showInfo = useCallback((msg: string) => {
+    showMessage('info', msg);
+  }, [showMessage]);
+
+  const showWarning = useCallback((msg: string) => {
+    showMessage('warning', msg);
+  }, [showMessage]);
+
+  return {
+    message,
+    messageType,
+    showSuccess,
+    showError,
+    showInfo,
+    showWarning,
+    clearMessage
+  };
 };
 
 // Utility functions
@@ -90,7 +140,7 @@ const createDateFormatter = () => {
   return { formatDate };
 };
 
-const createUrlManager = () => {
+const createUrlManager = (showSuccess: (message: string) => void, showError: (message: string) => void) => {
   const createShareUrl = (facilityId: string | number, facilityName: string) => {
     return `${window.location.origin}/site?site=${facilityId}`;
   };
@@ -113,14 +163,36 @@ const createUrlManager = () => {
     } else {
       try {
         await navigator.clipboard.writeText(shareUrl);
-        toast.success("Link copied to clipboard");
+        showSuccess("Link copied to clipboard");
       } catch {
-        toast.error("Failed to copy link");
+        showError("Failed to copy link");
       }
     }
   };
 
   return { handleShare };
+};
+
+// Message renderer
+const MessageDisplay: React.FC<{
+  message: string;
+  messageType: MessageType;
+}> = ({ message, messageType }) => {
+  if (!message) return null;
+
+  const messageClasses = {
+    success: "bg-green-50 border-green-200 text-green-800",
+    error: "bg-red-50 border-red-200 text-red-800",
+    info: "bg-blue-50 border-blue-200 text-blue-800",
+    warning: "bg-yellow-50 border-yellow-200 text-yellow-800",
+    "": ""
+  };
+
+  return (
+    <div className={`mb-4 p-3 rounded-md border text-sm ${messageClasses[messageType]}`}>
+      {message}
+    </div>
+  );
 };
 
 // UI Components
@@ -481,10 +553,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   facilityName,
 }) => {
   const { state, updateState, resetState } = createModalStateManager();
+  const { message, messageType, showSuccess, showError, clearMessage } = createMessageManager();
 
   const favoriteManager = useMemo(() => createFavoriteManager(), []);
   const { formatDate } = useMemo(() => createDateFormatter(), []);
-  const { handleShare } = useMemo(() => createUrlManager(), []);
+  const { handleShare } = useMemo(() => createUrlManager(showSuccess, showError), [showSuccess, showError]);
 
   const contentContainerRef = useRef<HTMLDivElement>(null);
 
@@ -525,11 +598,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       console.error("Error fetching site details:", err);
       const errorMessage = err instanceof Error ? err.message : "An unknown error occurred";
       updateState({ error: errorMessage });
-      toast.error("Failed to load site details. Please try again.");
+      showError("Failed to load site details. Please try again.");
     } finally {
       updateState({ isLoading: false });
     }
-  }, [updateState]);
+  }, [updateState, showError]);
 
   // Event handlers
   const handleTrialPageChange = useCallback((newPage: number) => {
@@ -560,7 +633,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       const token = localStorage.getItem("auth-token");
 
       if (!token) {
-        toast.error("You need to be logged in to save sites");
+        showError("You need to be logged in to save sites");
         return;
       }
 
@@ -577,24 +650,25 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       updateState({ isFavorite: newFavoriteState });
       favoriteManager.updateFavoriteCache(state.siteId, newFavoriteState);
 
-      toast.success(state.isFavorite ? "Site removed from saved sites" : "Site added to saved sites");
+      showSuccess(state.isFavorite ? "Site removed from saved sites" : "Site added to saved sites");
     } catch (error) {
       console.error("Error toggling favorite:", error);
-      toast.error(String(error) || "An error occurred while updating saved sites");
+      showError(String(error) || "An error occurred while updating saved sites");
     }
-  }, [state.siteId, state.isFavorite, updateState, favoriteManager]);
+  }, [state.siteId, state.isFavorite, updateState, favoriteManager, showSuccess, showError]);
 
   // Effects
   useEffect(() => {
     if (!isOpen) {
       resetState();
+      clearMessage();
       return;
     }
 
     if (facilityId) {
       fetchSiteDetails(facilityId, 0, DEFAULT_PAGE_SIZE);
     }
-  }, [isOpen, facilityId, fetchSiteDetails, resetState]);
+  }, [isOpen, facilityId, fetchSiteDetails, resetState, clearMessage]);
 
   useEffect(() => {
     if (state.siteId) {

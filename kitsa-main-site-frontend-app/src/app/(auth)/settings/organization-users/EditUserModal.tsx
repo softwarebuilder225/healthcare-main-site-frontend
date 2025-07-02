@@ -1,3 +1,8 @@
+
+// ==================================================
+// Updated EditUserModal.tsx - Complete with inline messaging
+// ==================================================
+
 import React, { useEffect, useState } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 
@@ -5,10 +10,10 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { UpdateOrgUserData, AdminUpdateUserForm } from "@/types/org";
 import { getOrgUserProfile } from "@/app/api/org";
 
-// Edit User Modal Component
 export default function EditUserModal({
   isOpen,
   onClose,
@@ -35,18 +40,26 @@ export default function EditUserModal({
 
   const [fetchLoading, setFetchLoading] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<{
+    type: 'success' | 'error' | 'info';
+    text: string;
+  } | null>(null);
 
   // Fetch user data when modal opens
   useEffect(() => {
     const fetchUser = async () => {
       if (isOpen && user) {
         setFetchLoading(true);
+        setMessage(null);
         try {
           const responseData = await getOrgUserProfile(user.user_id.toString());
           setFormData(responseData);
-        } catch (error) {
+        } catch (error: any) {
           console.error("Error fetching user:", error);
-          // Optionally show error toast here
+          setMessage({
+            type: 'error',
+            text: error?.message || 'Failed to load user data'
+          });
         } finally {
           setFetchLoading(false);
         }
@@ -56,12 +69,24 @@ export default function EditUserModal({
     fetchUser();
   }, [isOpen, user]);
 
+  // Auto-dismiss success messages
+  useEffect(() => {
+    if (message?.type === 'success') {
+      const timer = setTimeout(() => {
+        setMessage(null);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [message]);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
       [name]: value === "" ? undefined : value
     }));
+    // Clear any existing messages when user starts typing
+    if (message) setMessage(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -69,8 +94,9 @@ export default function EditUserModal({
     if (!user) return;
 
     setLoading(true);
+    setMessage(null);
+
     try {
-      // Remove empty string values and only send defined values
       const cleanedData: AdminUpdateUserForm = {};
       Object.entries(formData).forEach(([key, value]) => {
         if (value !== "" && value !== undefined) {
@@ -79,15 +105,29 @@ export default function EditUserModal({
       });
 
       await onSave(cleanedData, user.user_id);
-      onClose();
-    } catch (error) {
+
+      setMessage({
+        type: 'success',
+        text: 'User profile updated successfully!'
+      });
+
+      // Close modal after a brief delay to show success message
+      setTimeout(() => {
+        onClose();
+      }, 1500);
+    } catch (error: any) {
       console.error("Error saving user:", error);
+      setMessage({
+        type: 'error',
+        text: error?.message || 'Failed to update user profile'
+      });
     } finally {
       setLoading(false);
     }
   };
 
   const handleClose = () => {
+    setMessage(null);
     onClose();
   };
 
@@ -102,6 +142,7 @@ export default function EditUserModal({
           <button
             onClick={handleClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
+            disabled={loading}
           >
             <CloseOutlined className="text-lg" />
           </button>
@@ -109,10 +150,17 @@ export default function EditUserModal({
 
         {/* Modal Content */}
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+          {/* Message display */}
+          {message && (
+            <InlineMessage
+              type={message.type}
+              message={message.text}
+              onClose={() => setMessage(null)}
+            />
+          )}
+
           {fetchLoading ? (
-            <div
-              className="text-center py-8"
-            >
+            <div className="text-center py-8">
               <Spin size="medium" color="#1677ff" />
             </div>
           ) : (
@@ -129,6 +177,7 @@ export default function EditUserModal({
                     onChange={handleChange}
                     fullWidth
                     placeholder="Enter user's Full Name"
+                    disabled={loading}
                   />
 
                   <TextField
@@ -138,6 +187,7 @@ export default function EditUserModal({
                     value={formData.date_of_birth || ""}
                     onChange={handleChange}
                     fullWidth
+                    disabled={loading}
                   />
 
                   <TextField
@@ -147,6 +197,7 @@ export default function EditUserModal({
                     onChange={handleChange}
                     fullWidth
                     placeholder="User's company or organization"
+                    disabled={loading}
                   />
 
                   <TextField
@@ -157,6 +208,7 @@ export default function EditUserModal({
                     onChange={handleChange}
                     fullWidth
                     placeholder="Primary contact phone number"
+                    disabled={loading}
                   />
                 </div>
               </MainCard>
@@ -174,6 +226,7 @@ export default function EditUserModal({
                       onChange={handleChange}
                       fullWidth
                       placeholder="Street address, P.O. box, company name"
+                      disabled={loading}
                     />
                   </div>
 
@@ -185,6 +238,7 @@ export default function EditUserModal({
                       onChange={handleChange}
                       fullWidth
                       placeholder="Apartment, suite, unit, building, floor, etc."
+                      disabled={loading}
                     />
                   </div>
 
@@ -195,6 +249,7 @@ export default function EditUserModal({
                     onChange={handleChange}
                     fullWidth
                     placeholder="City"
+                    disabled={loading}
                   />
 
                   <TextField
@@ -204,6 +259,7 @@ export default function EditUserModal({
                     onChange={handleChange}
                     fullWidth
                     placeholder="State or Province"
+                    disabled={loading}
                   />
 
                   <TextField
@@ -213,6 +269,7 @@ export default function EditUserModal({
                     onChange={handleChange}
                     fullWidth
                     placeholder="ZIP or Postal Code"
+                    disabled={loading}
                   />
 
                   <TextField
@@ -222,68 +279,10 @@ export default function EditUserModal({
                     onChange={handleChange}
                     fullWidth
                     placeholder="ISO 3166-3 alpha-3 code (e.g., USA, CAN, GBR)"
+                    disabled={loading}
                   />
                 </div>
               </MainCard>
-
-              {/* Read-Only Account Information */}
-              {/* <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">Account Information (Read Only)</div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Email Address
-                  </label>
-                  <div className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-600">
-                    {user?.email || "No email"}
-                  </div>
-                  <p className="text-xs text-gray-500 mt-1">Email changes require separate verification</p>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Current Role
-                  </label>
-                  <div className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-600">
-                    {user?.role || "No role"}
-                  </div>
-                  <p className="text-xs text-gray-500 mt-1">Use inline editor in table to change role</p>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Organization
-                  </label>
-                  <div className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-600">
-                    {user?.org_name || "No organization"}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    User ID
-                  </label>
-                  <div className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-600">
-                    {user?.user_id || "N/A"}
-                  </div>
-                </div>
-
-                <div className="col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Email Verification Status
-                  </label>
-                  <div className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${user?.is_email_verified
-                      ? "bg-green-100 text-green-800"
-                      : "bg-red-100 text-red-800"
-                      }`}>
-                      {user?.is_email_verified ? "✓ Verified" : "✗ Not Verified"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </MainCard> */}
             </form>
           )}
         </div>
@@ -302,7 +301,7 @@ export default function EditUserModal({
             variant="secondary"
             size="large"
             onClick={handleSubmit}
-            disabled={loading}
+            disabled={loading || fetchLoading}
           />
         </div>
       </div>

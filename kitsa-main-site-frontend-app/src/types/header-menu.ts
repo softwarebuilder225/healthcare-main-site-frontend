@@ -24,6 +24,7 @@ export interface AccountDropdownProps {
   user?: User;
   activeOrganization: UserOrg | null;
   availableOrganizations: UserOrg[];
+  updatingActiveOrg: boolean;
   handleOrganizationSelect: (orgId: string) => void;
   showOrgSwitcher: boolean;
   setShowOrgSwitcher: (show: boolean) => void;
@@ -40,6 +41,7 @@ export interface MobileMenuProps {
   user?: User;
   activeOrganization: UserOrg | null;
   availableOrganizations: UserOrg[];
+  updatingActiveOrg: boolean;
   handleOrganizationSelect: (orgId: string) => void;
   showOrgSwitcher: boolean;
   setShowOrgSwitcher: (show: boolean) => void;

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, FormEvent } from "react";
+import React, { useState, FormEvent, ChangeEvent } from "react";
 import { toast } from "react-toastify";
 import Loader from "@/components/Common/Loader";
 import Logo from "@/components/Layout/Header/Logo";
@@ -10,22 +10,65 @@ const ForgotPassword: React.FC = () => {
   const [loader, setLoader] = useState<boolean>(false);
   const [message, setMessage] = useState<string>("");
   const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [errors, setErrors] = useState<{ email: boolean }>({
+    email: false,
+  });
+
+  const validateEmail = (email: string): boolean => {
+    if (!email.trim()) return false;
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return emailRegex.test(email) && email.length <= 254;
+  };
+
+  const getEmailErrorMessage = (): string => {
+    if (!email.trim()) return "Email is required";
+    if (email.length > 254) return "Email must not exceed 254 characters";
+    return "Please enter a valid email address";
+  };
+
+  const validateForm = (): boolean => {
+    const newErrors = {
+      email: !validateEmail(email),
+    };
+
+    setErrors(newErrors);
+    return !newErrors.email;
+  };
+
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.toLowerCase(); // Convert email to lowercase
+    setEmail(value);
+
+    // Clear error for email field if it exists
+    if (errors.email) {
+      setErrors({ email: false });
+    }
+
+    // Clear any existing messages when user starts typing
+    if (message) {
+      setMessage("");
+      setMessageType("");
+    }
+  };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
 
-    if (!email) {
-      setMessage("Please enter your email address.");
+    // Clear any existing messages
+    setMessage("");
+    setMessageType("");
+
+    // Validate the form first
+    if (!validateForm()) {
+      setMessage("Please correct the errors below and try again.");
       setMessageType('error');
       return;
     }
 
     setLoader(true);
-    setMessage("");
-    setMessageType("");
 
     try {
-      const response = await forgotPassword({ email });
+      const response = await forgotPassword({ email: email.trim() });
 
       if (!response.success) {
         throw new Error(response.error || "Failed to send reset password link");
@@ -115,10 +158,15 @@ const ForgotPassword: React.FC = () => {
             placeholder="Email"
             name="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary"
-            required
+            onChange={handleInputChange}
+            className={`w-full rounded-md border ${errors.email
+              ? "border-red-500"
+              : "border-dark_border border-opacity-60"
+              } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
           />
+          {errors.email && (
+            <p className="text-red-500 text-sm mt-1">{getEmailErrorMessage()}</p>
+          )}
         </div>
         <div className="mb-5">
           <button

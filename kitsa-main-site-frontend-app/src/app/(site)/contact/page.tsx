@@ -2,7 +2,6 @@
 
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "react-toastify";
 import CustomButton from "@/components/SharedComponent/CustomButton";
 import CustomInput from "@/components/SharedComponent/CustomInput";
 import CustomTextarea from "@/components/SharedComponent/CustomTextarea";
@@ -12,6 +11,8 @@ import { ContactFormState, ValidationErrors, TouchedFields } from "@/types/conta
 const Contact = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<string>("");
+  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
 
   // Form state
   const [formData, setFormData] = useState<ContactFormState>({
@@ -42,6 +43,14 @@ const Contact = () => {
     role: false,
     message: false,
   });
+
+  // Clear messages when user interacts with form
+  const clearMessage = () => {
+    if (message) {
+      setMessage("");
+      setMessageType("");
+    }
+  };
 
   // Validate email format
   const validateEmail = (email: string): boolean => {
@@ -178,8 +187,17 @@ const Contact = () => {
     }
   };
 
-  // Validate all fields
+  // Validate all fields and return if form is valid
   const validateFields = (): boolean => {
+    // Validate each field and check current state
+    const firstNameValid = formData.first_name.trim() !== '' && formData.first_name.trim().length >= 2;
+    const lastNameValid = formData.last_name.trim() !== '' && formData.last_name.trim().length >= 2;
+    const emailValid = formData.email.trim() !== '' && validateEmail(formData.email);
+    const companyValid = formData.company_name.trim() !== '';
+    const roleValid = formData.role.trim() !== '';
+    const messageValid = formData.message.trim() !== '' && formData.message.trim().length >= 10;
+
+    // Update error states
     const fields: (keyof ValidationErrors)[] = [
       "first_name",
       "last_name",
@@ -193,8 +211,7 @@ const Contact = () => {
       validateField(field, formData[field]);
     });
 
-    // Check if any errors exist after validation
-    return !Object.values(errors).some((error) => error.error);
+    return firstNameValid && lastNameValid && emailValid && companyValid && roleValid && messageValid;
   };
 
   // Handle input blur
@@ -212,6 +229,9 @@ const Contact = () => {
           [field]: value,
         });
 
+        // Clear any existing messages when user starts typing
+        clearMessage();
+
         if (touched[field as keyof TouchedFields]) {
           validateField(field as keyof ValidationErrors, value);
         }
@@ -225,6 +245,9 @@ const Contact = () => {
       role: value,
     });
 
+    // Clear any existing messages when user interacts
+    clearMessage();
+
     if (touched.role) {
       validateField("role", value);
     }
@@ -232,6 +255,10 @@ const Contact = () => {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    // Clear any existing messages
+    setMessage("");
+    setMessageType("");
 
     // Mark all fields as touched
     const allTouched: TouchedFields = {
@@ -248,7 +275,8 @@ const Contact = () => {
     const isValid = validateFields();
 
     if (!isValid) {
-      toast.error("Please correct the errors before submitting.");
+      setMessage("Please correct the errors below and try again.");
+      setMessageType('error');
       return;
     }
 
@@ -263,7 +291,9 @@ const Contact = () => {
         message: formData.message,
       });
 
-      toast.success(response.message || "Contact form submitted successfully");
+      // Success case
+      setMessage(response.message || "Thank you for your message! We'll get back to you soon.");
+      setMessageType('success');
 
       // Clear form data after successful submission
       setFormData({
@@ -285,16 +315,66 @@ const Contact = () => {
         message: false,
       });
 
-      // Optionally redirect
-      router.push("/");
+      // Reset errors
+      setErrors({
+        first_name: { error: false, message: "" },
+        last_name: { error: false, message: "" },
+        email: { error: false, message: "" },
+        company_name: { error: false, message: "" },
+        role: { error: false, message: "" },
+        message: { error: false, message: "" },
+      });
+
+      // Optionally redirect after a delay to let user see success message
+      setTimeout(() => {
+        router.push("/");
+      }, 3000);
+
     } catch (error) {
       console.error("Error sending message:", error);
-      toast.error(
-        error instanceof Error ? error.message : "Failed to send message"
-      );
+
+      let errorMessage = "Failed to send message. Please try again.";
+
+      if (error instanceof Error) {
+        if (error.message.toLowerCase().includes('network')) {
+          errorMessage = "Network error. Please check your connection and try again.";
+        } else if (error.message.toLowerCase().includes('email')) {
+          errorMessage = "Invalid email address. Please check your email and try again.";
+        } else if (error.message.toLowerCase().includes('rate')) {
+          errorMessage = "Too many requests. Please wait a moment before trying again.";
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+      }
+
+      setMessage(errorMessage);
+      setMessageType('error');
     } finally {
       setLoading(false);
     }
+  };
+
+  // Render message
+  const renderMessage = () => {
+    if (!message) return null;
+
+    const messageClasses = {
+      success: "bg-green-50 border-green-200 text-green-800",
+      error: "bg-red-50 border-red-200 text-red-800",
+      info: "bg-blue-50 border-blue-200 text-blue-800",
+      "": "" // Add empty string case
+    };
+
+    return (
+      <div className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]}`}>
+        {message}
+        {messageType === 'success' && (
+          <div className="mt-2 text-xs">
+            Redirecting to home page in a few seconds...
+          </div>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -314,6 +394,9 @@ const Contact = () => {
             We'd love to talk about how we can help you
           </p>
         </div>
+
+        {/* Display message */}
+        {renderMessage()}
 
         <form onSubmit={handleSubmit}>
           {/* Mobile layout (visible only on small screens) */}

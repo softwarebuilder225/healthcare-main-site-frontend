@@ -1,13 +1,18 @@
+
+// ==================================================
+// Updated AddUserModal.tsx - Complete with inline messaging
+// ==================================================
+
 import React, { useEffect, useState } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { AdminAddUserForm } from "@/types/org";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
 
-// Add User Modal Component
 export default function AddUserModal({
   isOpen,
   onClose,
@@ -19,18 +24,33 @@ export default function AddUserModal({
 }) {
   const initialFormData: AdminAddUserForm = {
     email: "",
-    role: "member" // Default role as per backend
+    role: "member"
   };
 
   const [formData, setFormData] = useState<AdminAddUserForm>(initialFormData);
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<{
+    type: 'success' | 'error' | 'info';
+    text: string;
+  } | null>(null);
 
   // Reset form when modal opens
   useEffect(() => {
     if (isOpen) {
       setFormData(initialFormData);
+      setMessage(null);
     }
   }, [isOpen]);
+
+  // Auto-dismiss success messages
+  useEffect(() => {
+    if (message?.type === 'success') {
+      const timer = setTimeout(() => {
+        setMessage(null);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [message]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -38,30 +58,50 @@ export default function AddUserModal({
       ...prev,
       [name]: value
     }));
+    // Clear any existing messages when user starts typing
+    if (message) setMessage(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Basic validation
     if (!formData.email.trim()) {
-      return; // Handle validation error as needed
+      setMessage({
+        type: 'error',
+        text: 'Please enter a valid email address'
+      });
+      return;
     }
 
     setLoading(true);
+    setMessage(null);
+
     try {
       await onSave(formData);
-      handleClose();
-    } catch (error) {
+
+      setMessage({
+        type: 'success',
+        text: 'User added to organization successfully!'
+      });
+
+      // Close modal after a brief delay to show success message
+      setTimeout(() => {
+        handleClose();
+      }, 1500);
+    } catch (error: any) {
       console.error('Error adding user to organization:', error);
+      setMessage({
+        type: 'error',
+        text: error?.message || 'Failed to add user to organization'
+      });
     } finally {
       setLoading(false);
     }
   };
 
   const handleClose = () => {
-    // Reset form when closing
     setFormData(initialFormData);
+    setMessage(null);
     onClose();
   };
 
@@ -76,6 +116,7 @@ export default function AddUserModal({
           <button
             onClick={handleClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
+            disabled={loading}
           >
             <CloseOutlined className="text-lg" />
           </button>
@@ -83,6 +124,15 @@ export default function AddUserModal({
 
         {/* Modal Content */}
         <div className="p-6">
+          {/* Message display */}
+          {message && (
+            <InlineMessage
+              type={message.type}
+              message={message.text}
+              onClose={() => setMessage(null)}
+            />
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
             <MainCard className="p-4" border={true}>
               <div className="space-y-4">
@@ -95,6 +145,7 @@ export default function AddUserModal({
                   fullWidth
                   placeholder="Enter user's email address"
                   required
+                  disabled={loading}
                 />
 
                 <div className="space-y-2">
@@ -105,7 +156,8 @@ export default function AddUserModal({
                     name="role"
                     value={formData.role}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+                    disabled={loading}
                   >
                     {USER_ROLE_TYPES.map((role) => (
                       <option key={role.value} value={role.value}>

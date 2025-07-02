@@ -2,7 +2,6 @@
 
 import { useRef, useState, useCallback, useMemo, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ToastContainer } from "react-toastify";
 import { House } from "lucide-react";
 
 import { HeaderItem } from "@/types/header-menu";
@@ -116,6 +115,8 @@ const Header: React.FC = () => {
   const forgotPasswordRef = useRef<HTMLDivElement>(null);
   const resetPasswordRef = useRef<HTMLDivElement>(null);
 
+  const [updatingActiveOrg, setUpdatingActiveOrg] = useState(false);
+
   // Close org switcher when account dropdown closes
   useEffect(() => {
     if (!accountNavbarOpen) {
@@ -133,17 +134,17 @@ const Header: React.FC = () => {
         throw new Error("Organization not found");
       }
 
+      setUpdatingActiveOrg(true);
       // Call the API with the numeric org_id
       await updateUserActiveOrg({ org_id: Number(organization.id), user_id: Number(user?.id || 0) });
+      setUpdatingActiveOrg(false);
 
       // Update local state with the result
       localStorage.setItem("active-org", JSON.stringify(organization));
+      setShowOrgSwitcher(false); // Go back to main view after selection
 
     } catch (error) {
       console.error('Failed to update active organization:', error);
-      // Handle error (show toast, etc.)
-      // You might want to add a toast notification here:
-      // toast.error('Failed to update active organization');
     }
   }, [availableOrganizations]);
 
@@ -302,6 +303,7 @@ const Header: React.FC = () => {
                   user={user ?? undefined}
                   activeOrganization={activeOrganization}
                   availableOrganizations={availableOrganizations}
+                  updatingActiveOrg={updatingActiveOrg}
                   handleOrganizationSelect={handleOrganizationSelect}
                   showOrgSwitcher={showOrgSwitcher}
                   setShowOrgSwitcher={setShowOrgSwitcher}
@@ -334,6 +336,7 @@ const Header: React.FC = () => {
           user={user ?? undefined}
           activeOrganization={activeOrganization}
           availableOrganizations={availableOrganizations}
+          updatingActiveOrg={updatingActiveOrg}
           handleOrganizationSelect={handleOrganizationSelect}
           showOrgSwitcher={showOrgSwitcher}
           setShowOrgSwitcher={setShowOrgSwitcher}
@@ -373,10 +376,6 @@ const Header: React.FC = () => {
             email={modalState.resetPasswordData.email}
           />
         </Modal>
-
-        {!pageDetection.isAccountSettings && !pageDetection.isSavedSites && (
-          <ToastContainer position="bottom-right" autoClose={5000} limit={3} />
-        )}
       </header>
     </AuthModalEventHandler>
   );

@@ -10,7 +10,9 @@ const UpdateUserDataSchema = Yup.object().shape({
   user_id: Yup.string().required(),
   email: Yup.string().required(),
   name: Yup.string().required(),
-
+  company_name: Yup.string().optional(),
+  date_of_birth: Yup.string()
+    .optional(),
   phone_primary: Yup.string(),
   address_line1: Yup.string(),
   address_line2: Yup.string(),
@@ -19,7 +21,6 @@ const UpdateUserDataSchema = Yup.object().shape({
   postal_code: Yup.string(),
   country: Yup.string(),
 });
-
 
 export const getUserProfile = async (data: GetUserData) => {
   try {

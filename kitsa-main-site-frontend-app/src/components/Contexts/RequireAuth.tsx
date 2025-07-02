@@ -27,8 +27,6 @@ const RequireAuth = ({ children }: RequireAuthProps) => {
     const isUserAuthenticated = status === "authenticated" || isAuthenticated;
 
     if (!isUserAuthenticated) {
-      console.log("RequireAuth: User not authenticated, opening sign-in modal");
-
       // Store the current path for redirect after login
       const currentPath = pathname || '/';
       const encodedRedirect = encodeURIComponent(currentPath);
@@ -38,8 +36,6 @@ const RequireAuth = ({ children }: RequireAuthProps) => {
 
       // Redirect to sign-in page with the redirect parameter
       router.push(`/?redirect=${encodedRedirect}`);
-    } else {
-      console.log("RequireAuth: User is authenticated");
     }
 
     setIsChecking(false);

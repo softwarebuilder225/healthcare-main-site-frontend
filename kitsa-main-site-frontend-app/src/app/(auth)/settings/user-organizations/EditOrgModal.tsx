@@ -1,3 +1,8 @@
+
+// ==================================================
+// Updated EditOrganizationModal.tsx - Complete with inline messaging
+// ==================================================
+
 import React, { useEffect, useState } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 
@@ -7,6 +12,7 @@ import TextField from "@/components/ui/TextField";
 import { useAuth } from "@/components/Contexts/AuthContext";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 
 // Edit Modal Component
 export default function EditOrganizationModal({
@@ -39,6 +45,10 @@ export default function EditOrganizationModal({
     org_uq_id: ""
   });
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<{
+    type: 'success' | 'error' | 'info';
+    text: string;
+  } | null>(null);
 
   // Populate form when organization changes
   useEffect(() => {
@@ -59,24 +69,75 @@ export default function EditOrganizationModal({
         org_uq_id: organization.org_uq_id || "",
         user_id: user?.id || ""
       });
+      setMessage(null); // Clear any previous messages
     }
-  }, [organization]);
+  }, [organization, user?.id]);
+
+  // Auto-dismiss success messages
+  useEffect(() => {
+    if (message?.type === 'success') {
+      const timer = setTimeout(() => {
+        setMessage(null);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [message]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    // Clear any existing messages when user starts typing
+    if (message) setMessage(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Basic validation
+    if (!formData.name.trim()) {
+      setMessage({
+        type: 'error',
+        text: 'Organization name is required'
+      });
+      return;
+    }
+
+    if (!formData.org_type) {
+      setMessage({
+        type: 'error',
+        text: 'Organization type is required'
+      });
+      return;
+    }
+
     setLoading(true);
+    setMessage(null);
+    
     try {
       await onSave(formData);
-      onClose();
-    } catch (error) {
+      
+      setMessage({
+        type: 'success',
+        text: 'Organization updated successfully!'
+      });
+      
+      // Close modal after a brief delay to show success message
+      setTimeout(() => {
+        onClose();
+      }, 1500);
+    } catch (error: any) {
       console.error("Error saving organization:", error);
+      setMessage({
+        type: 'error',
+        text: error?.message || 'Failed to update organization'
+      });
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleClose = () => {
+    setMessage(null);
+    onClose();
   };
 
   if (!isOpen) return null;
@@ -88,8 +149,9 @@ export default function EditOrganizationModal({
         <div className="flex items-center justify-between p-6 border-b">
           <h2 className="text-xl font-semibold">Edit Organization</h2>
           <button
-            onClick={onClose}
+            onClick={handleClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
+            disabled={loading}
           >
             <CloseOutlined className="text-lg" />
           </button>
@@ -97,6 +159,15 @@ export default function EditOrganizationModal({
 
         {/* Modal Content */}
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+          {/* Message display */}
+          {message && (
+            <InlineMessage
+              type={message.type}
+              message={message.text}
+              onClose={() => setMessage(null)}
+            />
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Organization Information */}
             <MainCard className="p-6" border={true}>
@@ -111,6 +182,8 @@ export default function EditOrganizationModal({
                     onChange={handleChange}
                     fullWidth
                     required
+                    disabled={loading}
+                    placeholder="Enter organization name"
                   />
                 </div>
 
@@ -120,18 +193,21 @@ export default function EditOrganizationModal({
                   value={formData.website}
                   onChange={handleChange}
                   fullWidth
+                  disabled={loading}
+                  placeholder="https://example.com"
                 />
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Organization Type
+                    Organization Type <span className="text-red-500">*</span>
                   </label>
                   <select
                     name="org_type"
                     value={formData.org_type}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
                     required={true}
+                    disabled={loading}
                   >
                     <option value="">Select Type</option>
                     {ORGANIZATION_TYPES.map((type) => (
@@ -148,6 +224,8 @@ export default function EditOrganizationModal({
                   value={formData.phone}
                   onChange={handleChange}
                   fullWidth
+                  disabled={loading}
+                  placeholder="Enter phone number"
                 />
 
                 <TextField
@@ -157,6 +235,8 @@ export default function EditOrganizationModal({
                   onChange={handleChange}
                   fullWidth
                   type="email"
+                  disabled={loading}
+                  placeholder="contact@organization.com"
                 />
 
                 <div className="col-span-2">
@@ -166,6 +246,8 @@ export default function EditOrganizationModal({
                     value={formData.description}
                     onChange={handleChange}
                     fullWidth
+                    disabled={loading}
+                    placeholder="Brief description of the organization"
                   />
                 </div>
               </div>
@@ -183,6 +265,8 @@ export default function EditOrganizationModal({
                     value={formData.address1}
                     onChange={handleChange}
                     fullWidth
+                    disabled={loading}
+                    placeholder="Street address, P.O. box, company name"
                   />
                 </div>
 
@@ -193,6 +277,8 @@ export default function EditOrganizationModal({
                     value={formData.address2}
                     onChange={handleChange}
                     fullWidth
+                    disabled={loading}
+                    placeholder="Apartment, suite, unit, building, floor, etc."
                   />
                 </div>
 
@@ -202,6 +288,8 @@ export default function EditOrganizationModal({
                   value={formData.city}
                   onChange={handleChange}
                   fullWidth
+                  disabled={loading}
+                  placeholder="City"
                 />
 
                 <TextField
@@ -210,6 +298,8 @@ export default function EditOrganizationModal({
                   value={formData.state}
                   onChange={handleChange}
                   fullWidth
+                  disabled={loading}
+                  placeholder="State or Province"
                 />
 
                 <TextField
@@ -218,6 +308,8 @@ export default function EditOrganizationModal({
                   value={formData.postal_code}
                   onChange={handleChange}
                   fullWidth
+                  disabled={loading}
+                  placeholder="ZIP or Postal Code"
                 />
 
                 <TextField
@@ -226,6 +318,8 @@ export default function EditOrganizationModal({
                   value={formData.country}
                   onChange={handleChange}
                   fullWidth
+                  disabled={loading}
+                  placeholder="Country"
                 />
               </div>
             </MainCard>
@@ -238,7 +332,7 @@ export default function EditOrganizationModal({
             title="Cancel"
             variant="tertiary"
             size="large"
-            onClick={onClose}
+            onClick={handleClose}
             disabled={loading}
           />
           <Button

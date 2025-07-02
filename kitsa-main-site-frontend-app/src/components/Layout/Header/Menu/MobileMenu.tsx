@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { X, ChevronRight, Check } from 'lucide-react';
+import { X, ChevronRight, Check, LoaderCircle } from 'lucide-react';
 import Image from "next/image";
 import Link from "next/link";
 import { headerMenuData, kitsaMenuData } from "./menuData";
@@ -21,6 +21,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
   user,
   activeOrganization,
   availableOrganizations,
+  updatingActiveOrg,
   handleOrganizationSelect,
   showOrgSwitcher,
   setShowOrgSwitcher
@@ -90,6 +91,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                     key={org.id}
                     className="flex items-center w-full p-3 text-left hover:bg-gray-50 rounded-lg transition-colors border border-gray-100"
                     onClick={() => handleOrganizationClick(org.org_uq_id)}
+                    disabled={updatingActiveOrg && activeOrganization?.id === org.id}
                   >
                     <div className="flex items-center gap-3 w-full">
                       <div className="relative flex-shrink-0">
@@ -98,7 +100,13 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                             <Check className="w-4 h-4 text-white" />
                           </div>
                         ) : (
-                          <div className="w-6 h-6 rounded-full border-2 border-gray-300"></div>
+                          <>
+                            {updatingActiveOrg ? (
+                              <LoaderCircle size={20} className="border-blue-500 animate-spin" />
+                            ) : (
+                              <div className="w-6 h-6 rounded-full border-2 border-gray-300"></div>
+                            )}
+                          </>
                         )}
                       </div>
                       <div className="min-w-0 flex-1">

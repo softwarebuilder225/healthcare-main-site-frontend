@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, FormEvent, ChangeEvent } from "react";
-import { toast } from "react-toastify";
+import { Eye, EyeOff } from 'lucide-react';
 import Logo from "@/components/Layout/Header/Logo";
 import Loader from "@/components/Common/Loader";
 import SocialSignUp from "../SocialSignUp";
@@ -10,6 +10,7 @@ import { SignUpFormData, SignUpFormErrors } from "@/types/auth";
 
 const SignUp = () => {
   const [loading, setLoading] = useState<boolean>(false);
+  const [showPassword, setShowPassword] = useState<boolean>(false);
   const [formData, setFormData] = useState<SignUpFormData>({
     name: "",
     email: "",
@@ -22,12 +23,43 @@ const SignUp = () => {
     password: false,
     userType: false,
   });
+  const [message, setMessage] = useState<string>("");
+  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+
+  // Name validation regex - matches the backend validation
+  const nameRegex = /^[a-zA-ZÀ-ÿĀ-žА-я\u4e00-\u9fff\s\-'\.]+$/;
+
+  const validateName = (name: string): boolean => {
+    if (!name.trim()) return false;
+    if (name.length < 2 || name.length > 50) return false;
+    if (!nameRegex.test(name)) return false;
+    if (name.trim() !== name) return false; // No leading/trailing spaces
+    if (/\s{2,}/.test(name)) return false; // No multiple consecutive spaces
+    return true;
+  };
+
+  const validateEmail = (email: string): boolean => {
+    if (!email.trim()) return false;
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return emailRegex.test(email) && email.length <= 254;
+  };
+
+  const validatePassword = (password: string): boolean => {
+    if (!password || password.length < 8 || password.length > 128) return false;
+
+    // Check for at least one uppercase, lowercase, and number
+    const hasUppercase = /[A-Z]/.test(password);
+    const hasLowercase = /[a-z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+
+    return hasUppercase && hasLowercase && hasNumber;
+  };
 
   const validateForm = (): boolean => {
     const newErrors: SignUpFormErrors = {
-      name: !formData.name.trim(),
-      email: !formData.email.trim(),
-      password: !formData.password.trim() || formData.password.length < 6,
+      name: !validateName(formData.name),
+      email: !validateEmail(formData.email),
+      password: !validatePassword(formData.password),
       userType: !formData.userType,
     };
 
@@ -40,12 +72,63 @@ const SignUp = () => {
     );
   };
 
+  const getNameErrorMessage = (): string => {
+    const name = formData.name;
+    if (!name.trim()) return "Name is required";
+    if (name.length < 2) return "Name must be at least 2 characters";
+    if (name.length > 50) return "Name must not exceed 50 characters";
+    if (!nameRegex.test(name)) return "Name can only contain letters, spaces, hyphens, apostrophes, and periods";
+    if (name.trim() !== name) return "Name cannot start or end with spaces";
+    if (/\s{2,}/.test(name)) return "Name cannot contain multiple consecutive spaces";
+    return "";
+  };
+
+  const getEmailErrorMessage = (): string => {
+    const email = formData.email;
+    if (!email.trim()) return "Email is required";
+    if (email.length > 254) return "Email must not exceed 254 characters";
+    return "Please enter a valid email address";
+  };
+
+  const getPasswordErrorMessage = (): string => {
+    const password = formData.password;
+    if (!password) return "Password is required";
+    if (password.length < 8) return "Password must be at least 8 characters";
+    if (password.length > 128) return "Password must not exceed 128 characters";
+
+    const hasUppercase = /[A-Z]/.test(password);
+    const hasLowercase = /[a-z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+
+    if (!hasUppercase || !hasLowercase || !hasNumber) {
+      return "Password must contain at least one uppercase letter, one lowercase letter, and one number";
+    }
+
+    return "";
+  };
+
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+
+    // For name field, prevent invalid characters during typing
+    if (name === 'name') {
+      // Allow typing but validate later
+      setFormData((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
+    } else if (name === 'email') {
+      // Convert email to lowercase
+      setFormData((prev) => ({
+        ...prev,
+        [name]: value.toLowerCase(),
+      }));
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
+    }
 
     // Clear error for this field if it exists
     if (errors[name as keyof SignUpFormErrors]) {
@@ -54,28 +137,25 @@ const SignUp = () => {
         [name]: false,
       }));
     }
+
+    // Clear any existing messages when user starts typing
+    if (message) {
+      setMessage("");
+      setMessageType("");
+    }
   };
-
-  // const selectUserType = (userType: SignUpFormData["userType"]) => {
-  //   setFormData((prev) => ({
-  //     ...prev,
-  //     userType,
-  //   }));
-
-  //   if (errors.userType) {
-  //     setErrors((prev) => ({
-  //       ...prev,
-  //       userType: false,
-  //     }));
-  //   }
-  // };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    // Clear any existing messages
+    setMessage("");
+    setMessageType("");
+
     // Validate the form
     if (!validateForm()) {
-      toast.error("Please fill in all required fields correctly");
+      setMessage("Please correct the errors below and try again.");
+      setMessageType('error');
       return;
     }
 
@@ -84,8 +164,8 @@ const SignUp = () => {
     try {
       // Transform the data to match the expected backend format
       const registerFormData = {
-        name: formData.name,
-        email: formData.email,
+        name: formData.name.trim(),
+        email: formData.email.toLowerCase().trim(),
         password: formData.password,
         userType: formData.userType,
       };
@@ -93,31 +173,70 @@ const SignUp = () => {
       const response = await register(registerFormData);
 
       if (!response.success) {
-        toast.error(response.message || "Registration failed");
+        const errorMessage = response.error || response.message || "Registration failed. Please try again.";
+        setMessage(errorMessage);
+        setMessageType('error');
         return;
       }
 
-      toast.info(response.message ||
-        "Successfully registered! Please verify your email address."
-      );
+      // Success case
+      setMessage(response.message || "Account created successfully! Redirecting to sign in...");
+      setMessageType('success');
 
-      // Close SignUp modal and open SignIn modal
-      if (typeof window !== "undefined") {
-        const event = new CustomEvent("openSignInModal", {
-          detail: { closeSignUp: true },
-        });
-        window.dispatchEvent(event);
-      }
+      // Close SignUp modal and open SignIn modal after a short delay
+      setTimeout(() => {
+        if (typeof window !== "undefined") {
+          const event = new CustomEvent("openSignInModal", {
+            detail: { closeSignUp: true },
+          });
+          window.dispatchEvent(event);
+        }
+      }, 1500);
+
     } catch (err) {
-      console.error("Registration error:", err);
-      toast.error(
-        err instanceof Error
-          ? err.message
-          : "Registration failed. Please try again."
-      );
+      // Handle specific validation errors from backend
+      if (err instanceof Error) {
+        let errorMessage = "Registration failed. Please try again.";
+
+        // Handle specific error messages
+        if (err.message.toLowerCase().includes('email')) {
+          errorMessage = "This email address is already registered. Please use a different email or sign in.";
+          setErrors(prev => ({ ...prev, email: true }));
+        } else if (err.message.toLowerCase().includes('network')) {
+          errorMessage = "Network error. Please check your connection and try again.";
+        } else if (err.message.toLowerCase().includes('validation')) {
+          errorMessage = "Please check your information and try again.";
+        } else if (err.message) {
+          errorMessage = err.message;
+        }
+
+        setMessage(errorMessage);
+        setMessageType('error');
+      } else {
+        setMessage("An unexpected error occurred. Please try again.");
+        setMessageType('error');
+      }
     } finally {
       setLoading(false);
     }
+  };
+
+  // Render message
+  const renderMessage = () => {
+    if (!message) return null;
+
+    const messageClasses = {
+      success: "bg-green-50 border-green-200 text-green-800",
+      error: "bg-red-50 border-red-200 text-red-800",
+      info: "bg-blue-50 border-blue-200 text-blue-800",
+      "": "" // Add empty string case
+    };
+
+    return (
+      <div className={`mb-4 p-3 rounded-md border text-sm ${messageClasses[messageType]}`}>
+        {message}
+      </div>
+    );
   };
 
   return (
@@ -126,134 +245,15 @@ const SignUp = () => {
         <Logo />
       </div>
 
+      {/* Display message */}
+      {renderMessage()}
+
       <form onSubmit={handleSubmit}>
-        {/* User Type Selection */}
-        {/* <div className="mb-6">
-          <div className="grid grid-cols-3 gap-2">
-            <div
-              className={`flex flex-col items-center justify-center p-4 rounded-lg cursor-pointer border ${
-                formData.userType === "patient"
-                  ? "border-primary bg-primary bg-opacity-5"
-                  : "border-dark_border border-opacity-60"
-              }`}
-              onClick={() => selectUserType("patient")}
-            >
-              <div className="w-8 h-8 mb-2 flex items-center justify-center">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  className={`w-6 h-6 ${
-                    formData.userType === "patient"
-                      ? "text-primary"
-                      : "text-gray-500"
-                  }`}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zm-4 7a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                  />
-                </svg>
-              </div>
-              <span
-                className={`text-sm font-medium ${
-                  formData.userType === "patient" ? "text-primary" : "text-mid"
-                }`}
-              >
-                Patient
-              </span>
-            </div>
-
-            <div
-              className={`flex flex-col items-center justify-center p-4 rounded-lg cursor-pointer border ${
-                formData.userType === "site-staff"
-                  ? "border-primary bg-primary bg-opacity-5"
-                  : "border-dark_border border-opacity-60"
-              }`}
-              onClick={() => selectUserType("site-staff")}
-            >
-              <div className="w-8 h-8 mb-2 flex items-center justify-center">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  className={`w-6 h-6 ${
-                    formData.userType === "site-staff"
-                      ? "text-primary"
-                      : "text-gray-500"
-                  }`}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                  />
-                </svg>
-              </div>
-              <span
-                className={`text-sm font-medium ${
-                  formData.userType === "site-staff"
-                    ? "text-primary"
-                    : "text-mid"
-                }`}
-              >
-                Site Staff
-              </span>
-            </div>
-
-            <div
-              className={`flex flex-col items-center justify-center p-4 rounded-lg cursor-pointer border ${
-                formData.userType === "sponsor-cro"
-                  ? "border-primary bg-primary bg-opacity-5"
-                  : "border-dark_border border-opacity-60"
-              }`}
-              onClick={() => selectUserType("sponsor-cro")}
-            >
-              <div className="w-8 h-8 mb-2 flex items-center justify-center">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  className={`w-6 h-6 ${
-                    formData.userType === "sponsor-cro"
-                      ? "text-primary"
-                      : "text-gray-500"
-                  }`}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"
-                  />
-                </svg>
-              </div>
-              <span
-                className={`text-sm font-medium ${
-                  formData.userType === "sponsor-cro"
-                    ? "text-primary"
-                    : "text-mid"
-                }`}
-              >
-                Sponsor/CRO
-              </span>
-            </div>
-          </div>
-          {errors.userType && (
-            <p className="text-red-500 text-sm mt-1">
-              Please select a user type
-            </p>
-          )}
-        </div> */}
-
-        {/* Social Sign Up buttons - moved outside the form to prevent validation */}
-        <SocialSignUp />
+        {/* Social Sign Up buttons */}
+        <SocialSignUp onMessage={(msg, type) => {
+          setMessage(msg);
+          setMessageType(type);
+        }} />
 
         <span className="z-1 relative my-8 block text-center before:content-[''] before:absolute before:h-px before:w-40% before:bg-dark_border before:bg-opacity-60 before:left-0 before:top-3 after:content-[''] after:absolute after:h-px after:w-40% after:bg-dark_border after:bg-opacity-60 after:top-3 after:right-0">
           <span className="text-body-secondary relative z-10 inline-block px-3 text-base text-mid">
@@ -261,16 +261,22 @@ const SignUp = () => {
           </span>
         </span>
 
-        {/* Single Name Field */}
+        {/* Name Field */}
         <div className="mb-[22px]">
           <input
             type="text"
-            placeholder="Name"
+            placeholder="Full Name"
             name="name"
             value={formData.name}
             onChange={handleChange}
-            className={`w-full rounded-md border border-dark_border border-opacity-60 border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
+            className={`w-full rounded-md border ${errors.name
+              ? "border-red-500"
+              : "border-dark_border border-opacity-60"
+              } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
           />
+          {errors.name && (
+            <p className="text-red-500 text-sm mt-1">{getNameErrorMessage()}</p>
+          )}
         </div>
 
         {/* Email Field */}
@@ -287,31 +293,49 @@ const SignUp = () => {
               } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
           />
           {errors.email && (
-            <p className="text-red-500 text-sm mt-1">Valid email is required</p>
+            <p className="text-red-500 text-sm mt-1">{getEmailErrorMessage()}</p>
           )}
         </div>
 
         {/* Password Field */}
         <div className="mb-[22px]">
-          <input
-            type="password"
-            placeholder="Password"
-            name="password"
-            value={formData.password}
-            onChange={handleChange}
-            className={`w-full rounded-md border ${errors.password
-              ? "border-red-500"
-              : "border-dark_border border-opacity-60"
-              } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
-          />
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="Password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              className={`w-full rounded-md border ${errors.password
+                ? "border-red-500"
+                : "border-dark_border border-opacity-60"
+                } border-solid bg-transparent px-5 py-3 pr-12 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none focus:text-gray-700 transition-colors"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? (
+                // Eye Slash Icon (hide password)
+                <EyeOff size={20} />
+              ) : (
+                // Eye Icon (show password)
+                <Eye size={20} />
+              )}
+            </button>
+          </div>
           {errors.password && (
-            <p className="text-red-500 text-sm mt-1">
-              Password must be at least 6 characters
-            </p>
+            <p className="text-red-500 text-sm mt-1">{getPasswordErrorMessage()}</p>
           )}
+          {/* Password requirements hint */}
+          <p className="text-gray-500 text-xs mt-1">
+            Password must be 8+ characters with uppercase, lowercase, and number
+          </p>
         </div>
 
-        {/* Submit Button with CustomButton styling */}
+        {/* Submit Button */}
         <div className="mb-9">
           <button
             type="submit"
@@ -325,7 +349,7 @@ const SignUp = () => {
       </form>
 
       <p className="text-body-secondary mb-4 text-mid text-base">
-        By creating an account you are agree with our{" "}
+        By creating an account you agree with our{" "}
         <a
           href="/terms-and-conditions"
           className="text-brand hover:underline"

@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { toast } from "react-toastify";
 import { verifyEmail } from "@/app/api/auth/verify-email";
 
 export default function VerifyEmailPage() {
@@ -26,7 +25,6 @@ export default function VerifyEmailPage() {
         const token = decodeURIComponent(searchParams.get("token") || "");
 
         if (!email || !token) {
-          toast.error("Invalid verification link");
           router.push("/");
           return;
         }
@@ -34,7 +32,6 @@ export default function VerifyEmailPage() {
         const response = await verifyEmail({ email, token });
 
         if (response.success) {
-          toast.success(response.message || "Email verified successfully, You can login");
           router.push("/");
 
           // Set a timeout to trigger the sign-in modal after navigation
@@ -46,12 +43,10 @@ export default function VerifyEmailPage() {
             }
           }, 500); // Give the router a moment to complete
         } else {
-          toast.error(response.message || "Failed to verify email");
           router.push("/");
         }
       } catch (error) {
         console.error("Verification error:", error);
-        toast.error("An error occurred during verification");
         router.push("/");
       } finally {
         setIsVerifying(false);
