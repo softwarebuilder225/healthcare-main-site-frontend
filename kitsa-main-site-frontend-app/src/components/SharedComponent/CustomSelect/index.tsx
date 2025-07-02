@@ -32,7 +32,7 @@ const Select: React.FC<SelectProps> = ({ styles, ...otherProps }) => {
     placeholder: (provided: any, state: any) => ({
       ...provided,
       color: "#8FA0C1",
-      fontWeight: 500,
+      fontWeight: 400,
     }),
   };
 
