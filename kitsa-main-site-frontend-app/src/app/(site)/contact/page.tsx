@@ -382,7 +382,7 @@ const Contact = () => {
   };
 
   return (
-    <section className="relative pb-0">
+    <section className="relative pb-0 pt-14">
       <div className="container mx-auto lg:max-w-screen-lg md:max-w-screen-md mt-10 mb-10 px-4">
         <div className="text-center mb-10">
           <h2 className="text-h2 font-bold text-[#030405] dark:text-white lg:max-w-60% mx-auto hidden sm:block">

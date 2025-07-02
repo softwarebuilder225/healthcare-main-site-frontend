@@ -287,7 +287,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
               <X size={14} color="#4B679F" />
             </button>
           )}
-          <Search size={16} color="#4B679F" />
+          <Search size={20} color="#4B679F" className="mr-4" />
         </div>
       </div>
 
