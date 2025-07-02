@@ -47,7 +47,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
 
   const getLabelColor = (): string => {
     if (disabled) return "text-secondary-400";
-    if (error) return "text-error";
+    if (error) return "text-[#be123c]";
     if (isFocused) return "text-secondary-500";
     return "text-secondary-500";
   };
@@ -93,7 +93,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
             }}
           >
             {!isFocused && !value ? placeholder : label}
-            {required && <span className="text-error ml-1">*</span>}
+            {required && <span className="text-[#be123c] ml-1">*</span>}
           </span>
 
           {/* Input field */}
@@ -124,7 +124,7 @@ const CustomInput: React.FC<CustomInputProps> = ({
       {helperText && (
         <div
           className={`text-caption h-4 mt-1 px-3 transition-colors duration-300 ${
-            error ? "text-error" : "text-secondary-500"
+            error ? "text-[#be123c]" : "text-secondary-500"
           }`}
         >
           {helperText}

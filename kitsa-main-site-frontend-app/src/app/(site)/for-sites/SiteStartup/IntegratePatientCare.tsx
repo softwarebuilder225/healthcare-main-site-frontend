@@ -37,19 +37,19 @@ const IntegratePatientCare = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 my-10 lg:space-x-2">
             {/* Order changed for responsive layout - content first on mobile */}
             <div className="lg:col-span-6 flex flex-col justify-center order-1 lg:order-2 p-6">
-              <h3 className="text-h3 font-semibold text-high dark:text-white leading-tight lg:leading-tight hidden sm:block">
-                <span className="text-brand">Integrate</span> Clinical Trial
+              <h3 className="text-h3 font-semibold text-[#030405] dark:text-white leading-tight lg:leading-tight hidden sm:block">
+                <span className="text-[#0057c2]">Integrate</span> Clinical Trial
                 Patient Care
               </h3>
-              <h4 className="text-h4 font-semibold text-high dark:text-white text-center leading-tight lg:leading-tight block sm:hidden">
-                <span className="text-brand">Integrate</span> Clinical Trial
+              <h4 className="text-h4 font-semibold text-[#030405] dark:text-white text-center leading-tight lg:leading-tight block sm:hidden">
+                <span className="text-[#0057c2]">Integrate</span> Clinical Trial
                 Patient Care
               </h4>
-              <p className="text-body-lg font-normal text-low dark:text-gray-300 mt-4 hidden sm:block">
+              <p className="text-body-lg font-normal text-[#525866] dark:text-gray-300 mt-4 hidden sm:block">
                 ARK Clinical Trials by Adaptive Research and Kitsa is designed
                 to simplify and enhance your clinical trial capabilities.
               </p>
-              <p className="text-body font-normal text-low dark:text-gray-300 mt-4 text-center block sm:hidden">
+              <p className="text-body font-normal text-[#525866] dark:text-gray-300 mt-4 text-center block sm:hidden">
                 ARK Clinical Trials by Adaptive Research and Kitsa is designed
                 to simplify and enhance your clinical trial capabilities.
               </p>
@@ -126,7 +126,7 @@ const IntegratePatientCare = () => {
                             : "rgb(240, 242, 245)",
                       }}
                     >
-                      <p className="text-base text-high">{card.text}</p>
+                      <p className="text-base text-[#030405]">{card.text}</p>
                     </div>
                   </div>
                 ))}

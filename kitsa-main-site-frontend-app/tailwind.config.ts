@@ -10,7 +10,9 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        inter: ["var(--font-inter)"],
+        inter: ["var(--font-inter)", "Helvetica", "sans-serif"],
+        roboto: ["var(--font-roboto)", "Helvetica", "sans-serif"],
+        sans: ["var(--font-inter)", "Helvetica", "sans-serif"], // Default font
       },
       colors: {
         primary: {
@@ -41,9 +43,14 @@ const config: Config = {
           900: "#111111",
         },
         tertiary: "#E2E2E2",
-        brand: {
-          DEFAULT: "#3395FF",
-          subtle: "#F0F7FF",
+        website: {
+          100: "#133882",
+          200: "#16C0A5",
+          300: "#17AD95",
+          400: "#4B679F",
+          500: "#8FA0C1",
+          600: "#DDDDDD",
+          700: "#0057C2",
         },
         success: {
           DEFAULT: "#00C853",
@@ -99,26 +106,6 @@ const config: Config = {
           200: "#454545",
           300: "#262626",
           400: "#1E293B",
-        },
-        text: {
-          primary: "#111111",
-          secondary: "#3E3E3E",
-          tertiary: "#717171",
-          disabled: "#A0A0A0",
-          brand: "#006FE7",
-          brand1: "#133882",
-          brand2: "#4B679F",
-          success: "#008A05",
-          warning: "#C28100",
-          error: "#BE123C",
-          high: "#030405",
-          "high-light": "#1A1D2A",
-          mid: "#2B303B",
-          "mid-light": "#4F4F4F",
-          low: "#525866",
-          "dark-gray": "#212121",
-          "mid-gray": "#757575",
-          "light-gray": "#9E9E9E",
         },
       },
       spacing: {

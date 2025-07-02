@@ -15,11 +15,12 @@ const MainHero = () => {
       <div
         className="absolute left-0 top-0 w-40 sm:w-56 md:w-72 lg:w-96 h-full opacity-40 pointer-events-none" // Increased opacity from 20 to 40 and made wider
         style={{
-          backgroundImage: "url('/images/Landing/landing-bg-animation-left.gif')",
+          backgroundImage:
+            "url('/images/Landing/landing-bg-animation-left.gif')",
           backgroundSize: "cover", // Changed from contain to cover for larger appearance
           backgroundRepeat: "no-repeat",
           backgroundPosition: "left center",
-          zIndex: 1
+          zIndex: 1,
         }}
       />
 
@@ -27,11 +28,12 @@ const MainHero = () => {
       <div
         className="absolute right-0 top-0 w-40 sm:w-56 md:w-72 lg:w-96 h-full opacity-40 pointer-events-none" // Increased opacity from 20 to 40 and made wider
         style={{
-          backgroundImage: "url('/images/Landing/landing-bg-animation-right.gif')",
+          backgroundImage:
+            "url('/images/Landing/landing-bg-animation-right.gif')",
           backgroundSize: "cover", // Changed from contain to cover for larger appearance
           backgroundRepeat: "no-repeat",
           backgroundPosition: "right center",
-          zIndex: 1
+          zIndex: 1,
         }}
       />
 
@@ -43,21 +45,19 @@ const MainHero = () => {
             style={{ padding: "5.82% 0" }}
           >
             {/* Updated these heading classes to center text */}
-            <h2 className="text-h2 font-bold text-primary dark:text-white text-center hidden sm:block">
-              Find the <span className="text-brand">best sites</span> for your
-              Clinical Trials
+            <h2 className="text-h2 font-medium text-website-100 dark:text-white text-center hidden sm:block">
+              Find the best sites for your Clinical Trials
             </h2>
-            <h3 className="text-28 font-semibold text-primary dark:text-white text-center mb-5 block sm:hidden">
-              Find the <span className="text-brand">best sites</span> for your
-              Clinical Trials
+            <h3 className="text-28 font-medium text-website-100 dark:text-white text-center mb-5 block sm:hidden">
+              Find the best sites for your Clinical Trials
             </h3>
             {/* Updated these paragraph classes to center text */}
-            <p className="text-body font-normal text-primary dark:text-white/50 mt-4 text-center hidden sm:block">
+            <p className="text-body font-normal text-website-400 dark:text-white/50 mt-4 text-center hidden sm:block">
               Streamline site selection with our comprehensive database of trial
               sites, featuring demographics, performance metrics, and AI-powered
               matching.
             </p>
-            <p className="text-body-sm font-normal text-primary dark:text-white/50 text-center block sm:hidden">
+            <p className="text-body-sm font-normal text-website-400 dark:text-white/50 text-center block sm:hidden">
               Streamline site selection with our comprehensive database of trial
               sites, featuring demographics, performance metrics, and AI-powered
               matching.
@@ -72,17 +72,18 @@ const MainHero = () => {
             >
               <GeocoderSearchbox
                 className="w-full"
-                placeholder="Search for address, city, or Zip Code"
+                placeholder="Search by address, city, or Zip Code"
                 style={{
                   height: 58,
                   borderRadius: 32,
                   paddingRight: 12,
                   paddingLeft: 24,
                   gap: 12,
-                  fontSize: 18,
+                  fontSize: 16,
                   position: "relative", // Ensure positioning context
                   zIndex: 10, // Add inline z-index as backup
-                }} />
+                }}
+              />
             </div>
           </div>
         </div>

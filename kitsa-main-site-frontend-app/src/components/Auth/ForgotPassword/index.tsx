@@ -9,14 +9,16 @@ const ForgotPassword: React.FC = () => {
   const [email, setEmail] = useState<string>("");
   const [loader, setLoader] = useState<boolean>(false);
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
 
     if (!email) {
       setMessage("Please enter your email address.");
-      setMessageType('error');
+      setMessageType("error");
       return;
     }
 
@@ -32,8 +34,10 @@ const ForgotPassword: React.FC = () => {
       }
 
       if (response.success && response.token) {
-        setMessage(response.message || "Password reset link has been sent to your email");
-        setMessageType('success');
+        setMessage(
+          response.message || "Password reset link has been sent to your email"
+        );
+        setMessageType("success");
 
         // Close the forgot password modal
         if (typeof window !== "undefined") {
@@ -44,19 +48,22 @@ const ForgotPassword: React.FC = () => {
           const openResetEvent = new CustomEvent("openResetPasswordModal", {
             detail: {
               token: response.token,
-              email: email
+              email: email,
             },
           });
           window.dispatchEvent(openResetEvent);
         }
       } else {
         setMessage(response.message || "Failed to send reset password link");
-        setMessageType('info');
+        setMessageType("info");
       }
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to send reset password link";
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : "Failed to send reset password link";
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     } finally {
       setLoader(false);
     }
@@ -80,11 +87,13 @@ const ForgotPassword: React.FC = () => {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
       info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "" // Add empty string case
+      "": "", // Add empty string case
     };
 
     return (
-      <div className={`mb-4 p-3 rounded-md border text-sm ${messageClasses[messageType]}`}>
+      <div
+        className={`mb-4 p-3 rounded-md border text-sm ${messageClasses[messageType]}`}
+      >
         {message}
       </div>
     );
@@ -116,7 +125,7 @@ const ForgotPassword: React.FC = () => {
             name="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary"
+            className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-[#2b303b] dark:focus:border-primary"
             required
           />
         </div>
@@ -124,8 +133,9 @@ const ForgotPassword: React.FC = () => {
           <button
             type="submit"
             disabled={loader}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${loader ? "opacity-70 cursor-not-allowed" : ""
-              }`}
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${
+              loader ? "opacity-70 cursor-not-allowed" : ""
+            }`}
           >
             {loader ? <Loader /> : "Continue"}
           </button>
@@ -135,7 +145,7 @@ const ForgotPassword: React.FC = () => {
       <p className="text-center text-body text-secondary-900">
         Remember your password?{" "}
         <button
-          className="text-brand hover:underline"
+          className="text-[#0057c2] hover:underline"
           onClick={handleBackToSignIn}
         >
           Sign In

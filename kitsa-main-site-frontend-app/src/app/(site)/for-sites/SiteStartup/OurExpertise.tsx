@@ -51,18 +51,18 @@ const ARKOurExpertise = () => {
       <section className="relative pb-4 pt-12 sm:py-16">
         <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md">
           <div className="text-center mb-4 sm:mb-10 mx-auto lg:max-w-60% px-6">
-            <h3 className="text-h3 font-bold text-high dark:text-white mx-auto hidden sm:block">
+            <h3 className="text-h3 font-bold text-[#030405] dark:text-white mx-auto hidden sm:block">
               Our Expertise
             </h3>
-            <h4 className="text-h4 font-semibold text-high dark:text-white mx-auto block sm:hidden">
+            <h4 className="text-h4 font-semibold text-[#030405] dark:text-white mx-auto block sm:hidden">
               Our Expertise
             </h4>
-            <p className="text-body font-normal text-low dark:text-gray-300 mb-3 mt-5 hidden sm:block">
+            <p className="text-body font-normal text-[#525866] dark:text-gray-300 mb-3 mt-5 hidden sm:block">
               With over 625+ clinical trials worth of experience combined, our
               team of researchers and AI-powered tools are here to guide your
               journey.
             </p>
-            <p className="text-base font-normal text-low dark:text-gray-300 mb-3 mt-5 block sm:hidden">
+            <p className="text-base font-normal text-[#525866] dark:text-gray-300 mb-3 mt-5 block sm:hidden">
               With over 625+ clinical trials worth of experience combined, our
               team of researchers and AI-powered tools are here to guide your
               journey.
@@ -112,16 +112,16 @@ const ARKOurExpertise = () => {
                       className="w-auto h-auto max-w-[40px] max-h-[40px]"
                     />
                   </div>
-                  <h3 className="text-body-lg font-bold text-mid mb-1 hidden sm:block">
+                  <h3 className="text-body-lg font-bold text-[#2b303b] mb-1 hidden sm:block">
                     {card.title}
                   </h3>
-                  <h3 className="text-body font-medium text-mid mb-1 block sm:hidden">
+                  <h3 className="text-body font-medium text-[#2b303b] mb-1 block sm:hidden">
                     {card.title}
                   </h3>
-                  <p className="text-body text-mid dark:text-gray-300 hidden sm:block">
+                  <p className="text-body text-[#2b303b] dark:text-gray-300 hidden sm:block">
                     {card.description}
                   </p>
-                  <p className="text-body-sm text-low dark:text-gray-300 block sm:hidden">
+                  <p className="text-body-sm text-[#525866] dark:text-gray-300 block sm:hidden">
                     {card.description}
                   </p>
                 </div>
@@ -131,7 +131,7 @@ const ARKOurExpertise = () => {
           {/* Button for small screens - appears below text items */}
           <div className="flex justify-center sm:hidden order-3 mt-4">
             <button
-              className="bg-primary text-white hover:bg-primary/15 hover:text-brand font-normal text-base rounded-3xl transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
+              className="bg-primary text-white hover:bg-primary/15 hover:text-[#0057c2] font-normal text-base rounded-3xl transition-colors duration-300 w-[124px] h-10 flex items-center justify-center"
               style={{
                 fontSize: "1rem",
                 lineHeight: "1",

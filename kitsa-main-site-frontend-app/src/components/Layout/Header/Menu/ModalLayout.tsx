@@ -7,21 +7,29 @@ export const useModalState = () => {
     signIn: false,
     signUp: false,
     forgotPassword: false,
-    resetPassword: false
+    resetPassword: false,
   });
 
-  const [resetPasswordData, setResetPasswordData] = useState({ token: "", email: "" });
+  const [resetPasswordData, setResetPasswordData] = useState({
+    token: "",
+    email: "",
+  });
 
   const openModal = useCallback((modalType: keyof typeof modals) => {
-    setModals(prev => ({ ...prev, [modalType]: true }));
+    setModals((prev) => ({ ...prev, [modalType]: true }));
   }, []);
 
   const closeModal = useCallback((modalType: keyof typeof modals) => {
-    setModals(prev => ({ ...prev, [modalType]: false }));
+    setModals((prev) => ({ ...prev, [modalType]: false }));
   }, []);
 
   const closeAllModals = useCallback(() => {
-    setModals({ signIn: false, signUp: false, forgotPassword: false, resetPassword: false });
+    setModals({
+      signIn: false,
+      signUp: false,
+      forgotPassword: false,
+      resetPassword: false,
+    });
   }, []);
 
   return {
@@ -30,11 +38,16 @@ export const useModalState = () => {
     setResetPasswordData,
     openModal,
     closeModal,
-    closeAllModals
+    closeAllModals,
   };
 };
 
-export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, children, ariaLabel }) => {
+export const Modal: React.FC<ModalProps> = ({
+  isOpen,
+  onClose,
+  children,
+  ariaLabel,
+}) => {
   const modalRef = useRef<HTMLDivElement>(null);
 
   if (!isOpen) return null;
@@ -52,7 +65,7 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, children, ariaLab
         >
           <Icon
             icon="tabler:currency-xrp"
-            className="text-black hover:text-brand text-24 inline-block me-2"
+            className="text-black hover:text-[#0057c2] text-24 inline-block me-2"
           />
         </button>
         {children}

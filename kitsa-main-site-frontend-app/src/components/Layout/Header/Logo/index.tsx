@@ -6,7 +6,7 @@ const Logo: React.FC = () => {
   return (
     <Link
       href="/"
-      className="flex flex-col items-start text-high dark:text-white text-2xl font-semibold"
+      className="flex flex-col items-start text-[#030405] dark:text-white text-2xl font-semibold"
     >
       <div className="w-auto h-auto">
         <Image

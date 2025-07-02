@@ -298,7 +298,7 @@ const Header: React.FC = () => {
                     <House
                       size={24}
                       onClick={() => router.push("/")}
-                      className="text-gray-800 hover:text-brand cursor-pointer transition-colors duration-200"
+                      className="text-gray-800 hover:text-[#0057c2] cursor-pointer transition-colors duration-200"
                     />
                   ) : (
                     headerMenuData.map((item: HeaderItem, index: number) => (

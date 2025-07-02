@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Hospital, Users, BriefcaseBusiness, Ribbon } from 'lucide-react';
+import { Hospital, Users, BriefcaseBusiness, Ribbon } from "lucide-react";
 
 const InsightsByNumbers = () => {
   // State to track which card is being hovered
@@ -58,14 +58,16 @@ const InsightsByNumbers = () => {
                 onMouseLeave={() => setHoveredCard(null)}
                 onTouchStart={() => setHoveredCard(index)}
                 onTouchEnd={() => setHoveredCard(null)}
-                className={`relative transition-all duration-300 ease-in-out ${hoveredCard === index ? "z-10" : ""
-                  }`}
+                className={`relative transition-all duration-300 ease-in-out ${
+                  hoveredCard === index ? "z-10" : ""
+                }`}
               >
                 <div
-                  className={`border border-gray-200 rounded-2xl p-6 transition-all duration-300 ease-in-out ${hoveredCard === index
-                    ? "shadow-lg transform scale-105 bg-white"
-                    : "bg-white"
-                    }`}
+                  className={`border border-gray-200 rounded-2xl p-6 transition-all duration-300 ease-in-out ${
+                    hoveredCard === index
+                      ? "shadow-lg transform scale-105 bg-white"
+                      : "bg-white"
+                  }`}
                   style={{
                     transformOrigin: "50% 50% 0px",
                   }}
@@ -73,7 +75,7 @@ const InsightsByNumbers = () => {
                   <div className="mb-4 w-12 h-12 rounded-[12.8px]">
                     {card.imgSrc}
                   </div>
-                  <h3 className="text-[30px] font-semibold text-brand mb-2">
+                  <h3 className="text-[30px] font-semibold text-[#0057c2] mb-2">
                     {card.title}
                   </h3>
                   <p className="text-body-lg text-primary dark:text-gray-300">

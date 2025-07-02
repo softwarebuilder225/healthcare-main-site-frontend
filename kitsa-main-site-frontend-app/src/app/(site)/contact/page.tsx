@@ -7,7 +7,11 @@ import CustomButton from "@/components/SharedComponent/CustomButton";
 import CustomInput from "@/components/SharedComponent/CustomInput";
 import CustomTextarea from "@/components/SharedComponent/CustomTextarea";
 import { submitContactForm } from "@/app/api/contact";
-import { ContactFormState, ValidationErrors, TouchedFields } from "@/types/contact";
+import {
+  ContactFormState,
+  ValidationErrors,
+  TouchedFields,
+} from "@/types/contact";
 
 const Contact = () => {
   const router = useRouter();
@@ -206,16 +210,16 @@ const Contact = () => {
   // Handle form change
   const handleChange =
     (field: keyof ContactFormState) =>
-      (value: string): void => {
-        setFormData({
-          ...formData,
-          [field]: value,
-        });
+    (value: string): void => {
+      setFormData({
+        ...formData,
+        [field]: value,
+      });
 
-        if (touched[field as keyof TouchedFields]) {
-          validateField(field as keyof ValidationErrors, value);
-        }
-      };
+      if (touched[field as keyof TouchedFields]) {
+        validateField(field as keyof ValidationErrors, value);
+      }
+    };
 
   // Handle role select change
   const handleRoleChange = (e: React.ChangeEvent<HTMLSelectElement>): void => {
@@ -301,16 +305,16 @@ const Contact = () => {
     <section className="relative pb-0">
       <div className="container mx-auto lg:max-w-screen-lg md:max-w-screen-md mt-10 mb-10 px-4">
         <div className="text-center mb-10">
-          <h2 className="text-h2 font-bold text-high dark:text-white lg:max-w-60% mx-auto hidden sm:block">
+          <h2 className="text-h2 font-bold text-[#030405] dark:text-white lg:max-w-60% mx-auto hidden sm:block">
             Get <span style={{ color: "#309ce1" }}>In Touch</span>
           </h2>
-          <h3 className="text-28 font-semibold text-high dark:text-white lg:max-w-60% mx-auto block sm:hidden">
+          <h3 className="text-28 font-semibold text-[#030405] dark:text-white lg:max-w-60% mx-auto block sm:hidden">
             Get <span style={{ color: "#309ce1" }}>In Touch</span>
           </h3>
-          <p className="text-body-lg font-normal text-low dark:text-white mt-4 hidden sm:block">
+          <p className="text-body-lg font-normal text-[#525866] dark:text-white mt-4 hidden sm:block">
             We'd love to talk about how we can help you
           </p>
-          <p className="text-body font-normal text-low dark:text-white mt-4 block sm:hidden">
+          <p className="text-body font-normal text-[#525866] dark:text-white mt-4 block sm:hidden">
             We'd love to talk about how we can help you
           </p>
         </div>
@@ -377,7 +381,7 @@ const Contact = () => {
             {/* Role Dropdown */}
             <div className="mb-4">
               <label className="block text-label text-gray-600 dark:text-gray-400 mb-1">
-                Role <span className="text-error">*</span>
+                Role <span className="text-[#be123c]">*</span>
               </label>
               <div className="relative border-[1.5px] border-secondary-300 rounded-lg h-14 transition-colors duration-300">
                 <select
@@ -387,8 +391,9 @@ const Contact = () => {
                   onChange={handleRoleChange}
                   onBlur={() => handleBlur("role")}
                   required
-                  className={`w-full h-full rounded-lg border-none bg-transparent px-3 py-0 text-secondary-900 focus:outline-none appearance-none ${touched.role && errors.role.error ? "border-error" : ""
-                    }`}
+                  className={`w-full h-full rounded-lg border-none bg-transparent px-3 py-0 text-secondary-900 focus:outline-none appearance-none ${
+                    touched.role && errors.role.error ? "border-error" : ""
+                  }`}
                 >
                   <option value="" disabled>
                     Select your role
@@ -414,7 +419,7 @@ const Contact = () => {
                 </div>
               </div>
               {touched.role && errors.role.error && (
-                <div className="text-caption h-4 mt-1 px-3 text-error">
+                <div className="text-caption h-4 mt-1 px-3 text-[#be123c]">
                   {errors.role.message}
                 </div>
               )}
@@ -440,7 +445,7 @@ const Contact = () => {
                 name="Get Started"
                 loading={loading}
                 type="submit"
-                onClick={() => { }}
+                onClick={() => {}}
               />
             </div>
           </div>
@@ -730,7 +735,7 @@ const Contact = () => {
               {/* Role Dropdown */}
               <div className="mb-[22px]">
                 <label className="block text-label text-gray-600 dark:text-gray-400 mb-1">
-                  Role <span className="text-error">*</span>
+                  Role <span className="text-[#be123c]">*</span>
                 </label>
                 <div className="relative border-[1.5px] border-secondary-300 rounded-lg h-14 transition-colors duration-300">
                   <select
@@ -740,8 +745,9 @@ const Contact = () => {
                     onChange={handleRoleChange}
                     onBlur={() => handleBlur("role")}
                     required
-                    className={`w-full h-full rounded-lg border-none bg-transparent px-3 py-0 text-secondary-900 focus:outline-none appearance-none ${touched.role && errors.role.error ? "border-error" : ""
-                      }`}
+                    className={`w-full h-full rounded-lg border-none bg-transparent px-3 py-0 text-secondary-900 focus:outline-none appearance-none ${
+                      touched.role && errors.role.error ? "border-error" : ""
+                    }`}
                   >
                     <option value="" disabled>
                       Select your role
@@ -767,7 +773,7 @@ const Contact = () => {
                   </div>
                 </div>
                 {touched.role && errors.role.error && (
-                  <div className="text-caption h-4 mt-1 px-3 text-error">
+                  <div className="text-caption h-4 mt-1 px-3 text-[#be123c]">
                     {errors.role.message}
                   </div>
                 )}
@@ -795,7 +801,7 @@ const Contact = () => {
                   name="Get Started"
                   loading={loading}
                   type="submit"
-                  onClick={() => { }}
+                  onClick={() => {}}
                 />
               </div>
             </div>

@@ -19,7 +19,6 @@
 body {
   background-color: #fafafb;
   color: var(--foreground);
-  font-family: "Roboto", sans-serif;
 }
 
 .toast-success-custom {

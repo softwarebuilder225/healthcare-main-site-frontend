@@ -20,7 +20,7 @@ const Footer: FC = () => {
   }
 
   return (
-    <footer className="py-8 md:py-11 bg-black text-white">
+    <footer className="py-8 md:py-11 bg-website-700 text-white">
       <div className="container mx-auto px-4">
         {/* Desktop Navigation */}
         <div className="hidden md:flex justify-between py-10">
@@ -34,25 +34,40 @@ const Footer: FC = () => {
                 href="https://www.facebook.com/kitsaai"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-gray-800 hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+                className="bg-white hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
               >
-                <Icon icon="fa6-brands:facebook-f" width="16" height="16" />
-              </a>
-              <a
-                href="https://www.instagram.com/kitsa.ai"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-gray-800 hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
-              >
-                <Icon icon="fa6-brands:instagram" width="16" height="16" />
+                <Icon
+                  icon="fa6-brands:facebook-f"
+                  width="16"
+                  height="16"
+                  color="#0057C2"
+                />
               </a>
               <a
                 href="https://www.linkedin.com/company/kitsa"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-gray-800 hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+                className="bg-white hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
               >
-                <Icon icon="fa6-brands:linkedin-in" width="16" height="16" />
+                <Icon
+                  icon="fa6-brands:linkedin-in"
+                  width="16"
+                  height="16"
+                  color="#0057C2"
+                />
+              </a>
+              <a
+                href="https://www.instagram.com/kitsa.ai"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-white hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+              >
+                <Icon
+                  icon="fa6-brands:instagram"
+                  width="16"
+                  height="16"
+                  color="#0057C2"
+                />
               </a>
             </div>
           </div>
@@ -60,7 +75,7 @@ const Footer: FC = () => {
           <div className="flex gap-20">
             {/* Links Column */}
             <div>
-              <h4 className="text-blue-400 font-medium mb-4">Links</h4>
+              <h4 className="text-white font-medium mb-4">Links</h4>
               <ul className="space-y-2">
                 <li>
                   <Link
@@ -145,7 +160,7 @@ const Footer: FC = () => {
 
             {/* Sites & Sponsors Column */}
             <div>
-              <h4 className="text-blue-400 font-medium mb-4">Resources</h4>
+              <h4 className="text-white font-medium mb-4">Resources</h4>
               <ul className="space-y-2">
                 <li>
                   <Link
@@ -176,7 +191,7 @@ const Footer: FC = () => {
 
             {/* Contact Us Column */}
             <div>
-              <h4 className="text-blue-400 font-medium mb-4">Contact Us</h4>
+              <h4 className="text-white font-medium mb-4">Contact Us</h4>
               <ul className="space-y-2">
                 <li className="flex items-center gap-2">
                   <Icon icon="mdi:email-outline" width="20" height="20" />
@@ -329,27 +344,27 @@ const Footer: FC = () => {
         <hr className="border-gray-800 block sm:hidden mt-6 mb-6" />
 
         {/* Bottom Section - Desktop */}
-        <div className="hidden md:flex justify-center py-6 relative">
+        <div className="hidden md:flex justify-center py-6 relative border-t border-white">
           <div className="flex space-x-6 text-center">
             <p className="text-sm">© 2025 Kitsa Inc. All Rights Reserved</p>
             <div className="flex justify-center space-x-6">
               <Link
                 href="/privacy-policy"
-                className="text-sm hover:text-blue-400 underline"
+                className="text-sm hover:text-blue-400 hover:underline"
                 target="_blank"
               >
                 Privacy Policy
               </Link>
               <Link
                 href="/terms-and-conditions"
-                className="text-sm hover:text-blue-400 underline"
+                className="text-sm hover:text-blue-400 hover:underline"
                 target="_blank"
               >
                 Terms & Conditions
               </Link>
               <Link
                 href="/data-deletion"
-                className="text-sm hover:text-blue-400 underline"
+                className="text-sm hover:text-blue-400 hover:underline"
                 target="_blank"
               >
                 Data Deletion
@@ -381,25 +396,41 @@ const Footer: FC = () => {
               href="https://www.facebook.com/kitsaai"
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-gray-800 hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+              className="bg-white hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
             >
-              <Icon icon="fa6-brands:facebook-f" width="16" height="16" />
+              <Icon
+                icon="fa6-brands:facebook-f"
+                width="16"
+                height="16"
+                color="#0057C2"
+              />
+            </a>
+
+            <a
+              href="https://www.linkedin.com/company/kitsa"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+            >
+              <Icon
+                icon="fa6-brands:linkedin-in"
+                width="16"
+                height="16"
+                color="#0057C2"
+              />
             </a>
             <a
               href="https://www.instagram.com/kitsa.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-gray-800 hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+              className="bg-white hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
             >
-              <Icon icon="fa6-brands:instagram" width="16" height="16" />
-            </a>
-            <a
-              href="https://www.linkedin.com/company/kitsa"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-gray-800 hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
-            >
-              <Icon icon="fa6-brands:linkedin-in" width="16" height="16" />
+              <Icon
+                icon="fa6-brands:instagram"
+                width="16"
+                height="16"
+                color="#0057C2"
+              />
             </a>
           </div>
 

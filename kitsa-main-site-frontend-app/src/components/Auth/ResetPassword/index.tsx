@@ -16,7 +16,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
   const [errors, setErrors] = useState({
     newPassword: false,
     confirmPassword: false,
-    passwordMatch: false
+    passwordMatch: false,
   });
 
   // Verify token if email is not provided
@@ -53,7 +53,8 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
   // Password requirements
   const minLength = 8;
   const hasRequiredLength = passwordData.newPassword.length >= minLength;
-  const passwordsMatch = passwordData.newPassword === passwordData.confirmPassword;
+  const passwordsMatch =
+    passwordData.newPassword === passwordData.confirmPassword;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPasswordData({
@@ -66,9 +67,10 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
       setErrors({
         ...errors,
         [e.target.name]: false,
-        passwordMatch: e.target.name === 'confirmPassword' ?
-          passwordData.newPassword === e.target.value :
-          passwordsMatch
+        passwordMatch:
+          e.target.name === "confirmPassword"
+            ? passwordData.newPassword === e.target.value
+            : passwordsMatch,
       });
     }
   };
@@ -77,11 +79,13 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
     const newErrors = {
       newPassword: !passwordData.newPassword || !hasRequiredLength,
       confirmPassword: !passwordData.confirmPassword,
-      passwordMatch: !passwordsMatch && passwordData.confirmPassword !== ""
+      passwordMatch: !passwordsMatch && passwordData.confirmPassword !== "",
     };
 
     setErrors(newErrors);
-    return !newErrors.newPassword && !newErrors.confirmPassword && passwordsMatch;
+    return (
+      !newErrors.newPassword && !newErrors.confirmPassword && passwordsMatch
+    );
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -105,7 +109,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
         new_password: passwordData.newPassword,
       });
 
-      if (response.status === 'success') {
+      if (response.status === "success") {
         toast.success(response.message || "Password reset successfully");
         setPasswordData({ newPassword: "", confirmPassword: "" });
 
@@ -120,7 +124,8 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
         }
       }
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Failed to reset password";
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to reset password";
       toast.error(errorMessage);
     } finally {
       setLoading(false);
@@ -160,8 +165,11 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
             name="newPassword"
             value={passwordData.newPassword}
             onChange={handleChange}
-            className={`w-full rounded-md border ${errors.newPassword ? "border-red-500" : "border-dark_border border-opacity-60"
-              } bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-dark-6 focus:border-primary focus-visible:shadow-none dark:text-white dark:focus:border-primary`}
+            className={`w-full rounded-md border ${
+              errors.newPassword
+                ? "border-red-500"
+                : "border-dark_border border-opacity-60"
+            } bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-dark-6 focus:border-primary focus-visible:shadow-none dark:text-white dark:focus:border-primary`}
           />
           {errors.newPassword && (
             <p className="mt-1 text-sm text-red-500 text-left">
@@ -177,8 +185,11 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
             name="confirmPassword"
             value={passwordData.confirmPassword}
             onChange={handleChange}
-            className={`w-full rounded-md border ${errors.confirmPassword || errors.passwordMatch ? "border-red-500" : "border-dark_border border-opacity-60"
-              } bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-dark-6 focus:border-primary focus-visible:shadow-none dark:text-white dark:focus:border-primary`}
+            className={`w-full rounded-md border ${
+              errors.confirmPassword || errors.passwordMatch
+                ? "border-red-500"
+                : "border-dark_border border-opacity-60"
+            } bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-dark-6 focus:border-primary focus-visible:shadow-none dark:text-white dark:focus:border-primary`}
           />
           {errors.confirmPassword && (
             <p className="mt-1 text-sm text-red-500 text-left">
@@ -196,8 +207,9 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${loading ? "opacity-70 cursor-not-allowed" : ""
-              }`}
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${
+              loading ? "opacity-70 cursor-not-allowed" : ""
+            }`}
           >
             {loading ? <Loader /> : "Reset Password"}
           </button>
@@ -207,7 +219,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
       <p className="text-center text-body text-secondary-900">
         Remember your password?{" "}
         <button
-          className="text-brand hover:underline"
+          className="text-[#0057c2] hover:underline"
           onClick={handleBackToSignIn}
         >
           Sign In

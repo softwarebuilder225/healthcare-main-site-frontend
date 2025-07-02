@@ -32,7 +32,10 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
         className={`bg-white transform transition-all duration-300 ease-in-out ${
           isMobile ? "w-16" : "w-64"
         } flex flex-col relative z-10`}
-        style={{ boxShadow: "rgb(0 0 0 / 8%) 1px 0 0", height: "calc(100vh - 64px)" }}
+        style={{
+          boxShadow: "rgb(0 0 0 / 8%) 1px 0 0",
+          height: "calc(100vh - 64px)",
+        }}
       >
         {/* Navigation links */}
         <nav className="flex-1 px-2 py-4 overflow-y-auto">
@@ -41,7 +44,7 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
               href="/saved-sites"
               className={`flex items-center py-3 rounded-md transition-colors ${
                 pathname === "/saved-sites"
-                  ? "bg-secondary text-brand"
+                  ? "bg-secondary text-[#0057c2]"
                   : "text-secondary-900 hover:bg-secondary hover:text-black"
               } ${isMobile ? "px-3 justify-center" : "px-4"}`}
               title="Saved Sites"
@@ -50,7 +53,7 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
                 xmlns="http://www.w3.org/2000/svg"
                 className={`${
                   pathname === "/saved-sites"
-                    ? "text-brand"
+                    ? "text-[#0057c2]"
                     : "text-secondary-900"
                 } ${isMobile ? "h-6 w-6" : "h-5 w-5"}`}
                 fill="none"
@@ -71,7 +74,7 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
               href="/managed-sites"
               className={`flex items-center py-3 rounded-md transition-colors ${
                 pathname === "/managed-sites"
-                  ? "bg-secondary text-brand"
+                  ? "bg-secondary text-[#0057c2]"
                   : "text-secondary-900 hover:bg-secondary hover:text-black"
               } ${isMobile ? "px-3 justify-center" : "px-4"}`}
               title="Managed Sites"
@@ -80,7 +83,7 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
                 xmlns="http://www.w3.org/2000/svg"
                 className={`${
                   pathname === "/managed-sites"
-                    ? "text-brand"
+                    ? "text-[#0057c2]"
                     : "text-secondary-900"
                 } ${isMobile ? "h-6 w-6" : "h-5 w-5"}`}
                 fill="none"
@@ -101,7 +104,7 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
               href="/site-agent"
               className={`flex items-center py-3 rounded-md transition-colors ${
                 pathname === "/site-agent"
-                  ? "bg-secondary text-brand"
+                  ? "bg-secondary text-[#0057c2]"
                   : "text-secondary-900 hover:bg-secondary hover:text-black"
               } ${isMobile ? "px-3 justify-center" : "px-4"}`}
               title="Site Agent"
@@ -110,7 +113,7 @@ const AuthenticatedLayout: React.FC<{ children: React.ReactNode }> = ({
                 xmlns="http://www.w3.org/2000/svg"
                 className={`${
                   pathname === "/site-agent"
-                    ? "text-brand"
+                    ? "text-[#0057c2]"
                     : "text-secondary-900"
                 } ${isMobile ? "h-6 w-6" : "h-5 w-5"}`}
                 fill="none"

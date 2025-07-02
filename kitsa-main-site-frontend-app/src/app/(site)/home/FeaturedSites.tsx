@@ -121,16 +121,16 @@ const FeaturedSites = () => {
       <div className="container mx-auto px-4">
         <div className="mb-10 flex justify-between items-center">
           <div>
-            <h2 className="text-h2 font-bold text-primary dark:text-white text-center hidden sm:block">
+            <h2 className="text-h2 font-bold text-website-100 dark:text-white hidden sm:block">
               Featured Sites
             </h2>
-            <h3 className="text-28 font-semibold text-primary dark:text-white mb-5 block sm:hidden">
+            <h3 className="text-28 font-semibold text-website-100 dark:text-white mb-5 block sm:hidden">
               Featured Sites
             </h3>
-            <p className="text-body font-normal text-primary dark:text-white/50 mt-4 text-center hidden sm:block">
+            <p className="text-body font-normal text-website-400 dark:text-white/50 mt-4 text-center hidden sm:block">
               Discover top-performing research facilities in your area
             </p>
-            <p className="text-body-sm font-normal text-primary dark:text-white/50 block sm:hidden">
+            <p className="text-body-sm font-normal text-website-400 dark:text-white/50 block sm:hidden">
               Discover top-performing research facilities in your area
             </p>
           </div>
@@ -185,11 +185,11 @@ const FeaturedSites = () => {
                     </div>
                     <div className="p-2 flex flex-col flex-grow justify-between">
                       <div>
-                        <h3 className="text-xl font-semibold text-[#133882] mb-1">
+                        <h3 className="text-lg font-semibold text-website-100 mb-1">
                           {site.name}
                         </h3>
                         <div className="flex items-start mb-2">
-                          <p className="text-xs text-[#133882] line-clamp-2">
+                          <p className="text-xs text-website-100 line-clamp-2">
                             {site.address}
                           </p>
                         </div>
@@ -213,11 +213,11 @@ const FeaturedSites = () => {
                                 height={24}
                               />
                             </div>
-                            <span className="text-sm text-[#133882]">
+                            <span className="text-sm text-website-100">
                               Currently Recruiting
                             </span>
                           </div>
-                          <span className="text-md font-semibold text-[#133882]">
+                          <span className="text-md font-semibold text-website-100">
                             {site.stats.currentlyRecruiting}
                           </span>
                         </div>
@@ -239,11 +239,11 @@ const FeaturedSites = () => {
                                 height={24}
                               />
                             </div>
-                            <span className="text-sm text-[#133882]">
+                            <span className="text-sm text-website-100">
                               Sponsor Relationships
                             </span>
                           </div>
-                          <span className="text-md font-semibold text-[#133882]">
+                          <span className="text-md font-semibold text-website-100">
                             {site.stats.sponsorRelationships}
                           </span>
                         </div>
@@ -265,11 +265,11 @@ const FeaturedSites = () => {
                                 height={24}
                               />
                             </div>
-                            <span className="text-sm text-[#133882]">
+                            <span className="text-sm text-website-100">
                               Conditions
                             </span>
                           </div>
-                          <span className="text-md font-semibold text-[#133882]">
+                          <span className="text-md font-semibold text-website-100">
                             {site.stats.conditions}
                           </span>
                         </div>
@@ -291,11 +291,11 @@ const FeaturedSites = () => {
                                 height={24}
                               />
                             </div>
-                            <span className="text-sm text-[#133882]">
+                            <span className="text-sm text-website-100">
                               Total Trials
                             </span>
                           </div>
-                          <span className="text-md font-semibold text-[#133882]">
+                          <span className="text-md font-semibold text-website-100">
                             {site.stats.totalTrials}
                           </span>
                         </div>

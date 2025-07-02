@@ -35,10 +35,11 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
         {item.submenu ? (
           <button
             onClick={toggleSubmenu}
-            className={`text-button flex items-center justify-between w-full px-3 py-2 rounded-md transition-colors duration-200 ${pathname === item.href
-                ? "text-brand hover:bg-secondary"
-                : "text-gray-700 dark:text-white hover:bg-secondary dark:hover:text-brand"
-              }`}
+            className={`text-button flex items-center justify-between w-full px-3 py-2 rounded-md transition-colors duration-200 ${
+              pathname === item.href
+                ? "text-[#0057c2] hover:bg-secondary"
+                : "text-gray-700 dark:text-white hover:bg-secondary dark:hover:text-[#0057c2]"
+            }`}
           >
             {item.label}
             {submenuOpen ? (
@@ -50,10 +51,11 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
         ) : (
           <Link
             href={item.href}
-            className={`text-button block w-full px-3 py-2 rounded-md transition-colors duration-200 ${pathname === item.href
-                ? "text-brand hover:bg-secondary"
-                : "text-gray-700 dark:text-white hover:bg-secondary dark:hover:text-brand"
-              }`}
+            className={`text-button block w-full px-3 py-2 rounded-md transition-colors duration-200 ${
+              pathname === item.href
+                ? "text-[#0057c2] hover:bg-secondary"
+                : "text-gray-700 dark:text-white hover:bg-secondary dark:hover:text-[#0057c2]"
+            }`}
             onClick={handleClick}
           >
             {item.label}
@@ -66,10 +68,11 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
             <Link
               key={index}
               href={subItem.href}
-              className={`text-button font-medium block py-2 px-3 my-1 rounded-md ${pathname === subItem.href
-                  ? "text-brand hover:bg-secondary"
-                  : "text-gray-700 dark:text-white hover:bg-secondary hover:text-brand"
-                }`}
+              className={`text-button font-medium block py-2 px-3 my-1 rounded-md ${
+                pathname === subItem.href
+                  ? "text-[#0057c2] hover:bg-secondary"
+                  : "text-gray-700 dark:text-white hover:bg-secondary hover:text-[#0057c2]"
+              }`}
               onClick={handleClick}
             >
               {subItem.label}

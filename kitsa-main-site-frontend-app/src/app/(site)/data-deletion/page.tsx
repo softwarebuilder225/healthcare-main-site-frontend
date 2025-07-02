@@ -2,7 +2,11 @@
 
 import React, { useState, FormEvent, ChangeEvent } from "react";
 import Image from "next/image";
-import { GeneralFormState, FacebookFormState, AccountFormState } from "@/types/data-deletion";
+import {
+  GeneralFormState,
+  FacebookFormState,
+  AccountFormState,
+} from "@/types/data-deletion";
 
 const DataDeletionRequest: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>("general");
@@ -112,8 +116,8 @@ const DataDeletionRequest: React.FC = () => {
             </div>
 
             <div className="sm:col-span-6 flex flex-col justify-center items-center">
-              <h2 className="text-3xl lg:text-5xl font-semibold text-high dark:text-white">
-                Data <span className="text-brand">Deletion</span> Request
+              <h2 className="text-3xl lg:text-5xl font-semibold text-[#030405] dark:text-white">
+                Data <span className="text-[#0057c2]">Deletion</span> Request
               </h2>
             </div>
 
@@ -145,28 +149,31 @@ const DataDeletionRequest: React.FC = () => {
             {/* Tab Navigation */}
             <div className="flex">
               <button
-                className={`py-3 px-4 mr-2 text-base ${activeTab === "general"
+                className={`py-3 px-4 mr-2 text-base ${
+                  activeTab === "general"
                     ? "bg-primary text-white rounded-t-md"
                     : "bg-gray-100 text-secondary-900 rounded-t-md"
-                  }`}
+                }`}
                 onClick={() => handleTabChange("general")}
               >
                 General Request
               </button>
               <button
-                className={`py-3 px-4 mr-2 text-base ${activeTab === "facebook"
+                className={`py-3 px-4 mr-2 text-base ${
+                  activeTab === "facebook"
                     ? "bg-primary text-white rounded-t-md"
                     : "bg-gray-100 text-secondary-900 rounded-t-md"
-                  }`}
+                }`}
                 onClick={() => handleTabChange("facebook")}
               >
                 Facebook App Data
               </button>
               <button
-                className={`py-3 px-4 text-base ${activeTab === "account"
+                className={`py-3 px-4 text-base ${
+                  activeTab === "account"
                     ? "bg-primary text-white rounded-t-md"
                     : "bg-gray-100 text-secondary-900 rounded-t-md"
-                  }`}
+                }`}
                 onClick={() => handleTabChange("account")}
               >
                 Account Deletion
@@ -187,7 +194,8 @@ const DataDeletionRequest: React.FC = () => {
                         htmlFor="email"
                         className="block mb-1 text-label dark:text-white"
                       >
-                        Your Email Address <span className="text-error">*</span>
+                        Your Email Address{" "}
+                        <span className="text-[#be123c]">*</span>
                       </label>
                       <input
                         type="email"
@@ -195,7 +203,7 @@ const DataDeletionRequest: React.FC = () => {
                         name="email"
                         required
                         placeholder="Enter your email address"
-                        className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-3 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary"
+                        className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-3 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-[#2b303b] dark:focus:border-primary"
                         value={generalForm.email}
                         onChange={handleGeneralFormChange}
                       />
@@ -211,7 +219,7 @@ const DataDeletionRequest: React.FC = () => {
                       <select
                         id="dataType"
                         name="dataType"
-                        className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-3 py-3 text-base outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary"
+                        className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-3 py-3 text-base outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-[#2b303b] dark:focus:border-primary"
                         value={generalForm.dataType}
                         onChange={handleGeneralFormChange}
                       >
@@ -241,7 +249,7 @@ const DataDeletionRequest: React.FC = () => {
                         id="additionalInfo"
                         name="additionalInfo"
                         placeholder="Please provide any additional details about your request"
-                        className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-3 py-3 text-base outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary h-32"
+                        className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-3 py-3 text-base outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-[#2b303b] dark:focus:border-primary h-32"
                         value={generalForm.additionalInfo}
                         onChange={handleGeneralFormChange}
                       ></textarea>
@@ -277,7 +285,7 @@ const DataDeletionRequest: React.FC = () => {
                         id="fbUserId"
                         name="fbUserId"
                         placeholder="Your Facebook User ID"
-                        className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-3 py-3 text-base outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary"
+                        className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-3 py-3 text-base outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-[#2b303b] dark:focus:border-primary"
                         value={facebookForm.fbUserId}
                         onChange={handleFacebookFormChange}
                       />
@@ -288,7 +296,7 @@ const DataDeletionRequest: React.FC = () => {
                         htmlFor="fbEmail"
                         className="block mb-1 text-label dark:text-white"
                       >
-                        Email Address <span className="text-error">*</span>
+                        Email Address <span className="text-[#be123c]">*</span>
                       </label>
                       <input
                         type="email"
@@ -296,7 +304,7 @@ const DataDeletionRequest: React.FC = () => {
                         name="fbEmail"
                         required
                         placeholder="Email associated with your Facebook account"
-                        className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-3 py-3 text-base outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary"
+                        className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-3 py-3 text-base outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-[#2b303b] dark:focus:border-primary"
                         value={facebookForm.fbEmail}
                         onChange={handleFacebookFormChange}
                       />
@@ -335,7 +343,8 @@ const DataDeletionRequest: React.FC = () => {
                         htmlFor="accEmail"
                         className="block mb-1 text-label dark:text-white"
                       >
-                        Your Email Address <span className="text-error">*</span>
+                        Your Email Address{" "}
+                        <span className="text-[#be123c]">*</span>
                       </label>
                       <input
                         type="email"
@@ -343,7 +352,7 @@ const DataDeletionRequest: React.FC = () => {
                         name="accEmail"
                         required
                         placeholder="Enter your account email"
-                        className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-3 py-3 text-base outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary"
+                        className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-3 py-3 text-base outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-[#2b303b] dark:focus:border-primary"
                         value={accountForm.accEmail}
                         onChange={handleAccountFormChange}
                       />
@@ -354,7 +363,7 @@ const DataDeletionRequest: React.FC = () => {
                         htmlFor="password"
                         className="block mb-1 text-label dark:text-white"
                       >
-                        Password <span className="text-error">*</span>
+                        Password <span className="text-[#be123c]">*</span>
                       </label>
                       <input
                         type="password"
@@ -362,7 +371,7 @@ const DataDeletionRequest: React.FC = () => {
                         name="password"
                         required
                         placeholder="Enter your password"
-                        className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-3 py-3 text-base outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary"
+                        className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-3 py-3 text-base outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-[#2b303b] dark:focus:border-primary"
                         value={accountForm.password}
                         onChange={handleAccountFormChange}
                       />
@@ -378,7 +387,7 @@ const DataDeletionRequest: React.FC = () => {
                       <select
                         id="reason"
                         name="reason"
-                        className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-3 py-3 text-base outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary"
+                        className="w-full rounded-md border border-dark_border border-opacity-60 bg-transparent px-3 py-3 text-base outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-[#2b303b] dark:focus:border-primary"
                         value={accountForm.reason}
                         onChange={handleAccountFormChange}
                       >
