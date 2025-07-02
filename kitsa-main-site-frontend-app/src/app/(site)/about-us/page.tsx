@@ -90,7 +90,7 @@ const AboutUs: FC = () => {
 
   return (
     <section className="relative">
-      <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 mt-14">
+      <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 pt-14">
         <div className="grid justify-center items-center mb-12">
           <h2 className="text-3xl lg:text-5xl font-semibold text-[#030405] dark:text-white text-center">
             Meet <span className="text-[#0057c2]">Our Team</span>

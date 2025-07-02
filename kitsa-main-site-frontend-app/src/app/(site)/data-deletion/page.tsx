@@ -100,7 +100,7 @@ const DataDeletionRequest: React.FC = () => {
   return (
     <>
       <section className="relative terms-and-privacy-bg">
-        <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 mt-14">
+        <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 pt-16">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 md:gap-10 lg:gap-16 pb-16">
             <div className="hidden sm:flex sm:col-span-3 justify-center md:justify-end">
               <div className="w-[260px] h-[130px] relative">
@@ -139,7 +139,7 @@ const DataDeletionRequest: React.FC = () => {
       <section className="relative p-0">
         <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 mb-16">
           <div className="bg-white dark:bg-gray-800 p-8">
-            <p className="text-base text-primary dark:text-body-color-dark mb-6">
+            <p className="text-base text-website-400 dark:text-body-color-dark mb-6">
               At Kitsa, we respect your privacy and data rights. This page
               allows you to request the deletion of your personal data from our
               systems in accordance with applicable privacy laws and
@@ -152,7 +152,7 @@ const DataDeletionRequest: React.FC = () => {
                 className={`py-3 px-4 mr-2 text-base ${
                   activeTab === "general"
                     ? "bg-primary text-white rounded-t-md"
-                    : "bg-gray-100 text-secondary-900 rounded-t-md"
+                    : "bg-gray-100 text-website-400 rounded-t-md"
                 }`}
                 onClick={() => handleTabChange("general")}
               >
@@ -162,7 +162,7 @@ const DataDeletionRequest: React.FC = () => {
                 className={`py-3 px-4 mr-2 text-base ${
                   activeTab === "facebook"
                     ? "bg-primary text-white rounded-t-md"
-                    : "bg-gray-100 text-secondary-900 rounded-t-md"
+                    : "bg-gray-100 text-website-400 rounded-t-md"
                 }`}
                 onClick={() => handleTabChange("facebook")}
               >
@@ -172,7 +172,7 @@ const DataDeletionRequest: React.FC = () => {
                 className={`py-3 px-4 text-base ${
                   activeTab === "account"
                     ? "bg-primary text-white rounded-t-md"
-                    : "bg-gray-100 text-secondary-900 rounded-t-md"
+                    : "bg-gray-100 text-website-400 rounded-t-md"
                 }`}
                 onClick={() => handleTabChange("account")}
               >
@@ -185,14 +185,14 @@ const DataDeletionRequest: React.FC = () => {
               {/* General Request Tab */}
               {activeTab === "general" && (
                 <div>
-                  <p className="mb-4 text-base text-primary dark:text-body-color-dark">
+                  <p className="mb-4 text-base text-website-400 dark:text-body-color-dark">
                     Use this form to request deletion of specific personal data:
                   </p>
                   <form onSubmit={handleGeneralSubmit}>
                     <div className="mb-[22px]">
                       <label
                         htmlFor="email"
-                        className="block mb-1 text-label dark:text-white"
+                        className="block mb-1 text-website-400 dark:text-white"
                       >
                         Your Email Address{" "}
                         <span className="text-[#be123c]">*</span>
@@ -212,7 +212,7 @@ const DataDeletionRequest: React.FC = () => {
                     <div className="mb-[22px]">
                       <label
                         htmlFor="dataType"
-                        className="block mb-1 text-label dark:text-white"
+                        className="block mb-1 text-website-400 dark:text-white"
                       >
                         Data to Delete
                       </label>
@@ -241,7 +241,7 @@ const DataDeletionRequest: React.FC = () => {
                     <div className="mb-[22px]">
                       <label
                         htmlFor="additionalInfo"
-                        className="block mb-1 text-label dark:text-white"
+                        className="block mb-1 text-website-400 dark:text-white"
                       >
                         Additional Information
                       </label>
@@ -268,7 +268,7 @@ const DataDeletionRequest: React.FC = () => {
               {/* Facebook App Data Tab */}
               {activeTab === "facebook" && (
                 <div>
-                  <p className="mb-4 text-base text-primary dark:text-body-color-dark">
+                  <p className="mb-4 text-base text-website-400 dark:text-body-color-dark">
                     Request deletion of data collected through our Facebook
                     applications:
                   </p>
@@ -276,7 +276,7 @@ const DataDeletionRequest: React.FC = () => {
                     <div className="mb-[22px]">
                       <label
                         htmlFor="fbUserId"
-                        className="block mb-1 text-label dark:text-white"
+                        className="block mb-1 text-website-400 dark:text-white"
                       >
                         Facebook User ID (optional)
                       </label>
@@ -294,7 +294,7 @@ const DataDeletionRequest: React.FC = () => {
                     <div className="mb-[22px]">
                       <label
                         htmlFor="fbEmail"
-                        className="block mb-1 text-label dark:text-white"
+                        className="block mb-1 text-website-400 dark:text-white"
                       >
                         Email Address <span className="text-[#be123c]">*</span>
                       </label>
@@ -323,15 +323,15 @@ const DataDeletionRequest: React.FC = () => {
               {/* Account Deletion Tab */}
               {activeTab === "account" && (
                 <div>
-                  <p className="mb-4 text-base text-primary dark:text-body-color-dark">
+                  <p className="mb-4 text-base text-website-400 dark:text-body-color-dark">
                     Request complete deletion of your Kitsa account and all
                     associated data:
                   </p>
                   <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6 dark:bg-yellow-900 dark:border-yellow-600">
-                    <p className="font-bold text-base text-primary dark:text-white">
+                    <p className="font-bold text-base text-website-100 dark:text-white">
                       Warning:
                     </p>
-                    <p className="text-base text-primary dark:text-white">
+                    <p className="text-base text-website-400 dark:text-white">
                       Account deletion is permanent. All your data, preferences,
                       and history will be permanently removed.
                     </p>
@@ -341,7 +341,7 @@ const DataDeletionRequest: React.FC = () => {
                     <div className="mb-[22px]">
                       <label
                         htmlFor="accEmail"
-                        className="block mb-1 text-label dark:text-white"
+                        className="block mb-1 text-website-400 dark:text-white"
                       >
                         Your Email Address{" "}
                         <span className="text-[#be123c]">*</span>
@@ -361,7 +361,7 @@ const DataDeletionRequest: React.FC = () => {
                     <div className="mb-[22px]">
                       <label
                         htmlFor="password"
-                        className="block mb-1 text-label dark:text-white"
+                        className="block mb-1 text-website-400 dark:text-white"
                       >
                         Password <span className="text-[#be123c]">*</span>
                       </label>
@@ -380,7 +380,7 @@ const DataDeletionRequest: React.FC = () => {
                     <div className="mb-[22px]">
                       <label
                         htmlFor="reason"
-                        className="block mb-1 text-label dark:text-white"
+                        className="block mb-1 text-website-400 dark:text-white"
                       >
                         Reason for Deletion (optional)
                       </label>
@@ -400,7 +400,7 @@ const DataDeletionRequest: React.FC = () => {
                     </div>
 
                     <div className="mb-6">
-                      <label className="flex items-center text-base dark:text-white">
+                      <label className="flex items-center text-website-400 dark:text-white">
                         <input
                           type="checkbox"
                           id="confirmed"
