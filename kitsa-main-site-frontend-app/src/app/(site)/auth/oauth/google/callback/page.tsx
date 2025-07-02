@@ -9,7 +9,7 @@ export default function OAuthGoogleCallbackPage() {
   const searchParams = useSearchParams();
   const [isVerifying, setIsVerifying] = useState(true);
   const [hasProcessed, setHasProcessed] = useState(false);
-  const { handleOAuthSuccess } = useAuth();
+  const { handleOAuthSuccess } = useAuth(); // Removed fetchUserOrgData since it's now handled in handleOAuthSuccess
 
   // Use multiple safeguards against duplicate requests
   const requestSentRef = useRef(false);
@@ -18,7 +18,6 @@ export default function OAuthGoogleCallbackPage() {
 
   // Memoize the callback to prevent recreating on every render
   const processOAuthCallback = useCallback(async () => {
-    // Prevent multiple executions
     const redirect = localStorage.getItem("login-redirect");
 
     if (requestSentRef.current || hasProcessed) {
@@ -39,18 +38,23 @@ export default function OAuthGoogleCallbackPage() {
       const state = searchParams?.get("state");
       const error = searchParams?.get("error");
 
+      console.log("🔄 Processing OAuth callback with code:", code?.substring(0, 10) + "...");
+
       // Check for OAuth errors first
       if (error) {
+        console.error("❌ OAuth error:", error);
         router.push("/");
         return;
       }
 
       if (!code || !state) {
+        console.error("❌ Missing code or state parameter");
         router.push("/");
         return;
       }
 
       // Process the OAuth callback with abort signal
+      console.log("🔄 Calling handleGoogleOAuthCallback...");
       const responseData = await handleGoogleOAuthCallback({
         code: code,
         state: state,
@@ -66,7 +70,7 @@ export default function OAuthGoogleCallbackPage() {
           token_type: oauthData.token_type || "bearer",
           expires_at: oauthData.expires_at ? Number(oauthData.expires_at) : undefined,
           user: {
-            id: oauthData.user.id,
+            id: String(oauthData.user.id), // Ensure ID is string
             email: oauthData.user.email || "",
             name: oauthData.user.name || "",
             image: oauthData.user.image || null,
@@ -79,23 +83,29 @@ export default function OAuthGoogleCallbackPage() {
           redirect_uri: oauthData.redirect_uri,
         };
 
-        await handleOAuthSuccess(oauthPayload);
+        console.log("🔄 Calling handleOAuthSuccess with user ID:", oauthPayload.user.id);
 
-        // const userHasPassword = oauthPayload.user.has_password;
+        // This now handles fetchUserOrgData internally
+        const success = await handleOAuthSuccess(oauthPayload);
 
-        // Small delay to ensure state updates complete
-        setTimeout(() => {
-          window.location.href = redirect || "/";
-          // if (userHasPassword) {
-          //   router.push(redirect || "/");
-          // } else {
-          //   window.location.href = "/settings/user-settings#change-password";
-          // }
-        }, 100);
+        if (success) {
+          console.log("✅ OAuth success handled, preparing to redirect...");
+
+          // Increased delay to ensure all state updates complete
+          setTimeout(() => {
+            console.log("🔄 Redirecting to:", redirect || "/");
+            window.location.href = redirect || "/";
+          }, 1000); // Increased from 500ms to 1000ms
+        } else {
+          console.error("❌ handleOAuthSuccess returned false");
+          router.push(redirect || "/");
+        }
       } else {
+        console.error("❌ OAuth response unsuccessful:", responseData);
         router.push(redirect || "/");
       }
     } catch (error) {
+      console.error("💥 Error in processOAuthCallback:", error);
       router.push(redirect || "/");
     } finally {
       // Clear timeout

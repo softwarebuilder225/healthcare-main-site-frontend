@@ -36,23 +36,27 @@ export default function SettingsLayout({
   const router = useRouter();
   const { user } = useAuth();
 
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
+
   // Filter tabs based on whether user has an active organization
   const availableTabs = tabs.filter((tab, index) => {
     // Always show the first tab (User Settings)
     if (index === 0) return true;
     // Show organization-related tabs only if user has an active organization
-    return user?.active_organization;
+    return activeOrganization;  
   });
 
   // Redirect if user doesn't have active organization but is on organization pages
   useEffect(() => {
-    if (!user?.active_organization) {
+    if (!activeOrganization) {
       const organizationPaths = ["/settings/user-organizations", "/settings/organization-users"];
       if (organizationPaths.includes(pathname)) {
         router.push("/s");
       }
     }
-  }, [user?.active_organization, pathname, router]);
+  }, [activeOrganization, pathname, router]);
 
   return (
     <div className="container mx-auto min-h-screen bg-gray-50">

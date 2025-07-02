@@ -12,7 +12,6 @@ import { useRouter } from "next/navigation";
 import { signOut, useSession, signIn } from "next-auth/react";
 import PageLoader from "@/components/Common/PageLoader";
 import { jwtDecode } from "jwt-decode";
-import { toast } from "react-toastify";
 import { login as userLogin } from "@/app/api/auth/login";
 import { getUserOrgs, getUserActiveOrg } from "@/app/api/user/orgs";
 import { AuthContextType, User, UserOrg, LoginData, OAuthData } from "@/types/auth";
@@ -26,6 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { data: session, status } = useSession();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [availableOrganizations, setAvailableOrganizations] = useState<UserOrg[]>([]);
   const [token, setToken] = useState<string | null>(null);
   const [sessionError, setSessionError] = useState(false);
   const [isLoadingUserData, setIsLoadingUserData] = useState(false);
@@ -49,44 +49,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // Optimized function to fetch and set user organization data
   const fetchUserOrgData = async (userId: string) => {
-    if (!userId || isLoadingUserData) return;
+    if (!userId) {
+      console.warn("⚠️ fetchUserOrgData called without userId");
+      return;
+    }
 
+    if (isLoadingUserData) {
+      console.log("🔄 fetchUserOrgData already in progress, skipping");
+      return;
+    }
+
+    console.log("🔄 Starting fetchUserOrgData for user:", userId);
     setIsLoadingUserData(true);
+
     try {
       const [activeOrgResponse, userOrgsResponse] = await Promise.all([
         getUserActiveOrg({ user_id: userId }),
         getUserOrgs({ user_id: userId })
       ]);
 
-      // Combine all organization data into a single update
-      setUser((prevUser) => {
-        if (prevUser === null) return null;
-
-        const updatedUser = { ...prevUser };
-
-        // Set active organization from activeOrgResponse
-        if (activeOrgResponse?.active_org) {
-          updatedUser.active_organization = activeOrgResponse.active_org as UserOrg;
-        }
-
-        // Prioritize available_organizations from userOrgsResponse, fallback to activeOrgResponse
-        if (userOrgsResponse?.orgs) {
-          updatedUser.available_organizations = userOrgsResponse.orgs as UserOrg[];
-        }
-
-        return updatedUser;
+      console.log("✅ Org data responses received:", {
+        activeOrg: activeOrgResponse?.active_org,
+        orgsCount: userOrgsResponse?.orgs?.length || 0
       });
+
+      const activeOrg = activeOrgResponse?.active_org || null;
+      const orgs = userOrgsResponse?.orgs || [];
+
+      localStorage.setItem("active-org", JSON.stringify(activeOrg));
+      localStorage.setItem("available-orgs", JSON.stringify(orgs));
+
+      console.log("✅ Organization state updated successfully");
+
     } catch (error) {
-      console.error("Error fetching user organization data:", error);
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Failed to fetch user organization data. Please try again."
-      );
+      console.error("❌ Error fetching user organization data:", error);
+      // Set empty states on error to prevent stale data
+      localStorage.removeItem("active-org");
+      localStorage.removeItem("available-orgs");
     } finally {
       setIsLoadingUserData(false);
+      console.log("✅ fetchUserOrgData completed");
     }
   };
 
@@ -188,25 +191,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [token]);
 
-  // Optimized effect for fetching user organization data
-  useEffect(() => {
-    // Only fetch org data when user is authenticated and we have a user ID
-    if (isAuthenticated && user?.id && !user.active_organization && !isLoadingUserData) {
-      setSessionError(false);
-      fetchUserOrgData(user.id);
-    } else if (!isAuthenticated) {
-      // Reset user organization data if not authenticated
-      setUser((prevUser) => {
-        if (prevUser === null) return null;
-        return {
-          ...prevUser,
-          active_organization: null,
-          available_organizations: [],
-        };
-      });
-    }
-  }, [isAuthenticated, user?.id]); // Only depend on authentication status and user ID
-
   // Login function
   const login = async (loginData: LoginData): Promise<boolean> => {
     try {
@@ -249,6 +233,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsAuthenticated(true);
       setUser(userData);
       setToken(accessToken);
+
+      await fetchUserOrgData(userData.id);
 
       // Close all Signin modals
       const event = new CustomEvent("closeSignInModal");
@@ -310,31 +296,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setToken(access_token);
       setSessionError(false);
 
+      // Fetch user organization data BEFORE any redirects
+      if (userData.id) {
+        console.log("🔄 Fetching user org data for ID:", userData.id);
+        await fetchUserOrgData(userData.id);
+        console.log("✅ User org data fetched successfully");
+      }
+
       // Close all Signin modals
       const event = new CustomEvent("closeSignInModal");
       window.dispatchEvent(event);
 
-      // Attempt to sync with NextAuth session
-      try {
-        await signIn("credentials", {
-          redirect: false,
-          token: access_token,
-          userData: JSON.stringify(userData),
-          provider: oauthData.provider,
-        });
-      } catch (nextAuthError) {
-        console.error("❌ Failed to sync with NextAuth:", nextAuthError);
-        // Continue anyway as we have local auth
-      }
+      // Attempt to sync with NextAuth session (but don't await to prevent redirects)
+      // Use setTimeout to make it non-blocking
+      setTimeout(async () => {
+        try {
+          await signIn("credentials", {
+            redirect: false, // Ensure no redirect
+            token: access_token,
+            userData: JSON.stringify(userData),
+            provider: oauthData.provider,
+          });
+        } catch (nextAuthError) {
+          console.error("❌ Failed to sync with NextAuth:", nextAuthError);
+          // Continue anyway as we have local auth
+        }
+      }, 0);
+
       return true;
     } catch (error) {
       console.error("💥 OAuth login error in handleOAuthSuccess:", error);
-
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "OAuth login failed. Please try again."
-      );
       return false;
     }
   };
@@ -346,6 +337,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem("auth-token");
       localStorage.removeItem("session-token");
       localStorage.removeItem("login-redirect");
+      localStorage.removeItem("active-org");
+      localStorage.removeItem("available-orgs");
 
       // Reset state
       setIsAuthenticated(false);

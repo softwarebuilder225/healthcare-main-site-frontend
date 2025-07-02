@@ -60,6 +60,7 @@ export type OrgUserData = {
   is_email_verified: boolean;
   org_name: string;
   org_id: string | number;
+  org_uq_id?: string;
 };
 
 export type UpdateOrgUserData = {
@@ -81,6 +82,11 @@ export type UpdateOrgUserData = {
   postal_code?: string;
   country?: string;
 };
+
+export type AdminAddUserForm = {
+  email: string;
+  role: string;
+}
 
 export type AdminUpdateUserForm = {
   name?: string;

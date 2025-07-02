@@ -30,24 +30,12 @@ import Logo from "./Logo";
 import HeaderLink from "./Navigation/HeaderLink";
 import { useAuth } from "@/components/Contexts/AuthContext";
 
-// Constants
-const AUTHORIZED_DEMO_EMAILS = [
-  "rohit@kitsa.com",
-  "ajay@kitsa.com",
-  "rohit.banga@gmail.com",
-  "ajay@nyamati.org",
-  "ajay.nyamati@gmail.com",
-  "fulai@kitsa.ai",
-  "devm1023@gmail.com",
-];
-
 // Custom Hooks
 const useAuthorizationFilter = (
   isAuthenticated: boolean,
   userEmail?: string,
   activeOrganization?: UserOrg
 ) => {
-  console.log("activeOrganization", activeOrganization);
   return useMemo(() => {
     const isAuthorizedDemoUser =
       isAuthenticated &&
@@ -89,16 +77,19 @@ const usePageDetection = (pathname: string | null) => {
 // Main Header Component
 const Header: React.FC = () => {
   const { isAuthenticated, user, logout } = useAuth();
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
+  const availableOrganizations = localStorage.getItem("available-orgs")
+    ? JSON.parse(localStorage.getItem("available-orgs") || "[]")
+    : ([] as UserOrg[]);
+
   const router = useRouter();
   const pathname = usePathname();
 
   // Custom hooks
   const { filteredSiteFinderHeaderMenuData, filteredHeaderAuthMenuData } =
-    useAuthorizationFilter(
-      isAuthenticated,
-      user?.email,
-      user?.active_organization || undefined
-    );
+    useAuthorizationFilter(isAuthenticated, user?.email, activeOrganization);
   const pageDetection = usePageDetection(pathname);
   const modalState = useModalState();
 
@@ -115,25 +106,6 @@ const Header: React.FC = () => {
   const forgotPasswordRef = useRef<HTMLDivElement>(null);
   const resetPasswordRef = useRef<HTMLDivElement>(null);
 
-  // Active organization state - derived from user data
-  const [activeOrganization, setActiveOrganization] = useState<UserOrg | null>(
-    null
-  );
-  const [availableOrganizations, setAvailableOrganizations] = useState<
-    UserOrg[]
-  >([]);
-
-  // Sync activeOrganization with user data when user changes
-  useEffect(() => {
-    if (user && isAuthenticated) {
-      setActiveOrganization(user?.active_organization || null);
-      setAvailableOrganizations(user.available_organizations || []);
-    } else {
-      setActiveOrganization(null);
-      setAvailableOrganizations([]);
-    }
-  }, [user, isAuthenticated]);
-
   // Close org switcher when account dropdown closes
   useEffect(() => {
     if (!accountNavbarOpen) {
@@ -146,8 +118,8 @@ const Header: React.FC = () => {
     async (orgUqId: string) => {
       try {
         // Find the organization by unique ID to get the numeric ID
-        const organization = availableOrganizations.find(
-          (org) => org.org_uq_id === orgUqId
+        const organization: UserOrg | undefined = availableOrganizations.find(
+          (org: UserOrg) => org.org_uq_id === orgUqId
         );
 
         if (!organization) {
@@ -161,7 +133,7 @@ const Header: React.FC = () => {
         });
 
         // Update local state with the result
-        setActiveOrganization(organization);
+        localStorage.setItem("active-org", JSON.stringify(organization));
       } catch (error) {
         console.error("Failed to update active organization:", error);
         // Handle error (show toast, etc.)
@@ -181,7 +153,6 @@ const Header: React.FC = () => {
     try {
       await logout();
       setAccountNavbarOpen(false);
-      setActiveOrganization(null); // Clear active organization on logout
     } catch (error) {
       console.error("Logout failed:", error);
     }

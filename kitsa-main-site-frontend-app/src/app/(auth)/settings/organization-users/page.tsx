@@ -1,19 +1,27 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import { DeleteOutlined, EditOutlined, CheckOutlined, CloseOutlined } from "@ant-design/icons";
+import { DeleteOutlined, EditOutlined, CheckOutlined, CloseOutlined, LoadingOutlined } from "@ant-design/icons";
 import { toast } from "react-toastify";
 
+import { useAuth } from "@/components/Contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
+import AddUserModal from "./AddUserModal";
 import EditUserModal from "./EditUserModal";
 import { DeleteConfirmModal } from "./DeleteUserModal";
 import { FilterField } from "@/types";
-import { AdminUpdateUserForm, OrgUserData } from "@/types/org";
-import { getOrgUsers, deleteOrgUser, updateOrgUserRole, updateOrgUserProfile } from "@/app/api/org";
+import { AdminAddUserForm, AdminUpdateUserForm, OrgUserData } from "@/types/org";
+import { getOrgUsers, addOrgUser, deleteOrgUser, updateOrgUserRole, updateOrgUserProfile } from "@/app/api/org";
+import { USER_ROLE_TYPES } from "@/constants/orgs";
 
 
 export default function UserManagementPage() {
+  const { user } = useAuth();
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
+
   const FILTERS_STORAGE_KEY = "user-management-table-filters";
   const defaultFilters: FilterField[] = [
     {
@@ -57,13 +65,6 @@ export default function UserManagementPage() {
     },
   ];
 
-  const roleOptions = [
-    { label: "Admin", value: "admin" },
-    { label: "Member", value: "member" },
-    { label: "Viewer", value: "viewer" },
-    { label: "Superadmin", value: "superadmin" },
-  ];
-
   const [filters, setFilters] = useState<FilterField[]>(() => {
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
@@ -78,19 +79,21 @@ export default function UserManagementPage() {
 
   // Modal state for edit
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<OrgUserData | null>(null);
 
   // Modal state for delete confirmation
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<{
-    orgId: string;
-    userId: string;
+    orgUniqueId: string;
+    targetUserId: string;
     userName: string;
   } | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
   // State for managing role editing
-  const [editingRole, setEditingRole] = useState<{ userId: number; currentRole: string } | null>(null);
+  const [editingRole, setEditingRole] = useState<{ targetUserId: number; currentRole: string } | null>(null);
+  const [isEditingRole, setIsEditingRole] = useState(false);
   const [tempRole, setTempRole] = useState<string>("");
 
   const [data, setData] = useState<OrgUserData[]>([]);
@@ -112,51 +115,69 @@ export default function UserManagementPage() {
     );
   };
 
-  const handleEditUserProfile = (userId: number, orgId: string | number) => {
-    const user = data.find(u => u.user_id === userId);
+  const handleClickAddUser = () => {
+    setIsAddModalOpen(true);
+  };
+
+  const handleClickEditUserProfile = (targetUserId: number) => {
+    const user = data.find(u => u.user_id === targetUserId);
     if (user) {
       setSelectedUser(user);
       setIsEditModalOpen(true);
     }
   };
 
-  const handleSaveUser = async (formData: AdminUpdateUserForm, userId: number) => {
+  const handleAddUser = async (formData: AdminAddUserForm) => {
     try {
-      const response = await updateOrgUserProfile(userId, formData);
+      setLoading(true);
 
-      toast.success(response.message);
-
-      // Update local state with the values from the form
-      // and only update the user with matching ID
-      if (response.status === "success") {
-        setData(prevData =>
-          prevData.map(user =>
-            user.user_id === userId
-              ? {
-                ...user,
-                name: formData.name || user.name,
-                email: user.email, // Keep existing email as it might not be in formData
-                role: user.role // Keep existing role as it might not be in formData
-              }
-              : user
-          )
-        );
+      // Call the API to add user to organization
+      const orgId = activeOrganization?.org_uq_id;
+      if (!orgId) {
+        throw new Error("Organization ID is required");
       }
-      await fetchUsers(false); // Refresh data
-    } catch (error) {
-      toast.error("Failed to update user");
-      throw error;
+      const response = await addOrgUser(orgId, formData);
+
+      if (response.status === "success") {
+        // setData(prevData =>
+        //   prevData.map(user =>
+        //     user.user_id === Number(response.data.user_id)
+        //       ? { ...user, ...response.data }
+        //       : user
+        //   )
+        // );
+        await fetchUsers(false); // Refresh the user list
+
+        // Close modal
+        setIsAddModalOpen(false);
+      } else {
+        throw new Error(response.message || "Failed to add user");
+      }
+    } catch (error: any) {
+      throw new Error(error?.message || "Failed to add user to organization");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const handleUpdateUser = async (formData: AdminUpdateUserForm, targetUserId?: number) => {
+    if (targetUserId) {
+      try {
+        await updateOrgUserProfile(targetUserId, formData);
+      } catch (error) {
+        throw error;
+      }
     }
   };
 
   // Modified to open delete modal instead of showing confirm dialog
-  const handleDeleteUser = (orgId: string, userId: string) => {
-    const user = data.find(u => u.user_id === parseInt(userId));
+  const handleDeleteUser = (orgUniqueId: string, targetUserId: string) => {
+    const user = data.find(u => u.user_id === parseInt(targetUserId));
     const userName = user ? user.name : "this user";
 
     setUserToDelete({
-      orgId,
-      userId,
+      orgUniqueId,
+      targetUserId,
       userName
     });
     setIsDeleteModalOpen(true);
@@ -168,11 +189,11 @@ export default function UserManagementPage() {
 
     setDeleteLoading(true);
     try {
-      const response = await deleteOrgUser(userToDelete.orgId, userToDelete.userId);
+      const response = await deleteOrgUser(userToDelete.orgUniqueId, userToDelete.targetUserId);
 
       if (response.status === "success") {
         setData((prevData) =>
-          prevData.filter((item: any) => item.user_id !== parseInt(userToDelete.userId))
+          prevData.filter((item: any) => item.user_id !== parseInt(userToDelete.targetUserId))
         );
       }
 
@@ -196,34 +217,37 @@ export default function UserManagementPage() {
     }
   };
 
-  const handleEditRole = (userId: number, currentRole: string) => {
-    setEditingRole({ userId, currentRole });
+  const handleEditRole = (targetUserId: number, currentRole: string) => {
+    setEditingRole({ targetUserId, currentRole });
     setTempRole(currentRole);
   };
 
-  const handleSaveRole = async (userId: string | number, orgId: string) => {
+  const handleSaveRole = async (targetUserId: string | number, orgId: string) => {
     try {
+      const orgId = activeOrganization?.org_uq_id;
+      if (!orgId) {
+        throw new Error("Organization ID is required");
+      }
       const payload = {
-        org_id: orgId,
-        user_id: userId,
+        org_uq_id: orgId,
+        user_id: targetUserId,
         role: tempRole
       };
-      await updateOrgUserRole(orgId, userId, payload);
-
-      // Update local state
+      setIsEditingRole(true);
+      await updateOrgUserRole(orgId, targetUserId, payload);
       setData(prevData =>
         prevData.map(user =>
-          user.user_id === userId
-            ? { ...user, role: tempRole }
-            : user
+          user.user_id === Number(targetUserId)
+            ? { ...user, role: tempRole } // Update the role for the matching user
+            : user // Keep other users unchanged
         )
       );
 
       setEditingRole(null);
       setTempRole("");
-      toast.success("Role updated successfully");
+      setIsEditingRole(false);
     } catch (err: any) {
-      toast.error(err?.message || "Failed to update role");
+      console.error(err?.message || "Failed to update role");
     }
   };
 
@@ -261,7 +285,7 @@ export default function UserManagementPage() {
       accessor: "role",
       sortable: true,
       renderCell: (row: OrgUserData) => {
-        const isEditing = editingRole?.userId === row.user_id;
+        const isEditing = editingRole?.targetUserId === row.user_id;
 
         if (isEditing) {
           return (
@@ -272,7 +296,7 @@ export default function UserManagementPage() {
                 className="border border-gray-300 rounded px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
                 autoFocus
               >
-                {roleOptions.map(option => (
+                {USER_ROLE_TYPES.map(option => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
@@ -282,13 +306,15 @@ export default function UserManagementPage() {
                 onClick={() => handleSaveRole(String(row.user_id), String(row.org_id))}
                 className="text-green-600 hover:text-green-800 p-1"
                 title="Save"
+                disabled={isEditingRole}
               >
-                <CheckOutlined className="text-xs" />
+                {isEditingRole ? <LoadingOutlined className="text-xs" /> : <CheckOutlined className="text-xs" />}
               </button>
               <button
                 onClick={handleCancelEdit}
                 className="text-red-600 hover:text-red-800 p-1"
                 title="Cancel"
+                disabled={isEditingRole}
               >
                 <CloseOutlined className="text-xs" />
               </button>
@@ -336,12 +362,12 @@ export default function UserManagementPage() {
           buttons={[
             {
               icon: <EditOutlined className="text-blue-500" />,
-              onClick: () => handleEditUserProfile(row.user_id, row.org_id),
+              onClick: () => handleClickEditUserProfile(row.user_id),
               ariaLabel: "edit-user-profile",
             },
             {
               icon: <DeleteOutlined className="text-red-500" />,
-              onClick: () => handleDeleteUser(String(row.org_id), String(row.user_id)),
+              onClick: () => handleDeleteUser(String(row.org_uq_id), String(row.user_id)),
               ariaLabel: "user-delete",
             },
           ]}
@@ -405,6 +431,7 @@ export default function UserManagementPage() {
             is_email_verified: user.is_email_verified,
             org_name: org.name,
             org_id: org.org_id,
+            org_uq_id: org.org_uq_id,
           });
         });
       }
@@ -531,16 +558,25 @@ export default function UserManagementPage() {
             onResetFilters={handleResetFilters}
             onRemoveFilter={handleRemoveFilter}
             searchPlaceholder="Search users..."
+            mode="add"
+            onAddNew={handleClickAddUser}
           />
         </div>
       </MainCard>
+
+      {/* Add Modal */}
+      <AddUserModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSave={handleAddUser}
+      />
 
       {/* Edit Modal */}
       <EditUserModal
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
         user={selectedUser}
-        onSave={handleSaveUser}
+        onSave={handleUpdateUser}
       />
 
       {/* Delete Confirmation Modal */}
