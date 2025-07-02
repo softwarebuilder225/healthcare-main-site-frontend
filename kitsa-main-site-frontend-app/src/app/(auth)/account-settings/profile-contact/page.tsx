@@ -16,7 +16,6 @@ import Link from "next/link";
 import { useState, useEffect, FormEvent, useMemo, useRef } from "react";
 import Select from "react-select";
 import countryList from "react-select-country-list";
-import { ToastContainer, toast } from "react-toastify";
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
 
@@ -84,6 +83,10 @@ export default function AccountProfileContactPage() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
+  // Message state
+  const [message, setMessage] = useState<string>("");
+  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+
   // Get country options using countryList
   const countryOptions = useMemo(() => countryList().getData(), []);
 
@@ -109,6 +112,14 @@ export default function AccountProfileContactPage() {
     postal_code: false,
   });
 
+  // Clear messages when user interacts with forms
+  const clearMessage = () => {
+    if (message) {
+      setMessage("");
+      setMessageType("");
+    }
+  };
+
   // Helper function to format date from YYYY-MM-DD to MM/DD/YYYY
   const formatDateForDisplay = (dateString: string): string => {
     try {
@@ -127,6 +138,8 @@ export default function AccountProfileContactPage() {
     if (!token) return;
 
     setIsLoading(true);
+    clearMessage();
+
     if (user?.id) {
       try {
         const response = await getUserProfile({ user_id: user?.id });
@@ -202,9 +215,19 @@ export default function AccountProfileContactPage() {
         });
       } catch (error) {
         console.error("Error fetching user profile:", error);
-        toast.error(
-          "Could not load profile information. Please try again later."
-        );
+
+        let errorMessage = "Could not load profile information. Please try again later.";
+
+        if (error instanceof Error) {
+          if (error.message.toLowerCase().includes('network')) {
+            errorMessage = "Network error. Please check your connection and try again.";
+          } else if (error.message) {
+            errorMessage = error.message;
+          }
+        }
+
+        setMessage(errorMessage);
+        setMessageType('error');
       } finally {
         setIsLoading(false);
       }
@@ -454,6 +477,9 @@ export default function AccountProfileContactPage() {
       e.preventDefault();
     }
 
+    // Clear any existing messages
+    clearMessage();
+
     // Mark all fields as touched
     const allTouched: TouchedFields = {
       name: true,
@@ -468,6 +494,12 @@ export default function AccountProfileContactPage() {
 
     // Validate all fields
     const isValid = validateFields();
+
+    if (!isValid) {
+      setMessage("Please correct the errors in the form before submitting.");
+      setMessageType('error');
+      return;
+    }
 
     if (isValid && token) {
       setIsSaving(true);
@@ -501,6 +533,7 @@ export default function AccountProfileContactPage() {
           postal_code: contactInfo.postal_code || "",
           country: countryCode || "",
         };
+
         // Send data to API
         const response = await updateUserProfile(profileData);
 
@@ -508,18 +541,33 @@ export default function AccountProfileContactPage() {
           throw new Error("Failed to update profile: No response from server");
         }
 
-        toast.success("Profile updated successfully!");
+        setMessage("Profile updated successfully!");
+        setMessageType('success');
+
+        // Clear success message after 3 seconds
+        setTimeout(() => {
+          clearMessage();
+        }, 3000);
       } catch (error) {
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : "Failed to update profile. Please try again."
-        );
+        console.error("Profile update error:", error);
+
+        let errorMessage = "Failed to update profile. Please try again.";
+
+        if (error instanceof Error) {
+          if (error.message.toLowerCase().includes('network')) {
+            errorMessage = "Network error. Please check your connection and try again.";
+          } else if (error.message.toLowerCase().includes('validation')) {
+            errorMessage = "Please check your information and try again.";
+          } else if (error.message) {
+            errorMessage = error.message;
+          }
+        }
+
+        setMessage(errorMessage);
+        setMessageType('error');
       } finally {
         setIsSaving(false);
       }
-    } else {
-      toast.error("Please correct the errors in the form before submitting.");
     }
   };
 
@@ -538,21 +586,10 @@ export default function AccountProfileContactPage() {
     validateFields();
   }, []);
 
-  if (isLoading) {
-    return (
-      <RequireAuth>
-        <div className="bg-white min-h-screen flex items-center justify-center">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-brand mx-auto mb-4"></div>
-            <p className="text-secondary-800">Loading profile information...</p>
-          </div>
-        </div>
-      </RequireAuth>
-    );
-  }
-
   // Function to handle phone number input - only allow digits and limit to 15 characters
   const handlePhoneNumberChange = (value: string) => {
+    clearMessage(); // Clear any existing messages
+
     // Filter out non-numeric characters
     const numericValue = value.replace(/\D/g, "");
 
@@ -568,6 +605,37 @@ export default function AccountProfileContactPage() {
       validateField("phone_primary", limitedValue);
     }
   };
+
+  // Render message
+  const renderMessage = () => {
+    if (!message) return null;
+
+    const messageClasses = {
+      success: "bg-green-50 border-green-200 text-green-800",
+      error: "bg-red-50 border-red-200 text-red-800",
+      info: "bg-blue-50 border-blue-200 text-blue-800",
+      "": "" // Add empty string case
+    };
+
+    return (
+      <div className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]}`}>
+        {message}
+      </div>
+    );
+  };
+
+  if (isLoading) {
+    return (
+      <RequireAuth>
+        <div className="bg-white min-h-screen flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-brand mx-auto mb-4"></div>
+            <p className="text-secondary-800">Loading profile information...</p>
+          </div>
+        </div>
+      </RequireAuth>
+    );
+  }
 
   return (
     <RequireAuth>
@@ -599,295 +667,306 @@ export default function AccountProfileContactPage() {
           </div>
         </div>
 
-        <form
-          onSubmit={handleSaveChanges}
-          className="container mx-auto max-w-screen-lg px-4 pb-10"
-        >
-          {/* Personal Information Section */}
-          <div className="mb-8">
-            <h2 className="text-body-lg font-medium text-secondary-900 mb-4">
-              Personal Information
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <CustomInput
-                label="Full Name"
-                id="name"
-                placeholder="Enter your full name"
-                value={personalInfo.name}
-                onChange={(value) => {
-                  setPersonalInfo({
-                    ...personalInfo,
-                    name: value,
-                  });
-                  if (touched.name) {
-                    validateField("name", value);
-                  }
-                }}
-                onBlur={() => handleBlur("name", personalInfo.name)}
-                error={touched.name && errors.name.error}
-                helperText={touched.name ? errors.name.message : ""}
-              />
+        <div className="container mx-auto max-w-screen-lg px-4 pb-10">
+          {/* Display message */}
+          {renderMessage()}
 
-              <div className="relative">
+          <form onSubmit={handleSaveChanges}>
+            {/* Personal Information Section */}
+            <div className="mb-8">
+              <h2 className="text-body-lg font-medium text-secondary-900 mb-4">
+                Personal Information
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <CustomInput
-                  label="Date of Birth (optional)"
-                  id="date_of_birth"
-                  placeholder="MM/DD/YYYY"
-                  value={personalInfo.date_of_birth}
+                  label="Full Name"
+                  id="name"
+                  placeholder="Enter your full name"
+                  value={personalInfo.name}
                   onChange={(value) => {
+                    clearMessage(); // Clear messages on input
                     setPersonalInfo({
                       ...personalInfo,
-                      date_of_birth: value,
+                      name: value,
                     });
-                    if (touched.date_of_birth) {
-                      validateField("date_of_birth", value);
+                    if (touched.name) {
+                      validateField("name", value);
                     }
+                  }}
+                  onBlur={() => handleBlur("name", personalInfo.name)}
+                  error={touched.name && errors.name.error}
+                  helperText={touched.name ? errors.name.message : ""}
+                />
+
+                <div className="relative">
+                  <CustomInput
+                    label="Date of Birth (optional)"
+                    id="date_of_birth"
+                    placeholder="MM/DD/YYYY"
+                    value={personalInfo.date_of_birth}
+                    onChange={(value) => {
+                      clearMessage(); // Clear messages on input
+                      setPersonalInfo({
+                        ...personalInfo,
+                        date_of_birth: value,
+                      });
+                      if (touched.date_of_birth) {
+                        validateField("date_of_birth", value);
+                      }
+                    }}
+                    onBlur={() =>
+                      handleBlur("date_of_birth", personalInfo.date_of_birth)
+                    }
+                    error={touched.date_of_birth && errors.date_of_birth.error}
+                    helperText={
+                      touched.date_of_birth ? errors.date_of_birth.message : ""
+                    }
+                  />
+                  <span className="absolute right-3 top-5 text-gray-400 pointer-events-none">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                      />
+                    </svg>
+                  </span>
+                </div>
+
+                <CustomInput
+                  label="Email"
+                  id="email"
+                  type="email"
+                  placeholder="Enter your email"
+                  value={personalInfo.email}
+                  onChange={(value) => {
+                    clearMessage(); // Clear messages on input
+                    setPersonalInfo({
+                      ...personalInfo,
+                      email: value,
+                    });
+                    if (touched.email) {
+                      validateField("email", value);
+                    }
+                  }}
+                  onBlur={() => handleBlur("email", personalInfo.email)}
+                  error={touched.email && errors.email.error}
+                  helperText={touched.email ? errors.email.message : ""}
+                  required
+                  disabled={true}
+                />
+
+                <CustomInput
+                  label="Company or Organization"
+                  id="company_name"
+                  placeholder="Enter your company name"
+                  value={personalInfo.company_name}
+                  onChange={(value) => {
+                    clearMessage(); // Clear messages on input
+                    setPersonalInfo({
+                      ...personalInfo,
+                      company_name: value,
+                    });
                   }}
                   onBlur={() =>
-                    handleBlur("date_of_birth", personalInfo.date_of_birth)
+                    handleBlur("company_name", personalInfo.company_name)
                   }
-                  error={touched.date_of_birth && errors.date_of_birth.error}
+                  error={touched.company_name && errors.company_name.error}
                   helperText={
-                    touched.date_of_birth ? errors.date_of_birth.message : ""
+                    touched.company_name ? errors.company_name.message : ""
                   }
+                  required
                 />
-                <span className="absolute right-3 top-5 text-gray-400 pointer-events-none">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-5 w-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                    />
-                  </svg>
-                </span>
               </div>
-
-              <CustomInput
-                label="Email"
-                id="email"
-                type="email"
-                placeholder="Enter your email"
-                value={personalInfo.email}
-                onChange={(value) => {
-                  setPersonalInfo({
-                    ...personalInfo,
-                    email: value,
-                  });
-                  if (touched.email) {
-                    validateField("email", value);
-                  }
-                }}
-                onBlur={() => handleBlur("email", personalInfo.email)}
-                error={touched.email && errors.email.error}
-                helperText={touched.email ? errors.email.message : ""}
-                required
-                disabled={true}
-              />
-
-              <CustomInput
-                label="Company or Organization"
-                id="company_name"
-                placeholder="Enter your company name"
-                value={personalInfo.company_name}
-                onChange={(value) =>
-                  setPersonalInfo({
-                    ...personalInfo,
-                    company_name: value,
-                  })
-                }
-                onBlur={() =>
-                  handleBlur("company_name", personalInfo.company_name)
-                }
-                error={touched.company_name && errors.company_name.error}
-                helperText={
-                  touched.company_name ? errors.company_name.message : ""
-                }
-                required
-              />
             </div>
-          </div>
 
-          {/* Contact Information Section */}
-          <div className="mb-8">
-            <h2 className="text-body-lg font-medium text-secondary-900 mb-4">
-              Contact Information
-            </h2>
-            <div className="grid grid-cols-1 gap-4">
-              {/* Phone Number (full width on one line) - Updated to only accept numbers */}
-              <CustomInput
-                label="Phone Number (optional)"
-                id="phone_primary"
-                placeholder="Enter your phone number"
-                value={contactInfo.phone_primary}
-                onChange={handlePhoneNumberChange}
-                onBlur={() =>
-                  handleBlur("phone_primary", contactInfo.phone_primary)
-                }
-                error={touched.phone_primary && errors.phone_primary.error}
-                helperText={
-                  touched.phone_primary ? errors.phone_primary.message : ""
-                }
-                type="tel"
-                maxLength={15}
-              />
-
-              {/* Address fields (on their own line) */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Contact Information Section */}
+            <div className="mb-8">
+              <h2 className="text-body-lg font-medium text-secondary-900 mb-4">
+                Contact Information
+              </h2>
+              <div className="grid grid-cols-1 gap-4">
+                {/* Phone Number (full width on one line) - Updated to only accept numbers */}
                 <CustomInput
-                  label="Address Line 1"
-                  id="address_line1"
-                  placeholder="Enter Street name and number"
-                  value={contactInfo.address_line1}
-                  onChange={(value) =>
-                    setContactInfo({
-                      ...contactInfo,
-                      address_line1: value,
-                    })
+                  label="Phone Number (optional)"
+                  id="phone_primary"
+                  placeholder="Enter your phone number"
+                  value={contactInfo.phone_primary}
+                  onChange={handlePhoneNumberChange}
+                  onBlur={() =>
+                    handleBlur("phone_primary", contactInfo.phone_primary)
                   }
-                />
-
-                <CustomInput
-                  label="Address Line 2 (optional)"
-                  id="address_line2"
-                  placeholder="Apt, Suite, Unit, etc. (optional)"
-                  value={contactInfo.address_line2}
-                  onChange={(value) =>
-                    setContactInfo({
-                      ...contactInfo,
-                      address_line2: value,
-                    })
+                  error={touched.phone_primary && errors.phone_primary.error}
+                  helperText={
+                    touched.phone_primary ? errors.phone_primary.message : ""
                   }
-                />
-              </div>
-
-              {/* City and State fields (on first line of location) */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <CustomInput
-                  label="City"
-                  id="city"
-                  placeholder="Enter your city"
-                  value={contactInfo.city}
-                  onChange={(value) =>
-                    setContactInfo({ ...contactInfo, city: value })
-                  }
+                  type="tel"
+                  maxLength={15}
                 />
 
-                <CustomInput
-                  label="State"
-                  id="state"
-                  placeholder="Enter your state"
-                  value={contactInfo.state}
-                  onChange={(value) => {
-                    setContactInfo({
-                      ...contactInfo,
-                      state: value,
-                    });
-                    if (touched.state) {
-                      validateField("state", value);
-                    }
-                  }}
-                  onBlur={() => handleBlur("state", contactInfo.state)}
-                  error={touched.state && errors.state.error}
-                  helperText={touched.state ? errors.state.message : ""}
-                />
-              </div>
-
-              {/* ZIP Code and Country fields (on second line of location) */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <CustomInput
-                  label="ZIP Code"
-                  id="postal_code"
-                  placeholder="Enter ZIP code"
-                  value={contactInfo.postal_code}
-                  onChange={(value) =>
-                    setContactInfo({
-                      ...contactInfo,
-                      postal_code: value,
-                    })
-                  }
-                />
-
-                <div className="flex flex-col">
-                  <Select
-                    id="country"
-                    options={countryOptions}
-                    value={contactInfo.country}
-                    onChange={(selectedOption) =>
+                {/* Address fields (on their own line) */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <CustomInput
+                    label="Address Line 1"
+                    id="address_line1"
+                    placeholder="Enter Street name and number"
+                    value={contactInfo.address_line1}
+                    onChange={(value) => {
+                      clearMessage(); // Clear messages on input
                       setContactInfo({
                         ...contactInfo,
-                        country: selectedOption as CountryOption,
-                      })
-                    }
-                    placeholder="Select your country"
-                    className="react-select-container"
-                    classNamePrefix="react-select"
-                    styles={{
-                      control: (base: any) => ({
-                        ...base,
-                        backgroundColor: "white",
-                        borderColor: "#D1D5DB",
-                        borderRadius: "0.375rem",
-                        height: "56px",
-                        boxShadow: "none",
-                        "&:hover": {
-                          borderColor: "#9CA3AF",
-                        },
-                      }),
-                      menu: (base: any) => ({
-                        ...base,
-                        zIndex: 9999,
-                        boxShadow:
-                          "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
-                      }),
-                      menuPortal: (base: any) => ({
-                        ...base,
-                        zIndex: 9999,
-                      }),
-                      option: (base: any, state: any) => ({
-                        ...base,
-                        backgroundColor: state.isSelected
-                          ? "#EFF6FF"
-                          : state.isFocused
-                          ? "#F9FAFB"
-                          : "white",
-                        color: state.isSelected ? "#1E40AF" : "#4B5563",
-                        "&:active": {
-                          backgroundColor: "#EFF6FF",
-                        },
-                        fontSize: "0.875rem",
-                        padding: "0.5rem 1rem",
-                      }),
-                      container: (base: any) => ({
-                        ...base,
-                        fontSize: "0.875rem",
-                      }),
-                      valueContainer: (base: any) => ({
-                        ...base,
-                        padding: "0 8px",
-                      }),
-                      dropdownIndicator: (base: any) => ({
-                        ...base,
-                        padding: "0 8px",
-                      }),
-                      indicatorSeparator: () => ({
-                        display: "none",
-                      }),
+                        address_line1: value,
+                      });
+                    }}
+                  />
+
+                  <CustomInput
+                    label="Address Line 2 (optional)"
+                    id="address_line2"
+                    placeholder="Apt, Suite, Unit, etc. (optional)"
+                    value={contactInfo.address_line2}
+                    onChange={(value) => {
+                      clearMessage(); // Clear messages on input
+                      setContactInfo({
+                        ...contactInfo,
+                        address_line2: value,
+                      });
                     }}
                   />
                 </div>
+
+                {/* City and State fields (on first line of location) */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <CustomInput
+                    label="City"
+                    id="city"
+                    placeholder="Enter your city"
+                    value={contactInfo.city}
+                    onChange={(value) => {
+                      clearMessage(); // Clear messages on input
+                      setContactInfo({ ...contactInfo, city: value });
+                    }}
+                  />
+
+                  <CustomInput
+                    label="State"
+                    id="state"
+                    placeholder="Enter your state"
+                    value={contactInfo.state}
+                    onChange={(value) => {
+                      clearMessage(); // Clear messages on input
+                      setContactInfo({
+                        ...contactInfo,
+                        state: value,
+                      });
+                      if (touched.state) {
+                        validateField("state", value);
+                      }
+                    }}
+                    onBlur={() => handleBlur("state", contactInfo.state)}
+                    error={touched.state && errors.state.error}
+                    helperText={touched.state ? errors.state.message : ""}
+                  />
+                </div>
+
+                {/* ZIP Code and Country fields (on second line of location) */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <CustomInput
+                    label="ZIP Code"
+                    id="postal_code"
+                    placeholder="Enter ZIP code"
+                    value={contactInfo.postal_code}
+                    onChange={(value) => {
+                      clearMessage(); // Clear messages on input
+                      setContactInfo({
+                        ...contactInfo,
+                        postal_code: value,
+                      });
+                    }}
+                  />
+
+                  <div className="flex flex-col">
+                    <Select
+                      id="country"
+                      options={countryOptions}
+                      value={contactInfo.country}
+                      onChange={(selectedOption) => {
+                        clearMessage(); // Clear messages on input
+                        setContactInfo({
+                          ...contactInfo,
+                          country: selectedOption as CountryOption,
+                        });
+                      }}
+                      placeholder="Select your country"
+                      className="react-select-container"
+                      classNamePrefix="react-select"
+                      styles={{
+                        control: (base: any) => ({
+                          ...base,
+                          backgroundColor: "white",
+                          borderColor: "#D1D5DB",
+                          borderRadius: "0.375rem",
+                          height: "56px",
+                          boxShadow: "none",
+                          "&:hover": {
+                            borderColor: "#9CA3AF",
+                          },
+                        }),
+                        menu: (base: any) => ({
+                          ...base,
+                          zIndex: 9999,
+                          boxShadow:
+                            "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+                        }),
+                        menuPortal: (base: any) => ({
+                          ...base,
+                          zIndex: 9999,
+                        }),
+                        option: (base: any, state: any) => ({
+                          ...base,
+                          backgroundColor: state.isSelected
+                            ? "#EFF6FF"
+                            : state.isFocused
+                              ? "#F9FAFB"
+                              : "white",
+                          color: state.isSelected ? "#1E40AF" : "#4B5563",
+                          "&:active": {
+                            backgroundColor: "#EFF6FF",
+                          },
+                          fontSize: "0.875rem",
+                          padding: "0.5rem 1rem",
+                        }),
+                        container: (base: any) => ({
+                          ...base,
+                          fontSize: "0.875rem",
+                        }),
+                        valueContainer: (base: any) => ({
+                          ...base,
+                          padding: "0 8px",
+                        }),
+                        dropdownIndicator: (base: any) => ({
+                          ...base,
+                          padding: "0 8px",
+                        }),
+                        indicatorSeparator: () => ({
+                          display: "none",
+                        }),
+                      }}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </form>
+          </form>
+        </div>
       </div>
-      <ToastContainer position="bottom-right" autoClose={5000} limit={3} />
     </RequireAuth>
   );
 }

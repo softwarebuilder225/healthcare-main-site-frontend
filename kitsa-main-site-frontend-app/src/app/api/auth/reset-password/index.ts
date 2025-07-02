@@ -10,7 +10,7 @@ const ResetPasswordSchema = Yup.object().shape({
   token: Yup.string()
     .required("Reset token is required"),
   new_password: Yup.string()
-    .min(8, "Password must be at least 8 characters")
+    .min(8, "Password must be 8+ characters with uppercase, lowercase, special character (e.g. !@#$%), and number")
     .required("New password is required"),
 });
 

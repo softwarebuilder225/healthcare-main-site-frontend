@@ -1,5 +1,12 @@
-import { DeleteOutlined, CloseOutlined } from "@ant-design/icons";
+
+// ==================================================
+// Updated DeleteUserModal.tsx - Complete with inline messaging
+// ==================================================
+
+import React, { useState, useEffect } from "react";
+import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 
 // Delete Confirmation Modal Component
 export const DeleteConfirmModal = ({
@@ -15,6 +22,30 @@ export const DeleteConfirmModal = ({
   userName: string;
   loading: boolean;
 }) => {
+  const [message, setMessage] = useState<{
+    type: 'success' | 'error' | 'info';
+    text: string;
+  } | null>(null);
+
+  // Clear message when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      setMessage(null);
+    }
+  }, [isOpen]);
+
+  const handleConfirm = async () => {
+    setMessage(null);
+    try {
+      await onConfirm();
+    } catch (error: any) {
+      setMessage({
+        type: 'error',
+        text: error?.message || 'Failed to delete user'
+      });
+    }
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -22,7 +53,7 @@ export const DeleteConfirmModal = ({
       <div className="bg-white rounded-lg max-w-md w-full overflow-hidden">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold text-red-600">Delete User</h2>
+          <h2 className="text-xl font-semibold">Delete User</h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -34,6 +65,15 @@ export const DeleteConfirmModal = ({
 
         {/* Modal Content */}
         <div className="p-6">
+          {/* Message display */}
+          {message && (
+            <InlineMessage
+              type={message.type}
+              message={message.text}
+              onClose={() => setMessage(null)}
+            />
+          )}
+
           <div className="text-center">
             <h3 className="text-lg font-medium text-gray-900 mb-2">
               Are you sure you want to delete this user?
@@ -42,6 +82,11 @@ export const DeleteConfirmModal = ({
               You are about to delete <span className="font-semibold">"{userName}"</span>.
               This action cannot be undone and will permanently remove the user from the system.
             </p>
+            {loading && (
+              <div className="text-sm text-blue-600 mb-4">
+                Deleting user, please wait...
+              </div>
+            )}
           </div>
         </div>
 
@@ -58,8 +103,9 @@ export const DeleteConfirmModal = ({
             title={loading ? "Deleting..." : "Delete User"}
             variant="tertiary"
             size="large"
-            onClick={onConfirm}
+            onClick={handleConfirm}
             disabled={loading}
+            className="bg-red-600 hover:bg-red-700 text-white"
           />
         </div>
       </div>

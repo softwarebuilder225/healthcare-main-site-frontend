@@ -1,7 +1,6 @@
 "use client";
 import React, { useState, FormEvent } from 'react';
 import { MessageCircleMore, X } from 'lucide-react';
-import { toast } from 'react-toastify';
 import { submitContactForm } from '@/app/api/contact';
 
 // Types
@@ -32,6 +31,8 @@ interface FormTouchedFields {
 const StickyTalkButton = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<string>("");
+  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
 
   const [formData, setFormData] = useState<GetinTouchFormData>({
     name: '',
@@ -65,6 +66,17 @@ const StickyTalkButton = () => {
 
   const closeDrawer = () => {
     setIsDrawerOpen(false);
+    // Clear messages when closing drawer
+    setMessage("");
+    setMessageType("");
+  };
+
+  // Clear messages when user interacts with form
+  const clearMessage = () => {
+    if (message) {
+      setMessage("");
+      setMessageType("");
+    }
   };
 
   // Validate email format
@@ -175,16 +187,29 @@ const StickyTalkButton = () => {
     }
   };
 
-  // Run validation on all fields
+  // Run validation on all fields and return if form is valid
   const validateFields = (): boolean => {
-    validateField("name", formData.name);
-    validateField("company_name", formData.company_name);
-    validateField("email", formData.email);
-    validateField("role", formData.role);
-    validateField("message", formData.message);
+    // Validate each field and check current state
+    const nameValid = Boolean(formData.name.trim()) && formData.name.trim().length >= 2;
+    const companyValid = Boolean(formData.company_name.trim());
+    const emailValid = Boolean(formData.email.trim()) && validateEmail(formData.email);
+    const roleValid = Boolean(formData.role.trim());
+    const messageValid = Boolean(formData.message.trim()) && formData.message.trim().length >= 10;
 
-    // Check if any errors exist
-    return !Object.values(errors).some((error) => error.error);
+    // Update error states
+    const fields: (keyof FormValidationErrors)[] = [
+      "name",
+      "company_name",
+      "email",
+      "role",
+      "message",
+    ];
+
+    fields.forEach((field) => {
+      validateField(field, formData[field]);
+    });
+
+    return nameValid && companyValid && emailValid && roleValid && messageValid;
   };
 
   // Handle input blur
@@ -196,6 +221,10 @@ const StickyTalkButton = () => {
   // Handle input change
   const handleChange = (field: keyof GetinTouchFormData, value: string): void => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+
+    // Clear any existing messages when user starts typing
+    clearMessage();
+
     if (touched[field as keyof FormTouchedFields]) {
       validateField(field as keyof FormValidationErrors, value);
     }
@@ -203,6 +232,10 @@ const StickyTalkButton = () => {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    // Clear any existing messages
+    setMessage("");
+    setMessageType("");
 
     // Mark all fields as touched
     const allTouched: FormTouchedFields = {
@@ -218,7 +251,8 @@ const StickyTalkButton = () => {
     const isValid = validateFields();
 
     if (!isValid) {
-      toast.error("Please correct the errors before submitting.");
+      setMessage("Please correct the errors below and try again.");
+      setMessageType('error');
       return;
     }
 
@@ -227,7 +261,9 @@ const StickyTalkButton = () => {
     try {
       const response = await submitContactForm(formData);
 
-      toast.success(response.message || "Contact form submitted successfully");
+      // Success case
+      setMessage(response.message || "Thank you for your message! We'll get back to you soon.");
+      setMessageType('success');
 
       // Clear form data after successful submission
       setFormData({
@@ -247,16 +283,65 @@ const StickyTalkButton = () => {
         message: false,
       });
 
-      // Close drawer after successful submission
-      closeDrawer();
+      // Reset errors
+      setErrors({
+        name: { error: false, message: "" },
+        company_name: { error: false, message: "" },
+        email: { error: false, message: "" },
+        role: { error: false, message: "" },
+        message: { error: false, message: "" },
+      });
+
+      // Close drawer after successful submission with a delay to show success message
+      setTimeout(() => {
+        closeDrawer();
+      }, 2000);
+
     } catch (error) {
       console.error("Error sending message:", error);
-      toast.error(
-        error instanceof Error ? error.message : "Failed to send message"
-      );
+
+      let errorMessage = "Failed to send message. Please try again.";
+
+      if (error instanceof Error) {
+        if (error.message.toLowerCase().includes('network')) {
+          errorMessage = "Network error. Please check your connection and try again.";
+        } else if (error.message.toLowerCase().includes('email')) {
+          errorMessage = "Invalid email address. Please check your email and try again.";
+        } else if (error.message.toLowerCase().includes('rate')) {
+          errorMessage = "Too many requests. Please wait a moment before trying again.";
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+      }
+
+      setMessage(errorMessage);
+      setMessageType('error');
     } finally {
       setLoading(false);
     }
+  };
+
+  // Render message
+  const renderMessage = () => {
+    if (!message) return null;
+
+    const messageClasses = {
+      success: "bg-green-50 border-green-200 text-green-800",
+      error: "bg-red-50 border-red-200 text-red-800",
+      info: "bg-blue-50 border-blue-200 text-blue-800",
+      "": "" // Add empty string case
+    };
+
+    return (
+      <div className={`mb-4 p-3 rounded-md border text-xs ${messageClasses[messageType]}`}>
+        {message}
+        {messageType === 'success' && (
+          <div className="mt-1 text-xs opacity-75">
+            Closing in a moment...
+          </div>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -300,6 +385,9 @@ const StickyTalkButton = () => {
 
         {/* Form */}
         <div className="p-4 flex-1 overflow-y-auto">
+          {/* Display message */}
+          {renderMessage()}
+
           <form onSubmit={handleSubmit} className="space-y-3">
             {/* Name Field */}
             <div>
@@ -439,8 +527,8 @@ const StickyTalkButton = () => {
                 type="submit"
                 disabled={loading}
                 className={`w-full font-medium py-2.5 px-4 rounded-full transition-colors duration-200 ${loading
-                    ? 'bg-gray-400 cursor-not-allowed'
-                    : 'bg-blue-500 hover:bg-blue-600'
+                  ? 'bg-gray-400 cursor-not-allowed'
+                  : 'bg-blue-500 hover:bg-blue-600'
                   } text-white`}
               >
                 {loading ? 'Sending...' : 'Send Message'}

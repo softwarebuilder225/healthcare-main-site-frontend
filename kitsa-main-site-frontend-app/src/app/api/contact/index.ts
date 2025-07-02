@@ -42,12 +42,9 @@ export const submitContactForm = async (data: SubmitContactFormData): Promise<Co
       recipient: data.recipient || "contact@kitsa.ai", // Default recipient
     };
 
-    console.log("Prepared contact data:", contactData);
-
-    const response = await apiClient.post("/website_util/contact_us", contactData);
+    const response = await apiClient.post("/general/contact_us", contactData);
 
     if (response.status === 200 || response.status === 201) {
-      console.log("Contact form submitted successfully:", response.data);
 
       return {
         success: true,
@@ -58,8 +55,6 @@ export const submitContactForm = async (data: SubmitContactFormData): Promise<Co
       throw new Error(response.data.message || "Failed to send message");
     }
   } catch (error) {
-    console.error("Error submitting contact form:", error);
-
     if (error instanceof Error) {
       throw error;
     } else {

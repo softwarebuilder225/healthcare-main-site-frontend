@@ -44,9 +44,64 @@ export default function OrganizationModal({
   const [formData, setFormData] = useState<OrganizationFormData>(initialFormData);
   const [loading, setLoading] = useState(false);
 
+  // Message state
+  const [message, setMessage] = useState<string>("");
+  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+
+  // Validation errors
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+
   // Determine if we're in add or edit mode
   const isEditMode = mode === "edit" && organization;
   const isAddMode = mode === "add" || !organization;
+
+  // Clear messages when user interacts with form
+  const clearMessage = () => {
+    if (message) {
+      setMessage("");
+      setMessageType("");
+    }
+  };
+
+  // Validate email format
+  const validateEmail = (email: string): boolean => {
+    if (!email) return true; // Optional field
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+  };
+
+  // Validate website format
+  const validateWebsite = (website: string): boolean => {
+    if (!website) return true; // Optional field
+    const re = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
+    return re.test(website);
+  };
+
+  // Validate form
+  const validateForm = (): boolean => {
+    const newErrors: { [key: string]: string } = {};
+
+    // Required fields
+    if (!formData.name.trim()) {
+      newErrors.name = "Organization name is required";
+    }
+
+    if (!formData.org_type) {
+      newErrors.org_type = "Organization type is required";
+    }
+
+    // Optional field validations
+    if (formData.email && !validateEmail(formData.email)) {
+      newErrors.email = "Please enter a valid email address";
+    }
+
+    if (formData.website && !validateWebsite(formData.website)) {
+      newErrors.website = "Please enter a valid website URL";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   // Populate form when organization changes or mode changes
   useEffect(() => {
@@ -74,20 +129,74 @@ export default function OrganizationModal({
         user_id: user?.id || ""
       });
     }
+
+    // Clear messages and errors when modal opens/closes or mode changes
+    clearMessage();
+    setErrors({});
   }, [organization, mode, user?.id, isEditMode, isAddMode]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    clearMessage(); // Clear messages when user types
+
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+
+    // Clear field-specific error when user starts typing
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ""
+      }));
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    clearMessage(); // Clear any existing messages
+
+    // Validate form before submission
+    if (!validateForm()) {
+      setMessage("Please correct the errors below and try again.");
+      setMessageType('error');
+      return;
+    }
+
     setLoading(true);
     try {
       await onSave(formData);
+
+      // Success message will be handled by parent component
+      // Clear form and close modal
+      if (isAddMode) {
+        setFormData({
+          ...initialFormData,
+          user_id: user?.id || ""
+        });
+      }
+      setErrors({});
       onClose();
     } catch (error) {
       console.error(`Error ${isAddMode ? 'creating' : 'saving'} organization:`, error);
+
+      let errorMessage = `Failed to ${isAddMode ? 'create' : 'update'} organization. Please try again.`;
+
+      if (error instanceof Error) {
+        if (error.message.toLowerCase().includes('network')) {
+          errorMessage = "Network error. Please check your connection and try again.";
+        } else if (error.message.toLowerCase().includes('validation')) {
+          errorMessage = "Please check your organization information and try again.";
+        } else if (error.message.toLowerCase().includes('duplicate')) {
+          errorMessage = "An organization with this name already exists.";
+        } else if (error.message.toLowerCase().includes('permission')) {
+          errorMessage = "You don't have permission to perform this action.";
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+      }
+
+      setMessage(errorMessage);
+      setMessageType('error');
     } finally {
       setLoading(false);
     }
@@ -101,7 +210,27 @@ export default function OrganizationModal({
         user_id: user?.id || ""
       });
     }
+    setErrors({});
+    clearMessage();
     onClose();
+  };
+
+  // Render message
+  const renderMessage = () => {
+    if (!message) return null;
+
+    const messageClasses = {
+      success: "bg-green-50 border-green-200 text-green-800",
+      error: "bg-red-50 border-red-200 text-red-800",
+      info: "bg-blue-50 border-blue-200 text-blue-800",
+      "": "" // Add empty string case
+    };
+
+    return (
+      <div className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]}`}>
+        {message}
+      </div>
+    );
   };
 
   if (!isOpen) return null;
@@ -126,6 +255,9 @@ export default function OrganizationModal({
 
         {/* Modal Content */}
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+          {/* Display message */}
+          {renderMessage()}
+
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Organization Information */}
             <MainCard className="p-6" border={true}>
@@ -140,6 +272,8 @@ export default function OrganizationModal({
                     onChange={handleChange}
                     fullWidth
                     required
+                    error={!!errors.name}
+                    helperText={errors.name}
                   />
                 </div>
 
@@ -149,18 +283,22 @@ export default function OrganizationModal({
                   value={formData.website}
                   onChange={handleChange}
                   fullWidth
+                  error={!!errors.website}
+                  helperText={errors.website}
+                  placeholder="https://example.com"
                 />
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Organization Type
+                    Organization Type <span className="text-red-500">*</span>
                   </label>
                   <select
                     name="org_type"
                     value={formData.org_type}
                     onChange={handleChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    required={!!(isAddMode || (isEditMode && !formData.org_uq_id))}
+                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.org_type ? 'border-red-500' : 'border-gray-300'
+                      }`}
+                    required
                   >
                     <option value="">Select Type</option>
                     {ORGANIZATION_TYPES.map((type) => (
@@ -169,6 +307,9 @@ export default function OrganizationModal({
                       </option>
                     ))}
                   </select>
+                  {errors.org_type && (
+                    <p className="mt-1 text-sm text-red-600">{errors.org_type}</p>
+                  )}
                 </div>
 
                 <TextField
@@ -177,6 +318,7 @@ export default function OrganizationModal({
                   value={formData.phone}
                   onChange={handleChange}
                   fullWidth
+                  type="tel"
                 />
 
                 <TextField
@@ -186,6 +328,8 @@ export default function OrganizationModal({
                   onChange={handleChange}
                   fullWidth
                   type="email"
+                  error={!!errors.email}
+                  helperText={errors.email}
                 />
 
                 <div className="col-span-2">

@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
+import { AxiosError } from "axios";
 import { ChangePasswordData, ChangePasswordResponse, SetPasswordData } from "@/types/user";
 
 // POST Change Password - Update user's password
@@ -33,10 +34,10 @@ export const changePassword = async (
       throw new Error(response.data.message || "Failed to change password");
     }
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid registration data");
     } else {
-      throw new Error("An unexpected error occurred while changing password");
+      throw new Error("An unexpected error occurred during registration");
     }
   }
 };

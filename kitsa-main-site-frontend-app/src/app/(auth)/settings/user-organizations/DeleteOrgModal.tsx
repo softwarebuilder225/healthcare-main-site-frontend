@@ -1,6 +1,12 @@
-import { useEffect } from "react";
-import { DeleteOutlined, CloseOutlined } from "@ant-design/icons";
+
+// ==================================================
+// Updated DeleteOrgModal.tsx - Complete with inline messaging
+// ==================================================
+
+import React, { useState, useEffect } from "react";
+import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 
 // Delete Confirmation Modal Component for Organizations
 export const DeleteConfirmModal = ({
@@ -16,6 +22,11 @@ export const DeleteConfirmModal = ({
   organizationName: string;
   loading: boolean;
 }) => {
+  const [message, setMessage] = useState<{
+    type: 'success' | 'error' | 'info';
+    text: string;
+  } | null>(null);
+
   // Handle keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -23,7 +34,7 @@ export const DeleteConfirmModal = ({
         onClose();
       }
       if (e.key === 'Enter' && !loading) {
-        onConfirm();
+        handleConfirm();
       }
     };
 
@@ -31,7 +42,26 @@ export const DeleteConfirmModal = ({
       document.addEventListener('keydown', handleKeyDown);
       return () => document.removeEventListener('keydown', handleKeyDown);
     }
-  }, [isOpen, loading, onClose, onConfirm]);
+  }, [isOpen, loading, onClose]);
+
+  // Clear message when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      setMessage(null);
+    }
+  }, [isOpen]);
+
+  const handleConfirm = async () => {
+    setMessage(null);
+    try {
+      await onConfirm();
+    } catch (error: any) {
+      setMessage({
+        type: 'error',
+        text: error?.message || 'Failed to delete organization'
+      });
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -46,12 +76,9 @@ export const DeleteConfirmModal = ({
       <div className="bg-white rounded-lg max-w-md w-full overflow-hidden">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <div className="flex items-center gap-2">
-            <DeleteOutlined className="text-red-600 text-lg" aria-hidden="true" />
-            <h2 id="delete-modal-title" className="text-xl font-semibold text-red-600">
-              Delete Organization
-            </h2>
-          </div>
+          <h2 id="delete-modal-title" className="text-xl font-semibold">
+            Delete Organization
+          </h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -64,12 +91,21 @@ export const DeleteConfirmModal = ({
 
         {/* Modal Content */}
         <div className="p-6">
+          {/* Message display */}
+          {message && (
+            <InlineMessage
+              type={message.type}
+              message={message.text}
+              onClose={() => setMessage(null)}
+            />
+          )}
+
           <div className="text-center">
             <h3 className="text-lg font-medium text-gray-900 mb-2">
               Are you sure you want to delete this organization?
             </h3>
             <p id="delete-modal-description" className="text-sm text-gray-500 mb-4">
-              You are about to delete <span className="font-semibold text-red-600">"{organizationName}"</span>.
+              You are about to delete <span className="font-semibold">"{organizationName}"</span>.
               This action cannot be undone and will permanently remove the organization and all associated data from the system.
             </p>
             <div className="bg-yellow-50 border border-yellow-200 rounded-md p-3 mb-4" role="alert">
@@ -77,6 +113,11 @@ export const DeleteConfirmModal = ({
                 <strong>Warning:</strong> This will also affect all users, projects, and data associated with this organization.
               </p>
             </div>
+            {loading && (
+              <div className="text-sm text-blue-600 mb-4">
+                Deleting organization, please wait...
+              </div>
+            )}
           </div>
         </div>
 
@@ -94,7 +135,7 @@ export const DeleteConfirmModal = ({
             title={loading ? "Deleting..." : "Delete Organization"}
             variant="tertiary"
             size="large"
-            onClick={onConfirm}
+            onClick={handleConfirm}
             disabled={loading}
             aria-label={`Delete organization ${organizationName}`}
             className={`bg-red-600 hover:bg-red-700 text-white ${loading ? "opacity-50 cursor-not-allowed" : ""

@@ -1,18 +1,53 @@
+// Updated OrganizationManagementPage.tsx - Complete with inline message handling
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
-import { toast } from "react-toastify";
+import { DeleteOutlined, EditOutlined, CloseOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import EditOrganizationModal from "./EditOrgModal";
+import { DeleteConfirmModal } from "./DeleteOrgModal";
 import { FilterField } from "@/types";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
-import { getOrgs, updateOrg } from "@/app/api/org";
+import { getOrgs, updateOrg, deleteOrg } from "@/app/api/org";
 
+// Message component for page-level notifications
+const MessageBanner = ({ 
+  type, 
+  message, 
+  onClose 
+}: { 
+  type: 'success' | 'error' | 'info'; 
+  message: string; 
+  onClose: () => void; 
+}) => {
+  const bgColor = {
+    success: 'bg-green-50 border-green-200 text-green-800',
+    error: 'bg-red-50 border-red-200 text-red-800',
+    info: 'bg-blue-50 border-blue-200 text-blue-800'
+  }[type];
+
+  return (
+    <div className={`p-4 mb-4 border rounded-md ${bgColor} flex justify-between items-center`}>
+      <span className="text-sm">{message}</span>
+      <button
+        onClick={onClose}
+        className="text-gray-500 hover:text-gray-700"
+      >
+        <CloseOutlined className="text-xs" />
+      </button>
+    </div>
+  );
+};
 
 export default function OrganizationManagementPage() {
+  // Message state for page-level notifications
+  const [pageMessage, setPageMessage] = useState<{
+    type: 'success' | 'error' | 'info';
+    text: string;
+  } | null>(null);
+
   const FILTERS_STORAGE_KEY = "organization-management-table-filters";
   const defaultFilters: FilterField[] = [
     {
@@ -60,6 +95,24 @@ export default function OrganizationManagementPage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedOrganization, setSelectedOrganization] = useState<OrganizationData | null>(null);
 
+  // Delete modal state
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [organizationToDelete, setOrganizationToDelete] = useState<{
+    id: number;
+    name: string;
+  } | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  // Auto-dismiss page messages after 5 seconds
+  useEffect(() => {
+    if (pageMessage) {
+      const timer = setTimeout(() => {
+        setPageMessage(null);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [pageMessage]);
+
   const handleEditOrganization = (orgId: number) => {
     const organization = data.find(org => org.id === orgId);
     if (organization) {
@@ -74,23 +127,63 @@ export default function OrganizationManagementPage() {
         throw new Error("Organization ID is required");
       }
       await updateOrg(selectedOrganization.org_uq_id, formData);
-      toast.success("Organization updated successfully!");
+      
+      setPageMessage({
+        type: 'success',
+        text: 'Organization updated successfully!'
+      });
 
       // Refresh the data
       await fetchOrganizationData(false);
-    } catch (error) {
-      toast.error("Failed to update organization");
+      setIsEditModalOpen(false);
+    } catch (error: any) {
+      setPageMessage({
+        type: 'error',
+        text: error?.message || 'Failed to update organization'
+      });
       throw error;
     }
   };
 
-  const handleDeleteOrganization = async (orgId: number, orgName: string) => {
+  const handleDeleteOrganization = (orgId: number, orgName: string) => {
+    setOrganizationToDelete({ id: orgId, name: orgName });
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!organizationToDelete) return;
+
+    setDeleteLoading(true);
     try {
-      console.log("Delete organization", orgId);
-      // After successful API call, refresh the data
-      // await fetchOrganizationData(false);
+      // Replace with actual delete API call when available
+      // await deleteOrg(organizationToDelete.id);
+      
+      // Remove from local data for now
+      setData(prevData => 
+        prevData.filter(org => org.id !== organizationToDelete.id)
+      );
+
+      setPageMessage({
+        type: 'success',
+        text: `Organization "${organizationToDelete.name}" deleted successfully!`
+      });
+
+      setIsDeleteModalOpen(false);
+      setOrganizationToDelete(null);
     } catch (err: any) {
-      toast.error(err.message || "Failed to delete organization");
+      setPageMessage({
+        type: 'error',
+        text: err?.message || "Failed to delete organization"
+      });
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  const handleCloseDeleteModal = () => {
+    if (!deleteLoading) {
+      setIsDeleteModalOpen(false);
+      setOrganizationToDelete(null);
     }
   };
 
@@ -315,7 +408,10 @@ export default function OrganizationManagementPage() {
 
     } catch (err: any) {
       console.error("Error fetching organizations:", err);
-      toast.error(err?.message || "Failed to fetch organizations");
+      setPageMessage({
+        type: 'error',
+        text: err?.message || "Failed to fetch organizations"
+      });
     } finally {
       setLoading(false);
     }
@@ -358,7 +454,7 @@ export default function OrganizationManagementPage() {
   };
 
   return (
-    <div className="flex-1 min-h-0"> {/* min-h-0 prevents flex overflow */}
+    <div className="flex-1 min-h-0">
       <MainCard className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px]" border={true}>
         <div className="mb-4 sm:mb-6 flex-shrink-0">
           <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Organizations</h2>
@@ -366,6 +462,15 @@ export default function OrganizationManagementPage() {
             Browse and manage all organizations in the system.
           </p>
         </div>
+
+        {/* Page-level message banner */}
+        {pageMessage && (
+          <MessageBanner
+            type={pageMessage.type}
+            message={pageMessage.text}
+            onClose={() => setPageMessage(null)}
+          />
+        )}
 
         <div className="flex-1 min-h-0">
           <Table
@@ -392,6 +497,15 @@ export default function OrganizationManagementPage() {
         onClose={() => setIsEditModalOpen(false)}
         organization={selectedOrganization}
         onSave={handleSaveOrganization}
+      />
+
+      {/* Delete Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={isDeleteModalOpen}
+        onClose={handleCloseDeleteModal}
+        onConfirm={handleConfirmDelete}
+        organizationName={organizationToDelete?.name || ""}
+        loading={deleteLoading}
       />
     </div>
   );

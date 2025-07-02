@@ -1,9 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { UserAvatar } from "@/components/Common/UserAvartar";
-import CustomButton from "@/components/SharedComponent/CustomButton";
 import { AccountDropdownProps } from "@/types/header-menu";
-import { AlignJustify, ChevronRight, Check, ChevronLeft } from 'lucide-react';
+import { AlignJustify, ChevronRight, Check, ChevronLeft, LoaderCircle } from 'lucide-react';
 
 const DROPDOWN_DIMENSIONS = {
   authenticated: { width: 250, height: 150 },
@@ -22,6 +21,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
   user,
   activeOrganization,
   availableOrganizations,
+  updatingActiveOrg,
   handleOrganizationSelect,
   showOrgSwitcher,
   setShowOrgSwitcher
@@ -43,7 +43,6 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
 
   const handleOrganizationClick = (orgUqId: string) => {
     handleOrganizationSelect(orgUqId);
-    setShowOrgSwitcher(false); // Go back to main view after selection
   };
 
   return (
@@ -92,6 +91,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                         key={org.id}
                         className="flex items-center w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors group"
                         onClick={() => handleOrganizationClick(org.org_uq_id)}
+                        disabled={updatingActiveOrg && activeOrganization?.id === org.id}
                       >
                         <div className="flex items-center gap-3 w-full">
                           <div className="relative flex-shrink-0">
@@ -100,7 +100,13 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                                 <Check className="w-3 h-3 text-white" />
                               </div>
                             ) : (
-                              <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400"></div>
+                              <>
+                                {updatingActiveOrg ? (
+                                  <LoaderCircle size={20} className="border-blue-500 animate-spin" />
+                                ) : (
+                                  <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400"></div>
+                                )}
+                              </>
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
@@ -187,7 +193,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                 {/* User Section */}
                 <div className="px-4 pt-2">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="w-12 h-12 rounded-xl bg-teal-500 flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
+                    <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
                       <UserAvatar isAuthenticated={isAuthenticated} user={user} />
                     </div>
                     <div className="min-w-0 flex-1">

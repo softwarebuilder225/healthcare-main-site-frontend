@@ -1,7 +1,7 @@
+// Updated UserManagementPage.tsx - Complete with inline message handling
 "use client";
 import React, { useEffect, useState, useRef } from "react";
 import { DeleteOutlined, EditOutlined, CheckOutlined, CloseOutlined, LoadingOutlined } from "@ant-design/icons";
-import { toast } from "react-toastify";
 
 import { useAuth } from "@/components/Contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
@@ -15,12 +15,46 @@ import { AdminAddUserForm, AdminUpdateUserForm, OrgUserData } from "@/types/org"
 import { getOrgUsers, addOrgUser, deleteOrgUser, updateOrgUserRole, updateOrgUserProfile } from "@/app/api/org";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
 
+// Message component for page-level notifications
+const MessageBanner = ({
+  type,
+  message,
+  onClose
+}: {
+  type: 'success' | 'error' | 'info';
+  message: string;
+  onClose: () => void;
+}) => {
+  const bgColor = {
+    success: 'bg-green-50 border-green-200 text-green-800',
+    error: 'bg-red-50 border-red-200 text-red-800',
+    info: 'bg-blue-50 border-blue-200 text-blue-800'
+  }[type];
+
+  return (
+    <div className={`p-4 mb-4 border rounded-md ${bgColor} flex justify-between items-center`}>
+      <span className="text-sm">{message}</span>
+      <button
+        onClick={onClose}
+        className="text-gray-500 hover:text-gray-700"
+      >
+        <CloseOutlined className="text-xs" />
+      </button>
+    </div>
+  );
+};
 
 export default function UserManagementPage() {
   const { user } = useAuth();
   const activeOrganization = localStorage.getItem("active-org")
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
     : null;
+
+  // Message state for page-level notifications
+  const [pageMessage, setPageMessage] = useState<{
+    type: 'success' | 'error' | 'info';
+    text: string;
+  } | null>(null);
 
   const FILTERS_STORAGE_KEY = "user-management-table-filters";
   const defaultFilters: FilterField[] = [
@@ -31,22 +65,10 @@ export default function UserManagementPage() {
       type: "select" as const,
       value: "",
       options: [
-        {
-          label: "Admin",
-          value: "admin",
-        },
-        {
-          label: "Member",
-          value: "member",
-        },
-        {
-          label: "Viewer",
-          value: "viewer",
-        },
-        {
-          label: "Superadmin",
-          value: "superadmin",
-        },
+        { label: "Admin", value: "admin" },
+        { label: "Member", value: "member" },
+        { label: "Viewer", value: "viewer" },
+        { label: "Superadmin", value: "superadmin" },
       ],
     },
     {
@@ -98,6 +120,16 @@ export default function UserManagementPage() {
 
   const [data, setData] = useState<OrgUserData[]>([]);
 
+  // Auto-dismiss page messages after 5 seconds
+  useEffect(() => {
+    if (pageMessage) {
+      const timer = setTimeout(() => {
+        setPageMessage(null);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [pageMessage]);
+
   // Role Badge Component
   const RoleBadge = ({ role }: { role: string }) => {
     const getStyleByRole = (role: string) => {
@@ -131,7 +163,6 @@ export default function UserManagementPage() {
     try {
       setLoading(true);
 
-      // Call the API to add user to organization
       const orgId = activeOrganization?.org_uq_id;
       if (!orgId) {
         throw new Error("Organization ID is required");
@@ -139,17 +170,12 @@ export default function UserManagementPage() {
       const response = await addOrgUser(orgId, formData);
 
       if (response.status === "success") {
-        // setData(prevData =>
-        //   prevData.map(user =>
-        //     user.user_id === Number(response.data.user_id)
-        //       ? { ...user, ...response.data }
-        //       : user
-        //   )
-        // );
-        await fetchUsers(false); // Refresh the user list
-
-        // Close modal
+        await fetchUsers(false);
         setIsAddModalOpen(false);
+        setPageMessage({
+          type: 'success',
+          text: response.message || 'User added successfully!'
+        });
       } else {
         throw new Error(response.message || "Failed to add user");
       }
@@ -158,19 +184,22 @@ export default function UserManagementPage() {
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   const handleUpdateUser = async (formData: AdminUpdateUserForm, targetUserId?: number) => {
     if (targetUserId) {
       try {
         await updateOrgUserProfile(targetUserId, formData);
+        setPageMessage({
+          type: 'success',
+          text: 'User profile updated successfully!'
+        });
       } catch (error) {
         throw error;
       }
     }
   };
 
-  // Modified to open delete modal instead of showing confirm dialog
   const handleDeleteUser = (orgUniqueId: string, targetUserId: string) => {
     const user = data.find(u => u.user_id === parseInt(targetUserId));
     const userName = user ? user.name : "this user";
@@ -183,7 +212,6 @@ export default function UserManagementPage() {
     setIsDeleteModalOpen(true);
   };
 
-  // New function to handle actual deletion from modal
   const handleConfirmDelete = async () => {
     if (!userToDelete) return;
 
@@ -195,21 +223,25 @@ export default function UserManagementPage() {
         setData((prevData) =>
           prevData.filter((item: any) => item.user_id !== parseInt(userToDelete.targetUserId))
         );
+
+        setPageMessage({
+          type: 'success',
+          text: response.message || 'User deleted successfully!'
+        });
       }
 
-      toast.success(response.message);
-
-      // Close modal and reset state
       setIsDeleteModalOpen(false);
       setUserToDelete(null);
     } catch (err: any) {
-      toast.error(err.message || "Failed to delete user");
+      setPageMessage({
+        type: 'error',
+        text: err.message || "Failed to delete user"
+      });
     } finally {
       setDeleteLoading(false);
     }
   };
 
-  // Function to close delete modal
   const handleCloseDeleteModal = () => {
     if (!deleteLoading) {
       setIsDeleteModalOpen(false);
@@ -238,16 +270,25 @@ export default function UserManagementPage() {
       setData(prevData =>
         prevData.map(user =>
           user.user_id === Number(targetUserId)
-            ? { ...user, role: tempRole } // Update the role for the matching user
-            : user // Keep other users unchanged
+            ? { ...user, role: tempRole }
+            : user
         )
       );
 
       setEditingRole(null);
       setTempRole("");
       setIsEditingRole(false);
+
+      setPageMessage({
+        type: 'success',
+        text: 'User role updated successfully!'
+      });
     } catch (err: any) {
-      console.error(err?.message || "Failed to update role");
+      setPageMessage({
+        type: 'error',
+        text: err?.message || "Failed to update role"
+      });
+      setIsEditingRole(false);
     }
   };
 
@@ -398,18 +439,14 @@ export default function UserManagementPage() {
     const prevPage = prevPaginationRef.current.page;
     const prevPageSize = prevPaginationRef.current.pageSize;
 
-    // Check if this is initial load or if page/pageSize actually changed
     const shouldFetch = isInitialLoadRef.current ||
       currentPage !== prevPage ||
       currentPageSize !== prevPageSize;
 
     if (shouldFetch) {
       fetchUsers(false);
-
-      // Update the ref with current values
       prevPaginationRef.current = { page: currentPage, pageSize: currentPageSize };
 
-      // Mark initial load as complete
       if (isInitialLoadRef.current) {
         isInitialLoadRef.current = false;
       }
@@ -443,17 +480,14 @@ export default function UserManagementPage() {
   const fetchUsers = async (isReset: boolean) => {
     setLoading(true);
     try {
-      // Helper function to extract filter values properly
       const getFilterValue = (key: string, defaultValue: any = undefined) => {
         const filter = filters.find((f) => f.key === key);
         if (!filter?.value) return defaultValue;
 
-        // Handle select filters (role) - return the selected value
         if (filter.type === "select") {
           return filter.value || defaultValue;
         }
 
-        // Handle text filters (email, name) - return string value
         return filter.value || defaultValue;
       };
 
@@ -469,7 +503,6 @@ export default function UserManagementPage() {
           name: getFilterValue("name"),
         };
 
-      // Remove undefined values from payload
       const cleanPayload = Object.fromEntries(
         Object.entries(payload).filter(([_, value]) => value !== undefined && value !== "")
       );
@@ -480,18 +513,19 @@ export default function UserManagementPage() {
         ...cleanPayload,
       });
 
-      // Flatten the organizations data into a user array
       const flattenedUsers = flattenUserData(responseData.data.organizations || []);
       setData(flattenedUsers);
 
-      // Update only the total to avoid triggering useEffect again
       setPagination((p) => ({
         ...p,
         total: responseData.data.pagination.total_items
       }));
     } catch (err: any) {
       console.error("Error fetching users:", err);
-      toast.error(err?.message || "Failed to fetch users");
+      setPageMessage({
+        type: 'error',
+        text: err?.message || "Failed to fetch users"
+      });
     } finally {
       setLoading(false);
     }
@@ -505,7 +539,6 @@ export default function UserManagementPage() {
   };
 
   const handleApplyFilters = async () => {
-    // Reset to page 1 when applying filters
     setPagination((p) => ({ ...p, page: 1 }));
     await fetchUsers(false);
   };
@@ -515,7 +548,6 @@ export default function UserManagementPage() {
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
-    // Reset to page 1 when resetting filters
     setPagination((p) => ({ ...p, page: 1 }));
     await fetchUsers(true);
   };
@@ -542,6 +574,15 @@ export default function UserManagementPage() {
             Browse and manage all users across organizations in the system.
           </p>
         </div>
+
+        {/* Page-level message banner */}
+        {pageMessage && (
+          <MessageBanner
+            type={pageMessage.type}
+            message={pageMessage.text}
+            onClose={() => setPageMessage(null)}
+          />
+        )}
 
         <div className="flex-1 min-h-0">
           <Table

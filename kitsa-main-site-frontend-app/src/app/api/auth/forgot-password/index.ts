@@ -13,15 +13,11 @@ export const forgotPassword = async (data: ForgotPasswordData): Promise<ForgotPa
   try {
     await ForgotPasswordSchema.validate(data);
 
-    console.log("Sending forgot password request for:", data.email);
-
     const response = await apiClient.post("/auth/forgot-password", {
       email: data.email,
     });
 
     if (response.status === 200) {
-      console.log("Password reset email sent successfully:", response.data);
-
       return {
         success: true,
         message: "Password reset email sent successfully",
@@ -32,7 +28,6 @@ export const forgotPassword = async (data: ForgotPasswordData): Promise<ForgotPa
       throw new Error(response.data.message || "Password reset request failed");
     }
   } catch (error) {
-    console.error("Error sending forgot password request:", error);
 
     if (error instanceof Error) {
       throw error;

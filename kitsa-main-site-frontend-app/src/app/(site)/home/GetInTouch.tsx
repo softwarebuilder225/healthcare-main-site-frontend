@@ -2,22 +2,18 @@
 
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "react-toastify";
 import Image from "next/image";
-
 import CustomButton from "@/components/SharedComponent/CustomButton";
 import TextField from "@/components/SharedComponent/CustomTextField";
 import Select from "@/components/SharedComponent/CustomSelect";
 import { submitContactForm } from "@/app/api/contact";
-import {
-  GetinTouchFormData,
-  FormValidationErrors,
-  FormTouchedFields,
-} from "@/types/contact";
+import { GetinTouchFormData, FormValidationErrors, FormTouchedFields } from "@/types/contact";
 
 const GetInTouch = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<string>("");
+  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
 
   const [formData, setFormData] = useState<GetinTouchFormData>({
     name: "",
@@ -44,6 +40,14 @@ const GetInTouch = () => {
     role: false,
     message: false,
   });
+
+  // Clear messages when user interacts with form
+  const clearMessage = () => {
+    if (message) {
+      setMessage("");
+      setMessageType("");
+    }
+  };
 
   // Validate email format
   const validateEmail = (email: string): boolean => {
@@ -153,16 +157,27 @@ const GetInTouch = () => {
     }
   };
 
-  // Run validation on all fields
+  // Run validation on all fields and return if form is valid
   const validateFields = (): boolean => {
-    validateField("name", formData.name);
-    validateField("company_name", formData.company_name);
-    validateField("email", formData.email);
-    validateField("role", formData.role);
-    validateField("message", formData.message);
+    // Create a copy of current errors to check after validation
+    let hasErrors = false;
 
-    // Check if any errors exist
-    return !Object.values(errors).some((error) => error.error);
+    // Validate each field and track if any have errors
+    const fieldsToValidate = ['name', 'company_name', 'email', 'role', 'message'] as const;
+
+    fieldsToValidate.forEach(field => {
+      validateField(field, formData[field]);
+    });
+
+    // Check current state after validation calls
+    // Since setState is async, we need to check the actual values
+    const nameValid = Boolean(formData.name.trim()) && formData.name.trim().length >= 2;
+    const companyValid = Boolean(formData.company_name.trim());
+    const emailValid = Boolean(formData.email.trim()) && validateEmail(formData.email);
+    const roleValid = Boolean(formData.role.trim());
+    const messageValid = Boolean(formData.message.trim()) && formData.message.trim().length >= 10;
+
+    return nameValid && companyValid && emailValid && roleValid && messageValid;
   };
 
   // Handle input blur
@@ -177,6 +192,10 @@ const GetInTouch = () => {
     value: string
   ): void => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+
+    // Clear any existing messages when user starts typing
+    clearMessage();
+
     if (touched[field as keyof FormTouchedFields]) {
       validateField(field as keyof FormValidationErrors, value);
     }
@@ -184,6 +203,10 @@ const GetInTouch = () => {
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    // Clear any existing messages
+    setMessage("");
+    setMessageType("");
 
     // Mark all fields as touched
     const allTouched: FormTouchedFields = {
@@ -199,7 +222,8 @@ const GetInTouch = () => {
     const isValid = validateFields();
 
     if (!isValid) {
-      toast.error("Please correct the errors before submitting.");
+      setMessage("Please correct the errors below and try again.");
+      setMessageType('error');
       return;
     }
 
@@ -208,7 +232,9 @@ const GetInTouch = () => {
     try {
       const response = await submitContactForm(formData);
 
-      toast.success(response.message || "Contact form submitted successfully");
+      // Success case
+      setMessage(response.message || "Thank you for your message! We'll get back to you soon.");
+      setMessageType('success');
 
       // Clear form data after successful submission
       setFormData({
@@ -228,22 +254,74 @@ const GetInTouch = () => {
         message: false,
       });
 
-      // Optionally redirect
-      router.push("/");
+      // Reset errors
+      setErrors({
+        name: { error: false, message: "" },
+        company_name: { error: false, message: "" },
+        email: { error: false, message: "" },
+        role: { error: false, message: "" },
+        message: { error: false, message: "" },
+      });
+
+      // Optionally redirect after a delay to let user see success message
+      setTimeout(() => {
+        router.push("/");
+      }, 3000);
+
     } catch (error) {
       console.error("Error sending message:", error);
-      toast.error(
-        error instanceof Error ? error.message : "Failed to send message"
-      );
+
+      let errorMessage = "Failed to send message. Please try again.";
+
+      if (error instanceof Error) {
+        if (error.message.toLowerCase().includes('network')) {
+          errorMessage = "Network error. Please check your connection and try again.";
+        } else if (error.message.toLowerCase().includes('email')) {
+          errorMessage = "Invalid email address. Please check your email and try again.";
+        } else if (error.message.toLowerCase().includes('rate')) {
+          errorMessage = "Too many requests. Please wait a moment before trying again.";
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+      }
+
+      setMessage(errorMessage);
+      setMessageType('error');
     } finally {
       setLoading(false);
     }
+  };
+
+  // Render message
+  const renderMessage = () => {
+    if (!message) return null;
+
+    const messageClasses = {
+      success: "bg-green-50 border-green-200 text-green-800",
+      error: "bg-red-50 border-red-200 text-red-800",
+      info: "bg-blue-50 border-blue-200 text-blue-800",
+      "": "" // Add empty string case
+    };
+
+    return (
+      <div className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]}`}>
+        {message}
+        {messageType === 'success' && (
+          <div className="mt-2 text-xs">
+            Redirecting to home page in a few seconds...
+          </div>
+        )}
+      </div>
+    );
   };
 
   return (
     <section className="relative pb-4 pt-12 sm:py-16">
       <form onSubmit={handleSubmit}>
         <div className="container mx-auto px-4">
+          {/* Display message at the top */}
+          {renderMessage()}
+
           <div className="grid grid-cols-1 lg:grid-cols-12">
             <div className="col-span-6">
               <div className="text-center lg:text-start">
@@ -431,7 +509,7 @@ const GetInTouch = () => {
               <div className="mt-4 flex justify-start sm:justify-start md:justify-start lg:justify-start">
                 <CustomButton
                   name="Send Message"
-                  onClick={() => {}} // The button will use type="submit" so we don't need onClick handler
+                  onClick={() => { }} // The button will use type="submit" so we don't need onClick handler
                   loading={loading}
                   type="submit"
                 />

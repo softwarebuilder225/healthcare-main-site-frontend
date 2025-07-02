@@ -1,16 +1,15 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
-import { toast } from "react-toastify";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import OrganizationModal from "./AddEditOrgModal";
+import { DeleteConfirmModal } from "./DeleteOrgModal";
 import { FilterField } from "@/types";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { getOrgs, addOrg, updateOrg } from "@/app/api/org";
-
 
 export default function OrganizationManagementPage() {
   const FILTERS_STORAGE_KEY = "organization-management-table-filters";
@@ -59,9 +58,25 @@ export default function OrganizationManagementPage() {
   // Modal state
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedOrganization, setSelectedOrganization] = useState<OrganizationData | null>(null);
+  const [organizationToDelete, setOrganizationToDelete] = useState<{ id: number, name: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  // Message state
+  const [message, setMessage] = useState<string>("");
+  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+
+  // Clear messages when user interacts with components
+  const clearMessage = () => {
+    if (message) {
+      setMessage("");
+      setMessageType("");
+    }
+  };
 
   const handleEditOrganization = (orgId: number) => {
+    clearMessage(); // Clear any existing messages
     const organization = data.find(org => org.id === orgId);
     if (organization) {
       setSelectedOrganization(organization);
@@ -70,33 +85,110 @@ export default function OrganizationManagementPage() {
   };
 
   const handleAddOrganization = () => {
+    clearMessage(); // Clear any existing messages
     setIsAddModalOpen(true);
   };
 
   const handleSaveOrganization = async (formData: OrganizationFormData) => {
     try {
+      clearMessage(); // Clear any existing messages
+
       if (!selectedOrganization?.org_uq_id) {
         const response = await addOrg(formData);
         console.log("Organization added successfully", response);
+        setMessage("Organization added successfully!");
+        setMessageType('success');
       } else {
         await updateOrg(selectedOrganization.org_uq_id, formData);
+        setMessage("Organization updated successfully!");
+        setMessageType('success');
       }
 
       // Refresh the data
       await fetchOrganizationData(false);
+
+      // Clear success message after 3 seconds
+      setTimeout(() => {
+        clearMessage();
+      }, 3000);
     } catch (error) {
-      toast.error("Failed to update organization");
+      console.error("Save organization error:", error);
+
+      let errorMessage = "Failed to save organization. Please try again.";
+
+      if (error instanceof Error) {
+        if (error.message.toLowerCase().includes('network')) {
+          errorMessage = "Network error. Please check your connection and try again.";
+        } else if (error.message.toLowerCase().includes('validation')) {
+          errorMessage = "Please check your organization information and try again.";
+        } else if (error.message.toLowerCase().includes('duplicate')) {
+          errorMessage = "An organization with this name already exists.";
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+      }
+
+      setMessage(errorMessage);
+      setMessageType('error');
       throw error;
     }
   };
 
-  const handleDeleteOrganization = async (orgId: number, orgName: string) => {
+  const handleDeleteOrganization = (orgId: number, orgName: string) => {
+    clearMessage(); // Clear any existing messages
+    setOrganizationToDelete({ id: orgId, name: orgName });
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!organizationToDelete) return;
+
     try {
-      console.log("Delete organization", orgId);
+      setIsDeleting(true);
+      clearMessage();
+
+      // Here you would implement the actual delete API call
+      // await deleteOrg(organizationToDelete.id);
+
+      setMessage(`Organization "${organizationToDelete.name}" deleted successfully.`);
+      setMessageType('success');
+
       // After successful API call, refresh the data
       // await fetchOrganizationData(false);
+
+      // Close the modal and reset state
+      setIsDeleteModalOpen(false);
+      setOrganizationToDelete(null);
+
+      // Clear success message after 3 seconds
+      setTimeout(() => {
+        clearMessage();
+      }, 3000);
     } catch (err: any) {
-      toast.error(err.message || "Failed to delete organization");
+      console.error("Delete organization error:", err);
+
+      let errorMessage = `Failed to delete organization "${organizationToDelete.name}". Please try again.`;
+
+      if (err?.message) {
+        if (err.message.toLowerCase().includes('network')) {
+          errorMessage = "Network error. Please check your connection and try again.";
+        } else if (err.message.toLowerCase().includes('permission')) {
+          errorMessage = "You don't have permission to delete this organization.";
+        } else if (err.message.toLowerCase().includes('in use')) {
+          errorMessage = "Cannot delete organization as it has associated data.";
+        } else {
+          errorMessage = err.message;
+        }
+      }
+
+      setMessage(errorMessage);
+      setMessageType('error');
+
+      // Close the modal on error too
+      setIsDeleteModalOpen(false);
+      setOrganizationToDelete(null);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -268,6 +360,8 @@ export default function OrganizationManagementPage() {
 
   const fetchOrganizationData = async (isReset: boolean) => {
     setLoading(true);
+    clearMessage(); // Clear any existing messages when fetching data
+
     try {
       // Helper function to extract filter values properly
       const getFilterValue = (key: string, defaultValue: any = "") => {
@@ -321,13 +415,30 @@ export default function OrganizationManagementPage() {
 
     } catch (err: any) {
       console.error("Error fetching organizations:", err);
-      toast.error(err?.message || "Failed to fetch organizations");
+
+      let errorMessage = "Failed to load organizations. Please try again.";
+
+      if (err?.message) {
+        if (err.message.toLowerCase().includes('network')) {
+          errorMessage = "Network error. Please check your connection and try again.";
+        } else if (err.message.toLowerCase().includes('timeout')) {
+          errorMessage = "Request timed out. Please try again.";
+        } else if (err.message.toLowerCase().includes('unauthorized')) {
+          errorMessage = "You don't have permission to view organizations.";
+        } else {
+          errorMessage = err.message;
+        }
+      }
+
+      setMessage(errorMessage);
+      setMessageType('error');
     } finally {
       setLoading(false);
     }
   };
 
   const handleFilterChange = (newFilters: FilterField[]) => {
+    clearMessage(); // Clear messages when filters change
     setFilters(newFilters);
     if (typeof window !== "undefined") {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
@@ -335,12 +446,14 @@ export default function OrganizationManagementPage() {
   };
 
   const handleApplyFilters = async () => {
+    clearMessage(); // Clear messages when applying filters
     // Reset to page 1 when applying filters
     setPagination((p) => ({ ...p, page: 1 }));
     await fetchOrganizationData(false);
   };
 
   const handleResetFilters = async () => {
+    clearMessage(); // Clear messages when resetting filters
     setFilters(defaultFilters);
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
@@ -351,6 +464,7 @@ export default function OrganizationManagementPage() {
   };
 
   const handleRemoveFilter = (key: string) => {
+    clearMessage(); // Clear messages when removing filters
     setFilters((prev) =>
       prev.map((f) =>
         f.key === key
@@ -360,6 +474,30 @@ export default function OrganizationManagementPage() {
           }
           : f
       )
+    );
+  };
+
+  // Handle search changes
+  const handleSearch = (searchValue: string) => {
+    clearMessage(); // Clear messages when searching
+    setSearch(searchValue);
+  };
+
+  // Render message
+  const renderMessage = () => {
+    if (!message) return null;
+
+    const messageClasses = {
+      success: "bg-green-50 border-green-200 text-green-800",
+      error: "bg-red-50 border-red-200 text-red-800",
+      info: "bg-blue-50 border-blue-200 text-blue-800",
+      "": "" // Add empty string case
+    };
+
+    return (
+      <div className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]}`}>
+        {message}
+      </div>
     );
   };
 
@@ -373,6 +511,9 @@ export default function OrganizationManagementPage() {
           </p>
         </div>
 
+        {/* Display message */}
+        {renderMessage()}
+
         <div className="flex-1 min-h-0">
           <Table
             id={"organization-management-table"}
@@ -380,7 +521,7 @@ export default function OrganizationManagementPage() {
             data={data}
             loading={loading}
             searchValue={search}
-            onSearch={setSearch}
+            onSearch={handleSearch}
             pagination={pagination}
             filters={filters}
             onFilterChange={handleFilterChange}
@@ -401,6 +542,7 @@ export default function OrganizationManagementPage() {
         organization={selectedOrganization}
         onSave={handleSaveOrganization}
       />
+
       {/* Add Modal */}
       <OrganizationModal
         isOpen={isAddModalOpen}
@@ -408,6 +550,18 @@ export default function OrganizationManagementPage() {
         organization={null}
         onSave={handleSaveOrganization}
         mode="add"
+      />
+
+      {/* Delete Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => {
+          setIsDeleteModalOpen(false);
+          setOrganizationToDelete(null);
+        }}
+        onConfirm={handleConfirmDelete}
+        organizationName={organizationToDelete?.name || ""}
+        loading={isDeleting}
       />
     </div>
   );

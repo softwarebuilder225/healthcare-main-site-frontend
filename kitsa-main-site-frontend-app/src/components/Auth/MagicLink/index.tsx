@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-import { toast } from "react-toastify";
 import { validateEmail } from "../../../utils/validateEmail";
 
 const MagicLink = () => {
@@ -12,13 +11,13 @@ const MagicLink = () => {
     e.preventDefault();
 
     if (!email) {
-      return toast.error("Please enter your email address.");
+      return console.error("Please enter your email address.");
     }
 
     setLoader(true);
     if (!validateEmail(email)) {
       setLoader(false);
-      return toast.error("Please enter a valid email address.");
+      return console.error("Please enter a valid email address.");
     } else {
       signIn("email", {
         redirect: false,
@@ -26,14 +25,14 @@ const MagicLink = () => {
       })
         .then((callback) => {
           if (callback?.ok) {
-            toast.success("Email sent");
+            console.info("Email sent");
             setEmail("");
             setLoader(false);
           }
         })
         .catch((error) => {
           console.log(error);
-          toast.error("Unable to send email!");
+          console.error("Unable to send email!");
           setLoader(false);
         });
     }
