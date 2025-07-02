@@ -127,8 +127,6 @@ export default function UserManagementPage() {
     }
   };
 
-  console.log('&&&&&&&&&&&&&&&&', data)
-
   const handleAddUser = async (formData: AdminAddUserForm) => {
     try {
       setLoading(true);
