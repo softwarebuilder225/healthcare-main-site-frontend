@@ -71,11 +71,10 @@ const StatusCell: React.FC<StatusCellProps> = ({
     }
   };
 
-  // For display: if no status, show 'No Status Assigned' chip
   const displayChip = (
     <Chip
-      status={status || "not_started"}
-      label={currentStatus?.label || "No Status Assigned"}
+      status={status || "draft"}
+      label={currentStatus?.label || "Draft"}
       className={
         !status ? "bg-gray-100 text-gray-500 border border-gray-200" : ""
       }
@@ -117,8 +116,8 @@ const StatusCell: React.FC<StatusCellProps> = ({
               tabIndex={0}
             >
               <Chip
-                status={s.value || "not_started"}
-                label={s.label || "No Status Assigned"}
+                status={s.value || "draft"}
+                label={s.label || "Draft"}
                 className={
                   !s.value
                     ? "bg-gray-100 text-gray-500 border border-gray-200"

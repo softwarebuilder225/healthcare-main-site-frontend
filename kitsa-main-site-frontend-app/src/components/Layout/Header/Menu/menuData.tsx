@@ -36,9 +36,7 @@ export const kitsaMenuData: HeaderItem[] = [
     href: "#",
     id: "kitsa-admin",
     path: "#",
-    submenu: [
-      { label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" },
-    ],
+    submenu: [{ label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" }],
   },
 ];
 
@@ -60,6 +58,18 @@ export const siteFinderHeaderMenuData: HeaderItem[] = [
     href: "/site-agent",
     id: "site-agent",
     path: "/site-agent",
+  },
+  {
+    label: "My Protocols",
+    href: "/my-protocols",
+    id: "my-protocols",
+    path: "/my-protocols",
+  },
+  {
+    label: "Trial Finder",
+    href: "/trial-finder/search-trials",
+    id: "trial-finder",
+    path: "/trial-finder/search-trials",
   },
   // {
   //   label: "Protocol Agent",

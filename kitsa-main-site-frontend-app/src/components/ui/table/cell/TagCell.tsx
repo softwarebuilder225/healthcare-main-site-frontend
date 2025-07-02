@@ -4,7 +4,6 @@ import {
   CloseCircleOutlined,
   SaveOutlined,
 } from "@ant-design/icons";
-
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import Tags from "@/components/ui/Tags";
@@ -85,7 +84,11 @@ const TagCell = ({
             size="small"
             onClick={handleCancel}
             title=""
-            endIcon={<CloseCircleOutlined style={{ fontSize: "16px" }} />}
+            endIcon={
+              <CloseCircleOutlined
+                style={{ fontSize: "16px", color: "#212121" }}
+              />
+            }
             noGap
             className="border-none px-[0px]"
           />
@@ -98,7 +101,7 @@ const TagCell = ({
               saving ? (
                 <Spin size="small" />
               ) : (
-                <SaveOutlined style={{ fontSize: "16px" }} />
+                <SaveOutlined style={{ fontSize: "16px", color: "#212121" }} />
               )
             }
             disabled={saving}
@@ -120,7 +123,7 @@ const TagCell = ({
             onClick={() => setEdit(true)}
             title=""
             endIcon={
-              <EditOutlined style={{ fontSize: "16px", color: "#212121" }} />
+              <EditOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
             }
             noGap
             className="border-none px-[0px]"

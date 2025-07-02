@@ -5,7 +5,7 @@ export async function GET(request: Request) {
     // Parse the request URL to extract query parameters
     const url = new URL(request.url);
     const authFromQuery = url.searchParams.get("auth");
-    
+
     // Extract all filter parameters to forward
     const nlqQuery = url.searchParams.get("nlq");
     const conditions = url.searchParams.get("conditions");
@@ -18,7 +18,7 @@ export async function GET(request: Request) {
     const studyPhase = url.searchParams.get("study_phase");
 
     // Get backend URL from environment variables
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_API_URL;
+    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL;
 
     if (!backendUrl) {
       return NextResponse.json(
@@ -29,11 +29,14 @@ export async function GET(request: Request) {
 
     // Create a metadata endpoint on the backend
     // We'll use a minimal PBF request just to get headers
-    let backendPath = `${backendUrl.replace(/\/+$/, "")}/site/site_list_map/1/1/1.pbf`;
-    
+    let backendPath = `${backendUrl.replace(
+      /\/+$/,
+      ""
+    )}/site/site_list_map/1/1/1.pbf`;
+
     // Reconstruct query parameters for the backend request
     const backendParams = new URLSearchParams();
-    
+
     // Copy all relevant query parameters
     if (nlqQuery) backendParams.append("nlq", nlqQuery);
     if (conditions) backendParams.append("conditions", conditions);
@@ -44,13 +47,13 @@ export async function GET(request: Request) {
     if (state) backendParams.append("state", state);
     if (zip) backendParams.append("zip", zip);
     if (studyPhase) backendParams.append("study_phase", studyPhase);
-    
+
     // Add params to the backend URL if we have any
     const paramsString = backendParams.toString();
     if (paramsString) {
       backendPath += `?${paramsString}`;
     }
-    
+
     // Create headers for the backend request
     const headers = new Headers({
       Accept: "*/*",
@@ -89,22 +92,22 @@ export async function GET(request: Request) {
 
     // Get the X-Filters header
     const xFilters = response.headers.get("X-Filters");
-    
+
     // Create a response with just the relevant metadata
     const metadata = {
       success: true,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
 
     // Create response headers and include X-Filters
     const responseHeaders = new Headers({
       "Content-Type": "application/json",
-      "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate"
+      "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
     });
-    
+
     if (xFilters) {
       responseHeaders.set("X-Filters", xFilters);
-      
+
       try {
         // Parse the JSON from the header to include in response body
         const filtersData = JSON.parse(xFilters);

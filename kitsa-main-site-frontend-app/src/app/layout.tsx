@@ -1,5 +1,5 @@
-import { Inter } from "next/font/google";
-import "@fontsource/inter";
+import { Roboto } from "next/font/google";
+// import "@fontsource/inter";
 import type { Viewport, Metadata } from "next";
 import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
 
@@ -15,11 +15,11 @@ import ClientProviders from "@/components/Contexts/ClientProviders";
 import PathErrorHandler from "@/components/Contexts/PathErrorHandler";
 
 // Load Inter font
-const font = Inter({
+const roboto = Roboto({
+  weight: ["300", "400", "500", "700"],
   subsets: ["latin"],
-  variable: "--font-inter",
-  fallback: ["Helvetica", "sans-serif"],
   display: "swap",
+  variable: "--font-roboto",
 });
 
 export const viewport: Viewport = {
@@ -41,8 +41,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={font.className}>
-      <body>
+    <html lang="en" suppressHydrationWarning>
+      <body className={roboto.className}>
         <ClientProviders>
           <PathErrorHandler>
             <Header />

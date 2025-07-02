@@ -60,6 +60,7 @@ export type OrgUserData = {
   is_email_verified: boolean;
   org_name: string;
   org_id: string | number;
+  org_uq_id?: string;
 };
 
 export type UpdateOrgUserData = {

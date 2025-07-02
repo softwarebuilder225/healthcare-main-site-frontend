@@ -85,7 +85,7 @@ export default function UserManagementPage() {
   // Modal state for delete confirmation
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<{
-    orgId: string;
+    orgUniqueId: string;
     targetUserId: string;
     userName: string;
   } | null>(null);
@@ -119,13 +119,15 @@ export default function UserManagementPage() {
     setIsAddModalOpen(true);
   };
 
-  const handleClickEditUserProfile = (targetUserId: number, orgId: string | number) => {
+  const handleClickEditUserProfile = (targetUserId: number) => {
     const user = data.find(u => u.user_id === targetUserId);
     if (user) {
       setSelectedUser(user);
       setIsEditModalOpen(true);
     }
   };
+
+  console.log('&&&&&&&&&&&&&&&&', data)
 
   const handleAddUser = async (formData: AdminAddUserForm) => {
     try {
@@ -139,13 +141,14 @@ export default function UserManagementPage() {
       const response = await addOrgUser(orgId, formData);
 
       if (response.status === "success") {
-        setData(prevData =>
-          prevData.map(user =>
-            user.user_id === Number(response.data.user_id)
-              ? { ...user, ...response.data }
-              : user
-          )
-        );
+        // setData(prevData =>
+        //   prevData.map(user =>
+        //     user.user_id === Number(response.data.user_id)
+        //       ? { ...user, ...response.data }
+        //       : user
+        //   )
+        // );
+        await fetchUsers(false); // Refresh the user list
 
         // Close modal
         setIsAddModalOpen(false);
@@ -170,12 +173,12 @@ export default function UserManagementPage() {
   };
 
   // Modified to open delete modal instead of showing confirm dialog
-  const handleDeleteUser = (orgId: string, targetUserId: string) => {
+  const handleDeleteUser = (orgUniqueId: string, targetUserId: string) => {
     const user = data.find(u => u.user_id === parseInt(targetUserId));
     const userName = user ? user.name : "this user";
 
     setUserToDelete({
-      orgId,
+      orgUniqueId,
       targetUserId,
       userName
     });
@@ -188,7 +191,7 @@ export default function UserManagementPage() {
 
     setDeleteLoading(true);
     try {
-      const response = await deleteOrgUser(userToDelete.orgId, userToDelete.targetUserId);
+      const response = await deleteOrgUser(userToDelete.orgUniqueId, userToDelete.targetUserId);
 
       if (response.status === "success") {
         setData((prevData) =>
@@ -361,12 +364,12 @@ export default function UserManagementPage() {
           buttons={[
             {
               icon: <EditOutlined className="text-blue-500" />,
-              onClick: () => handleClickEditUserProfile(row.user_id, row.org_id),
+              onClick: () => handleClickEditUserProfile(row.user_id),
               ariaLabel: "edit-user-profile",
             },
             {
               icon: <DeleteOutlined className="text-red-500" />,
-              onClick: () => handleDeleteUser(String(row.org_id), String(row.user_id)),
+              onClick: () => handleDeleteUser(String(row.org_uq_id), String(row.user_id)),
               ariaLabel: "user-delete",
             },
           ]}
@@ -430,6 +433,7 @@ export default function UserManagementPage() {
             is_email_verified: user.is_email_verified,
             org_name: org.name,
             org_id: org.org_id,
+            org_uq_id: org.org_uq_id,
           });
         });
       }

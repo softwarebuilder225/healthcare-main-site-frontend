@@ -3,7 +3,7 @@
 import { useRef, useState, useCallback, useMemo, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ToastContainer } from "react-toastify";
-import { House } from 'lucide-react';
+import { House } from "lucide-react";
 
 import { HeaderItem } from "@/types/header-menu";
 import { UserOrg } from "@/types/auth";
@@ -28,38 +28,37 @@ import Logo from "./Logo";
 import HeaderLink from "./Navigation/HeaderLink";
 import { useAuth } from "@/components/Contexts/AuthContext";
 
-// Constants
-const AUTHORIZED_DEMO_EMAILS = [
-  "rohit@kitsa.com",
-  "ajay@kitsa.com",
-  "rohit.banga@gmail.com",
-  "ajay@nyamati.org",
-  "ajay.nyamati@gmail.com",
-  "fulai@kitsa.ai",
-  "devm1023@gmail.com",
-];
-
 // Custom Hooks
 const useAuthorizationFilter = (
   isAuthenticated: boolean,
-  userEmail?: string
+  userEmail?: string,
+  activeOrganization?: UserOrg
 ) => {
   return useMemo(() => {
     const isAuthorizedDemoUser =
       isAuthenticated &&
       userEmail &&
-      AUTHORIZED_DEMO_EMAILS.includes(userEmail);
+      activeOrganization &&
+      activeOrganization.org_type === "kitsa";
 
     return {
       filteredSiteFinderHeaderMenuData: isAuthorizedDemoUser
         ? siteFinderHeaderMenuData
         : siteFinderHeaderMenuData.filter(
-          (item) => item.id !== "site-agent" && item.id !== "protocol-agent"
+          (item) =>
+            item.id !== "site-agent" &&
+            item.id !== "protocol-agent" &&
+            item.id !== "my-protocols" &&
+            item.id !== "trial-finder"
         ),
       filteredHeaderAuthMenuData: isAuthorizedDemoUser
         ? headerAuthMenuData
         : headerAuthMenuData.filter(
-          (item) => item.id !== "site-agent" && item.id !== "protocol-agent"
+          (item) =>
+            item.id !== "site-agent" &&
+            item.id !== "protocol-agent" &&
+            item.id !== "my-protocols" &&
+            item.id !== "trial-finder"
         ),
     };
   }, [isAuthenticated, userEmail]);
@@ -96,7 +95,11 @@ const Header: React.FC = () => {
 
   // Custom hooks
   const { filteredSiteFinderHeaderMenuData, filteredHeaderAuthMenuData } =
-    useAuthorizationFilter(isAuthenticated, user?.email);
+    useAuthorizationFilter(
+      isAuthenticated,
+      user?.email,
+      activeOrganization
+    );
   const pageDetection = usePageDetection(pathname);
   const modalState = useModalState();
 
@@ -127,7 +130,7 @@ const Header: React.FC = () => {
       const organization: UserOrg | undefined = availableOrganizations.find((org: UserOrg) => org.org_uq_id === orgUqId);
 
       if (!organization) {
-        throw new Error('Organization not found');
+        throw new Error("Organization not found");
       }
 
       // Call the API with the numeric org_id
@@ -154,7 +157,7 @@ const Header: React.FC = () => {
       await logout();
       setAccountNavbarOpen(false);
     } catch (error) {
-      console.error('Logout failed:', error);
+      console.error("Logout failed:", error);
     }
   }, [logout]);
 
@@ -261,17 +264,13 @@ const Header: React.FC = () => {
                   )
                 )}
               </div>
-              {
-                isAuthenticated && activeOrganization?.org_type === "kitsa" && (
-                  <>
-                    {
-                      kitsaMenuData.map((item: HeaderItem, index: number) => (
-                        <HeaderLink key={index} item={item} />
-                      ))
-                    }
-                  </>
-                )
-              }
+              {isAuthenticated && activeOrganization?.org_type === "kitsa" && (
+                <>
+                  {kitsaMenuData.map((item: HeaderItem, index: number) => (
+                    <HeaderLink key={index} item={item} />
+                  ))}
+                </>
+              )}
             </div>
 
             <div className="flex items-center">

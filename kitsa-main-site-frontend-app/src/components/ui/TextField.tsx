@@ -3,16 +3,35 @@ import { twMerge } from "tailwind-merge";
 
 type TextFieldVariant = "primary" | "secondary" | "outlined";
 
-interface TextFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
+interface BaseTextFieldProps {
   variant?: TextFieldVariant;
   className?: string;
   label?: string;
   error?: boolean;
   helperText?: string;
   fullWidth?: boolean;
+  multiple?: boolean;
+  rows?: number;
 }
 
-const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
+interface InputTextFieldProps
+  extends BaseTextFieldProps,
+    React.InputHTMLAttributes<HTMLInputElement> {
+  multiple?: false;
+}
+
+interface TextareaTextFieldProps
+  extends BaseTextFieldProps,
+    React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  multiple: true;
+}
+
+type TextFieldProps = InputTextFieldProps | TextareaTextFieldProps;
+
+const TextField = forwardRef<
+  HTMLInputElement | HTMLTextAreaElement,
+  TextFieldProps
+>(
   (
     {
       variant = "primary",
@@ -21,6 +40,8 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
       error = false,
       helperText,
       fullWidth = false,
+      multiple = false,
+      rows = 1,
       ...otherProps
     },
     ref
@@ -37,7 +58,7 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
 
     // Base input styles
     const baseStyles =
-      "block w-full px-3 py-2 shadow-sm placeholder-gray-400 placeholder:text-sm focus:outline-none";
+      "block w-full px-3 py-2 text-sm shadow-sm placeholder-gray-400 placeholder:text-sm focus:outline-none";
 
     // Error styles
     const errorStyles = error
@@ -59,9 +80,22 @@ const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
     return (
       <div className={`${fullWidth ? "w-full" : ""}`}>
         {label && (
-          <label className="block text-sm text-link-50 mb-1">{label}</label>
+          <label className="block text-sm text-link-100 mb-1">{label}</label>
         )}
-        <input ref={ref} className={inputClasses} {...otherProps} />
+        {multiple ? (
+          <textarea
+            ref={ref as React.Ref<HTMLTextAreaElement>}
+            className={inputClasses}
+            rows={rows}
+            {...(otherProps as React.TextareaHTMLAttributes<HTMLTextAreaElement>)}
+          />
+        ) : (
+          <input
+            ref={ref as React.Ref<HTMLInputElement>}
+            className={inputClasses}
+            {...(otherProps as React.InputHTMLAttributes<HTMLInputElement>)}
+          />
+        )}
         {helperText && (
           <p
             className={`mt-1 text-sm ${
