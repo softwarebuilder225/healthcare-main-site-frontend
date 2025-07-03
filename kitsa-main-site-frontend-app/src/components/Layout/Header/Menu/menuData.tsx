@@ -44,7 +44,10 @@ export const mobileAuthMenu: HeaderItem[] = [
     href: "#",
     id: "kitsa-admin",
     path: "#",
-    submenu: [{ label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" }],
+    submenu: [
+      { label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" },
+      { label: "Manage Users", href: "/kitsa-admin/manage-users" }
+    ],
   },
   {
     label: "User Settings",

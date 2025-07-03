@@ -76,8 +76,6 @@ type TableProps<T> = {
   headerActions?: React.ReactNode;
   pagination?: Pagination;
   loading?: boolean;
-  mode?: "add" | "edit";
-  onAddNew?: () => void;
 };
 
 type LeftDrawerProps = {
@@ -108,9 +106,8 @@ export function LeftDrawer({
         {filters.map((filter, idx) => (
           <div
             key={filter.key}
-            className={`flex ${
-              filter.showNot ? "flex-row gap-1 justify-between" : "flex-col"
-            }`}
+            className={`flex ${filter.showNot ? "flex-row gap-1 justify-between" : "flex-col"
+              }`}
           >
             <div className={`${filter.showNot ? "flex-1" : ""}`}>
               {filter.type !== "range" && (
@@ -205,8 +202,8 @@ export function LeftDrawer({
                   const newFilters = [...filters];
                   newFilters[idx].value =
                     typeof selected === "object" &&
-                    selected !== null &&
-                    "value" in selected
+                      selected !== null &&
+                      "value" in selected
                       ? selected.value
                       : "";
                   onChange(newFilters);
@@ -236,8 +233,8 @@ export function LeftDrawer({
                       <Range
                         values={
                           Array.isArray(filter.value) &&
-                          filter.value[0] !== null &&
-                          filter.value[1] !== null
+                            filter.value[0] !== null &&
+                            filter.value[1] !== null
                             ? filter.value
                             : [MIN, MAX]
                         }
@@ -253,7 +250,7 @@ export function LeftDrawer({
                           // Calculate left and width for the colored track
                           const left =
                             (((Array.isArray(filter.value) &&
-                            filter.value[0] !== null
+                              filter.value[0] !== null
                               ? filter.value[0]
                               : MIN) -
                               MIN) /
@@ -261,7 +258,7 @@ export function LeftDrawer({
                             100;
                           const right =
                             (((Array.isArray(filter.value) &&
-                            filter.value[1] !== null
+                              filter.value[1] !== null
                               ? filter.value[1]
                               : MAX) -
                               MIN) /
@@ -346,11 +343,10 @@ export function LeftDrawer({
               Array.isArray(filter.options) &&
               filter.options.length > 0 && (
                 <div
-                  className={`flex ${
-                    filter.horizontal
+                  className={`flex ${filter.horizontal
                       ? "flex-wrap justify-between flex-row gap-4"
                       : "flex-col gap-2"
-                  } mt-1`}
+                    } mt-1`}
                 >
                   {filter.options.map((opt, optIdx) => (
                     <label
@@ -430,8 +426,6 @@ export default function Table<T extends object>({
   headerActions,
   pagination,
   loading,
-  mode = "edit",
-  onAddNew,
 }: TableProps<T>) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expandedRows, setExpandedRows] = useState<Record<number, boolean>>({});
@@ -512,7 +506,7 @@ export default function Table<T extends object>({
       if (stored) {
         try {
           return getFullVisibilityMap(JSON.parse(stored));
-        } catch {}
+        } catch { }
       }
     }
     return getFullVisibilityMap();
@@ -749,26 +743,13 @@ export default function Table<T extends object>({
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <div className="flex pl-[10px]">
-            <FilterChips
-              filters={filters}
-              buttons={buttons}
-              onApply={onApplyFilters}
-              onReset={onResetFilters}
-              onRemoveFilter={onRemoveFilter}
-            />
-          </div>
-          {mode === "add" && (
-            <div className="flex items-center gap-2">
-              <Button
-                variant="primary"
-                title={"Add New"}
-                startIcon={<PlusOutlined />}
-                onClick={onAddNew}
-                className="px-[10px] font-normal"
-              />
-            </div>
-          )}
+          <FilterChips
+            filters={filters}
+            buttons={buttons}
+            onApply={onApplyFilters}
+            onReset={onResetFilters}
+            onRemoveFilter={onRemoveFilter}
+          />
         </div>
 
         {/* Table */}
@@ -789,33 +770,32 @@ export default function Table<T extends object>({
                 {visibleColumns.map((col) => (
                   <th
                     key={col.accessor as string}
-                    className={`px-4 py-2 text-left text-sm text-[#212121] font-medium select-none ${
-                      col.sortable ? "cursor-pointer group" : ""
-                    }`}
+                    className={`px-4 py-2 text-left text-sm text-[#212121] font-medium select-none ${col.sortable ? "cursor-pointer group" : ""
+                      }`}
                     style={col.width ? { width: col.width } : undefined}
                     onClick={
                       col.sortable
                         ? () => {
-                            console.log(
-                              "Column clicked:",
-                              col.accessor,
-                              "current sortBy:",
-                              sortBy,
-                              "current direction:",
-                              sortDirection
-                            );
-                            if (sortBy !== col.accessor) {
-                              setSortBy(col.accessor as string);
-                              setSortDirection("asc");
-                            } else if (sortDirection === "asc") {
-                              setSortDirection("desc");
-                            } else if (sortDirection === "desc") {
-                              setSortBy(null);
-                              setSortDirection(null);
-                            } else {
-                              setSortDirection("asc");
-                            }
+                          console.log(
+                            "Column clicked:",
+                            col.accessor,
+                            "current sortBy:",
+                            sortBy,
+                            "current direction:",
+                            sortDirection
+                          );
+                          if (sortBy !== col.accessor) {
+                            setSortBy(col.accessor as string);
+                            setSortDirection("asc");
+                          } else if (sortDirection === "asc") {
+                            setSortDirection("desc");
+                          } else if (sortDirection === "desc") {
+                            setSortBy(null);
+                            setSortDirection(null);
+                          } else {
+                            setSortDirection("asc");
                           }
+                        }
                         : undefined
                     }
                   >
@@ -824,20 +804,18 @@ export default function Table<T extends object>({
                       {col.sortable && (
                         <span className="flex flex-col ml-1 gap-[2px]">
                           <UpOutlined
-                            className={`text-xs ${
-                              sortBy === col.accessor && sortDirection === "asc"
+                            className={`text-xs ${sortBy === col.accessor && sortDirection === "asc"
                                 ? "text-blue font-semibold"
                                 : "text-[#8FA0C1]"
-                            }`}
+                              }`}
                             style={{ fontSize: "9px" }}
                           />
                           <DownOutlined
-                            className={`text-xs -mt-1 ${
-                              sortBy === col.accessor &&
-                              sortDirection === "desc"
+                            className={`text-xs -mt-1 ${sortBy === col.accessor &&
+                                sortDirection === "desc"
                                 ? "text-blue font-semibold"
                                 : "text-[#8FA0C1]"
-                            }`}
+                              }`}
                             style={{ fontSize: "9px" }}
                           />
                         </span>
@@ -925,7 +903,7 @@ export default function Table<T extends object>({
                             col.renderCell(
                               row,
                               row[col.accessor as keyof T],
-                              () => {}
+                              () => { }
                             )
                           ) : (
                             (row[col.accessor as keyof T] as any)
