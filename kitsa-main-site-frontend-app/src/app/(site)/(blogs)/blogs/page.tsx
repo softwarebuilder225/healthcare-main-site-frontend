@@ -61,10 +61,10 @@ const BlogPage = () => {
         <div className="container mx-auto px-4 py-12">
           <div className="grid grid-cols-1 gap-6">
             <div className="text-center">
-              <h1 className="text-3xl lg:text-4xl font-bold text-[#030405] dark:text-white mb-3">
-                Kitsa <span className="text-[#0057c2]">Blogs</span>
+              <h1 className="text-3xl lg:text-4xl font-bold text-website-100 dark:text-white mb-3">
+                Kitsa Blogs
               </h1>
-              <p className="text-base lg:text-lg text-medium dark:text-gray-300 max-w-2xl mx-auto">
+              <p className="text-base lg:text-lg text-medium text-website-400 dark:text-gray-300 max-w-2xl mx-auto">
                 Stay updated with the latest insights on clinical trials, AI in
                 healthcare, and how we're making medical research accessible to
                 anyone.
@@ -117,16 +117,16 @@ const BlogPage = () => {
                   {/* Right side - Content */}
                   <div className="p-5 md:p-6 flex flex-col justify-center">
                     <div className="flex items-center mb-2">
-                      <span className="text-xs font-medium text-secondary">
+                      <span className="text-xs font-medium text-website-400">
                         {filteredPosts[0].date}
                       </span>
                       {/* <span className="mx-2 text-gray-400">•</span>
                       <span className="text-xs text-gray-600 dark:text-gray-400">{filteredPosts[0].readTime}</span> */}
                     </div>
-                    <h2 className="text-xl md:text-2xl font-bold text-[#030405] dark:text-white  mb-2">
+                    <h2 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white  mb-2">
                       {filteredPosts[0].title}
                     </h2>
-                    <p className="text-sm dark:text-gray-300 mb-3 line-clamp-2">
+                    <p className="text-sm text-website-400 dark:text-gray-300 mb-3 line-clamp-2">
                       {filteredPosts[0].summary}
                     </p>
                     {/* <div className="flex items-center mb-3">
@@ -152,7 +152,7 @@ const BlogPage = () => {
                       )}
                     </div>
                     {/* Updated hover effect */}
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-[#0057c2] transition-colors duration-200">
+                    <span className="text-sm font-medium text-website-400 dark:text-gray-300 hover:text-[#0057c2] transition-colors duration-200">
                       Read More →
                     </span>
                   </div>
@@ -201,21 +201,21 @@ const BlogPage = () => {
                           {/* Card content with reduced height */}
                           <div className="p-4 flex-grow flex flex-col">
                             <div className="flex items-center mb-1">
-                              <span className="text-xs font-medium text-secondary">
+                              <span className="text-xs font-medium text-website-400">
                                 {post.date}
                               </span>
                               {/* <span className="mx-2 text-gray-400">•</span>
                             <span className="text-xs text-gray-600 dark:text-gray-400">{post.readTime}</span> */}
                             </div>
-                            <h3 className="text-base font-bold text-[#030405] dark:text-white mb-2">
+                            <h3 className="text-base font-bold text-website-100 dark:text-white mb-2">
                               {post.title}
                             </h3>
-                            <p className="text-sm text-medium dark:text-gray-300 mb-3 line-clamp-2">
+                            <p className="text-sm text-medium text-website-400 dark:text-gray-300 mb-3 line-clamp-2">
                               {post.summary}
                             </p>
                             {/* Read more link - pushed to bottom */}
                             <div className="mt-auto">
-                              <span className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-[#0057c2] transition-colors duration-200">
+                              <span className="text-sm font-medium text-website-400 dark:text-gray-300 hover:text-[#0057c2] transition-colors duration-200">
                                 Read more →
                               </span>
                             </div>
@@ -262,10 +262,10 @@ const BlogPage = () => {
                   d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              <h3 className="text-xl font-semibold text-[#030405] dark:text-white mb-2">
+              <h3 className="text-xl font-semibold text-website-100 dark:text-white mb-2">
                 No results found
               </h3>
-              <p className="text-medium dark:text-gray-300 mb-6">
+              <p className="text-medium text-website-400 dark:text-gray-300 mb-6">
                 We couldn't find any blog posts matching your search criteria.
               </p>
               <button

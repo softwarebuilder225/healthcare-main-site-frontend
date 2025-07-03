@@ -3,8 +3,8 @@
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import CustomButton from "@/components/SharedComponent/CustomButton";
-import CustomInput from "@/components/SharedComponent/CustomInput";
-import CustomTextarea from "@/components/SharedComponent/CustomTextarea";
+import TextField from "@/components/SharedComponent/CustomTextField";
+import Select from "@/components/SharedComponent/CustomSelect";
 import { submitContactForm } from "@/app/api/contact";
 import {
   ContactFormState,
@@ -16,7 +16,9 @@ const Contact = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   // Form state
   const [formData, setFormData] = useState<ContactFormState>({
@@ -194,12 +196,17 @@ const Contact = () => {
   // Validate all fields and return if form is valid
   const validateFields = (): boolean => {
     // Validate each field and check current state
-    const firstNameValid = formData.first_name.trim() !== '' && formData.first_name.trim().length >= 2;
-    const lastNameValid = formData.last_name.trim() !== '' && formData.last_name.trim().length >= 2;
-    const emailValid = formData.email.trim() !== '' && validateEmail(formData.email);
-    const companyValid = formData.company_name.trim() !== '';
-    const roleValid = formData.role.trim() !== '';
-    const messageValid = formData.message.trim() !== '' && formData.message.trim().length >= 10;
+    const firstNameValid =
+      formData.first_name.trim() !== "" &&
+      formData.first_name.trim().length >= 2;
+    const lastNameValid =
+      formData.last_name.trim() !== "" && formData.last_name.trim().length >= 2;
+    const emailValid =
+      formData.email.trim() !== "" && validateEmail(formData.email);
+    const companyValid = formData.company_name.trim() !== "";
+    const roleValid = formData.role.trim() !== "";
+    const messageValid =
+      formData.message.trim() !== "" && formData.message.trim().length >= 10;
 
     // Update error states
     const fields: (keyof ValidationErrors)[] = [
@@ -215,7 +222,14 @@ const Contact = () => {
       validateField(field, formData[field]);
     });
 
-    return firstNameValid && lastNameValid && emailValid && companyValid && roleValid && messageValid;
+    return (
+      firstNameValid &&
+      lastNameValid &&
+      emailValid &&
+      companyValid &&
+      roleValid &&
+      messageValid
+    );
   };
 
   // Handle input blur
@@ -227,23 +241,23 @@ const Contact = () => {
   // Handle form change
   const handleChange =
     (field: keyof ContactFormState) =>
-      (value: string): void => {
-        setFormData({
-          ...formData,
-          [field]: value,
-        });
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
+      setFormData({
+        ...formData,
+        [field]: e.target.value,
+      });
 
-        // Clear any existing messages when user starts typing
-        clearMessage();
+      // Clear any existing messages when user starts typing
+      clearMessage();
 
-        if (touched[field as keyof TouchedFields]) {
-          validateField(field as keyof ValidationErrors, value);
-        }
-      };
+      if (touched[field as keyof TouchedFields]) {
+        validateField(field as keyof ValidationErrors, e.target.value);
+      }
+    };
 
   // Handle role select change
-  const handleRoleChange = (e: React.ChangeEvent<HTMLSelectElement>): void => {
-    const value = e.target.value;
+  const handleRoleChange = (option: any): void => {
+    const value = option?.value || "";
     setFormData({
       ...formData,
       role: value,
@@ -280,7 +294,7 @@ const Contact = () => {
 
     if (!isValid) {
       setMessage("Please correct the errors below and try again.");
-      setMessageType('error');
+      setMessageType("error");
       return;
     }
 
@@ -296,8 +310,11 @@ const Contact = () => {
       });
 
       // Success case
-      setMessage(response.message || "Thank you for your message! We'll get back to you soon.");
-      setMessageType('success');
+      setMessage(
+        response.message ||
+          "Thank you for your message! We'll get back to you soon."
+      );
+      setMessageType("success");
 
       // Clear form data after successful submission
       setFormData({
@@ -333,26 +350,28 @@ const Contact = () => {
       setTimeout(() => {
         router.push("/");
       }, 3000);
-
     } catch (error) {
       console.error("Error sending message:", error);
 
       let errorMessage = "Failed to send message. Please try again.";
 
       if (error instanceof Error) {
-        if (error.message.toLowerCase().includes('network')) {
-          errorMessage = "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes('email')) {
-          errorMessage = "Invalid email address. Please check your email and try again.";
-        } else if (error.message.toLowerCase().includes('rate')) {
-          errorMessage = "Too many requests. Please wait a moment before trying again.";
+        if (error.message.toLowerCase().includes("network")) {
+          errorMessage =
+            "Network error. Please check your connection and try again.";
+        } else if (error.message.toLowerCase().includes("email")) {
+          errorMessage =
+            "Invalid email address. Please check your email and try again.";
+        } else if (error.message.toLowerCase().includes("rate")) {
+          errorMessage =
+            "Too many requests. Please wait a moment before trying again.";
         } else if (error.message) {
           errorMessage = error.message;
         }
       }
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     } finally {
       setLoading(false);
     }
@@ -366,13 +385,15 @@ const Contact = () => {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
       info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "" // Add empty string case
+      "": "", // Add empty string case
     };
 
     return (
-      <div className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]}`}>
+      <div
+        className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]}`}
+      >
         {message}
-        {messageType === 'success' && (
+        {messageType === "success" && (
           <div className="mt-2 text-xs">
             Redirecting to home page in a few seconds...
           </div>
@@ -383,18 +404,18 @@ const Contact = () => {
 
   return (
     <section className="relative pb-0 pt-14">
-      <div className="container mx-auto lg:max-w-screen-lg md:max-w-screen-md mt-10 mb-10 px-4">
+      <div className="container mx-auto lg:max-w-screen-lg md:max-w-screen-md mt-0 sm:mt-10 mb-10 px-4">
         <div className="text-center mb-10">
-          <h2 className="text-h2 font-bold text-[#030405] dark:text-white lg:max-w-60% mx-auto hidden sm:block">
-            Get <span style={{ color: "#309ce1" }}>In Touch</span>
+          <h2 className="text-h2 font-bold text-website-100 dark:text-white lg:max-w-60% mx-auto hidden sm:block">
+            Get In Touch
           </h2>
-          <h3 className="text-28 font-semibold text-[#030405] dark:text-white lg:max-w-60% mx-auto block sm:hidden">
-            Get <span style={{ color: "#309ce1" }}>In Touch</span>
+          <h3 className="text-28 font-semibold text-website-100 dark:text-white lg:max-w-60% mx-auto block sm:hidden">
+            Get In Touch
           </h3>
-          <p className="text-body-lg font-normal text-[#525866] dark:text-white mt-4 hidden sm:block">
+          <p className="text-body-lg font-normal text-website-400 dark:text-white mt-4 hidden sm:block">
             We'd love to talk about how we can help you
           </p>
-          <p className="text-body font-normal text-[#525866] dark:text-white mt-4 block sm:hidden">
+          <p className="text-body font-normal text-website-400 dark:text-white mt-4 block sm:hidden">
             We'd love to talk about how we can help you
           </p>
         </div>
@@ -407,7 +428,7 @@ const Contact = () => {
           <div className="md:hidden grid grid-cols-1 gap-5 rounded-lg shadow-sm p-4 border border-gray-100 dark:border-gray-700">
             {/* First Name and Last Name */}
             <div className="grid grid-cols-1 gap-4">
-              <CustomInput
+              <TextField
                 label="First Name"
                 id="first_name_mobile"
                 placeholder="First Name"
@@ -419,7 +440,7 @@ const Contact = () => {
                 required
               />
 
-              <CustomInput
+              <TextField
                 label="Last Name"
                 id="last_name_mobile"
                 placeholder="Last Name"
@@ -433,7 +454,7 @@ const Contact = () => {
             </div>
 
             {/* Email */}
-            <CustomInput
+            <TextField
               label="Email"
               id="email_mobile"
               placeholder="Company Email"
@@ -447,7 +468,7 @@ const Contact = () => {
             />
 
             {/* Company Name */}
-            <CustomInput
+            <TextField
               label="Company Name"
               id="company_name_mobile"
               placeholder="Company Name"
@@ -466,41 +487,32 @@ const Contact = () => {
               <label className="block text-label text-gray-600 dark:text-gray-400 mb-1">
                 Role <span className="text-[#be123c]">*</span>
               </label>
-              <div className="relative border-[1.5px] border-secondary-300 rounded-lg h-14 transition-colors duration-300">
-                <select
-                  name="role"
-                  id="role_mobile"
-                  value={formData.role}
-                  onChange={handleRoleChange}
-                  onBlur={() => handleBlur("role")}
-                  required
-                  className={`w-full h-full rounded-lg border-none bg-transparent px-3 py-0 text-secondary-900 focus:outline-none appearance-none ${
-                    touched.role && errors.role.error ? "border-error" : ""
-                  }`}
-                >
-                  <option value="" disabled>
-                    Select your role
-                  </option>
-                  <option value="HealthcareProvider">
-                    Healthcare Provider
-                  </option>
-                  <option value="PI/Clinical Research Staff">
-                    PI/Clinical Research Staff
-                  </option>
-                  <option value="Pharma">Pharma</option>
-                  <option value="Patient">Patient</option>
-                  <option value="Other">Other</option>
-                </select>
-                <div className="pointer-events-none absolute top-1/2 transform -translate-y-1/2 right-3 flex items-center text-gray-400">
-                  <svg
-                    className="fill-current h-4 w-4"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
-                  >
-                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                  </svg>
-                </div>
-              </div>
+              <Select
+                id="role_mobile"
+                value={
+                  formData.role
+                    ? { value: formData.role, label: formData.role }
+                    : null
+                }
+                onChange={handleRoleChange}
+                onBlur={() => handleBlur("role")}
+                options={[
+                  { value: "HealthcareProvider", label: "Healthcare Provider" },
+                  {
+                    value: "PI/Clinical Research Staff",
+                    label: "PI/Clinical Research Staff",
+                  },
+                  { value: "Pharma", label: "Pharma" },
+                  { value: "Patient", label: "Patient" },
+                  { value: "Other", label: "Other" },
+                ]}
+                placeholder="Select your role"
+                isClearable={false}
+                isSearchable={false}
+                className={
+                  touched.role && errors.role.error ? "border-error" : ""
+                }
+              />
               {touched.role && errors.role.error && (
                 <div className="text-caption h-4 mt-1 px-3 text-[#be123c]">
                   {errors.role.message}
@@ -509,7 +521,7 @@ const Contact = () => {
             </div>
 
             {/* Message Text Area */}
-            <CustomTextarea
+            <TextField
               label="Message"
               id="message_mobile"
               placeholder="Write your message"
@@ -519,6 +531,7 @@ const Contact = () => {
               error={touched.message && errors.message.error}
               helperText={touched.message ? errors.message.message : ""}
               rows={4}
+              multiple
               required
             />
 
@@ -751,7 +764,7 @@ const Contact = () => {
               {/* First Name and Last Name on one line */}
               <div className="flex gap-4 mb-[22px]">
                 <div className="flex-1">
-                  <CustomInput
+                  <TextField
                     label="First Name"
                     id="first_name"
                     placeholder="First Name"
@@ -766,7 +779,7 @@ const Contact = () => {
                   />
                 </div>
                 <div className="flex-1">
-                  <CustomInput
+                  <TextField
                     label="Last Name"
                     id="last_name"
                     placeholder="Last Name"
@@ -784,7 +797,7 @@ const Contact = () => {
 
               {/* Email */}
               <div className="mb-[22px]">
-                <CustomInput
+                <TextField
                   label="Email"
                   id="email"
                   placeholder="Company Email"
@@ -800,7 +813,7 @@ const Contact = () => {
 
               {/* Company Name */}
               <div className="mb-[22px]">
-                <CustomInput
+                <TextField
                   label="Company Name"
                   id="company_name"
                   placeholder="Company Name"
@@ -820,41 +833,36 @@ const Contact = () => {
                 <label className="block text-label text-gray-600 dark:text-gray-400 mb-1">
                   Role <span className="text-[#be123c]">*</span>
                 </label>
-                <div className="relative border-[1.5px] border-secondary-300 rounded-lg h-14 transition-colors duration-300">
-                  <select
-                    name="role"
-                    id="role"
-                    value={formData.role}
-                    onChange={handleRoleChange}
-                    onBlur={() => handleBlur("role")}
-                    required
-                    className={`w-full h-full rounded-lg border-none bg-transparent px-3 py-0 text-secondary-900 focus:outline-none appearance-none ${
-                      touched.role && errors.role.error ? "border-error" : ""
-                    }`}
-                  >
-                    <option value="" disabled>
-                      Select your role
-                    </option>
-                    <option value="HealthcareProvider">
-                      Healthcare Provider
-                    </option>
-                    <option value="PI/Clinical Research Staff">
-                      PI/Clinical Research Staff
-                    </option>
-                    <option value="Pharma">Pharma</option>
-                    <option value="Patient">Patient</option>
-                    <option value="Other">Other</option>
-                  </select>
-                  <div className="pointer-events-none absolute top-1/2 transform -translate-y-1/2 right-3 flex items-center text-gray-400">
-                    <svg
-                      className="fill-current h-4 w-4"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                    >
-                      <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                    </svg>
-                  </div>
-                </div>
+                <Select
+                  name="role"
+                  id="role"
+                  value={
+                    formData.role
+                      ? { value: formData.role, label: formData.role }
+                      : null
+                  }
+                  onChange={handleRoleChange}
+                  onBlur={() => handleBlur("role")}
+                  options={[
+                    {
+                      value: "HealthcareProvider",
+                      label: "Healthcare Provider",
+                    },
+                    {
+                      value: "PI/Clinical Research Staff",
+                      label: "PI/Clinical Research Staff",
+                    },
+                    { value: "Pharma", label: "Pharma" },
+                    { value: "Patient", label: "Patient" },
+                    { value: "Other", label: "Other" },
+                  ]}
+                  placeholder="Select your role"
+                  isClearable={false}
+                  isSearchable={false}
+                  className={
+                    touched.role && errors.role.error ? "border-error" : ""
+                  }
+                />
                 {touched.role && errors.role.error && (
                   <div className="text-caption h-4 mt-1 px-3 text-[#be123c]">
                     {errors.role.message}
@@ -864,7 +872,7 @@ const Contact = () => {
 
               {/* Message Text Area */}
               <div className="mb-6">
-                <CustomTextarea
+                <TextField
                   label="Message"
                   id="message"
                   placeholder="Write your message"
@@ -874,6 +882,7 @@ const Contact = () => {
                   error={touched.message && errors.message.error}
                   helperText={touched.message ? errors.message.message : ""}
                   rows={4}
+                  multiple
                   required
                 />
               </div>

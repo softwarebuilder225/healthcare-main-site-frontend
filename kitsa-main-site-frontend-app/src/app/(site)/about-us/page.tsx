@@ -91,19 +91,18 @@ const AboutUs: FC = () => {
   return (
     <section className="relative">
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 pt-14">
-        <div className="grid justify-center items-center mb-12">
-          <h2 className="text-3xl lg:text-5xl font-semibold text-[#030405] dark:text-white text-center">
-            Meet <span className="text-[#0057c2]">Our Team</span>
+        <div className="grid mb-4">
+          <h2 className="text-3xl lg:text-4xl font-semibold text-website-100 dark:text-white">
+            Meet Our Team
           </h2>
         </div>
 
         {/* Leadership Section */}
         <div className="flex flex-col gap-6 md:gap-10 lg:gap-20 pb-8 w-full">
           <div className="flex items-center w-full">
-            <h2 className="text-xl lg:text-2xl font-semibold text-[#0057c2] dark:text-white whitespace-nowrap">
+            <h2 className="text-xl lg:text-2xl font-semibold text-website-100 dark:text-white whitespace-nowrap">
               Leadership
             </h2>
-            <div className="ml-32 h-0.5 bg-primary w-24 sm:w-32 md:w-40"></div>
           </div>
         </div>
 
@@ -140,10 +139,12 @@ const AboutUs: FC = () => {
                   </div>
                   <div className="flex items-center">
                     <div className="">
-                      <h3 className="text-xl font-semibold mb-2">
+                      <h3 className="text-xl font-semibold mb-2 text-website-100">
                         {member.name}
                       </h3>
-                      <p className="font-medium text-sm mb-4">{member.role}</p>
+                      <p className="font-medium text-sm mb-4 text-website-400">
+                        {member.role}
+                      </p>
                       <a
                         href={member.linkedinUrl}
                         target="_blank"
@@ -161,7 +162,9 @@ const AboutUs: FC = () => {
                     </div>
                   </div>
                 </div>
-                <p className="text-base leading-relaxed flex-1">{member.bio}</p>
+                <p className="text-base leading-relaxed flex-1 text-website-400 border-t border-[#DDDDDD] pt-4">
+                  {member.bio}
+                </p>
               </div>
             </div>
           ))}
@@ -170,10 +173,9 @@ const AboutUs: FC = () => {
         {/* Advisory Section */}
         <div className="flex flex-col gap-6 md:gap-10 lg:gap-20 pb-8 w-full">
           <div className="flex items-center w-full">
-            <h2 className="text-xl lg:text-2xl font-semibold text-[#0057c2] dark:text-white whitespace-nowrap">
+            <h2 className="text-xl lg:text-2xl font-semibold text-website-100 dark:text-white whitespace-nowrap">
               Advisory
             </h2>
-            <div className="ml-36 h-0.5 bg-primary w-24 sm:w-32 md:w-40"></div>
           </div>
         </div>
 
@@ -210,10 +212,12 @@ const AboutUs: FC = () => {
                   </div>
                   <div className="flex items-center">
                     <div className="">
-                      <h3 className="text-xl font-semibold mb-2">
+                      <h3 className="text-xl font-semibold mb-2 text-website-100">
                         {member.name}
                       </h3>
-                      <p className="font-medium text-sm mb-4">{member.role}</p>
+                      <p className="font-medium text-sm mb-4 text-website-400">
+                        {member.role}
+                      </p>
                       <a
                         href={member.linkedinUrl}
                         target="_blank"
@@ -231,7 +235,9 @@ const AboutUs: FC = () => {
                     </div>
                   </div>
                 </div>
-                <p className="text-base leading-relaxed flex-1">{member.bio}</p>
+                <p className="text-base leading-relaxed flex-1 text-website-400 border-t border-[#DDDDDD] pt-4">
+                  {member.bio}
+                </p>
               </div>
             </div>
           ))}

@@ -53,8 +53,8 @@ const KeyFeatures = () => {
   ];
 
   return (
-    <div className="bg-[#F0F7FF] min-h-screen py-12 sm:py-16 px-4 sm:px-6">
-      <div className="max-w-7xl mx-auto">
+    <div className="bg-[#F0F7FF] relative pb-4 pt-12 sm:py-16">
+      <div className="container mx-auto">
         <div className="text-center mb-8 sm:mb-12 mx-auto lg:max-w-[60%] px-6">
           {/* Title */}
           <h2 className="text-h2 font-bold text-website-100 dark:text-white mx-auto hidden sm:block">
@@ -66,7 +66,7 @@ const KeyFeatures = () => {
         </div>
 
         {/* Top Feature Cards */}
-        <div className="flex flex-col lg:grid lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-0 mb-6 sm:mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 px-6 mb-8">
           {topFeatures.map((feature, index) => {
             const isHighlighted = hoveredIndex === index;
 
@@ -110,7 +110,11 @@ const KeyFeatures = () => {
                     `}
                   />
                 </div>
-                <p className="text-sm sm:text-body-lg font-medium leading-relaxed mt-auto text-website-400">
+                <p
+                  className={`text-sm sm:text-body-lg font-medium leading-relaxed mt-auto ${
+                    isHighlighted ? "text-white" : "text-website-400"
+                  }`}
+                >
                   {feature.title}
                 </p>
               </div>
@@ -118,7 +122,7 @@ const KeyFeatures = () => {
           })}
         </div>
 
-        <div className="flex items-start gap-6 sm:gap-8 lg:gap-12">
+        <div className="flex flex-col md:flex-row justify-between gap-6 sm:gap-8 md:gap-12 px-6">
           {/* Map Section */}
           {/* <div className="flex-1 relative">
             <div className="rounded-lg py-8 sm:py-16 px-3 sm:px-6 h-auto w-auto relative overflow-hidden">
@@ -141,7 +145,7 @@ const KeyFeatures = () => {
             </div>
           </div> */}
 
-          <div className="relative pl-6">
+          <div className="relative pl-6 w-full md:w-[70%]">
             <img
               src="/images/Sponsors/map.jfif"
               alt="map"
@@ -152,7 +156,7 @@ const KeyFeatures = () => {
           </div>
 
           {/* Additional Tools Sidebar */}
-          <div className="w-full lg:w-80">
+          <div className="w-full md:w-80">
             <h2 className="text-lg font-bold text-website-100 mb-2">
               Additional Tools
             </h2>

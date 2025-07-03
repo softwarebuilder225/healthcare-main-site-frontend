@@ -38,7 +38,7 @@ const PrivacyPolicy = () => {
   return (
     <>
       <section className="relative terms-and-privacy-bg">
-        <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 mt-14">
+        <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 pt-14">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 md:gap-10 lg:gap-16 pb-16">
             <div className="hidden sm:flex sm:col-span-3 justify-center md:justify-end">
               <div className="w-[260px] h-[130px] relative">
@@ -74,9 +74,11 @@ const PrivacyPolicy = () => {
         </div>
       </section>
       <section className="relative p-0">
-        <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md bg-white dark:bg-gray-800 p-8 mb-8">
+        <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md bg-white dark:bg-gray-800 p-8 mb-8 text-website-400">
           <div className="prose prose-lg max-w-none dark:prose-invert">
-            <h3 className="text-xl font-semibold mb-4 mt-4">1. Introduction</h3>
+            <h3 className="text-xl font-semibold text-website-100 mb-4 mt-4">
+              1. Introduction
+            </h3>
             <p>
               Welcome to Kitsa ("we," "our," "us"). We are a health tech firm
               specializing in AI-powered patient recruitment and clinical trial
@@ -86,16 +88,18 @@ const PrivacyPolicy = () => {
               interacting with our website and services.
             </p>
 
-            <h3 className="text-xl font-semibold mb-4 mt-8">
+            <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
               2. Information We Collect
             </h3>
-            <h4 className="text-lg font-medium mb-2">
+            <h4 className="text-lg font-medium text-website-100 mb-2">
               2.1 Information You Provide to Us
             </h4>
             <p>
-              <strong>Personal Information:</strong> When you use the "Get in
-              Touch" form on our website, we collect the following personal
-              information:
+              <strong className="text-website-100">
+                Personal Information:
+              </strong>{" "}
+              When you use the "Get in Touch" form on our website, we collect
+              the following personal information:
             </p>
             <ul className="list-disc pl-6 mb-4">
               <li>Name</li>
@@ -105,73 +109,90 @@ const PrivacyPolicy = () => {
               <li>Message Content</li>
             </ul>
             <p>
-              <strong>Electronic Health Records (EHR):</strong> We gather
-              electronic health records from healthcare providers, clinical
-              sites, individual volunteers, patient registries, data
+              <strong className="text-website-100">
+                Electronic Health Records (EHR):
+              </strong>{" "}
+              We gather electronic health records from healthcare providers,
+              clinical sites, individual volunteers, patient registries, data
               aggregators, and pharmaceutical companies. This data is used to
               match patients with clinical trial eligibility criteria.
             </p>
 
-            <h4 className="text-lg font-medium mb-2 mt-6">
+            <h4 className="text-lg font-medium text-website-100 mb-2 mt-6">
               2.2 Information We Collect Automatically
             </h4>
             <p>
-              <strong>Usage Data:</strong> We may automatically collect
-              information about your interactions with our website, such as your
-              IP address, browser type, and the pages you visit.
+              <strong className="text-website-100">Usage Data:</strong> We may
+              automatically collect information about your interactions with our
+              website, such as your IP address, browser type, and the pages you
+              visit.
             </p>
 
-            <h3 className="text-xl font-semibold mb-4 mt-8">
+            <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
               3. How We Use Your Information
             </h3>
             <p>We use the information we collect for the following purposes:</p>
             <ul className="list-disc pl-6 mb-4">
               <li>
-                <strong>Matching Patients with Clinical Trials:</strong> We use
-                EHR data to match patients with the eligibility criteria of
-                clinical trials.
+                <strong className="text-website-100">
+                  Matching Patients with Clinical Trials:
+                </strong>{" "}
+                We use EHR data to match patients with the eligibility criteria
+                of clinical trials.
               </li>
               <li>
-                <strong>Responding to Inquiries:</strong> The information you
-                provide via the "Get in Touch" form is used to respond to your
-                inquiries or to contact you about our services.
+                <strong className="text-website-100">
+                  Responding to Inquiries:
+                </strong>{" "}
+                The information you provide via the "Get in Touch" form is used
+                to respond to your inquiries or to contact you about our
+                services.
               </li>
               <li>
-                <strong>Improving Our Services:</strong> We analyze usage data
-                to enhance our website and services.
+                <strong className="text-website-100">
+                  Improving Our Services:
+                </strong>{" "}
+                We analyze usage data to enhance our website and services.
               </li>
               <li>
-                <strong>Compliance with Legal Obligations:</strong> We may use
-                your information to comply with applicable laws, regulations,
-                and legal processes.
+                <strong className="text-website-100">
+                  Compliance with Legal Obligations:
+                </strong>{" "}
+                We may use your information to comply with applicable laws,
+                regulations, and legal processes.
               </li>
             </ul>
 
-            <h3 className="text-xl font-semibold mb-4 mt-8">
+            <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
               4. How We Share Your Information
             </h3>
             <p>We may share your information in the following circumstances:</p>
             <ul className="list-disc pl-6 mb-4">
               <li>
-                <strong>With Service Providers:</strong> We may share your
-                personal information with third-party service providers who
-                assist us in operating our website and providing our services.
+                <strong className="text-website-100">
+                  With Service Providers:
+                </strong>{" "}
+                We may share your personal information with third-party service
+                providers who assist us in operating our website and providing
+                our services.
               </li>
               <li>
-                <strong>
+                <strong className="text-website-100">
                   With Clinical Sites and Pharmaceutical Companies:
                 </strong>{" "}
                 EHR data may be shared with clinical sites and pharmaceutical
                 companies to match patients with clinical trials.
               </li>
               <li>
-                <strong>Legal Requirements:</strong> We may disclose your
-                information if required by law, such as in response to a court
-                order or government request.
+                <strong className="text-website-100">
+                  Legal Requirements:
+                </strong>{" "}
+                We may disclose your information if required by law, such as in
+                response to a court order or government request.
               </li>
             </ul>
 
-            <h3 className="text-xl font-semibold mb-4 mt-8">
+            <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
               5. Data Security
             </h3>
             <p>
@@ -182,39 +203,46 @@ const PrivacyPolicy = () => {
               to be 100% secure.
             </p>
 
-            <h3 className="text-xl font-semibold mb-4 mt-8">6. Your Rights</h3>
+            <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
+              6. Your Rights
+            </h3>
             <p>
               Depending on your location, you may have the following rights
               regarding your personal information:
             </p>
             <ul className="list-disc pl-6 mb-4">
               <li>
-                <strong>Access:</strong> You have the right to request access to
-                the personal information we hold about you.
+                <strong className="text-website-100">Access:</strong> You have
+                the right to request access to the personal information we hold
+                about you.
               </li>
               <li>
-                <strong>Correction:</strong> You have the right to request that
-                we correct any inaccurate or incomplete personal information.
+                <strong className="text-website-100">Correction:</strong> You
+                have the right to request that we correct any inaccurate or
+                incomplete personal information.
               </li>
               <li>
-                <strong>Deletion:</strong> You have the right to request that we
-                delete your personal information, subject to certain exceptions.
+                <strong className="text-website-100">Deletion:</strong> You have
+                the right to request that we delete your personal information,
+                subject to certain exceptions.
               </li>
               <li>
-                <strong>Objection:</strong> You have the right to object to the
-                processing of your personal information.
+                <strong className="text-website-100">Objection:</strong> You
+                have the right to object to the processing of your personal
+                information.
               </li>
               <li>
-                <strong>Data Portability:</strong> You have the right to request
-                a copy of your personal information in a structured, commonly
-                used, and machine-readable format.
+                <strong className="text-website-100">Data Portability:</strong>{" "}
+                You have the right to request a copy of your personal
+                information in a structured, commonly used, and machine-readable
+                format.
               </li>
             </ul>
             <p>
               To exercise these rights, please contact us at contact@kitsa.com.
             </p>
 
-            <h3 className="text-xl font-semibold mb-4 mt-8">
+            <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
               7. International Data Transfers
             </h3>
             <p>
@@ -229,7 +257,7 @@ const PrivacyPolicy = () => {
               borders.
             </p>
 
-            <h3 className="text-xl font-semibold mb-4 mt-8">
+            <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
               8. Third-Party Links
             </h3>
             <p>
@@ -239,7 +267,7 @@ const PrivacyPolicy = () => {
               third-party sites you visit.
             </p>
 
-            <h3 className="text-xl font-semibold mb-4 mt-8">
+            <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
               9. Changes to This Privacy Policy
             </h3>
             <p>
@@ -249,7 +277,9 @@ const PrivacyPolicy = () => {
               informed about how we are protecting your information.
             </p>
 
-            <h3 className="text-xl font-semibold mb-4 mt-8">10. Contact Us</h3>
+            <h3 className="text-xl font-semibold text-website-100 mb-4 mt-8">
+              10. Contact Us
+            </h3>
             <p>
               If you have any questions about this Privacy Policy or our data
               practices, please contact us at:

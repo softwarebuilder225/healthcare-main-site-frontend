@@ -5,7 +5,7 @@ import CustomButton from "@/components/SharedComponent/CustomButton";
 const ClinicalTrialSites = () => {
   return (
     <section className="main-section" id="site-management">
-      <div className="container mx-auto px-4 flex flex-col items-center">
+      <div className="container mx-auto px-8 md:px-16 flex flex-col items-center">
         <div className="text-center mb-14 w-full max-w-5xl pt-14">
           <h2 className="text-h2 font-bold text-website-100 dark:text-white hidden sm:block">
             Empowering Clinical Trial Sites
