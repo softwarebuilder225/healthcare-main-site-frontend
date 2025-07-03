@@ -89,12 +89,12 @@ const BlogPage = () => {
                       src={filteredPosts[0].image}
                       alt={filteredPosts[0].title}
                       fill
-                      style={{ objectFit: "cover" }}
+                      style={{ objectFit: "contain" }}
                       className="transition-opacity duration-300"
                       sizes="(max-width: 768px) 100vw, 50vw"
                     />
                     <div className="absolute inset-0 bg-brand opacity-10"></div>
-                    <div className="absolute inset-0 flex items-center justify-center">
+                    {/* <div className="absolute inset-0 flex items-center justify-center">
                       <div className="w-12 h-12 md:w-16 md:h-16 bg-brand rounded-full flex items-center justify-center">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -111,7 +111,7 @@ const BlogPage = () => {
                           />
                         </svg>
                       </div>
-                    </div>
+                    </div> */}
                   </div>
 
                   {/* Right side - Content */}

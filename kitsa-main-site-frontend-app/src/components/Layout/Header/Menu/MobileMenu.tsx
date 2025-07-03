@@ -1,8 +1,8 @@
 import { useCallback } from "react";
-import { X, ChevronRight, Check, LoaderCircle } from 'lucide-react';
+import { X, ChevronRight, Check, LoaderCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { headerMenuData, kitsaMenuData } from "./menuData";
+import { mobileMenu, mobileAuthMenu } from "./menuData";
 import MobileHeaderLink from "../Navigation/MobileHeaderLink";
 import { MobileMenuProps, HeaderItem } from "@/types/header-menu";
 import { UserAvatar } from "@/components/Common/UserAvartar";
@@ -15,7 +15,6 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
   setNavbarOpen,
   mobileMenuRef,
   isAuthenticated,
-  filteredHeaderAuthMenuData,
   onSignIn,
   onLogout,
   user,
@@ -24,9 +23,8 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
   updatingActiveOrg,
   handleOrganizationSelect,
   showOrgSwitcher,
-  setShowOrgSwitcher
+  setShowOrgSwitcher,
 }) => {
-
   const closeMenu = useCallback(() => {
     setNavbarOpen(false);
     setShowOrgSwitcher(false);
@@ -49,8 +47,9 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
 
       <div
         ref={mobileMenuRef}
-        className={`lg:hidden fixed top-0 right-0 w-full bg-white shadow-lg transform transition-transform duration-300 max-w-sm ${navbarOpen ? "translate-x-0" : "translate-x-full"
-          } z-50 overflow-y-auto`}
+        className={`lg:hidden fixed top-0 right-0 w-full bg-white shadow-lg transform transition-transform duration-300 max-w-sm font-roboto ${
+          navbarOpen ? "translate-x-0" : "translate-x-full"
+        } z-50 overflow-y-auto`}
         style={{ maxHeight: "100vh" }}
       >
         {/* Header */}
@@ -64,9 +63,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                 <h3 className="font-semibold text-gray-900 truncate">
                   {user?.name}
                 </h3>
-                <p className="text-sm text-gray-500 truncate">
-                  {user?.email}
-                </p>
+                <p className="text-sm text-gray-500 truncate">{user?.email}</p>
               </div>
             </div>
           ) : (
@@ -91,7 +88,9 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                     key={org.id}
                     className="flex items-center w-full p-3 text-left hover:bg-gray-50 rounded-lg transition-colors border border-gray-100"
                     onClick={() => handleOrganizationClick(org.org_uq_id)}
-                    disabled={updatingActiveOrg && activeOrganization?.id === org.id}
+                    disabled={
+                      updatingActiveOrg && activeOrganization?.id === org.id
+                    }
                   >
                     <div className="flex items-center gap-3 w-full">
                       <div className="relative flex-shrink-0">
@@ -102,7 +101,10 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                         ) : (
                           <>
                             {updatingActiveOrg ? (
-                              <LoaderCircle size={20} className="border-blue-500 animate-spin" />
+                              <LoaderCircle
+                                size={20}
+                                className="border-blue-500 animate-spin"
+                              />
                             ) : (
                               <div className="w-6 h-6 rounded-full border-2 border-gray-300"></div>
                             )}
@@ -140,11 +142,13 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                             unoptimized
                           />
                         ) : (
-                          <span className="text-sm">{activeOrganization?.name?.charAt(0)?.toUpperCase()}</span>
+                          <span className="text-base">
+                            {activeOrganization?.name?.charAt(0)?.toUpperCase()}
+                          </span>
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="font-medium text-gray-900 text-sm truncate">
+                        <h4 className="font-semibold text-[#344545] text-sm truncate">
                           {activeOrganization?.name}
                         </h4>
                         <p className="text-xs text-gray-500 truncate">
@@ -157,7 +161,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                   <div className="space-y-1">
                     <Link
                       href="/settings/user-organizations"
-                      className="flex items-center w-full p-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
+                      className="flex font-semibold items-center w-full p-3 text-base text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
                       onClick={closeMenu}
                     >
                       User Organizations
@@ -165,13 +169,13 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
 
                     <Link
                       href="/members"
-                      className="flex items-center w-full p-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
+                      className="flex font-semibold items-center w-full p-3 text-base text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
                       onClick={closeMenu}
                     >
                       Members
                     </Link>
 
-                    {
+                    {/* {
                       activeOrganization?.org_type === "kitsa" && (
                         <>
                           {
@@ -181,11 +185,11 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                           }
                         </>
                       )
-                    }
+                    } */}
 
                     {availableOrganizations.length > 0 && (
                       <button
-                        className="flex items-center justify-between w-full p-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
+                        className="flex font-semibold text-base items-center justify-between w-full p-3 text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
                         onClick={handleOrgSwitchClick}
                       >
                         <span>Switch Organization</span>
@@ -199,7 +203,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
               {/* Navigation Links */}
               <nav className="px-4">
                 <div className="space-y-1">
-                  {headerMenuData.map((item: HeaderItem, index: number) => (
+                  {mobileMenu.map((item: HeaderItem, index: number) => (
                     <MobileHeaderLink
                       key={index}
                       item={item}
@@ -207,22 +211,37 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                     />
                   ))}
 
-                  {isAuthenticated && filteredHeaderAuthMenuData.map((item: HeaderItem, index: number) => (
-                    <MobileHeaderLink
-                      key={index}
-                      item={item}
-                      closeMenu={closeMenu}
-                    />
-                  ))}
+                  {isAuthenticated &&
+                    activeOrganization?.org_type === "kitsa" &&
+                    mobileAuthMenu.map((item: HeaderItem, index: number) => (
+                      <MobileHeaderLink
+                        key={index}
+                        item={item}
+                        closeMenu={closeMenu}
+                      />
+                    ))}
+                  {isAuthenticated &&
+                    activeOrganization?.org_type !== "kitsa" &&
+                    mobileAuthMenu
+                      .filter(
+                        (item: HeaderItem) =>
+                          item.id === "site-finder" || item.id === "saved-sites"
+                      )
+                      .map((item: HeaderItem, index: number) => (
+                        <MobileHeaderLink
+                          key={index}
+                          item={item}
+                          closeMenu={closeMenu}
+                        />
+                      ))}
                 </div>
 
                 {/* Login/Logout Button */}
                 <div className="mt-6 border-gray-100">
                   <CustomButton
                     name={isAuthenticated ? "Sign Out" : "Login"}
-                    size="small"
                     color={isAuthenticated ? "white" : "default"}
-                    customClassName={`mx-auto w-full`}
+                    customClassName={`mx-auto w-full text-base font-semibold text-[#344545]`}
                     onClick={() => {
                       if (isAuthenticated) {
                         onLogout();

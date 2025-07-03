@@ -671,7 +671,7 @@ export default function SiteAgentPage() {
       style={{ height: "calc(100vh - 64px)" }}
     >
       {/* Sticky header */}
-      <div className="sticky top-0 z-10 bg-white py-2">
+      <div className="sticky top-0 z-10 py-2">
         <h1 className="text-xl md:text-h4 text-secondary-900 font-semibold">
           Site Agent
         </h1>

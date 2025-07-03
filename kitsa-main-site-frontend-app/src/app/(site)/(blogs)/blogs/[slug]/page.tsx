@@ -19,7 +19,7 @@ const createSlug = (title: string): string => {
 // Helper component to render different paragraph types
 const ParagraphContent = ({ content }: { content: any }) => {
   if (typeof content === "string") {
-    return <p className="mb-4">{content}</p>;
+    return <p className="mb-4 text-website-400">{content}</p>;
   }
 
   if (Array.isArray(content)) {
@@ -30,9 +30,9 @@ const ParagraphContent = ({ content }: { content: any }) => {
       return (
         <div className="mb-6">
           {content.map((item, index) => (
-            <p key={index} className="mb-4">
+            <p key={index} className="mb-4 text-website-400">
               {item.key && (
-                <strong className="font-bold text-[#030405]">
+                <strong className="font-bold text-website-100">
                   {item.key}:{" "}
                 </strong>
               )}
@@ -50,10 +50,12 @@ const ParagraphContent = ({ content }: { content: any }) => {
           {content.map((item, index) => {
             if (item.type === "item") {
               return (
-                <li key={index} className="mb-2">
+                <li key={index} className="mb-2 text-website-100">
                   {item.key ? (
                     <span>
-                      <span className="font-semibold">{item.key}: </span>
+                      <span className="font-semibold text-website-100">
+                        {item.key}:{" "}
+                      </span>
                       {item.value}
                     </span>
                   ) : (
@@ -82,9 +84,9 @@ const ParagraphContent = ({ content }: { content: any }) => {
 
           if (item.type === "text") {
             return (
-              <p key={index} className="mb-6">
+              <p key={index} className="mb-6 text-website-100">
                 {item.key && (
-                  <strong className="font-bold text-[#030405]">
+                  <strong className="font-bold text-website-100">
                     {item.key}:{" "}
                   </strong>
                 )}
@@ -125,7 +127,7 @@ const SubParagraphContent = ({ subParagraph }: { subParagraph: any }) => {
   return (
     <div className="mb-6">
       {subParagraph.title && (
-        <h3 className="text-xl font-bold text-[#030405] dark:text-white mb-3">
+        <h3 className="text-xl font-bold text-website-100 dark:text-white mb-3">
           {subParagraph.title}
         </h3>
       )}
@@ -266,7 +268,7 @@ const BlogDetailPage = () => {
             <div className="flex items-center mb-4">
               <Link
                 href="/blogs"
-                className="text-[#0057c2] hover:underline flex items-center"
+                className="text-website-400 hover:underline flex items-center"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -287,14 +289,14 @@ const BlogDetailPage = () => {
             </div>
 
             <div className="flex items-center mb-4">
-              <span className="text-sm font-medium text-secondary">
+              <span className="text-sm font-medium text-website-400">
                 {post.date}
               </span>
               {/* <span className="mx-2 text-gray-400">•</span>
               <span className="text-sm text-gray-600 dark:text-gray-400">{post.readTime}</span> */}
             </div>
 
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-[#030405] dark:text-white mb-6">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-website-100 dark:text-white mb-6">
               {post.title}
             </h1>
 
@@ -310,7 +312,7 @@ const BlogDetailPage = () => {
               {post.tags.map((tag, index) => (
                 <span
                   key={index}
-                  className="px-3 py-1 bg-blue-50 dark:bg-gray-700 text-[#0057c2] dark:text-blue-300 text-sm rounded-full"
+                  className="px-3 py-1 bg-blue-50 dark:bg-gray-700 text-website-400 dark:text-blue-300 text-sm rounded-full"
                 >
                   {tag}
                 </span>
@@ -351,7 +353,7 @@ const BlogDetailPage = () => {
                     return (
                       <div key={index} className="mb-10">
                         {contentSection.title && (
-                          <h2 className="text-2xl font-bold text-[#030405] dark:text-white mb-4">
+                          <h2 className="text-2xl font-bold text-website-100 dark:text-white mb-4">
                             {contentSection.title}
                           </h2>
                         )}
@@ -360,7 +362,10 @@ const BlogDetailPage = () => {
                           (paragraph: any, pIndex: number) => {
                             if (typeof paragraph === "string") {
                               return (
-                                <p key={pIndex} className="mb-4">
+                                <p
+                                  key={pIndex}
+                                  className="mb-4 text-website-400"
+                                >
                                   {paragraph}
                                 </p>
                               );
@@ -445,7 +450,7 @@ const BlogDetailPage = () => {
         <section className="relative py-12">
           <div className="container mx-auto px-4">
             <div className="max-w-5xl mx-auto">
-              <h2 className="text-2xl font-bold text-[#030405] dark:text-white mb-8 text-center">
+              <h2 className="text-2xl font-bold text-website-100 dark:text-white mb-8 text-center">
                 Related Articles
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -473,13 +478,13 @@ const BlogDetailPage = () => {
                         </div>
                       </div>
                       <div className="p-5">
-                        <h3 className="text-lg font-bold text-[#030405] dark:text-white mb-2 line-clamp-2">
+                        <h3 className="text-lg font-bold text-website-100 dark:text-white mb-2 line-clamp-2">
                           {relatedPost.title}
                         </h3>
-                        <p className="text-medium dark:text-gray-300 mb-4 text-sm line-clamp-2">
+                        <p className="text-medium text-website-400 dark:text-gray-300 mb-4 text-sm line-clamp-2">
                           {relatedPost.summary}
                         </p>
-                        <span className="text-secondary font-medium text-sm hover:text-[#0057c2] transition-colors duration-200">
+                        <span className="text-website-400 font-medium text-sm hover:text-[#0057c2] transition-colors duration-200">
                           Read More →
                         </span>
                       </div>

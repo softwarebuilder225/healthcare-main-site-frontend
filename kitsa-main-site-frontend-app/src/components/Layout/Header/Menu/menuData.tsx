@@ -1,23 +1,7 @@
 import { HeaderItem } from "@/types/header-menu";
 
-export const headerMenuButtonData: HeaderItem[] = [
-  {
-    label: "Site Finder",
-    href: "/s",
-    id: "site-finder",
-    path: "/s",
-  },
-];
-
-export const headerMenuData: HeaderItem[] = [
+export const mobileMenu: HeaderItem[] = [
   { label: "Home", href: "/", id: "home", path: "/" },
-  // { label: "Sites", href: "/for-sites", title: "Sites", path: "/for-sites" },
-  // {
-  //   label: "Sponsors",
-  //   href: "/for-sponsors",
-  //   title: "Sponsors",
-  //   path: "/for-sponsors",
-  // },
   {
     label: "Company",
     href: "#",
@@ -30,7 +14,31 @@ export const headerMenuData: HeaderItem[] = [
   },
 ];
 
-export const kitsaMenuData: HeaderItem[] = [
+export const mobileAuthMenu: HeaderItem[] = [
+  {
+    label: "Saved Sites",
+    href: "/saved-sites",
+    id: "saved-sites",
+    path: "/saved-sites",
+  },
+  {
+    label: "Site Agent",
+    href: "/site-agent",
+    id: "site-agent",
+    path: "/site-agent",
+  },
+  {
+    label: "My Protocols",
+    href: "/my-protocols",
+    id: "my-protocols",
+    path: "/my-protocols",
+  },
+  {
+    label: "Trial Finder",
+    href: "/trial-finder/search-trials",
+    id: "trial-finder",
+    path: "/trial-finder/search-trials",
+  },
   {
     label: "Kitsa Admin",
     href: "#",
@@ -38,27 +46,15 @@ export const kitsaMenuData: HeaderItem[] = [
     path: "#",
     submenu: [{ label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" }],
   },
-];
-
-export const myProtocolsMenuData: HeaderItem[] = [
   {
-    label: "My Protocols",
-    href: "/my-protocols",
-    id: "my-protocols",
-    path: "/my-protocols",
+    label: "User Settings",
+    href: "/settings/user-settings",
+    id: "user-settings",
+    path: "/settings/user-settings",
   },
 ];
 
-export const trialFinderMenuData: HeaderItem[] = [
-  {
-    label: "Trial Finder",
-    href: "/trial-finder/search-trials",
-    id: "trial-finder",
-    path: "/trial-finder/search-trials",
-  },
-];
-
-export const siteFinderHeaderMenuData: HeaderItem[] = [
+export const desktopMenu: HeaderItem[] = [
   {
     label: "Site Finder",
     href: "/s",
@@ -77,37 +73,23 @@ export const siteFinderHeaderMenuData: HeaderItem[] = [
     id: "site-agent",
     path: "/site-agent",
   },
-  // {
-  //   label: "Protocol Agent",
-  //   href: "/protocol-agent",
-  //   id: "protocol-agent",
-  //   path: "/protocol-agent",
-  // },
-];
-
-export const headerAuthMenuData: HeaderItem[] = [
   {
-    label: "Saved Sites",
-    href: "/saved-sites",
-    id: "saved-sites",
-    path: "/saved-sites",
+    label: "My Protocols",
+    href: "/my-protocols",
+    id: "my-protocols",
+    path: "/my-protocols",
   },
   {
-    label: "Site Agent",
-    href: "/site-agent",
-    id: "site-agent",
-    path: "/site-agent",
+    label: "Trial Finder",
+    href: "/trial-finder/search-trials",
+    id: "trial-finder",
+    path: "/trial-finder/search-trials",
   },
-  // {
-  //   label: "Protocol Agent",
-  //   href: "/protocol-agent",
-  //   id: "protocol-agent",
-  //   path: "/protocol-agent",
-  // },
   {
-    label: "User Settings",
-    href: "/settings/user-settings",
-    id: "user-settings",
-    path: "/settings/user-settings",
+    label: "Kitsa Admin",
+    href: "#",
+    id: "kitsa-admin",
+    path: "#",
+    submenu: [{ label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" }],
   },
 ];

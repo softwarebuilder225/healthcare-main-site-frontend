@@ -76,10 +76,10 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
     >
       <Link
         href={item.href}
-        className={`text-button flex items-center px-3 py-1.5 rounded-md transition-colors duration-300 ${
+        className={`flex font-roboto items-center px-3 py-1.5 rounded-md transition-colors duration-300 font-semibold text-base ${
           pathname === item.href
-            ? "text-[#0057c2] hover:bg-secondary"
-            : "text-secondary-900 hover:text-black hover:bg-secondary dark:text-white dark:hover:text-[#0057c2]"
+            ? "text-[#1677FF] hover:bg-[#911E4224]"
+            : "text-[#344545] hover:bg-[#911E4224] dark:text-white dark:hover:text-[#0057c2]"
         }`}
         onClick={handleParentClick}
       >
@@ -115,10 +115,10 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
             <Link
               key={index}
               href={subItem.href}
-              className={`text-button flex items-center mx-1 px-4 py-2 h-10 rounded-md transition-colors duration-200 ${
+              className={`flex text-base font-semibold items-center mx-1 px-4 py-2 h-10 rounded-md transition-colors duration-200 ${
                 pathname === subItem.href
-                  ? "text-[#0057c2] hover:bg-secondary"
-                  : "text-secondary-900 hover:text-black hover:bg-secondary dark:text-white dark:hover:text-[#0057c2]"
+                  ? "text-[#1677FF] hover:bg-[#911E4224]"
+                  : "text-[#344545] hover:text-black hover:bg-[#911E4224] dark:text-white dark:hover:text-[#0057c2]"
               }`}
               onClick={handleClick}
             >

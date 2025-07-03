@@ -35,7 +35,6 @@ export interface MobileMenuProps {
   setNavbarOpen: (open: boolean) => void;
   mobileMenuRef: React.RefObject<HTMLDivElement>;
   isAuthenticated: boolean;
-  filteredHeaderAuthMenuData: HeaderItem[];
   onSignIn: () => void;
   onLogout: () => void;
   user?: User;

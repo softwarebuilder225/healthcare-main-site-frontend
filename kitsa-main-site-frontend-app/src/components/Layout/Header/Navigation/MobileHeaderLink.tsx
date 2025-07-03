@@ -31,14 +31,14 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
 
   return (
     <div className="w-full">
-      <div className="flex items-center justify-between w-full my-1">
+      <div className="flex font-roboto items-center justify-between w-full my-1">
         {item.submenu ? (
           <button
             onClick={toggleSubmenu}
-            className={`text-button flex items-center justify-between w-full px-3 py-2 rounded-md transition-colors duration-200 ${
+            className={`text-base font-semibold flex items-center justify-between w-full px-3 py-2 rounded-md transition-colors duration-200 ${
               pathname === item.href
-                ? "text-[#0057c2] hover:bg-secondary"
-                : "text-gray-700 dark:text-white hover:bg-secondary dark:hover:text-[#0057c2]"
+                ? "text-[#1677FF] hover:bg-[#911E4224]"
+                : "text-[#344545] dark:text-white hover:bg-[#911E4224] dark:hover:text-[#0057c2]"
             }`}
           >
             {item.label}
@@ -51,10 +51,10 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
         ) : (
           <Link
             href={item.href}
-            className={`text-button block w-full px-3 py-2 rounded-md transition-colors duration-200 ${
+            className={`text-base font-semibold block w-full px-3 py-2 rounded-md transition-colors duration-200 ${
               pathname === item.href
-                ? "text-[#0057c2] hover:bg-secondary"
-                : "text-gray-700 dark:text-white hover:bg-secondary dark:hover:text-[#0057c2]"
+                ? "text-[#1677FF] hover:bg-[#911E4224]"
+                : "text-[#344545] dark:text-white hover:bg-[#911E4224] dark:hover:text-[#0057c2]"
             }`}
             onClick={handleClick}
           >
@@ -68,10 +68,10 @@ const MobileHeaderLink: React.FC<MobileHeaderLinkProps> = ({
             <Link
               key={index}
               href={subItem.href}
-              className={`text-button font-medium block py-2 px-3 my-1 rounded-md ${
+              className={`text-base font-semibold block py-2 px-3 my-1 rounded-md ${
                 pathname === subItem.href
-                  ? "text-[#0057c2] hover:bg-secondary"
-                  : "text-gray-700 dark:text-white hover:bg-secondary hover:text-[#0057c2]"
+                  ? "text-[#1677FF] hover:bg-[#911E4224]"
+                  : "text-[#344545] dark:text-white hover:bg-[#911E4224] dark:hover:text-[#0057c2]"
               }`}
               onClick={handleClick}
             >

@@ -16,46 +16,11 @@ import { AccountDropdown } from "./Menu/AccountDropdown";
 import { MobileMenu, MobileGeoSearch } from "./Menu/MobileMenu";
 import { updateUserActiveOrg } from "@/app/api/user/orgs";
 
-import {
-  headerMenuData,
-  kitsaMenuData,
-  myProtocolsMenuData,
-  trialFinderMenuData,
-  headerAuthMenuData,
-  siteFinderHeaderMenuData,
-} from "./Menu/menuData";
+import { desktopMenu } from "./Menu/menuData";
 import { useModalState, Modal } from "./Menu/ModalLayout";
 import Logo from "./Logo";
 import HeaderLink from "./Navigation/HeaderLink";
 import { useAuth } from "@/components/Contexts/AuthContext";
-
-// Custom Hooks
-const useAuthorizationFilter = (
-  isAuthenticated: boolean,
-  userEmail?: string,
-  activeOrganization?: UserOrg
-) => {
-  return useMemo(() => {
-    const isAuthorizedDemoUser =
-      isAuthenticated &&
-      userEmail &&
-      activeOrganization &&
-      activeOrganization.org_type === "kitsa";
-
-    return {
-      filteredSiteFinderHeaderMenuData: isAuthorizedDemoUser
-        ? siteFinderHeaderMenuData
-        : siteFinderHeaderMenuData.filter(
-            (item) => item.id !== "site-agent" && item.id !== "protocol-agent"
-          ),
-      filteredHeaderAuthMenuData: isAuthorizedDemoUser
-        ? headerAuthMenuData
-        : headerAuthMenuData.filter(
-            (item) => item.id !== "site-agent" && item.id !== "protocol-agent"
-          ),
-    };
-  }, [isAuthenticated, userEmail]);
-};
 
 const usePageDetection = (pathname: string | null) => {
   return useMemo(
@@ -86,9 +51,6 @@ const Header: React.FC = () => {
   const router = useRouter();
   const pathname = usePathname();
 
-  // Custom hooks
-  const { filteredSiteFinderHeaderMenuData, filteredHeaderAuthMenuData } =
-    useAuthorizationFilter(isAuthenticated, user?.email, activeOrganization);
   const pageDetection = usePageDetection(pathname);
   const modalState = useModalState();
 
@@ -127,19 +89,23 @@ const Header: React.FC = () => {
           throw new Error("Organization not found");
         }
 
-      setUpdatingActiveOrg(true);
-      // Call the API with the numeric org_id
-      await updateUserActiveOrg({ org_id: Number(organization.id), user_id: Number(user?.id || 0) });
-      setUpdatingActiveOrg(false);
+        setUpdatingActiveOrg(true);
+        // Call the API with the numeric org_id
+        await updateUserActiveOrg({
+          org_id: Number(organization.id),
+          user_id: Number(user?.id || 0),
+        });
+        setUpdatingActiveOrg(false);
 
-      // Update local state with the result
-      localStorage.setItem("active-org", JSON.stringify(organization));
-      setShowOrgSwitcher(false); // Go back to main view after selection
-
-    } catch (error) {
-      console.error('Failed to update active organization:', error);
-    }
-  }, [availableOrganizations]);
+        // Update local state with the result
+        localStorage.setItem("active-org", JSON.stringify(organization));
+        setShowOrgSwitcher(false); // Go back to main view after selection
+      } catch (error) {
+        console.error("Failed to update active organization:", error);
+      }
+    },
+    [availableOrganizations]
+  );
 
   const handleClickSiteFinder = useCallback(() => {
     if (navbarOpen) setNavbarOpen(false);
@@ -236,51 +202,35 @@ const Header: React.FC = () => {
               </div>
             )}
 
-            <div className="items-center gap-8 hidden md:flex">
+            <div className="items-center gap-4 hidden md:flex">
               <Logo />
-              <div className="flex items-center gap-3">
-                {!pageDetection.isSiteFinder &&
-                !pageDetection.isSavedSites &&
-                !pageDetection.isSiteAgent &&
-                !pageDetection.isProtocolAgent ? (
+              {!isAuthenticated && (
+                <div className="flex items-center gap-3">
                   <CustomButton
                     name="Site Finder"
                     onClick={handleClickSiteFinder}
                     size="small"
                     color="white"
                   />
-                ) : (
-                  isAuthenticated &&
-                  filteredSiteFinderHeaderMenuData.map(
-                    (item: HeaderItem, index: number) => (
-                      <HeaderLink key={index} item={item} />
-                    )
-                  )
-                )}
-              </div>
-              {isAuthenticated && activeOrganization?.org_type === "kitsa" && (
-                <>
-                  {myProtocolsMenuData.map(
-                    (item: HeaderItem, index: number) => (
-                      <HeaderLink key={index} item={item} />
-                    )
-                  )}
-                </>
+                </div>
               )}
               {isAuthenticated && activeOrganization?.org_type === "kitsa" && (
                 <>
-                  {trialFinderMenuData.map(
-                    (item: HeaderItem, index: number) => (
-                      <HeaderLink key={index} item={item} />
-                    )
-                  )}
-                </>
-              )}
-              {isAuthenticated && activeOrganization?.org_type === "kitsa" && (
-                <>
-                  {kitsaMenuData.map((item: HeaderItem, index: number) => (
+                  {desktopMenu.map((item: HeaderItem, index: number) => (
                     <HeaderLink key={index} item={item} />
                   ))}
+                </>
+              )}
+              {isAuthenticated && activeOrganization?.org_type !== "kitsa" && (
+                <>
+                  {desktopMenu
+                    .filter(
+                      (item: HeaderItem) =>
+                        item.id === "site-finder" || item.id === "saved-sites"
+                    )
+                    .map((item: HeaderItem, index: number) => (
+                      <HeaderLink key={index} item={item} />
+                    ))}
                 </>
               )}
             </div>
@@ -288,20 +238,11 @@ const Header: React.FC = () => {
             <div className="flex items-center">
               <div className="hidden md:flex items-center gap-6">
                 <nav className="flex items-center gap-3">
-                  {pageDetection.isSiteFinder ||
-                  pageDetection.isSavedSites ||
-                  pageDetection.isSiteAgent ||
-                  !pageDetection.isProtocolAgent ? (
-                    <House
-                      size={24}
-                      onClick={() => router.push("/")}
-                      className="text-gray-800 hover:text-[#0057c2] cursor-pointer transition-colors duration-200"
-                    />
-                  ) : (
-                    headerMenuData.map((item: HeaderItem, index: number) => (
-                      <HeaderLink key={index} item={item} />
-                    ))
-                  )}
+                  <House
+                    size={24}
+                    onClick={() => router.push("/")}
+                    className="text-gray-800 hover:text-[#0057c2] cursor-pointer transition-colors duration-200"
+                  />
                 </nav>
 
                 <AccountDropdown
@@ -341,7 +282,6 @@ const Header: React.FC = () => {
           setNavbarOpen={setNavbarOpen}
           mobileMenuRef={mobileMenuRef}
           isAuthenticated={isAuthenticated}
-          filteredHeaderAuthMenuData={filteredHeaderAuthMenuData}
           onSignIn={handleSignIn}
           onLogout={handleLogout}
           user={user ?? undefined}
