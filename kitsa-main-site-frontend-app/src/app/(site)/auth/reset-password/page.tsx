@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-export const ResetPasswordPage: React.FC = () => {
+const ResetPasswordPage: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [error, setError] = useState<string>("");
@@ -15,7 +15,9 @@ export const ResetPasswordPage: React.FC = () => {
     const token = searchParams?.get("token");
 
     if (!email || !token) {
-      setError("Invalid or expired password reset link. Please request a new one.");
+      setError(
+        "Invalid or expired password reset link. Please request a new one."
+      );
       setIsValid(false);
 
       // Auto redirect after showing error for 3 seconds
@@ -28,12 +30,15 @@ export const ResetPasswordPage: React.FC = () => {
       // Proceed with normal flow
       router.push("/");
       setTimeout(() => {
-        const openResetPasswordModal = new CustomEvent("openResetPasswordModal", {
-          detail: {
-            token,
-            email
+        const openResetPasswordModal = new CustomEvent(
+          "openResetPasswordModal",
+          {
+            detail: {
+              token,
+              email,
+            },
           }
-        });
+        );
         window.dispatchEvent(openResetPasswordModal);
       }, 100);
     }
@@ -45,14 +50,26 @@ export const ResetPasswordPage: React.FC = () => {
         <div className="max-w-md w-full text-center space-y-6">
           {/* Error Icon */}
           <div className="mx-auto w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
-            <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+            <svg
+              className="w-8 h-8 text-red-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </div>
 
           {/* Error Message */}
           <div>
-            <h2 className="text-2xl font-semibold text-gray-900 mb-2">Invalid Reset Link</h2>
+            <h2 className="text-2xl font-semibold text-gray-900 mb-2">
+              Invalid Reset Link
+            </h2>
             <p className="text-gray-600 mb-6">{error}</p>
           </div>
 
@@ -68,7 +85,9 @@ export const ResetPasswordPage: React.FC = () => {
               onClick={() => {
                 router.push("/");
                 setTimeout(() => {
-                  const openForgotPasswordModal = new CustomEvent("openForgotPasswordModal");
+                  const openForgotPasswordModal = new CustomEvent(
+                    "openForgotPasswordModal"
+                  );
                   window.dispatchEvent(openForgotPasswordModal);
                 }, 100);
               }}
@@ -97,3 +116,5 @@ export const ResetPasswordPage: React.FC = () => {
     </div>
   );
 };
+
+export default ResetPasswordPage;
