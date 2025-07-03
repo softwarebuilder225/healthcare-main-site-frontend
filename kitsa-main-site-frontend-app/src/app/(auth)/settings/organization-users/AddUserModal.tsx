@@ -1,10 +1,8 @@
-
-// ==================================================
-// Updated AddUserModal.tsx - Complete with inline messaging
-// ==================================================
-
 import React, { useEffect, useState } from "react";
 import { CloseOutlined } from "@ant-design/icons";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as Yup from "yup";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
@@ -12,6 +10,22 @@ import TextField from "@/components/ui/TextField";
 import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { AdminAddUserForm } from "@/types/org";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
+
+// Validation schema
+const addUserSchema = Yup.object({
+  email: Yup.string()
+    .required("Email address is required")
+    .email("Must be a valid email address")
+    .trim(),
+  role: Yup.string()
+    .required("User role is required")
+    .oneOf(
+      USER_ROLE_TYPES.map(role => role.value),
+      "Please select a valid role"
+    )
+});
+
+type AddUserFormValues = Yup.InferType<typeof addUserSchema>;
 
 export default function AddUserModal({
   isOpen,
@@ -22,25 +36,50 @@ export default function AddUserModal({
   onClose: () => void;
   onSave: (data: AdminAddUserForm) => Promise<void>;
 }) {
-  const initialFormData: AdminAddUserForm = {
-    email: "",
-    role: "member"
-  };
-
-  const [formData, setFormData] = useState<AdminAddUserForm>(initialFormData);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{
     type: 'success' | 'error' | 'info';
     text: string;
   } | null>(null);
 
+  // react-hook-form setup
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isDirty, isValid },
+    clearErrors,
+    watch
+  } = useForm<AddUserFormValues>({
+    resolver: yupResolver(addUserSchema),
+    defaultValues: {
+      email: "",
+      role: "member"
+    },
+    mode: "onChange" // Validate on change for better UX
+  });
+
+  // Watch email field to enable/disable submit button
+  const emailValue = watch("email");
+
+  // Clear messages when user interacts with forms
+  const clearMessage = () => {
+    if (message) {
+      setMessage(null);
+    }
+  };
+
   // Reset form when modal opens
   useEffect(() => {
     if (isOpen) {
-      setFormData(initialFormData);
+      reset({
+        email: "",
+        role: "member"
+      });
       setMessage(null);
+      clearErrors();
     }
-  }, [isOpen]);
+  }, [isOpen, reset, clearErrors]);
 
   // Auto-dismiss success messages
   useEffect(() => {
@@ -52,31 +91,17 @@ export default function AddUserModal({
     }
   }, [message]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-    // Clear any existing messages when user starts typing
-    if (message) setMessage(null);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!formData.email.trim()) {
-      setMessage({
-        type: 'error',
-        text: 'Please enter a valid email address'
-      });
-      return;
-    }
-
+  const onSubmit = async (data: AddUserFormValues) => {
     setLoading(true);
     setMessage(null);
 
     try {
+      // Convert form data to the expected format
+      const formData: AdminAddUserForm = {
+        email: data.email.trim(),
+        role: data.role
+      };
+
       await onSave(formData);
 
       setMessage({
@@ -90,9 +115,26 @@ export default function AddUserModal({
       }, 1500);
     } catch (error: any) {
       console.error('Error adding user to organization:', error);
+
+      let errorMessage = 'Failed to add user to organization';
+
+      if (error?.message) {
+        if (error.message.toLowerCase().includes('not found')) {
+          errorMessage = 'User not found. Please make sure the email address is correct and the user is registered.';
+        } else if (error.message.toLowerCase().includes('already exists') || error.message.toLowerCase().includes('duplicate')) {
+          errorMessage = 'This user is already a member of the organization.';
+        } else if (error.message.toLowerCase().includes('permission')) {
+          errorMessage = 'You don\'t have permission to add users to this organization.';
+        } else if (error.message.toLowerCase().includes('network')) {
+          errorMessage = 'Network error. Please check your connection and try again.';
+        } else {
+          errorMessage = error.message;
+        }
+      }
+
       setMessage({
         type: 'error',
-        text: error?.message || 'Failed to add user to organization'
+        text: errorMessage
       });
     } finally {
       setLoading(false);
@@ -100,8 +142,12 @@ export default function AddUserModal({
   };
 
   const handleClose = () => {
-    setFormData(initialFormData);
+    reset({
+      email: "",
+      role: "member"
+    });
     setMessage(null);
+    clearErrors();
     onClose();
   };
 
@@ -133,31 +179,38 @@ export default function AddUserModal({
             />
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <MainCard className="p-4" border={true}>
               <div className="space-y-4">
                 <TextField
                   label="Email Address"
-                  name="email"
                   type="email"
-                  value={formData.email}
-                  onChange={handleChange}
                   fullWidth
                   placeholder="Enter user's email address"
                   required
                   disabled={loading}
+                  error={!!errors.email}
+                  helperText={errors.email?.message}
+                  {...register("email")}
+                  onChange={(e) => {
+                    clearMessage();
+                    register("email").onChange(e);
+                  }}
                 />
 
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-gray-700">
-                    Role
+                    Role <span className="text-red-500">*</span>
                   </label>
                   <select
-                    name="role"
-                    value={formData.role}
-                    onChange={handleChange}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed"
+                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.role ? 'border-red-500' : 'border-gray-300'
+                      }`}
                     disabled={loading}
+                    {...register("role")}
+                    onChange={(e) => {
+                      clearMessage();
+                      register("role").onChange(e);
+                    }}
                   >
                     {USER_ROLE_TYPES.map((role) => (
                       <option key={role.value} value={role.value}>
@@ -165,6 +218,9 @@ export default function AddUserModal({
                       </option>
                     ))}
                   </select>
+                  {errors.role && (
+                    <p className="mt-1 text-sm text-red-600">{errors.role.message}</p>
+                  )}
                 </div>
 
                 <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded-md">
@@ -188,8 +244,8 @@ export default function AddUserModal({
             title={loading ? "Adding User..." : "Add User"}
             variant="secondary"
             size="large"
-            onClick={handleSubmit}
-            disabled={loading || !formData.email.trim()}
+            onClick={handleSubmit(onSubmit)}
+            disabled={loading || !emailValue?.trim() || !isValid}
           />
         </div>
       </div>

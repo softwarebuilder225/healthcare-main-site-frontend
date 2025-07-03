@@ -25,7 +25,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { data: session, status } = useSession();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState<User | null>(null);
-  const [availableOrganizations, setAvailableOrganizations] = useState<UserOrg[]>([]);
   const [token, setToken] = useState<string | null>(null);
   const [sessionError, setSessionError] = useState(false);
   const [isLoadingUserData, setIsLoadingUserData] = useState(false);

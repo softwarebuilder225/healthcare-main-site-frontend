@@ -1,5 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { CloseOutlined } from "@ant-design/icons";
+import { useForm, Controller } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as Yup from "yup";
+
+import countryList from "react-select-country-list";
+import countries from "i18n-iso-countries";
+import en from "i18n-iso-countries/langs/en.json";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
@@ -7,6 +14,86 @@ import TextField from "@/components/ui/TextField";
 import { useAuth } from "@/components/Contexts/AuthContext";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
+import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
+
+// Initialize the countries library
+countries.registerLocale(en);
+
+// Validation schema
+const organizationSchema = Yup.object({
+  name: Yup.string()
+    .required("Organization name is required")
+    .min(2, "Name must be at least 2 characters")
+    .max(100, "Name must not exceed 100 characters")
+    .trim(),
+  website: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  phone: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .test('phone-format', 'Phone must start with optional + and contain 1-17 digits', function (value) {
+      if (!value) return true; // Allow null/undefined since it's optional
+      return /^(\+)?\d{1,17}$/.test(value);
+    })
+    .optional()
+    .default(null),
+  email: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .email("Must be a valid email address")
+    .optional()
+    .default(null),
+  description: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .max(500, "Description must not exceed 500 characters")
+    .optional()
+    .default(null),
+  address1: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  address2: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  city: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  state: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  postal_code: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  country: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .test('country-format', 'Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)', function (value) {
+      if (!value) return true; // Allow null/undefined since it's optional
+      return /^[A-Z]{3}$/.test(value.toUpperCase());
+    })
+    .transform(val => val ? val.toUpperCase() : val)
+    .optional()
+    .default(null),
+  org_type: Yup.string()
+    .required("Organization type is required"),
+  user_id: Yup.string().required(),
+  org_uq_id: Yup.string().optional().default("")
+});
+
+type OrganizationFormValues = Yup.InferType<typeof organizationSchema>;
 
 // Add/Edit Organization Modal Component
 export default function OrganizationModal({
@@ -24,36 +111,52 @@ export default function OrganizationModal({
 }) {
   const { user } = useAuth();
 
-  const initialFormData: OrganizationFormData = {
-    name: "",
-    website: "",
-    phone: "",
-    email: "",
-    description: "",
-    address1: "",
-    address2: "",
-    city: "",
-    state: "",
-    postal_code: "",
-    country: "",
-    org_type: "",
-    user_id: user?.id || "",
-    org_uq_id: ""
-  };
-
-  const [formData, setFormData] = useState<OrganizationFormData>(initialFormData);
   const [loading, setLoading] = useState(false);
 
   // Message state
   const [message, setMessage] = useState<string>("");
   const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
 
-  // Validation errors
-  const [errors, setErrors] = useState<{ [key: string]: string }>({});
-
   // Determine if we're in add or edit mode
   const isEditMode = mode === "edit" && organization;
   const isAddMode = mode === "add" || !organization;
+
+  // Get country options and conversion functions
+  const countryOptions = useMemo(() => {
+    return countryList().getData().map(country => ({
+      value: countries.alpha2ToAlpha3(country.value), // Convert to 3-letter code
+      label: country.label,
+      alpha2: country.value
+    }));
+  }, []);
+
+  // react-hook-form setup
+  const {
+    register,
+    handleSubmit,
+    reset,
+    control,
+    formState: { errors, isDirty },
+    clearErrors,
+  } = useForm<OrganizationFormValues>({
+    resolver: yupResolver(organizationSchema),
+    defaultValues: {
+      name: "",
+      website: "",
+      phone: "",
+      email: "",
+      description: "",
+      address1: "",
+      address2: "",
+      city: "",
+      state: "",
+      postal_code: "",
+      country: "",
+      org_type: "",
+      user_id: user?.id || "",
+      org_uq_id: ""
+    },
+  });
 
   // Clear messages when user interacts with form
   const clearMessage = () => {
@@ -63,50 +166,10 @@ export default function OrganizationModal({
     }
   };
 
-  // Validate email format
-  const validateEmail = (email: string): boolean => {
-    if (!email) return true; // Optional field
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(email);
-  };
-
-  // Validate website format
-  const validateWebsite = (website: string): boolean => {
-    if (!website) return true; // Optional field
-    const re = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
-    return re.test(website);
-  };
-
-  // Validate form
-  const validateForm = (): boolean => {
-    const newErrors: { [key: string]: string } = {};
-
-    // Required fields
-    if (!formData.name.trim()) {
-      newErrors.name = "Organization name is required";
-    }
-
-    if (!formData.org_type) {
-      newErrors.org_type = "Organization type is required";
-    }
-
-    // Optional field validations
-    if (formData.email && !validateEmail(formData.email)) {
-      newErrors.email = "Please enter a valid email address";
-    }
-
-    if (formData.website && !validateWebsite(formData.website)) {
-      newErrors.website = "Please enter a valid website URL";
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
   // Populate form when organization changes or mode changes
   useEffect(() => {
     if (isEditMode && organization) {
-      setFormData({
+      reset({
         name: organization.name || "",
         website: organization.website || "",
         phone: organization.contact?.phone || "",
@@ -124,57 +187,75 @@ export default function OrganizationModal({
       });
     } else if (isAddMode) {
       // Reset form for add mode
-      setFormData({
-        ...initialFormData,
-        user_id: user?.id || ""
+      reset({
+        name: "",
+        website: "",
+        phone: "",
+        email: "",
+        description: "",
+        address1: "",
+        address2: "",
+        city: "",
+        state: "",
+        postal_code: "",
+        country: "",
+        org_type: "",
+        user_id: user?.id || "",
+        org_uq_id: ""
       });
     }
 
-    // Clear messages and errors when modal opens/closes or mode changes
+    // Clear messages when modal opens/closes or mode changes
     clearMessage();
-    setErrors({});
-  }, [organization, mode, user?.id, isEditMode, isAddMode]);
+    clearErrors();
+  }, [organization, mode, user?.id, isEditMode, isAddMode, reset, clearErrors]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    clearMessage(); // Clear messages when user types
-
-    const { name, value } = e.target;
-    setFormData({ ...formData, [name]: value });
-
-    // Clear field-specific error when user starts typing
-    if (errors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: ""
-      }));
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
+  const onSubmit = async (data: OrganizationFormValues) => {
+    setLoading(true);
     clearMessage(); // Clear any existing messages
 
-    // Validate form before submission
-    if (!validateForm()) {
-      setMessage("Please correct the errors below and try again.");
-      setMessageType('error');
-      return;
-    }
-
-    setLoading(true);
     try {
+      // Convert form data to the expected format
+      const formData: OrganizationFormData = {
+        name: data.name,
+        website: data.website || "",
+        phone: data.phone || "",
+        email: data.email || "",
+        description: data.description || "",
+        address1: data.address1 || "",
+        address2: data.address2 || "",
+        city: data.city || "",
+        state: data.state || "",
+        postal_code: data.postal_code || "",
+        country: data.country || "",
+        org_type: data.org_type,
+        user_id: data.user_id,
+        org_uq_id: data.org_uq_id
+      };
+
       await onSave(formData);
 
-      // Success message will be handled by parent component
+      // Success will be handled by parent component
       // Clear form and close modal
       if (isAddMode) {
-        setFormData({
-          ...initialFormData,
-          user_id: user?.id || ""
+        reset({
+          name: "",
+          website: "",
+          phone: "",
+          email: "",
+          description: "",
+          address1: "",
+          address2: "",
+          city: "",
+          state: "",
+          postal_code: "",
+          country: "",
+          org_type: "",
+          user_id: user?.id || "",
+          org_uq_id: ""
         });
       }
-      setErrors({});
+      clearErrors();
       onClose();
     } catch (error) {
       console.error(`Error ${isAddMode ? 'creating' : 'saving'} organization:`, error);
@@ -205,12 +286,24 @@ export default function OrganizationModal({
   const handleClose = () => {
     // Reset form when closing
     if (isAddMode) {
-      setFormData({
-        ...initialFormData,
-        user_id: user?.id || ""
+      reset({
+        name: "",
+        website: "",
+        phone: "",
+        email: "",
+        description: "",
+        address1: "",
+        address2: "",
+        city: "",
+        state: "",
+        postal_code: "",
+        country: "",
+        org_type: "",
+        user_id: user?.id || "",
+        org_uq_id: ""
       });
     }
-    setErrors({});
+    clearErrors();
     clearMessage();
     onClose();
   };
@@ -227,8 +320,18 @@ export default function OrganizationModal({
     };
 
     return (
-      <div className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]}`}>
-        {message}
+      <div className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]} relative`}>
+        <div className="pr-8">
+          {message}
+        </div>
+        <button
+          type="button"
+          onClick={clearMessage}
+          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
+          aria-label="Close message"
+        >
+          <CloseOutlined className="text-sm" />
+        </button>
       </div>
     );
   };
@@ -248,6 +351,7 @@ export default function OrganizationModal({
           <button
             onClick={handleClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
+            disabled={loading}
           >
             <CloseOutlined className="text-lg" />
           </button>
@@ -258,7 +362,7 @@ export default function OrganizationModal({
           {/* Display message */}
           {renderMessage()}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Organization Information */}
             <MainCard className="p-6" border={true}>
               <div className="text-lg font-semibold mb-6">Organization Information</div>
@@ -267,25 +371,32 @@ export default function OrganizationModal({
                 <div className="col-span-2">
                   <TextField
                     label="Organization Name"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
                     fullWidth
                     required
                     error={!!errors.name}
-                    helperText={errors.name}
+                    helperText={errors.name?.message}
+                    placeholder="Enter organization name"
+                    disabled={loading}
+                    {...register("name")}
+                    onChange={(e) => {
+                      clearMessage();
+                      register("name").onChange(e);
+                    }}
                   />
                 </div>
 
                 <TextField
                   label="Website"
-                  name="website"
-                  value={formData.website}
-                  onChange={handleChange}
                   fullWidth
                   error={!!errors.website}
-                  helperText={errors.website}
+                  helperText={errors.website?.message}
                   placeholder="https://example.com"
+                  disabled={loading}
+                  {...register("website")}
+                  onChange={(e) => {
+                    clearMessage();
+                    register("website").onChange(e);
+                  }}
                 />
 
                 <div>
@@ -293,12 +404,15 @@ export default function OrganizationModal({
                     Organization Type <span className="text-red-500">*</span>
                   </label>
                   <select
-                    name="org_type"
-                    value={formData.org_type}
-                    onChange={handleChange}
-                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.org_type ? 'border-red-500' : 'border-gray-300'
+                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.org_type ? 'border-red-500' : 'border-gray-300'
                       }`}
                     required
+                    disabled={loading}
+                    {...register("org_type")}
+                    onChange={(e) => {
+                      clearMessage();
+                      register("org_type").onChange(e);
+                    }}
                   >
                     <option value="">Select Type</option>
                     {ORGANIZATION_TYPES.map((type) => (
@@ -308,37 +422,53 @@ export default function OrganizationModal({
                     ))}
                   </select>
                   {errors.org_type && (
-                    <p className="mt-1 text-sm text-red-600">{errors.org_type}</p>
+                    <p className="mt-1 text-sm text-red-600">{errors.org_type.message}</p>
                   )}
                 </div>
 
                 <TextField
                   label="Phone"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
                   fullWidth
                   type="tel"
+                  error={!!errors.phone}
+                  helperText={errors.phone?.message}
+                  placeholder="Enter phone number"
+                  disabled={loading}
+                  {...register("phone")}
+                  onChange={(e) => {
+                    clearMessage();
+                    register("phone").onChange(e);
+                  }}
                 />
 
                 <TextField
                   label="Email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
                   fullWidth
                   type="email"
                   error={!!errors.email}
-                  helperText={errors.email}
+                  helperText={errors.email?.message}
+                  placeholder="contact@organization.com"
+                  disabled={loading}
+                  {...register("email")}
+                  onChange={(e) => {
+                    clearMessage();
+                    register("email").onChange(e);
+                  }}
                 />
 
                 <div className="col-span-2">
                   <TextField
                     label="Description"
-                    name="description"
-                    value={formData.description}
-                    onChange={handleChange}
                     fullWidth
+                    error={!!errors.description}
+                    helperText={errors.description?.message}
+                    placeholder="Brief description of the organization"
+                    disabled={loading}
+                    {...register("description")}
+                    onChange={(e) => {
+                      clearMessage();
+                      register("description").onChange(e);
+                    }}
                   />
                 </div>
               </div>
@@ -352,53 +482,93 @@ export default function OrganizationModal({
                 <div className="col-span-2">
                   <TextField
                     label="Address Line 1"
-                    name="address1"
-                    value={formData.address1}
-                    onChange={handleChange}
                     fullWidth
+                    error={!!errors.address1}
+                    helperText={errors.address1?.message}
+                    placeholder="Street address, P.O. box, company name"
+                    disabled={loading}
+                    {...register("address1")}
+                    onChange={(e) => {
+                      clearMessage();
+                      register("address1").onChange(e);
+                    }}
                   />
                 </div>
 
                 <div className="col-span-2">
                   <TextField
                     label="Address Line 2"
-                    name="address2"
-                    value={formData.address2}
-                    onChange={handleChange}
                     fullWidth
+                    error={!!errors.address2}
+                    helperText={errors.address2?.message}
+                    placeholder="Apartment, suite, unit, building, floor, etc."
+                    disabled={loading}
+                    {...register("address2")}
+                    onChange={(e) => {
+                      clearMessage();
+                      register("address2").onChange(e);
+                    }}
                   />
                 </div>
 
                 <TextField
                   label="City"
-                  name="city"
-                  value={formData.city}
-                  onChange={handleChange}
                   fullWidth
+                  error={!!errors.city}
+                  helperText={errors.city?.message}
+                  placeholder="City"
+                  disabled={loading}
+                  {...register("city")}
+                  onChange={(e) => {
+                    clearMessage();
+                    register("city").onChange(e);
+                  }}
                 />
 
                 <TextField
                   label="State"
-                  name="state"
-                  value={formData.state}
-                  onChange={handleChange}
                   fullWidth
+                  error={!!errors.state}
+                  helperText={errors.state?.message}
+                  placeholder="State or Province"
+                  disabled={loading}
+                  {...register("state")}
+                  onChange={(e) => {
+                    clearMessage();
+                    register("state").onChange(e);
+                  }}
                 />
 
                 <TextField
                   label="Postal Code"
-                  name="postal_code"
-                  value={formData.postal_code}
-                  onChange={handleChange}
                   fullWidth
+                  error={!!errors.postal_code}
+                  helperText={errors.postal_code?.message}
+                  placeholder="ZIP or Postal Code"
+                  disabled={loading}
+                  {...register("postal_code")}
+                  onChange={(e) => {
+                    clearMessage();
+                    register("postal_code").onChange(e);
+                  }}
                 />
 
-                <TextField
-                  label="Country"
+                <Controller
                   name="country"
-                  value={formData.country}
-                  onChange={handleChange}
-                  fullWidth
+                  control={control}
+                  render={({ field: { onChange, value }, fieldState: { error } }) => (
+                    <CountrySelect
+                      label="Country"
+                      value={value || ""}
+                      onChange={(selectedValue) => {
+                        clearMessage();
+                        onChange(selectedValue);
+                      }}
+                      error={!!error}
+                      helperText={error?.message}
+                      disabled={loading}
+                    />
+                  )}
                 />
               </div>
             </MainCard>
@@ -418,7 +588,7 @@ export default function OrganizationModal({
             title={loading ? loadingText : submitButtonText}
             variant="secondary"
             size="large"
-            onClick={handleSubmit}
+            onClick={handleSubmit(onSubmit)}
             disabled={loading}
           />
         </div>

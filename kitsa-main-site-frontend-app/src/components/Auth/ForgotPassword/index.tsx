@@ -143,7 +143,7 @@ const ForgotPassword: React.FC = () => {
   return (
     <>
       <div className="mb-10 text-center mx-auto inline-block">
-        <Logo />
+        <Logo isClickable={false} />
       </div>
 
       <h3 className="mb-5 text-center text-xl font-medium text-primary dark:text-white">
@@ -179,9 +179,8 @@ const ForgotPassword: React.FC = () => {
           <button
             type="submit"
             disabled={loader}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${
-              loader ? "opacity-70 cursor-not-allowed" : ""
-            }`}
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${loader ? "opacity-70 cursor-not-allowed" : ""
+              }`}
           >
             {loader ? <Loader /> : "Continue"}
           </button>

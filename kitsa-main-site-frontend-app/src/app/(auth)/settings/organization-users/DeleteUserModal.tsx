@@ -1,8 +1,3 @@
-
-// ==================================================
-// Updated DeleteUserModal.tsx - Complete with inline messaging
-// ==================================================
-
 import React, { useState, useEffect } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
