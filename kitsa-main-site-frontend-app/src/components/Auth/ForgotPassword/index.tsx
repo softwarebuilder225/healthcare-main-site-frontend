@@ -1,53 +1,131 @@
 "use client";
-import React, { useState, FormEvent, ChangeEvent } from "react";
-import { toast } from "react-toastify";
+
+import React, { useState, FormEvent } from "react";
 import Loader from "@/components/Common/Loader";
 import Logo from "@/components/Layout/Header/Logo";
+import CustomInput from "@/components/SharedComponent/CustomInput";
 import { forgotPassword } from "@/app/api/auth/forgot-password";
+import { validateEmail } from "@/utils/validateEmail"; // Ensure this utility is available
+
+// Types for form data and validation
+type ForgotPasswordFormData = {
+  email: string;
+};
+
+type FormValidationErrors = {
+  [K in keyof ForgotPasswordFormData]: { error: boolean; message: string };
+};
+
+type FormTouchedFields = {
+  [K in keyof ForgotPasswordFormData]: boolean;
+};
+
+const initialFormData: ForgotPasswordFormData = {
+  email: "",
+};
+
+const initialErrors: FormValidationErrors = {
+  email: { error: false, message: "" },
+};
+
+const initialTouched: FormTouchedFields = {
+  email: false,
+};
 
 const ForgotPassword: React.FC = () => {
-  const [email, setEmail] = useState<string>("");
   const [loader, setLoader] = useState<boolean>(false);
   const [message, setMessage] = useState<string>("");
   const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
-  const [errors, setErrors] = useState<{ email: boolean }>({
-    email: false,
-  });
 
-  const validateEmail = (email: string): boolean => {
-    if (!email.trim()) return false;
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    return emailRegex.test(email) && email.length <= 254;
-  };
+  // Form data and validation states
+  const [formData, setFormData] = useState<ForgotPasswordFormData>(initialFormData);
+  const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
+  const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
 
-  const getEmailErrorMessage = (): string => {
-    if (!email.trim()) return "Email is required";
-    if (email.length > 254) return "Email must not exceed 254 characters";
-    return "Please enter a valid email address";
-  };
-
-  const validateForm = (): boolean => {
-    const newErrors = {
-      email: !validateEmail(email),
-    };
-
-    setErrors(newErrors);
-    return !newErrors.email;
-  };
-
-  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.toLowerCase(); // Convert email to lowercase
-    setEmail(value);
-
-    // Clear error for email field if it exists
-    if (errors.email) {
-      setErrors({ email: false });
-    }
-
-    // Clear any existing messages when user starts typing
+  // Clear messages when user interacts with form
+  const clearMessage = () => {
     if (message) {
       setMessage("");
       setMessageType("");
+    }
+  };
+
+  // Validate single field
+  const validateField = (
+    field: keyof FormValidationErrors,
+    value: string
+  ): void => {
+    switch (field) {
+      case "email":
+        if (!value.trim()) {
+          setErrors((prev) => ({
+            ...prev,
+            email: { error: true, message: "Email is required" },
+          }));
+        } else if (value.length > 254) {
+          setErrors((prev) => ({
+            ...prev,
+            email: {
+              error: true,
+              message: "Email must not exceed 254 characters",
+            },
+          }));
+        } else if (!validateEmail(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            email: {
+              error: true,
+              message: "Please enter a valid email address",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            email: { error: false, message: "" },
+          }));
+        }
+        break;
+    }
+  };
+
+  // Run validation on all fields and return if form is valid
+  const validateFields = (): boolean => {
+    // Validate each field
+    const fieldsToValidate = Object.keys(formData) as (keyof FormValidationErrors)[];
+
+    fieldsToValidate.forEach((field) => {
+      validateField(field, formData[field]);
+    });
+
+    // Check if form is valid based on current values
+    const emailValid = Boolean(formData.email.trim()) &&
+      formData.email.length <= 254 &&
+      validateEmail(formData.email);
+
+    return emailValid;
+  };
+
+  // Handle input blur
+  const handleBlur = (field: keyof FormTouchedFields): void => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    validateField(field as keyof FormValidationErrors, formData[field]);
+  };
+
+  // Handle input change
+  const handleChange = (
+    field: keyof ForgotPasswordFormData,
+    value: string
+  ): void => {
+    // Convert email to lowercase
+    const transformedValue = field === 'email' ? value.toLowerCase() : value;
+
+    setFormData((prev) => ({ ...prev, [field]: transformedValue }));
+
+    // Clear any existing messages when user starts typing
+    clearMessage();
+
+    if (touched[field]) {
+      validateField(field as keyof FormValidationErrors, transformedValue);
     }
   };
 
@@ -58,8 +136,16 @@ const ForgotPassword: React.FC = () => {
     setMessage("");
     setMessageType("");
 
-    // Validate the form first
-    if (!validateForm()) {
+    // Mark all fields as touched
+    const allTouched: FormTouchedFields = {
+      email: true,
+    };
+    setTouched(allTouched);
+
+    // Validate all fields
+    const isValid = validateFields();
+
+    if (!isValid) {
       setMessage("Please correct the errors below and try again.");
       setMessageType('error');
       return;
@@ -68,7 +154,7 @@ const ForgotPassword: React.FC = () => {
     setLoader(true);
 
     try {
-      const response = await forgotPassword({ email: email.trim() });
+      const response = await forgotPassword({ email: formData.email.trim() });
 
       if (!response.success) {
         throw new Error(response.error || "Failed to send reset password link");
@@ -89,7 +175,7 @@ const ForgotPassword: React.FC = () => {
           const openResetEvent = new CustomEvent("openResetPasswordModal", {
             detail: {
               token: response.token,
-              email: email,
+              email: formData.email,
             },
           });
           window.dispatchEvent(openResetEvent);
@@ -99,10 +185,22 @@ const ForgotPassword: React.FC = () => {
         setMessageType("info");
       }
     } catch (error) {
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : "Failed to send reset password link";
+      let errorMessage = "Failed to send reset password link. Please try again.";
+
+      if (error instanceof Error) {
+        if (error.message.toLowerCase().includes('network')) {
+          errorMessage = "Network error. Please check your connection and try again.";
+        } else if (error.message.toLowerCase().includes('email')) {
+          errorMessage = "Email address not found. Please check your email or sign up.";
+          setErrors(prev => ({
+            ...prev,
+            email: { error: true, message: "Email not found" }
+          }));
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+      }
+
       setMessage(errorMessage);
       setMessageType("error");
     } finally {
@@ -160,20 +258,19 @@ const ForgotPassword: React.FC = () => {
 
       <form onSubmit={handleSubmit}>
         <div className="mb-[22px]">
-          <input
+          <CustomInput
+            label="Email"
+            id="email"
             type="email"
-            placeholder="Email"
-            name="email"
-            value={email}
-            onChange={handleInputChange}
-            className={`w-full rounded-md border ${errors.email
-              ? "border-red-500"
-              : "border-dark_border border-opacity-60"
-              } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
+            placeholder="Enter your email"
+            required
+            value={formData.email}
+            onChange={(value) => handleChange("email", value)}
+            onBlur={() => handleBlur("email")}
+            error={touched.email && errors.email.error}
+            helperText={touched.email ? errors.email.message : ""}
+            maxLength={254}
           />
-          {errors.email && (
-            <p className="text-red-500 text-sm mt-1">{getEmailErrorMessage()}</p>
-          )}
         </div>
         <div className="mb-5">
           <button

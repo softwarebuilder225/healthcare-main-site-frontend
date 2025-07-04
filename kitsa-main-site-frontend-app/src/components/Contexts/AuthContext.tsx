@@ -14,7 +14,7 @@ import PageLoader from "@/components/Common/PageLoader";
 import { jwtDecode } from "jwt-decode";
 import { login as userLogin } from "@/app/api/auth/login";
 import { getUserOrgs, getUserActiveOrg } from "@/app/api/user/orgs";
-import { AuthContextType, User, UserOrg, LoginData, OAuthData } from "@/types/auth";
+import { AuthContextType, User, LoginData, OAuthData } from "@/types/auth";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 

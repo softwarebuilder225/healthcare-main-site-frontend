@@ -1272,7 +1272,7 @@ export const blogPosts: BlogPost[] = [
         title: "Conclusion",
         paragraphs: [
           "Clinical trials are vital to medical research, offering patients access to new treatments and advancing healthcare. By participating in clinical trials, patients benefit from cutting-edge treatments, receive enhanced medical care, and contribute to the scientific understanding of diseases and their treatments.",
-          "For more information on finding and enrolling in clinical trials, visit https://clintrial.ai/."
+          "For more information on finding and enrolling in clinical trials, visit https://kitsa.com."
         ]
       },
     ]

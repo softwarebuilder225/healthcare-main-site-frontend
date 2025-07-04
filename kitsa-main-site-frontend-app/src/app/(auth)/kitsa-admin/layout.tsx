@@ -7,13 +7,13 @@ import { TeamOutlined, SettingOutlined } from "@ant-design/icons";
 
 const tabs = [
   {
-    name: "Kitsa Organizations",
+    name: "Organization Management",
     href: "/kitsa-admin/manage-orgs",
     icon: <SettingOutlined />,
     shortName: "Organizations",
   },
   {
-    name: "Organization Users",
+    name: "Users Management",
     href: "/kitsa-admin/manage-users",
     icon: <TeamOutlined />,
     shortName: "Users",
@@ -35,9 +35,9 @@ export default function SettingsLayout({
   // Redirect if user doesn't have active organization but is on organization pages
   useEffect(() => {
     if (!activeOrganization) {
-      const organizationPaths = ["/settings/user-organizations", "/settings/organization-users"];
+      const organizationPaths = ["/settings/organization-management", "/settings/users-management"];
       if (organizationPaths.includes(pathname)) {
-        router.push("/settings/user-settings");
+        router.push("/settings/user-profile");
       }
     }
   }, [activeOrganization, pathname, router]);
