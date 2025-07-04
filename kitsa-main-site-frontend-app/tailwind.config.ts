@@ -51,6 +51,7 @@ const config: Config = {
           500: "#8FA0C1",
           600: "#DDDDDD",
           700: "#0057C2",
+          800: "#3E3E3E",
         },
         success: {
           DEFAULT: "#00C853",

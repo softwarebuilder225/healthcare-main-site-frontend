@@ -26,48 +26,72 @@ const Footer: FC = () => {
         <div className="hidden md:flex justify-between py-10">
           {/* Logo */}
           <div className="pt-2">
-            <Logo />
+            <Logo header={false} />
 
             {/* Social Media - Desktop */}
-            <div className="absolute flex space-x-3 mt-4">
+            <div className="absolute flex space-x-5 mt-4">
               <a
                 href="https://www.facebook.com/kitsaai"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-white hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+                className="hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors"
               >
-                <Icon
-                  icon="fa6-brands:facebook-f"
-                  width="16"
-                  height="16"
-                  color="#0057C2"
-                />
+                <div
+                  style={{
+                    width: "26px",
+                    height: "26px",
+                    flexShrink: 0,
+                  }}
+                >
+                  <Image
+                    src="/images/Footer/facebook.svg"
+                    alt="facebook"
+                    width={26}
+                    height={26}
+                  />
+                </div>
               </a>
               <a
                 href="https://www.linkedin.com/company/kitsa"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-white hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+                className="hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors"
               >
-                <Icon
-                  icon="fa6-brands:linkedin-in"
-                  width="16"
-                  height="16"
-                  color="#0057C2"
-                />
+                <div
+                  style={{
+                    width: "26px",
+                    height: "26px",
+                    flexShrink: 0,
+                  }}
+                >
+                  <Image
+                    src="/images/Footer/linkedin.svg"
+                    alt="linkedin"
+                    width={26}
+                    height={26}
+                  />
+                </div>
               </a>
               <a
                 href="https://www.instagram.com/kitsa.ai"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-white hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+                className="hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors"
               >
-                <Icon
-                  icon="fa6-brands:instagram"
-                  width="16"
-                  height="16"
-                  color="#0057C2"
-                />
+                <div
+                  style={{
+                    width: "26px",
+                    height: "26px",
+                    flexShrink: 0,
+                  }}
+                >
+                  <Image
+                    src="/images/Footer/instagram.svg"
+                    alt="instagram"
+                    width={26}
+                    height={26}
+                  />
+                </div>
               </a>
             </div>
           </div>
@@ -194,19 +218,47 @@ const Footer: FC = () => {
               <h4 className="text-white font-medium mb-4">Contact Us</h4>
               <ul className="space-y-2">
                 <li className="flex items-center gap-2">
-                  <Icon icon="mdi:email-outline" width="20" height="20" />
+                  <div
+                    className="mr-2"
+                    style={{
+                      width: "16px",
+                      height: "16px",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Image
+                      src="/images/Footer/email.svg"
+                      alt="email"
+                      width={16}
+                      height={16}
+                    />
+                  </div>
                   <a
                     href="mailto:contact@kitsa.com"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-body-sm text-white underline hover:text-blue-400"
                   >
                     contact@kitsa.com
                   </a>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Icon icon="mdi:phone-outline" width="20" height="20" />
+                  <div
+                    className="mr-2"
+                    style={{
+                      width: "16px",
+                      height: "16px",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Image
+                      src="/images/Footer/call.svg"
+                      alt="phone"
+                      width={16}
+                      height={16}
+                    />
+                  </div>
                   <a
                     href="tel:+19082802100"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-body-sm text-white underline hover:text-blue-400"
                   >
                     +1 908 280 2100
                   </a>
@@ -319,19 +371,47 @@ const Footer: FC = () => {
               <h4 className="text-blue-400 font-medium mb-3">Contact Us</h4>
               <ul className="space-y-2">
                 <li className="flex items-center gap-2">
-                  <Icon icon="mdi:email-outline" width="20" height="20" />
+                  <div
+                    className="mr-2"
+                    style={{
+                      width: "16px",
+                      height: "16px",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Image
+                      src="/images/Footer/email.svg"
+                      alt="email"
+                      width={16}
+                      height={16}
+                    />
+                  </div>
                   <a
                     href="mailto:contact@kitsa.com"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-body-sm text-white underline hover:text-blue-400"
                   >
                     contact@kitsa.com
                   </a>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Icon icon="mdi:phone-outline" width="20" height="20" />
+                  <div
+                    className="mr-2"
+                    style={{
+                      width: "16px",
+                      height: "16px",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Image
+                      src="/images/Footer/call.svg"
+                      alt="phone"
+                      width={16}
+                      height={16}
+                    />
+                  </div>
                   <a
                     href="tel:+19082802100"
-                    className="text-body-sm text-white hover:text-blue-400"
+                    className="text-body-sm text-white underline hover:text-blue-400"
                   >
                     +1 908 280 2100
                   </a>
@@ -379,7 +459,7 @@ const Footer: FC = () => {
           <div className="flex justify-start mb-8">
             <Link href="/">
               <Image
-                src="/images/Logo/logo.png"
+                src="/images/Logo/footer-logo.svg"
                 alt="logo"
                 width={100}
                 height={30}
@@ -396,41 +476,68 @@ const Footer: FC = () => {
               href="https://www.facebook.com/kitsaai"
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-white hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+              className="hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors"
             >
-              <Icon
-                icon="fa6-brands:facebook-f"
-                width="16"
-                height="16"
-                color="#0057C2"
-              />
+              <div
+                className="mr-2"
+                style={{
+                  width: "24px",
+                  height: "24px",
+                  flexShrink: 0,
+                }}
+              >
+                <Image
+                  src="/images/Footer/facebook.svg"
+                  alt="facebook"
+                  width={24}
+                  height={24}
+                />
+              </div>
             </a>
 
             <a
               href="https://www.linkedin.com/company/kitsa"
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-white hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+              className="hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors"
             >
-              <Icon
-                icon="fa6-brands:linkedin-in"
-                width="16"
-                height="16"
-                color="#0057C2"
-              />
+              <div
+                className="mr-2"
+                style={{
+                  width: "24px",
+                  height: "24px",
+                  flexShrink: 0,
+                }}
+              >
+                <Image
+                  src="/images/Footer/linkedin.svg"
+                  alt="linkedin"
+                  width={24}
+                  height={24}
+                />
+              </div>
             </a>
             <a
               href="https://www.instagram.com/kitsa.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-white hover:bg-blue-500 w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+              className="hover:bg-blue-500 rounded-full flex items-center justify-center transition-colors"
             >
-              <Icon
-                icon="fa6-brands:instagram"
-                width="16"
-                height="16"
-                color="#0057C2"
-              />
+              <div
+                className="mr-2"
+                style={{
+                  width: "24px",
+                  height: "24px",
+                  flexShrink: 0,
+                }}
+              >
+                <Image
+                  src="/images/Footer/instagram.svg"
+                  alt="instagram"
+                  width={24}
+                  height={24}
+                />
+              </div>
             </a>
           </div>
 

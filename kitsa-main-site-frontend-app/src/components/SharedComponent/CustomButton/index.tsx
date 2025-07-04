@@ -49,14 +49,14 @@ const CustomButton: React.FC<CustomButtonProps> = ({
 }) => {
   // Determine size class based on prop
   const sizeClass = size === "small" ? "h-8" : "h-10";
-  const textClass = size === "small" ? "text-xs font-medium" : "text-button";
+  const textClass = size === "small" ? "text-xs " : "text-sm";
   // Determine padding based on size
   const paddingClass = size === "small" ? "px-3.5" : "px-6 py-3.5";
   // Determine color class based on prop
   const colorClass =
     color === "white"
       ? "text-secondary-900 bg-white hover:bg-secondary-50 active:bg-secondary-100 border-[1px] border-gray-300"
-      : "text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700";
+      : "text-white bg-[#0E82FF] hover:bg-primary-600 active:bg-primary-700";
   // Add disabled styling
   const disabledClass = loading ? "opacity-70 cursor-not-allowed" : "";
 
@@ -65,7 +65,7 @@ const CustomButton: React.FC<CustomButtonProps> = ({
       onClick={onClick}
       disabled={loading}
       type={type}
-      className={`${customClassName} ${textClass} rounded-full flex items-center justify-center transition-all duration-500 ease-in-out ${sizeClass} ${colorClass} ${paddingClass} ${disabledClass}`}
+      className={`${customClassName} ${textClass} rounded-full shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)] flex items-center justify-center transition-all duration-500 ease-in-out ${sizeClass} ${colorClass} ${paddingClass} ${disabledClass}`}
     >
       {loading ? (
         <>

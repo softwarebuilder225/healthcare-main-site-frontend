@@ -7,13 +7,19 @@ import CustomButton from "@/components/SharedComponent/CustomButton";
 import TextField from "@/components/SharedComponent/CustomTextField";
 import Select from "@/components/SharedComponent/CustomSelect";
 import { submitContactForm } from "@/app/api/contact";
-import { GetinTouchFormData, FormValidationErrors, FormTouchedFields } from "@/types/contact";
+import {
+  GetinTouchFormData,
+  FormValidationErrors,
+  FormTouchedFields,
+} from "@/types/contact";
 
 const GetInTouch = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   const [formData, setFormData] = useState<GetinTouchFormData>({
     name: "",
@@ -163,19 +169,28 @@ const GetInTouch = () => {
     let hasErrors = false;
 
     // Validate each field and track if any have errors
-    const fieldsToValidate = ['name', 'company_name', 'email', 'role', 'message'] as const;
+    const fieldsToValidate = [
+      "name",
+      "company_name",
+      "email",
+      "role",
+      "message",
+    ] as const;
 
-    fieldsToValidate.forEach(field => {
+    fieldsToValidate.forEach((field) => {
       validateField(field, formData[field]);
     });
 
     // Check current state after validation calls
     // Since setState is async, we need to check the actual values
-    const nameValid = Boolean(formData.name.trim()) && formData.name.trim().length >= 2;
+    const nameValid =
+      Boolean(formData.name.trim()) && formData.name.trim().length >= 2;
     const companyValid = Boolean(formData.company_name.trim());
-    const emailValid = Boolean(formData.email.trim()) && validateEmail(formData.email);
+    const emailValid =
+      Boolean(formData.email.trim()) && validateEmail(formData.email);
     const roleValid = Boolean(formData.role.trim());
-    const messageValid = Boolean(formData.message.trim()) && formData.message.trim().length >= 10;
+    const messageValid =
+      Boolean(formData.message.trim()) && formData.message.trim().length >= 10;
 
     return nameValid && companyValid && emailValid && roleValid && messageValid;
   };
@@ -223,7 +238,7 @@ const GetInTouch = () => {
 
     if (!isValid) {
       setMessage("Please correct the errors below and try again.");
-      setMessageType('error');
+      setMessageType("error");
       return;
     }
 
@@ -233,8 +248,11 @@ const GetInTouch = () => {
       const response = await submitContactForm(formData);
 
       // Success case
-      setMessage(response.message || "Thank you for your message! We'll get back to you soon.");
-      setMessageType('success');
+      setMessage(
+        response.message ||
+          "Thank you for your message! We'll get back to you soon."
+      );
+      setMessageType("success");
 
       // Clear form data after successful submission
       setFormData({
@@ -267,26 +285,28 @@ const GetInTouch = () => {
       setTimeout(() => {
         router.push("/");
       }, 3000);
-
     } catch (error) {
       console.error("Error sending message:", error);
 
       let errorMessage = "Failed to send message. Please try again.";
 
       if (error instanceof Error) {
-        if (error.message.toLowerCase().includes('network')) {
-          errorMessage = "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes('email')) {
-          errorMessage = "Invalid email address. Please check your email and try again.";
-        } else if (error.message.toLowerCase().includes('rate')) {
-          errorMessage = "Too many requests. Please wait a moment before trying again.";
+        if (error.message.toLowerCase().includes("network")) {
+          errorMessage =
+            "Network error. Please check your connection and try again.";
+        } else if (error.message.toLowerCase().includes("email")) {
+          errorMessage =
+            "Invalid email address. Please check your email and try again.";
+        } else if (error.message.toLowerCase().includes("rate")) {
+          errorMessage =
+            "Too many requests. Please wait a moment before trying again.";
         } else if (error.message) {
           errorMessage = error.message;
         }
       }
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     } finally {
       setLoading(false);
     }
@@ -300,13 +320,15 @@ const GetInTouch = () => {
       success: "bg-green-50 border-green-200 text-green-800",
       error: "bg-red-50 border-red-200 text-red-800",
       info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "" // Add empty string case
+      "": "", // Add empty string case
     };
 
     return (
-      <div className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]}`}>
+      <div
+        className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]}`}
+      >
         {message}
-        {messageType === 'success' && (
+        {messageType === "success" && (
           <div className="mt-2 text-xs">
             Redirecting to home page in a few seconds...
           </div>
@@ -331,7 +353,7 @@ const GetInTouch = () => {
                 <h3 className="text-28 font-semibold text-website-100 dark:text-white block sm:hidden">
                   Get in Touch
                 </h3>
-                <p className="text-base font-normal text-website-400 mt-2 dark:text-white/50 ">
+                <p className="text-base font-normal text-website-800 mt-2 dark:text-white/50 ">
                   Start Transforming Clinical Trials Today!
                 </p>
               </div>
@@ -339,7 +361,7 @@ const GetInTouch = () => {
               {/* Contact info section - will be positioned at bottom on small screens */}
               <div className="mt-8 sm:mt-8 sm:flex sm:flex-col sm:items-start md:flex md:flex-col md:items-start lg:flex lg:flex-col lg:items-start hidden sm:block">
                 {/* Email */}
-                <div className="flex items-start sm:flex-row mb-4">
+                <div className="flex items-center sm:flex-row mb-4">
                   <div
                     className="flex-shrink-0 mr-2"
                     style={{
@@ -358,7 +380,7 @@ const GetInTouch = () => {
                   <div>
                     <a
                       href="mailto:contact@kitsa.com"
-                      className="text-body font-medium text-website-100 dark:text-white hover:no-underline"
+                      className="text-body text-website-100 dark:text-white hover:no-underline"
                     >
                       contact@kitsa.com
                     </a>
@@ -366,7 +388,7 @@ const GetInTouch = () => {
                 </div>
 
                 {/* Phone */}
-                <div className="flex items-start sm:flex-row">
+                <div className="flex items-center sm:flex-row">
                   <div
                     className="flex-shrink-0 mr-2"
                     style={{
@@ -388,7 +410,7 @@ const GetInTouch = () => {
                       href="tel:+19082802100"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-body font-medium text-website-100 dark:text-white hover:no-underline"
+                      className="text-body text-website-100 dark:text-white hover:no-underline"
                     >
                       +1 908 280 2100
                     </a>
@@ -448,8 +470,8 @@ const GetInTouch = () => {
 
                 {/* Role dropdown */}
                 <div className="flex flex-col">
-                  <label className="block text-sm text-website-400 mb-1">
-                    Role
+                  <label className="block text-sm text-secondary-900 font-medium mb-1">
+                    Role<span className="text-[#BD1E31]">*</span>
                   </label>
                   <Select
                     id="role"
@@ -508,8 +530,8 @@ const GetInTouch = () => {
               {/* Submit Button */}
               <div className="mt-4 flex justify-start sm:justify-start md:justify-start lg:justify-start">
                 <CustomButton
-                  name="Send Message"
-                  onClick={() => { }} // The button will use type="submit" so we don't need onClick handler
+                  name="Send"
+                  onClick={() => {}} // The button will use type="submit" so we don't need onClick handler
                   loading={loading}
                   type="submit"
                 />

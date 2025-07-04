@@ -12,6 +12,7 @@ interface BaseTextFieldProps {
   fullWidth?: boolean;
   multiple?: boolean;
   rows?: number;
+  required?: boolean;
 }
 
 interface InputTextFieldProps
@@ -42,6 +43,7 @@ const TextField = forwardRef<
       fullWidth = false,
       multiple = false,
       rows = 1,
+      required = false,
       ...otherProps
     },
     ref
@@ -58,7 +60,7 @@ const TextField = forwardRef<
 
     // Base input styles
     const baseStyles =
-      "block w-full px-3 py-2 text-sm shadow-sm placeholder-website-500 placeholder:text-sm focus:outline-none";
+      "block w-full px-3 py-2 text-sm shadow-sm placeholder-secondary-400 placeholder:text-sm focus:outline-none";
 
     // Error styles
     const errorStyles = error
@@ -80,7 +82,10 @@ const TextField = forwardRef<
     return (
       <div className={`${fullWidth ? "w-full" : ""}`}>
         {label && (
-          <label className="block text-sm text-website-400 mb-1">{label}</label>
+          <label className="block text-sm text-secondary-900 font-medium mb-1">
+            {label}
+            {required && <span className="text-[#BD1E31]">*</span>}
+          </label>
         )}
         {multiple ? (
           <textarea

@@ -4,14 +4,17 @@ import Image from "next/image";
 
 interface LogoProps {
   isClickable?: boolean;
+  header?: boolean;
 }
 
-const Logo: React.FC<LogoProps> = ({ isClickable = true }) => {
+const Logo: React.FC<LogoProps> = ({ isClickable = true, header = true }) => {
   const logoContent = (
     <>
       <div className="w-auto h-auto">
         <Image
-          src="/images/Logo/logo.png"
+          src={
+            header ? "/images/Logo/logo.png" : "/images/Logo/footer-logo.svg"
+          }
           alt="logo"
           width={140}
           height={0}
@@ -20,13 +23,11 @@ const Logo: React.FC<LogoProps> = ({ isClickable = true }) => {
           priority
         />
       </div>
-      <span className="text-xs font-bold tracking-wider text-orange-500 mt-[2px]">
-        BETA
-      </span>
     </>
   );
 
-  const sharedClasses = "flex flex-col items-start text-[#030405] dark:text-white text-2xl font-semibold";
+  const sharedClasses =
+    "flex flex-col items-start text-[#030405] dark:text-white text-2xl font-semibold";
 
   if (isClickable) {
     return (
@@ -36,11 +37,7 @@ const Logo: React.FC<LogoProps> = ({ isClickable = true }) => {
     );
   }
 
-  return (
-    <div className={sharedClasses}>
-      {logoContent}
-    </div>
-  );
+  return <div className={sharedClasses}>{logoContent}</div>;
 };
 
 export default Logo;

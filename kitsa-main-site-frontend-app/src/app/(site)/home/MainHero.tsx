@@ -45,19 +45,19 @@ const MainHero = () => {
             style={{ padding: "5.82% 0" }}
           >
             {/* Updated these heading classes to center text */}
-            <h2 className="text-h2 font-medium text-website-100 dark:text-white text-center hidden sm:block">
+            <h2 className="text-h2 font-semibold text-website-100 dark:text-white text-center hidden sm:block">
               Find the best sites for your Clinical Trials
             </h2>
-            <h3 className="text-28 font-medium text-website-100 dark:text-white text-center mb-5 block sm:hidden">
+            <h3 className="text-28 font-semibold text-website-100 dark:text-white text-center mb-5 block sm:hidden">
               Find the best sites for your Clinical Trials
             </h3>
             {/* Updated these paragraph classes to center text */}
-            <p className="text-body font-normal text-website-400 dark:text-white/50 mt-4 text-center hidden sm:block">
+            <p className="text-body font-normal text-website-800 dark:text-white/50 mt-4 text-center hidden sm:block">
               Streamline site selection with our comprehensive database of trial
               sites, featuring demographics, performance metrics, and AI-powered
               matching.
             </p>
-            <p className="text-body-sm font-normal text-website-400 dark:text-white/50 text-center block sm:hidden">
+            <p className="text-body-sm font-normal text-website-800 dark:text-white/50 text-center block sm:hidden">
               Streamline site selection with our comprehensive database of trial
               sites, featuring demographics, performance metrics, and AI-powered
               matching.

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { Shield, Star, BookText, MoveRight } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 const BenefitsSection = () => {
   const router = useRouter();
@@ -11,21 +11,21 @@ const BenefitsSection = () => {
   const sponsorBenefits = [
     {
       id: "automate",
-      icon: <Shield size={32} color="#3B82F6" />,
+      icon: "/images/Landing/shield.svg",
       title: "Automate site selection",
       description:
         "Save weeks of data collection with our AI-powered matching system",
     },
     {
       id: "discover",
-      icon: <Star size={32} color="#3B82F6" />,
+      icon: "/images/Landing/star.svg",
       title: "Discover unique sites",
       description:
         "Find sites with relevant patient populations for your specific needs",
     },
     {
       id: "workflow",
-      icon: <BookText size={32} color="#3B82F6" />,
+      icon: "/images/Landing/workflow.svg",
       title: "Online workflows",
       description: "Streamline CDA, budgeting and site-feasibility processes",
     },
@@ -34,20 +34,20 @@ const BenefitsSection = () => {
   const siteBenefits = [
     {
       id: "get-discovered",
-      icon: <Shield size={32} color="#3B82F6" />,
+      icon: "/images/Landing/shield.svg",
       title: "Get discovered",
       description:
         "Be found by sponsors looking for sites with your capabilities",
     },
     {
       id: "self-service",
-      icon: <Star size={32} color="#3B82F6" />,
+      icon: "/images/Landing/star.svg",
       title: "Self-service tools",
       description: "Manage your profile and information to be shared",
     },
     {
       id: "online-repository",
-      icon: <BookText size={32} color="#3B82F6" />,
+      icon: "/images/Landing/workflow.svg",
       title: "Online repository",
       description: "Secure document storage with digital signatures",
     },
@@ -59,17 +59,17 @@ const BenefitsSection = () => {
     <div className="bg-[#EEF7FF] py-16">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
-          <h2 className="text-h2 font-bold text-website-100 dark:text-white text-center hidden sm:block">
+          <h2 className="text-h2 font-semibold text-website-100 dark:text-white text-center hidden sm:block">
             How can we help you ?
           </h2>
           <h3 className="text-28 font-semibold text-website-100 dark:text-white text-center mb-5 block sm:hidden">
             How can we help you ?
           </h3>
-          <p className="text-body font-normal text-website-400 dark:text-white/50 mt-4 text-center hidden sm:block">
+          <p className="text-body font-normal text-website-800 dark:text-white/50 mt-4 text-center hidden sm:block">
             Kitsa bridges the gap between sponsors and sites, making clinical
             trials more accessible.
           </p>
-          <p className="text-body-sm font-normal text-website-400 dark:text-white/50 text-center block sm:hidden">
+          <p className="text-body-sm font-normal text-website-800 dark:text-white/50 text-center block sm:hidden">
             Kitsa bridges the gap between sponsors and sites, making clinical
             trials more accessible.
           </p>
@@ -78,16 +78,16 @@ const BenefitsSection = () => {
         {/* Sponsor Section */}
         <div className="mb-16">
           <div className="mb-8">
-            <h3 className="text-2xl font-semibold text-website-100 mb-2 hidden sm:block">
+            <h3 className="text-2xl font-semibold text-website-100 mb-1 hidden sm:block">
               Sponsor
             </h3>
-            <h3 className="text-xl font-semibold text-website-100 mb-2 block sm:hidden">
+            <h3 className="text-xl font-semibold text-website-100 mb-1 block sm:hidden">
               Sponsor
             </h3>
-            <p className="text-website-400 hidden sm:block">
+            <p className="text-website-800 hidden sm:block">
               Streamline your trial setup process
             </p>
-            <p className="text-sm text-website-400 block sm:hidden">
+            <p className="text-sm text-website-800 block sm:hidden">
               Streamline your trial setup process
             </p>
           </div>
@@ -114,15 +114,33 @@ const BenefitsSection = () => {
                     transformOrigin: "50% 50% 0px",
                   }}
                 >
-                  <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4">
-                    {benefit.icon}
+                  <div>
+                    <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+                      <div
+                        className="mr-2"
+                        style={{
+                          width: "36px",
+                          height: "40px",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Image
+                          src={benefit.icon}
+                          alt={benefit.title}
+                          width={36}
+                          height={40}
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <h4 className="text-lg font-semibold text-website-100 mb-3">
-                    {benefit.title}
-                  </h4>
-                  <p className="text-website-400 text-sm leading-relaxed flex-grow">
-                    {benefit.description}
-                  </p>
+                  <div className="flex flex-col">
+                    <h4 className="text-lg font-semibold text-website-100 mb-1">
+                      {benefit.title}
+                    </h4>
+                    <p className="text-website-800 text-sm leading-relaxed flex-grow">
+                      {benefit.description}
+                    </p>
+                  </div>
                 </div>
               </div>
             ))}
@@ -132,10 +150,10 @@ const BenefitsSection = () => {
         {/* Sites Section */}
         <div className="mb-12">
           <div className="mb-8">
-            <h3 className="text-2xl font-semibold text-website-100 mb-2 hidden sm:block">
+            <h3 className="text-2xl font-semibold text-website-100 mb-1 hidden sm:block">
               Sites
             </h3>
-            <h3 className="text-xl font-semibold text-website-100 mb-2 block sm:hidden">
+            <h3 className="text-xl font-semibold text-website-100 mb-1 block sm:hidden">
               Sites
             </h3>
             <p className="text-website-400 hidden sm:block">
@@ -168,15 +186,33 @@ const BenefitsSection = () => {
                     transformOrigin: "50% 50% 0px",
                   }}
                 >
-                  <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4">
-                    {benefit.icon}
+                  <div>
+                    <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4">
+                      <div
+                        className="mr-2"
+                        style={{
+                          width: "36px",
+                          height: "40px",
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Image
+                          src={benefit.icon}
+                          alt={benefit.title}
+                          width={36}
+                          height={40}
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <h4 className="text-lg font-semibold text-website-100 mb-3">
-                    {benefit.title}
-                  </h4>
-                  <p className="text-website-400 text-sm leading-relaxed flex-grow">
-                    {benefit.description}
-                  </p>
+                  <div className="flex flex-col">
+                    <h4 className="text-lg font-semibold text-website-100 mb-1">
+                      {benefit.title}
+                    </h4>
+                    <p className="text-website-800 text-sm leading-relaxed flex-grow">
+                      {benefit.description}
+                    </p>
+                  </div>
                 </div>
               </div>
             ))}
@@ -190,7 +226,7 @@ const BenefitsSection = () => {
             style={{ height: "40px", padding: "16px 12px" }}
             onClick={() => router.push("/s")}
           >
-            Search
+            Launch Search
             {/* <MoveRight size={16} style={{ marginLeft: 4 }} /> */}
           </button>
         </div>
