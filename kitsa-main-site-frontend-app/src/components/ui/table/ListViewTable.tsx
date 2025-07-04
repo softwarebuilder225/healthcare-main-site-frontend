@@ -1,5 +1,10 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { DownOutlined, UpOutlined, RightOutlined } from "@ant-design/icons";
+import {
+  DownOutlined,
+  CaretUpOutlined,
+  CaretDownOutlined,
+  RightOutlined,
+} from "@ant-design/icons";
 
 import DebouncedInput from "@/components/ui/DebouncedInput";
 import ColumnVisibility from "@/components/ui/table/ColumnVisibility";
@@ -233,7 +238,7 @@ export default function Table<T extends object>({
                 {visibleColumns.map((col) => (
                   <th
                     key={col.accessor as string}
-                    className={`px-4 py-2 text-left text-sm text-[#212121] font-medium select-none ${
+                    className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${
                       col.sortable ? "cursor-pointer group" : ""
                     }`}
                     style={col.width ? { width: col.width } : undefined}
@@ -259,22 +264,22 @@ export default function Table<T extends object>({
                       {col.label}
                       {col.sortable && (
                         <span className="flex flex-col ml-1 gap-[2px]">
-                          <UpOutlined
+                          <CaretUpOutlined
                             className={`text-xs ${
                               sortBy === col.accessor && sortDirection === "asc"
-                                ? "text-orange-500"
-                                : "text-[#8FA0C1]"
+                                ? "text-[#D9D9D9]"
+                                : "text-[#8C8C8C]"
                             }`}
-                            style={{ fontSize: "9px" }}
+                            style={{ fontSize: "10px" }}
                           />
-                          <DownOutlined
+                          <CaretDownOutlined
                             className={`text-xs -mt-1 ${
                               sortBy === col.accessor &&
                               sortDirection === "desc"
-                                ? "text-orange-500"
-                                : "text-[#8FA0C1]"
+                                ? "text-[#D9D9D9]"
+                                : "text-[#8C8C8C]"
                             }`}
-                            style={{ fontSize: "9px" }}
+                            style={{ fontSize: "10px" }}
                           />
                         </span>
                       )}

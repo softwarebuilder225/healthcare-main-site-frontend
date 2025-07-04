@@ -222,12 +222,10 @@ const BenefitsSection = () => {
         {/* CTA Button */}
         <div className="text-center">
           <button
-            className="bg-white hover:bg-secondary-50 active:bg-secondary-100 text-sm text-[#133882] font-medium rounded-full transition-colors duration-200 inline-flex items-center border-[1px] border-gray-300"
-            style={{ height: "40px", padding: "16px 12px" }}
+            className="bg-white hover:bg-secondary-50 active:bg-secondary-100 text-sm text-[#133882] rounded-full transition-colors duration-200 inline-flex items-center border-[1px] border-gray-300 shadow-[0px_7px_14px_0px_rgba(0,0,0,0.1)] h-10 px-[22px]"
             onClick={() => router.push("/s")}
           >
             Launch Search
-            {/* <MoveRight size={16} style={{ marginLeft: 4 }} /> */}
           </button>
         </div>
       </div>
