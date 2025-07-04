@@ -56,18 +56,52 @@ const TextField = forwardRef<
     },
     ref
   ) => {
+    // Create internal ref to access the actual input/textarea element
+    const internalRef = React.useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+
+    // Combine external ref with internal ref
+    const combinedRef = React.useCallback((node: HTMLInputElement | HTMLTextAreaElement | null) => {
+      internalRef.current = node;
+      if (typeof ref === 'function') {
+        ref(node);
+      } else if (ref) {
+        ref.current = node;
+      }
+    }, [ref]);
+
     // Track current text length
     const [currentLength, setCurrentLength] = useState(() => {
       const initialValue = value || defaultValue || "";
       return String(initialValue).length;
     });
 
-    // Update length when controlled value changes
+    // Update length when controlled value changes OR when the actual input value changes
     useEffect(() => {
       if (value !== undefined) {
         setCurrentLength(String(value).length);
+      } else if (internalRef.current) {
+        // For uncontrolled components or react-hook-form, get the actual input value
+        setCurrentLength(internalRef.current.value.length);
       }
     }, [value]);
+
+    // Check for value changes on mount and updates (for react-hook-form compatibility)
+    useEffect(() => {
+      const checkInputValue = () => {
+        if (internalRef.current && value === undefined) {
+          const actualLength = internalRef.current.value.length;
+          setCurrentLength(actualLength);
+        }
+      };
+
+      // Check immediately
+      checkInputValue();
+
+      // Also check after a short delay to catch react-hook-form updates
+      const timeoutId = setTimeout(checkInputValue, 0);
+
+      return () => clearTimeout(timeoutId);
+    });
 
     // Handle input changes
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -143,7 +177,7 @@ const TextField = forwardRef<
         <div className="relative">
           {multiple ? (
             <textarea
-              ref={ref as React.Ref<HTMLTextAreaElement>}
+              ref={combinedRef as React.Ref<HTMLTextAreaElement>}
               className={inputClasses}
               rows={rows}
               maxLength={maxLength}
@@ -154,7 +188,7 @@ const TextField = forwardRef<
             />
           ) : (
             <input
-              ref={ref as React.Ref<HTMLInputElement>}
+              ref={combinedRef as React.Ref<HTMLInputElement>}
               className={inputClasses}
               maxLength={maxLength}
               value={value}
