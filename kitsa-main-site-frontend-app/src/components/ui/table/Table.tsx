@@ -1,12 +1,13 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { twMerge } from "tailwind-merge";
 import {
-  DownOutlined,
-  UpOutlined,
   MenuOutlined,
   MinusOutlined,
   PlusOutlined,
   RightOutlined,
+  DownOutlined,
+  CaretUpOutlined,
+  CaretDownOutlined,
 } from "@ant-design/icons";
 import { Range } from "react-range";
 
@@ -806,22 +807,22 @@ export default function Table<T extends object>({
                       {col.label}
                       {col.sortable && (
                         <span className="flex flex-col ml-1 gap-[2px]">
-                          <UpOutlined
+                          <CaretUpOutlined
                             className={`text-xs ${
                               sortBy === col.accessor && sortDirection === "asc"
-                                ? "text-blue font-semibold"
-                                : "text-[#8FA0C1]"
+                                ? "text-[#D9D9D9] font-semibold"
+                                : "text-[#8C8C8C]"
                             }`}
-                            style={{ fontSize: "9px" }}
+                            style={{ fontSize: "10px" }}
                           />
-                          <DownOutlined
+                          <CaretDownOutlined
                             className={`text-xs -mt-1 ${
                               sortBy === col.accessor &&
                               sortDirection === "desc"
-                                ? "text-blue font-semibold"
-                                : "text-[#8FA0C1]"
+                                ? "text-[#D9D9D9] font-semibold"
+                                : "text-[#8C8C8C]"
                             }`}
-                            style={{ fontSize: "9px" }}
+                            style={{ fontSize: "10px" }}
                           />
                         </span>
                       )}

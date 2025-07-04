@@ -151,6 +151,7 @@ export default function SavedSitesPage() {
         />
       ),
       sortable: true,
+      width: "50%",
     },
     {
       label: "Total Trials",

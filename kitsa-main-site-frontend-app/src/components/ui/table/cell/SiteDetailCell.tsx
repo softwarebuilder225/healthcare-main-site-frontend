@@ -26,7 +26,7 @@ export default function SiteDetailCell({
             alt={site.name}
             width={100}
             height={80}
-            className="object-cover w-24 h-20 md:w-full md:h-full"
+            className="object-cover w-24 h-20 md:w-full md:h-full rounded-[8px]"
           />
         </div>
       </div>
@@ -60,7 +60,7 @@ export default function SiteDetailCell({
                 e.stopPropagation();
                 onViewDetails();
               }}
-              className="py-2 md:py-1 px-4 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 text-sm font-medium transition-colors"
+              className="py-2 md:py-1 px-4 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 text-sm font-medium transition-colors whitespace-nowrap"
             />
           </div>
         )}

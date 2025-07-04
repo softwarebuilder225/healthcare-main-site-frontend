@@ -262,7 +262,8 @@ export default function MyProtocolsPage() {
         total: responseData?.data?.pagination?.total_items || 0,
       }));
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch my protocols");
+      // showErrorToast(err?.message || "Failed to fetch my protocols");
+      console.log(err?.message || "Failed to fetch my protocols");
     }
   };
 

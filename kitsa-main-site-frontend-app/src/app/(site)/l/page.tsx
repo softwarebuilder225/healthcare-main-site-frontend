@@ -165,7 +165,7 @@ export default function ListViewPage() {
   const columns = [
     {
       label: "Sites",
-      accessor: "site",
+      accessor: "name",
       renderCell: (row: any) => (
         <SiteDetailCell
           row={{
@@ -191,7 +191,7 @@ export default function ListViewPage() {
     },
     {
       label: "Total Trials",
-      accessor: "Total Trials",
+      accessor: "total_trials_count",
       renderCell: (row: any) => (
         <div className="text-primary-900 text-body-sm font-semibold">
           {row?.total_trials_count || 0}
@@ -201,7 +201,7 @@ export default function ListViewPage() {
     },
     {
       label: "Active Trials",
-      accessor: "Active Trials",
+      accessor: "recruiting_trials_count",
       renderCell: (row: any) => (
         <div className="text-primary-900 text-body-sm font-semibold">
           {row?.recruiting_trials_count || 0}
