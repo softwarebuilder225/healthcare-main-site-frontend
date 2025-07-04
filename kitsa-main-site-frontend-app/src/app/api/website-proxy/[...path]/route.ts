@@ -19,8 +19,9 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
 
     // Create the backend URL with query parameters
-    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${searchParams.toString() ? `?${searchParams.toString()}` : ""
-      }`;
+    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${
+      searchParams.toString() ? `?${searchParams.toString()}` : ""
+    }`;
 
     // Create headers for the backend request
     const headers = new Headers({
@@ -89,8 +90,9 @@ export async function POST(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
 
     // Create the backend URL with query parameters
-    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${searchParams.toString() ? `?${searchParams.toString()}` : ""
-      }`;
+    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${
+      searchParams.toString() ? `?${searchParams.toString()}` : ""
+    }`;
 
     // Get the request body
     const body = await request.json();
@@ -164,8 +166,9 @@ export async function PUT(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
 
     // Create the backend URL with query parameters
-    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${searchParams.toString() ? `?${searchParams.toString()}` : ""
-      }`;
+    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${
+      searchParams.toString() ? `?${searchParams.toString()}` : ""
+    }`;
 
     // Get the request body
     const body = await request.json();
@@ -239,8 +242,9 @@ export async function DELETE(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
 
     // Create the backend URL with query parameters
-    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${searchParams.toString() ? `?${searchParams.toString()}` : ""
-      }`;
+    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${
+      searchParams.toString() ? `?${searchParams.toString()}` : ""
+    }`;
 
     // Create headers for the backend request
     const headers = new Headers({
