@@ -364,6 +364,7 @@ export default function OrganizationModal({
                     label="Organization Name"
                     fullWidth
                     required
+                    maxLength={150}
                     error={!!errors.name}
                     helperText={errors.name?.message}
                     placeholder="Enter organization name"
@@ -379,6 +380,7 @@ export default function OrganizationModal({
                 <TextField
                   label="Website"
                   fullWidth
+                  maxLength={250}
                   error={!!errors.website}
                   helperText={errors.website?.message}
                   placeholder="https://example.com"
@@ -421,6 +423,7 @@ export default function OrganizationModal({
                   label="Phone"
                   fullWidth
                   type="tel"
+                  maxLength={17}
                   error={!!errors.phone}
                   helperText={errors.phone?.message}
                   placeholder="Enter phone number"
@@ -436,6 +439,7 @@ export default function OrganizationModal({
                   label="Email"
                   fullWidth
                   type="email"
+                  maxLength={250}
                   error={!!errors.email}
                   helperText={errors.email?.message}
                   placeholder="contact@organization.com"
@@ -451,6 +455,7 @@ export default function OrganizationModal({
                   <TextField
                     label="Description"
                     fullWidth
+                    maxLength={300}
                     error={!!errors.description}
                     helperText={errors.description?.message}
                     placeholder="Brief description of the organization"
@@ -474,6 +479,7 @@ export default function OrganizationModal({
                   <TextField
                     label="Address Line 1"
                     fullWidth
+                    maxLength={150}
                     error={!!errors.address1}
                     helperText={errors.address1?.message}
                     placeholder="Street address, P.O. box, company name"
@@ -490,6 +496,7 @@ export default function OrganizationModal({
                   <TextField
                     label="Address Line 2"
                     fullWidth
+                    maxLength={150}
                     error={!!errors.address2}
                     helperText={errors.address2?.message}
                     placeholder="Apartment, suite, unit, building, floor, etc."
@@ -505,6 +512,7 @@ export default function OrganizationModal({
                 <TextField
                   label="City"
                   fullWidth
+                  maxLength={50}
                   error={!!errors.city}
                   helperText={errors.city?.message}
                   placeholder="City"
@@ -519,6 +527,7 @@ export default function OrganizationModal({
                 <TextField
                   label="State"
                   fullWidth
+                  maxLength={50}
                   error={!!errors.state}
                   helperText={errors.state?.message}
                   placeholder="State or Province"
@@ -533,6 +542,7 @@ export default function OrganizationModal({
                 <TextField
                   label="Postal Code"
                   fullWidth
+                  maxLength={50}
                   error={!!errors.postal_code}
                   helperText={errors.postal_code?.message}
                   placeholder="ZIP or Postal Code"

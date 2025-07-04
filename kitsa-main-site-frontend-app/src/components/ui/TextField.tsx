@@ -1,4 +1,4 @@
-import React, { forwardRef } from "react";
+import React, { forwardRef, useState, useEffect } from "react";
 import { twMerge } from "tailwind-merge";
 
 type TextFieldVariant = "primary" | "secondary" | "outlined";
@@ -12,18 +12,22 @@ interface BaseTextFieldProps {
   fullWidth?: boolean;
   multiple?: boolean;
   rows?: number;
+  maxLength?: number;
+  showCounter?: boolean;
 }
 
 interface InputTextFieldProps
   extends BaseTextFieldProps,
-  React.InputHTMLAttributes<HTMLInputElement> {
+  Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
   multiple?: false;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 interface TextareaTextFieldProps
   extends BaseTextFieldProps,
-  React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'onChange'> {
   multiple: true;
+  onChange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
 }
 
 type TextFieldProps = InputTextFieldProps | TextareaTextFieldProps;
@@ -43,10 +47,46 @@ const TextField = forwardRef<
       multiple = false,
       required = false,
       rows = 1,
+      maxLength,
+      showCounter = true,
+      value,
+      defaultValue,
+      onChange,
       ...otherProps
     },
     ref
   ) => {
+    // Track current text length
+    const [currentLength, setCurrentLength] = useState(() => {
+      const initialValue = value || defaultValue || "";
+      return String(initialValue).length;
+    });
+
+    // Update length when controlled value changes
+    useEffect(() => {
+      if (value !== undefined) {
+        setCurrentLength(String(value).length);
+      }
+    }, [value]);
+
+    // Handle input changes
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const newLength = e.target.value.length;
+      setCurrentLength(newLength);
+
+      if (onChange) {
+        if (multiple) {
+          (onChange as (e: React.ChangeEvent<HTMLTextAreaElement>) => void)(
+            e as React.ChangeEvent<HTMLTextAreaElement>
+          );
+        } else {
+          (onChange as (e: React.ChangeEvent<HTMLInputElement>) => void)(
+            e as React.ChangeEvent<HTMLInputElement>
+          );
+        }
+      }
+    };
+
     // Define variant-based styles
     const variantStyles = {
       primary:
@@ -57,9 +97,10 @@ const TextField = forwardRef<
         "rounded-[10px] border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500",
     };
 
-    // Base input styles
-    const baseStyles =
-      "block w-full px-3 py-2 text-sm shadow-sm placeholder-gray-400 placeholder:text-sm focus:outline-none";
+    // Base input styles - adjusted padding for counter
+    const baseStyles = maxLength && showCounter
+      ? "block w-full px-3 py-2 pr-16 text-sm shadow-sm placeholder-gray-400 placeholder:text-sm focus:outline-none"
+      : "block w-full px-3 py-2 text-sm shadow-sm placeholder-gray-400 placeholder:text-sm focus:outline-none";
 
     // Error styles
     const errorStyles = error
@@ -78,6 +119,15 @@ const TextField = forwardRef<
       className
     );
 
+    // Counter text color based on length
+    const getCounterColor = () => {
+      if (!maxLength) return "text-gray-500";
+      const percentage = (currentLength / maxLength) * 100;
+      if (percentage >= 100) return "text-red-600";
+      if (percentage >= 80) return "text-orange-500";
+      return "text-gray-500";
+    };
+
     return (
       <div className={`${fullWidth ? "w-full" : ""}`}>
         {label && (
@@ -90,20 +140,35 @@ const TextField = forwardRef<
             )}
           </div>
         )}
-        {multiple ? (
-          <textarea
-            ref={ref as React.Ref<HTMLTextAreaElement>}
-            className={inputClasses}
-            rows={rows}
-            {...(otherProps as React.TextareaHTMLAttributes<HTMLTextAreaElement>)}
-          />
-        ) : (
-          <input
-            ref={ref as React.Ref<HTMLInputElement>}
-            className={inputClasses}
-            {...(otherProps as React.InputHTMLAttributes<HTMLInputElement>)}
-          />
-        )}
+        <div className="relative">
+          {multiple ? (
+            <textarea
+              ref={ref as React.Ref<HTMLTextAreaElement>}
+              className={inputClasses}
+              rows={rows}
+              maxLength={maxLength}
+              value={value}
+              defaultValue={defaultValue}
+              onChange={handleChange}
+              {...(otherProps as React.TextareaHTMLAttributes<HTMLTextAreaElement>)}
+            />
+          ) : (
+            <input
+              ref={ref as React.Ref<HTMLInputElement>}
+              className={inputClasses}
+              maxLength={maxLength}
+              value={value}
+              defaultValue={defaultValue}
+              onChange={handleChange}
+              {...(otherProps as React.InputHTMLAttributes<HTMLInputElement>)}
+            />
+          )}
+          {maxLength && showCounter && (
+            <div className={`absolute right-3 top-1/2 transform -translate-y-1/2 text-xs ${getCounterColor()} pointer-events-none`}>
+              {currentLength}/{maxLength}
+            </div>
+          )}
+        </div>
         {helperText && (
           <p
             className={`mt-1 text-sm ${error ? "text-red-600" : "text-gray-500"

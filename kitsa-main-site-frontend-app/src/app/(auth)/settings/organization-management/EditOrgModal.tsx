@@ -227,6 +227,7 @@ export default function EditOrganizationModal({
                   <TextField
                     label="Organization Name"
                     fullWidth
+                    maxLength={150}
                     required
                     disabled={loading}
                     placeholder="Enter organization name"
@@ -243,6 +244,7 @@ export default function EditOrganizationModal({
                 <TextField
                   label="Website"
                   fullWidth
+                  maxLength={250}
                   disabled={loading}
                   placeholder="https://example.com"
                   error={!!errors.website}
@@ -284,6 +286,7 @@ export default function EditOrganizationModal({
                 <TextField
                   label="Phone"
                   fullWidth
+                  maxLength={17}
                   disabled={loading}
                   placeholder="Enter phone number"
                   error={!!errors.phone}
@@ -299,6 +302,7 @@ export default function EditOrganizationModal({
                   label="Email"
                   fullWidth
                   type="email"
+                  maxLength={250}
                   disabled={loading}
                   placeholder="contact@organization.com"
                   error={!!errors.email}
@@ -314,6 +318,7 @@ export default function EditOrganizationModal({
                   <TextField
                     label="Description"
                     fullWidth
+                    maxLength={300}
                     disabled={loading}
                     placeholder="Brief description of the organization"
                     error={!!errors.description}
@@ -337,6 +342,7 @@ export default function EditOrganizationModal({
                   <TextField
                     label="Address Line 1"
                     fullWidth
+                    maxLength={150}
                     disabled={loading}
                     placeholder="Street address, P.O. box, company name"
                     error={!!errors.address1}
@@ -353,6 +359,7 @@ export default function EditOrganizationModal({
                   <TextField
                     label="Address Line 2"
                     fullWidth
+                    maxLength={150}
                     disabled={loading}
                     placeholder="Apartment, suite, unit, building, floor, etc."
                     error={!!errors.address2}
@@ -368,6 +375,7 @@ export default function EditOrganizationModal({
                 <TextField
                   label="City"
                   fullWidth
+                  maxLength={50}
                   disabled={loading}
                   placeholder="City"
                   error={!!errors.city}
@@ -382,6 +390,7 @@ export default function EditOrganizationModal({
                 <TextField
                   label="State"
                   fullWidth
+                  maxLength={50}
                   disabled={loading}
                   placeholder="State or Province"
                   error={!!errors.state}
@@ -396,6 +405,7 @@ export default function EditOrganizationModal({
                 <TextField
                   label="Postal Code"
                   fullWidth
+                  maxLength={50}
                   disabled={loading}
                   placeholder="ZIP or Postal Code"
                   error={!!errors.postal_code}

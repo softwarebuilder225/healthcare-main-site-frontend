@@ -323,6 +323,8 @@ export default function EditUserModal({
                     label="Full Name"
                     required
                     fullWidth
+                    maxLength={50}
+                    minLength={2}
                     placeholder="Enter user's full name"
                     disabled={loading}
                     error={!!errors.name}
@@ -354,6 +356,7 @@ export default function EditUserModal({
                   <TextField
                     label="Company Name"
                     fullWidth
+                    maxLength={150}
                     placeholder="User's company or organization"
                     disabled={loading}
                     error={!!errors.company_name}
@@ -369,6 +372,7 @@ export default function EditUserModal({
                     label="Primary Phone"
                     type="tel"
                     fullWidth
+                    maxLength={17}
                     placeholder="Primary contact phone number"
                     disabled={loading}
                     error={!!errors.phone_primary}
@@ -391,6 +395,7 @@ export default function EditUserModal({
                     <TextField
                       label="Address Line 1"
                       fullWidth
+                      maxLength={150}
                       placeholder="Street address, P.O. box, company name"
                       disabled={loading}
                       error={!!errors.address_line1}
@@ -407,6 +412,7 @@ export default function EditUserModal({
                     <TextField
                       label="Address Line 2"
                       fullWidth
+                      maxLength={150}
                       placeholder="Apartment, suite, unit, building, floor, etc."
                       disabled={loading}
                       error={!!errors.address_line2}
@@ -422,6 +428,7 @@ export default function EditUserModal({
                   <TextField
                     label="City"
                     fullWidth
+                    maxLength={50}
                     placeholder="City"
                     disabled={loading}
                     error={!!errors.city}
@@ -436,6 +443,7 @@ export default function EditUserModal({
                   <TextField
                     label="State/Province"
                     fullWidth
+                    maxLength={50}
                     placeholder="State or Province"
                     disabled={loading}
                     error={!!errors.state}
@@ -450,6 +458,7 @@ export default function EditUserModal({
                   <TextField
                     label="Postal Code"
                     fullWidth
+                    maxLength={50}
                     placeholder="ZIP or Postal Code"
                     disabled={loading}
                     error={!!errors.postal_code}

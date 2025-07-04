@@ -902,6 +902,7 @@ export default function UserSettingsPage() {
                     <TextField
                       label="Company Name"
                       fullWidth
+                      maxLength={150}
                       value={formData.company_name}
                       onChange={(e) => handleChange("company_name", e.target.value)}
                       onBlur={() => handleBlur("company_name")}
@@ -912,6 +913,7 @@ export default function UserSettingsPage() {
                       label="Phone"
                       fullWidth
                       type="tel"
+                      maxLength={17}
                       value={formData.phone_primary}
                       onChange={(e) => handleChange("phone_primary", e.target.value)}
                       onBlur={() => handleBlur("phone_primary")}
@@ -936,6 +938,7 @@ export default function UserSettingsPage() {
                       <TextField
                         label="Address Line 1"
                         fullWidth
+                        maxLength={150}
                         value={formData.address_line1}
                         onChange={(e) => handleChange("address_line1", e.target.value)}
                         onBlur={() => handleBlur("address_line1")}
@@ -945,6 +948,7 @@ export default function UserSettingsPage() {
                       <TextField
                         label="Address Line 2"
                         fullWidth
+                        maxLength={150}
                         value={formData.address_line2}
                         onChange={(e) => handleChange("address_line2", e.target.value)}
                         onBlur={() => handleBlur("address_line2")}
@@ -956,6 +960,7 @@ export default function UserSettingsPage() {
                       <TextField
                         label="City"
                         fullWidth
+                        maxLength={50}
                         value={formData.city}
                         onChange={(e) => handleChange("city", e.target.value)}
                         onBlur={() => handleBlur("city")}
@@ -965,6 +970,7 @@ export default function UserSettingsPage() {
                       <TextField
                         label="State"
                         fullWidth
+                        maxLength={50}
                         value={formData.state}
                         onChange={(e) => handleChange("state", e.target.value)}
                         onBlur={() => handleBlur("state")}
@@ -974,6 +980,7 @@ export default function UserSettingsPage() {
                       <TextField
                         label="Postal Code"
                         fullWidth
+                        maxLength={50}
                         value={formData.postal_code}
                         onChange={(e) => handleChange("postal_code", e.target.value)}
                         onBlur={() => handleBlur("postal_code")}
