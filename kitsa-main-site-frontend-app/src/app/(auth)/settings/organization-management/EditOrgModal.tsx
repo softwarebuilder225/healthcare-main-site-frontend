@@ -1,104 +1,26 @@
-// ==================================================
-// Updated EditOrganizationModal.tsx - Complete with inline messaging and validation
-// ==================================================
-
 import React, { useEffect, useState, useMemo } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 
-import countryList from "react-select-country-list";
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
+import Spin from "@/components/ui/Spin";
 import { useAuth } from "@/components/Contexts/AuthContext";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
+import { OrganizationUpdateFormDataSchema } from "@/app/api/org";
 
 // Initialize the countries library
 countries.registerLocale(en);
 
-// Validation schema
-const organizationSchema = Yup.object({
-  name: Yup.string()
-    .required("Organization name is required")
-    .min(2, "Name must be at least 2 characters")
-    .max(100, "Name must not exceed 100 characters")
-    .trim(),
-  website: Yup.string()
-    .transform((value) => (value === "" ? null : value))
-    .nullable()
-    .optional()
-    .default(null),
-  phone: Yup.string()
-    .transform((value) => (value === "" ? null : value))
-    .nullable()
-    .test('phone-format', 'Phone must start with optional + and contain 1-17 digits', function (value) {
-      if (!value) return true; // Allow null/undefined since it's optional
-      return /^(\+)?\d{1,17}$/.test(value);
-    })
-    .optional()
-    .default(null),
-  email: Yup.string()
-    .transform((value) => (value === "" ? null : value))
-    .nullable()
-    .email("Must be a valid email address")
-    .optional()
-    .default(null),
-  description: Yup.string()
-    .transform((value) => (value === "" ? null : value))
-    .nullable()
-    .max(500, "Description must not exceed 500 characters")
-    .optional()
-    .default(null),
-  address1: Yup.string()
-    .transform((value) => (value === "" ? null : value))
-    .nullable()
-    .optional()
-    .default(null),
-  address2: Yup.string()
-    .transform((value) => (value === "" ? null : value))
-    .nullable()
-    .optional()
-    .default(null),
-  city: Yup.string()
-    .transform((value) => (value === "" ? null : value))
-    .nullable()
-    .optional()
-    .default(null),
-  state: Yup.string()
-    .transform((value) => (value === "" ? null : value))
-    .nullable()
-    .optional()
-    .default(null),
-  postal_code: Yup.string()
-    .transform((value) => (value === "" ? null : value))
-    .nullable()
-    .optional()
-    .default(null),
-  country: Yup.string()
-    .transform((value) => (value === "" ? null : value))
-    .nullable()
-    .test('country-format', 'Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)', function (value) {
-      if (!value) return true; // Allow null/undefined since it's optional
-      return /^[A-Z]{3}$/.test(value.toUpperCase());
-    })
-    .transform(val => val ? val.toUpperCase() : val)
-    .optional()
-    .default(null),
-  org_type: Yup.string()
-    .required("Organization type is required"),
-  user_id: Yup.string().required(),
-  org_uq_id: Yup.string().required()
-});
-
-type OrganizationFormValues = Yup.InferType<typeof organizationSchema>;
+type OrganizationFormValues = Yup.InferType<typeof OrganizationUpdateFormDataSchema>;
 
 // Edit Modal Component
 export default function EditOrganizationModal({
@@ -115,26 +37,8 @@ export default function EditOrganizationModal({
   const { user } = useAuth();
 
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<{
-    type: 'success' | 'error' | 'info';
-    text: string;
-  } | null>(null);
-
-  // Get country options and conversion functions
-  const countryOptions = useMemo(() => {
-    return countryList().getData().map(country => ({
-      value: countries.alpha2ToAlpha3(country.value), // Convert to 3-letter code
-      label: country.label,
-      alpha2: country.value
-    }));
-  }, []);
-
-  // Helper function to get country name from 3-letter code
-  const getCountryName = (countryCode: string | null | undefined): string => {
-    if (!countryCode) return "";
-    const country = countryOptions.find(option => option.value === countryCode);
-    return country ? country.label : countryCode;
-  };
+  const [message, setMessage] = useState<string>("");
+  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
 
   // react-hook-form setup
   const {
@@ -145,7 +49,7 @@ export default function EditOrganizationModal({
     formState: { errors, isDirty },
     clearErrors,
   } = useForm<OrganizationFormValues>({
-    resolver: yupResolver(organizationSchema),
+    resolver: yupResolver(OrganizationUpdateFormDataSchema),
     defaultValues: {
       name: "",
       website: "",
@@ -167,7 +71,8 @@ export default function EditOrganizationModal({
   // Clear messages when user interacts with forms
   const clearMessage = () => {
     if (message) {
-      setMessage(null);
+      setMessage("");
+      setMessageType("");
     }
   };
 
@@ -190,23 +95,15 @@ export default function EditOrganizationModal({
         org_uq_id: organization.org_uq_id || "",
         user_id: user?.id || ""
       });
-      setMessage(null); // Clear any previous messages
+      clearMessage(); // Clear any previous messages
     }
   }, [organization, user?.id, reset]);
 
-  // Auto-dismiss success messages
-  useEffect(() => {
-    if (message?.type === 'success') {
-      const timer = setTimeout(() => {
-        setMessage(null);
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [message]);
-
   const onSubmit = async (data: OrganizationFormValues) => {
+    // Clear any existing messages
+    setMessage("");
+    setMessageType("");
     setLoading(true);
-    setMessage(null);
 
     try {
       // Convert form data to the expected format
@@ -229,35 +126,73 @@ export default function EditOrganizationModal({
 
       await onSave(formData);
 
-      setMessage({
-        type: 'success',
-        text: 'Organization updated successfully!'
-      });
+      setMessage("Organization updated successfully!");
+      setMessageType('success');
 
-      // Close modal after a brief delay to show success message
+      // Clear success message after 3 seconds and close modal
       setTimeout(() => {
+        clearMessage();
         onClose();
-      }, 1500);
+      }, 3000);
     } catch (error: any) {
       console.error("Error saving organization:", error);
-      setMessage({
-        type: 'error',
-        text: error?.message || 'Failed to update organization'
-      });
+
+      let errorMessage = "Failed to update organization. Please try again.";
+
+      if (error?.message) {
+        if (error.message.toLowerCase().includes('network')) {
+          errorMessage = "Network error. Please check your connection and try again.";
+        } else if (error.message.toLowerCase().includes('validation')) {
+          errorMessage = "Please check your information and try again.";
+        } else {
+          errorMessage = error.message;
+        }
+      }
+
+      setMessage(errorMessage);
+      setMessageType('error');
     } finally {
       setLoading(false);
     }
   };
 
   const handleClose = () => {
-    setMessage(null);
+    clearMessage();
     clearErrors();
     onClose();
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  // Handle input changes to clear messages
+  const handleInputChange = () => {
     clearMessage(); // Clear any existing messages when user starts typing
-    // The register function already handles the onChange, so we just need to clear messages
+  };
+
+  // Render message
+  const renderMessage = () => {
+    if (!message) return null;
+
+    const messageClasses = {
+      success: "bg-green-50 border-green-200 text-green-800",
+      error: "bg-red-50 border-red-200 text-red-800",
+      info: "bg-blue-50 border-blue-200 text-blue-800",
+      "": "" // Add empty string case
+    };
+
+    return (
+      <div className={`mb-4 sm:mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]} relative`}>
+        <div className="pr-8">
+          {message}
+        </div>
+        <button
+          type="button"
+          onClick={clearMessage}
+          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
+          aria-label="Close message"
+        >
+          <CloseOutlined className="text-sm" />
+        </button>
+      </div>
+    );
   };
 
   if (!isOpen) return null;
@@ -280,13 +215,7 @@ export default function EditOrganizationModal({
         {/* Modal Content */}
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
           {/* Message display */}
-          {message && (
-            <InlineMessage
-              type={message.type}
-              message={message.text}
-              onClose={() => setMessage(null)}
-            />
-          )}
+          {renderMessage()}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Organization Information */}
@@ -305,7 +234,7 @@ export default function EditOrganizationModal({
                     helperText={errors.name?.message}
                     {...register("name")}
                     onChange={(e) => {
-                      clearMessage();
+                      handleInputChange();
                       register("name").onChange(e);
                     }}
                   />
@@ -320,7 +249,7 @@ export default function EditOrganizationModal({
                   helperText={errors.website?.message}
                   {...register("website")}
                   onChange={(e) => {
-                    clearMessage();
+                    handleInputChange();
                     register("website").onChange(e);
                   }}
                 />
@@ -336,7 +265,7 @@ export default function EditOrganizationModal({
                     disabled={loading}
                     {...register("org_type")}
                     onChange={(e) => {
-                      clearMessage();
+                      handleInputChange();
                       register("org_type").onChange(e);
                     }}
                   >
@@ -361,7 +290,7 @@ export default function EditOrganizationModal({
                   helperText={errors.phone?.message}
                   {...register("phone")}
                   onChange={(e) => {
-                    clearMessage();
+                    handleInputChange();
                     register("phone").onChange(e);
                   }}
                 />
@@ -376,7 +305,7 @@ export default function EditOrganizationModal({
                   helperText={errors.email?.message}
                   {...register("email")}
                   onChange={(e) => {
-                    clearMessage();
+                    handleInputChange();
                     register("email").onChange(e);
                   }}
                 />
@@ -391,7 +320,7 @@ export default function EditOrganizationModal({
                     helperText={errors.description?.message}
                     {...register("description")}
                     onChange={(e) => {
-                      clearMessage();
+                      handleInputChange();
                       register("description").onChange(e);
                     }}
                   />
@@ -414,7 +343,7 @@ export default function EditOrganizationModal({
                     helperText={errors.address1?.message}
                     {...register("address1")}
                     onChange={(e) => {
-                      clearMessage();
+                      handleInputChange();
                       register("address1").onChange(e);
                     }}
                   />
@@ -430,7 +359,7 @@ export default function EditOrganizationModal({
                     helperText={errors.address2?.message}
                     {...register("address2")}
                     onChange={(e) => {
-                      clearMessage();
+                      handleInputChange();
                       register("address2").onChange(e);
                     }}
                   />
@@ -445,7 +374,7 @@ export default function EditOrganizationModal({
                   helperText={errors.city?.message}
                   {...register("city")}
                   onChange={(e) => {
-                    clearMessage();
+                    handleInputChange();
                     register("city").onChange(e);
                   }}
                 />
@@ -459,7 +388,7 @@ export default function EditOrganizationModal({
                   helperText={errors.state?.message}
                   {...register("state")}
                   onChange={(e) => {
-                    clearMessage();
+                    handleInputChange();
                     register("state").onChange(e);
                   }}
                 />
@@ -473,7 +402,7 @@ export default function EditOrganizationModal({
                   helperText={errors.postal_code?.message}
                   {...register("postal_code")}
                   onChange={(e) => {
-                    clearMessage();
+                    handleInputChange();
                     register("postal_code").onChange(e);
                   }}
                 />
@@ -486,7 +415,7 @@ export default function EditOrganizationModal({
                       label="Country"
                       value={value || ""}
                       onChange={(selectedValue) => {
-                        clearMessage();
+                        handleInputChange();
                         onChange(selectedValue);
                       }}
                       error={!!error}
@@ -510,11 +439,16 @@ export default function EditOrganizationModal({
             disabled={loading}
           />
           <Button
-            title={loading ? "Saving..." : "Save Changes"}
+            title="Save Changes"
             variant="secondary"
             size="large"
             onClick={handleSubmit(onSubmit)}
-            disabled={loading}
+            disabled={loading || !isDirty}
+            endIcon={
+              loading ? (
+                <Spin size="small" color="white" />
+              ) : undefined
+            }
           />
         </div>
       </div>

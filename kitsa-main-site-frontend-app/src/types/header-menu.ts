@@ -51,6 +51,7 @@ export interface ModalProps {
   onClose: () => void;
   children: React.ReactNode;
   ariaLabel: string;
+  backdrop?: boolean;
 }
 
 export interface MobileGeoSearchProps {

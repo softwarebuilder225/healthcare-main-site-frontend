@@ -321,6 +321,7 @@ const Header: React.FC = () => {
           isOpen={modalState.modals.resetPassword}
           onClose={() => modalState.closeModal("resetPassword")}
           ariaLabel="Close Reset Password Modal"
+          backdrop={false}
         >
           <ResetPassword
             token={modalState.resetPasswordData.token}

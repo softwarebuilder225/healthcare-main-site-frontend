@@ -12,9 +12,6 @@ import {
   EyeOutlined,
   EyeInvisibleOutlined,
 } from "@ant-design/icons";
-import { useForm, Controller } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as Yup from "yup";
 
 import countryList from "react-select-country-list";
 import countries from "i18n-iso-countries";
@@ -28,11 +25,20 @@ import Spin from "@/components/ui/Spin";
 import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
 import { getUserProfile, updateUserProfile } from "@/app/api/user/profile";
 import { changePassword, setPassword } from "@/app/api/user/password";
+import { PersonalInfoFormData } from "@/types/user";
 
 // Initialize the countries library
 countries.registerLocale(en);
 
-const initialProfile = {
+type FormValidationErrors = {
+  [K in keyof PersonalInfoFormData]: { error: boolean; message: string };
+};
+
+type FormTouchedFields = {
+  [K in keyof PersonalInfoFormData]: boolean;
+};
+
+const initialProfile: PersonalInfoFormData = {
   name: "",
   email: "",
   company_name: "",
@@ -46,71 +52,33 @@ const initialProfile = {
   country: "",
 };
 
-const personalInfoSchema = Yup.object({
-  name: Yup.string()
-    .required("Full Name is required")
-    .matches(
-      /^[a-zA-Z\s'-]+$/,
-      "Name can only contain letters, spaces, hyphens, and apostrophes"
-    )
-    .min(2, "Name must be at least 2 characters")
-    .max(50, "Name must not exceed 50 characters")
-    .trim(),
-  email: Yup.string()
-    .email("Must be a valid email address")
-    .required("Email is required"),
-  company_name: Yup.string().notRequired().nullable().default(null),
-  date_of_birth: Yup.string()
-    .optional()
-    .default(null),
-  phone_primary: Yup.string()
-    .transform((value) => (value === "" ? null : value)) // Transform empty string to null
-    .nullable()
-    .test('phone-format', 'Phone must start with optional + and contain 1-17 digits', function (value) {
-      if (!value) return true; // Allow null/undefined since it's optional
-      return /^(\+)?\d{1,17}$/.test(value);
-    })
-    .optional()
-    .default(null),
-  address_line1: Yup.string()
-    .transform((value) => (value === "" ? null : value))
-    .nullable()
-    .optional()
-    .default(null),
-  address_line2: Yup.string()
-    .transform((value) => (value === "" ? null : value))
-    .nullable()
-    .optional()
-    .default(null),
-  city: Yup.string()
-    .transform((value) => (value === "" ? null : value))
-    .nullable()
-    .optional()
-    .default(null),
-  state: Yup.string()
-    .transform((value) => (value === "" ? null : value))
-    .nullable()
-    .optional()
-    .default(null),
-  postal_code: Yup.string()
-    .transform((value) => (value === "" ? null : value))
-    .nullable()
-    .optional()
-    .default(null),
-  country: Yup.string()
-    .transform((value) => (value === "" ? null : value))
-    .nullable()
-    .test('country-format', 'Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)', function (value) {
-      if (!value) return true; // Allow null/undefined since it's optional
-      return /^[A-Z]{3}$/.test(value.toUpperCase());
-    })
-    .transform(val => val ? val.toUpperCase() : val)
-    .optional()
-    .default(null),
-});
+const initialErrors: FormValidationErrors = {
+  name: { error: false, message: "" },
+  email: { error: false, message: "" },
+  company_name: { error: false, message: "" },
+  date_of_birth: { error: false, message: "" },
+  phone_primary: { error: false, message: "" },
+  address_line1: { error: false, message: "" },
+  address_line2: { error: false, message: "" },
+  city: { error: false, message: "" },
+  state: { error: false, message: "" },
+  postal_code: { error: false, message: "" },
+  country: { error: false, message: "" },
+};
 
-type PersonalInfoFormValues = Yup.InferType<typeof personalInfoSchema>;
-
+const initialTouched: FormTouchedFields = {
+  name: false,
+  email: false,
+  company_name: false,
+  date_of_birth: false,
+  phone_primary: false,
+  address_line1: false,
+  address_line2: false,
+  city: false,
+  state: false,
+  postal_code: false,
+  country: false,
+};
 
 export default function UserSettingsPage() {
   const { user, updateUser } = useAuth();
@@ -120,6 +88,11 @@ export default function UserSettingsPage() {
   const [profile, setProfile] = useState(initialProfile);
   const [showAddress, setShowAddress] = useState(false);
   const [isProfileUpdating, setIsProfileUpdating] = useState(false);
+
+  // Form data and validation states
+  const [formData, setFormData] = useState<PersonalInfoFormData>(initialProfile);
+  const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
+  const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -169,6 +142,187 @@ export default function UserSettingsPage() {
     }
   };
 
+  // Validate email format
+  const validateEmail = (email: string): boolean => {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return re.test(email);
+  };
+
+  // Validate phone format
+  const validatePhone = (phone: string): boolean => {
+    if (!phone) return true; // Optional field
+    return /^(\+)?\d{1,17}$/.test(phone);
+  };
+
+  // Validate country format
+  const validateCountry = (country: string): boolean => {
+    if (!country) return true; // Optional field
+    return /^[A-Z]{3}$/.test(country.toUpperCase());
+  };
+
+  // Validate single field
+  const validateField = (
+    field: keyof FormValidationErrors,
+    value: string
+  ): void => {
+    switch (field) {
+      case "name":
+        if (!value.trim()) {
+          setErrors((prev) => ({
+            ...prev,
+            name: { error: true, message: "Full Name is required" },
+          }));
+        } else if (value.trim().length < 2) {
+          setErrors((prev) => ({
+            ...prev,
+            name: {
+              error: true,
+              message: "Name must be at least 2 characters",
+            },
+          }));
+        } else if (value.trim().length > 50) {
+          setErrors((prev) => ({
+            ...prev,
+            name: {
+              error: true,
+              message: "Name must not exceed 50 characters",
+            },
+          }));
+        } else if (!/^[a-zA-Z\s'-]+$/.test(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            name: {
+              error: true,
+              message: "Name can only contain letters, spaces, hyphens, and apostrophes",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            name: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "email":
+        if (!value.trim()) {
+          setErrors((prev) => ({
+            ...prev,
+            email: { error: true, message: "Email is required" },
+          }));
+        } else if (!validateEmail(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            email: {
+              error: true,
+              message: "Must be a valid email address",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            email: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "phone_primary":
+        if (value && !validatePhone(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            phone_primary: {
+              error: true,
+              message: "Phone must start with optional + and contain 1-17 digits",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            phone_primary: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "country":
+        if (value && !validateCountry(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            country: {
+              error: true,
+              message: "Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            country: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      default:
+        // For optional fields without specific validation
+        setErrors((prev) => ({
+          ...prev,
+          [field]: { error: false, message: "" },
+        }));
+        break;
+    }
+  };
+
+  // Run validation on all fields and return if form is valid
+  const validateFields = (): boolean => {
+    // Validate each field
+    const fieldsToValidate = Object.keys(formData) as (keyof FormValidationErrors)[];
+
+    fieldsToValidate.forEach((field) => {
+      validateField(field, formData[field]);
+    });
+
+    // Check if form is valid based on current values
+    const nameValid = Boolean(formData.name.trim()) &&
+      formData.name.trim().length >= 2 &&
+      formData.name.trim().length <= 50 &&
+      /^[a-zA-Z\s'-]+$/.test(formData.name);
+    const emailValid = Boolean(formData.email.trim()) && validateEmail(formData.email);
+    const phoneValid = !formData.phone_primary || validatePhone(formData.phone_primary);
+    const countryValid = !formData.country || validateCountry(formData.country);
+
+    return nameValid && emailValid && phoneValid && countryValid;
+  };
+
+  // Handle input blur
+  const handleBlur = (field: keyof FormTouchedFields): void => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    validateField(field as keyof FormValidationErrors, formData[field]);
+  };
+
+  // Handle input change
+  const handleChange = (
+    field: keyof PersonalInfoFormData,
+    value: string
+  ): void => {
+    // Transform country to uppercase if it's the country field
+    const transformedValue = field === 'country' && value ? value.toUpperCase() : value;
+
+    setFormData((prev) => ({ ...prev, [field]: transformedValue }));
+
+    // Clear any existing messages when user starts typing
+    clearMessage();
+
+    if (touched[field]) {
+      validateField(field as keyof FormValidationErrors, transformedValue);
+    }
+  };
+
+  // Check if form has changes
+  const hasFormChanges = (): boolean => {
+    return Object.keys(formData).some(key => {
+      const field = key as keyof PersonalInfoFormData;
+      return (formData[field] || "") !== (profile[field] || "");
+    });
+  };
+
   useEffect(() => {
     if (profile) {
       updateUser({
@@ -177,31 +331,6 @@ export default function UserSettingsPage() {
       })
     }
   }, [profile]);
-
-  // react-hook-form for personal info
-  const {
-    register,
-    handleSubmit,
-    reset: resetPersonalInfo,
-    control,
-    formState: { errors, isDirty },
-    watch,
-  } = useForm<PersonalInfoFormValues>({
-    resolver: yupResolver(personalInfoSchema),
-    defaultValues: {
-      name: profile.name ?? "",
-      email: profile.email ?? user?.email,
-      company_name: profile.company_name ?? "",
-      date_of_birth: profile.date_of_birth ?? "",
-      phone_primary: profile.phone_primary ?? "",
-      address_line1: profile.address_line1 ?? "",
-      address_line2: profile.address_line2 ?? "",
-      city: profile.city ?? "",
-      state: profile.state ?? "",
-      postal_code: profile.postal_code ?? "",
-      country: profile.country ?? "",
-    },
-  });
 
   // Optimized effect - only depends on user.id and tracks if already fetched
   useEffect(() => {
@@ -234,7 +363,8 @@ export default function UserSettingsPage() {
     if (user?.id) {
       try {
         const responseData = await getUserProfile({ user_id: user?.id });
-        setProfile({ ...user, ...responseData });
+        const updatedProfile = { ...user, ...responseData };
+        setProfile(updatedProfile);
       } catch (err: any) {
         const errorMessage = err?.message || "Failed to fetch user profile. Please refresh the page to try again.";
         setMessage(errorMessage);
@@ -247,40 +377,44 @@ export default function UserSettingsPage() {
   // Keep form in sync with profile when not editing
   useEffect(() => {
     if (!editMode) {
-      resetPersonalInfo({
-        name: profile.name,
-        email: profile.email,
+      setFormData({
+        name: profile.name || "",
+        email: profile.email || "",
         company_name: profile.company_name || "",
-        date_of_birth: profile.date_of_birth,
-        phone_primary: profile.phone_primary,
-        address_line1: profile.address_line1,
-        address_line2: profile.address_line2,
-        city: profile.city,
-        state: profile.state,
-        postal_code: profile.postal_code,
-        country: profile.country,
+        date_of_birth: profile.date_of_birth || "",
+        phone_primary: profile.phone_primary || "",
+        address_line1: profile.address_line1 || "",
+        address_line2: profile.address_line2 || "",
+        city: profile.city || "",
+        state: profile.state || "",
+        postal_code: profile.postal_code || "",
+        country: profile.country || "",
       });
+      setErrors(initialErrors);
+      setTouched(initialTouched);
     }
-  }, [profile, editMode, resetPersonalInfo]);
+  }, [profile, editMode]);
 
   // Enter edit mode: initialize form with profile
   const handleEditToggle = () => {
     clearMessage(); // Clear any existing messages
     setEditMode(true);
     setShowAddress(true);
-    resetPersonalInfo({
-      name: profile.name,
-      email: profile.email,
+    setFormData({
+      name: profile.name || "",
+      email: profile.email || "",
       company_name: profile.company_name || "",
-      date_of_birth: profile.date_of_birth,
-      phone_primary: profile.phone_primary,
-      address_line1: profile.address_line1,
-      address_line2: profile.address_line2,
-      city: profile.city,
-      state: profile.state,
-      postal_code: profile.postal_code,
-      country: profile.country,
+      date_of_birth: profile.date_of_birth || "",
+      phone_primary: profile.phone_primary || "",
+      address_line1: profile.address_line1 || "",
+      address_line2: profile.address_line2 || "",
+      city: profile.city || "",
+      state: profile.state || "",
+      postal_code: profile.postal_code || "",
+      country: profile.country || "",
     });
+    setErrors(initialErrors);
+    setTouched(initialTouched);
   };
 
   // Cancel edit: discard changes
@@ -288,23 +422,47 @@ export default function UserSettingsPage() {
     clearMessage(); // Clear any existing messages
     setEditMode(false);
     setShowAddress(false);
-    resetPersonalInfo({
-      name: profile.name,
-      email: profile.email,
+    setFormData({
+      name: profile.name || "",
+      email: profile.email || "",
       company_name: profile.company_name || "",
-      date_of_birth: profile.date_of_birth,
-      phone_primary: profile.phone_primary,
-      address_line1: profile.address_line1,
-      address_line2: profile.address_line2,
-      city: profile.city,
-      state: profile.state,
-      postal_code: profile.postal_code,
-      country: profile.country,
+      date_of_birth: profile.date_of_birth || "",
+      phone_primary: profile.phone_primary || "",
+      address_line1: profile.address_line1 || "",
+      address_line2: profile.address_line2 || "",
+      city: profile.city || "",
+      state: profile.state || "",
+      postal_code: profile.postal_code || "",
+      country: profile.country || "",
     });
+    setErrors(initialErrors);
+    setTouched(initialTouched);
   };
 
   // Save: update profile and exit edit mode
-  const handleSavePersonalInfo = async (data: PersonalInfoFormValues) => {
+  const handleSavePersonalInfo = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    // Clear any existing messages
+    setMessage("");
+    setMessageType("");
+
+    // Mark all fields as touched
+    const allTouched: FormTouchedFields = Object.keys(formData).reduce((acc, key) => ({
+      ...acc,
+      [key]: true
+    }), {} as FormTouchedFields);
+    setTouched(allTouched);
+
+    // Validate all fields
+    const isValid = validateFields();
+
+    if (!isValid) {
+      setMessage("Please correct the errors below and try again.");
+      setMessageType("error");
+      return;
+    }
+
     try {
       setIsProfileUpdating(true);
       clearMessage(); // Clear any existing messages
@@ -312,24 +470,22 @@ export default function UserSettingsPage() {
       if (user?.id) {
         await updateUserProfile({
           user_id: user?.id,
-          name: data.name,
-          email: data.email,
-          company_name: data.company_name || "",
-          date_of_birth: data.date_of_birth || "",
-          phone_primary: data.phone_primary || "",
-          address_line1: data.address_line1 || "",
-          address_line2: data.address_line2 || "",
-          city: data.city || "",
-          state: data.state || "",
-          postal_code: data.postal_code || "",
-          country: data.country || "",
+          name: formData.name,
+          email: formData.email,
+          company_name: formData.company_name || "",
+          date_of_birth: formData.date_of_birth || "",
+          phone_primary: formData.phone_primary || "",
+          address_line1: formData.address_line1 || "",
+          address_line2: formData.address_line2 || "",
+          city: formData.city || "",
+          state: formData.state || "",
+          postal_code: formData.postal_code || "",
+          country: formData.country || "",
         });
 
         setProfile((prev) => ({
           ...prev,
-          ...Object.fromEntries(
-            Object.entries(data).map(([key, value]) => [key, value ?? ""])
-          )
+          ...formData
         }));
 
         setEditMode(false);
@@ -500,65 +656,57 @@ export default function UserSettingsPage() {
         <TextField
           label="Address Line 1"
           fullWidth
-          {...register("address_line1")}
-          onChange={(e) => {
-            clearMessage();
-            register("address_line1").onChange(e);
-          }}
+          value={formData.address_line1}
+          onChange={(e) => handleChange("address_line1", e.target.value)}
+          onBlur={() => handleBlur("address_line1")}
+          error={touched.address_line1 && errors.address_line1.error}
+          helperText={touched.address_line1 ? errors.address_line1.message : ""}
         />
         <TextField
           label="Address Line 2"
           fullWidth
-          {...register("address_line2")}
-          onChange={(e) => {
-            clearMessage();
-            register("address_line2").onChange(e);
-          }}
+          value={formData.address_line2}
+          onChange={(e) => handleChange("address_line2", e.target.value)}
+          onBlur={() => handleBlur("address_line2")}
+          error={touched.address_line2 && errors.address_line2.error}
+          helperText={touched.address_line2 ? errors.address_line2.message : ""}
         />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <TextField
           label="City"
           fullWidth
-          {...register("city")}
-          onChange={(e) => {
-            clearMessage();
-            register("city").onChange(e);
-          }}
+          value={formData.city}
+          onChange={(e) => handleChange("city", e.target.value)}
+          onBlur={() => handleBlur("city")}
+          error={touched.city && errors.city.error}
+          helperText={touched.city ? errors.city.message : ""}
         />
         <TextField
           label="State"
           fullWidth
-          {...register("state")}
-          onChange={(e) => {
-            clearMessage();
-            register("state").onChange(e);
-          }}
+          value={formData.state}
+          onChange={(e) => handleChange("state", e.target.value)}
+          onBlur={() => handleBlur("state")}
+          error={touched.state && errors.state.error}
+          helperText={touched.state ? errors.state.message : ""}
         />
         <TextField
           label="Postal Code"
           fullWidth
-          {...register("postal_code")}
-          onChange={(e) => {
-            clearMessage();
-            register("postal_code").onChange(e);
-          }}
+          value={formData.postal_code}
+          onChange={(e) => handleChange("postal_code", e.target.value)}
+          onBlur={() => handleBlur("postal_code")}
+          error={touched.postal_code && errors.postal_code.error}
+          helperText={touched.postal_code ? errors.postal_code.message : ""}
         />
-        <Controller
-          name="country"
-          control={control}
-          render={({ field: { onChange, value }, fieldState: { error } }) => (
-            <CountrySelect
-              label="Country"
-              value={value || ""}
-              onChange={(selectedValue) => {
-                clearMessage();
-                onChange(selectedValue);
-              }}
-              error={!!error}
-              helperText={error?.message}
-            />
-          )}
+        <CountrySelect
+          label="Country"
+          value={formData.country || ""}
+          onChange={(selectedValue) => handleChange("country", selectedValue)}
+          onBlur={() => handleBlur("country")}
+          error={touched.country && errors.country.error}
+          helperText={touched.country ? errors.country.message : ""}
         />
       </div>
     </div>
@@ -718,70 +866,69 @@ export default function UserSettingsPage() {
           {/* Personal Info */}
           <MainCard className="p-4 sm:p-6 lg:p-8" border={true}>
             <div className="text-base sm:text-lg font-semibold mb-4 sm:mb-6">Personal Information</div>
-            <form onSubmit={handleSubmit(handleSavePersonalInfo)}>
+            <form onSubmit={handleSavePersonalInfo}>
               {editMode ? (
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                     <div className="sm:col-span-2">
                       <TextField
-                        label="Full Name"
+                        label={"Full Name"}
+                        id="full name"
                         fullWidth
-                        error={!!errors.name}
-                        helperText={errors.name?.message}
+                        required
+                        value={formData.name}
+                        onChange={(e) => handleChange("name", e.target.value)}
+                        onBlur={() => handleBlur("name")}
+                        error={touched.name && errors.name.error}
+                        helperText={touched.name ? errors.name.message : ""}
                         maxLength={50}
                         minLength={2}
-                        {...register("name")}
-                        onChange={(e) => {
-                          clearMessage();
-                          register("name").onChange(e);
-                        }}
                       />
                     </div>
                     <TextField
                       label="Date of Birth"
+                      id="data of birth"
+                      required
                       type="date"
                       fullWidth
-                      error={!!errors.date_of_birth}
-                      helperText={errors.date_of_birth?.message}
-                      {...register("date_of_birth")}
-                      onChange={(e) => {
-                        clearMessage();
-                        register("date_of_birth").onChange(e);
-                      }}
-                      // Add these attributes to prevent invalid date selection
+                      value={formData.date_of_birth}
+                      onChange={(e) => handleChange("date_of_birth", e.target.value)}
+                      onBlur={() => handleBlur("date_of_birth")}
+                      error={touched.date_of_birth && errors.date_of_birth.error}
+                      helperText={touched.date_of_birth ? errors.date_of_birth.message : ""}
                       min={minDate}
                       max={maxDate}
                     />
                     <TextField
                       label="Company Name"
                       fullWidth
-                      error={!!errors.company_name}
-                      helperText={errors.company_name?.message}
-                      {...register("company_name")}
-                      onChange={(e) => {
-                        clearMessage();
-                        register("company_name").onChange(e);
-                      }}
+                      value={formData.company_name}
+                      onChange={(e) => handleChange("company_name", e.target.value)}
+                      onBlur={() => handleBlur("company_name")}
+                      error={touched.company_name && errors.company_name.error}
+                      helperText={touched.company_name ? errors.company_name.message : ""}
                     />
                     <TextField
                       label="Phone"
                       fullWidth
                       type="tel"
-                      error={!!errors.phone_primary}
-                      helperText={errors.phone_primary?.message}
-                      {...register("phone_primary")}
-                      onChange={(e) => {
-                        clearMessage();
-                        register("phone_primary").onChange(e);
-                      }}
+                      value={formData.phone_primary}
+                      onChange={(e) => handleChange("phone_primary", e.target.value)}
+                      onBlur={() => handleBlur("phone_primary")}
+                      error={touched.phone_primary && errors.phone_primary.error}
+                      helperText={touched.phone_primary ? errors.phone_primary.message : ""}
                     />
                     <TextField
-                      label="Email"
+                      label={"Email"}
+                      id="email"
                       fullWidth
-                      error={!!errors.email}
-                      helperText={errors.email?.message}
+                      required
+                      value={formData.email}
+                      onChange={(e) => handleChange("email", e.target.value)}
+                      onBlur={() => handleBlur("email")}
+                      error={touched.email && errors.email.error}
+                      helperText={touched.email ? errors.email.message : ""}
                       disabled
-                      {...register("email")}
                     />
                   </div>
                   <div className="grid grid-cols-1 gap-4 mt-4">
@@ -789,65 +936,59 @@ export default function UserSettingsPage() {
                       <TextField
                         label="Address Line 1"
                         fullWidth
-                        {...register("address_line1")}
-                        onChange={(e) => {
-                          clearMessage();
-                          register("address_line1").onChange(e);
-                        }}
+                        value={formData.address_line1}
+                        onChange={(e) => handleChange("address_line1", e.target.value)}
+                        onBlur={() => handleBlur("address_line1")}
+                        error={touched.address_line1 && errors.address_line1.error}
+                        helperText={touched.address_line1 ? errors.address_line1.message : ""}
                       />
                       <TextField
                         label="Address Line 2"
                         fullWidth
-                        {...register("address_line2")}
-                        onChange={(e) => {
-                          clearMessage();
-                          register("address_line2").onChange(e);
-                        }}
+                        value={formData.address_line2}
+                        onChange={(e) => handleChange("address_line2", e.target.value)}
+                        onBlur={() => handleBlur("address_line2")}
+                        error={touched.address_line2 && errors.address_line2.error}
+                        helperText={touched.address_line2 ? errors.address_line2.message : ""}
                       />
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <TextField
                         label="City"
                         fullWidth
-                        {...register("city")}
-                        onChange={(e) => {
-                          clearMessage();
-                          register("city").onChange(e);
-                        }}
+                        value={formData.city}
+                        onChange={(e) => handleChange("city", e.target.value)}
+                        onBlur={() => handleBlur("city")}
+                        error={touched.city && errors.city.error}
+                        helperText={touched.city ? errors.city.message : ""}
                       />
                       <TextField
                         label="State"
                         fullWidth
-                        {...register("state")}
-                        onChange={(e) => {
-                          clearMessage();
-                          register("state").onChange(e);
-                        }}
+                        value={formData.state}
+                        onChange={(e) => handleChange("state", e.target.value)}
+                        onBlur={() => handleBlur("state")}
+                        error={touched.state && errors.state.error}
+                        helperText={touched.state ? errors.state.message : ""}
                       />
                       <TextField
                         label="Postal Code"
                         fullWidth
-                        {...register("postal_code")}
-                        onChange={(e) => {
-                          clearMessage();
-                          register("postal_code").onChange(e);
-                        }}
+                        value={formData.postal_code}
+                        onChange={(e) => handleChange("postal_code", e.target.value)}
+                        onBlur={() => handleBlur("postal_code")}
+                        error={touched.postal_code && errors.postal_code.error}
+                        helperText={touched.postal_code ? errors.postal_code.message : ""}
                       />
-                      <Controller
-                        name="country"
-                        control={control}
-                        render={({ field: { onChange, value }, fieldState: { error } }) => (
-                          <CountrySelect
-                            label="Country"
-                            value={value || ""}
-                            onChange={(selectedValue) => {
-                              clearMessage();
-                              onChange(selectedValue);
-                            }}
-                            error={!!error}
-                            helperText={error?.message}
-                          />
-                        )}
+                      <CountrySelect
+                        label="Country"
+                        id="country"
+                        required
+                        value={formData.country || ""}
+                        onChange={(selectedValue) => handleChange("country", selectedValue)}
+                        onBlur={() => handleBlur("country")}
+                        error={touched.country && errors.country.error}
+                        helperText={touched.country ? errors.country.message : ""}
                       />
                     </div>
                   </div>
@@ -913,7 +1054,7 @@ export default function UserSettingsPage() {
                     variant="secondary"
                     size="large"
                     type="submit"
-                    disabled={!isDirty}
+                    disabled={!hasFormChanges()}
                     className="w-full sm:w-auto order-1 sm:order-2"
                     endIcon={
                       isProfileUpdating ? (

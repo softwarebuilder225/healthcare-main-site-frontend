@@ -16,13 +16,13 @@ interface BaseTextFieldProps {
 
 interface InputTextFieldProps
   extends BaseTextFieldProps,
-    React.InputHTMLAttributes<HTMLInputElement> {
+  React.InputHTMLAttributes<HTMLInputElement> {
   multiple?: false;
 }
 
 interface TextareaTextFieldProps
   extends BaseTextFieldProps,
-    React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   multiple: true;
 }
 
@@ -41,6 +41,7 @@ const TextField = forwardRef<
       helperText,
       fullWidth = false,
       multiple = false,
+      required = false,
       rows = 1,
       ...otherProps
     },
@@ -80,7 +81,14 @@ const TextField = forwardRef<
     return (
       <div className={`${fullWidth ? "w-full" : ""}`}>
         {label && (
-          <label className="block text-sm text-link-100 mb-1">{label}</label>
+          <div className="flex mb-1">
+            <label className="block text-sm text-link-100">{label}</label>
+            {required && (
+              <span className="text-red-600 ml-1" aria-label="required">
+                *
+              </span>
+            )}
+          </div>
         )}
         {multiple ? (
           <textarea
@@ -98,9 +106,8 @@ const TextField = forwardRef<
         )}
         {helperText && (
           <p
-            className={`mt-1 text-sm ${
-              error ? "text-red-600" : "text-gray-500"
-            }`}
+            className={`mt-1 text-sm ${error ? "text-red-600" : "text-gray-500"
+              }`}
           >
             {helperText}
           </p>
