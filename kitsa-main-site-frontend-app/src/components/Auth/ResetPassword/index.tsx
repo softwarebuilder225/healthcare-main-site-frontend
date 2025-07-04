@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Eye, EyeOff, Check, X } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import Loader from "@/components/Common/Loader";
 import Logo from "@/components/Layout/Header/Logo";
 import CustomInput from "@/components/SharedComponent/CustomInput";
@@ -43,7 +43,6 @@ const initialTouched: FormTouchedFields = {
 
 const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
   const [loading, setLoading] = useState(false);
-  const [userEmail, setUserEmail] = useState(email || "");
   const [message, setMessage] = useState<string>("");
   const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
   const [showNewPassword, setShowNewPassword] = useState<boolean>(false);
@@ -55,13 +54,6 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
   const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
   const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
 
-  // Password validation states
-  const passwordLength = formData.newPassword.length >= 8;
-  const hasLowercase = /[a-z]/.test(formData.newPassword);
-  const hasUppercase = /[A-Z]/.test(formData.newPassword);
-  const hasNumber = /[0-9]/.test(formData.newPassword);
-  const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(formData.newPassword);
-
   // Clear messages when user interacts with form
   const clearMessage = () => {
     if (message) {
@@ -69,41 +61,6 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
       setMessageType("");
     }
   };
-
-  // Verify token if email is not provided
-  useEffect(() => {
-    const verifyToken = async () => {
-      if (token && !email) {
-        try {
-          const response = await fetch("/api/auth/verify-token", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ token }),
-          });
-          const data = await response.json();
-
-          if (!response.ok) {
-            throw new Error(data.error || "Failed to verify token");
-          }
-
-          if (data.success && data.email) {
-            setUserEmail(data.email);
-          } else {
-            setMessage("Invalid or expired reset token. Please request a new password reset link.");
-            setMessageType('error');
-          }
-        } catch (error) {
-          console.error("Token verification error:", error);
-          setMessage("Unable to verify reset token. Please try requesting a new password reset link.");
-          setMessageType('error');
-        }
-      }
-    };
-
-    verifyToken();
-  }, [token, email]);
 
   // Password validation
   const validatePassword = (password: string): boolean => {
@@ -245,7 +202,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
       return;
     }
 
-    if (!userEmail) {
+    if (!email) {
       setMessage("Email address is missing. Please try requesting a new password reset link.");
       setMessageType('error');
       return;
@@ -261,7 +218,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
 
     try {
       const response = await resetPassword({
-        email: userEmail,
+        email: email,
         token: token,
         new_password: formData.newPassword,
       });

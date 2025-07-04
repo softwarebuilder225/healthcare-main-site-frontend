@@ -317,7 +317,7 @@ const SignUp = () => {
           });
           window.dispatchEvent(event);
         }
-      }, 1500);
+      }, 3000);
 
     } catch (err) {
       // Handle specific validation errors from backend
