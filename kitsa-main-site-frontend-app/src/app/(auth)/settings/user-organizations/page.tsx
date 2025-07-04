@@ -10,17 +10,17 @@ import EditOrganizationModal from "./EditOrgModal";
 import { DeleteConfirmModal } from "./DeleteOrgModal";
 import { FilterField } from "@/types";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
-import { getOrgs, updateOrg, deleteOrg } from "@/app/api/org";
+import { getOrgs, updateOrg } from "@/app/api/org";
 
 // Message component for page-level notifications
-const MessageBanner = ({ 
-  type, 
-  message, 
-  onClose 
-}: { 
-  type: 'success' | 'error' | 'info'; 
-  message: string; 
-  onClose: () => void; 
+const MessageBanner = ({
+  type,
+  message,
+  onClose
+}: {
+  type: 'success' | 'error' | 'info';
+  message: string;
+  onClose: () => void;
 }) => {
   const bgColor = {
     success: 'bg-green-50 border-green-200 text-green-800',
@@ -127,7 +127,7 @@ export default function OrganizationManagementPage() {
         throw new Error("Organization ID is required");
       }
       await updateOrg(selectedOrganization.org_uq_id, formData);
-      
+
       setPageMessage({
         type: 'success',
         text: 'Organization updated successfully!'
@@ -157,9 +157,9 @@ export default function OrganizationManagementPage() {
     try {
       // Replace with actual delete API call when available
       // await deleteOrg(organizationToDelete.id);
-      
+
       // Remove from local data for now
-      setData(prevData => 
+      setData(prevData =>
         prevData.filter(org => org.id !== organizationToDelete.id)
       );
 

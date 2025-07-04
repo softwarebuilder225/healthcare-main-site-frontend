@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   MailOutlined,
   PhoneOutlined,
@@ -12,17 +12,25 @@ import {
   EyeOutlined,
   EyeInvisibleOutlined,
 } from "@ant-design/icons";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
+
+import countryList from "react-select-country-list";
+import countries from "i18n-iso-countries";
+import en from "i18n-iso-countries/langs/en.json";
 
 import { useAuth } from "@/components/Contexts/AuthContext";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
+import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
 import { getUserProfile, updateUserProfile } from "@/app/api/user/profile";
 import { changePassword, setPassword } from "@/app/api/user/password";
+
+// Initialize the countries library
+countries.registerLocale(en);
 
 const initialProfile = {
   name: "",
@@ -103,6 +111,7 @@ const personalInfoSchema = Yup.object({
 
 type PersonalInfoFormValues = Yup.InferType<typeof personalInfoSchema>;
 
+
 export default function UserSettingsPage() {
   const { user, updateUser } = useAuth();
 
@@ -136,6 +145,22 @@ export default function UserSettingsPage() {
   // Determine if user should see "Set Password" instead of "Change Password"
   const shouldShowSetPassword = user?.has_password === false && user?.provider === 'google';
 
+  // Get country options and conversion functions
+  const countryOptions = useMemo(() => {
+    return countryList().getData().map(country => ({
+      value: countries.alpha2ToAlpha3(country.value), // Convert to 3-letter code
+      label: country.label,
+      alpha2: country.value
+    }));
+  }, []);
+
+  // Helper function to get country name from 3-letter code
+  const getCountryName = (countryCode: string | null | undefined): string => {
+    if (!countryCode) return "";
+    const country = countryOptions.find(option => option.value === countryCode);
+    return country ? country.label : countryCode;
+  };
+
   // Clear messages when user interacts with forms
   const clearMessage = () => {
     if (message) {
@@ -144,11 +169,21 @@ export default function UserSettingsPage() {
     }
   };
 
+  useEffect(() => {
+    if (profile) {
+      updateUser({
+        ...user,
+        name: profile.name,
+      })
+    }
+  }, [profile]);
+
   // react-hook-form for personal info
   const {
     register,
     handleSubmit,
     reset: resetPersonalInfo,
+    control,
     formState: { errors, isDirty },
     watch,
   } = useForm<PersonalInfoFormValues>({
@@ -509,14 +544,21 @@ export default function UserSettingsPage() {
             register("postal_code").onChange(e);
           }}
         />
-        <TextField
-          label="Country"
-          fullWidth
-          {...register("country")}
-          onChange={(e) => {
-            clearMessage();
-            register("country").onChange(e);
-          }}
+        <Controller
+          name="country"
+          control={control}
+          render={({ field: { onChange, value }, fieldState: { error } }) => (
+            <CountrySelect
+              label="Country"
+              value={value || ""}
+              onChange={(selectedValue) => {
+                clearMessage();
+                onChange(selectedValue);
+              }}
+              error={!!error}
+              helperText={error?.message}
+            />
+          )}
         />
       </div>
     </div>
@@ -570,7 +612,7 @@ export default function UserSettingsPage() {
             Country
           </span>
           <span className="block text-sm sm:text-md font-medium text-link-300">
-            {profile.country || "_"}
+            {getCountryName(profile.country) || "_"}
           </span>
         </div>
       </div>
@@ -613,7 +655,7 @@ export default function UserSettingsPage() {
             alt="Profile"
             className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover mb-3"
           />
-          <div className="text-lg sm:text-xl lg:text-2xl font-semibold text-center mb-4">
+          <div className="text-lg sm:text-xl lg:text-2xl font-semibold text-center mb-4 break-words leading-tight max-w-full overflow-hidden">
             {profile.name}
           </div>
           <div className="flex flex-col gap-3 sm:gap-4 w-full mb-4 sm:mb-6">
@@ -656,7 +698,7 @@ export default function UserSettingsPage() {
                     Location
                   </span>
                   <span className="text-xs sm:text-sm font-medium text-link-300">
-                    {profile.city}, {profile.state}, {profile.country}
+                    {profile.city}, {profile.state}, {getCountryName(profile.country)}
                   </span>
                 </div>
               </div>
@@ -686,6 +728,8 @@ export default function UserSettingsPage() {
                         fullWidth
                         error={!!errors.name}
                         helperText={errors.name?.message}
+                        maxLength={50}
+                        minLength={2}
                         {...register("name")}
                         onChange={(e) => {
                           clearMessage();
@@ -789,15 +833,21 @@ export default function UserSettingsPage() {
                           register("postal_code").onChange(e);
                         }}
                       />
-                      <TextField
-                        label="Country"
-                        fullWidth
-                        {...register("country")}
-                        placeholder="e.g., USA, CAN, GBR"
-                        onChange={(e) => {
-                          clearMessage();
-                          register("country").onChange(e);
-                        }}
+                      <Controller
+                        name="country"
+                        control={control}
+                        render={({ field: { onChange, value }, fieldState: { error } }) => (
+                          <CountrySelect
+                            label="Country"
+                            value={value || ""}
+                            onChange={(selectedValue) => {
+                              clearMessage();
+                              onChange(selectedValue);
+                            }}
+                            error={!!error}
+                            helperText={error?.message}
+                          />
+                        )}
                       />
                     </div>
                   </div>

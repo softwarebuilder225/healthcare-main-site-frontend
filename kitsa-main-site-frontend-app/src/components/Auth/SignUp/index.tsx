@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, FormEvent, ChangeEvent } from "react";
-import { Eye, EyeOff } from 'lucide-react';
+import React, { useState, FormEvent, ChangeEvent } from "react";
+import { Eye, EyeOff, Check, X } from 'lucide-react';
 import Logo from "@/components/Layout/Header/Logo";
 import Loader from "@/components/Common/Loader";
 import SocialSignUp from "../SocialSignUp";
@@ -28,6 +28,13 @@ const SignUp = () => {
 
   // Name validation regex - matches the backend validation
   const nameRegex = /^[a-zA-ZÀ-ÿĀ-žА-я\u4e00-\u9fff\s\-'\.]+$/;
+
+  // Password validation states
+  const passwordLength = formData.password.length >= 8;
+  const hasLowercase = /[a-z]/.test(formData.password);
+  const hasUppercase = /[A-Z]/.test(formData.password);
+  const hasNumber = /[0-9]/.test(formData.password);
+  const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(formData.password);
 
   const validateName = (name: string): boolean => {
     if (!name.trim()) return false;
@@ -242,7 +249,7 @@ const SignUp = () => {
   return (
     <>
       <div className="mb-10 text-center mx-auto inline-block">
-        <Logo />
+        <Logo isClickable={false} />
       </div>
 
       {/* Display message */}
@@ -287,11 +294,10 @@ const SignUp = () => {
             name="email"
             value={formData.email}
             onChange={handleChange}
-            className={`w-full rounded-md border ${
-              errors.email
-                ? "border-red-500"
-                : "border-dark_border border-opacity-60"
-            } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-[#2b303b] dark:focus:border-primary`}
+            className={`w-full rounded-md border ${errors.email
+              ? "border-red-500"
+              : "border-dark_border border-opacity-60"
+              } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-[#2b303b] dark:focus:border-primary`}
           />
           {errors.email && (
             <p className="text-red-500 text-sm mt-1">{getEmailErrorMessage()}</p>
@@ -300,40 +306,89 @@ const SignUp = () => {
 
         {/* Password Field */}
         <div className="mb-[22px]">
-          <div className="relative">
-            <input
-              type={showPassword ? "text" : "password"}
-              placeholder="Password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              className={`w-full rounded-md border ${errors.password
-                ? "border-red-500"
-                : "border-dark_border border-opacity-60"
-                } border-solid bg-transparent px-5 py-3 pr-12 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none focus:text-gray-700 transition-colors"
-              aria-label={showPassword ? "Hide password" : "Show password"}
-            >
-              {showPassword ? (
-                // Eye Slash Icon (hide password)
-                <EyeOff size={20} />
-              ) : (
-                // Eye Icon (show password)
-                <Eye size={20} />
+          <div className="flex flex-col lg:flex-row gap-4">
+            {/* Password Input */}
+            <div className="flex-1">
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  className={`w-full rounded-md border ${errors.password
+                    ? "border-red-500"
+                    : "border-dark_border border-opacity-60"
+                    } border-solid bg-transparent px-5 py-3 pr-12 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none focus:text-gray-700 transition-colors"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? (
+                    <EyeOff size={20} />
+                  ) : (
+                    <Eye size={20} />
+                  )}
+                </button>
+              </div>
+              {errors.password && (
+                <p className="text-red-500 text-sm mt-1">{getPasswordErrorMessage()}</p>
               )}
-            </button>
+            </div>
           </div>
-          {errors.password && (
-            <p className="text-red-500 text-sm mt-1">{getPasswordErrorMessage()}</p>
-          )}
-          {/* Password requirements hint */}
-          <p className="text-gray-500 text-xs mt-1">
-            Password must be 8+ characters with uppercase, lowercase, and number
-          </p>
+          {/* Password Requirements */}
+          <div className="flex flex-col w-full lg:max-w-sm">
+            <div className="bg-gray-50 rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-gray-600 w-full">
+              <div className="font-medium mb-3 text-[#475569] text-sm">
+                Password Requirements
+              </div>
+              <ul className="space-y-3">
+                <li className="flex items-center gap-2">
+                  {passwordLength ? (
+                    <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                  ) : (
+                    <X size={14} className="text-red-500 flex-shrink-0" />
+                  )}
+                  <span className="text-xs">At least 8 characters</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  {hasLowercase ? (
+                    <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                  ) : (
+                    <X size={14} className="text-red-500 flex-shrink-0" />
+                  )}
+                  <span className="text-xs">One lowercase letter</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  {hasUppercase ? (
+                    <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                  ) : (
+                    <X size={14} className="text-red-500 flex-shrink-0" />
+                  )}
+                  <span className="text-xs">One uppercase letter</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  {hasNumber ? (
+                    <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                  ) : (
+                    <X size={14} className="text-red-500 flex-shrink-0" />
+                  )}
+                  <span className="text-xs">One number</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  {hasSpecial ? (
+                    <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                  ) : (
+                    <X size={14} className="text-red-500 flex-shrink-0" />
+                  )}
+                  <span className="text-xs">One special character (e.g. ! @ # $ %)</span>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
 
         {/* Submit Button */}
@@ -341,9 +396,8 @@ const SignUp = () => {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${
-              loading ? "opacity-70 cursor-not-allowed" : ""
-            }`}
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${loading ? "opacity-70 cursor-not-allowed" : ""
+              }`}
           >
             {loading ? <Loader /> : "Sign Up"}
           </button>

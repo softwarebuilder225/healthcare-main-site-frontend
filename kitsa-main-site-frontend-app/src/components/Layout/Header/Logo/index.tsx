@@ -2,12 +2,13 @@
 import Link from "next/link";
 import Image from "next/image";
 
-const Logo: React.FC = () => {
-  return (
-    <Link
-      href="/"
-      className="flex flex-col items-start text-[#030405] dark:text-white text-2xl font-semibold"
-    >
+interface LogoProps {
+  isClickable?: boolean;
+}
+
+const Logo: React.FC<LogoProps> = ({ isClickable = true }) => {
+  const logoContent = (
+    <>
       <div className="w-auto h-auto">
         <Image
           src="/images/Logo/logo.png"
@@ -22,7 +23,23 @@ const Logo: React.FC = () => {
       <span className="text-xs font-bold tracking-wider text-orange-500 mt-[2px]">
         BETA
       </span>
-    </Link>
+    </>
+  );
+
+  const sharedClasses = "flex flex-col items-start text-[#030405] dark:text-white text-2xl font-semibold";
+
+  if (isClickable) {
+    return (
+      <Link href="/" className={sharedClasses}>
+        {logoContent}
+      </Link>
+    );
+  }
+
+  return (
+    <div className={sharedClasses}>
+      {logoContent}
+    </div>
   );
 };
 

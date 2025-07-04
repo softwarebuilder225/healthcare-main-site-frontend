@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
@@ -483,6 +483,17 @@ export default function OrganizationManagementPage() {
     setSearch(searchValue);
   };
 
+  // Define the Add buttons for the table
+  const tableButtons = [
+    {
+      icon: <PlusOutlined />,
+      onClick: handleAddOrganization,
+      ariaLabel: "add-organization",
+      title: "Add New",
+      variant: "primary" as const,
+    },
+  ];
+
   // Render message
   const renderMessage = () => {
     if (!message) return null;
@@ -524,13 +535,12 @@ export default function OrganizationManagementPage() {
             onSearch={handleSearch}
             pagination={pagination}
             filters={filters}
+            buttons={tableButtons}
             onFilterChange={handleFilterChange}
             onApplyFilters={handleApplyFilters}
             onResetFilters={handleResetFilters}
             onRemoveFilter={handleRemoveFilter}
             searchPlaceholder="Search organizations..."
-            mode="add"
-            onAddNew={handleAddOrganization}
           />
         </div>
       </MainCard>

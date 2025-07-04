@@ -1,7 +1,7 @@
 // Updated UserManagementPage.tsx - Complete with inline message handling
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import { DeleteOutlined, EditOutlined, CheckOutlined, CloseOutlined, LoadingOutlined } from "@ant-design/icons";
+import { DeleteOutlined, EditOutlined, CheckOutlined, CloseOutlined, LoadingOutlined, PlusOutlined } from "@ant-design/icons";
 
 import { useAuth } from "@/components/Contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
@@ -565,6 +565,17 @@ export default function UserManagementPage() {
     );
   };
 
+  // Define the buttons for the table
+  const tableButtons = [
+    {
+      icon: <PlusOutlined />,
+      onClick: handleClickAddUser,
+      ariaLabel: "add-user",
+      title: "Add New User",
+      variant: "primary" as const,
+    },
+  ];
+
   return (
     <div className="flex-1 min-h-0">
       <MainCard className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px]" border={true}>
@@ -594,13 +605,12 @@ export default function UserManagementPage() {
             onSearch={setSearch}
             pagination={pagination}
             filters={filters}
+            buttons={tableButtons}
             onFilterChange={handleFilterChange}
             onApplyFilters={handleApplyFilters}
             onResetFilters={handleResetFilters}
             onRemoveFilter={handleRemoveFilter}
             searchPlaceholder="Search users..."
-            mode="add"
-            onAddNew={handleClickAddUser}
           />
         </div>
       </MainCard>
