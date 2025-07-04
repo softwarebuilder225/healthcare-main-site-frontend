@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
+import { AxiosError } from "axios";
 import { VerifyEmailData, VerifyEmailResponse } from "@/types/auth";
 
 // POST Verify Email - Verify user's email address with token
@@ -32,12 +33,10 @@ export const verifyEmail = async (data: VerifyEmailData): Promise<VerifyEmailRes
       throw new Error(response.data.message || "Email verification failed");
     }
   } catch (error) {
-    console.error("Error during email verification:", error);
-
-    if (error instanceof Error) {
-      throw error;
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid registration data");
     } else {
-      throw new Error("An unexpected error occurred during email verification");
+      throw new Error("An unexpected error occurred during registration");
     }
   }
 };

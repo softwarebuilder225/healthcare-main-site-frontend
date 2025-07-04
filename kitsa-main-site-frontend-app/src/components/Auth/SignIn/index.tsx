@@ -23,6 +23,12 @@ type FormTouchedFields = {
   [K in keyof LoginFormData]: boolean;
 };
 
+interface SigninProps {
+  initialMessage?: string;
+  initialMessageType?: 'success' | 'error' | 'info' | '';
+  onMessageClear?: () => void;
+}
+
 const initialFormData: LoginFormData = {
   email: "",
   password: "",
@@ -38,7 +44,11 @@ const initialTouched: FormTouchedFields = {
   password: false,
 };
 
-const Signin: React.FC = () => {
+const Signin: React.FC<SigninProps> = ({
+  initialMessage,
+  initialMessageType = '',
+  onMessageClear
+}) => {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -62,14 +72,26 @@ const Signin: React.FC = () => {
 
   const [loading, setLoading] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
-  const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [message, setMessage] = useState<string>(initialMessage || "");
+  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>(initialMessageType || "");
+
+  // Set initial message from props
+  useEffect(() => {
+    if (initialMessage) {
+      setMessage(initialMessage);
+      setMessageType(initialMessageType || 'info');
+    }
+  }, [initialMessage, initialMessageType]);
 
   // Clear messages when user interacts with form
   const clearMessage = () => {
     if (message) {
       setMessage("");
       setMessageType("");
+      // Notify parent component that message was cleared
+      if (onMessageClear) {
+        onMessageClear();
+      }
     }
   };
 
