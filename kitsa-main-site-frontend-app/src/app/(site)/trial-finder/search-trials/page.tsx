@@ -243,7 +243,7 @@ const TrialFinderSearchTrialsPage = () => {
   ];
 
   return (
-    <div className="px-2 py-1 md:px-10 md:py-4 flex-1">
+    <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <Breadcrumbs links={breadcrumbLinks} />
       <div className="flex justify-center min-h-[80vh]">
         <div className="w-full max-w-5xl px-4">

@@ -392,7 +392,7 @@ export default function SavedSitesPage() {
   };
 
   return (
-    <div className="flex-1">
+    <div className="flex-1 font-roboto">
       <MainCard className="relative w-full p-[20px] flex-1" border={true}>
         <Table
           id={"saved-sites-table"}

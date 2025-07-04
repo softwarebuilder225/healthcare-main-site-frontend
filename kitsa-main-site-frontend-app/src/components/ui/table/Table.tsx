@@ -789,7 +789,7 @@ export default function Table<T extends object>({
                 {visibleColumns.map((col) => (
                   <th
                     key={col.accessor as string}
-                    className={`px-4 py-2 text-left text-sm text-[#212121] font-medium select-none ${
+                    className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${
                       col.sortable ? "cursor-pointer group" : ""
                     }`}
                     style={col.width ? { width: col.width } : undefined}
