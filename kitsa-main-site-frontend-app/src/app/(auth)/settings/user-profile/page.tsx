@@ -156,7 +156,7 @@ export default function UserSettingsPage() {
 
   // Validate country format
   const validateCountry = (country: string): boolean => {
-    if (!country) return true; // Optional field
+    if (!country) return false; // Required field
     return /^[A-Z]{3}$/.test(country.toUpperCase());
   };
 
@@ -226,6 +226,65 @@ export default function UserSettingsPage() {
         }
         break;
 
+      case "date_of_birth":
+        if (!value.trim()) {
+          setErrors((prev) => ({
+            ...prev,
+            date_of_birth: { error: true, message: "Date of Birth is required" },
+          }));
+        } else {
+          // Additional date validation
+          const selectedDate = new Date(value);
+          const currentDate = new Date();
+          const minDateObj = new Date(minDate);
+          const maxDateObj = new Date(maxDate);
+
+          if (selectedDate > currentDate) {
+            setErrors((prev) => ({
+              ...prev,
+              date_of_birth: { error: true, message: "Date of Birth cannot be in the future" },
+            }));
+          } else if (selectedDate < minDateObj) {
+            setErrors((prev) => ({
+              ...prev,
+              date_of_birth: { error: true, message: "Please enter a valid date of birth" },
+            }));
+          } else if (selectedDate > maxDateObj) {
+            setErrors((prev) => ({
+              ...prev,
+              date_of_birth: { error: true, message: "Please enter a valid date of birth" },
+            }));
+          } else {
+            setErrors((prev) => ({
+              ...prev,
+              date_of_birth: { error: false, message: "" },
+            }));
+          }
+        }
+        break;
+
+      case "country":
+        if (!value.trim()) {
+          setErrors((prev) => ({
+            ...prev,
+            country: { error: true, message: "Country is required" },
+          }));
+        } else if (!validateCountry(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            country: {
+              error: true,
+              message: "Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            country: { error: false, message: "" },
+          }));
+        }
+        break;
+
       case "phone_primary":
         if (value && !validatePhone(value)) {
           setErrors((prev) => ({
@@ -243,25 +302,110 @@ export default function UserSettingsPage() {
         }
         break;
 
-      case "country":
-        if (value && !validateCountry(value)) {
+      case "company_name":
+        if (value && value.trim().length > 150) {
           setErrors((prev) => ({
             ...prev,
-            country: {
+            company_name: {
               error: true,
-              message: "Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)",
+              message: "Company name must not exceed 150 characters",
             },
           }));
         } else {
           setErrors((prev) => ({
             ...prev,
-            country: { error: false, message: "" },
+            company_name: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "address_line1":
+        if (value && value.trim().length > 150) {
+          setErrors((prev) => ({
+            ...prev,
+            address_line1: {
+              error: true,
+              message: "Address line 1 must not exceed 150 characters",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            address_line1: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "address_line2":
+        if (value && value.trim().length > 150) {
+          setErrors((prev) => ({
+            ...prev,
+            address_line2: {
+              error: true,
+              message: "Address line 2 must not exceed 150 characters",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            address_line2: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "city":
+        if (value && value.trim().length > 50) {
+          setErrors((prev) => ({
+            ...prev,
+            city: {
+              error: true,
+              message: "City must not exceed 50 characters",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            city: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "state":
+        if (value && value.trim().length > 50) {
+          setErrors((prev) => ({
+            ...prev,
+            state: {
+              error: true,
+              message: "State must not exceed 50 characters",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            state: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "postal_code":
+        if (value && value.trim().length > 50) {
+          setErrors((prev) => ({
+            ...prev,
+            postal_code: {
+              error: true,
+              message: "Postal code must not exceed 50 characters",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            postal_code: { error: false, message: "" },
           }));
         }
         break;
 
       default:
-        // For optional fields without specific validation
+        // For any other fields without specific validation
         setErrors((prev) => ({
           ...prev,
           [field]: { error: false, message: "" },
@@ -284,11 +428,40 @@ export default function UserSettingsPage() {
       formData.name.trim().length >= 2 &&
       formData.name.trim().length <= 50 &&
       /^[a-zA-Z\s'-]+$/.test(formData.name);
-    const emailValid = Boolean(formData.email.trim()) && validateEmail(formData.email);
-    const phoneValid = !formData.phone_primary || validatePhone(formData.phone_primary);
-    const countryValid = !formData.country || validateCountry(formData.country);
 
-    return nameValid && emailValid && phoneValid && countryValid;
+    const emailValid = Boolean(formData.email.trim()) && validateEmail(formData.email);
+
+    const dateOfBirthValid = Boolean(formData.date_of_birth.trim()) && (() => {
+      const selectedDate = new Date(formData.date_of_birth);
+      const currentDate = new Date();
+      const minDateObj = new Date(minDate);
+      const maxDateObj = new Date(maxDate);
+      return selectedDate <= currentDate && selectedDate >= minDateObj && selectedDate <= maxDateObj;
+    })();
+
+    const countryValid = Boolean(formData.country.trim()) && validateCountry(formData.country);
+
+    const phoneValid = !formData.phone_primary || validatePhone(formData.phone_primary);
+
+    // Additional validations for optional fields with length limits
+    const companyNameValid = !formData.company_name || formData.company_name.trim().length <= 150;
+    const addressLine1Valid = !formData.address_line1 || formData.address_line1.trim().length <= 150;
+    const addressLine2Valid = !formData.address_line2 || formData.address_line2.trim().length <= 150;
+    const cityValid = !formData.city || formData.city.trim().length <= 50;
+    const stateValid = !formData.state || formData.state.trim().length <= 50;
+    const postalCodeValid = !formData.postal_code || formData.postal_code.trim().length <= 50;
+
+    return nameValid &&
+      emailValid &&
+      dateOfBirthValid &&
+      countryValid &&
+      phoneValid &&
+      companyNameValid &&
+      addressLine1Valid &&
+      addressLine2Valid &&
+      cityValid &&
+      stateValid &&
+      postalCodeValid;
   };
 
   // Handle input blur
@@ -310,7 +483,9 @@ export default function UserSettingsPage() {
     // Clear any existing messages when user starts typing
     clearMessage();
 
-    if (touched[field]) {
+    // For required fields, validate immediately to provide instant feedback
+    const requiredFields = ['name', 'email', 'date_of_birth', 'country'];
+    if (requiredFields.includes(field) || touched[field]) {
       validateField(field as keyof FormValidationErrors, transformedValue);
     }
   };

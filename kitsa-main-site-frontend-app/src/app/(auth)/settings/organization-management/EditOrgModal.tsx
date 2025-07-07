@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -199,7 +199,7 @@ export default function EditOrganizationModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden">
+      <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden relative">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
           <h2 className="text-xl font-semibold">Edit Organization</h2>
@@ -212,8 +212,15 @@ export default function EditOrganizationModal({
           </button>
         </div>
 
-        {/* Modal Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+        <div
+          className="p-6 overflow-y-auto"
+          style={{
+            maxHeight: 'calc(90vh - 140px)',
+            // Ensure select dropdowns can escape this container
+            position: 'relative',
+            zIndex: 1
+          }}
+        >
           {/* Message display */}
           {renderMessage()}
 
@@ -417,23 +424,26 @@ export default function EditOrganizationModal({
                   }}
                 />
 
-                <Controller
-                  name="country"
-                  control={control}
-                  render={({ field: { onChange, value }, fieldState: { error } }) => (
-                    <CountrySelect
-                      label="Country"
-                      value={value || ""}
-                      onChange={(selectedValue) => {
-                        handleInputChange();
-                        onChange(selectedValue);
-                      }}
-                      error={!!error}
-                      helperText={error?.message}
-                      disabled={loading}
-                    />
-                  )}
-                />
+                <div style={{ position: 'relative', zIndex: 2 }}>
+                  <Controller
+                    name="country"
+                    control={control}
+                    render={({ field: { onChange, value }, fieldState: { error } }) => (
+                      <CountrySelect
+                        label="Country"
+                        openDirection="top"
+                        value={value || ""}
+                        onChange={(selectedValue) => {
+                          handleInputChange();
+                          onChange(selectedValue);
+                        }}
+                        error={!!error}
+                        helperText={error?.message}
+                        disabled={loading}
+                      />
+                    )}
+                  />
+                </div>
               </div>
             </MainCard>
           </form>

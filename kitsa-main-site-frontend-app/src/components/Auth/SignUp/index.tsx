@@ -88,12 +88,13 @@ const SignUp = () => {
   const validatePassword = (password: string): boolean => {
     if (!password || password.length < 8 || password.length > 128) return false;
 
-    // Check for at least one uppercase, lowercase, and number
+    // Check for at least one uppercase, lowercase, number, and special character
     const hasUppercase = /[A-Z]/.test(password);
     const hasLowercase = /[a-z]/.test(password);
     const hasNumber = /[0-9]/.test(password);
+    const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
 
-    return hasUppercase && hasLowercase && hasNumber;
+    return hasUppercase && hasLowercase && hasNumber && hasSpecial;
   };
 
   // Validate single field
@@ -184,7 +185,7 @@ const SignUp = () => {
         } else if (!validatePassword(value)) {
           setErrors((prev) => ({
             ...prev,
-            password: { error: true, message: "Password must contain at least one uppercase letter, one lowercase letter, and one number" },
+            password: { error: true, message: "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character" },
           }));
         } else {
           setErrors((prev) => ({
@@ -256,10 +257,6 @@ const SignUp = () => {
     }
   };
 
-  const handlePasswordFocus = () => {
-    setIsPasswordFocused(true);
-  };
-
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -280,7 +277,7 @@ const SignUp = () => {
     const isValid = validateFields();
 
     if (!isValid) {
-      setMessage("Please correct the errors below and try again.");
+      setMessage("Please correct the above errors and try again.");
       setMessageType('error');
       return;
     }
@@ -374,9 +371,6 @@ const SignUp = () => {
         <Logo isClickable={false} />
       </div>
 
-      {/* Display message */}
-      {renderMessage()}
-
       <form onSubmit={handleSubmit}>
         {/* Social Sign Up buttons */}
         <SocialSignUp onMessage={(msg, type) => {
@@ -439,14 +433,15 @@ const SignUp = () => {
                   onChange={(value) => handleChange("password", value)}
                   onBlur={() => handleBlur("password")}
                   error={touched.password && errors.password?.error}
-                  helperText={touched.password ? errors.password?.message : ""}
                   maxLength={128}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  onFocus={handlePasswordFocus}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none focus:text-gray-700 transition-colors"
+                  className={`absolute right-3 transition-colors focus:outline-none focus:text-gray-700 ${touched.password && errors.password?.error
+                    ? "top-4 text-gray-500 hover:text-gray-700"
+                    : "top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                    }`}
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   tabIndex={-1}
                 >
@@ -513,12 +508,17 @@ const SignUp = () => {
           )}
         </div>
 
-        {/* Submit Button */}
+        {/* Display message */}
+        {renderMessage()}
+
+        {/* Submit Button - Only disabled when loading */}
         <div className="mb-9">
           <button
             type="submit"
             disabled={loading}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${loading ? "opacity-70 cursor-not-allowed" : ""
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white ${loading
+              ? "bg-primary-400 cursor-not-allowed opacity-70"
+              : "bg-primary-500 hover:bg-primary-600 active:bg-primary-700"
               }`}
           >
             {loading ? <Loader /> : "Sign Up"}

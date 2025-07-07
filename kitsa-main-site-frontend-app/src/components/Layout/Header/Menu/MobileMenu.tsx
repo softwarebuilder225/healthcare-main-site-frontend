@@ -164,7 +164,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                       className="flex font-semibold items-center w-full p-3 text-sm text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
                       onClick={closeMenu}
                     >
-                      User Organizations
+                      Organization Management
                     </Link>
 
                     <Link
@@ -172,7 +172,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                       className="flex font-semibold items-center w-full p-3 text-sm text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
                       onClick={closeMenu}
                     >
-                      Members
+                      Users Management
                     </Link>
 
                     {/* {
