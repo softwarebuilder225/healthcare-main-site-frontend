@@ -76,7 +76,7 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
     >
       <Link
         href={item.href}
-        className={`flex font-roboto items-center px-3 py-1.5 rounded-md transition-colors duration-300 font-semibold text-base ${
+        className={`flex gap-1 font-roboto items-center px-2 py-1.5 rounded-md transition-colors duration-300 font-semibold text-sm ${
           pathname === item.href
             ? "text-[#1677FF] hover:bg-[#911E4224]"
             : "text-[#344545] hover:bg-[#911E4224] dark:text-white dark:hover:text-[#0057c2]"
@@ -86,26 +86,23 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
         {item.label}
         {item.submenu && (
           <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="1.5em"
-            height="1.5em"
-            viewBox="0 0 24 24"
-            className="ml-1"
+            width="8"
+            height="5"
+            viewBox="8 10 8 5"
+            role="presentation"
+            style={{ fontSize: 10 }}
           >
             <path
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.5"
-              d="m7 10l5 5l5-5"
+              fill="currentcolor"
+              fillRule="evenodd"
+              d="M8.292 10.293a1.01 1.01 0 0 0 0 1.419l2.939 2.965c.218.215.5.322.779.322s.556-.107.769-.322l2.93-2.955a1.01 1.01 0 0 0 0-1.419.987.987 0 0 0-1.406 0l-2.298 2.317-2.307-2.327a.99.99 0 0 0-1.406 0"
             />
           </svg>
         )}
       </Link>
       {item.submenu && (
         <div
-          className={`absolute py-2 left-0 mt-2 w-52 bg-white dark:bg-gray-700 shadow-lg rounded-lg transition-opacity duration-300 z-50 ${
+          className={`absolute left-0 mt-2 w-52 bg-white dark:bg-gray-700 shadow-lg rounded-lg transition-opacity duration-300 z-50 ${
             submenuOpen ? "opacity-100 visible" : "opacity-0 invisible"
           }`}
           onMouseEnter={handleMouseEnter}
@@ -115,7 +112,7 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
             <Link
               key={index}
               href={subItem.href}
-              className={`flex text-base font-semibold items-center mx-1 px-4 py-2 h-10 rounded-md transition-colors duration-200 ${
+              className={`flex text-sm font-semibold items-center px-4 py-2 h-10 rounded-md transition-colors duration-200 ${
                 pathname === subItem.href
                   ? "text-[#1677FF] hover:bg-[#911E4224]"
                   : "text-[#344545] hover:text-black hover:bg-[#911E4224] dark:text-white dark:hover:text-[#0057c2]"

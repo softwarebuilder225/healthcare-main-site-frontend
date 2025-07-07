@@ -142,7 +142,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                             unoptimized
                           />
                         ) : (
-                          <span className="text-base">
+                          <span className="text-sm">
                             {activeOrganization?.name?.charAt(0)?.toUpperCase()}
                           </span>
                         )}
@@ -161,7 +161,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                   <div className="space-y-1">
                     <Link
                       href="/settings/user-organizations"
-                      className="flex font-semibold items-center w-full p-3 text-base text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
+                      className="flex font-semibold items-center w-full p-3 text-sm text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
                       onClick={closeMenu}
                     >
                       User Organizations
@@ -169,7 +169,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
 
                     <Link
                       href="/members"
-                      className="flex font-semibold items-center w-full p-3 text-base text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
+                      className="flex font-semibold items-center w-full p-3 text-sm text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
                       onClick={closeMenu}
                     >
                       Members
@@ -189,7 +189,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
 
                     {availableOrganizations.length > 0 && (
                       <button
-                        className="flex font-semibold text-base items-center justify-between w-full p-3 text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
+                        className="flex font-semibold text-sm items-center justify-between w-full p-3 text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
                         onClick={handleOrgSwitchClick}
                       >
                         <span>Switch Organization</span>
@@ -241,7 +241,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                   <CustomButton
                     name={isAuthenticated ? "Sign Out" : "Login"}
                     color={isAuthenticated ? "white" : "default"}
-                    customClassName={`mx-auto w-full text-base font-semibold text-[#344545]`}
+                    customClassName={`mx-auto w-full text-sm font-semibold text-[#344545]`}
                     onClick={() => {
                       if (isAuthenticated) {
                         onLogout();

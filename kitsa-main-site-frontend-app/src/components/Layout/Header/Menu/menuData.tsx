@@ -35,9 +35,9 @@ export const mobileAuthMenu: HeaderItem[] = [
   },
   {
     label: "Trial Finder",
-    href: "/trial-finder/search-trials",
+    href: "/trial-finder/dashboard",
     id: "trial-finder",
-    path: "/trial-finder/search-trials",
+    path: "/trial-finder/dashboard",
   },
   {
     label: "Kitsa Admin",
@@ -46,7 +46,7 @@ export const mobileAuthMenu: HeaderItem[] = [
     path: "#",
     submenu: [
       { label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" },
-      { label: "Manage Users", href: "/kitsa-admin/manage-users" }
+      { label: "Manage Users", href: "/kitsa-admin/manage-users" },
     ],
   },
   {
@@ -84,9 +84,9 @@ export const desktopMenu: HeaderItem[] = [
   },
   {
     label: "Trial Finder",
-    href: "/trial-finder/search-trials",
+    href: "/trial-finder/dashboard",
     id: "trial-finder",
-    path: "/trial-finder/search-trials",
+    path: "/trial-finder/dashboard",
   },
   {
     label: "Kitsa Admin",

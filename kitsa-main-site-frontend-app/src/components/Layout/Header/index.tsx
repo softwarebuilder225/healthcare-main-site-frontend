@@ -202,7 +202,7 @@ const Header: React.FC = () => {
               </div>
             )}
 
-            <div className="items-center gap-4 hidden md:flex">
+            <div className="items-center gap-2 hidden md:flex">
               <Logo />
               {!isAuthenticated && (
                 <div className="flex items-center gap-3">

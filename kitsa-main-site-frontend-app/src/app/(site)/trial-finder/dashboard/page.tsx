@@ -79,16 +79,6 @@ function ExpandedRow({ row }: { row: any }) {
 export default function TrialFinderDashboardPage() {
   const FILTERS_STORAGE_KEY = "trial-finder-table-filters";
 
-  const trialFinderQueryParams = (() => {
-    try {
-      const storedParams = localStorage.getItem("trial-finder-query-params");
-      return storedParams ? JSON.parse(storedParams) : {};
-    } catch (error) {
-      console.error("Error parsing getting trial finder query params:", error);
-      return {};
-    }
-  })();
-
   const defaultFilters: FilterField[] = [
     {
       key: "query",
@@ -215,18 +205,11 @@ export default function TrialFinderDashboardPage() {
       const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
       if (stored) {
         try {
-          const parsedObject = JSON.parse(stored);
-          return parsedObject.map((filter: any) => ({
-            ...filter,
-            value: trialFinderQueryParams[filter.key] || filter.value,
-          }));
+          return JSON.parse(stored);
         } catch {}
       }
     }
-    return defaultFilters.map((filter: any) => ({
-      ...filter,
-      value: trialFinderQueryParams[filter.key] || filter.value,
-    }));
+    return defaultFilters;
   });
 
   const [data, setData] = useState<any[]>([]);
@@ -550,7 +533,9 @@ export default function TrialFinderDashboardPage() {
             case "country":
               return {
                 ...f,
-                options: convertSingleOptions(responseData?.countries || []),
+                options: convertSingleOptions(
+                  responseData?.data?.countries || []
+                ),
               };
             case "study_start_date":
               return {
@@ -591,12 +576,11 @@ export default function TrialFinderDashboardPage() {
             study_phases: [],
             study_types: [],
             trial_statuses: [],
-            // study_start_date: "",
-            age_range: ageParam,
             gender: [],
             radius: "",
             zipcode: "",
             country: "",
+            ...ageParam,
           }
         : {
             query: withQuery
@@ -624,7 +608,6 @@ export default function TrialFinderDashboardPage() {
                 ?.map((v: any) => v.value) || [],
             // study_start_date:
             //   filters.find((f) => f.key === "study_start_date")?.value || "",
-            age_range: ageParam,
             gender: filters.find((f) => f.key === "gender")?.value || [],
             radius: filters.find((f) => f.key === "radius")?.value || "",
             zipcode: filters.find((f) => f.key === "zip_code")?.value || "",
@@ -634,6 +617,7 @@ export default function TrialFinderDashboardPage() {
             //     .map((f) => f.value)[0]
             //     ?.map((v: any) => v.value) || "",
             country: "",
+            ...ageParam,
           };
 
       const responseData = await trialFinderSmartSearch({
@@ -642,11 +626,11 @@ export default function TrialFinderDashboardPage() {
         ...payload,
       });
 
-      setData(responseData.data);
-      setPagination((p) => ({ ...p, total: responseData.total }));
+      setData(responseData?.trials || []);
+      setPagination((p) => ({ ...p, total: responseData?.total || 0 }));
 
-      fillPreciseFilters(responseData.categorized_terms);
-      fillGraph(responseData);
+      fillPreciseFilters(responseData?.extracted_entities);
+      fillGraph(responseData?.statistics);
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch trial finder data");
     }
@@ -856,7 +840,7 @@ export default function TrialFinderDashboardPage() {
   };
 
   const breadcrumbLinks = [
-    { title: "Trial Finder", to: "/trial-finder/search-trials" },
+    { title: "Trial Finder", to: "/trial-finder/dashboard" },
     { title: "Dashboard" },
   ];
 

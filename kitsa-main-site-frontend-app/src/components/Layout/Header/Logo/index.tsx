@@ -18,7 +18,7 @@ const Logo: React.FC<LogoProps> = ({ isClickable = true, header = true }) => {
           alt="logo"
           width={140}
           height={0}
-          className="w-[100px] h-auto sm:w-[100px] md:w-[110px] lg:w-[120px]"
+          className="w-[100px] h-auto sm:w-[75px] md:w-[80px] lg:w-[85px]"
           style={{ objectFit: "contain", height: "auto" }}
           priority
         />
@@ -27,7 +27,7 @@ const Logo: React.FC<LogoProps> = ({ isClickable = true, header = true }) => {
   );
 
   const sharedClasses =
-    "flex flex-col items-start text-[#030405] dark:text-white text-2xl font-semibold";
+    "flex flex-col items-start text-[#030405] dark:text-white text-2xl font-semibold mr-5 mb-[4px]";
 
   if (isClickable) {
     return (

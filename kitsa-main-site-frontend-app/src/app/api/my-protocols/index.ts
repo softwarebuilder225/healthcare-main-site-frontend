@@ -1,6 +1,6 @@
 import * as Yup from "yup";
 import portalClient from "../portalClient";
-import websiteClient from "../client";
+import apiClient from "../client";
 
 // Schema definitions
 const TrialFinderSmartSearchSchema = Yup.object().shape({
@@ -68,7 +68,6 @@ const MyTrialsCriteriaDashboardSchema = Yup.object().shape({
 interface TrialFinderSmartSearchData {
   all_keywords?: string[];
   gender?: string[];
-  age_range?: Record<string, any>;
   page: number;
   limit: number;
   query?: string;
@@ -137,11 +136,16 @@ export const trialFinderSmartSearch = async (
 ) => {
   try {
     await TrialFinderSmartSearchSchema.validate(data);
-    const response = await websiteClient.post(
-      "/trial_finder/smart_search",
-      data
-    );
-    return response.data;
+    const response = await apiClient.get("/trial_finder/smart_search", {
+      params: data,
+    });
+    const responseData = response.data;
+
+    if (responseData?.status === "FAILED") {
+      throw new Error(responseData.message || "Failed to fetch filter values");
+    }
+
+    return responseData?.data;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
