@@ -683,21 +683,27 @@ export default function Table<T extends object>({
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-4">
-            {filters.length > 0 && (<Button
-              variant="tertiary"
-              title={"Filters"}
-              onClick={() => setDrawerOpen((prev) => !prev)}
-              className="h-[40px] rounded-[48px] px-[20px] font-normal"
-              startIcon={
-                drawerOpen ? (
-                  <MenuOutlined
-                    style={{ color: "#FF5722", width: "10px", height: "15px" }}
-                  />
-                ) : (
-                  <MenuOutlined style={{ width: "10px", height: "15px" }} />
-                )
-              }
-            />}
+            {filters.length > 0 && (
+              <Button
+                variant="tertiary"
+                title={"Filters"}
+                onClick={() => setDrawerOpen((prev) => !prev)}
+                className="h-[40px] rounded-[48px] px-[20px] font-normal"
+                startIcon={
+                  drawerOpen ? (
+                    <MenuOutlined
+                      style={{
+                        color: "#FF5722",
+                        width: "10px",
+                        height: "15px",
+                      }}
+                    />
+                  ) : (
+                    <MenuOutlined style={{ width: "10px", height: "15px" }} />
+                  )
+                }
+              />
+            )}
 
             {onSearch && (
               <DebouncedInput
