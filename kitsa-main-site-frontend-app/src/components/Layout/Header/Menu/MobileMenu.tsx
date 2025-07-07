@@ -56,11 +56,11 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
         <div className="flex justify-between items-center p-4 border-b bg-white sticky top-0 z-10">
           {isAuthenticated ? (
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-teal-500 flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
+              <div className="w-12 h-12 rounded-xl bg-teal-500 flex items-center justify-center text-white font-medium text-lg flex-shrink-0">
                 <UserAvatar isAuthenticated={isAuthenticated} user={user} />
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="font-semibold text-gray-900 truncate">
+                <h3 className="font-medium text-gray-900 truncate">
                   {user?.name}
                 </h3>
                 <p className="text-sm text-gray-500 truncate">{user?.email}</p>
@@ -130,7 +130,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                   {/* Organization Section */}
                   <div className="mb-4">
                     <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                      <div className="w-10 h-10 rounded-lg bg-blue-500 flex items-center justify-center text-white font-semibold flex-shrink-0">
+                      <div className="w-10 h-10 rounded-lg bg-blue-500 flex items-center justify-center text-white font-medium flex-shrink-0">
                         {activeOrganization?.logo_url ? (
                           <Image
                             src={activeOrganization.logo_url}
@@ -148,7 +148,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="font-semibold text-[#344545] text-sm truncate">
+                        <h4 className="font-medium text-[#344545] text-sm truncate">
                           {activeOrganization?.name}
                         </h4>
                         <p className="text-xs text-gray-500 truncate">
@@ -161,7 +161,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                   <div className="space-y-1">
                     <Link
                       href="/settings/organization-management"
-                      className="flex font-semibold items-center w-full p-3 text-sm text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
+                      className="flex font-medium items-center w-full p-3 text-sm text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
                       onClick={closeMenu}
                     >
                       User Organizations
@@ -169,7 +169,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
 
                     <Link
                       href="/members"
-                      className="flex font-semibold items-center w-full p-3 text-sm text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
+                      className="flex font-medium items-center w-full p-3 text-sm text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
                       onClick={closeMenu}
                     >
                       Members
@@ -189,7 +189,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
 
                     {availableOrganizations.length > 0 && (
                       <button
-                        className="flex font-semibold text-sm items-center justify-between w-full p-3 text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
+                        className="flex font-medium text-sm items-center justify-between w-full p-3 text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
                         onClick={handleOrgSwitchClick}
                       >
                         <span>Switch Organization</span>
@@ -241,7 +241,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                   <CustomButton
                     name={isAuthenticated ? "Sign Out" : "Login"}
                     color={isAuthenticated ? "white" : "default"}
-                    customClassName={`mx-auto w-full text-sm font-semibold text-[#344545]`}
+                    customClassName={`mx-auto w-full text-sm font-medium text-[#344545]`}
                     onClick={() => {
                       if (isAuthenticated) {
                         onLogout();
