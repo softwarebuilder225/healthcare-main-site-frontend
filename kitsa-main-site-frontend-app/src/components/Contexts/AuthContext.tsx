@@ -14,7 +14,13 @@ import PageLoader from "@/components/Common/PageLoader";
 import { jwtDecode } from "jwt-decode";
 import { login as userLogin } from "@/app/api/auth/login";
 import { getUserOrgs, getUserActiveOrg } from "@/app/api/user/orgs";
-import { AuthContextType, User, UserOrg, LoginData, OAuthData } from "@/types/auth";
+import {
+  AuthContextType,
+  User,
+  UserOrg,
+  LoginData,
+  OAuthData,
+} from "@/types/auth";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -65,12 +71,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const [activeOrgResponse, userOrgsResponse] = await Promise.all([
         getUserActiveOrg({ user_id: userId }),
-        getUserOrgs({ user_id: userId })
+        getUserOrgs({ user_id: userId }),
       ]);
 
       console.log("✅ Org data responses received:", {
         activeOrg: activeOrgResponse?.active_org,
-        orgsCount: userOrgsResponse?.orgs?.length || 0
+        orgsCount: userOrgsResponse?.orgs?.length || 0,
       });
 
       const activeOrg = activeOrgResponse?.active_org || null;
@@ -80,7 +86,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem("available-orgs", JSON.stringify(orgs));
 
       console.log("✅ Organization state updated successfully");
-
     } catch (error) {
       console.error("❌ Error fetching user organization data:", error);
       // Set empty states on error to prevent stale data
@@ -275,7 +280,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         image: oauthUser.image || null,
         is_email_verified: Boolean(oauthUser.is_email_verified),
         has_password: Boolean(oauthUser.has_password),
-        provider: provider
+        provider: provider,
       };
 
       // Store session data in localStorage
@@ -339,6 +344,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem("active-org");
       localStorage.removeItem("available-orgs");
 
+      localStorage.removeItem("protocol-feasibility-section-name");
+      localStorage.removeItem("scenarioName");
+      localStorage.removeItem("scenarioId");
+
+      // Clear local storage items
+      if (typeof window !== "undefined") {
+        // Clear items with specific patterns
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key?.endsWith("table-filters")) {
+            localStorage.removeItem(key);
+            i--;
+          }
+        }
+
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key?.endsWith("column-visibility")) {
+            localStorage.removeItem(key);
+            i--;
+          }
+        }
+      }
+
       // Reset state
       setIsAuthenticated(false);
       setUser(null);
@@ -360,7 +389,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const updateUser = (updates: any) => {
-    setUser(prevUser => ({ ...prevUser, ...updates }));
+    setUser((prevUser) => ({ ...prevUser, ...updates }));
   };
 
   const openSignInModal = () => {

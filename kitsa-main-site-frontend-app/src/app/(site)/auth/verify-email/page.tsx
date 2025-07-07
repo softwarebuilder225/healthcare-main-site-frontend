@@ -36,9 +36,14 @@ export default function VerifyEmailPage() {
 
           // Set a timeout to trigger the sign-in modal after navigation
           setTimeout(() => {
-            // Dispatch event to open the sign-in modal
+            // Dispatch event to open the sign-in modal with verification message
             if (typeof window !== "undefined") {
-              const event = new CustomEvent("openSignInModal");
+              const event = new CustomEvent("openSignInModal", {
+                detail: {
+                  message: response.message || "Email verified successfully! Please sign in to continue.",
+                  messageType: "success"
+                }
+              });
               window.dispatchEvent(event);
             }
           }, 500); // Give the router a moment to complete
@@ -47,7 +52,21 @@ export default function VerifyEmailPage() {
         }
       } catch (error) {
         console.error("Verification error:", error);
+
+        // Navigate to home and show error message in sign-in modal
         router.push("/");
+
+        setTimeout(() => {
+          if (typeof window !== "undefined") {
+            const event = new CustomEvent("openSignInModal", {
+              detail: {
+                message: "Email verification failed. Please try again or contact support.",
+                messageType: "error"
+              }
+            });
+            window.dispatchEvent(event);
+          }
+        }, 500);
       } finally {
         setIsVerifying(false);
       }

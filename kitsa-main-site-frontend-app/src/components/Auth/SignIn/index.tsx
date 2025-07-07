@@ -1,15 +1,54 @@
 "use client";
 
-import { useState, useEffect, FormEvent, ChangeEvent } from "react";
+import { useState, useEffect, FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from 'lucide-react';
 import SocialSignIn from "../SocialSignIn";
 import Logo from "@/components/Layout/Header/Logo";
 import Loader from "@/components/Common/Loader";
+import CustomInput from "@/components/SharedComponent/CustomInput";
 import { useAuth } from "@/components/Contexts/AuthContext";
-import { LoginData, LoginErrors } from "@/types/auth";
 
-const Signin: React.FC = () => {
+// Types for form data and validation
+type LoginFormData = {
+  email: string;
+  password: string;
+};
+
+type FormValidationErrors = {
+  [K in keyof LoginFormData]: { error: boolean; message: string };
+};
+
+type FormTouchedFields = {
+  [K in keyof LoginFormData]: boolean;
+};
+
+interface SigninProps {
+  initialMessage?: string;
+  initialMessageType?: 'success' | 'error' | 'info' | '';
+  onMessageClear?: () => void;
+}
+
+const initialFormData: LoginFormData = {
+  email: "",
+  password: "",
+};
+
+const initialErrors: FormValidationErrors = {
+  email: { error: false, message: "" },
+  password: { error: false, message: "" },
+};
+
+const initialTouched: FormTouchedFields = {
+  email: false,
+  password: false,
+};
+
+const Signin: React.FC<SigninProps> = ({
+  initialMessage,
+  initialMessageType = '',
+  onMessageClear
+}) => {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -26,70 +65,134 @@ const Signin: React.FC = () => {
     }
   }, [searchParams]);
 
-  const [loginData, setLoginData] = useState<LoginData>({
-    email: "",
-    password: "",
-  });
+  // Form data and validation states
+  const [formData, setFormData] = useState<LoginFormData>(initialFormData);
+  const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
+  const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
+
   const [loading, setLoading] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
-  const [errors, setErrors] = useState<LoginErrors>({
-    email: false,
-    password: false,
-  });
-  const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [message, setMessage] = useState<string>(initialMessage || "");
+  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>(initialMessageType || "");
 
+  // Set initial message from props
+  useEffect(() => {
+    if (initialMessage) {
+      setMessage(initialMessage);
+      setMessageType(initialMessageType || 'info');
+    }
+  }, [initialMessage, initialMessageType]);
+
+  // Clear messages when user interacts with form
+  const clearMessage = () => {
+    if (message) {
+      setMessage("");
+      setMessageType("");
+      // Notify parent component that message was cleared
+      if (onMessageClear) {
+        onMessageClear();
+      }
+    }
+  };
+
+  // Validate email format
   const validateEmail = (email: string): boolean => {
     if (!email.trim()) return false;
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     return emailRegex.test(email) && email.length <= 254;
   };
 
-  const validateForm = (): boolean => {
-    const newErrors: LoginErrors = {
-      email: !validateEmail(loginData.email),
-      password: !loginData.password.trim(),
-    };
+  // Validate single field
+  const validateField = (
+    field: keyof FormValidationErrors,
+    value: string
+  ): void => {
+    switch (field) {
+      case "email":
+        if (!value.trim()) {
+          setErrors((prev) => ({
+            ...prev,
+            email: { error: true, message: "Email is required" },
+          }));
+        } else if (value.length > 254) {
+          setErrors((prev) => ({
+            ...prev,
+            email: {
+              error: true,
+              message: "Email must not exceed 254 characters",
+            },
+          }));
+        } else if (!validateEmail(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            email: {
+              error: true,
+              message: "Please enter a valid email address",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            email: { error: false, message: "" },
+          }));
+        }
+        break;
 
-    setErrors(newErrors);
-    return !newErrors.email && !newErrors.password;
+      case "password":
+        if (!value.trim()) {
+          setErrors((prev) => ({
+            ...prev,
+            password: { error: true, message: "Password is required" },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            password: { error: false, message: "" },
+          }));
+        }
+        break;
+    }
   };
 
-  const getEmailErrorMessage = (): string => {
-    const email = loginData.email;
-    if (!email.trim()) return "Email is required";
-    if (email.length > 254) return "Email must not exceed 254 characters";
-    return "Please enter a valid email address";
+  // Run validation on all fields and return if form is valid
+  const validateFields = (): boolean => {
+    // Validate each field
+    const fieldsToValidate = Object.keys(formData) as (keyof FormValidationErrors)[];
+
+    fieldsToValidate.forEach((field) => {
+      validateField(field, formData[field]);
+    });
+
+    // Check if form is valid based on current values
+    const emailValid = Boolean(formData.email.trim()) &&
+      formData.email.length <= 254 &&
+      validateEmail(formData.email);
+    const passwordValid = Boolean(formData.password.trim());
+
+    return emailValid && passwordValid;
   };
 
-  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
+  // Handle input blur
+  const handleBlur = (field: keyof FormTouchedFields): void => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    validateField(field as keyof FormValidationErrors, formData[field]);
+  };
 
-    if (name === 'email') {
-      // Convert email to lowercase
-      setLoginData((prev) => ({
-        ...prev,
-        [name]: value.toLowerCase(),
-      }));
-    } else {
-      setLoginData((prev) => ({
-        ...prev,
-        [name]: value,
-      }));
-    }
+  // Handle input change
+  const handleChange = (
+    field: keyof LoginFormData,
+    value: string
+  ): void => {
+    // Convert email to lowercase if it's the email field
+    const transformedValue = field === 'email' ? value.toLowerCase() : value;
 
-    // Clear error for this field if it exists
-    if (errors[name as keyof LoginErrors]) {
-      setErrors((prev) => ({
-        ...prev,
-        [name]: false,
-      }));
-    }
+    setFormData((prev) => ({ ...prev, [field]: transformedValue }));
 
     // Clear any existing messages when user starts typing
-    if (message) {
-      setMessage("");
-      setMessageType("");
+    clearMessage();
+
+    if (touched[field]) {
+      validateField(field as keyof FormValidationErrors, transformedValue);
     }
   };
 
@@ -100,8 +203,17 @@ const Signin: React.FC = () => {
     setMessage("");
     setMessageType("");
 
-    // Validate the form first
-    if (!validateForm()) {
+    // Mark all fields as touched
+    const allTouched: FormTouchedFields = {
+      email: true,
+      password: true,
+    };
+    setTouched(allTouched);
+
+    // Validate all fields
+    const isValid = validateFields();
+
+    if (!isValid) {
       setMessage("Please correct the errors below and try again.");
       setMessageType('error');
       return;
@@ -112,8 +224,8 @@ const Signin: React.FC = () => {
     try {
       // Use the login function from AuthContext
       const success = await login({
-        email: loginData.email.trim(),
-        password: loginData.password,
+        email: formData.email.trim(),
+        password: formData.password,
       });
 
       if (success) {
@@ -138,8 +250,8 @@ const Signin: React.FC = () => {
         setMessage("Invalid email or password. Please try again.");
         setMessageType('error');
         setErrors({
-          email: true,
-          password: true,
+          email: { error: true, message: "Invalid email or password" },
+          password: { error: true, message: "Invalid email or password" },
         });
       }
     } catch (err) {
@@ -154,14 +266,17 @@ const Signin: React.FC = () => {
           err.message.toLowerCase().includes('wrong')) {
           errorMessage = "Invalid email or password. Please check your credentials and try again.";
           setErrors({
-            email: true,
-            password: true,
+            email: { error: true, message: "Invalid email or password" },
+            password: { error: true, message: "Invalid email or password" },
           });
         } else if (err.message.toLowerCase().includes('network')) {
           errorMessage = "Network error. Please check your connection and try again.";
         } else if (err.message.toLowerCase().includes('account')) {
           errorMessage = "Account not found or inactive. Please check your email or sign up.";
-          setErrors(prev => ({ ...prev, email: true }));
+          setErrors(prev => ({
+            ...prev,
+            email: { error: true, message: "Account not found" }
+          }));
         } else if (err.message) {
           errorMessage = err.message;
         }
@@ -232,54 +347,51 @@ const Signin: React.FC = () => {
       <form onSubmit={loginUser}>
         {/* Email Field */}
         <div className="mb-[22px]">
-          <input
+          <CustomInput
+            label="Email"
+            id="email"
             type="email"
-            placeholder="Email"
-            name="email"
-            value={loginData.email}
-            onChange={handleInputChange}
-            className={`w-full rounded-md border ${errors.email
-                ? "border-red-500"
-                : "border-dark_border border-opacity-60"
-              } border-solid bg-transparent px-5 py-3 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-[#2b303b] dark:focus:border-primary`}
+            placeholder="Enter your email"
+            required
+            value={formData.email}
+            onChange={(value) => handleChange("email", value)}
+            onBlur={() => handleBlur("email")}
+            error={touched.email && errors.email.error}
+            helperText={touched.email ? errors.email.message : ""}
           />
-          {errors.email && (
-            <p className="text-red-500 text-sm mt-1">{getEmailErrorMessage()}</p>
-          )}
         </div>
 
         {/* Password Field with Eye Toggle */}
         <div className="mb-[22px]">
           <div className="relative">
-            <input
+            <CustomInput
+              label="Password"
+              id="password"
               type={showPassword ? "text" : "password"}
-              placeholder="Password"
-              name="password"
-              value={loginData.password}
-              onChange={handleInputChange}
-              className={`w-full rounded-md border ${errors.password
-                ? "border-red-500"
-                : "border-dark_border border-opacity-60"
-                } border-solid bg-transparent px-5 py-3 pr-12 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
+              placeholder="Enter your password"
+              required
+              value={formData.password}
+              onChange={(value) => handleChange("password", value)}
+              onBlur={() => handleBlur("password")}
+              error={touched.password && errors.password.error}
+              helperText={touched.password ? errors.password.message : ""}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none focus:text-gray-700 transition-colors"
+              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none focus:text-gray-700 transition-colors"
               aria-label={showPassword ? "Hide password" : "Show password"}
+              tabIndex={-1}
             >
-              {showPassword ? (
-                // Eye Slash Icon (hide password)
-                <EyeOff size={20} />
-              ) : (
-                // Eye Icon (show password)
-                <Eye size={20} />
-              )}
+              <div>
+                {showPassword ? (
+                  <EyeOff size={20} />
+                ) : (
+                  <Eye size={20} />
+                )}
+              </div>
             </button>
           </div>
-          {errors.password && (
-            <p className="text-red-500 text-sm mt-1">Password is required</p>
-          )}
         </div>
 
         {/* Submit Button */}

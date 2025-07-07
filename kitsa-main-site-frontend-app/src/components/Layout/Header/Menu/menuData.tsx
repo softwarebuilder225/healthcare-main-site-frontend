@@ -35,9 +35,9 @@ export const mobileAuthMenu: HeaderItem[] = [
   },
   {
     label: "Trial Finder",
-    href: "/trial-finder/search-trials",
+    href: "/trial-finder/dashboard",
     id: "trial-finder",
-    path: "/trial-finder/search-trials",
+    path: "/trial-finder/dashboard",
   },
   {
     label: "Kitsa Admin",
@@ -51,10 +51,10 @@ export const mobileAuthMenu: HeaderItem[] = [
     ],
   },
   {
-    label: "User Settings",
-    href: "/settings/user-settings",
-    id: "user-settings",
-    path: "/settings/user-settings",
+    label: "User Profile",
+    href: "/settings/user-profile",
+    id: "user-profile",
+    path: "/settings/user-profile",
   },
 ];
 
@@ -85,9 +85,9 @@ export const desktopMenu: HeaderItem[] = [
   },
   {
     label: "Trial Finder",
-    href: "/trial-finder/search-trials",
+    href: "/trial-finder/dashboard",
     id: "trial-finder",
-    path: "/trial-finder/search-trials",
+    path: "/trial-finder/dashboard",
   },
   {
     label: "Kitsa Admin",
@@ -96,7 +96,8 @@ export const desktopMenu: HeaderItem[] = [
     path: "#",
     submenu: [
       { label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" },
-      { label: "Manage Pipelines", href: "/admin/pipelines/definitions" },
+      { label: "Manage Users", href: "/kitsa-admin/manage-users" },
+      { label: "Manage Pipelines", href: "/admin/pipelines/definitions" }
     ],
   },
 ];

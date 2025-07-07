@@ -22,6 +22,11 @@ import Logo from "./Logo";
 import HeaderLink from "./Navigation/HeaderLink";
 import { useAuth } from "@/components/Contexts/AuthContext";
 
+interface ModalMessage {
+  message: string;
+  messageType: "success" | "error" | "info" | "";
+}
+
 const usePageDetection = (pathname: string | null) => {
   return useMemo(
     () => ({
@@ -58,6 +63,9 @@ const Header: React.FC = () => {
   const [navbarOpen, setNavbarOpen] = useState(false);
   const [accountNavbarOpen, setAccountNavbarOpen] = useState(false);
   const [showOrgSwitcher, setShowOrgSwitcher] = useState(false);
+
+  // Modal message state
+  const [signInMessage, setSignInMessage] = useState<ModalMessage | null>(null);
 
   // Refs
   const mobileMenuRef = useRef<HTMLDivElement>(null);
@@ -130,13 +138,6 @@ const Header: React.FC = () => {
   const headerHeight = pageDetection.isSiteFinder
     ? "h-[45px] md:h-16"
     : "h-14 md:h-16";
-  const containerPadding =
-    pageDetection.isSiteFinder || pageDetection.isSiteAgent
-      ? "px-[8.5px] md:px-[23.5px]"
-      : "px-4";
-  const containerVerticalPadding = pageDetection.isSiteFinder
-    ? "py-[2px] md:py-0"
-    : "";
 
   return (
     <AuthModalEventHandler
@@ -171,14 +172,15 @@ const Header: React.FC = () => {
       signUpRef={signUpRef}
       forgotPasswordRef={forgotPasswordRef}
       resetPasswordRef={resetPasswordRef}
+      setSignInMessage={setSignInMessage}
     >
       <header
-        className={`header fixed top-0 z-50 w-full bg-white dark:bg-gray-600 ${headerHeight}`}
+        className={`header fixed top-0 z-50 w-[100vw] bg-white dark:bg-gray-600 ${headerHeight}`}
         style={{ boxShadow: "rgb(0 0 0 / 8%) 0 1px 0" }}
       >
         <div className="h-full flex items-center">
           <div
-            className={`container mx-auto flex items-center justify-between h-full ${containerPadding} ${containerVerticalPadding}`}
+            className={`container mx-auto flex items-center justify-between h-full`}
           >
             {pageDetection.isSiteFinder && (
               <>
@@ -202,7 +204,7 @@ const Header: React.FC = () => {
               </div>
             )}
 
-            <div className="items-center gap-4 hidden md:flex">
+            <div className="items-center gap-2 hidden md:flex">
               <Logo />
               {!isAuthenticated && (
                 <div className="flex items-center gap-3">
@@ -298,7 +300,11 @@ const Header: React.FC = () => {
           onClose={() => modalState.closeModal("signIn")}
           ariaLabel="Close Sign In Modal"
         >
-          <Signin />
+          <Signin
+            initialMessage={signInMessage?.message}
+            initialMessageType={signInMessage?.messageType}
+            onMessageClear={() => setSignInMessage(null)}
+          />
         </Modal>
 
         <Modal
@@ -321,6 +327,7 @@ const Header: React.FC = () => {
           isOpen={modalState.modals.resetPassword}
           onClose={() => modalState.closeModal("resetPassword")}
           ariaLabel="Close Reset Password Modal"
+          backdrop={false}
         >
           <ResetPassword
             token={modalState.resetPasswordData.token}

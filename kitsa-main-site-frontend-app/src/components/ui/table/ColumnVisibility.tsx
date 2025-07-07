@@ -51,7 +51,7 @@ export default function ColumnVisibility<T extends object>({
         title="Show/Hide"
         onClick={() => setOpen((prev) => !prev)}
         startIcon={<SettingOutlined />}
-        className="px-[10px] font-normal border-[#DDDDDD]"
+        className="px-[20px] font-normal border-[#DDDDDD]"
       />
 
       {open && (

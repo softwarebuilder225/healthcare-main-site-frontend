@@ -19,11 +19,6 @@ const ResetPasswordPage: React.FC = () => {
         "Invalid or expired password reset link. Please request a new one."
       );
       setIsValid(false);
-
-      // Auto redirect after showing error for 3 seconds
-      setTimeout(() => {
-        router.push("/");
-      }, 3000);
     } else {
       setIsValid(true);
 
@@ -48,23 +43,6 @@ const ResetPasswordPage: React.FC = () => {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen px-4">
         <div className="max-w-md w-full text-center space-y-6">
-          {/* Error Icon */}
-          <div className="mx-auto w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
-            <svg
-              className="w-8 h-8 text-red-600"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </div>
-
           {/* Error Message */}
           <div>
             <h2 className="text-2xl font-semibold text-gray-900 mb-2">
@@ -96,11 +74,6 @@ const ResetPasswordPage: React.FC = () => {
               Request New Reset Link
             </button>
           </div>
-
-          {/* Auto redirect notice */}
-          <p className="text-sm text-gray-500">
-            Redirecting to home page in a few seconds...
-          </p>
         </div>
       </div>
     );

@@ -2,13 +2,19 @@ import Link from "next/link";
 import Image from "next/image";
 import { UserAvatar } from "@/components/Common/UserAvartar";
 import { AccountDropdownProps } from "@/types/header-menu";
-import { AlignJustify, ChevronRight, Check, ChevronLeft, LoaderCircle } from 'lucide-react';
+import {
+  AlignJustify,
+  ChevronRight,
+  Check,
+  ChevronLeft,
+  LoaderCircle,
+} from "lucide-react";
 
 const DROPDOWN_DIMENSIONS = {
   authenticated: { width: 250, height: 150 },
   unauthenticated: { width: 250, height: 48 },
   hasActiveOrg: { width: 250, height: 184 },
-  orgSwitcher: { width: 250, height: 'auto' }, // Dynamic height for org list
+  orgSwitcher: { width: 250, height: "auto" }, // Dynamic height for org list
 };
 
 export const AccountDropdown: React.FC<AccountDropdownProps> = ({
@@ -24,14 +30,15 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
   updatingActiveOrg,
   handleOrganizationSelect,
   showOrgSwitcher,
-  setShowOrgSwitcher
+  setShowOrgSwitcher,
 }) => {
-
   const dimensions = showOrgSwitcher
     ? DROPDOWN_DIMENSIONS.orgSwitcher
     : isAuthenticated
-      ? (activeOrganization ? DROPDOWN_DIMENSIONS.hasActiveOrg : DROPDOWN_DIMENSIONS.authenticated)
-      : DROPDOWN_DIMENSIONS.unauthenticated;
+    ? activeOrganization
+      ? DROPDOWN_DIMENSIONS.hasActiveOrg
+      : DROPDOWN_DIMENSIONS.authenticated
+    : DROPDOWN_DIMENSIONS.unauthenticated;
 
   const handleOrgSwitchClick = () => {
     setShowOrgSwitcher(true);
@@ -46,7 +53,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
   };
 
   return (
-    <div className="relative" ref={accountMenuRef}>
+    <div className="relative font-roboto" ref={accountMenuRef}>
       <button
         className="flex items-center gap-2 w-[82px] h-[40px] px-2 pl-2 rounded-lg border border-gray-300 bg-white shadow-sm hover:bg-secondary-50"
         onClick={() => setAccountNavbarOpen(!accountNavbarOpen)}
@@ -65,7 +72,10 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
           className="absolute right-0 mt-2 top-full rounded-2xl bg-white shadow-[0_-2px_4px_-1px_rgba(0,0,0,0.03),0_4px_10px_-2px_rgba(0,0,0,0.2)] focus:outline-none z-50"
           style={{
             width: dimensions.width,
-            minHeight: typeof dimensions.height === 'string' ? undefined : dimensions.height
+            minHeight:
+              typeof dimensions.height === "string"
+                ? undefined
+                : dimensions.height,
           }}
         >
           {isAuthenticated ? (
@@ -80,7 +90,9 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                   >
                     <ChevronLeft className="w-4 h-4 text-gray-500" />
                   </button>
-                  <span className="text-sm font-medium text-gray-700">Switch Organization</span>
+                  <span className="text-sm font-medium text-gray-700">
+                    Switch Organization
+                  </span>
                 </div>
 
                 {/* Organizations List */}
@@ -91,7 +103,9 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                         key={org.id}
                         className="flex items-center w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors group"
                         onClick={() => handleOrganizationClick(org.org_uq_id)}
-                        disabled={updatingActiveOrg && activeOrganization?.id === org.id}
+                        disabled={
+                          updatingActiveOrg && activeOrganization?.id === org.id
+                        }
                       >
                         <div className="flex items-center gap-3 w-full">
                           <div className="relative flex-shrink-0">
@@ -102,7 +116,10 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                             ) : (
                               <>
                                 {updatingActiveOrg ? (
-                                  <LoaderCircle size={20} className="border-blue-500 animate-spin" />
+                                  <LoaderCircle
+                                    size={20}
+                                    className="border-blue-500 animate-spin"
+                                  />
                                 ) : (
                                   <div className="w-5 h-5 rounded-full border-2 border-gray-300 group-hover:border-gray-400"></div>
                                 )}
@@ -140,7 +157,11 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                               unoptimized
                             />
                           ) : (
-                            <span>{activeOrganization?.name?.charAt(0)?.toUpperCase()}</span>
+                            <span>
+                              {activeOrganization?.name
+                                ?.charAt(0)
+                                ?.toUpperCase()}
+                            </span>
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -157,7 +178,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                     {/* Organization Menu Items */}
                     <div className="mb-2 px-1">
                       <Link
-                        href="/settings/user-organizations"
+                        href="/settings/organization-management"
                         className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
                         role="menuitem"
                         onClick={() => setAccountNavbarOpen(false)}
@@ -166,7 +187,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                       </Link>
 
                       <Link
-                        href="/settings/organization-users"
+                        href="/settings/users-management"
                         className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
                         role="menuitem"
                         onClick={() => setAccountNavbarOpen(false)}
@@ -194,7 +215,10 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                 <div className="px-4 pt-2">
                   <div className="flex items-center gap-3 mb-4">
                     <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
-                      <UserAvatar isAuthenticated={isAuthenticated} user={user} />
+                      <UserAvatar
+                        isAuthenticated={isAuthenticated}
+                        user={user}
+                      />
                     </div>
                     <div className="min-w-0 flex-1">
                       <h3 className="font-semibold text-gray-900 text-base truncate">
@@ -210,12 +234,12 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                 {/* User Menu Items */}
                 <div className="pb-3 px-1">
                   <Link
-                    href="/settings/user-settings"
+                    href="/settings/user-profile"
                     className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
                     role="menuitem"
                     onClick={() => setAccountNavbarOpen(false)}
                   >
-                    User Settings
+                    User Profile
                   </Link>
                   <Link
                     href="#"

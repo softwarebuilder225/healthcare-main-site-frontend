@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "../client";
+import { validateEmail } from "@/utils/validateEmail"; // Ensure this utility is available
 import { GetOrgUsersData, GetOrgsData, OrganizationFormData, AdminAddUserForm, AdminUpdateUserForm, OrgUserRoleData } from "@/types/org";
 
 const GetOrgUsersDataSchema = Yup.object().shape({
@@ -21,21 +22,80 @@ const GetOrgsDataSchema = Yup.object().shape({
 });
 
 // Original schema for other operations that might need org_uq_id
-const OrganizationUpdateFormDataSchema = Yup.object().shape({
-  org_uq_id: Yup.string().required("Organization Unique ID is required"),
-  name: Yup.string().required("Organization name is required"),
-  org_type: Yup.string().required("Organization type is required"),
-  website: Yup.string().nullable(),
-  phone: Yup.string().nullable(),
-  email: Yup.string().email("Invalid email format").nullable(),
-  description: Yup.string().nullable(),
-  address1: Yup.string().nullable(),
-  address2: Yup.string().nullable(),
-  city: Yup.string().nullable(),
-  state: Yup.string().nullable(),
-  postal_code: Yup.string().nullable(),
-  country: Yup.string().nullable(),
-  user_id: Yup.string().required()
+export const OrganizationUpdateFormDataSchema = Yup.object({
+  name: Yup.string()
+    .required("Organization name is required")
+    .min(2, "Name must be at least 2 characters")
+    .max(100, "Name must not exceed 100 characters")
+    .trim(),
+  website: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  phone: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .test('phone-format', 'Phone must start with optional + and contain 1-17 digits', function (value) {
+      if (!value) return true; // Allow null/undefined since it's optional
+      return /^(\+)?\d{1,17}$/.test(value);
+    })
+    .optional()
+    .default(null),
+  email: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .test('email-format', 'Must be a valid email address', function (value) {
+      if (!value) return true; // Allow null/undefined since it's optional
+      return validateEmail(value);
+    })
+    .optional()
+    .default(null),
+  description: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .max(500, "Description must not exceed 500 characters")
+    .optional()
+    .default(null),
+  address1: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  address2: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  city: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  state: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  postal_code: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  country: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .test('country-format', 'Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)', function (value) {
+      if (!value) return true; // Allow null/undefined since it's optional
+      return /^[A-Z]{3}$/.test(value.toUpperCase());
+    })
+    .transform(val => val ? val.toUpperCase() : val)
+    .optional()
+    .default(null),
+  org_type: Yup.string()
+    .required("Organization type is required"),
+  user_id: Yup.string().required(),
+  org_uq_id: Yup.string().required()
 });
 
 const OrganizationAddFormDataSchema = Yup.object().shape({
