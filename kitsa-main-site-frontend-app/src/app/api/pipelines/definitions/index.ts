@@ -1,11 +1,31 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
-import { PipelineDefintionDashboard } from "@/types/pipelines";
+import {
+  PipelineDefintionDashboard,
+  PipelineDefintionForm,
+} from "@/types/pipelines";
 
 const pipelineDefinitionDashboardSchema = Yup.object().shape({
   keyword: Yup.string().optional(),
   page: Yup.number().required(),
   limit: Yup.number().required(),
+});
+
+const pipelineDefinitionCreateSchema = Yup.object().shape({
+  pipeline_id: Yup.string().required(),
+  pipeline_name: Yup.string().required(),
+  resource_config: Yup.object().shape({
+    cpu: Yup.number().required(),
+    memory: Yup.number().required(),
+  }),
+});
+
+const pipelineDefinitionUpdateSchema = Yup.object().shape({
+  pipeline_name: Yup.string().required(),
+  resource_config: Yup.object().shape({
+    cpu: Yup.number().required(),
+    memory: Yup.number().required(),
+  }),
 });
 
 export const filterPipelineDefinitions = async (
@@ -30,6 +50,110 @@ export const filterPipelineDefinitions = async (
     } else {
       throw new Error(
         "An unexpected error occurred while fetching pipeline definitions"
+      );
+    }
+  }
+};
+
+export const createPipelineDefinition = async (data: PipelineDefintionForm) => {
+  try {
+    await pipelineDefinitionUpdateSchema.validate(data);
+    const response = await apiClient.post(`/pipelines/definitions`, {
+      pipeline_id: data.pipeline_id,
+      pipeline_name: data.pipeline_name,
+      resource_config: data.resource_config,
+    });
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(
+        response.data.exception || "Failed to create pipeline definitions"
+      );
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while creating pipeline definitions"
+      );
+    }
+  }
+};
+
+export const retrievePipelineDefinition = async (pipeline_id: string) => {
+  try {
+    const response = await apiClient.get(
+      `/pipelines/definitions/${pipeline_id}`
+    );
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(
+        response.data.exception || "Failed to retrieve pipeline definitions"
+      );
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while retrieving pipeline definitions"
+      );
+    }
+  }
+};
+
+export const updatePipelineDefinition = async (data: PipelineDefintionForm) => {
+  try {
+    await pipelineDefinitionUpdateSchema.validate(data);
+    const response = await apiClient.put(
+      `/pipelines/definitions/${data.pipeline_id}`,
+      {
+        pipeline_name: data.pipeline_name,
+        resource_config: data.resource_config,
+      }
+    );
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(
+        response.data.exception || "Failed to update pipeline definitions"
+      );
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating pipeline definitions"
+      );
+    }
+  }
+};
+
+export const deletePipelineDefinition = async (pipeline_id: string) => {
+  try {
+    const response = await apiClient.delete(
+      `/pipelines/definitions/${pipeline_id}`
+    );
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(
+        response.data.exception || "Failed to delete pipeline definitions"
+      );
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while deleting pipeline definitions"
       );
     }
   }
