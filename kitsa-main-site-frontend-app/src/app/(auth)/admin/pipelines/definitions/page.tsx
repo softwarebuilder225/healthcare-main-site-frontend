@@ -1,23 +1,35 @@
 // Updated UserManagementPage.tsx - Converted to PipelineDefinitionsPage
 "use client";
 import React, { useEffect, useState } from "react";
+import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
+import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { FilterField } from "@/types";
-import { filterPipelineDefinitions } from "@/app/api/pipelines/definitions";
-
-type PipelineDefinition = {
-  id: string;
-  name: string;
-  description: string;
-  created_at: string;
-  status: string;
-};
+import {
+  createPipelineDefinition,
+  deletePipelineDefinition,
+  filterPipelineDefinitions,
+  updatePipelineDefinition,
+} from "@/app/api/pipelines/definitions";
+import {
+  PipelineDefinition,
+  PipelineDefintionForm,
+  ResourceOption,
+  PipelineStageDefinition,
+} from "@/types/pipelines";
+import PipelineDefinitionModal from "./DefinitionModal";
+import { DeletePipelineConfirmModal } from "./DeleteModal";
 
 export default function PipelineDefinitionsPage() {
   const [data, setData] = useState<PipelineDefinition[]>([]);
   const [loading, setLoading] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const FILTERS_STORAGE_KEY = "pipelines-table-filters";
+  const [selectedDefinition, setSelectedDefinition] =
+    useState<PipelineDefinition | null>(null);
   const defaultFilters: FilterField[] = [
     {
       key: "keyword",
@@ -108,9 +120,75 @@ export default function PipelineDefinitionsPage() {
     );
   };
 
+  const handleAddPipeline = () => {
+    setSelectedDefinition(null);
+    setEditMode(false);
+    setShowModal(true);
+  };
+
+  const handleEditButton = (row: PipelineDefinition) => {
+    setSelectedDefinition(row);
+    setEditMode(true);
+    setShowModal(true);
+  };
+
+  const handleDeleteButton = (row: PipelineDefinition) => {
+    setSelectedDefinition(row);
+    setShowDeleteModal(true);
+  };
+
   useEffect(() => {
     fetchPipelines(false);
   }, []);
+
+  const tableButtons = [
+    {
+      icon: <PlusOutlined />,
+      onClick: handleAddPipeline,
+      ariaLabel: "add-pipeline",
+      title: "Add New",
+      variant: "primary" as const,
+    },
+  ];
+
+  const onSave = async (data: PipelineDefintionForm) => {
+    setLoading(true);
+
+    if (editMode) {
+      return updatePipelineDefinition(data)
+        .then(() => {
+          fetchPipelines(false);
+        })
+        .catch(() => {
+          setLoading(false);
+        });
+    } else {
+      return createPipelineDefinition(data)
+        .then(() => {
+          fetchPipelines(false);
+        })
+        .catch(() => {
+          setLoading(false);
+        });
+    }
+  };
+
+  const onDelete = async () => {
+    setLoading(true);
+
+    if (!selectedDefinition) {
+      return false;
+    }
+
+    return deletePipelineDefinition(selectedDefinition.pipeline_id)
+      .then(() => {
+        setShowDeleteModal(false);
+        fetchPipelines(false);
+      })
+      .catch(() => {
+        setLoading(false);
+      });
+  };
 
   const columns = [
     { label: "id", accessor: "pipeline_id", sortable: true },
@@ -119,9 +197,42 @@ export default function PipelineDefinitionsPage() {
       label: "Stages",
       accessor: "stages",
       sortable: false,
-      renderCell: (row: Object, value: Array<string>) => value.join(","),
+      renderCell: (row: Object, value: Array<PipelineStageDefinition>) =>
+        value.map(({ stage_id }) => stage_id).join(","),
     },
-    { label: "Created At", accessor: "created_at", sortable: true },
+    {
+      label: "Resource",
+      accessor: "resource_config",
+      sortable: false,
+      renderCell: (row: PipelineDefinition, value: ResourceOption) =>
+        `cpu: ${value.cpu}, memory: ${value.memory}`,
+    },
+    {
+      label: "Created At",
+      accessor: "created_at",
+      sortable: true,
+      renderCell: (row: Object, value: string) => value.substring(0, 19),
+    },
+    {
+      label: "Actions",
+      accessor: "action",
+      renderCell: (row: PipelineDefinition) => (
+        <ActionCell
+          buttons={[
+            {
+              icon: <EditOutlined className="text-blue-500" />,
+              onClick: () => handleEditButton(row),
+              ariaLabel: "edit-pipeline-definition",
+            },
+            {
+              icon: <DeleteOutlined className="text-red-500" />,
+              onClick: () => handleDeleteButton(row),
+              ariaLabel: "delete-pipeline-definition",
+            },
+          ]}
+        />
+      ),
+    },
   ];
 
   return (
@@ -141,6 +252,7 @@ export default function PipelineDefinitionsPage() {
         <div className="flex-1 min-h-0">
           <Table
             id={"pipeline-definitions-table"}
+            buttons={tableButtons}
             columns={columns}
             data={data}
             loading={loading}
@@ -154,6 +266,24 @@ export default function PipelineDefinitionsPage() {
           />
         </div>
       </MainCard>
+      <PipelineDefinitionModal
+        isOpen={showModal}
+        onClose={() => {
+          setShowModal(false);
+        }}
+        definition={selectedDefinition}
+        onSave={onSave}
+        mode={editMode ? "edit" : "add"}
+      />
+      <DeletePipelineConfirmModal
+        isOpen={showDeleteModal}
+        onClose={() => {
+          setShowDeleteModal(false);
+        }}
+        definition={selectedDefinition}
+        loading={loading}
+        onConfirm={onDelete}
+      />
     </div>
   );
 }
