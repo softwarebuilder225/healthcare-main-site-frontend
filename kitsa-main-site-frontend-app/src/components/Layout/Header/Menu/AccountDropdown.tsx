@@ -183,7 +183,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                         role="menuitem"
                         onClick={() => setAccountNavbarOpen(false)}
                       >
-                        User Organizations
+                        Organization Management
                       </Link>
 
                       <Link
@@ -192,7 +192,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                         role="menuitem"
                         onClick={() => setAccountNavbarOpen(false)}
                       >
-                        Members
+                        Users Management
                       </Link>
 
                       <button

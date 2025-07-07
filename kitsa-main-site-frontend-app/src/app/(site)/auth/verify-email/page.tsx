@@ -50,9 +50,7 @@ export default function VerifyEmailPage() {
         } else {
           router.push("/");
         }
-      } catch (error) {
-        console.error("Verification error:", error);
-
+      } catch (error: any) {
         // Navigate to home and show error message in sign-in modal
         router.push("/");
 
@@ -60,7 +58,7 @@ export default function VerifyEmailPage() {
           if (typeof window !== "undefined") {
             const event = new CustomEvent("openSignInModal", {
               detail: {
-                message: "Email verification failed. Please try again or contact support.",
+                message: error.message || "Email verification failed. Please try again or contact support.",
                 messageType: "error"
               }
             });

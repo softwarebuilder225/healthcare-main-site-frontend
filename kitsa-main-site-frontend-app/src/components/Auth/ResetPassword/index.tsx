@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Eye, EyeOff } from 'lucide-react';
+import React, { useState } from "react";
+import { Eye, EyeOff, Check, X } from 'lucide-react';
 import Loader from "@/components/Common/Loader";
 import Logo from "@/components/Layout/Header/Logo";
 import CustomInput from "@/components/SharedComponent/CustomInput";
@@ -54,6 +54,13 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
   const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
   const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
 
+  // Password validation states
+  const passwordLength = formData.newPassword.length >= 8;
+  const hasLowercase = /[a-z]/.test(formData.newPassword);
+  const hasUppercase = /[A-Z]/.test(formData.newPassword);
+  const hasNumber = /[0-9]/.test(formData.newPassword);
+  const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(formData.newPassword);
+
   // Clear messages when user interacts with form
   const clearMessage = () => {
     if (message) {
@@ -62,16 +69,17 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
     }
   };
 
-  // Password validation
+  // Password validation - Updated to include special character validation
   const validatePassword = (password: string): boolean => {
     if (!password || password.length < 8 || password.length > 128) return false;
 
-    // Check for at least one uppercase, lowercase, and number
+    // Check for at least one uppercase, lowercase, number, and special character
     const hasUppercase = /[A-Z]/.test(password);
     const hasLowercase = /[a-z]/.test(password);
     const hasNumber = /[0-9]/.test(password);
+    const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
 
-    return hasUppercase && hasLowercase && hasNumber;
+    return hasUppercase && hasLowercase && hasNumber && hasSpecial;
   };
 
   // Validate single field
@@ -99,7 +107,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
         } else if (!validatePassword(value)) {
           setErrors((prev) => ({
             ...prev,
-            newPassword: { error: true, message: "Password must include uppercase, lowercase, number, and at least one special character (e.g. ! @ # $ %)" },
+            newPassword: { error: true, message: "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character" },
           }));
         } else {
           setErrors((prev) => ({
@@ -326,7 +334,6 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
               onChange={(value) => handleChange("newPassword", value)}
               onBlur={() => handleBlur("newPassword")}
               error={touched.newPassword && errors.newPassword.error}
-              helperText={touched.newPassword ? errors.newPassword.message : ""}
               maxLength={128}
             />
             <button
@@ -351,7 +358,49 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
           {/* Password Requirements - Only show when focused or has content */}
           {(isPasswordFocused || formData.newPassword) && (
             <div className="flex flex-col w-full lg:max-w-sm mt-2">
-              <div className="space-y-3">
+              <div className="bg-gray-50 rounded-[16px] border border-[#E2E8F0] p-4 text-xs text-gray-600 w-full animate-in fade-in duration-200">
+                <ul className="space-y-3">
+                  <li className="flex items-center gap-2">
+                    {passwordLength ? (
+                      <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                    ) : (
+                      <X size={14} className="text-red-500 flex-shrink-0" />
+                    )}
+                    <span className="text-xs">At least 8 characters</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    {hasLowercase ? (
+                      <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                    ) : (
+                      <X size={14} className="text-red-500 flex-shrink-0" />
+                    )}
+                    <span className="text-xs">One lowercase letter</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    {hasUppercase ? (
+                      <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                    ) : (
+                      <X size={14} className="text-red-500 flex-shrink-0" />
+                    )}
+                    <span className="text-xs">One uppercase letter</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    {hasNumber ? (
+                      <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                    ) : (
+                      <X size={14} className="text-red-500 flex-shrink-0" />
+                    )}
+                    <span className="text-xs">One number</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    {hasSpecial ? (
+                      <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                    ) : (
+                      <X size={14} className="text-red-500 flex-shrink-0" />
+                    )}
+                    <span className="text-xs">One special character (e.g. ! @ # $ %)</span>
+                  </li>
+                </ul>
               </div>
             </div>
           )}
