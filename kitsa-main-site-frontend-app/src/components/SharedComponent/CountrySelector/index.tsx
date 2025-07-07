@@ -11,6 +11,7 @@ countries.registerLocale(en);
 interface CountrySelectProps {
   label?: string;
   error?: boolean;
+  required?: boolean;
   helperText?: string;
   value: string;
   onChange: (value: string) => void;
@@ -21,6 +22,7 @@ interface CountrySelectProps {
 // Custom CountrySelect component that matches TextField styling
 export const CountrySelect = ({
   label,
+  required = false,
   error,
   helperText,
   value,
@@ -49,9 +51,14 @@ export const CountrySelect = ({
   return (
     <div className="flex flex-col w-full">
       {label && (
-        <label className={`block text-sm font-medium mb-1 ${error ? 'text-red-600' : 'text-gray-700'}`}>
-          {label}
-        </label>
+        <div className="flex mb-1">
+          <label className="block text-sm text-link-100">{label}</label>
+          {required && (
+            <span className="text-red-600 ml-1" aria-label="required">
+              *
+            </span>
+          )}
+        </div>
       )}
       <Select
         value={selectedOption}

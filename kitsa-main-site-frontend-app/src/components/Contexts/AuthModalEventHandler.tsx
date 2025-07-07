@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, ReactNode } from "react";
+import { useEffect, ReactNode, useState } from "react";
+
+interface ModalMessage {
+  message: string;
+  messageType: 'success' | 'error' | 'info' | '';
+}
 
 export default function AuthModalEventHandler({
   children,
@@ -22,7 +27,8 @@ export default function AuthModalEventHandler({
   signInRef,
   signUpRef,
   forgotPasswordRef,
-  resetPasswordRef
+  resetPasswordRef,
+  setSignInMessage
 }: {
   children: ReactNode;
   isSignInOpen: boolean;
@@ -44,6 +50,7 @@ export default function AuthModalEventHandler({
   signUpRef: React.RefObject<HTMLDivElement>;
   forgotPasswordRef: React.RefObject<HTMLDivElement>;
   resetPasswordRef: React.RefObject<HTMLDivElement>;
+  setSignInMessage: (message: ModalMessage | null) => void;
 }) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -130,6 +137,15 @@ export default function AuthModalEventHandler({
       if (e.detail?.closeResetPassword) {
         setIsResetPasswordOpen(false);
       }
+
+      // Handle message data from email verification
+      if (e.detail?.message) {
+        setSignInMessage({
+          message: e.detail.message,
+          messageType: e.detail.messageType || 'info'
+        });
+      }
+
       setIsSignInOpen(true);
     };
 
@@ -162,6 +178,8 @@ export default function AuthModalEventHandler({
 
     const handleCloseSignIn = () => {
       setIsSignInOpen(false);
+      // Clear message when modal closes
+      setSignInMessage(null);
     };
 
     const handleCloseSignUp = () => {

@@ -22,6 +22,11 @@ import Logo from "./Logo";
 import HeaderLink from "./Navigation/HeaderLink";
 import { useAuth } from "@/components/Contexts/AuthContext";
 
+interface ModalMessage {
+  message: string;
+  messageType: 'success' | 'error' | 'info' | '';
+}
+
 const usePageDetection = (pathname: string | null) => {
   return useMemo(
     () => ({
@@ -58,6 +63,9 @@ const Header: React.FC = () => {
   const [navbarOpen, setNavbarOpen] = useState(false);
   const [accountNavbarOpen, setAccountNavbarOpen] = useState(false);
   const [showOrgSwitcher, setShowOrgSwitcher] = useState(false);
+
+  // Modal message state
+  const [signInMessage, setSignInMessage] = useState<ModalMessage | null>(null);
 
   // Refs
   const mobileMenuRef = useRef<HTMLDivElement>(null);
@@ -171,6 +179,7 @@ const Header: React.FC = () => {
       signUpRef={signUpRef}
       forgotPasswordRef={forgotPasswordRef}
       resetPasswordRef={resetPasswordRef}
+      setSignInMessage={setSignInMessage}
     >
       <header
         className={`header fixed top-0 z-50 w-full bg-white dark:bg-gray-600 ${headerHeight}`}
@@ -298,7 +307,11 @@ const Header: React.FC = () => {
           onClose={() => modalState.closeModal("signIn")}
           ariaLabel="Close Sign In Modal"
         >
-          <Signin />
+          <Signin
+            initialMessage={signInMessage?.message}
+            initialMessageType={signInMessage?.messageType}
+            onMessageClear={() => setSignInMessage(null)}
+          />
         </Modal>
 
         <Modal
@@ -321,6 +334,7 @@ const Header: React.FC = () => {
           isOpen={modalState.modals.resetPassword}
           onClose={() => modalState.closeModal("resetPassword")}
           ariaLabel="Close Reset Password Modal"
+          backdrop={false}
         >
           <ResetPassword
             token={modalState.resetPasswordData.token}

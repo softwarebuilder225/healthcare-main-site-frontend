@@ -1,62 +1,66 @@
 "use client";
+
 import React, { useState, useEffect } from "react";
 import { Eye, EyeOff } from 'lucide-react';
 import Loader from "@/components/Common/Loader";
 import Logo from "@/components/Layout/Header/Logo";
+import CustomInput from "@/components/SharedComponent/CustomInput";
 import { resetPassword } from "@/app/api/auth/reset-password";
-import { ResetPasswordProps } from "@/types/auth";
+
+// Types for form data and validation
+type ResetPasswordFormData = {
+  newPassword: string;
+  confirmPassword: string;
+};
+
+type FormValidationErrors = {
+  [K in keyof ResetPasswordFormData]: { error: boolean; message: string };
+};
+
+type FormTouchedFields = {
+  [K in keyof ResetPasswordFormData]: boolean;
+};
+
+type ResetPasswordProps = {
+  token?: string;
+  email?: string;
+};
+
+const initialFormData: ResetPasswordFormData = {
+  newPassword: "",
+  confirmPassword: "",
+};
+
+const initialErrors: FormValidationErrors = {
+  newPassword: { error: false, message: "" },
+  confirmPassword: { error: false, message: "" },
+};
+
+const initialTouched: FormTouchedFields = {
+  newPassword: false,
+  confirmPassword: false,
+};
 
 const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
-  const [passwordData, setPasswordData] = useState({
-    newPassword: "",
-    confirmPassword: "",
-  });
   const [loading, setLoading] = useState(false);
-  const [userEmail, setUserEmail] = useState(email || "");
-  const [errors, setErrors] = useState({
-    newPassword: false,
-    confirmPassword: false,
-    passwordMatch: false,
-  });
   const [message, setMessage] = useState<string>("");
   const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
   const [showNewPassword, setShowNewPassword] = useState<boolean>(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
+  const [isPasswordFocused, setIsPasswordFocused] = useState<boolean>(false);
 
-  // Verify token if email is not provided
-  useEffect(() => {
-    const verifyToken = async () => {
-      if (token && !email) {
-        try {
-          const response = await fetch("/api/auth/verify-token", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ token }),
-          });
-          const data = await response.json();
+  // Form data and validation states
+  const [formData, setFormData] = useState<ResetPasswordFormData>(initialFormData);
+  const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
+  const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
 
-          if (!response.ok) {
-            throw new Error(data.error || "Failed to verify token");
-          }
-
-          if (data.success && data.email) {
-            setUserEmail(data.email);
-          } else {
-            setMessage("Invalid or expired reset token. Please request a new password reset link.");
-            setMessageType('error');
-          }
-        } catch (error) {
-          console.error("Token verification error:", error);
-          setMessage("Unable to verify reset token. Please try requesting a new password reset link.");
-          setMessageType('error');
-        }
-      }
-    };
-
-    verifyToken();
-  }, [token, email]);
+  // Clear messages when user interacts with form
+  const clearMessage = () => {
+    if (message) {
+      setMessage("");
+      setMessageType("");
+    }
+  };
 
   // Password validation
   const validatePassword = (password: string): boolean => {
@@ -70,64 +74,109 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
     return hasUppercase && hasLowercase && hasNumber;
   };
 
-  const getPasswordErrorMessage = (): string => {
-    const password = passwordData.newPassword;
-    if (!password) return "New password is required";
-    if (password.length < 8) return "Password must be at least 8 characters";
-    if (password.length > 128) return "Password must not exceed 128 characters";
+  // Validate single field
+  const validateField = (
+    field: keyof FormValidationErrors,
+    value: string
+  ): void => {
+    switch (field) {
+      case "newPassword":
+        if (!value) {
+          setErrors((prev) => ({
+            ...prev,
+            newPassword: { error: true, message: "New password is required" },
+          }));
+        } else if (value.length < 8) {
+          setErrors((prev) => ({
+            ...prev,
+            newPassword: { error: true, message: "Password must be at least 8 characters" },
+          }));
+        } else if (value.length > 128) {
+          setErrors((prev) => ({
+            ...prev,
+            newPassword: { error: true, message: "Password must not exceed 128 characters" },
+          }));
+        } else if (!validatePassword(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            newPassword: { error: true, message: "Password must include uppercase, lowercase, number, and at least one special character (e.g. ! @ # $ %)" },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            newPassword: { error: false, message: "" },
+          }));
+        }
+        break;
 
-    const hasUppercase = /[A-Z]/.test(password);
-    const hasLowercase = /[a-z]/.test(password);
-    const hasNumber = /[0-9]/.test(password);
-
-    if (!hasUppercase || !hasLowercase || !hasNumber) {
-      return "Password must contain at least one uppercase letter, one lowercase letter, and one number";
+      case "confirmPassword":
+        if (!value) {
+          setErrors((prev) => ({
+            ...prev,
+            confirmPassword: { error: true, message: "Please confirm your password" },
+          }));
+        } else if (value !== formData.newPassword) {
+          setErrors((prev) => ({
+            ...prev,
+            confirmPassword: { error: true, message: "Passwords do not match" },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            confirmPassword: { error: false, message: "" },
+          }));
+        }
+        break;
     }
-
-    return "";
   };
 
-  // Password requirements
-  const hasRequiredLength = passwordData.newPassword.length >= 8;
-  const passwordsMatch = passwordData.newPassword === passwordData.confirmPassword;
+  // Run validation on all fields and return if form is valid
+  const validateFields = (): boolean => {
+    // Validate each field
+    const fieldsToValidate = Object.keys(formData) as (keyof FormValidationErrors)[];
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-
-    setPasswordData({
-      ...passwordData,
-      [name]: value,
+    fieldsToValidate.forEach((field) => {
+      validateField(field, formData[field]);
     });
 
-    // Clear errors when user types
-    if (errors[name as keyof typeof errors]) {
-      setErrors({
-        ...errors,
-        [name]: false,
-        passwordMatch: name === 'confirmPassword' ?
-          passwordData.newPassword === value :
-          passwordsMatch
-      });
-    }
+    // Check if form is valid based on current values
+    const passwordValid = validatePassword(formData.newPassword);
+    const confirmPasswordValid = Boolean(formData.confirmPassword) &&
+      formData.confirmPassword === formData.newPassword;
 
-    // Clear any existing messages when user starts typing
-    if (message) {
-      setMessage("");
-      setMessageType("");
+    return passwordValid && confirmPasswordValid;
+  };
+
+  // Handle input blur
+  const handleBlur = (field: keyof FormTouchedFields): void => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+    validateField(field as keyof FormValidationErrors, formData[field]);
+
+    if (field === 'newPassword') {
+      setIsPasswordFocused(false);
     }
   };
 
-  const validateForm = (): boolean => {
-    const newErrors = {
-      newPassword: !validatePassword(passwordData.newPassword),
-      confirmPassword: !passwordData.confirmPassword,
-      passwordMatch: !passwordsMatch && passwordData.confirmPassword !== "",
-    };
+  // Handle input change
+  const handleChange = (
+    field: keyof ResetPasswordFormData,
+    value: string
+  ): void => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
 
-    setErrors(newErrors);
-    return (
-      !newErrors.newPassword && !newErrors.confirmPassword && passwordsMatch
-    );
+    // Clear any existing messages when user starts typing
+    clearMessage();
+
+    if (touched[field]) {
+      validateField(field as keyof FormValidationErrors, value);
+    }
+
+    // Also validate confirm password if new password changes and confirm password is touched
+    if (field === 'newPassword' && touched.confirmPassword) {
+      setTimeout(() => {
+        validateField('confirmPassword', formData.confirmPassword);
+      }, 0);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -137,13 +186,23 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
     setMessage("");
     setMessageType("");
 
-    if (!validateForm()) {
+    // Mark all fields as touched
+    const allTouched: FormTouchedFields = {
+      newPassword: true,
+      confirmPassword: true,
+    };
+    setTouched(allTouched);
+
+    // Validate all fields
+    const isValid = validateFields();
+
+    if (!isValid) {
       setMessage("Please correct the errors below and try again.");
       setMessageType('error');
       return;
     }
 
-    if (!userEmail) {
+    if (!email) {
       setMessage("Email address is missing. Please try requesting a new password reset link.");
       setMessageType('error');
       return;
@@ -159,15 +218,15 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
 
     try {
       const response = await resetPassword({
-        email: userEmail,
+        email: email,
         token: token,
-        new_password: passwordData.newPassword,
+        new_password: formData.newPassword,
       });
 
       if (response.status === 'success') {
         setMessage(response.message || "Password reset successfully! Redirecting to sign in...");
         setMessageType('success');
-        setPasswordData({ newPassword: "", confirmPassword: "" });
+        setFormData({ newPassword: "", confirmPassword: "" });
 
         // Close the reset password modal and open sign in modal after a short delay
         setTimeout(() => {
@@ -186,7 +245,6 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
         setMessageType('error');
       }
     } catch (error) {
-
       let errorMessage = "Failed to reset password. Please try again.";
 
       if (error instanceof Error) {
@@ -256,80 +314,83 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
 
       <form onSubmit={handleSubmit}>
         {/* New Password Field */}
-        <div className="mb-4">
+        <div className="mb-6">
           <div className="relative">
-            <input
+            <CustomInput
+              label="New Password"
+              id="newPassword"
               type={showNewPassword ? "text" : "password"}
-              placeholder="New password"
-              name="newPassword"
-              value={passwordData.newPassword}
-              onChange={handleChange}
-              className={`w-full rounded-md border ${errors.newPassword ? "border-red-500" : "border-dark_border border-opacity-60"
-                } bg-transparent px-5 py-3 pr-12 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
+              placeholder="Enter new password"
+              required
+              value={formData.newPassword}
+              onChange={(value) => handleChange("newPassword", value)}
+              onBlur={() => handleBlur("newPassword")}
+              error={touched.newPassword && errors.newPassword.error}
+              helperText={touched.newPassword ? errors.newPassword.message : ""}
+              maxLength={128}
             />
             <button
               type="button"
               onClick={() => setShowNewPassword(!showNewPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none focus:text-gray-700 transition-colors"
+              className={`absolute right-3 transition-colors focus:outline-none
+                ${touched.newPassword && errors.newPassword.error
+                  ? "top-4 text-gray-500 hover:text-gray-700 focus:text-gray-700"
+                  : "top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:text-gray-700"
+                }`}
               aria-label={showNewPassword ? "Hide password" : "Show password"}
+              tabIndex={-1}
             >
               {showNewPassword ? (
-                // Eye Slash Icon (hide password)
                 <EyeOff size={20} />
               ) : (
-                // Eye Icon (show password)
                 <Eye size={20} />
               )}
             </button>
           </div>
-          {errors.newPassword && (
-            <p className="mt-1 text-sm text-red-500 text-left">
-              {getPasswordErrorMessage()}
-            </p>
+
+          {/* Password Requirements - Only show when focused or has content */}
+          {(isPasswordFocused || formData.newPassword) && (
+            <div className="flex flex-col w-full lg:max-w-sm mt-2">
+              <div className="space-y-3">
+              </div>
+            </div>
           )}
-          {/* Password requirements hint */}
-          <p className="text-gray-500 text-xs mt-1">
-            Password must be 8+ characters with uppercase, lowercase, special character (e.g. !@#$%), and number
-          </p>
         </div>
 
         {/* Confirm Password Field */}
         <div className="mb-6">
           <div className="relative">
-            <input
+            <CustomInput
+              label="Confirm Password"
+              id="confirmPassword"
               type={showConfirmPassword ? "text" : "password"}
-              placeholder="Confirm password"
-              name="confirmPassword"
-              value={passwordData.confirmPassword}
-              onChange={handleChange}
-              className={`w-full rounded-md border ${errors.confirmPassword || errors.passwordMatch ? "border-red-500" : "border-dark_border border-opacity-60"
-                } bg-transparent px-5 py-3 pr-12 text-base text-dark outline-none transition placeholder:text-grey focus:border-primary focus-visible:shadow-none text-mid dark:focus:border-primary`}
+              placeholder="Confirm new password"
+              required
+              value={formData.confirmPassword}
+              onChange={(value) => handleChange("confirmPassword", value)}
+              onBlur={() => handleBlur("confirmPassword")}
+              error={touched.confirmPassword && errors.confirmPassword.error}
+              helperText={touched.confirmPassword ? errors.confirmPassword.message : ""}
+              maxLength={128}
             />
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none focus:text-gray-700 transition-colors"
+              className={`absolute right-3 transition-colors focus:outline-none
+                ${touched.confirmPassword && errors.confirmPassword.error
+                  ? "top-4 text-gray-500 hover:text-gray-700 focus:text-gray-700"
+                  : "top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:text-gray-700"
+                }`}
               aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+              tabIndex={-1}
             >
               {showConfirmPassword ? (
-                // Eye Slash Icon (hide password)
                 <EyeOff size={20} />
               ) : (
-                // Eye Icon (show password)
                 <Eye size={20} />
               )}
             </button>
           </div>
-          {errors.confirmPassword && (
-            <p className="mt-1 text-sm text-red-500 text-left">
-              Please confirm your password
-            </p>
-          )}
-          {errors.passwordMatch && (
-            <p className="mt-1 text-sm text-red-500 text-left">
-              Passwords do not match
-            </p>
-          )}
         </div>
 
         <div className="mb-5">

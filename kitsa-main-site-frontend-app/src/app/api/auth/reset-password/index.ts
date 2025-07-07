@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
+import { AxiosError } from "axios";
 import { ResetPasswordData, ResetPasswordResponse } from "@/types/auth";
 
 // POST Reset Password - Reset user's password with token
@@ -17,8 +18,6 @@ const ResetPasswordSchema = Yup.object().shape({
 export const resetPassword = async (data: ResetPasswordData): Promise<ResetPasswordResponse> => {
   try {
     await ResetPasswordSchema.validate(data);
-
-    console.log("Resetting password for:", data.email);
 
     const response = await apiClient.post("/auth/reset-password", {
       email: data.email,
@@ -40,10 +39,10 @@ export const resetPassword = async (data: ResetPasswordData): Promise<ResetPassw
   } catch (error) {
     console.error("Error during password reset:", error);
 
-    if (error instanceof Error) {
-      throw error;
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid registration data");
     } else {
-      throw new Error("An unexpected error occurred during password reset");
+      throw new Error("An unexpected error occurred during registration");
     }
   }
 };

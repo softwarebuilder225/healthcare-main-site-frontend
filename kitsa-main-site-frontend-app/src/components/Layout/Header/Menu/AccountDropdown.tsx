@@ -178,7 +178,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                     {/* Organization Menu Items */}
                     <div className="mb-2 px-1">
                       <Link
-                        href="/settings/user-organizations"
+                        href="/settings/organization-management"
                         className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
                         role="menuitem"
                         onClick={() => setAccountNavbarOpen(false)}
@@ -187,7 +187,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                       </Link>
 
                       <Link
-                        href="/settings/organization-users"
+                        href="/settings/users-management"
                         className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
                         role="menuitem"
                         onClick={() => setAccountNavbarOpen(false)}
@@ -234,12 +234,12 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                 {/* User Menu Items */}
                 <div className="pb-3 px-1">
                   <Link
-                    href="/settings/user-settings"
+                    href="/settings/user-profile"
                     className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
                     role="menuitem"
                     onClick={() => setAccountNavbarOpen(false)}
                   >
-                    User Settings
+                    User Profile
                   </Link>
                   <Link
                     href="#"

@@ -50,10 +50,10 @@ export const mobileAuthMenu: HeaderItem[] = [
     ],
   },
   {
-    label: "User Settings",
-    href: "/settings/user-settings",
-    id: "user-settings",
-    path: "/settings/user-settings",
+    label: "User Profile",
+    href: "/settings/user-profile",
+    id: "user-profile",
+    path: "/settings/user-profile",
   },
 ];
 
@@ -93,6 +93,9 @@ export const desktopMenu: HeaderItem[] = [
     href: "#",
     id: "kitsa-admin",
     path: "#",
-    submenu: [{ label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" }],
+    submenu: [
+      { label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" },
+      { label: "Manage Users", href: "/kitsa-admin/manage-users" }
+    ],
   },
 ];

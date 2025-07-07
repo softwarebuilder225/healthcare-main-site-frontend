@@ -7,15 +7,25 @@ import * as Yup from "yup";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import Spin from "@/components/ui/Spin";
 import { AdminAddUserForm } from "@/types/org";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
+
+// Email validation function
+const validateEmail = (email: string): boolean => {
+  if (!email.trim()) return false;
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  return emailRegex.test(email) && email.length <= 254;
+};
 
 // Validation schema
 const addUserSchema = Yup.object({
   email: Yup.string()
     .required("Email address is required")
-    .email("Must be a valid email address")
+    .test('email-format', 'Must be a valid email address', function (value) {
+      if (!value) return false; // Required field, so don't allow empty
+      return validateEmail(value);
+    })
     .trim(),
   role: Yup.string()
     .required("User role is required")
@@ -37,10 +47,8 @@ export default function AddUserModal({
   onSave: (data: AdminAddUserForm) => Promise<void>;
 }) {
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<{
-    type: 'success' | 'error' | 'info';
-    text: string;
-  } | null>(null);
+  const [message, setMessage] = useState<string>("");
+  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
 
   // react-hook-form setup
   const {
@@ -65,8 +73,14 @@ export default function AddUserModal({
   // Clear messages when user interacts with forms
   const clearMessage = () => {
     if (message) {
-      setMessage(null);
+      setMessage("");
+      setMessageType("");
     }
+  };
+
+  // Handle input changes to clear messages
+  const handleInputChange = () => {
+    clearMessage(); // Clear any existing messages when user starts typing
   };
 
   // Reset form when modal opens
@@ -76,24 +90,16 @@ export default function AddUserModal({
         email: "",
         role: "member"
       });
-      setMessage(null);
+      clearMessage();
       clearErrors();
     }
   }, [isOpen, reset, clearErrors]);
 
-  // Auto-dismiss success messages
-  useEffect(() => {
-    if (message?.type === 'success') {
-      const timer = setTimeout(() => {
-        setMessage(null);
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [message]);
-
   const onSubmit = async (data: AddUserFormValues) => {
+    // Clear any existing messages
+    setMessage("");
+    setMessageType("");
     setLoading(true);
-    setMessage(null);
 
     try {
       // Convert form data to the expected format
@@ -104,19 +110,18 @@ export default function AddUserModal({
 
       await onSave(formData);
 
-      setMessage({
-        type: 'success',
-        text: 'User added to organization successfully!'
-      });
+      setMessage('User added to organization successfully!');
+      setMessageType('success');
 
-      // Close modal after a brief delay to show success message
+      // Clear success message after 3 seconds and close modal
       setTimeout(() => {
+        clearMessage();
         handleClose();
-      }, 1500);
+      }, 3000);
     } catch (error: any) {
       console.error('Error adding user to organization:', error);
 
-      let errorMessage = 'Failed to add user to organization';
+      let errorMessage = 'Failed to add user to organization. Please try again.';
 
       if (error?.message) {
         if (error.message.toLowerCase().includes('not found')) {
@@ -127,15 +132,15 @@ export default function AddUserModal({
           errorMessage = 'You don\'t have permission to add users to this organization.';
         } else if (error.message.toLowerCase().includes('network')) {
           errorMessage = 'Network error. Please check your connection and try again.';
+        } else if (error.message.toLowerCase().includes('validation')) {
+          errorMessage = 'Please check your information and try again.';
         } else {
           errorMessage = error.message;
         }
       }
 
-      setMessage({
-        type: 'error',
-        text: errorMessage
-      });
+      setMessage(errorMessage);
+      setMessageType('error');
     } finally {
       setLoading(false);
     }
@@ -146,9 +151,37 @@ export default function AddUserModal({
       email: "",
       role: "member"
     });
-    setMessage(null);
+    clearMessage();
     clearErrors();
     onClose();
+  };
+
+  // Render message
+  const renderMessage = () => {
+    if (!message) return null;
+
+    const messageClasses = {
+      success: "bg-green-50 border-green-200 text-green-800",
+      error: "bg-red-50 border-red-200 text-red-800",
+      info: "bg-blue-50 border-blue-200 text-blue-800",
+      "": "" // Add empty string case
+    };
+
+    return (
+      <div className={`mb-4 sm:mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]} relative`}>
+        <div className="pr-8">
+          {message}
+        </div>
+        <button
+          type="button"
+          onClick={clearMessage}
+          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
+          aria-label="Close message"
+        >
+          <CloseOutlined className="text-sm" />
+        </button>
+      </div>
+    );
   };
 
   if (!isOpen) return null;
@@ -171,13 +204,7 @@ export default function AddUserModal({
         {/* Modal Content */}
         <div className="p-6">
           {/* Message display */}
-          {message && (
-            <InlineMessage
-              type={message.type}
-              message={message.text}
-              onClose={() => setMessage(null)}
-            />
-          )}
+          {renderMessage()}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <MainCard className="p-4" border={true}>
@@ -193,7 +220,7 @@ export default function AddUserModal({
                   helperText={errors.email?.message}
                   {...register("email")}
                   onChange={(e) => {
-                    clearMessage();
+                    handleInputChange();
                     register("email").onChange(e);
                   }}
                 />
@@ -208,7 +235,7 @@ export default function AddUserModal({
                     disabled={loading}
                     {...register("role")}
                     onChange={(e) => {
-                      clearMessage();
+                      handleInputChange();
                       register("role").onChange(e);
                     }}
                   >
@@ -241,11 +268,16 @@ export default function AddUserModal({
             disabled={loading}
           />
           <Button
-            title={loading ? "Adding User..." : "Add User"}
+            title="Add User"
             variant="secondary"
             size="large"
             onClick={handleSubmit(onSubmit)}
             disabled={loading || !emailValue?.trim() || !isValid}
+            endIcon={
+              loading ? (
+                <Spin size="small" color="white" />
+              ) : undefined
+            }
           />
         </div>
       </div>

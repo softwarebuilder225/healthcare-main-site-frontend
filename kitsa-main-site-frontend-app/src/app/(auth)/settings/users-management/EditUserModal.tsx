@@ -12,7 +12,6 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
 import { UpdateOrgUserData, AdminUpdateUserForm } from "@/types/org";
 import { getOrgUserProfile } from "@/app/api/org";
@@ -104,30 +103,12 @@ export default function EditUserModal({
 }) {
   const [fetchLoading, setFetchLoading] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<{
-    type: 'success' | 'error' | 'info';
-    text: string;
-  } | null>(null);
+  const [message, setMessage] = useState<string>("");
+  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
 
   const currentYear = new Date().getFullYear();
   const minDate = "1900-01-01";
   const maxDate = `${currentYear}-12-31`;
-
-  // Get country options and conversion functions
-  const countryOptions = useMemo(() => {
-    return countryList().getData().map(country => ({
-      value: countries.alpha2ToAlpha3(country.value), // Convert to 3-letter code
-      label: country.label,
-      alpha2: country.value
-    }));
-  }, []);
-
-  // Helper function to get country name from 3-letter code
-  const getCountryName = (countryCode: string | null | undefined): string => {
-    if (!countryCode) return "";
-    const country = countryOptions.find(option => option.value === countryCode);
-    return country ? country.label : countryCode;
-  };
 
   // react-hook-form setup
   const {
@@ -156,8 +137,14 @@ export default function EditUserModal({
   // Clear messages when user interacts with forms
   const clearMessage = () => {
     if (message) {
-      setMessage(null);
+      setMessage("");
+      setMessageType("");
     }
+  };
+
+  // Handle input changes to clear messages
+  const handleInputChange = () => {
+    clearMessage(); // Clear any existing messages when user starts typing
   };
 
   // Fetch user data when modal opens
@@ -165,7 +152,7 @@ export default function EditUserModal({
     const fetchUser = async () => {
       if (isOpen && user) {
         setFetchLoading(true);
-        setMessage(null);
+        clearMessage();
         clearErrors();
         try {
           const responseData = await getOrgUserProfile(user.user_id.toString());
@@ -183,10 +170,23 @@ export default function EditUserModal({
           });
         } catch (error: any) {
           console.error("Error fetching user:", error);
-          setMessage({
-            type: 'error',
-            text: error?.message || 'Failed to load user data'
-          });
+
+          let errorMessage = "Failed to load user data. Please try again.";
+
+          if (error?.message) {
+            if (error.message.toLowerCase().includes('network')) {
+              errorMessage = "Network error. Please check your connection and try again.";
+            } else if (error.message.toLowerCase().includes('permission')) {
+              errorMessage = "You don't have permission to view this user's profile.";
+            } else if (error.message.toLowerCase().includes('not found')) {
+              errorMessage = "User not found. The user may have been deleted or you may not have access.";
+            } else {
+              errorMessage = error.message;
+            }
+          }
+
+          setMessage(errorMessage);
+          setMessageType('error');
         } finally {
           setFetchLoading(false);
         }
@@ -196,21 +196,13 @@ export default function EditUserModal({
     fetchUser();
   }, [isOpen, user, reset, clearErrors]);
 
-  // Auto-dismiss success messages
-  useEffect(() => {
-    if (message?.type === 'success') {
-      const timer = setTimeout(() => {
-        setMessage(null);
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [message]);
-
   const onSubmit = async (data: UserProfileFormValues) => {
     if (!user) return;
 
+    // Clear any existing messages
+    setMessage("");
+    setMessageType("");
     setLoading(true);
-    setMessage(null);
 
     try {
       // Convert form data to the expected format, filtering out empty values
@@ -223,30 +215,72 @@ export default function EditUserModal({
 
       await onSave(cleanedData, user.user_id);
 
-      setMessage({
-        type: 'success',
-        text: 'User profile updated successfully!'
-      });
+      setMessage('User profile updated successfully!');
+      setMessageType('success');
 
-      // Close modal after a brief delay to show success message
+      // Clear success message after 3 seconds and close modal
       setTimeout(() => {
+        clearMessage();
         onClose();
-      }, 1500);
+      }, 3000);
     } catch (error: any) {
       console.error("Error saving user:", error);
-      setMessage({
-        type: 'error',
-        text: error?.message || 'Failed to update user profile'
-      });
+
+      let errorMessage = "Failed to update user profile. Please try again.";
+
+      if (error?.message) {
+        if (error.message.toLowerCase().includes('network')) {
+          errorMessage = "Network error. Please check your connection and try again.";
+        } else if (error.message.toLowerCase().includes('validation')) {
+          errorMessage = "Please check the user information and try again.";
+        } else if (error.message.toLowerCase().includes('permission')) {
+          errorMessage = "You don't have permission to update this user's profile.";
+        } else if (error.message.toLowerCase().includes('not found')) {
+          errorMessage = "User not found. The user may have been deleted.";
+        } else {
+          errorMessage = error.message;
+        }
+      }
+
+      setMessage(errorMessage);
+      setMessageType('error');
     } finally {
       setLoading(false);
     }
   };
 
   const handleClose = () => {
-    setMessage(null);
+    clearMessage();
     clearErrors();
     onClose();
+  };
+
+  // Render message
+  const renderMessage = () => {
+    if (!message) return null;
+
+    const messageClasses = {
+      success: "bg-green-50 border-green-200 text-green-800",
+      error: "bg-red-50 border-red-200 text-red-800",
+      info: "bg-blue-50 border-blue-200 text-blue-800",
+      "": "" // Add empty string case
+    };
+
+    return (
+      <div className={`mb-4 sm:mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]} relative`}>
+        <div className="pr-8">
+          {message}
+        </div>
+        <button
+          type="button"
+          onClick={clearMessage}
+          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
+          aria-label="Close message"
+        >
+          <CloseOutlined className="text-sm" />
+        </button>
+      </div>
+    );
   };
 
   if (!isOpen) return null;
@@ -260,7 +294,7 @@ export default function EditUserModal({
           <button
             onClick={handleClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
+            disabled={loading || fetchLoading}
           >
             <CloseOutlined className="text-lg" />
           </button>
@@ -269,17 +303,14 @@ export default function EditUserModal({
         {/* Modal Content */}
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
           {/* Message display */}
-          {message && (
-            <InlineMessage
-              type={message.type}
-              message={message.text}
-              onClose={() => setMessage(null)}
-            />
-          )}
+          {renderMessage()}
 
           {fetchLoading ? (
-            <div className="text-center py-8">
-              <Spin size="medium" color="#1677ff" />
+            <div className="flex justify-center items-center py-12">
+              <div className="text-center">
+                <Spin size="large" />
+                <p className="mt-4 text-gray-600">Loading user profile...</p>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -290,14 +321,17 @@ export default function EditUserModal({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <TextField
                     label="Full Name"
+                    required
                     fullWidth
+                    minLength={2}
+                    maxLength={50}
                     placeholder="Enter user's full name"
                     disabled={loading}
                     error={!!errors.name}
                     helperText={errors.name?.message}
                     {...register("name")}
                     onChange={(e) => {
-                      clearMessage();
+                      handleInputChange();
                       register("name").onChange(e);
                     }}
                   />
@@ -305,6 +339,7 @@ export default function EditUserModal({
                   <TextField
                     label="Date of Birth"
                     type="date"
+                    required
                     fullWidth
                     disabled={loading}
                     error={!!errors.date_of_birth}
@@ -313,7 +348,7 @@ export default function EditUserModal({
                     max={maxDate}
                     {...register("date_of_birth")}
                     onChange={(e) => {
-                      clearMessage();
+                      handleInputChange();
                       register("date_of_birth").onChange(e);
                     }}
                   />
@@ -321,13 +356,14 @@ export default function EditUserModal({
                   <TextField
                     label="Company Name"
                     fullWidth
+                    maxLength={150}
                     placeholder="User's company or organization"
                     disabled={loading}
                     error={!!errors.company_name}
                     helperText={errors.company_name?.message}
                     {...register("company_name")}
                     onChange={(e) => {
-                      clearMessage();
+                      handleInputChange();
                       register("company_name").onChange(e);
                     }}
                   />
@@ -336,13 +372,14 @@ export default function EditUserModal({
                     label="Primary Phone"
                     type="tel"
                     fullWidth
+                    maxLength={150}
                     placeholder="Primary contact phone number"
                     disabled={loading}
                     error={!!errors.phone_primary}
                     helperText={errors.phone_primary?.message}
                     {...register("phone_primary")}
                     onChange={(e) => {
-                      clearMessage();
+                      handleInputChange();
                       register("phone_primary").onChange(e);
                     }}
                   />
@@ -358,13 +395,14 @@ export default function EditUserModal({
                     <TextField
                       label="Address Line 1"
                       fullWidth
+                      maxLength={150}
                       placeholder="Street address, P.O. box, company name"
                       disabled={loading}
                       error={!!errors.address_line1}
                       helperText={errors.address_line1?.message}
                       {...register("address_line1")}
                       onChange={(e) => {
-                        clearMessage();
+                        handleInputChange();
                         register("address_line1").onChange(e);
                       }}
                     />
@@ -374,13 +412,14 @@ export default function EditUserModal({
                     <TextField
                       label="Address Line 2"
                       fullWidth
+                      maxLength={150}
                       placeholder="Apartment, suite, unit, building, floor, etc."
                       disabled={loading}
                       error={!!errors.address_line2}
                       helperText={errors.address_line2?.message}
                       {...register("address_line2")}
                       onChange={(e) => {
-                        clearMessage();
+                        handleInputChange();
                         register("address_line2").onChange(e);
                       }}
                     />
@@ -389,13 +428,14 @@ export default function EditUserModal({
                   <TextField
                     label="City"
                     fullWidth
+                    maxLength={50}
                     placeholder="City"
                     disabled={loading}
                     error={!!errors.city}
                     helperText={errors.city?.message}
                     {...register("city")}
                     onChange={(e) => {
-                      clearMessage();
+                      handleInputChange();
                       register("city").onChange(e);
                     }}
                   />
@@ -403,13 +443,14 @@ export default function EditUserModal({
                   <TextField
                     label="State/Province"
                     fullWidth
+                    maxLength={50}
                     placeholder="State or Province"
                     disabled={loading}
                     error={!!errors.state}
                     helperText={errors.state?.message}
                     {...register("state")}
                     onChange={(e) => {
-                      clearMessage();
+                      handleInputChange();
                       register("state").onChange(e);
                     }}
                   />
@@ -417,13 +458,14 @@ export default function EditUserModal({
                   <TextField
                     label="Postal Code"
                     fullWidth
+                    maxLength={50}
                     placeholder="ZIP or Postal Code"
                     disabled={loading}
                     error={!!errors.postal_code}
                     helperText={errors.postal_code?.message}
                     {...register("postal_code")}
                     onChange={(e) => {
-                      clearMessage();
+                      handleInputChange();
                       register("postal_code").onChange(e);
                     }}
                   />
@@ -434,9 +476,10 @@ export default function EditUserModal({
                     render={({ field: { onChange, value }, fieldState: { error } }) => (
                       <CountrySelect
                         label="Country"
+                        required
                         value={value || ""}
                         onChange={(selectedValue) => {
-                          clearMessage();
+                          handleInputChange();
                           onChange(selectedValue);
                         }}
                         error={!!error}
@@ -458,14 +501,19 @@ export default function EditUserModal({
             variant="tertiary"
             size="large"
             onClick={handleClose}
-            disabled={loading}
+            disabled={loading || fetchLoading}
           />
           <Button
-            title={loading ? "Saving..." : "Save Changes"}
+            title="Save Changes"
             variant="secondary"
             size="large"
             onClick={handleSubmit(onSubmit)}
-            disabled={loading || fetchLoading}
+            disabled={loading || fetchLoading || !isDirty}
+            endIcon={
+              loading ? (
+                <Spin size="small" color="white" />
+              ) : undefined
+            }
           />
         </div>
       </div>

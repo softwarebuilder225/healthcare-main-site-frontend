@@ -5,7 +5,7 @@ export interface RegisterData {
   name?: string;
   email: string;
   password: string;
-  userType?: "patient" | "site-staff" | "sponsor-cro";
+  userType?: "patient" | "sponsor" | "sponsor-admin";
   firstName?: string;
   lastName?: string;
 }

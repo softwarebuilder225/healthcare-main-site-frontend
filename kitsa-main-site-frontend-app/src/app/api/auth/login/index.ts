@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
+import { AxiosError } from "axios";
 import { LoginData, LoginResponse } from "@/types/auth";
 
 // POST Login - Authenticate user
@@ -39,10 +40,10 @@ export const login = async (data: LoginData): Promise<LoginResponse> => {
   } catch (error) {
     console.error("Error during login:", error);
 
-    if (error instanceof Error) {
-      throw error;
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid registration data");
     } else {
-      throw new Error("An unexpected error occurred during login");
+      throw new Error("An unexpected error occurred during registration");
     }
   }
 };

@@ -7,20 +7,20 @@ import { UserOutlined, TeamOutlined, SettingOutlined } from "@ant-design/icons";
 
 const tabs = [
   {
-    name: "User Settings",
-    href: "/settings/user-settings",
+    name: "User Profile",
+    href: "/settings/user-profile",
     icon: <UserOutlined />,
     shortName: "User",
   },
   {
-    name: "User Organizations",
-    href: "/settings/user-organizations",
+    name: "Organization Management",
+    href: "/settings/organization-management",
     icon: <SettingOutlined />,
     shortName: "Organizations",
   },
   {
-    name: "Organization Users",
-    href: "/settings/organization-users",
+    name: "Users Management",
+    href: "/settings/users-management",
     icon: <TeamOutlined />,
     shortName: "Users",
   },
@@ -41,9 +41,9 @@ export default function SettingsLayout({
   // Redirect if user doesn't have active organization but is on organization pages
   useEffect(() => {
     if (!activeOrganization) {
-      const organizationPaths = ["/settings/user-organizations", "/settings/organization-users"];
+      const organizationPaths = ["/settings/organization-management", "/settings/users-management"];
       if (organizationPaths.includes(pathname)) {
-        router.push("/settings/user-settings");
+        router.push("/settings/user-profile");
       }
     }
   }, [activeOrganization, pathname, router]);

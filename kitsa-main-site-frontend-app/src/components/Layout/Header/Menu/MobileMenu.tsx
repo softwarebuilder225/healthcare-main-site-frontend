@@ -160,7 +160,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                   {/* Quick Actions */}
                   <div className="space-y-1">
                     <Link
-                      href="/settings/user-organizations"
+                      href="/settings/organization-management"
                       className="flex font-semibold items-center w-full p-3 text-sm text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
                       onClick={closeMenu}
                     >
