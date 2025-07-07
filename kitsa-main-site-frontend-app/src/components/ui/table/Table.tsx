@@ -694,12 +694,18 @@ export default function Table<T extends object>({
                 variant="tertiary"
                 title={"Filters"}
                 onClick={() => setDrawerOpen((prev) => !prev)}
-                className="h-[40px] rounded-[48px] px-[10px] font-normal"
+                className="h-[40px] rounded-[48px] px-[20px] font-normal"
                 startIcon={
                   drawerOpen ? (
-                    <MenuOutlined style={{ color: "#FF5722", fontSize: 20 }} />
+                    <MenuOutlined
+                      style={{
+                        color: "#FF5722",
+                        width: "10px",
+                        height: "15px",
+                      }}
+                    />
                   ) : (
-                    <MenuOutlined style={{ fontSize: 20 }} />
+                    <MenuOutlined style={{ width: "10px", height: "15px" }} />
                   )
                 }
               />
