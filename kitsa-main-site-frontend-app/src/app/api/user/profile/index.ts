@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
+import { AxiosError } from "axios";
 import { GetUserData, UpdateUserData } from "@/types/user";
 
 const GetUserDataSchema = Yup.object().shape({
@@ -9,17 +10,17 @@ const GetUserDataSchema = Yup.object().shape({
 const UpdateUserDataSchema = Yup.object().shape({
   user_id: Yup.string().required(),
   email: Yup.string().required(),
-  name: Yup.string().required(),
+  name: Yup.string().required("Name is required"),
   company_name: Yup.string().optional(),
   date_of_birth: Yup.string()
     .optional(),
-  phone_primary: Yup.string(),
+  phone_primary: Yup.string().required("Primary phone number is required"),
   address_line1: Yup.string(),
   address_line2: Yup.string(),
   city: Yup.string(),
   state: Yup.string(),
   postal_code: Yup.string(),
-  country: Yup.string(),
+  country: Yup.string().required("Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)"),
 });
 
 export const getUserProfile = async (data: GetUserData) => {
@@ -62,10 +63,10 @@ export const updateUserProfile = async (data: UpdateUserData) => {
       throw new Error(response.data.exception || "Failed to update user");
     }
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid registration data");
     } else {
-      throw new Error("An unexpected error occurred while updating user");
+      throw new Error("An unexpected error occurred during registration");
     }
   }
 };

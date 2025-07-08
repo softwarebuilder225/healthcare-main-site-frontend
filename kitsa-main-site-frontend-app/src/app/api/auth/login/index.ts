@@ -38,8 +38,6 @@ export const login = async (data: LoginData): Promise<LoginResponse> => {
       throw new Error(response.data.message || "Login failed");
     }
   } catch (error) {
-    console.error("Error during login:", error);
-
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(error.response?.data?.details.detail || "Invalid registration data");
     } else {

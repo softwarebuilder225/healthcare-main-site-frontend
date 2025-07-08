@@ -47,7 +47,7 @@ export default function SettingsLayout({
       <div className="py-2 md:py-4 px-4 md:px-6">
         <div className="mb-2 md:mb-4">
           <h1 className="text-xl md:text-2xl lg:text-3xl font-semibold">
-            Settings
+            Kitsa Admin
           </h1>
           <p className="text-sm md:text-base text-gray-500">
             Manage your organization preferences

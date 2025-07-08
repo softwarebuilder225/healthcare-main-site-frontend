@@ -16,6 +16,7 @@ interface CountrySelectProps {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
+  openDirection?: "bottom" | "top" | "auto"; // New prop for controlling dropdown direction
   [key: string]: any;
 }
 
@@ -28,6 +29,7 @@ export const CountrySelect = ({
   value,
   onChange,
   disabled = false,
+  openDirection = "bottom", // Default to opening down
   ...props
 }: CountrySelectProps) => {
   // Get country options and convert to 3-letter codes
@@ -69,6 +71,7 @@ export const CountrySelect = ({
         isSearchable={true}
         isClearable={true}
         menuPortalTarget={document.body}
+        menuPlacement={openDirection} // Control dropdown direction
         styles={{
           control: (base, state) => ({
             ...base,
