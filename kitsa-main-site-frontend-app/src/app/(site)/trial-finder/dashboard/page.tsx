@@ -533,9 +533,7 @@ export default function TrialFinderDashboardPage() {
             case "country":
               return {
                 ...f,
-                options: convertSingleOptions(
-                  responseData?.data?.countries || []
-                ),
+                options: convertSingleOptions(responseData?.countries || []),
               };
             case "study_start_date":
               return {
@@ -611,12 +609,11 @@ export default function TrialFinderDashboardPage() {
             gender: filters.find((f) => f.key === "gender")?.value || [],
             radius: filters.find((f) => f.key === "radius")?.value || "",
             zipcode: filters.find((f) => f.key === "zip_code")?.value || "",
-            // country:
-            //   filters
-            //     .filter((f) => f.key === "country")
-            //     .map((f) => f.value)[0]
-            //     ?.map((v: any) => v.value) || "",
-            country: "",
+            country:
+              filters
+                .filter((f) => f.key === "country")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
             ...ageParam,
           };
 
@@ -819,24 +816,12 @@ export default function TrialFinderDashboardPage() {
       phaseData,
       studyTypeData,
     });
-
-    console.log(
-      responseData.total_sponsors,
-      sponsorData,
-      phaseData,
-      studyTypeData
-    );
   };
 
   const handleRowSelectionChange = (
     newSelectedRows: Record<number, boolean>
   ) => {
     setSelectedRows(newSelectedRows);
-    console.log("Selected rows:", newSelectedRows);
-    console.log(
-      "Selected row data:",
-      Object.keys(newSelectedRows).map((idx) => data[parseInt(idx)])
-    );
   };
 
   const breadcrumbLinks = [
