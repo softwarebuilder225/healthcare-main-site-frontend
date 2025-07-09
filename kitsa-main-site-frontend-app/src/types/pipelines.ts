@@ -10,14 +10,14 @@ export interface ResourceOption {
 }
 
 export type PipelineStageDefinition = {
-  id: number;
-  pipeline_id: string;
+  id?: number;
+  pipeline_id?: string;
   stage_id: string;
   stage_name: string;
   display_order: number;
   stage_description: string;
   stage_run_config: Object;
-  details: Object;
+  details?: Object;
 };
 
 export type PipelineDefinition = {
@@ -38,9 +38,9 @@ export type PipelineStageDefinitionForm = {
   stage_run_config: object;
 };
 
-export type PipelineDefintionForm = {
+export type PipelineDefinitionForm = {
   pipeline_id: string;
   pipeline_name: string;
   resource_config: ResourceOption;
-  stages?: PipelineStageDefinitionForm[];
+  stages: PipelineStageDefinitionForm[];
 };

@@ -14,16 +14,18 @@ import en from "i18n-iso-countries/langs/en.json";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
-import Table from "@/components/ui/table/Table";
 import TextField from "@/components/ui/TextField";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { useAuth } from "@/components/Contexts/AuthContext";
 import {
   PipelineDefinition,
-  PipelineDefintionForm,
+  PipelineDefinitionForm,
   PipelineStageDefinition,
+  PipelineStageDefinitionForm,
 } from "@/types/pipelines";
 import FargateResourceSelector from "@/components/ui/FargateResourceSelector";
+import DraggableStagesTable from "./StageTable";
+import StageModal from "./StageModal";
 
 // Initialize the countries library
 countries.registerLocale(en);
@@ -71,7 +73,7 @@ export default function PipelineDefinitionModal({
   isOpen: boolean;
   onClose: () => void;
   definition?: PipelineDefinition | null;
-  onSave: (data: PipelineDefintionForm) => Promise<void>;
+  onSave: (data: PipelineDefinitionForm) => Promise<void>;
   mode?: "add" | "edit";
 }) {
   const { user } = useAuth();
@@ -79,7 +81,9 @@ export default function PipelineDefinitionModal({
   const [loading, setLoading] = useState(false);
   const [selectedStage, setSelectedStage] =
     useState<PipelineStageDefinition | null>(null);
-  const [showEditStageModal, setShowEditStageModal] = useState(false);
+  const [showStageModal, setShowStageModal] = useState(false);
+  const [stageEditMode, setStageEditMode] = useState(false);
+  const [stages, setStages] = useState<PipelineStageDefinition[]>([]);
 
   // Message state
   const [message, setMessage] = useState<string>("");
@@ -146,17 +150,24 @@ export default function PipelineDefinitionModal({
     clearErrors();
   }, [definition, mode, user?.id, reset, clearErrors]);
 
+  useEffect(() => {
+    setStages(definition?.stages || []);
+  }, [definition]);
+
   const onSubmit = async (data: pipelineDefinitionFormValues) => {
     setLoading(true);
     clearMessage(); // Clear any existing messages
 
     try {
       // Convert form data to the expected format
-      const formData: PipelineDefintionForm = {
+      const formData: PipelineDefinitionForm = {
         pipeline_id: data.pipeline_id,
         pipeline_name: data.pipeline_name,
         resource_config: data.resource_config,
-        stages: data?.stages,
+        stages: stages.map((stage, idx) => ({
+          ...stage,
+          display_order: idx + 1,
+        })),
       };
 
       await onSave(formData);
@@ -228,6 +239,29 @@ export default function PipelineDefinitionModal({
     onClose();
   };
 
+  const onStageEditClick = (row: PipelineStageDefinition) => {
+    setSelectedStage(row);
+    setStageEditMode(true);
+    setShowStageModal(true);
+  };
+
+  const onStageRemoveClick = (row: PipelineStageDefinition) => {
+    setStages(stages.filter((stage) => stage.stage_id !== row.stage_id));
+  };
+
+  const onStageAddClick = () => {
+    setSelectedStage({
+      pipeline_id: definition ? definition.pipeline_id : "",
+      stage_id: "",
+      stage_name: "",
+      stage_description: "",
+      display_order: 1,
+      stage_run_config: {},
+    });
+    setStageEditMode(false);
+    setShowStageModal(true);
+  };
+
   // Render message
   const renderMessage = () => {
     if (!message) return null;
@@ -277,17 +311,18 @@ export default function PipelineDefinitionModal({
     {
       label: "Actions",
       accessor: "action",
-      renderCell: (row: PipelineDefinition) => (
+      sortable: false,
+      renderCell: (row: PipelineStageDefinition) => (
         <ActionCell
           buttons={[
             {
               icon: <EditOutlined className="text-blue-500" />,
-              onClick: () => {},
+              onClick: () => onStageEditClick(row),
               ariaLabel: "edit-pipeline-definition",
             },
             {
               icon: <DeleteOutlined className="text-red-500" />,
-              onClick: () => {},
+              onClick: () => onStageRemoveClick(row),
               ariaLabel: "delete-pipeline-definition",
             },
           ]}
@@ -295,6 +330,16 @@ export default function PipelineDefinitionModal({
       ),
     },
   ];
+
+  const stageModalSaveHandler = (data: PipelineStageDefinitionForm) => {
+    if (stageEditMode) {
+      setStages(
+        stages.map((stage) => (stage.stage_id == data.stage_id ? data : stage))
+      );
+    } else {
+      setStages([...stages, data]);
+    }
+  };
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -379,14 +424,22 @@ export default function PipelineDefinitionModal({
               </div>
             </MainCard>
           </form>
-          <MainCard className="p-6" border={true}>
+          <MainCard className="p-6 mt-3" border={true}>
             <div className="text-lg font-semibold mb-6">Stage definitions</div>
 
             <div>
-              <Table
-                columns={stageColumns}
-                filters={[]}
-                data={definition?.stages}
+              <DraggableStagesTable
+                stages={stages}
+                onReorder={setStages}
+                onEdit={onStageEditClick}
+                onRemove={onStageRemoveClick}
+              />
+              <Button
+                startIcon={<PlusOutlined />}
+                title="Add New Stage"
+                variant="primary"
+                onClick={onStageAddClick}
+                className="mt-4 ml-3"
               />
             </div>
           </MainCard>
@@ -410,6 +463,16 @@ export default function PipelineDefinitionModal({
           />
         </div>
       </div>
+      <StageModal
+        definition={selectedStage}
+        mode={stageEditMode ? "edit" : "add"}
+        isOpen={showStageModal}
+        onClose={() => setShowStageModal(false)}
+        onSave={(data: PipelineStageDefinitionForm) => {
+          stageModalSaveHandler(data);
+        }}
+        existingStages={stages}
+      />
     </div>
   );
 }
