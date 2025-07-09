@@ -2,7 +2,7 @@ import * as Yup from "yup";
 import apiClient from "../../client";
 import {
   PipelineDefintionDashboard,
-  PipelineDefintionForm,
+  PipelineDefinitionForm,
 } from "@/types/pipelines";
 
 const pipelineDefinitionDashboardSchema = Yup.object().shape({
@@ -55,13 +55,16 @@ export const filterPipelineDefinitions = async (
   }
 };
 
-export const createPipelineDefinition = async (data: PipelineDefintionForm) => {
+export const createPipelineDefinition = async (
+  data: PipelineDefinitionForm
+) => {
   try {
     await pipelineDefinitionUpdateSchema.validate(data);
     const response = await apiClient.post(`/pipelines/definitions`, {
       pipeline_id: data.pipeline_id,
       pipeline_name: data.pipeline_name,
       resource_config: data.resource_config,
+      stages: data.stages,
     });
 
     if (response.status === 200) {
@@ -106,7 +109,9 @@ export const retrievePipelineDefinition = async (pipeline_id: string) => {
   }
 };
 
-export const updatePipelineDefinition = async (data: PipelineDefintionForm) => {
+export const updatePipelineDefinition = async (
+  data: PipelineDefinitionForm
+) => {
   try {
     await pipelineDefinitionUpdateSchema.validate(data);
     const response = await apiClient.put(
@@ -114,6 +119,7 @@ export const updatePipelineDefinition = async (data: PipelineDefintionForm) => {
       {
         pipeline_name: data.pipeline_name,
         resource_config: data.resource_config,
+        stages: data.stages,
       }
     );
 

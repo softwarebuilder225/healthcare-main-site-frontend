@@ -14,7 +14,7 @@ import {
 } from "@/app/api/pipelines/definitions";
 import {
   PipelineDefinition,
-  PipelineDefintionForm,
+  PipelineDefinitionForm,
   ResourceOption,
   PipelineStageDefinition,
 } from "@/types/pipelines";
@@ -151,7 +151,7 @@ export default function PipelineDefinitionsPage() {
     },
   ];
 
-  const onSave = async (data: PipelineDefintionForm) => {
+  const onSave = async (data: PipelineDefinitionForm) => {
     setLoading(true);
 
     if (editMode) {
