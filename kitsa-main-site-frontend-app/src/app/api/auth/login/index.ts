@@ -39,9 +39,9 @@ export const login = async (data: LoginData): Promise<LoginResponse> => {
     }
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(error.response?.data?.details.detail || "Invalid registration data");
+      throw new Error(error.response?.data?.details.detail || "Invalid Username or Password");
     } else {
-      throw new Error("An unexpected error occurred during registration");
+      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred during login");
     }
   }
 };

@@ -48,7 +48,7 @@ export const DeleteConfirmModal = ({
       <div className="bg-white rounded-lg max-w-md w-full overflow-hidden">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Delete User</h2>
+          <h2 className="text-xl font-semibold">Remove the user from Organization</h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -71,11 +71,11 @@ export const DeleteConfirmModal = ({
 
           <div className="text-center">
             <h3 className="text-lg font-medium text-gray-900 mb-2">
-              Are you sure you want to delete this user?
+              Are you sure you want to remove this user from the organization?
             </h3>
             <p className="text-sm text-gray-500 mb-4">
               You are about to delete <span className="font-semibold">"{userName}"</span>.
-              This action cannot be undone and will permanently remove the user from the system.
+              This action cannot be undone and will remove the user from the organization.
             </p>
             {loading && (
               <div className="text-sm text-blue-600 mb-4">

@@ -62,7 +62,6 @@ export const getUserActiveOrg = async (data: GetUserData) => {
 };
 
 export const updateUserActiveOrg = async (data: UpdateUserActiveOrgData) => {
-  console.log("Updating user active org with data:", data);
   try {
     // Validate the input data - expecting { org_id: number }
     await UpdateUserActiveOrgSchema.validate(data);
