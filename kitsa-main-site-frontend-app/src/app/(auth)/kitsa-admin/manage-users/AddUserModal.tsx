@@ -80,7 +80,7 @@ export default function AddUserModal({
   const [roles, setRoles] = useState(USER_ROLE_TYPES);
 
   useEffect(() => {
-    if (selectedOrg && selectedOrg === activeOrganization.org_uq_id) {
+    if (selectedOrg === 'kitsa') {
       // If the selected organization matches the active organization, fetch roles
       if (activeOrganization.role === 'superadmin') {
         setRoles(USER_ROLE_TYPES);
@@ -92,18 +92,20 @@ export default function AddUserModal({
         setRoles([]);
       }
     } else {
-      // If a different organization is selected, reset roles
-      setRoles([]);
+      setRoles(USER_ROLE_TYPES
+        .filter(role => role.value !== 'superadmin')
+      );
     }
   }, [selectedOrg]);
 
-  const fetchOrgRoleData = async () => {
+  const fetchOrgData = async () => {
     setFetchingOrgs(true);
     try {
       // Ensure all required parameters are valid
       const apiParams = {
         page: 0,
         limit: 100,
+        admin_only: true,
       };
       if (!activeOrganization?.org_uq_id) {
         throw new Error("Active organization ID is required");
@@ -147,7 +149,7 @@ export default function AddUserModal({
         email: "",
         role: "member"
       });
-      fetchOrgRoleData();
+      fetchOrgData();
       clearMessage();
       clearErrors();
     }

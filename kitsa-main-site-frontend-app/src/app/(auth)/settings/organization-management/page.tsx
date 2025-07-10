@@ -41,12 +41,9 @@ const MessageBanner = ({
 };
 
 export default function OrganizationManagementPage() {
-  // Message state for page-level notifications
   const activeOrganization = localStorage.getItem("active-org")
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
     : null;
-
-  console.log("Active Organization:", activeOrganization);
 
   const [pageMessage, setPageMessage] = useState<{
     type: 'success' | 'error' | 'info';
@@ -143,6 +140,20 @@ export default function OrganizationManagementPage() {
   };
 
   const [data, setData] = useState<OrganizationData[]>([]);
+
+  // Helper function to determine if editing should be disabled for an org
+  const isEditingDisabled = (row: OrganizationData) => {
+    if (!activeOrganization) return true;
+
+    if (activeOrganization.org_uq_id === 'kitsa') {
+      return !['admin', 'superadmin'].includes(activeOrganization.role);
+    } else {
+      // For other organizations, user can only edit within their own organization
+      // and only if they are admin or superadmin
+      return row.org_uq_id !== activeOrganization.org_uq_id ||
+        !['admin', 'superadmin'].includes(activeOrganization.role);
+    }
+  };
 
   // Updated columns to match the organization data structure
   const columns = [
@@ -256,7 +267,7 @@ export default function OrganizationManagementPage() {
               icon: <EditOutlined className="text-blue-500" />,
               onClick: () => handleEditOrganization(row.id),
               ariaLabel: "edit-organization",
-              disabled: row.org_type !== activeOrganization.org_type,
+              disabled: isEditingDisabled(row),
             },
           ]}
         />

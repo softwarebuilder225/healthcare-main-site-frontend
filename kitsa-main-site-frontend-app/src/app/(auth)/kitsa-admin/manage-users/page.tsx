@@ -48,8 +48,6 @@ export default function UserManagementPage() {
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
     : null;
 
-  console.log('^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^', activeOrganization)
-
   // Message state for page-level notifications
   const [pageMessage, setPageMessage] = useState<{
     type: 'success' | 'error' | 'info';
@@ -124,12 +122,8 @@ export default function UserManagementPage() {
   const isEditingDisabled = (row: OrgUserData) => {
     if (!activeOrganization) return true;
 
-    if (row.org_uq_id === 'kitsa') {
-      if (row.role === 'superadmin' && activeOrganization.role !== 'superadmin') {
-        return true
-      } else {
-        return false;
-      }
+    if (row.role === 'superadmin' && activeOrganization.role !== 'superadmin') {
+      return true
     } else {
       return false;
     }
@@ -148,7 +142,7 @@ export default function UserManagementPage() {
         return [];
       }
     } else {
-      return USER_ROLE_TYPES;
+      return USER_ROLE_TYPES.filter(role => role.value !== 'superadmin');
     }
   };
 
@@ -551,6 +545,7 @@ export default function UserManagementPage() {
         limit: pagination.pageSize,
         ...(activeOrganization?.role !== 'admin' && activeOrganization?.role !== 'superadmin' ? { org_uq_id: activeOrganization?.org_uq_id } : {}),
         ...cleanPayload,
+        kitsa_admin: true
       });
 
       const flattenedUsers = flattenUserData(responseData.data.organizations || []);

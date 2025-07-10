@@ -150,9 +150,7 @@ export default function UserManagementPage() {
       }
     } else {
       if (row.org_uq_id === activeOrganization.org_uq_id) {
-        if (activeOrganization.role === 'superadmin') {
-          return USER_ROLE_TYPES;
-        } else if (activeOrganization.role === 'admin') {
+        if (['admin', 'superadmin'].includes(activeOrganization.role)) {
           return USER_ROLE_TYPES.filter(role => role.value !== 'superadmin');
         } else {
           return [];

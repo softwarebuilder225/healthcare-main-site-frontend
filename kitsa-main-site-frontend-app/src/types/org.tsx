@@ -12,6 +12,7 @@ export interface GetOrgsData {
   org_uq_id?: string;
   name?: string;
   org_type?: string;
+  admin_only?: boolean;
 }
 
 export type OrganizationData = {

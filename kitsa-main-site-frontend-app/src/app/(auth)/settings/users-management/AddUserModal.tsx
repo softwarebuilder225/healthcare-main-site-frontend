@@ -81,21 +81,26 @@ export default function AddUserModal({
 
   useEffect(() => {
     if (activeOrganization?.org_uq_id === 'kitsa') {
-      if (activeOrganization.role === 'superadmin') {
-        setRoles(USER_ROLE_TYPES);
-      } else if (activeOrganization.role === 'admin') {
-        setRoles(USER_ROLE_TYPES
-          .filter(role => role.value !== 'superadmin')
-        );
-      } else {
-        setRoles([]);
-      }
-    } else {
-      if (selectedOrg && selectedOrg === activeOrganization.org_uq_id) {
-        // If the selected organization matches the active organization, fetch roles
+      if (selectedOrg && selectedOrg === 'kitsa') {
         if (activeOrganization.role === 'superadmin') {
           setRoles(USER_ROLE_TYPES);
         } else if (activeOrganization.role === 'admin') {
+          setRoles(USER_ROLE_TYPES
+            .filter(role => role.value !== 'superadmin')
+          );
+        } else {
+          setRoles([]);
+        }
+      } else {
+        setRoles(USER_ROLE_TYPES
+          .filter(role => role.value !== 'superadmin')
+        );
+      }
+
+    } else {
+      if (selectedOrg && selectedOrg === activeOrganization.org_uq_id) {
+        // If the selected organization matches the active organization, fetch roles
+        if (['admin', 'superadmin'].includes(activeOrganization.role)) {
           setRoles(USER_ROLE_TYPES
             .filter(role => role.value !== 'superadmin')
           );
@@ -109,13 +114,14 @@ export default function AddUserModal({
     }
   }, [selectedOrg, activeOrganization]);
 
-  const fetchOrgRoleData = async () => {
+  const fetchOrgData = async () => {
     setFetchingOrgs(true);
     try {
       // Ensure all required parameters are valid
       const apiParams = {
         page: 0,
         limit: 100,
+        admin_only: true,
       };
       if (!activeOrganization?.org_uq_id) {
         throw new Error("Active organization ID is required");
@@ -159,7 +165,7 @@ export default function AddUserModal({
         email: "",
         role: "member"
       });
-      fetchOrgRoleData();
+      fetchOrgData();
       clearMessage();
       clearErrors();
     }
