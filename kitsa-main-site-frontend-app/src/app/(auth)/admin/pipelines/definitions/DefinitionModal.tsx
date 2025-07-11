@@ -109,6 +109,7 @@ export default function PipelineDefinitionModal({
         memory: 2048,
       },
       stages: [],
+      parameters: [],
     },
   });
 
@@ -130,7 +131,8 @@ export default function PipelineDefinitionModal({
           cpu: 1024,
           memory: 2048,
         },
-        stages: [],
+        stages: definition.stages || [],
+        parameters: definition.parameters || [],
       });
     } else {
       // Reset form for add mode
@@ -142,6 +144,7 @@ export default function PipelineDefinitionModal({
           memory: 2048,
         },
         stages: [],
+        parameters: [],
       });
     }
 
@@ -183,6 +186,7 @@ export default function PipelineDefinitionModal({
             memory: 2048,
           },
           stages: [],
+          parameters: [],
         });
       }
       clearErrors();
@@ -232,6 +236,7 @@ export default function PipelineDefinitionModal({
           memory: 2048,
         },
         stages: [],
+        parameters: [],
       });
     }
     clearErrors();

@@ -1,7 +1,12 @@
 // Updated UserManagementPage.tsx - Converted to PipelineDefinitionsPage
 "use client";
 import React, { useEffect, useState } from "react";
-import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PlusOutlined,
+  SettingOutlined,
+} from "@ant-design/icons";
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
@@ -17,14 +22,18 @@ import {
   PipelineDefinitionForm,
   ResourceOption,
   PipelineStageDefinition,
+  Parameter,
+  StageReference,
 } from "@/types/pipelines";
 import PipelineDefinitionModal from "./DefinitionModal";
 import { DeletePipelineConfirmModal } from "./DeleteModal";
+import PipelineParameterModal from "./ParameterModal";
 
 export default function PipelineDefinitionsPage() {
   const [data, setData] = useState<PipelineDefinition[]>([]);
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
+  const [showParameterModal, setShowParameterModal] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const FILTERS_STORAGE_KEY = "pipelines-table-filters";
@@ -132,6 +141,11 @@ export default function PipelineDefinitionsPage() {
     setShowModal(true);
   };
 
+  const handleConfigure = (row: PipelineDefinition) => {
+    setSelectedDefinition(row);
+    setShowParameterModal(true);
+  };
+
   const handleDeleteButton = (row: PipelineDefinition) => {
     setSelectedDefinition(row);
     setShowDeleteModal(true);
@@ -225,6 +239,11 @@ export default function PipelineDefinitionsPage() {
               ariaLabel: "edit-pipeline-definition",
             },
             {
+              icon: <SettingOutlined className="text-yellow-500" />,
+              onClick: () => handleConfigure(row),
+              ariaLabel: "config-pipeline-params",
+            },
+            {
               icon: <DeleteOutlined className="text-red-500" />,
               onClick: () => handleDeleteButton(row),
               ariaLabel: "delete-pipeline-definition",
@@ -284,6 +303,22 @@ export default function PipelineDefinitionsPage() {
         loading={loading}
         onConfirm={onDelete}
       />
+      {!!selectedDefinition && (
+        <PipelineParameterModal
+          isOpen={showParameterModal}
+          onClose={() => setShowParameterModal(false)}
+          stages={selectedDefinition.stages.map(
+            (stage) =>
+              ({ id: stage.id, stage_id: stage.stage_id } as StageReference)
+          )}
+          storedParameters={selectedDefinition.parameters}
+          onSave={(data: Parameter[]) => {
+            console.log(data);
+          }}
+          loading={loading}
+          setLoading={setLoading}
+        />
+      )}
     </div>
   );
 }
