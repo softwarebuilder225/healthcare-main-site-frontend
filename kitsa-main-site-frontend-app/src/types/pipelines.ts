@@ -9,6 +9,29 @@ export interface ResourceOption {
   memory: number;
 }
 
+export interface StageReference {
+  id: number;
+  stage_id: string;
+}
+
+export interface Parameter {
+  id: number;
+  name: string;
+  param_type: "text" | "number" | "select";
+  stages: number[];
+  default: string | number;
+  choices?: string[];
+}
+
+export interface ParameterForm {
+  id?: number | null | undefined;
+  name: string;
+  param_type: "text" | "number" | "select";
+  stages: number[];
+  default: string | number;
+  choices: string;
+}
+
 export type PipelineStageDefinition = {
   id?: number;
   pipeline_id?: string;
@@ -28,6 +51,7 @@ export type PipelineDefinition = {
   created_at: string;
   updated_at: string;
   stages: PipelineStageDefinition[];
+  parameters: Parameter[];
 };
 
 export type PipelineStageDefinitionForm = {

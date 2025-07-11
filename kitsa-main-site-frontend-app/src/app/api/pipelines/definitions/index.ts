@@ -28,6 +28,18 @@ const pipelineDefinitionUpdateSchema = Yup.object().shape({
   }),
 });
 
+const pipelineParameterSchema = Yup.array(
+  Yup.object().shape({
+    pipeline_id: Yup.string().required(),
+    name: Yup.string().required(),
+    description: Yup.string().required(),
+    param_type: Yup.string().oneOf(["text", "number", "select"]).required(),
+    default: Yup.string().required(),
+    choices: Yup.array(Yup.string()).notRequired(),
+    stages: Yup.array(Yup.number()).required(),
+  })
+);
+
 export const filterPipelineDefinitions = async (
   data: PipelineDefintionDashboard
 ) => {
@@ -59,7 +71,7 @@ export const createPipelineDefinition = async (
   data: PipelineDefinitionForm
 ) => {
   try {
-    await pipelineDefinitionUpdateSchema.validate(data);
+    await pipelineDefinitionCreateSchema.validate(data);
     const response = await apiClient.post(`/pipelines/definitions`, {
       pipeline_id: data.pipeline_id,
       pipeline_name: data.pipeline_name,
@@ -109,6 +121,30 @@ export const retrievePipelineDefinition = async (pipeline_id: string) => {
   }
 };
 
+export const retrievePipelineParameters = async (pipeline_id: string) => {
+  try {
+    const response = await apiClient.get(
+      `/pipelines/definitions/${pipeline_id}/parameters`
+    );
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(
+        response.data.exception || "Failed to retrieve pipeline parameters"
+      );
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while retrieving pipeline parameters"
+      );
+    }
+  }
+};
+
 export const updatePipelineDefinition = async (
   data: PipelineDefinitionForm
 ) => {
@@ -136,6 +172,36 @@ export const updatePipelineDefinition = async (
     } else {
       throw new Error(
         "An unexpected error occurred while updating pipeline definitions"
+      );
+    }
+  }
+};
+
+export const updatePipelineParameters = async (
+  data: PipelineDefinitionForm
+) => {
+  try {
+    await pipelineParameterSchema.validate(data);
+    const response = await apiClient.put(
+      `/pipelines/definitions/${data.pipeline_id}/parameters`,
+      {
+        parameters: data,
+      }
+    );
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(
+        response.data.exception || "Failed to update pipeline parameters"
+      );
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating pipeline parameters"
       );
     }
   }
