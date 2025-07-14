@@ -278,6 +278,25 @@ export const updateOrg = async (org_uq_id: string, data: OrganizationFormData) =
   }
 };
 
+export const deleteOrg = async (org_uq_id: string) => {
+  try {
+    // Make DELETE request with org_uq_id in the path
+    const response = await apiClient.delete(`/organization/delete_org/${org_uq_id}`);
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(response.data.exception || "Failed to delete organization");
+    }
+  } catch (error) {
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid request data for deleting organization");
+    } else {
+      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred while deleting organization");
+    }
+  }
+};
+
 export const getOrgUserProfile = async (target_user_id: string | number) => {
   try {
     const response = await apiClient.get(`/organization/get_user_profile/${target_user_id}`);

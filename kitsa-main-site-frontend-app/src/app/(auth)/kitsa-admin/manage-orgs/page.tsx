@@ -1,14 +1,15 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import { EditOutlined, PlusOutlined } from "@ant-design/icons";
+import { EditOutlined, PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import OrganizationModal from "./AddEditOrgModal";
+import { DeleteConfirmModal } from "./DeleteOrgModal";
 import { FilterField } from "@/types";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
-import { getOrgs, addOrg, updateOrg } from "@/app/api/org";
+import { getOrgs, addOrg, updateOrg, deleteOrg } from "@/app/api/org";
 
 export default function OrganizationManagementPage() {
   const activeOrganization = localStorage.getItem("active-org")
@@ -61,7 +62,11 @@ export default function OrganizationManagementPage() {
   // Modal state
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedOrganization, setSelectedOrganization] = useState<OrganizationData | null>(null);
+  const [organizationToDelete, setOrganizationToDelete] = useState<{ id: string | number, name: string } | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
 
   // Message state
   const [message, setMessage] = useState<string>("");
@@ -132,6 +137,56 @@ export default function OrganizationManagementPage() {
       setMessageType('error');
       throw error;
     }
+  };
+
+  const handleDeleteOrganization = (orgId: string | number, orgName: string) => {
+    clearMessage(); // Clear any existing messages
+    setOrganizationToDelete({ id: orgId, name: orgName });
+    setIsDeleteModalOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!organizationToDelete) return;
+
+    try {
+      setIsDeleting(true);
+      clearMessage();
+
+      await deleteOrg(String(organizationToDelete.id));
+
+      setMessage(`Organization "${organizationToDelete.name}" deleted successfully.`);
+      setMessageType('success');
+
+      // After successful API call, refresh the data
+      await fetchOrganizationData(false);
+
+      // Close the modal and reset state
+      setIsDeleteModalOpen(false);
+      setOrganizationToDelete(null);
+
+      // Clear success message after 3 seconds
+      setTimeout(() => {
+        clearMessage();
+      }, 3000);
+    } catch (err: any) {
+      console.error("Delete organization error:", err);
+
+      let errorMessage = err.message || `Failed to delete organization "${organizationToDelete.name}". Please try again.`;
+
+      setMessage(errorMessage);
+      setMessageType('error');
+
+      // Close the modal on error too
+      setIsDeleteModalOpen(false);
+      setOrganizationToDelete(null);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const isDeletingDisabled = (row: OrganizationData) => {
+    // Disable delete button for kitsa organization type
+    return row.org_type === "kitsa";
   };
 
   const [data, setData] = useState<OrganizationData[]>([]);
@@ -258,6 +313,12 @@ export default function OrganizationManagementPage() {
               ariaLabel: "edit-organization",
               disabled: isEditingDisabled(row),
             },
+            {
+              icon: <DeleteOutlined className="text-red-500" />,
+              onClick: () => handleDeleteOrganization(row.org_uq_id, row.name),
+              ariaLabel: "delete-organization",
+              disabled: isDeletingDisabled(row),
+            },
           ]}
         />
       ),
@@ -363,19 +424,7 @@ export default function OrganizationManagementPage() {
     } catch (err: any) {
       console.error("Error fetching organizations:", err);
 
-      let errorMessage = "Failed to load organizations. Please try again.";
-
-      if (err?.message) {
-        if (err.message.toLowerCase().includes('network')) {
-          errorMessage = "Network error. Please check your connection and try again.";
-        } else if (err.message.toLowerCase().includes('timeout')) {
-          errorMessage = "Request timed out. Please try again.";
-        } else if (err.message.toLowerCase().includes('unauthorized')) {
-          errorMessage = "You don't have permission to view organizations.";
-        } else {
-          errorMessage = err.message;
-        }
-      }
+      let errorMessage = err.message || "Failed to load organizations. Please try again.";
 
       setMessage(errorMessage);
       setMessageType('error');
@@ -507,6 +556,18 @@ export default function OrganizationManagementPage() {
         organization={null}
         onSave={handleSaveOrganization}
         mode="add"
+      />
+
+      {/* Delete Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => {
+          setIsDeleteModalOpen(false);
+          setOrganizationToDelete(null);
+        }}
+        onConfirm={handleConfirmDelete}
+        organizationName={organizationToDelete?.name || ""}
+        loading={isDeleting}
       />
     </div>
   );

@@ -742,7 +742,7 @@ export default function OrganizationModal({
                     onBlur={() => handleBlur("org_type")}
                   >
                     <option value="">Select Type</option>
-                    {ORGANIZATION_TYPES.map((type) => (
+                    {ORGANIZATION_TYPES.filter(type => type.value !== 'kitsa').map((type) => (
                       <option key={type.value} value={type.value}>
                         {type.label}
                       </option>
