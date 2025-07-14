@@ -271,7 +271,7 @@ export default function EditOrganizationModal({
                     className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.org_type ? 'border-red-500' : 'border-gray-300'
                       }`}
                     required={true}
-                    disabled={loading}
+                    disabled={true}
                     {...register("org_type")}
                     onChange={(e) => {
                       handleInputChange();

@@ -2,6 +2,8 @@
 export interface GetOrgUsersData {
   page: number;
   limit: number;
+  org_uq_id?: string;
+  kitsa_admin?: boolean; // Optional field to filter by Kitsa admin users
 }
 
 export interface GetOrgsData {
@@ -10,6 +12,7 @@ export interface GetOrgsData {
   org_uq_id?: string;
   name?: string;
   org_type?: string;
+  admin_only?: boolean;
 }
 
 export type OrganizationData = {
@@ -84,6 +87,7 @@ export type UpdateOrgUserData = {
 };
 
 export type AdminAddUserForm = {
+  org_uq_id: string;
   email: string;
   role: string;
 }

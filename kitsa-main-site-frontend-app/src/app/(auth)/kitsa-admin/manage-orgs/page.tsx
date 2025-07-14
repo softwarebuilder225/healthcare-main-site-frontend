@@ -1,17 +1,20 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
+import { EditOutlined, PlusOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import OrganizationModal from "./AddEditOrgModal";
-import { DeleteConfirmModal } from "./DeleteOrgModal";
 import { FilterField } from "@/types";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { getOrgs, addOrg, updateOrg } from "@/app/api/org";
 
 export default function OrganizationManagementPage() {
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
+
   const FILTERS_STORAGE_KEY = "organization-management-table-filters";
   const defaultFilters: FilterField[] = [
     {
@@ -58,10 +61,7 @@ export default function OrganizationManagementPage() {
   // Modal state
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedOrganization, setSelectedOrganization] = useState<OrganizationData | null>(null);
-  const [organizationToDelete, setOrganizationToDelete] = useState<{ id: number, name: string } | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   // Message state
   const [message, setMessage] = useState<string>("");
@@ -134,65 +134,15 @@ export default function OrganizationManagementPage() {
     }
   };
 
-  const handleDeleteOrganization = (orgId: number, orgName: string) => {
-    clearMessage(); // Clear any existing messages
-    setOrganizationToDelete({ id: orgId, name: orgName });
-    setIsDeleteModalOpen(true);
-  };
+  const [data, setData] = useState<OrganizationData[]>([]);
+  // Helper function to determine if editing should be disabled for an org
+  const isEditingDisabled = (row: OrganizationData) => {
+    if (!activeOrganization) return true;
 
-  const handleConfirmDelete = async () => {
-    if (!organizationToDelete) return;
-
-    try {
-      setIsDeleting(true);
-      clearMessage();
-
-      // Here you would implement the actual delete API call
-      // await deleteOrg(organizationToDelete.id);
-
-      setMessage(`Organization "${organizationToDelete.name}" deleted successfully.`);
-      setMessageType('success');
-
-      // After successful API call, refresh the data
-      // await fetchOrganizationData(false);
-
-      // Close the modal and reset state
-      setIsDeleteModalOpen(false);
-      setOrganizationToDelete(null);
-
-      // Clear success message after 3 seconds
-      setTimeout(() => {
-        clearMessage();
-      }, 3000);
-    } catch (err: any) {
-      console.error("Delete organization error:", err);
-
-      let errorMessage = `Failed to delete organization "${organizationToDelete.name}". Please try again.`;
-
-      if (err?.message) {
-        if (err.message.toLowerCase().includes('network')) {
-          errorMessage = "Network error. Please check your connection and try again.";
-        } else if (err.message.toLowerCase().includes('permission')) {
-          errorMessage = "You don't have permission to delete this organization.";
-        } else if (err.message.toLowerCase().includes('in use')) {
-          errorMessage = "Cannot delete organization as it has associated data.";
-        } else {
-          errorMessage = err.message;
-        }
-      }
-
-      setMessage(errorMessage);
-      setMessageType('error');
-
-      // Close the modal on error too
-      setIsDeleteModalOpen(false);
-      setOrganizationToDelete(null);
-    } finally {
-      setIsDeleting(false);
+    if (row.org_uq_id === activeOrganization.org_uq_id) {
+      return !['admin', 'superadmin'].includes(activeOrganization.role);
     }
   };
-
-  const [data, setData] = useState<OrganizationData[]>([]);
 
   // Updated columns to match the organization data structure
   const columns = [
@@ -306,11 +256,7 @@ export default function OrganizationManagementPage() {
               icon: <EditOutlined className="text-blue-500" />,
               onClick: () => handleEditOrganization(row.id),
               ariaLabel: "edit-organization",
-            },
-            {
-              icon: <DeleteOutlined className="text-red-500" />,
-              onClick: () => handleDeleteOrganization(row.id, row.name),
-              ariaLabel: "delete-organization",
+              disabled: isEditingDisabled(row),
             },
           ]}
         />
@@ -398,6 +344,7 @@ export default function OrganizationManagementPage() {
       const apiParams = {
         page: Math.max(0, (pagination.page - 1) || 0),
         limit: Math.max(1, pagination.pageSize || 25),
+        kitsa_admin: true,
         ...cleanPayload,
       };
 
@@ -560,18 +507,6 @@ export default function OrganizationManagementPage() {
         organization={null}
         onSave={handleSaveOrganization}
         mode="add"
-      />
-
-      {/* Delete Confirmation Modal */}
-      <DeleteConfirmModal
-        isOpen={isDeleteModalOpen}
-        onClose={() => {
-          setIsDeleteModalOpen(false);
-          setOrganizationToDelete(null);
-        }}
-        onConfirm={handleConfirmDelete}
-        organizationName={organizationToDelete?.name || ""}
-        loading={isDeleting}
       />
     </div>
   );

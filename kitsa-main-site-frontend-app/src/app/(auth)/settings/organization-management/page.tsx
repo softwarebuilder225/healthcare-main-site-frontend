@@ -1,13 +1,12 @@
 // Updated OrganizationManagementPage.tsx - Complete with inline message handling
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import { DeleteOutlined, EditOutlined, CloseOutlined } from "@ant-design/icons";
+import { EditOutlined, CloseOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import EditOrganizationModal from "./EditOrgModal";
-import { DeleteConfirmModal } from "./DeleteOrgModal";
 import { FilterField } from "@/types";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { getOrgs, updateOrg } from "@/app/api/org";
@@ -42,7 +41,10 @@ const MessageBanner = ({
 };
 
 export default function OrganizationManagementPage() {
-  // Message state for page-level notifications
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
+
   const [pageMessage, setPageMessage] = useState<{
     type: 'success' | 'error' | 'info';
     text: string;
@@ -95,14 +97,6 @@ export default function OrganizationManagementPage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedOrganization, setSelectedOrganization] = useState<OrganizationData | null>(null);
 
-  // Delete modal state
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [organizationToDelete, setOrganizationToDelete] = useState<{
-    id: number;
-    name: string;
-  } | null>(null);
-  const [deleteLoading, setDeleteLoading] = useState(false);
-
   // Auto-dismiss page messages after 5 seconds
   useEffect(() => {
     if (pageMessage) {
@@ -145,49 +139,21 @@ export default function OrganizationManagementPage() {
     }
   };
 
-  const handleDeleteOrganization = (orgId: number, orgName: string) => {
-    setOrganizationToDelete({ id: orgId, name: orgName });
-    setIsDeleteModalOpen(true);
-  };
-
-  const handleConfirmDelete = async () => {
-    if (!organizationToDelete) return;
-
-    setDeleteLoading(true);
-    try {
-      // Replace with actual delete API call when available
-      // await deleteOrg(organizationToDelete.id);
-
-      // Remove from local data for now
-      setData(prevData =>
-        prevData.filter(org => org.id !== organizationToDelete.id)
-      );
-
-      setPageMessage({
-        type: 'success',
-        text: `Organization "${organizationToDelete.name}" deleted successfully!`
-      });
-
-      setIsDeleteModalOpen(false);
-      setOrganizationToDelete(null);
-    } catch (err: any) {
-      setPageMessage({
-        type: 'error',
-        text: err?.message || "Failed to delete organization"
-      });
-    } finally {
-      setDeleteLoading(false);
-    }
-  };
-
-  const handleCloseDeleteModal = () => {
-    if (!deleteLoading) {
-      setIsDeleteModalOpen(false);
-      setOrganizationToDelete(null);
-    }
-  };
-
   const [data, setData] = useState<OrganizationData[]>([]);
+
+  // Helper function to determine if editing should be disabled for an org
+  const isEditingDisabled = (row: OrganizationData) => {
+    if (!activeOrganization) return true;
+
+    if (activeOrganization.org_uq_id === 'kitsa') {
+      return !['admin', 'superadmin'].includes(activeOrganization.role);
+    } else {
+      // For other organizations, user can only edit within their own organization
+      // and only if they are admin or superadmin
+      return row.org_uq_id !== activeOrganization.org_uq_id ||
+        !['admin', 'superadmin'].includes(activeOrganization.role);
+    }
+  };
 
   // Updated columns to match the organization data structure
   const columns = [
@@ -301,11 +267,7 @@ export default function OrganizationManagementPage() {
               icon: <EditOutlined className="text-blue-500" />,
               onClick: () => handleEditOrganization(row.id),
               ariaLabel: "edit-organization",
-            },
-            {
-              icon: <DeleteOutlined className="text-red-500" />,
-              onClick: () => handleDeleteOrganization(row.id, row.name),
-              ariaLabel: "delete-organization",
+              disabled: isEditingDisabled(row),
             },
           ]}
         />
@@ -497,15 +459,6 @@ export default function OrganizationManagementPage() {
         onClose={() => setIsEditModalOpen(false)}
         organization={selectedOrganization}
         onSave={handleSaveOrganization}
-      />
-
-      {/* Delete Confirmation Modal */}
-      <DeleteConfirmModal
-        isOpen={isDeleteModalOpen}
-        onClose={handleCloseDeleteModal}
-        onConfirm={handleConfirmDelete}
-        organizationName={organizationToDelete?.name || ""}
-        loading={deleteLoading}
       />
     </div>
   );

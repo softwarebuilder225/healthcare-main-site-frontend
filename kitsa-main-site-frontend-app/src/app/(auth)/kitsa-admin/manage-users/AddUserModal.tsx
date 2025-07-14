@@ -8,8 +8,10 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
-import { AdminAddUserForm } from "@/types/org";
+import { AdminAddUserForm, OrganizationData } from "@/types/org";
+import { UserOrg } from "@/types/auth";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
+import { getOrgs } from "@/app/api/org";
 
 // Email validation function
 const validateEmail = (email: string): boolean => {
@@ -20,6 +22,8 @@ const validateEmail = (email: string): boolean => {
 
 // Validation schema
 const addUserSchema = Yup.object({
+  organization: Yup.string()
+    .required("Organization is required"),
   email: Yup.string()
     .required("Email address is required")
     .test('email-format', 'Must be a valid email address', function (value) {
@@ -40,10 +44,12 @@ type AddUserFormValues = Yup.InferType<typeof addUserSchema>;
 export default function AddUserModal({
   isOpen,
   onClose,
+  activeOrganization,
   onSave
 }: {
   isOpen: boolean;
   onClose: () => void;
+  activeOrganization: UserOrg;
   onSave: (data: AdminAddUserForm) => Promise<void>;
 }) {
   const [loading, setLoading] = useState(false);
@@ -55,17 +61,83 @@ export default function AddUserModal({
     register,
     handleSubmit,
     reset,
-    formState: { errors, isDirty, isValid },
+    formState: { errors },
     clearErrors,
     watch
   } = useForm<AddUserFormValues>({
     resolver: yupResolver(addUserSchema),
     defaultValues: {
+      organization: "",
       email: "",
       role: "member"
     },
     mode: "onChange" // Validate on change for better UX
   });
+
+  const [fetchingOrgs, setFetchingOrgs] = useState(false);
+  const [orgs, setOrgs] = useState<OrganizationData[]>([]);
+  const selectedOrg = watch("organization");
+  const [roles, setRoles] = useState(USER_ROLE_TYPES);
+
+  // Watch all form values for validation
+  const formValues = watch();
+
+  // Custom validation function to check if form is valid
+  const isFormValid = () => {
+    return (
+      formValues.email?.trim() &&
+      formValues.organization &&
+      formValues.role &&
+      validateEmail(formValues.email.trim()) &&
+      Object.keys(errors).length === 0
+    );
+  };
+
+  useEffect(() => {
+    if (selectedOrg === 'kitsa') {
+      // If the selected organization matches the active organization, fetch roles
+      if (activeOrganization.role === 'superadmin') {
+        setRoles(USER_ROLE_TYPES);
+      } else if (activeOrganization.role === 'admin') {
+        setRoles(USER_ROLE_TYPES
+          .filter(role => role.value !== 'superadmin')
+        );
+      } else {
+        setRoles([]);
+      }
+    } else {
+      setRoles(USER_ROLE_TYPES
+        .filter(role => role.value !== 'superadmin')
+      );
+    }
+  }, [selectedOrg]);
+
+  const fetchOrgData = async () => {
+    setFetchingOrgs(true);
+    try {
+      // Ensure all required parameters are valid
+      const apiParams = {
+        page: 0,
+        limit: 100,
+        admin_only: true,
+      };
+      if (!activeOrganization?.org_uq_id) {
+        throw new Error("Active organization ID is required");
+      }
+      const response = await getOrgs(apiParams);
+
+      // Set the organizations data from the correct response path
+      const orgsData: OrganizationData[] = response?.data?.organizations || [];
+      setOrgs(orgsData);
+
+    } catch (err: any) {
+      setMessage(err.message || "Failed to fetch organizations. Please try again.");
+      setMessageType("error");
+    } finally {
+      setFetchingOrgs(false);
+    }
+  };
+
 
   // Watch email field to enable/disable submit button
   const emailValue = watch("email");
@@ -87,9 +159,11 @@ export default function AddUserModal({
   useEffect(() => {
     if (isOpen) {
       reset({
+        organization: "",
         email: "",
         role: "member"
       });
+      fetchOrgData();
       clearMessage();
       clearErrors();
     }
@@ -104,6 +178,7 @@ export default function AddUserModal({
     try {
       // Convert form data to the expected format
       const formData: AdminAddUserForm = {
+        org_uq_id: data.organization,
         email: data.email.trim(),
         role: data.role
       };
@@ -121,23 +196,7 @@ export default function AddUserModal({
     } catch (error: any) {
       console.error('Error adding user to organization:', error);
 
-      let errorMessage = 'Failed to add user to organization. Please try again.';
-
-      if (error?.message) {
-        if (error.message.toLowerCase().includes('not found')) {
-          errorMessage = 'User not found. Please make sure the email address is correct and the user is registered.';
-        } else if (error.message.toLowerCase().includes('already exists') || error.message.toLowerCase().includes('duplicate')) {
-          errorMessage = 'This user is already a member of the organization.';
-        } else if (error.message.toLowerCase().includes('permission')) {
-          errorMessage = 'You don\'t have permission to add users to this organization.';
-        } else if (error.message.toLowerCase().includes('network')) {
-          errorMessage = 'Network error. Please check your connection and try again.';
-        } else if (error.message.toLowerCase().includes('validation')) {
-          errorMessage = 'Please check your information and try again.';
-        } else {
-          errorMessage = error.message;
-        }
-      }
+      let errorMessage = error?.message || 'Failed to add user to organization. Please try again.';
 
       setMessage(errorMessage);
       setMessageType('error');
@@ -148,6 +207,7 @@ export default function AddUserModal({
 
   const handleClose = () => {
     reset({
+      organization: "",
       email: "",
       role: "member"
     });
@@ -206,56 +266,90 @@ export default function AddUserModal({
           {/* Message display */}
           {renderMessage()}
 
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <MainCard className="p-4" border={true}>
-              <div className="space-y-4">
-                <TextField
-                  label="Email Address"
-                  type="email"
-                  fullWidth
-                  placeholder="Enter user's email address"
-                  required
-                  disabled={loading}
-                  error={!!errors.email}
-                  helperText={errors.email?.message}
-                  {...register("email")}
-                  onChange={(e) => {
-                    handleInputChange();
-                    register("email").onChange(e);
-                  }}
-                />
+          {fetchingOrgs ? (
+            <div className="flex justify-center items-center py-12">
+              <div className="text-center">
+                <Spin size="large" />
+                <p className="mt-4 text-gray-600">Loading ...</p>
+              </div>
+            </div>
+          ) : (
 
-                <div className="space-y-2">
-                  <label className="block text-sm font-medium text-gray-700">
-                    Role <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.role ? 'border-red-500' : 'border-gray-300'
-                      }`}
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+              <MainCard className="p-4" border={true}>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-gray-700">
+                      Organization <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.organization ? 'border-red-500' : 'border-gray-300'
+                        }`}
+                      disabled={loading}
+                      {...register("organization")}
+                      onChange={(e) => {
+                        handleInputChange();
+                        register("organization").onChange(e);
+                      }}
+                    >
+                      {orgs.map((org) => (
+                        <option key={org.id} value={org.org_uq_id}>
+                          {org.name}
+                        </option>
+                      ))}
+                    </select>
+                    {errors.organization && (
+                      <p className="mt-1 text-sm text-red-600">{errors.organization.message}</p>
+                    )}
+                  </div>
+                  <TextField
+                    label="Email Address"
+                    type="email"
+                    fullWidth
+                    placeholder="Enter user's email address"
+                    required
                     disabled={loading}
-                    {...register("role")}
+                    error={!!errors.email}
+                    helperText={errors.email?.message}
+                    {...register("email")}
                     onChange={(e) => {
                       handleInputChange();
-                      register("role").onChange(e);
+                      register("email").onChange(e);
                     }}
-                  >
-                    {USER_ROLE_TYPES.map((role) => (
-                      <option key={role.value} value={role.value}>
-                        {role.label}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.role && (
-                    <p className="mt-1 text-sm text-red-600">{errors.role.message}</p>
-                  )}
-                </div>
+                  />
 
-                <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded-md">
-                  <strong>Note:</strong> The user must already be registered and have a verified email address before they can be added to the organization.
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-gray-700">
+                      Role <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.role ? 'border-red-500' : 'border-gray-300'
+                        }`}
+                      disabled={loading}
+                      {...register("role")}
+                      onChange={(e) => {
+                        handleInputChange();
+                        register("role").onChange(e);
+                      }}
+                    >
+                      {roles.map((role) => (
+                        <option key={role.value} value={role.value}>
+                          {role.label}
+                        </option>
+                      ))}
+                    </select>
+                    {errors.role && (
+                      <p className="mt-1 text-sm text-red-600">{errors.role.message}</p>
+                    )}
+                  </div>
+
+                  <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded-md">
+                    <strong>Note:</strong> Only superadmin or admin can add a user to an organization.
+                  </div>
                 </div>
-              </div>
-            </MainCard>
-          </form>
+              </MainCard>
+            </form>
+          )}
         </div>
 
         {/* Modal Footer */}
@@ -272,7 +366,7 @@ export default function AddUserModal({
             variant="secondary"
             size="large"
             onClick={handleSubmit(onSubmit)}
-            disabled={loading || !emailValue?.trim() || !isValid}
+            disabled={loading || !isFormValid()}
             endIcon={
               loading ? (
                 <Spin size="small" color="white" />

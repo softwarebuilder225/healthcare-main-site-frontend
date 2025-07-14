@@ -34,8 +34,8 @@ export default function SettingsLayout({
 
   // Redirect if user doesn't have active organization but is on organization pages
   useEffect(() => {
-    if (!activeOrganization) {
-      const organizationPaths = ["/settings/organization-management", "/settings/users-management"];
+    if (!activeOrganization || activeOrganization.org_uq_id !== "kitsa" || !['admin', 'superadmin'].includes(activeOrganization.role)) {
+      const organizationPaths = ["/kitsa-admin/manage-orgs", "/kitsa-admin/manage-users"];
       if (organizationPaths.includes(pathname)) {
         router.push("/settings/user-profile");
       }

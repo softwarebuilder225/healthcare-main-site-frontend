@@ -252,22 +252,14 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
         setMessage(errorMessage);
         setMessageType('error');
       }
-    } catch (error) {
-      let errorMessage = "Failed to reset password. Please try again.";
+    } catch (error: unknown) {
+      let errorMessage = "Invalid or expired reset token.";
 
       if (error instanceof Error) {
-        if (error.message.toLowerCase().includes('token')) {
-          errorMessage = "Invalid or expired reset token. Please request a new password reset link.";
-        } else if (error.message.toLowerCase().includes('network')) {
-          errorMessage = "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes('email')) {
-          errorMessage = "Invalid email address. Please try requesting a new password reset link.";
-        } else if (error.message) {
-          errorMessage = error.message;
-        }
+        setMessage(error.message || errorMessage);
+      } else {
+        setMessage(errorMessage);
       }
-
-      setMessage(errorMessage);
       setMessageType('error');
     } finally {
       setLoading(false);
