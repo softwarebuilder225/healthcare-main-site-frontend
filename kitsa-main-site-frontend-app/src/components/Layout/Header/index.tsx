@@ -99,7 +99,7 @@ const Header: React.FC = () => {
 
         setUpdatingActiveOrg(true);
         // Call the API with the numeric org_id
-        await updateUserActiveOrg({
+        const response = await updateUserActiveOrg({
           org_id: Number(organization.id),
           user_id: Number(user?.id || 0),
         });
@@ -107,6 +107,7 @@ const Header: React.FC = () => {
 
         // Update local state with the result
         localStorage.setItem("active-org", JSON.stringify(organization));
+        localStorage.setItem("auth-token", response.access_token);
         setShowOrgSwitcher(false); // Go back to main view after selection
       } catch (error) {
         console.error("Failed to update active organization:", error);
