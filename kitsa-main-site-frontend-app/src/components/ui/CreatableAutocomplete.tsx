@@ -138,7 +138,7 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
         <CreatableSelect
           ref={ref}
           className={twMerge(
-            "block w-full shadow-sm focus:outline-none",
+            "block w-full text-sm shadow-sm focus:outline-none",
             className
           )}
           styles={baseStyles}

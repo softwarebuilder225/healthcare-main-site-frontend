@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "../client";
+import portalClient from "../portalClient";
 
 const GeneralFilterValuesSchema = Yup.object().shape({
   module: Yup.string().required(),
@@ -17,7 +18,9 @@ interface GeneralFilterValuesData {
   active_org_type?: string;
 }
 
-export const generalFilterValues = async (data: GeneralFilterValuesData) => {
+export const websiteGeneralFilterValues = async (
+  data: GeneralFilterValuesData
+) => {
   try {
     await GeneralFilterValuesSchema.validate(data);
     const response = await apiClient.get("/general/filter_values", {
@@ -26,7 +29,33 @@ export const generalFilterValues = async (data: GeneralFilterValuesData) => {
     const responseData = response.data;
 
     if (responseData?.status === "FAILED") {
-      throw new Error(responseData.message || "Failed to fetch filter values");
+      throw new Error("Failed to fetch filter values");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching filter values"
+      );
+    }
+  }
+};
+
+export const portalGeneralFilterValues = async (
+  data: GeneralFilterValuesData
+) => {
+  try {
+    await GeneralFilterValuesSchema.validate(data);
+    const response = await portalClient.get("/general/filter_values", {
+      params: data,
+    });
+    const responseData = response.data;
+
+    if (responseData?.status === "FAILED") {
+      throw new Error("Failed to fetch filter values");
     }
 
     return responseData?.data;

@@ -11,6 +11,12 @@ const statusStyles: Record<string, string> = {
   active: "bg-green-100 text-green-800",
   prospect: "bg-yellow-100 text-yellow-900",
   archived: "bg-red-100 text-red-800",
+
+  draft: "bg-gray-400 text-white",
+  in_progress: "bg-yellow-100 text-yellow-900",
+  in_review: "bg-yellow-100 text-yellow-900",
+  approved: "bg-green-100 text-green-800",
+  finalized: "bg-green-100 text-green-800",
 };
 
 const borderColors: Record<string, string> = {

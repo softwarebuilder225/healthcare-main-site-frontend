@@ -216,6 +216,7 @@ export function LeftDrawer({
             {filter.type === "range" && (
               <div className="w-full mt-2">
                 {(() => {
+                  const MARKER_STEP = filter.marker_step ?? 10;
                   const STEP = filter.step ?? 1;
                   const MIN = filter.min ?? 0;
                   const MAX = filter.max ?? 100;
@@ -318,8 +319,8 @@ export function LeftDrawer({
                       {/* Marks */}
                       <div className="flex justify-between text-xs text-gray-500 mt-1">
                         {Array.from(
-                          { length: Math.floor((MAX - MIN) / 10) + 1 },
-                          (_, i) => MIN + i * 10
+                          { length: Math.floor((MAX - MIN) / MARKER_STEP) + 1 },
+                          (_, i) => MIN + i * MARKER_STEP
                         ).map((val) => (
                           <span key={val}>{val}</span>
                         ))}
