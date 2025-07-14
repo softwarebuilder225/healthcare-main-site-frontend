@@ -3,6 +3,7 @@ import apiClient from "../../client";
 import {
   PipelineDefintionDashboard,
   PipelineDefinitionForm,
+  PipelineParameterForm,
 } from "@/types/pipelines";
 
 const pipelineDefinitionDashboardSchema = Yup.object().shape({
@@ -28,17 +29,18 @@ const pipelineDefinitionUpdateSchema = Yup.object().shape({
   }),
 });
 
-const pipelineParameterSchema = Yup.array(
-  Yup.object().shape({
-    pipeline_id: Yup.string().required(),
-    name: Yup.string().required(),
-    description: Yup.string().required(),
-    param_type: Yup.string().oneOf(["text", "number", "select"]).required(),
-    default: Yup.string().required(),
-    choices: Yup.array(Yup.string()).notRequired(),
-    stages: Yup.array(Yup.number()).required(),
-  })
-);
+const pipelineParameterSchema = Yup.object().shape({
+  parameters: Yup.array(
+    Yup.object().shape({
+      id: Yup.number().optional(),
+      name: Yup.string().required(),
+      param_type: Yup.string().oneOf(["text", "number", "select"]).required(),
+      default: Yup.string().required(),
+      choices: Yup.array(Yup.string()).notRequired(),
+      stages: Yup.array(Yup.number()).required(),
+    })
+  ),
+});
 
 export const filterPipelineDefinitions = async (
   data: PipelineDefintionDashboard
@@ -178,14 +180,15 @@ export const updatePipelineDefinition = async (
 };
 
 export const updatePipelineParameters = async (
-  data: PipelineDefinitionForm
+  pipeline_id: string,
+  data: PipelineParameterForm
 ) => {
   try {
     await pipelineParameterSchema.validate(data);
     const response = await apiClient.put(
-      `/pipelines/definitions/${data.pipeline_id}/parameters`,
+      `/pipelines/definitions/${pipeline_id}/parameters`,
       {
-        parameters: data,
+        parameters: data.parameters,
       }
     );
 
