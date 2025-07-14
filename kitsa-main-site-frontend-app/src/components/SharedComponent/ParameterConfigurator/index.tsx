@@ -55,6 +55,7 @@ const parameterSchema = Yup.object({
         }),
     otherwise: (schema) => schema.notRequired(),
   }),
+  stages: Yup.array().of(Yup.number()).optional(),
 });
 
 interface ParameterConfiguratorProps {
@@ -62,6 +63,12 @@ interface ParameterConfiguratorProps {
   stageOptions: StageReference[];
   onChange?: (parameters: Parameter[]) => void;
   disabled?: boolean;
+}
+
+// Define the option type for Autocomplete
+interface AutocompleteOption {
+  label: string;
+  value: string;
 }
 
 export function ParameterConfigurator({
@@ -76,7 +83,9 @@ export function ParameterConfigurator({
     null
   );
   const [editingIndex, setEditingIndex] = useState<number>(-1);
-  const [stages, setStages] = useState<StageReference[]>([]);
+  const [selectedStages, setSelectedStages] = useState<AutocompleteOption[]>(
+    []
+  );
 
   // Form for adding/editing parameters
   const {
@@ -111,22 +120,23 @@ export function ParameterConfigurator({
   };
 
   const onParameterSubmit = (data: ParameterForm) => {
+    console.log("Form submitted with data:", data);
+    console.log("Selected stages:", selectedStages);
+
     try {
       const parameter: Parameter = {
-        id: data.id,
+        id: data.id || undefined,
         name: data.name.trim(),
         param_type: data.param_type,
-        default:
-          data.param_type === "number"
-            ? Number(data.default)
-            : String(data.default).trim(),
-        ...(data.param_type === "select" && {
-          choices: data.choices
-            .split(",")
-            .map((c) => c.trim())
-            .filter((c) => c),
-        }),
-        stages: stages.map((item) => item.id),
+        default: String(data.default).trim(),
+        ...(data.param_type === "select" &&
+          data.choices && {
+            choices: data.choices
+              .split(",")
+              .map((c) => c.trim())
+              .filter((c) => c),
+          }),
+        stages: selectedStages.map((stage) => parseInt(stage.value, 10)),
       };
 
       let newParameters: Parameter[];
@@ -145,6 +155,7 @@ export function ParameterConfigurator({
         newParameters = [...parameters, parameter];
       }
 
+      console.log("New parameters:", newParameters);
       handleParametersChange(newParameters);
       handleCloseParameterForm();
     } catch (error) {
@@ -152,28 +163,48 @@ export function ParameterConfigurator({
     }
   };
 
+  const onFormError = (errors: any) => {
+    console.log("Form validation errors:", errors);
+  };
+
   const handleAddParameter = () => {
     setEditingParameter(null);
     setEditingIndex(-1);
+    setSelectedStages([]);
     reset({
+      id: null,
       name: "",
       param_type: "text",
       default: "",
       choices: "",
       stages: [],
     });
+    clearErrors();
     setShowParameterForm(true);
   };
 
   const handleEditParameter = (parameter: Parameter, index: number) => {
     setEditingParameter(parameter);
     setEditingIndex(index);
+
+    // Set selected stages for the autocomplete
+    const parameterStages = parameter.stages || [];
+    const selectedStageOptions = stageOptions
+      .filter((stage) => parameterStages.includes(stage.id))
+      .map((stage) => ({
+        label: stage.stage_id,
+        value: stage.id.toString(),
+      }));
+
+    setSelectedStages(selectedStageOptions);
+
     reset({
+      id: parameter.id,
       name: parameter.name,
       param_type: parameter.param_type,
       default: String(parameter.default),
       choices: parameter.choices?.join(", ") || "",
-      stages: parameter.stages,
+      stages: parameter.stages || [],
     });
     setShowParameterForm(true);
   };
@@ -187,8 +218,20 @@ export function ParameterConfigurator({
     setShowParameterForm(false);
     setEditingParameter(null);
     setEditingIndex(-1);
-    reset();
+    setSelectedStages([]);
+    reset({
+      id: null,
+      name: "",
+      param_type: "text",
+      default: "",
+      choices: "",
+      stages: [],
+    });
     clearErrors();
+  };
+
+  const handleStageChange = (stages: AutocompleteOption[]) => {
+    setSelectedStages(stages);
   };
 
   const renderParameterForm = () => {
@@ -213,7 +256,7 @@ export function ParameterConfigurator({
           {/* Modal Content */}
           <div className="p-4">
             <form
-              onSubmit={handleSubmit(onParameterSubmit)}
+              onSubmit={handleSubmit(onParameterSubmit, onFormError)}
               className="space-y-4"
             >
               <TextField
@@ -226,15 +269,21 @@ export function ParameterConfigurator({
                 {...register("name")}
               />
 
-              <Autocomplete
-                options={stageOptions.map((stage: StageReference) => ({
-                  label: stage.stage_id,
-                  value: stage.id.toString(),
-                }))}
-                isMulti
-                onChange={(value) => setStages(value)}
-                placeholder="Choose a stage at least..."
-              />
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Stages
+                </label>
+                <Autocomplete
+                  options={stageOptions.map((stage: StageReference) => ({
+                    label: stage.stage_id,
+                    value: stage.id.toString(),
+                  }))}
+                  isMulti
+                  value={selectedStages}
+                  onChange={handleStageChange}
+                  placeholder="Choose stages..."
+                />
+              </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -354,12 +403,10 @@ export function ParameterConfigurator({
                   {parameter.name}
                 </td>
                 <td className="border border-gray-300 px-4 py-2 font-mono text-sm">
-                  {parameter.stages ? (
+                  {parameter.stages && parameter.stages.length > 0 ? (
                     <div className="flex flex-wrap gap-1">
                       {stageOptions
-                        .filter(
-                          (item) => parameter.stages.indexOf(item.id) > -1
-                        )
+                        .filter((stage) => parameter.stages?.includes(stage.id))
                         .map((stage, stageIdx) => (
                           <span
                             key={stageIdx}
@@ -382,7 +429,7 @@ export function ParameterConfigurator({
                   {String(parameter.default)}
                 </td>
                 <td className="border border-gray-300 px-4 py-2">
-                  {parameter.choices ? (
+                  {parameter.choices && parameter.choices.length > 0 ? (
                     <div className="flex flex-wrap gap-1">
                       {parameter.choices.map((choice, choiceIndex) => (
                         <span

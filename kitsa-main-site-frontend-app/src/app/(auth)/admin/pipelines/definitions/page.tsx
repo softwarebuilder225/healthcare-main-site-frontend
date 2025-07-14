@@ -16,10 +16,12 @@ import {
   deletePipelineDefinition,
   filterPipelineDefinitions,
   updatePipelineDefinition,
+  updatePipelineParameters,
 } from "@/app/api/pipelines/definitions";
 import {
   PipelineDefinition,
   PipelineDefinitionForm,
+  PipelineParameterForm,
   ResourceOption,
   PipelineStageDefinition,
   Parameter,
@@ -187,6 +189,27 @@ export default function PipelineDefinitionsPage() {
     }
   };
 
+  const onSaveParameters = async (data: Parameter[]) => {
+    if (!selectedDefinition) {
+      return;
+    }
+
+    setLoading(true);
+
+    const formData: PipelineParameterForm = {
+      parameters: data,
+    };
+
+    return updatePipelineParameters(selectedDefinition.pipeline_id, formData)
+      .then(() => {
+        fetchPipelines(false);
+      })
+      .catch((error) => {
+        console.error(error);
+        setLoading(false);
+      });
+  };
+
   const onDelete = async () => {
     setLoading(true);
 
@@ -312,9 +335,7 @@ export default function PipelineDefinitionsPage() {
               ({ id: stage.id, stage_id: stage.stage_id } as StageReference)
           )}
           storedParameters={selectedDefinition.parameters}
-          onSave={(data: Parameter[]) => {
-            console.log(data);
-          }}
+          onSave={onSaveParameters}
           loading={loading}
           setLoading={setLoading}
         />
