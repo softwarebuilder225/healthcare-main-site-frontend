@@ -61,7 +61,7 @@ export default function AddUserModal({
     register,
     handleSubmit,
     reset,
-    formState: { errors, isDirty, isValid },
+    formState: { errors },
     clearErrors,
     watch
   } = useForm<AddUserFormValues>({
@@ -78,6 +78,20 @@ export default function AddUserModal({
   const [orgs, setOrgs] = useState<OrganizationData[]>([]);
   const selectedOrg = watch("organization");
   const [roles, setRoles] = useState(USER_ROLE_TYPES);
+
+  // Watch all form values for validation
+  const formValues = watch();
+
+  // Custom validation function to check if form is valid
+  const isFormValid = () => {
+    return (
+      formValues.email?.trim() &&
+      formValues.organization &&
+      formValues.role &&
+      validateEmail(formValues.email.trim()) &&
+      Object.keys(errors).length === 0
+    );
+  };
 
   useEffect(() => {
     if (selectedOrg === 'kitsa') {
@@ -352,7 +366,7 @@ export default function AddUserModal({
             variant="secondary"
             size="large"
             onClick={handleSubmit(onSubmit)}
-            disabled={loading || !emailValue?.trim() || !isValid}
+            disabled={loading || !isFormValid()}
             endIcon={
               loading ? (
                 <Spin size="small" color="white" />
