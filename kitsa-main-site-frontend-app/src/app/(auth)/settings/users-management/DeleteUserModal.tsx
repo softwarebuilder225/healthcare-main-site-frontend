@@ -13,7 +13,7 @@ export const DeleteConfirmModal = ({
 }: {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: () => Promise<void>;
   userName: string;
   loading: boolean;
 }) => {
@@ -33,6 +33,8 @@ export const DeleteConfirmModal = ({
     setMessage(null);
     try {
       await onConfirm();
+      // If we reach here, the deletion was successful
+      // The modal will be closed by the parent component
     } catch (error: any) {
       setMessage({
         type: 'error',
@@ -62,11 +64,13 @@ export const DeleteConfirmModal = ({
         <div className="p-6">
           {/* Message display */}
           {message && (
-            <InlineMessage
-              type={message.type}
-              message={message.text}
-              onClose={() => setMessage(null)}
-            />
+            <div className="mb-4">
+              <InlineMessage
+                type={message.type}
+                message={message.text}
+                onClose={() => setMessage(null)}
+              />
+            </div>
           )}
 
           <div className="text-center">
@@ -79,7 +83,7 @@ export const DeleteConfirmModal = ({
             </p>
             {loading && (
               <div className="text-sm text-blue-600 mb-4">
-                Deleting user, please wait...
+                Removing user from the organization, please wait...
               </div>
             )}
           </div>
