@@ -236,29 +236,34 @@ export default function UserManagementPage() {
 
   const handleConfirmDelete = async () => {
     if (!userToDelete) return;
-
+  
     setDeleteLoading(true);
     try {
       const response = await deleteOrgUser(userToDelete.orgUniqueId, userToDelete.targetUserId);
-
+  
       if (response.status === "success") {
-        setData((prevData) =>
-          prevData.filter((item: any) => item.user_id !== parseInt(userToDelete.targetUserId))
-        );
-
+        // Update the data state
+        fetchUsers(false);
+  
+        // Close modal and clear state
+        setIsDeleteModalOpen(false);
+        setUserToDelete(null);
+  
+        // Show success message on the main page
         setPageMessage({
           type: 'success',
           text: response.message || 'User deleted successfully!'
         });
-      }
 
-      setIsDeleteModalOpen(false);
-      setUserToDelete(null);
+        // Scroll to top to show the success message
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        // If response status is not success, throw error to be caught below
+        throw new Error(response.message || "Failed to delete user");
+      }
     } catch (err: any) {
-      setPageMessage({
-        type: 'error',
-        text: err.message || "Failed to delete user"
-      });
+      // Re-throw the error so the modal can catch it and display the error message
+      throw new Error(err.message || "Failed to delete user");
     } finally {
       setDeleteLoading(false);
     }
