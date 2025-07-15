@@ -11,10 +11,7 @@ import Select from "@/components/ui/Select";
 import FileUploader from "@/components/ui/FileUploader";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-import {
-  protocolScenarioAdd,
-  protocolScenarioDetail,
-} from "@/app/api/protocol";
+import { myProtocolsAdd, myProtocolsDetail } from "@/app/api/my-protocols";
 
 // Define proper types for the scenario data
 interface Scenario {
@@ -71,7 +68,7 @@ export default function SectionDetailsPage() {
     if (sectionId && sectionId !== "new") {
       setScenarioId(sectionId);
       setIsAddMode(false);
-      protocolScenarioDetail({ trial_id: trialId, scenario_id: sectionId })
+      myProtocolsDetail({ trial_id: trialId, scenario_id: sectionId })
         .then((responseData) => {
           setScenario({
             ...responseData,
@@ -112,7 +109,7 @@ export default function SectionDetailsPage() {
         section_type: selectedSectionType,
         scientific_rationale: additionalBackgroundInfo,
       };
-      await protocolScenarioAdd(scenarioData);
+      await myProtocolsAdd(scenarioData);
       showSuccessToast("Successfully Saved");
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to save scenario");
