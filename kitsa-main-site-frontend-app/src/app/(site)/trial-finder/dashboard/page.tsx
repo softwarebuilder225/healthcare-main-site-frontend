@@ -9,7 +9,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import { showErrorToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { generalFilterValues } from "@/app/api/common";
+import { websiteGeneralFilterValues } from "@/app/api/common";
 import { trialFinderSmartSearch } from "@/app/api/my-protocols";
 import { convertSingleOptions } from "@/utils";
 
@@ -506,7 +506,7 @@ export default function TrialFinderDashboardPage() {
 
   const fetchFilterValues = async () => {
     try {
-      const responseData = await generalFilterValues({
+      const responseData = await websiteGeneralFilterValues({
         module: "trial_finder_dashboard",
       });
 

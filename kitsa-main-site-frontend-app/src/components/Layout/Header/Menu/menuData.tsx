@@ -34,6 +34,12 @@ export const mobileAuthMenu: HeaderItem[] = [
     path: "/my-protocols",
   },
   {
+    label: "My Volunteers",
+    href: "/my-volunteers",
+    id: "my-volunteers",
+    path: "/my-volunteers",
+  },
+  {
     label: "Trial Finder",
     href: "/trial-finder/dashboard",
     id: "trial-finder",
@@ -83,6 +89,12 @@ export const desktopMenu: HeaderItem[] = [
     path: "/my-protocols",
   },
   {
+    label: "My Volunteers",
+    href: "/my-volunteers",
+    id: "my-volunteers",
+    path: "/my-volunteers",
+  },
+  {
     label: "Trial Finder",
     href: "/trial-finder/dashboard",
     id: "trial-finder",
@@ -95,7 +107,7 @@ export const desktopMenu: HeaderItem[] = [
     path: "#",
     submenu: [
       { label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" },
-      { label: "Manage Users", href: "/kitsa-admin/manage-users" }
+      { label: "Manage Users", href: "/kitsa-admin/manage-users" },
     ],
   },
 ];

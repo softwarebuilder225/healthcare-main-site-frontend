@@ -21,18 +21,14 @@ import Chip from "@/components/ui/Chip";
 import TextField from "@/components/ui/TextField";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { generalFilterValues } from "@/app/api/common";
-import { myTrialsUpdateDetails } from "@/app/api/my-protocols";
+import { websiteGeneralFilterValues } from "@/app/api/common";
 import {
-  protocolScenarioDashboard,
-  protocolSponsorTrialsDetail,
-} from "@/app/api/protocol";
-import {
-  protocolSponsorTrialsAdd,
-  protocolSponsorTrialsDelete,
-} from "@/app/api/protocol";
+  myProtocolsUpdate,
+  myProtocolsDelete,
+  myProtocolsDashboard,
+  myProtocolsDetail,
+} from "@/app/api/my-protocols";
 import { convertSingleOptions } from "@/utils";
-import { myVolunteersUpdateDetails } from "@/app/api/volunteer";
 
 export default function ProtocolFeasibilityPage() {
   const router = useRouter();
@@ -163,7 +159,7 @@ export default function ProtocolFeasibilityPage() {
         <NoteCell
           row={row}
           value={value}
-          api={myVolunteersUpdateDetails}
+          api={myProtocolsUpdate}
           buildPayload={(row, notes) => ({
             volunteer_id: row.volunteer_id,
             notes,
@@ -181,7 +177,7 @@ export default function ProtocolFeasibilityPage() {
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
         <TagCell
           row={row}
-          api={protocolSponsorTrialsAdd}
+          api={myProtocolsUpdate}
           buildPayload={(row: any, tags: any) => ({
             trial_id: row.trial_id,
             tags: tags,
@@ -258,7 +254,7 @@ export default function ProtocolFeasibilityPage() {
 
   const fetchProtocolSponsorTrialDetail = async () => {
     try {
-      const responseData = await protocolSponsorTrialsDetail({
+      const responseData = await myProtocolsDetail({
         trial_id: trialId,
       });
       setSponsorTrial(responseData);
@@ -272,7 +268,7 @@ export default function ProtocolFeasibilityPage() {
 
   const fetchFilterValues = async () => {
     try {
-      const responseData = await generalFilterValues({
+      const responseData = await websiteGeneralFilterValues({
         module: "scenario_dashboard",
       });
 
@@ -317,7 +313,7 @@ export default function ProtocolFeasibilityPage() {
               "",
           };
 
-      const responseData = await protocolScenarioDashboard({
+      const responseData = await myProtocolsDashboard({
         page: pagination.page - 1,
         limit: pagination.pageSize,
         trial_id: trialId,
@@ -381,7 +377,7 @@ export default function ProtocolFeasibilityPage() {
   const handleUpdateNotes = async () => {
     setIsNoteUpdating(true);
     try {
-      const responseData = await protocolSponsorTrialsAdd({
+      const responseData = await myProtocolsUpdate({
         trial_id: trialId,
         notes: notes,
       });
@@ -400,7 +396,7 @@ export default function ProtocolFeasibilityPage() {
   const handleDeleteTrial = async (trialId: string) => {
     const payload = { trial_id: trialId };
     try {
-      const responseData = await protocolSponsorTrialsDelete(payload);
+      const responseData = await myProtocolsDelete(payload);
       setData((prevData) =>
         prevData.filter((item: any) => item.trial_id !== trialId)
       );

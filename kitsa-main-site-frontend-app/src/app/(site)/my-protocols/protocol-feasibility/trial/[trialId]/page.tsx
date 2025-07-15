@@ -7,28 +7,25 @@ import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
-import Autocomplete from "@/components/ui/Autocomplete";
+import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import FileUploader from "@/components/ui/FileUploader";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 import {
-  protocolSponsorTrialsAdd,
-  protocolSponsorTrialsDetail,
-} from "@/app/api/protocol";
-
-// Define proper types for the target demographic items
-interface TargetDemographicItem {
-  id: number;
-  targetDemographic: string;
-}
+  myProtocolsAdd,
+  myProtocolsDetail,
+  myProtocolsEdit,
+} from "@/app/api/my-protocols";
 
 interface SponsorTrial {
   trial_id: string;
-  brief_title: string;
+  trial_title: string;
+  protocol_version_name: string;
   conditions: string[];
-  scientific_rationale: string;
+  background_scientific: string;
   trial_rationale: string;
-  target_demographic: TargetDemographicItem[];
+  trial_constraints: string;
+  target_demographic: object;
   trial_documentation: any[];
 }
 
@@ -36,7 +33,7 @@ export default function ProtocolFeasibilityTrialPage() {
   const router = useRouter();
 
   const params = useParams();
-  const trialId = params?.trialId as string;
+  const protocolUqId = params?.trialId as string;
 
   const [loading, setLoading] = useState(true);
   const [isAddMode, setIsAddMode] = useState(true);
@@ -44,36 +41,41 @@ export default function ProtocolFeasibilityTrialPage() {
 
   const [sponsorTrial, setSponsorTrial] = useState<SponsorTrial>({
     trial_id: "",
-    brief_title: "",
+    trial_title: "",
+    protocol_version_name: "",
     conditions: [],
-    scientific_rationale: "",
+    background_scientific: "",
     trial_rationale: "",
-    target_demographic: [],
+    trial_constraints: "",
+    target_demographic: {},
     trial_documentation: [],
   });
   const [docFiles, setDocFiles] = useState<
     Array<{ id: number; name?: string }>
   >([{ id: Date.now() }]);
-  const [targetDemographicData, setTargetDemographicData] = useState<
-    TargetDemographicItem[]
-  >(sponsorTrial.target_demographic || []);
+  const [targetDemographicData, setTargetDemographicData] = useState<object>(
+    sponsorTrial.target_demographic || {}
+  );
 
   useEffect(() => {
     setLoading(true);
-    if (trialId && trialId !== "add") {
+    if (protocolUqId && protocolUqId !== "add") {
       setIsAddMode(false);
-      protocolSponsorTrialsDetail({ trial_id: trialId })
-        .then((responseData) => {
+      myProtocolsDetail({
+        protocol_uq_id: protocolUqId,
+      })
+        .then((responseData: any) => {
           setSponsorTrial({
             ...responseData,
-            target_demographic: responseData?.target_demographic
-              ? responseData?.target_demographic
-                  .split(",")
-                  .map((item: string, index: number) => ({
-                    id: index + 1,
-                    targetDemographic: item.trim(),
-                  }))
-              : [],
+            target_demographic: responseData?.target_demographic,
+            // target_demographic: responseData?.target_demographic
+            //   ? responseData?.target_demographic
+            //       .split(",")
+            //       .map((item: string, index: number) => ({
+            //         id: index + 1,
+            //         targetDemographic: item.trim(),
+            //       }))
+            //   : [],
           });
         })
         .catch((err: any) => {
@@ -87,7 +89,7 @@ export default function ProtocolFeasibilityTrialPage() {
       setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trialId]);
+  }, [protocolUqId]);
 
   useEffect(() => {
     setTargetDemographicData(sponsorTrial.target_demographic || []);
@@ -97,15 +99,30 @@ export default function ProtocolFeasibilityTrialPage() {
   const handleSave = async () => {
     try {
       setIsSaving(true);
-      const payload = {
-        ...sponsorTrial,
-        target_demographic: sponsorTrial.target_demographic
-          .map((item) => item.targetDemographic)
-          .join(","),
-      };
-      await protocolSponsorTrialsAdd(payload);
 
-      showSuccessToast("Successfully Saved");
+      const payload = {
+        // target_demographic: sponsorTrial.target_demographic
+        //   .map((item) => item.targetDemographic)
+        //   .join(","),
+        protocol_uq_id: protocolUqId,
+        trial_id: sponsorTrial.trial_id,
+        trial_title: sponsorTrial.trial_title,
+        protocol_version_name: sponsorTrial.protocol_version_name,
+        conditions: sponsorTrial.conditions,
+        background_scientific: sponsorTrial.background_scientific,
+        trial_rationale: sponsorTrial.trial_rationale,
+        trial_constraints: sponsorTrial.trial_constraints,
+        target_demographic: {},
+      };
+
+      if (isAddMode) {
+        await myProtocolsAdd(payload);
+        showSuccessToast("Successfully saved");
+      } else {
+        await myProtocolsEdit(payload);
+        showSuccessToast("Successfully updated");
+      }
+      router.push(`/my-protocols`);
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to save trial");
     } finally {
@@ -136,30 +153,30 @@ export default function ProtocolFeasibilityTrialPage() {
     e: React.ChangeEvent<HTMLInputElement>,
     id: number
   ) => {
-    const updatedData = targetDemographicData.map((item) =>
-      item.id === id ? { ...item, targetDemographic: e.target.value } : item
-    );
-    setTargetDemographicData(updatedData);
-    setSponsorTrial({
-      ...sponsorTrial,
-      target_demographic: updatedData,
-    });
+    // const updatedData = targetDemographicData.map((item) =>
+    //   item.id === id ? { ...item, targetDemographic: e.target.value } : item
+    // );
+    // setTargetDemographicData(updatedData);
+    // setSponsorTrial({
+    //   ...sponsorTrial,
+    //   target_demographic: updatedData,
+    // });
   };
 
   const handleAddTargetDemographicForm = () => {
-    setTargetDemographicData([
-      ...targetDemographicData,
-      { id: Date.now(), targetDemographic: "" },
-    ]);
+    // setTargetDemographicData([
+    //   ...targetDemographicData,
+    //   { id: Date.now(), targetDemographic: "" },
+    // ]);
   };
 
   const handleRemoveTargetDemographicForm = (id: number) => {
-    const updatedData = targetDemographicData.filter((item) => item.id !== id);
-    setTargetDemographicData(updatedData);
-    setSponsorTrial({
-      ...sponsorTrial,
-      target_demographic: updatedData,
-    });
+    // const updatedData = targetDemographicData.filter((item) => item.id !== id);
+    // setTargetDemographicData(updatedData);
+    // setSponsorTrial({
+    //   ...sponsorTrial,
+    //   target_demographic: updatedData,
+    // });
   };
 
   const handleChangeDocFile = (newFile: File, id: number) => {
@@ -178,12 +195,12 @@ export default function ProtocolFeasibilityTrialPage() {
   };
 
   const breadcrumbLinks =
-    trialId && trialId !== "add"
+    protocolUqId && protocolUqId !== "add"
       ? [
           { title: "My Protocols", to: "/my-protocols" },
           {
-            title: `Protocol Feasibility (${trialId})`,
-            to: `/my-protocols/protocol-feasibility/${trialId}`,
+            title: `Protocol Feasibility (${sponsorTrial.trial_id})`,
+            to: `/my-protocols/protocol-feasibility/${sponsorTrial.trial_id}`,
           },
           { title: "Edit Trial" },
         ]
@@ -239,6 +256,7 @@ export default function ProtocolFeasibilityTrialPage() {
                     placeholder="Enter your Trial ID here"
                     value={sponsorTrial.trial_id}
                     onChange={handleSponsorTrialChange("trial_id")}
+                    disabled={!isAddMode}
                     variant="primary"
                   />
                 </div>
@@ -252,8 +270,24 @@ export default function ProtocolFeasibilityTrialPage() {
                 <div className="col-span-9">
                   <TextField
                     placeholder="Enter your Trial Title here"
-                    value={sponsorTrial.brief_title}
-                    onChange={handleSponsorTrialChange("brief_title")}
+                    value={sponsorTrial.trial_title}
+                    onChange={handleSponsorTrialChange("trial_title")}
+                    variant="primary"
+                    className="w-full"
+                  />
+                </div>
+
+                {/* Protocol Version Name */}
+                <div className="col-span-3">
+                  <label className="block text-sm font-medium text-gray-900 mb-2">
+                    Protocol Version Name
+                  </label>
+                </div>
+                <div className="col-span-9">
+                  <TextField
+                    placeholder="Enter your Protocol Version Name here"
+                    value={sponsorTrial.protocol_version_name}
+                    onChange={handleSponsorTrialChange("protocol_version_name")}
                     variant="primary"
                     className="w-full"
                   />
@@ -266,7 +300,7 @@ export default function ProtocolFeasibilityTrialPage() {
                   </label>
                 </div>
                 <div className="col-span-9">
-                  <Autocomplete
+                  <CreatableAutocomplete
                     isMulti
                     options={[]}
                     value={(sponsorTrial.conditions || []).map(
@@ -296,8 +330,8 @@ export default function ProtocolFeasibilityTrialPage() {
                     multiple
                     rows={7}
                     placeholder="Please provide any scientific background information about the drug, molecule or medical device. This will help provide context while generating Protocol Sections"
-                    value={sponsorTrial.scientific_rationale || ""}
-                    onChange={handleSponsorTrialChange("scientific_rationale")}
+                    value={sponsorTrial.background_scientific || ""}
+                    onChange={handleSponsorTrialChange("background_scientific")}
                     variant="primary"
                     className="w-full"
                   />
@@ -321,6 +355,24 @@ export default function ProtocolFeasibilityTrialPage() {
                   />
                 </div>
 
+                {/* Trial Constraints */}
+                <div className="col-span-3">
+                  <label className="block text-sm font-medium text-gray-900 mb-2">
+                    Trial Constraints
+                  </label>
+                </div>
+                <div className="col-span-9">
+                  <TextField
+                    multiple
+                    rows={3}
+                    placeholder="Trial Constraints"
+                    value={sponsorTrial.trial_constraints || ""}
+                    onChange={handleSponsorTrialChange("trial_constraints")}
+                    variant="primary"
+                    className="w-full"
+                  />
+                </div>
+
                 {/* Target Demographic */}
                 <div className="col-span-3">
                   <label className="block text-sm font-medium text-gray-900 mb-2">
@@ -334,7 +386,7 @@ export default function ProtocolFeasibilityTrialPage() {
                 </div>
                 <div className="col-span-9">
                   <div className="space-y-2">
-                    {targetDemographicData.map((item) => (
+                    {/* {targetDemographicData?.map((item) => (
                       <div key={item.id} className="flex gap-2 items-center">
                         <div className="flex-1">
                           <TextField
@@ -356,7 +408,7 @@ export default function ProtocolFeasibilityTrialPage() {
                           <DeleteOutlined />
                         </button>
                       </div>
-                    ))}
+                    ))} */}
                     <Button
                       variant="primary"
                       title="Add New Row"

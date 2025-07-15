@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
 
 import { useAuth } from "@/components/Contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
@@ -11,15 +11,15 @@ import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
+import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { generalFilterValues } from "@/app/api/common";
-import { myTrialsUpdateDetails } from "@/app/api/my-protocols";
-import { protocolSponsorTrialsDashboard } from "@/app/api/protocol";
+import { portalGeneralFilterValues } from "@/app/api/common";
 import {
-  protocolSponsorTrialsAdd,
-  protocolSponsorTrialsDelete,
-} from "@/app/api/protocol";
+  myProtocolsDashboard,
+  myProtocolsDelete,
+  myProtocolsUpdate,
+} from "@/app/api/my-protocols";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
 
 export default function MyProtocolsPage() {
@@ -27,15 +27,18 @@ export default function MyProtocolsPage() {
   const router = useRouter();
   const FILTERS_STORAGE_KEY = "my-protocols-table-filters";
 
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
+
   const defaultFilters: FilterField[] = [
     {
       key: "status",
       label: "Status",
       chipLabel: "Status",
-      type: "checkbox" as const,
-      value: ["draft", "in_progress"],
+      type: "autocomplete" as const,
+      value: [],
       options: [],
-      horizontal: false,
     },
     {
       key: "tags",
@@ -46,6 +49,9 @@ export default function MyProtocolsPage() {
       options: [],
     },
   ];
+
+  const [availableTags, setAvailableTags] = useState<any[]>([]);
+  const [statusOptions, setStatusOptions] = useState<any[]>([]);
 
   const [filters, setFilters] = useState<FilterField[]>(() => {
     if (typeof window !== "undefined") {
@@ -59,24 +65,32 @@ export default function MyProtocolsPage() {
     return defaultFilters;
   });
 
-  const handleEditTrial = async (trialId: string) => {
-    router.push(`/my-protocols/protocol-feasibility/trial/${trialId}`);
+  const handleEditTrial = async (protocol_uq_id: string) => {
+    router.push(`/my-protocols/protocol-feasibility/trial/${protocol_uq_id}`);
   };
 
-  const handleDeleteTrial = async (trialId: string) => {
-    const payload = { trial_id: trialId };
+  const handleDeleteTrial = async (protocol_uq_id: string) => {
+    const payload = { protocol_uq_id };
     try {
-      const responseData = await protocolSponsorTrialsDelete(payload);
+      setDeletingRows((prev) => new Set(prev).add(protocol_uq_id));
+      const responseData = await myProtocolsDelete(payload);
       setData((prevData) =>
-        prevData.filter((item: any) => item.trial_id !== trialId)
+        prevData.filter((item: any) => item.protocol_uq_id !== protocol_uq_id)
       );
-      showSuccessToast(responseData.message);
+      showSuccessToast(responseData?.message);
     } catch (err: any) {
-      showErrorToast(err.message || "Failed to delete trial");
+      showErrorToast(err.message);
+    } finally {
+      setDeletingRows((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(protocol_uq_id);
+        return newSet;
+      });
     }
   };
 
   const [data, setData] = useState<any[]>([]);
+  const [deletingRows, setDeletingRows] = useState<Set<string>>(new Set());
   const columns = [
     {
       label: "Trial ID",
@@ -105,9 +119,9 @@ export default function MyProtocolsPage() {
       renderCell: (row: any) => (
         <StatusCell
           row={row}
-          api={myTrialsUpdateDetails}
+          api={myProtocolsUpdate}
           buildPayload={(row, status) => ({
-            trial_id: row.trial_id,
+            protocol_uq_id: row.protocol_uq_id,
             status,
           })}
           availableStatus={
@@ -126,9 +140,10 @@ export default function MyProtocolsPage() {
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
         <TagCell
           row={row}
-          api={protocolSponsorTrialsAdd}
+          api={myProtocolsUpdate}
           buildPayload={(row: any, tags: any) => ({
-            trial_id: row.trial_id,
+            org_id: row.org_id,
+            protocol_uq_id: row.protocol_uq_id,
             tags: tags,
           })}
           tagOptions={[]}
@@ -140,22 +155,31 @@ export default function MyProtocolsPage() {
     {
       label: "Action",
       accessor: "action",
-      renderCell: (row: any) => (
-        <ActionCell
-          buttons={[
-            {
-              icon: <EditOutlined className="text-[#1890ff]" />,
-              onClick: () => handleEditTrial(row.trial_id),
-              ariaLabel: "trial-edit",
-            },
-            {
-              icon: <DeleteOutlined className="text-[#EF4444]" />,
-              onClick: () => handleDeleteTrial(row.trial_id),
-              ariaLabel: "trial-delete",
-            },
-          ]}
-        />
-      ),
+      renderCell: (row: any) => {
+        const isDeleting = deletingRows.has(row.protocol_uq_id);
+        return (
+          <ActionCell
+            buttons={[
+              {
+                icon: <EditOutlined className="text-[#1890ff]" />,
+                onClick: () => handleEditTrial(row.protocol_uq_id),
+                ariaLabel: "trial-edit",
+                disabled: isDeleting,
+              },
+              {
+                icon: isDeleting ? (
+                  <Spin size="small" />
+                ) : (
+                  <DeleteOutlined className="text-[#EF4444]" />
+                ),
+                onClick: () => handleDeleteTrial(row.protocol_uq_id),
+                ariaLabel: "trial-delete",
+                disabled: isDeleting,
+              },
+            ]}
+          />
+        );
+      },
     },
   ];
   const [loading, setLoading] = useState(false);
@@ -175,8 +199,8 @@ export default function MyProtocolsPage() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        // await Promise.all([fetchFilterValues(), fetchMyTrialsDashboard(false)]);
-        await Promise.all([fetchMyTrialsDashboard(false)]);
+        await Promise.all([fetchFilterValues(), fetchMyTrialsDashboard(false)]);
+        // await Promise.all([fetchMyTrialsDashboard(false)]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -203,8 +227,8 @@ export default function MyProtocolsPage() {
 
   const fetchFilterValues = async () => {
     try {
-      const responseData = await generalFilterValues({
-        module: "my_trials_dashboard",
+      const responseData = await portalGeneralFilterValues({
+        module: "my_protocol_dashboard",
       });
 
       setFilters((prev) =>
@@ -225,6 +249,8 @@ export default function MyProtocolsPage() {
           }
         })
       );
+      setAvailableTags(convertSingleOptions(responseData?.tags || []));
+      setStatusOptions(convertStatusFilterOptions(responseData?.status || []));
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch filter values");
     }
@@ -234,14 +260,15 @@ export default function MyProtocolsPage() {
     try {
       const payload = isReset
         ? {
-            status: ["active", "prospect", "null"],
+            status: [],
             tags: [],
           }
         : {
             status:
               filters
                 .filter((f) => f.key === "status")
-                .map((f) => f.value)[0] || [],
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
             tags:
               filters
                 .filter((f) => f.key === "tags")
@@ -249,17 +276,16 @@ export default function MyProtocolsPage() {
                 ?.map((v: any) => v.value) || [],
           };
 
-      const responseData = await protocolSponsorTrialsDashboard({
-        org_id: 1,
+      const responseData = await myProtocolsDashboard({
         page: pagination.page - 1,
         limit: pagination.pageSize,
         ...payload,
       });
 
-      setData(responseData?.data?.protocols || []);
+      setData(responseData?.protocols || []);
       setPagination((p) => ({
         ...p,
-        total: responseData?.data?.pagination?.total_items || 0,
+        total: responseData?.pagination?.total_items || 0,
       }));
     } catch (err: any) {
       // showErrorToast(err?.message || "Failed to fetch my protocols");
@@ -268,6 +294,7 @@ export default function MyProtocolsPage() {
   };
 
   const handleFilterChange = (newFilters: FilterField[]) => {
+    console.log("newFilters", newFilters);
     setFilters(newFilters);
     if (typeof window !== "undefined") {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
@@ -281,7 +308,13 @@ export default function MyProtocolsPage() {
   };
 
   const handleResetFilters = async () => {
-    setFilters(defaultFilters);
+    setFilters(
+      defaultFilters.map((f) => ({
+        ...f,
+        value: [],
+        options: f.key === "status" ? statusOptions : availableTags,
+      }))
+    );
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
@@ -308,6 +341,29 @@ export default function MyProtocolsPage() {
     );
   };
 
+  const handleClickAddTrial = () => {
+    router.push("/my-protocols/protocol-feasibility/trial/add");
+  };
+
+  const handleClickKnowledgeBase = () => {
+    router.push("/protocol-repository/dashboard");
+  };
+
+  const buttons = [
+    {
+      onClick: handleClickKnowledgeBase,
+      ariaLabel: "knowledge-base",
+      title: "Knowledge Base",
+      variant: "primary" as const,
+    },
+    {
+      onClick: handleClickAddTrial,
+      ariaLabel: "add-trial",
+      title: "Add New Trial",
+      variant: "secondary" as const,
+    },
+  ];
+
   const breadcrumbLinks = [
     { title: "My Protocols", to: "/my-protocols" },
     { title: "Dashboard" },
@@ -329,6 +385,7 @@ export default function MyProtocolsPage() {
           onSearch={setSearch}
           pagination={pagination}
           filters={filters}
+          buttons={buttons}
           onFilterChange={handleFilterChange}
           onApplyFilters={handleApplyFilters}
           onResetFilters={handleResetFilters}

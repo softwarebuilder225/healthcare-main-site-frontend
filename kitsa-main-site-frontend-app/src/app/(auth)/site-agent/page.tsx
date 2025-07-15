@@ -112,7 +112,7 @@ export default function SiteAgentPage() {
             {
               type: "suggestion",
               suggestions: [
-                "I would like to include more african americans in my trial.",
+                "I would like to increase the diversity in my trial.",
               ],
             },
           ],
@@ -183,7 +183,7 @@ export default function SiteAgentPage() {
         agentMessage = {
           query: "",
           response: [
-            "Perfect! I understand you'd like to focus on increasing African American participation in your trial. This is crucial for ensuring diverse and representative clinical research.",
+            "Perfect! I understand you'd like to increase the diversity of population in your trial for ensuring representative clinical research.",
             {
               type: "loading",
               message: "Creating Site Strategy Document...",
@@ -207,12 +207,12 @@ export default function SiteAgentPage() {
             updatedHistory[lastMessageIndex] = {
               ...updatedHistory[lastMessageIndex],
               response: [
-                "Perfect! I understand you'd like to focus on increasing African American participation in your trial. This is crucial for ensuring diverse and representative clinical research.",
+                "Perfect! I understand you'd like to increase the diversity of population in your trial for ensuring representative clinical research.",
                 "Excellent! I've created a comprehensive Site Selection Strategy document tailored to your protocol and demographic requirements.",
-                "The strategy includes site recommendations, diversity metrics, and recruitment strategies specifically designed to enhance African American participation.",
+                "The strategy includes site recommendations, diversity metrics, and recruitment strategies specifically designed for your trial.",
                 {
                   type: "document",
-                  fileName: "KT00021 - Site Selection Strategy Document.docx",
+                  fileName: "Site Selection Strategy Document.docx",
                   fileSize: "2.4 MB",
                 },
               ],
@@ -234,64 +234,77 @@ export default function SiteAgentPage() {
                 type: "site_list",
                 sites: [
                   {
-                    name: "Care Access - Fayetteville",
-                    address: "Fayetteville, North Carolina, 28314",
+                    name: "Rocky Mountain Oncology",
+                    address: "Casper, Wyoming, 82609",
+                    activeTrials: 0,
+                    pastTrials: 74,
+                    profileId: "rocky-mountain-casper-wyoming-162910",
+                  },
+                  {
+                    name: "Southwest Oncology PC",
+                    address: "Durango, Colorado, 81301",
+                    activeTrials: 24,
+                    pastTrials: 169,
+                    profileId: "southwest-oncol-durango-colorado-85e225",
+                  },
+                  {
+                    name: "Cancer Center of Kansas - Dodge City",
+                    address: "Dodge City, Kansas, 67801",
+                    activeTrials: 8,
+                    pastTrials: 144,
+                    profileId: "cancer-center-o-dodge-city-kansas-7ebb67",
+                  },
+                  {
+                    name: "Hendrick Medical Center",
+                    address: "1900, Pine Street Abilene, Texas, 79601",
+                    activeTrials: 10,
+                    pastTrials: 34,
+                    profileId: "hendrick-medica-abilene-texas-5d1ae0",
+                  },
+                  {
+                    name: "Shaw Cancer Center",
+                    address: "Beard Creek Road Edwards, Colorado, 81632",
+                    activeTrials: 10,
+                    pastTrials: 28,
+                    profileId: "shaw-cancer-cen-edwards-colorado-3d8caa",
+                  },
+                  {
+                    name: "Renovatio Clinical - El Paso",
+                    address: "El Paso, Texas, 79915",
+                    activeTrials: 5,
+                    pastTrials: 7,
+                    profileId: "renovatio-clini-el-paso-texas-23ca63",
+                  },
+                  {
+                    name: "Mercy Health - Paducah Medical Oncology and Hematology",
+                    address: "Paducah, Kentucky, 42003",
+                    activeTrials: 7,
+                    pastTrials: 11,
+                    profileId: "mercy-health-paducah-kentucky-b3cb47",
+                  },
+                  {
+                    name: "Texas Oncology - Northeast Texas",
+                    address: "Tyler, Texas, 75702",
+                    activeTrials: 6,
+                    pastTrials: 15,
+                    profileId: "texas-oncology-tyler-texas-31f568",
+                  },
+                  {
+                    name: "MercyOne Genesis Davenport Medical Center",
+                    address: "Davenport, Iowa, 52803",
                     activeTrials: 2,
-                    pastTrials: 5,
-                    profileId: "care-access-f-fayettevil-north-carolina-234eb1",
+                    pastTrials: 25,
+                    profileId: "mercyone-genesi-davenport-iowa-5bbd4d",
                   },
                   {
-                    name: "Axsome Study Site",
-                    address: "Richmond, Virginia, 23235",
-                    activeTrials: 0,
-                    pastTrials: 1,
-                    profileId: "axsome-study-si-richmond-virginia-d94ea7",
-                  },
-                  {
-                    name: "Center for Cognitive Medicine, Vanderbilt University Medical Center",
-                    address: "Nashville, Tennessee, 37212",
-                    activeTrials: 0,
-                    pastTrials: 1,
-                    profileId: "center-for-cogn-nashville-tennessee-b79fd9",
-                  },
-                  {
-                    name: "Allegheny Health Network",
-                    address: "Pittsburgh, Pennsylvania, 15212",
-                    activeTrials: 19,
-                    pastTrials: 48,
-                    profileId: "allegheny-healt-pittsburgh-pennsylvania-82088c",
-                  },
-                  {
-                    name: "Accel Research Sites - Neurostudies",
-                    address: "Decatur, Georgia, 30030",
-                    activeTrials: 0,
-                    pastTrials: 4,
-                    profileId: "accel-research-decatur-georgia-fb39da",
-                  },
-                  {
-                    name: "ANI Neurology, PLLC, dba Alzheimer's Memory Center",
-                    address: "Charlotte, North Carolina, 28270",
-                    activeTrials: 0,
-                    pastTrials: 1,
-                    profileId: "ani-neurology-charlotte-north-carolina-dbc010",
-                  },
-                  {
-                    name: "Wasatch Clinical Research, LLC",
-                    address: "Salt Lake City, Utah, 84107",
+                    name: "Wenatchee Valley Hospital and Clinics",
+                    address: "Wenatchee, Washington, 98801",
                     activeTrials: 1,
-                    pastTrials: 20,
-                    profileId: "wasatch-clinica-salt-lake--utah-537eef",
-                  },
-                  {
-                    name: "Via Christi Research",
-                    address: "Wichita, Kansas, 67214",
-                    activeTrials: 0,
-                    pastTrials: 5,
-                    profileId: "via-christi-res-wichita-kansas-ebe815",
+                    pastTrials: 68,
+                    profileId: "wenatchee-valle-wenatchee-washington-a3246d",
                   },
                 ],
               },
-              "These sites have been selected based on their location in areas with significant African American populations, their experience with diversity-focused recruitment, and their proven track record in clinical trial execution.",
             ],
             isUser: false,
             timestamp: new Date(),
@@ -320,8 +333,8 @@ export default function SiteAgentPage() {
   const handleDownloadDocument = () => {
     // Download the actual docx file from public/data/KT00021 - Site Selection Strategy Document.docx
     const element = document.createElement("a");
-    element.href = "/data/KT00021 - Site Selection Strategy Document.docx";
-    element.download = "KT00021 - Site Selection Strategy Document.docx";
+    element.href = "/data/Site Selection Strategy.docx";
+    element.download = "Site Selection Strategy Document.docx";
     document.body.appendChild(element);
     element.click();
     document.body.removeChild(element);
