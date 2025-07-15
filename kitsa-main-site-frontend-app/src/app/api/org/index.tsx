@@ -1,11 +1,14 @@
 import * as Yup from "yup";
 import apiClient from "../client";
+import { AxiosError } from "axios";
 import { validateEmail } from "@/utils/validateEmail"; // Ensure this utility is available
 import { GetOrgUsersData, GetOrgsData, OrganizationFormData, AdminAddUserForm, AdminUpdateUserForm, OrgUserRoleData } from "@/types/org";
 
 const GetOrgUsersDataSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
+  org_uq_id: Yup.string(),
+  kitsa_admin: Yup.boolean().optional(),
 });
 
 const AdminAddUserFormDataSchema = Yup.object().shape({
@@ -19,9 +22,13 @@ const GetOrgsDataSchema = Yup.object().shape({
   org_uq_id: Yup.string().optional(),
   name: Yup.string().optional(),
   org_type: Yup.string().optional(),
+  admin_only: Yup.boolean().optional()
 });
 
-// Original schema for other operations that might need org_uq_id
+const GetAvailableRolesDataSchema = Yup.object().shape({
+  org_uq_id: Yup.string().optional(),
+});
+
 export const OrganizationUpdateFormDataSchema = Yup.object({
   name: Yup.string()
     .required("Organization name is required")
@@ -145,18 +152,19 @@ export const addOrg = async (data: OrganizationFormData) => {
       throw new Error(response.data.exception || "Failed to add organization");
     }
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid request data for adding organization");
     } else {
-      throw new Error("An unexpected error occurred while adding organization");
+      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred while adding organization");
     }
   }
 };
 
-export const addOrgUser = async (org_uq_id: string, data: AdminAddUserForm) => {
+export const addOrgUser = async (data: AdminAddUserForm) => {
   try {
     // Validate the user data
     await AdminAddUserFormDataSchema.validate(data);
+    const org_uq_id = data.org_uq_id;
 
     // Make POST request with org_uq_id in the path and data in the body
     const response = await apiClient.post(`/organization/add_user/${org_uq_id}`, data);
@@ -167,10 +175,10 @@ export const addOrgUser = async (org_uq_id: string, data: AdminAddUserForm) => {
       throw new Error(response.data.exception || "Failed to add user to organization");
     }
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid request data for adding user to organization");
     } else {
-      throw new Error("An unexpected error occurred while adding user to organization");
+      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred while adding user to organization");
     }
   }
 };
@@ -188,10 +196,10 @@ export const getOrgUsers = async (data: GetOrgUsersData) => {
       throw new Error(response.data.exception || "Failed to fetch org users");
     }
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid request data for fetching org users");
     } else {
-      throw new Error("An unexpected error occurred while fetching org users");
+      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred while fetching org users");
     }
   }
 };
@@ -209,10 +217,41 @@ export const getOrgs = async (data: GetOrgsData) => {
       throw new Error(response.data.exception || "Failed to fetch user orgs");
     }
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid request data for fetching user orgs");
     } else {
-      throw new Error("An unexpected error occurred while fetching user orgs");
+      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred while fetching user orgs");
+    }
+  }
+};
+
+// NEW: Get available roles based on user's permissions
+export const getAvailableRoles = async (org_uq_id?: string) => {
+  try {
+    // Validate the request data
+    const requestData = { org_uq_id };
+    await GetAvailableRolesDataSchema.validate(requestData);
+
+    // Build query parameters, filtering out undefined values
+    const params: { org_uq_id?: string } = {};
+    if (org_uq_id) {
+      params.org_uq_id = org_uq_id;
+    }
+
+    const response = await apiClient.get("/organization/available_roles", {
+      params,
+    });
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(response.data.exception || "Failed to fetch available roles");
+    }
+  } catch (error) {
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid request data for fetching available roles");
+    } else {
+      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred while fetching available roles");
     }
   }
 };
@@ -231,10 +270,29 @@ export const updateOrg = async (org_uq_id: string, data: OrganizationFormData) =
       throw new Error(response.data.exception || "Failed to update organization");
     }
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid request data for updating organization");
     } else {
-      throw new Error("An unexpected error occurred while updating organization");
+      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred while updating organization");
+    }
+  }
+};
+
+export const deleteOrg = async (org_uq_id: string) => {
+  try {
+    // Make DELETE request with org_uq_id in the path
+    const response = await apiClient.delete(`/organization/delete_org/${org_uq_id}`);
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(response.data.exception || "Failed to delete organization");
+    }
+  } catch (error) {
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid request data for deleting organization");
+    } else {
+      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred while deleting organization");
     }
   }
 };
@@ -253,10 +311,10 @@ export const getOrgUserProfile = async (target_user_id: string | number) => {
       throw new Error(response.data.exception || "Failed to fetch user");
     }
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid request data for fetching user profile");
     } else {
-      throw new Error("An unexpected error occurred while fetching user");
+      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred while fetching user profile");
     }
   }
 };
@@ -275,10 +333,10 @@ export const updateOrgUserProfile = async (target_user_id: string | number, data
       throw new Error(response.data.exception || "Failed to update user profile");
     }
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid request data for updating user profile");
     } else {
-      throw new Error("An unexpected error occurred while updating user profile");
+      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred while updating user profile");
     }
   }
 };
@@ -298,10 +356,10 @@ export const updateOrgUserRole = async (org_uq_id: string, target_user_id: strin
       throw new Error(response.data.exception || "Failed to update user role");
     }
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid request data for updating user role");
     } else {
-      throw new Error("An unexpected error occurred while updating user role");
+      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred while updating user role");
     }
   }
 };
@@ -317,25 +375,10 @@ export const deleteOrgUser = async (org_uq_id: string, target_user_id: string | 
       throw new Error(response.data.exception || "Failed to delete user");
     }
   } catch (error) {
-    if (error instanceof Error) {
-      throw error;
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details.detail || "Invalid request data for deleting user");
     } else {
-      throw new Error("An unexpected error occurred while deleting user role");
+      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred while deleting user");
     }
-  }
-};
-
-export const deleteOrg = async (orgUqId: string) => {
-  try {
-    const response = await apiClient.delete(`/api/organizations/${orgUqId}`);
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.exception || "Failed to delete user");
-    }
-  } catch (error) {
-    console.error('Error deleting organization:', error);
-    throw error;
   }
 };

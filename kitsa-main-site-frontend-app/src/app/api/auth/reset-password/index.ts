@@ -37,12 +37,10 @@ export const resetPassword = async (data: ResetPasswordData): Promise<ResetPassw
       throw new Error(response.data.message || "Password reset failed");
     }
   } catch (error) {
-    console.error("Error during password reset:", error);
-
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(error.response?.data?.details.detail || "Invalid registration data");
+      throw new Error(error.response?.data?.details.detail || "Invalid or Expired Reset Link");
     } else {
-      throw new Error("An unexpected error occurred during registration");
+      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred during password reset");
     }
   }
 };

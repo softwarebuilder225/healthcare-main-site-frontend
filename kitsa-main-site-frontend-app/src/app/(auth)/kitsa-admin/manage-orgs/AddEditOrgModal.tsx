@@ -608,21 +608,7 @@ export default function OrganizationModal({
     } catch (error: any) {
       console.error(`Error ${isAddMode ? 'creating' : 'saving'} organization:`, error);
 
-      let errorMessage = `Failed to ${isAddMode ? 'create' : 'update'} organization. Please try again.`;
-
-      if (error?.message) {
-        if (error.message.toLowerCase().includes('network')) {
-          errorMessage = "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes('validation')) {
-          errorMessage = "Please check your organization information and try again.";
-        } else if (error.message.toLowerCase().includes('duplicate') || error.message.toLowerCase().includes('already exists')) {
-          errorMessage = "An organization with this name already exists.";
-        } else if (error.message.toLowerCase().includes('permission')) {
-          errorMessage = "You don't have permission to perform this action.";
-        } else {
-          errorMessage = error.message;
-        }
-      }
+      let errorMessage = error.message || `Failed to ${isAddMode ? 'create' : 'update'} organization. Please try again.`;
 
       setMessage(errorMessage);
       setMessageType('error');
@@ -750,13 +736,13 @@ export default function OrganizationModal({
                     className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${touched.org_type && errors.org_type.error ? 'border-red-500' : 'border-gray-300'
                       }`}
                     required
-                    disabled={loading}
+                    disabled={isAddMode ? loading : true}
                     value={formData.org_type}
                     onChange={(e) => handleChange("org_type", e.target.value)}
                     onBlur={() => handleBlur("org_type")}
                   >
                     <option value="">Select Type</option>
-                    {ORGANIZATION_TYPES.map((type) => (
+                    {ORGANIZATION_TYPES.filter(type => type.value !== 'kitsa').map((type) => (
                       <option key={type.value} value={type.value}>
                         {type.label}
                       </option>

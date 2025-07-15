@@ -132,7 +132,7 @@ export const DeleteConfirmModal = ({
             </p>
             <div className="bg-yellow-50 border border-yellow-200 rounded-md p-3 mb-4" role="alert">
               <p className="text-xs text-yellow-800">
-                <strong>Warning:</strong> This will also affect all users, projects, and data associated with this organization.
+                <strong>Warning:</strong> This will also affect all users associated with this organization.
               </p>
             </div>
           </div>
