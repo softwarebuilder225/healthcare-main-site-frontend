@@ -10,7 +10,11 @@ import Button from "@/components/ui/Button";
 import { useAuth } from "@/components/Contexts/AuthContext";
 
 import { ParameterConfigurator } from "@/components/SharedComponent/ParameterConfigurator";
-import { Parameter, StageReference } from "@/types/pipelines";
+import {
+  Parameter,
+  PipelineDefinition,
+  StageReference,
+} from "@/types/pipelines";
 
 // Initialize the countries library
 countries.registerLocale(en);
@@ -19,28 +23,30 @@ countries.registerLocale(en);
 export default function PipelineParameterModal({
   isOpen,
   onClose,
-  stages,
-  storedParameters,
+  definition,
   loading,
   setLoading,
   onSave,
 }: {
   isOpen: boolean;
   onClose: () => void;
-  stages: StageReference[];
-  storedParameters: Parameter[];
+  definition: PipelineDefinition;
   onSave: (data: Parameter[]) => void;
   loading: boolean;
   setLoading: (val: boolean) => void;
 }) {
   const { user } = useAuth();
-  const [parameters, setParameters] = useState<Parameter[]>(storedParameters);
+  const [parameters, setParameters] = useState<Parameter[]>([]);
 
   // Message state
   const [message, setMessage] = useState<string>("");
   const [messageType, setMessageType] = useState<
     "success" | "error" | "info" | ""
   >("");
+
+  useEffect(() => {
+    setParameters(definition.parameters);
+  }, [definition]);
 
   const onSubmit = async (data: Parameter[]) => {
     setLoading(true);
@@ -83,7 +89,7 @@ export default function PipelineParameterModal({
       <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">{`Configure the pipeline parameters`}</h2>
+          <h2 className="text-xl font-semibold">{`Configure parameters for ${definition.pipeline_id}`}</h2>
           <button
             onClick={() => onClose()}
             className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -96,8 +102,11 @@ export default function PipelineParameterModal({
         {/* Pipeline Information */}
         <MainCard className="p-6" border={true}>
           <ParameterConfigurator
-            value={parameters}
-            stageOptions={stages}
+            parameters={parameters}
+            stageOptions={definition.stages.map(
+              (item) =>
+                ({ id: item.id, stage_id: item.stage_id } as StageReference)
+            )}
             onChange={setParameters}
             disabled={loading}
           />
@@ -113,7 +122,7 @@ export default function PipelineParameterModal({
             disabled={loading}
           />
           <Button
-            title={loading ? "Loading..." : "Save Changes"}
+            title={loading ? "Saving changes..." : "Save Changes"}
             variant="secondary"
             size="large"
             onClick={() => {

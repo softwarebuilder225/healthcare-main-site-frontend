@@ -14,10 +14,16 @@ const tabs = [
     shortName: "Pipes",
   },
   {
-    name: "Stages",
-    href: "/admin/pipelines/stages",
+    name: "Jobs",
+    href: "/admin/pipelines/jobs",
     icon: <NodeIndexOutlined />,
-    shortName: "Stages",
+    shortName: "Jobs",
+  },
+  {
+    name: "Recurring Runs",
+    href: "/admin/pipelines/recurrings",
+    icon: <NodeIndexOutlined />,
+    shortName: "Recurring",
   },
 ];
 
@@ -54,7 +60,7 @@ export default function SettingsLayout({
             Pipelines
           </h1>
           <p className="text-sm md:text-base text-gray-500">
-            Manage your pipelines and stages
+            Manage your pipelines
           </p>
         </div>
 

@@ -25,7 +25,6 @@ import {
   ResourceOption,
   PipelineStageDefinition,
   Parameter,
-  StageReference,
 } from "@/types/pipelines";
 import PipelineDefinitionModal from "./DefinitionModal";
 import { DeletePipelineConfirmModal } from "./DeleteModal";
@@ -207,6 +206,9 @@ export default function PipelineDefinitionsPage() {
       .catch((error) => {
         console.error(error);
         setLoading(false);
+      })
+      .finally(() => {
+        fetchPipelines(false);
       });
   };
 
@@ -330,11 +332,7 @@ export default function PipelineDefinitionsPage() {
         <PipelineParameterModal
           isOpen={showParameterModal}
           onClose={() => setShowParameterModal(false)}
-          stages={selectedDefinition.stages.map(
-            (stage) =>
-              ({ id: stage.id, stage_id: stage.stage_id } as StageReference)
-          )}
-          storedParameters={selectedDefinition.parameters}
+          definition={selectedDefinition}
           onSave={onSaveParameters}
           loading={loading}
           setLoading={setLoading}
