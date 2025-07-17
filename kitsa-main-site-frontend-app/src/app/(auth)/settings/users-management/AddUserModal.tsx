@@ -96,9 +96,7 @@ export default function AddUserModal({
   useEffect(() => {
     if (activeOrganization?.org_uq_id === 'kitsa') {
       if (selectedOrg && selectedOrg === 'kitsa') {
-        if (activeOrganization.role === 'superadmin') {
-          setRoles(USER_ROLE_TYPES);
-        } else if (activeOrganization.role === 'admin') {
+        if (['admin', 'superadmin'].includes(activeOrganization.role)) {
           setRoles(USER_ROLE_TYPES
             .filter(role => role.value !== 'superadmin')
           );
@@ -106,15 +104,19 @@ export default function AddUserModal({
           setRoles([]);
         }
       } else {
-        setRoles(USER_ROLE_TYPES
-          .filter(role => role.value !== 'superadmin')
-        );
+        if (['admin', 'superadmin'].includes(activeOrganization.role)) {
+          setRoles(USER_ROLE_TYPES);
+        } else {
+          setRoles([]);
+        }
       }
 
     } else {
       if (selectedOrg && selectedOrg === activeOrganization.org_uq_id) {
         // If the selected organization matches the active organization, fetch roles
-        if (['admin', 'superadmin'].includes(activeOrganization.role)) {
+        if (activeOrganization.role === 'superadmin') {
+          setRoles(USER_ROLE_TYPES);
+        } else if (activeOrganization.role === 'admin') {
           setRoles(USER_ROLE_TYPES
             .filter(role => role.value !== 'superadmin')
           );

@@ -94,21 +94,16 @@ export default function AddUserModal({
   };
 
   useEffect(() => {
-    if (selectedOrg === 'kitsa') {
-      // If the selected organization matches the active organization, fetch roles
-      if (activeOrganization.role === 'superadmin') {
-        setRoles(USER_ROLE_TYPES);
-      } else if (activeOrganization.role === 'admin') {
+    if (['admin', 'superadmin'].includes(activeOrganization.role)) {
+      if (selectedOrg === 'kitsa') {
         setRoles(USER_ROLE_TYPES
           .filter(role => role.value !== 'superadmin')
         );
       } else {
-        setRoles([]);
+        setRoles(USER_ROLE_TYPES);
       }
     } else {
-      setRoles(USER_ROLE_TYPES
-        .filter(role => role.value !== 'superadmin')
-      );
+      setRoles([]);
     }
   }, [selectedOrg]);
 
@@ -137,10 +132,6 @@ export default function AddUserModal({
       setFetchingOrgs(false);
     }
   };
-
-
-  // Watch email field to enable/disable submit button
-  const emailValue = watch("email");
 
   // Clear messages when user interacts with forms
   const clearMessage = () => {
