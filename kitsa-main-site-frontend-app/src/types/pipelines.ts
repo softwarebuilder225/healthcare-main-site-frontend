@@ -15,22 +15,22 @@ export interface StageReference {
 }
 
 export interface Parameter {
-  id: number;
+  id: number | null | undefined;
   name: string;
   param_type: "text" | "number" | "select";
-  stages: number[];
+  stages: StageReference[];
   default: string | number;
   choices?: string[];
 }
 
-export interface ParameterForm {
-  id?: number | null | undefined;
+export type ParameterForm = {
+  id: number | null | undefined;
   name: string;
   param_type: "text" | "number" | "select";
   stages: number[];
   default: string | number;
   choices: string;
-}
+};
 
 export type PipelineStageDefinition = {
   id?: number;

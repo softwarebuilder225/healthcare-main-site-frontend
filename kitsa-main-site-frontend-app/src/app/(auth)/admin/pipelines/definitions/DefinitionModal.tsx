@@ -56,6 +56,7 @@ const pipelineDefinitionSchema = Yup.object({
       stage_run_config: Yup.object().required(),
     })
   ).required(),
+  parameters: Yup.array(Yup.object()),
 });
 
 type pipelineDefinitionFormValues = Yup.InferType<

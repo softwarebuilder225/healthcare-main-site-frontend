@@ -32,12 +32,17 @@ const pipelineDefinitionUpdateSchema = Yup.object().shape({
 const pipelineParameterSchema = Yup.object().shape({
   parameters: Yup.array(
     Yup.object().shape({
-      id: Yup.number().optional(),
+      id: Yup.number().nullable(),
       name: Yup.string().required(),
       param_type: Yup.string().oneOf(["text", "number", "select"]).required(),
       default: Yup.string().required(),
       choices: Yup.array(Yup.string()).notRequired(),
-      stages: Yup.array(Yup.number()).required(),
+      stages: Yup.array(
+        Yup.object().shape({
+          id: Yup.number().required(),
+          stage_id: Yup.string().required(),
+        })
+      ).required(),
     })
   ),
 });
@@ -188,7 +193,10 @@ export const updatePipelineParameters = async (
     const response = await apiClient.put(
       `/pipelines/definitions/${pipeline_id}/parameters`,
       {
-        parameters: data.parameters,
+        parameters: data.parameters.map((param) => ({
+          ...param,
+          stages: param.stages.map(({ id }) => id),
+        })),
       }
     );
 
