@@ -112,7 +112,7 @@ export default function UserManagementPage() {
   const [deleteLoading, setDeleteLoading] = useState(false);
 
   // State for managing role editing
-  const [editingRole, setEditingRole] = useState<{ targetUserId: number; currentRole: string } | null>(null);
+  const [editingRole, setEditingRole] = useState<{ targetUserId: number; currentRole: string; org_uq_id: string } | null>(null);
   const [isEditingRole, setIsEditingRole] = useState(false);
   const [tempRole, setTempRole] = useState<string>("");
 
@@ -287,8 +287,8 @@ export default function UserManagementPage() {
     }
   };
 
-  const handleEditRole = (targetUserId: number, currentRole: string) => {
-    setEditingRole({ targetUserId, currentRole });
+  const handleEditRole = (targetUserId: number, currentRole: string, org_uq_id: string) => {
+    setEditingRole({ targetUserId, currentRole, org_uq_id });
     setTempRole(currentRole);
   };
 
@@ -358,7 +358,7 @@ export default function UserManagementPage() {
       accessor: "role",
       sortable: true,
       renderCell: (row: OrgUserData) => {
-        const isEditing = editingRole?.targetUserId === row.user_id;
+        const isEditing = editingRole?.targetUserId === row.user_id && editingRole.org_uq_id === row.org_uq_id;
         const disabled = isRoleAndRemoveDisabled(row);
         const availableRoles = getAvailableRoles(row);
 
@@ -403,7 +403,7 @@ export default function UserManagementPage() {
             {row.role && <RoleBadge role={row.role} />}
             {!disabled && (
               <button
-                onClick={() => handleEditRole(row.user_id, row.role || "")}
+                onClick={() => handleEditRole(row.user_id, row.role ?? "", row.org_uq_id ?? "")}
                 className="text-gray-500 hover:text-blue-600 p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                 title="Edit role"
               >

@@ -69,7 +69,7 @@ export default function AddUserModal({
     defaultValues: {
       organization: "",
       email: "",
-      role: "member"
+      role: ""
     },
     mode: "onChange" // Validate on change for better UX
   });
@@ -77,7 +77,7 @@ export default function AddUserModal({
   const [fetchingOrgs, setFetchingOrgs] = useState(false);
   const [orgs, setOrgs] = useState<OrganizationData[]>([]);
   const selectedOrg = watch("organization");
-  const [roles, setRoles] = useState(USER_ROLE_TYPES);
+  const [roles, setRoles] = useState<{ label: string; value: string; }[]>([]);
 
   // Watch all form values for validation
   const formValues = watch();

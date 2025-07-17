@@ -106,9 +106,21 @@ const Header: React.FC = () => {
         setUpdatingActiveOrg(false);
 
         // Update local state with the result
-        localStorage.setItem("active-org", JSON.stringify(organization));
+        localStorage.setItem("active-org", JSON.stringify(
+          {
+            user_id: response.user_id,
+            org_uq_id: response.org_uq_id,
+            id: response.org_id,
+            name: response.org_name,
+            org_type: response.org_type,
+            role: response.role
+          }
+        ));
         localStorage.setItem("auth-token", response.access_token);
         setShowOrgSwitcher(false); // Go back to main view after selection
+
+        // Add this to reload main content
+        router.refresh(); // This refreshes the current route without changing the URL
       } catch (error) {
         console.error("Failed to update active organization:", error);
       }
