@@ -5,6 +5,7 @@ import { EditOutlined, PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import OrganizationModal from "./AddEditOrgModal";
 import { DeleteConfirmModal } from "./DeleteOrgModal";
 import { FilterField } from "@/types";
@@ -490,24 +491,6 @@ export default function OrganizationManagementPage() {
     },
   ];
 
-  // Render message
-  const renderMessage = () => {
-    if (!message) return null;
-
-    const messageClasses = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "" // Add empty string case
-    };
-
-    return (
-      <div className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]}`}>
-        {message}
-      </div>
-    );
-  };
-
   return (
     <div className="flex-1 min-h-0"> {/* min-h-0 prevents flex overflow */}
       <MainCard className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px]" border={true}>
@@ -519,7 +502,13 @@ export default function OrganizationManagementPage() {
         </div>
 
         {/* Display message */}
-        {renderMessage()}
+        {message && messageType && (
+          <InlineMessage
+            type={messageType}
+            message={message}
+            onClose={clearMessage}
+          />
+        )}
 
         <div className="flex-1 min-h-0">
           <Table

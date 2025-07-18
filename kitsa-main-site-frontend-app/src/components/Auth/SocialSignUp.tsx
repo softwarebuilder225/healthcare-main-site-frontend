@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Loader from "@/components/Common/Loader";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 
 interface SocialSignUpProps {
   onMessage?: (message: string, type: 'success' | 'error' | 'info' | '') => void;
@@ -121,28 +122,16 @@ const SocialSignUp: React.FC<SocialSignUpProps> = ({ onMessage }) => {
     }
   };
 
-  // Render message (only if not using parent's message handler)
-  const renderMessage = () => {
-    if (onMessage || !message) return null;
-
-    const messageClasses = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "" // Add empty string case
-    };
-
-    return (
-      <div className={`mb-4 p-3 rounded-md border text-sm ${messageClasses[messageType]}`}>
-        {message}
-      </div>
-    );
-  };
-
   return (
     <>
       {/* Display message if not using parent handler */}
-      {renderMessage()}
+      {message && messageType && (
+        <InlineMessage
+          type={messageType}
+          message={message}
+          onClose={clearMessage}
+        />
+      )}
 
       <div className="flex gap-4 mb-8">
         <button

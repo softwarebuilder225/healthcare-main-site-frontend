@@ -12,6 +12,7 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import { useAuth } from "@/components/Contexts/AuthContext";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
 import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
@@ -167,34 +168,6 @@ export default function EditOrganizationModal({
     clearMessage(); // Clear any existing messages when user starts typing
   };
 
-  // Render message
-  const renderMessage = () => {
-    if (!message) return null;
-
-    const messageClasses = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "" // Add empty string case
-    };
-
-    return (
-      <div className={`mb-4 sm:mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]} relative`}>
-        <div className="pr-8">
-          {message}
-        </div>
-        <button
-          type="button"
-          onClick={clearMessage}
-          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
-          aria-label="Close message"
-        >
-          <CloseOutlined className="text-sm" />
-        </button>
-      </div>
-    );
-  };
-
   if (!isOpen) return null;
 
   return (
@@ -222,7 +195,13 @@ export default function EditOrganizationModal({
           }}
         >
           {/* Message display */}
-          {renderMessage()}
+          {message && messageType && (
+            <InlineMessage
+              type={messageType}
+              message={message}
+              onClose={clearMessage}
+            />
+          )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Organization Information */}
