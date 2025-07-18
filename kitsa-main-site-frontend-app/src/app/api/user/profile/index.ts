@@ -14,12 +14,12 @@ const UpdateUserDataSchema = Yup.object().shape({
   company_name: Yup.string().optional(),
   date_of_birth: Yup.string()
     .optional(),
-  phone_primary: Yup.string().required("Primary phone number is required"),
-  address_line1: Yup.string(),
-  address_line2: Yup.string(),
-  city: Yup.string(),
-  state: Yup.string(),
-  postal_code: Yup.string(),
+  phone_primary: Yup.string().optional(),
+  address_line1: Yup.string().optional(),
+  address_line2: Yup.string().optional(),
+  city: Yup.string().optional(),
+  state: Yup.string().optional(),
+  postal_code: Yup.string().optional(),
   country: Yup.string().required("Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)"),
 });
 
@@ -66,7 +66,8 @@ export const updateUserProfile = async (data: UpdateUserData) => {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(error.response?.data?.details.detail || "Invalid registration data");
     } else {
-      throw new Error("An unexpected error occurred during registration");
+      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
+      throw new Error(errorMessage);
     }
   }
 };

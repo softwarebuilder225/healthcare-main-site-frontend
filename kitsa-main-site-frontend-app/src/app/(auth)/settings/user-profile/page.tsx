@@ -22,6 +22,7 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
 import { getUserProfile, updateUserProfile } from "@/app/api/user/profile";
 import { changePassword, setPassword } from "@/app/api/user/password";
@@ -675,17 +676,7 @@ export default function UserSettingsPage() {
         }, 3000);
       }
     } catch (err: any) {
-      let errorMessage = "Failed to update profile. Please try again.";
-
-      if (err?.message) {
-        if (err.message.toLowerCase().includes('network')) {
-          errorMessage = "Network error. Please check your connection and try again.";
-        } else if (err.message.toLowerCase().includes('validation')) {
-          errorMessage = "Please check your information and try again.";
-        } else {
-          errorMessage = err.message;
-        }
-      }
+      let errorMessage = err.message || "Failed to update profile. Please try again.";
 
       setMessage(errorMessage);
       setMessageType('error');
@@ -718,17 +709,7 @@ export default function UserSettingsPage() {
           clearMessage();
         }, 3000);
       } catch (err: any) {
-        let errorMessage = "Failed to update password. Please try again.";
-
-        if (err?.message) {
-          if (err.message.toLowerCase().includes('current password')) {
-            errorMessage = "Current password is incorrect. Please try again.";
-          } else if (err.message.toLowerCase().includes('network')) {
-            errorMessage = "Network error. Please check your connection and try again.";
-          } else {
-            errorMessage = err.message;
-          }
-        }
+        let errorMessage = err.message || "Failed to update password. Please try again.";
 
         setMessage(errorMessage);
         setMessageType('error');
@@ -794,34 +775,6 @@ export default function UserSettingsPage() {
         setConfirmPassword(value);
         break;
     }
-  };
-
-  // Render message
-  const renderMessage = () => {
-    if (!message) return null;
-
-    const messageClasses = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "" // Add empty string case
-    };
-
-    return (
-      <div className={`mb-4 sm:mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]} relative`}>
-        <div className="pr-8">
-          {message}
-        </div>
-        <button
-          type="button"
-          onClick={clearMessage}
-          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
-          aria-label="Close message"
-        >
-          <CloseOutlined className="text-sm" />
-        </button>
-      </div>
-    );
   };
 
   // Address info section
@@ -965,7 +918,13 @@ export default function UserSettingsPage() {
   return (
     <div className="p-0">
       {/* Display message at the top for mobile view */}
-      {message && renderMessage()}
+      {message && messageType && (
+        <InlineMessage
+          type={messageType}
+          message={message}
+          onClose={clearMessage}
+        />
+      )}
 
       <div className="flex flex-col lg:flex-row lg:items-start gap-4 sm:gap-6">
         {/* Profile Card */}
