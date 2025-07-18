@@ -112,7 +112,7 @@ export default function UserManagementPage() {
   const [deleteLoading, setDeleteLoading] = useState(false);
 
   // State for managing role editing
-  const [editingRole, setEditingRole] = useState<{ targetUserId: number; currentRole: string } | null>(null);
+  const [editingRole, setEditingRole] = useState<{ targetUserId: number; currentRole: string; org_uq_id: string } | null>(null);
   const [isEditingRole, setIsEditingRole] = useState(false);
   const [tempRole, setTempRole] = useState<string>("");
 
@@ -122,10 +122,23 @@ export default function UserManagementPage() {
   const isEditingDisabled = (row: OrgUserData) => {
     if (!activeOrganization) return true;
 
-    if (row.role === 'superadmin' && activeOrganization.role !== 'superadmin') {
-      return true
+    if (row.org_uq_id === 'kitsa') {
+      if (row.role === 'superadmin') return true;
+      return !['admin', 'superadmin'].includes(activeOrganization.role);
     } else {
-      return false;
+      return !['admin', 'superadmin'].includes(activeOrganization.role);
+    }
+  };
+
+  const isRoleAndRemoveDisabled = (row: OrgUserData) => {
+    if (!activeOrganization) return true;
+    if (row.org_uq_id === 'no_org_uq_id') return true;
+
+    if (row.org_uq_id === 'kitsa') {
+      if (row.role === 'superadmin') return true;
+      return !['admin', 'superadmin'].includes(activeOrganization.role);
+    } else {
+      return !['admin', 'superadmin'].includes(activeOrganization.role);
     }
   };
 
@@ -134,15 +147,13 @@ export default function UserManagementPage() {
     if (!activeOrganization) return [];
 
     if (row.org_uq_id === 'kitsa') {
-      if (activeOrganization.role === 'superadmin') {
-        return USER_ROLE_TYPES;
-      } else if (activeOrganization.role === 'admin') {
+      if (['admin', 'superadmin'].includes(activeOrganization.role)) {
         return USER_ROLE_TYPES.filter(role => role.value !== 'superadmin');
       } else {
         return [];
       }
     } else {
-      return USER_ROLE_TYPES.filter(role => role.value !== 'superadmin');
+      return USER_ROLE_TYPES;
     }
   };
 
@@ -242,23 +253,28 @@ export default function UserManagementPage() {
       const response = await deleteOrgUser(userToDelete.orgUniqueId, userToDelete.targetUserId);
 
       if (response.status === "success") {
-        setData((prevData) =>
-          prevData.filter((item: any) => item.user_id !== parseInt(userToDelete.targetUserId))
-        );
+        // Update the data state
+        fetchUsers(false);
 
+        // Close modal and clear state
+        setIsDeleteModalOpen(false);
+        setUserToDelete(null);
+
+        // Show success message on the main page
         setPageMessage({
           type: 'success',
           text: response.message || 'User deleted successfully!'
         });
-      }
 
-      setIsDeleteModalOpen(false);
-      setUserToDelete(null);
+        // Scroll to top to show the success message
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        // If response status is not success, throw error to be caught below
+        throw new Error(response.message || "Failed to delete user");
+      }
     } catch (err: any) {
-      setPageMessage({
-        type: 'error',
-        text: err.message || "Failed to delete user"
-      });
+      // Re-throw the error so the modal can catch it and display the error message
+      throw new Error(err.message || "Failed to delete user");
     } finally {
       setDeleteLoading(false);
     }
@@ -271,20 +287,14 @@ export default function UserManagementPage() {
     }
   };
 
-  const handleEditRole = (targetUserId: number, currentRole: string) => {
-    setEditingRole({ targetUserId, currentRole });
+  const handleEditRole = (targetUserId: number, currentRole: string, org_uq_id: string) => {
+    setEditingRole({ targetUserId, currentRole, org_uq_id });
     setTempRole(currentRole);
   };
 
   const handleSaveRole = async (targetUserId: string | number, orgId: string) => {
     try {
-      const orgId = activeOrganization?.org_uq_id;
-      if (!orgId) {
-        throw new Error("Organization ID is required");
-      }
       const payload = {
-        org_uq_id: orgId,
-        user_id: targetUserId,
         role: tempRole
       };
       setIsEditingRole(true);
@@ -348,8 +358,8 @@ export default function UserManagementPage() {
       accessor: "role",
       sortable: true,
       renderCell: (row: OrgUserData) => {
-        const isEditing = editingRole?.targetUserId === row.user_id;
-        const disabled = isEditingDisabled(row);
+        const isEditing = editingRole?.targetUserId === row.user_id && editingRole.org_uq_id === row.org_uq_id;
+        const disabled = isRoleAndRemoveDisabled(row);
         const availableRoles = getAvailableRoles(row);
 
         if (isEditing) {
@@ -369,7 +379,7 @@ export default function UserManagementPage() {
                 ))}
               </select>
               <button
-                onClick={() => handleSaveRole(String(row.user_id), String(row.org_id))}
+                onClick={() => handleSaveRole(String(row.user_id), String(row.org_uq_id))}
                 className="text-green-600 hover:text-green-800 p-1 disabled:text-gray-400 disabled:cursor-not-allowed"
                 title="Save"
                 disabled={isEditingRole || disabled}
@@ -393,7 +403,7 @@ export default function UserManagementPage() {
             {row.role && <RoleBadge role={row.role} />}
             {!disabled && (
               <button
-                onClick={() => handleEditRole(row.user_id, row.role || "")}
+                onClick={() => handleEditRole(row.user_id, row.role ?? "", row.org_uq_id ?? "")}
                 className="text-gray-500 hover:text-blue-600 p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                 title="Edit role"
               >
@@ -433,15 +443,15 @@ export default function UserManagementPage() {
             buttons={[
               {
                 icon: <EditOutlined className={disabled ? "text-gray-400" : "text-blue-500"} />,
-                onClick: disabled ? () => { } : () => handleClickEditUserProfile(row.user_id),
+                onClick: () => handleClickEditUserProfile(row.user_id),
                 ariaLabel: "edit-user-profile",
-                disabled: disabled,
+                disabled: isEditingDisabled(row),
               },
               {
                 icon: <DeleteOutlined className={disabled ? "text-gray-400" : "text-red-500"} />,
-                onClick: disabled ? () => { } : () => handleDeleteUser(String(row.org_uq_id), String(row.user_id)),
+                onClick: () => handleDeleteUser(String(row.org_uq_id), String(row.user_id)),
                 ariaLabel: "user-delete",
-                disabled: disabled,
+                disabled: isRoleAndRemoveDisabled(row),
               },
             ]}
           />
@@ -608,6 +618,7 @@ export default function UserManagementPage() {
       ariaLabel: "add-user",
       title: "Add User",
       variant: "primary" as const,
+      disabled: !['admin', 'superadmin'].includes(activeOrganization.role)
     },
   ];
 

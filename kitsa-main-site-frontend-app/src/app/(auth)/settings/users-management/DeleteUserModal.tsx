@@ -13,7 +13,7 @@ export const DeleteConfirmModal = ({
 }: {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: () => Promise<void>;
   userName: string;
   loading: boolean;
 }) => {
@@ -33,10 +33,12 @@ export const DeleteConfirmModal = ({
     setMessage(null);
     try {
       await onConfirm();
+      // If we reach here, the deletion was successful
+      // The modal will be closed by the parent component
     } catch (error: any) {
       setMessage({
         type: 'error',
-        text: error?.message || 'Failed to delete user'
+        text: error?.message || 'Failed to remove user'
       });
     }
   };
@@ -62,11 +64,13 @@ export const DeleteConfirmModal = ({
         <div className="p-6">
           {/* Message display */}
           {message && (
-            <InlineMessage
-              type={message.type}
-              message={message.text}
-              onClose={() => setMessage(null)}
-            />
+            <div className="mb-4">
+              <InlineMessage
+                type={message.type}
+                message={message.text}
+                onClose={() => setMessage(null)}
+              />
+            </div>
           )}
 
           <div className="text-center">
@@ -74,12 +78,12 @@ export const DeleteConfirmModal = ({
               Are you sure you want to remove this user from the organization?
             </h3>
             <p className="text-sm text-gray-500 mb-4">
-              You are about to delete <span className="font-semibold">"{userName}"</span>.
+              You are about to remove <span className="font-semibold">"{userName}"</span>.
               This action cannot be undone and will remove the user from the organization.
             </p>
             {loading && (
               <div className="text-sm text-blue-600 mb-4">
-                Deleting user, please wait...
+                Removing user from the organization, please wait...
               </div>
             )}
           </div>
@@ -95,7 +99,7 @@ export const DeleteConfirmModal = ({
             disabled={loading}
           />
           <Button
-            title={loading ? "Deleting..." : "Delete User"}
+            title={loading ? "Removing..." : "Remove User"}
             variant="tertiary"
             size="large"
             onClick={handleConfirm}

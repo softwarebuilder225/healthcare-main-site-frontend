@@ -69,7 +69,7 @@ export default function AddUserModal({
     defaultValues: {
       organization: "",
       email: "",
-      role: "member"
+      role: ""
     },
     mode: "onChange" // Validate on change for better UX
   });
@@ -77,7 +77,7 @@ export default function AddUserModal({
   const [fetchingOrgs, setFetchingOrgs] = useState(false);
   const [orgs, setOrgs] = useState<OrganizationData[]>([]);
   const selectedOrg = watch("organization");
-  const [roles, setRoles] = useState(USER_ROLE_TYPES);
+  const [roles, setRoles] = useState<{ label: string; value: string; }[]>([]);
 
   // Watch all form values for validation
   const formValues = watch();
@@ -96,9 +96,7 @@ export default function AddUserModal({
   useEffect(() => {
     if (activeOrganization?.org_uq_id === 'kitsa') {
       if (selectedOrg && selectedOrg === 'kitsa') {
-        if (activeOrganization.role === 'superadmin') {
-          setRoles(USER_ROLE_TYPES);
-        } else if (activeOrganization.role === 'admin') {
+        if (['admin', 'superadmin'].includes(activeOrganization.role)) {
           setRoles(USER_ROLE_TYPES
             .filter(role => role.value !== 'superadmin')
           );
@@ -106,15 +104,18 @@ export default function AddUserModal({
           setRoles([]);
         }
       } else {
-        setRoles(USER_ROLE_TYPES
-          .filter(role => role.value !== 'superadmin')
-        );
+        if (['admin', 'superadmin'].includes(activeOrganization.role)) {
+          setRoles(USER_ROLE_TYPES);
+        } else {
+          setRoles([]);
+        }
       }
 
     } else {
       if (selectedOrg && selectedOrg === activeOrganization.org_uq_id) {
-        // If the selected organization matches the active organization, fetch roles
-        if (['admin', 'superadmin'].includes(activeOrganization.role)) {
+        if (activeOrganization.role === 'superadmin') {
+          setRoles(USER_ROLE_TYPES);
+        } else if (activeOrganization.role === 'admin') {
           setRoles(USER_ROLE_TYPES
             .filter(role => role.value !== 'superadmin')
           );
