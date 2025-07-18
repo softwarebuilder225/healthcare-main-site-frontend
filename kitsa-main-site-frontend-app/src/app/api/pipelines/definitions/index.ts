@@ -4,6 +4,7 @@ import {
   PipelineDefintionDashboard,
   PipelineDefinitionForm,
   PipelineParameterForm,
+  PipelineRunForm,
 } from "@/types/pipelines";
 
 const pipelineDefinitionDashboardSchema = Yup.object().shape({
@@ -45,6 +46,20 @@ const pipelineParameterSchema = Yup.object().shape({
       ).required(),
     })
   ),
+});
+
+const pipelineRunSchema = Yup.object().shape({
+  stages: Yup.array(Yup.number().required()),
+  parameters: Yup.array(
+    Yup.object().shape({
+      parameter_id: Yup.number().required(),
+      parameter_value: Yup.string().required(),
+    })
+  ),
+  resource_config: Yup.object().shape({
+    cpu: Yup.number().required(),
+    memory: Yup.number().required(),
+  }),
 });
 
 export const filterPipelineDefinitions = async (
@@ -238,6 +253,31 @@ export const deletePipelineDefinition = async (pipeline_id: string) => {
       throw new Error(
         "An unexpected error occurred while deleting pipeline definitions"
       );
+    }
+  }
+};
+
+export const runPipeline = async (
+  pipeline_id: string,
+  data: PipelineRunForm
+) => {
+  try {
+    await pipelineRunSchema.validate(data);
+    const response = await apiClient.put(
+      `/pipelines/definitions/${pipeline_id}/run`,
+      data
+    );
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(response.data.exception || "Failed to run pipeline");
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while running pipeline");
     }
   }
 };

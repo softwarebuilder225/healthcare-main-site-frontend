@@ -7,7 +7,12 @@ import * as Yup from "yup";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Autocomplete from "@/components/ui/Autocomplete";
-import { Parameter, ParameterForm, StageReference } from "@/types/pipelines";
+import {
+  Parameter,
+  ParameterForm,
+  StageReference,
+  AutocompleteOption,
+} from "@/types/pipelines";
 
 // Validation schema for parameter form
 const parameterSchema = Yup.object({
@@ -65,11 +70,6 @@ interface ParameterFormModalProps {
   onSave: (data: Parameter) => void;
   stageOptions: StageReference[];
   defaultValues: ParameterForm;
-}
-
-interface AutocompleteOption {
-  label: string;
-  value: string;
 }
 
 export const ParameterFormModal = ({

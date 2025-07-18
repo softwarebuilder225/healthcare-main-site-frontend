@@ -32,6 +32,15 @@ export type ParameterForm = {
   choices: string;
 };
 
+export interface ParameterValue {
+  parameter_id: number;
+  parameter_name: string;
+  param_type: "text" | "number" | "select";
+  parameter_value: string | number;
+  choices?: string[];
+  stages: StageReference[];
+}
+
 export type PipelineStageDefinition = {
   id?: number;
   pipeline_id?: string;
@@ -71,4 +80,15 @@ export type PipelineDefinitionForm = {
 
 export type PipelineParameterForm = {
   parameters: Parameter[];
+};
+
+export interface AutocompleteOption {
+  label: string;
+  value: string;
+}
+
+export type PipelineRunForm = {
+  stages: number[];
+  parameters: ParameterValue[];
+  resource_config: ResourceOption;
 };
