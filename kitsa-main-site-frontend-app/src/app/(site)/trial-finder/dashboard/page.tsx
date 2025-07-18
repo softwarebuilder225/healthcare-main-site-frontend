@@ -226,7 +226,9 @@ export default function TrialFinderDashboardPage() {
       accessor: "nct_id",
       renderCell: (row: any) => (
         <Link
-          href={`/trial-finder/details/${row.nct_id}`}
+          // href={`/trial-finder/details/${row.nct_id}`}
+          href={`https://clinicaltrials.gov/study/${row.nct_id}`}
+          target="_blank"
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
           {row.nct_id}
