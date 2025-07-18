@@ -16,7 +16,6 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import { useAuth } from "@/components/Contexts/AuthContext";
 import {
   PipelineDefinition,
   PipelineDefinitionForm,
@@ -56,7 +55,7 @@ const pipelineDefinitionSchema = Yup.object({
       stage_run_config: Yup.object().required(),
     })
   ).required(),
-  parameters: Yup.array(Yup.object()),
+  parameters: Yup.array(Yup.object()).required(),
 });
 
 type pipelineDefinitionFormValues = Yup.InferType<
@@ -77,8 +76,6 @@ export default function PipelineDefinitionModal({
   onSave: (data: PipelineDefinitionForm) => Promise<void>;
   mode?: "add" | "edit";
 }) {
-  const { user } = useAuth();
-
   const [loading, setLoading] = useState(false);
   const [selectedStage, setSelectedStage] =
     useState<PipelineStageDefinition | null>(null);
@@ -152,7 +149,7 @@ export default function PipelineDefinitionModal({
     // Clear messages when modal opens/closes or mode changes
     clearMessage();
     clearErrors();
-  }, [definition, mode, user?.id, reset, clearErrors]);
+  }, [definition, mode, reset, clearErrors]);
 
   useEffect(() => {
     setStages(definition?.stages || []);

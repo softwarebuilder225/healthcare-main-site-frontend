@@ -1,13 +1,11 @@
 import React, { useEffect, useState } from "react";
 
-import { Controller } from "react-hook-form";
-import { CloseOutlined, PlusOutlined } from "@ant-design/icons";
+import { CloseOutlined } from "@ant-design/icons";
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
-import { useAuth } from "@/components/Contexts/AuthContext";
 
 import { ParameterConfigurator } from "@/components/SharedComponent/ParameterConfigurator";
 import {
@@ -35,7 +33,6 @@ export default function PipelineParameterModal({
   loading: boolean;
   setLoading: (val: boolean) => void;
 }) {
-  const { user } = useAuth();
   const [parameters, setParameters] = useState<Parameter[]>([]);
 
   // Message state

@@ -10,7 +10,6 @@ import en from "i18n-iso-countries/langs/en.json";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
-import { useAuth } from "@/components/Contexts/AuthContext";
 import {
   PipelineStageDefinition,
   PipelineStageDefinitionForm,
@@ -35,8 +34,6 @@ export default function StageModal({
   mode?: "add" | "edit";
   existingStages: PipelineStageDefinition[];
 }) {
-  const { user } = useAuth();
-
   const [loading, setLoading] = useState(false);
   useState<PipelineStageDefinition | null>(null);
 
@@ -122,7 +119,7 @@ export default function StageModal({
     // Clear messages when modal opens/closes or mode changes
     clearMessage();
     clearErrors();
-  }, [definition, mode, user?.id, reset, clearErrors]);
+  }, [definition, mode, reset, clearErrors]);
 
   const onSubmit = async (data: pipelineStageDefinitionFormValues) => {
     setLoading(true);

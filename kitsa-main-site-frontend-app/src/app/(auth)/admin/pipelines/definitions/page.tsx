@@ -6,6 +6,7 @@ import {
   EditOutlined,
   PlusOutlined,
   SettingOutlined,
+  PlaySquareOutlined,
 } from "@ant-design/icons";
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
@@ -15,6 +16,7 @@ import {
   createPipelineDefinition,
   deletePipelineDefinition,
   filterPipelineDefinitions,
+  runPipeline,
   updatePipelineDefinition,
   updatePipelineParameters,
 } from "@/app/api/pipelines/definitions";
@@ -25,10 +27,13 @@ import {
   ResourceOption,
   PipelineStageDefinition,
   Parameter,
+  ParameterValue,
+  StageReference,
 } from "@/types/pipelines";
 import PipelineDefinitionModal from "./DefinitionModal";
 import { DeletePipelineConfirmModal } from "./DeleteModal";
 import PipelineParameterModal from "./ParameterModal";
+import StartModal from "./StartModal";
 
 export default function PipelineDefinitionsPage() {
   const [data, setData] = useState<PipelineDefinition[]>([]);
@@ -37,6 +42,7 @@ export default function PipelineDefinitionsPage() {
   const [showParameterModal, setShowParameterModal] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showStartModal, setShowStartModal] = useState(false);
   const FILTERS_STORAGE_KEY = "pipelines-table-filters";
   const [selectedDefinition, setSelectedDefinition] =
     useState<PipelineDefinition | null>(null);
@@ -152,6 +158,11 @@ export default function PipelineDefinitionsPage() {
     setShowDeleteModal(true);
   };
 
+  const handlerRunButton = (row: PipelineDefinition) => {
+    setSelectedDefinition(row);
+    setShowStartModal(true);
+  };
+
   useEffect(() => {
     fetchPipelines(false);
   }, []);
@@ -229,6 +240,24 @@ export default function PipelineDefinitionsPage() {
       });
   };
 
+  const onStartPipeline = async (
+    stages: StageReference[],
+    parameters: ParameterValue[],
+    resource_config: ResourceOption
+  ) => {
+    if (!selectedDefinition) return null;
+
+    setLoading(true);
+    return runPipeline(selectedDefinition.pipeline_id, {
+      stages: stages.map(({ id }) => id),
+      parameters,
+      resource_config,
+    }).then(({ data, status }) => {
+      console.log(status, data);
+      setLoading(false);
+    });
+  };
+
   const columns = [
     { label: "id", accessor: "pipeline_id", sortable: true },
     { label: "Name", accessor: "pipeline_name", sortable: true },
@@ -258,6 +287,11 @@ export default function PipelineDefinitionsPage() {
       renderCell: (row: PipelineDefinition) => (
         <ActionCell
           buttons={[
+            {
+              icon: <PlaySquareOutlined className="text-green-500" />,
+              onClick: () => handlerRunButton(row),
+              ariaLabel: "run-pipeline",
+            },
             {
               icon: <EditOutlined className="text-blue-500" />,
               onClick: () => handleEditButton(row),
@@ -336,6 +370,18 @@ export default function PipelineDefinitionsPage() {
           onSave={onSaveParameters}
           loading={loading}
           setLoading={setLoading}
+        />
+      )}
+      {!!selectedDefinition && (
+        <StartModal
+          isOpen={showStartModal}
+          onClose={() => {
+            setShowStartModal(false);
+          }}
+          definition={selectedDefinition}
+          loading={loading}
+          setLoading={setLoading}
+          onStart={onStartPipeline}
         />
       )}
     </div>
