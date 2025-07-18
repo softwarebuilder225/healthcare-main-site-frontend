@@ -301,7 +301,7 @@ export default function UserManagementPage() {
       await updateOrgUserRole(orgId, targetUserId, payload);
       setData(prevData =>
         prevData.map(user =>
-          user.user_id === Number(targetUserId)
+          user.user_id === Number(targetUserId) && user.org_uq_id === orgId
             ? { ...user, role: tempRole }
             : user
         )
