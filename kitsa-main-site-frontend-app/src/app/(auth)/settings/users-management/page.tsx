@@ -327,7 +327,7 @@ export default function UserManagementPage() {
       await updateOrgUserRole(orgId, targetUserId, payload);
       setData(prevData =>
         prevData.map(user =>
-          user.user_id === Number(targetUserId)
+          user.user_id === Number(targetUserId) && user.org_uq_id === orgId
             ? { ...user, role: tempRole }
             : user
         )
@@ -423,6 +423,8 @@ export default function UserManagementPage() {
             </div>
           );
         }
+
+        console.log("row.role", row.role, "row.org_uq_id", row.org_uq_id, "disabled", disabled);
 
         return (
           <div className="flex items-center gap-2 group">
