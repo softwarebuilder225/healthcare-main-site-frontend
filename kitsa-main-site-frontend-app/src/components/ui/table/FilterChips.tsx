@@ -19,6 +19,8 @@ type FilterChipsProps = {
   onReset: () => void;
   onRemoveFilter: (key: string) => void;
   showMapBounds?: boolean;
+  clearAdvancedFilterQuery?: () => void;
+  advancedFilterQuery?: string;
 };
 
 export default function FilterChips({
@@ -28,6 +30,8 @@ export default function FilterChips({
   onReset,
   onRemoveFilter,
   showMapBounds = false,
+  clearAdvancedFilterQuery,
+  advancedFilterQuery,
 }: FilterChipsProps) {
   const [mapBoundsExist, setMapBoundsExist] = useState(false);
 
@@ -141,7 +145,19 @@ export default function FilterChips({
             </button>
           </span>
         )}
-
+        {advancedFilterQuery && (
+          <span className="flex w-fit ml-1 bg-[#ffa500] text-[#212121] text-[0.75rem] rounded-[24px] px-[10px] py-[8px] hover:bg-[#ffa500] transition-colors items-center justify-center">
+            Advanced Filter: {advancedFilterQuery}
+            <button
+              className="ml-2 text-gray-400 hover:text-red-500 focus:outline-none"
+              onClick={() => clearAdvancedFilterQuery?.()}
+              type="button"
+              aria-label="Remove filter"
+            >
+              <CloseOutlined style={{ fontSize: "9px", color: "#212121" }} />
+            </button>
+          </span>
+        )}
         <button
           className="text-[#1677FF] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
           onClick={onApply}

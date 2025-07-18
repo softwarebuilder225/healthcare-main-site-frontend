@@ -242,6 +242,11 @@ interface MyVolunteersQueriesSaveData {
   query: any;
 }
 
+interface MyVolunteersQueriesLoadData {
+  page: number;
+  limit: number;
+}
+
 interface MyVolunteersQueriesEditData {
   id: number;
   query_title: string;
@@ -751,9 +756,14 @@ export const myVolunteersQueriesEdit = async (
   }
 };
 
-export const myVolunteersQueriesLoad = async () => {
+export const myVolunteersQueriesLoad = async (
+  data: MyVolunteersQueriesLoadData
+) => {
   try {
-    const response = await apiClient.post("/my_volunteers/queries/dashboard");
+    const response = await apiClient.post(
+      "/my_volunteers/queries/dashboard",
+      data
+    );
     const responseData = response.data;
 
     if (responseData.status === "FAILED") {

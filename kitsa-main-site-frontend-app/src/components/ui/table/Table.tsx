@@ -75,8 +75,11 @@ type TableProps<T> = {
   onSearch?: (query: string) => void;
   searchValue?: string;
   headerActions?: React.ReactNode;
+  advancedFilter?: React.ReactNode;
   pagination?: Pagination;
   loading?: boolean;
+  clearAdvancedFilterQuery?: () => void;
+  advancedFilterQuery?: string;
 };
 
 type LeftDrawerProps = {
@@ -428,8 +431,11 @@ export default function Table<T extends object>({
   onSearch,
   searchValue,
   headerActions,
+  advancedFilter,
   pagination,
   loading,
+  clearAdvancedFilterQuery,
+  advancedFilterQuery,
 }: TableProps<T>) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expandedRows, setExpandedRows] = useState<Record<number, boolean>>({});
@@ -701,6 +707,8 @@ export default function Table<T extends object>({
               />
             )}
 
+            {advancedFilter}
+
             {/* Updated pagination display with search-aware counts */}
             {pagination && pagination.total > 0 && (
               <span className="text-sm text-gray-700 whitespace-nowrap">
@@ -755,6 +763,8 @@ export default function Table<T extends object>({
             onApply={onApplyFilters}
             onReset={onResetFilters}
             onRemoveFilter={onRemoveFilter}
+            clearAdvancedFilterQuery={clearAdvancedFilterQuery}
+            advancedFilterQuery={advancedFilterQuery}
           />
         </div>
 

@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -7,16 +7,23 @@ import Table from "@/components/ui/table/Table";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import VolunteerNameCell from "@/components/ui/table/cell/VolunteerNameCell";
-import { showErrorToast } from "@/components/ui/Toast";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { portalGeneralFilterValues } from "@/app/api/common";
+import { websiteGeneralFilterValues } from "@/app/api/common";
 import {
   myVolunteersDashboard,
   myVolunteersQueryStructure,
   myVolunteersUpdateDetails,
+  myVolunteersQuery,
+  myVolunteersQueriesLoad,
+  myVolunteersQueriesSave,
+  myVolunteersQueriesDelete,
+  myVolunteersQueriesEdit,
 } from "@/app/api/volunteer";
 import { convertOrgFilterOptions, convertSingleOptions } from "@/utils";
 import { isSmo } from "@/hooks";
+import QueryBuilderModal from "@/components/ui/advanced-filter/QueryBuilderModal";
+import Button from "@/components/ui/Button";
 
 export default function MyVolunteersPage() {
   const FILTERS_STORAGE_KEY = "my-volunteers-table-filters";
@@ -146,7 +153,8 @@ export default function MyVolunteersPage() {
       const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
       if (stored) {
         try {
-          return JSON.parse(stored);
+          const parsed = JSON.parse(stored);
+          return parsed.filters || defaultFilters;
         } catch {}
       }
     }
@@ -220,7 +228,73 @@ export default function MyVolunteersPage() {
   });
   const [search, setSearch] = useState("");
 
-  const [tableDefinitions, setTableDefinitions] = useState({});
+  const [tableDefinitions, setTableDefinitions] = useState<{
+    [key: string]: {
+      display: string;
+      columns: {
+        [key: string]: {
+          type: string;
+          display: string;
+        };
+      };
+    };
+  }>({});
+
+  // QueryBuilderModal state variables
+  const [queryModalOpen, setQueryModalOpen] = useState(false);
+  const [filterTableLoaded, setFilterTableLoaded] = useState(false);
+  const [titleError, setTitleError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [savedQueries, setSavedQueries] = useState<any[]>([]);
+
+  interface QueryCondition {
+    table: string;
+    column: string;
+    columnType: string;
+    comparator: string;
+    value: string | string[];
+  }
+
+  interface QueryData {
+    query_title: string;
+    query_display: string;
+    query: {
+      conditions: QueryCondition[];
+      operators: string[];
+      leftBrackets: number[];
+      rightBrackets: number[];
+    };
+  }
+
+  const initialQueryData: QueryData = {
+    query_title: "",
+    query: {
+      conditions: [],
+      leftBrackets: [],
+      rightBrackets: [],
+      operators: [],
+    },
+    query_display: "",
+  };
+
+  const [queryData, setQueryData] = useState<QueryData>(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          return parsed.queryData || initialQueryData;
+        } catch {}
+      }
+    }
+    return initialQueryData;
+  });
+  const [newQueryData, setNewQueryData] = useState<QueryData & { id?: number }>(
+    initialQueryData
+  );
+  const [advancedFilterQuery, setAdvancedFilterQuery] = useState<string>("");
 
   // Initialize data
   useEffect(() => {
@@ -267,7 +341,7 @@ export default function MyVolunteersPage() {
 
   const fetchFilterValues = async () => {
     try {
-      const responseData = await portalGeneralFilterValues({
+      const responseData = await websiteGeneralFilterValues({
         module: "smart_match_trials_dashboard",
       });
 
@@ -416,7 +490,20 @@ export default function MyVolunteersPage() {
   const handleFilterChange = (newFilters: FilterField[]) => {
     setFilters(newFilters);
     if (typeof window !== "undefined") {
-      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
+      const existingData = localStorage.getItem(FILTERS_STORAGE_KEY);
+      let existingParsed = {};
+      if (existingData) {
+        try {
+          existingParsed = JSON.parse(existingData);
+        } catch {}
+      }
+      localStorage.setItem(
+        FILTERS_STORAGE_KEY,
+        JSON.stringify({
+          ...existingParsed,
+          filters: newFilters,
+        })
+      );
     }
   };
 
@@ -428,9 +515,11 @@ export default function MyVolunteersPage() {
 
   const handleResetFilters = async () => {
     setFilters(defaultFilters);
+    setQueryData(initialQueryData);
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
+    clearAdvancedFilterQuery();
     setLoading(true);
     await fetchMyVolunteers(true);
     setLoading(false);
@@ -459,6 +548,320 @@ export default function MyVolunteersPage() {
     );
   };
 
+  // QueryBuilderModal functions
+  const generateAdvancedQueryString = useCallback(
+    (
+      conditions: any[],
+      leftBrackets: number[],
+      rightBrackets: number[],
+      operators: string[]
+    ) => {
+      let query = "";
+
+      if (Object.keys(tableDefinitions).length === 0) {
+        return query;
+      }
+
+      conditions.forEach((condition, index) => {
+        // Add left bracket if needed
+        if (leftBrackets.includes(index)) {
+          query += "(";
+        }
+
+        // Add the condition if complete
+        if (condition.table && condition.column && condition.comparator) {
+          const table = tableDefinitions[condition.table]?.display;
+          const column =
+            tableDefinitions[condition.table]?.columns[condition.column]
+              ?.display;
+
+          if (table && column) {
+            query += `${table}.${column} ${condition.comparator}`;
+
+            // Add value if needed and not NULL operator
+            if (
+              !["IS NULL", "IS NOT NULL"].includes(condition.comparator) &&
+              condition.value
+            ) {
+              if (
+                condition.columnType === "string" ||
+                condition.columnType === "date" ||
+                condition.columnType === "datetime"
+              ) {
+                query += ` '${condition.value}'`;
+              } else {
+                query += ` ${condition.value}`;
+              }
+            }
+          }
+        }
+
+        // Add right bracket if needed
+        if (rightBrackets.includes(index)) {
+          query += ")";
+        }
+
+        // Add logical operator if not the last condition
+        if (index < conditions.length - 1 && operators[index]) {
+          query += ` ${operators[index]} `;
+        }
+      });
+
+      return query;
+    },
+    [tableDefinitions]
+  );
+
+  const validateQuery = (queryDataToValidate: any, noTitle = false) => {
+    const errors: string[] = [];
+    const {
+      query_title,
+      query: { conditions, leftBrackets, rightBrackets, operators },
+    } = queryDataToValidate;
+
+    if (!noTitle && query_title.trim() === "") {
+      errors.push("Query Title is required.");
+    }
+
+    if (leftBrackets.length !== rightBrackets.length) {
+      errors.push("The number of left and right brackets should be equal.");
+    }
+    if (
+      leftBrackets.length > 0 &&
+      leftBrackets[0] > rightBrackets[rightBrackets.length - 1]
+    ) {
+      errors.push("brackets are not closed properly.");
+    }
+
+    if (conditions.length - 1 !== operators.length) {
+      errors.push(
+        "The number of operators should be the number of the conditions."
+      );
+    }
+
+    for (let index = 0; index < conditions.length; index++) {
+      const { table, column, comparator, value } = conditions[index];
+
+      if (!table || !column || !comparator) {
+        errors.push("Please fill the form fields.");
+      }
+
+      if (comparator !== "IS NULL" && comparator !== "IS NOT NULL" && !value) {
+        errors.push("Value is not required for IS NULL or IS NOT NULL.");
+      }
+
+      if (comparator === "IN" || comparator === "NOT IN") {
+        if (!Array.isArray(value)) {
+          errors.push("Value should be array.");
+        }
+      }
+    }
+
+    return errors;
+  };
+
+  const queryVolunteers = useCallback((queryDataToApply: any) => {
+    setFilterTableLoaded(false);
+    return myVolunteersQuery(queryDataToApply.query)
+      .then(({ data, total }: any) => {
+        setData(data);
+        setPagination((p) => ({ ...p, total }));
+      })
+      .catch((err: any) => {
+        showErrorToast(err?.message || "Failed to query volunteers");
+      })
+      .finally(() => {
+        setFilterTableLoaded(true);
+      });
+  }, []);
+
+  const handleApplyQuery = (queryDataToApply: any, noTitle = true) => {
+    const errors = validateQuery(queryDataToApply, noTitle);
+
+    if (errors.length > 0) {
+      showErrorToast(errors.join("\n"));
+      return;
+    }
+
+    setQueryData(queryDataToApply);
+    queryVolunteers(queryDataToApply).then(() => {
+      setQueryModalOpen(false);
+      if (!noTitle) {
+        setNewQueryData(initialQueryData);
+      }
+    });
+  };
+
+  const handleSaveFilter = async () => {
+    if (!newQueryData?.query_title || newQueryData.query_title.trim() === "") {
+      setTitleError("Query Title is required");
+      return;
+    }
+
+    setTitleError("");
+
+    const errors = validateQuery(newQueryData);
+
+    if (errors.length > 0) {
+      showErrorToast(errors.join("\n"));
+      return;
+    }
+
+    setIsSaving(true);
+    if (isEditMode) {
+      if (!newQueryData?.id) {
+        setTitleError("Query ID is required for editing");
+        setIsSaving(false);
+        return;
+      }
+
+      const payload = {
+        id: newQueryData.id,
+        query_title: newQueryData?.query_title,
+        query: newQueryData?.query,
+        query_display: newQueryData?.query_display,
+      };
+
+      return myVolunteersQueriesEdit(payload)
+        .then((responseData: any) => {
+          showSuccessToast(
+            responseData?.message || "Query updated successfully"
+          );
+          setSavedQueries((prevSavedQueries) =>
+            prevSavedQueries.map((query) =>
+              query.id === newQueryData?.id
+                ? {
+                    ...query,
+                    query_title: newQueryData?.query_title,
+                    query: newQueryData?.query,
+                    query_display: newQueryData?.query_display,
+                  }
+                : query
+            )
+          );
+          setNewQueryData(initialQueryData);
+          setIsEditMode(false);
+        })
+        .catch((err: any) => {
+          setTitleError(err.message);
+        })
+        .finally(() => {
+          setIsSaving(false);
+        });
+    } else {
+      const payload = {
+        query_title: newQueryData?.query_title,
+        query: newQueryData?.query,
+        query_display: newQueryData?.query_display,
+      };
+
+      return myVolunteersQueriesSave(payload)
+        .then((responseData: any) => {
+          showSuccessToast("Query Saved Successfully");
+          setSavedQueries([...savedQueries, responseData]);
+          setNewQueryData(initialQueryData);
+        })
+        .catch((err: any) => {
+          setTitleError(err.message);
+        })
+        .finally(() => {
+          setIsSaving(false);
+        });
+    }
+  };
+
+  const clearAdvancedFilterQuery = () => {
+    setQueryData(initialQueryData);
+  };
+
+  const handleVolunteersQueriesLoad = async (
+    page: number,
+    pageSize: number
+  ) => {
+    return myVolunteersQueriesLoad({
+      page: page,
+      limit: pageSize,
+    })
+      .then((responseData: any) => {
+        setSavedQueries(responseData?.data || []);
+      })
+      .catch((err: any) => {
+        showErrorToast(err?.message || "Failed to load saved queries");
+      });
+  };
+
+  const handleVolunteersQueriesDelete = async (id: string) => {
+    setIsDeleting(true);
+    setFilterTableLoaded(false);
+    return myVolunteersQueriesDelete({ id: parseInt(id) })
+      .then((responseData: any) => {
+        showSuccessToast(responseData?.message || "Query deleted successfully");
+        setSavedQueries((prevSavedQueries) =>
+          prevSavedQueries.filter((query) => query.id !== id)
+        );
+      })
+      .catch((err: any) => {
+        showErrorToast(err?.message || "Failed to delete query");
+      })
+      .finally(() => {
+        setIsDeleting(false);
+        setFilterTableLoaded(true);
+      });
+  };
+
+  const handleVolunteersQueriesEdit = async (queryToEdit: any) => {
+    setNewQueryData(queryToEdit);
+    setIsEditMode(true);
+  };
+
+  // Function to save queryData to localStorage
+  const saveQueryDataToStorage = (newQueryData: QueryData) => {
+    if (typeof window !== "undefined") {
+      const existingData = localStorage.getItem(FILTERS_STORAGE_KEY);
+      let existingParsed = {};
+      if (existingData) {
+        try {
+          existingParsed = JSON.parse(existingData);
+        } catch {}
+      }
+      localStorage.setItem(
+        FILTERS_STORAGE_KEY,
+        JSON.stringify({
+          ...existingParsed,
+          queryData: newQueryData,
+        })
+      );
+    }
+  };
+
+  // Update advanced filter query when queryData changes
+  useEffect(() => {
+    const { conditions = [] } = queryData.query || {};
+
+    if (conditions.length > 0) {
+      handleApplyQuery(queryData);
+    }
+  }, [queryData]);
+
+  // Save queryData to localStorage when it changes
+  useEffect(() => {
+    saveQueryDataToStorage(queryData);
+  }, [queryData]);
+
+  // Set advanced filter query string when queryData changes
+  useEffect(() => {
+    const { conditions, leftBrackets, rightBrackets, operators } =
+      queryData.query;
+    setAdvancedFilterQuery(
+      generateAdvancedQueryString(
+        conditions,
+        leftBrackets,
+        rightBrackets,
+        operators
+      )
+    );
+  }, [queryData, generateAdvancedQueryString]);
+
   const breadcrumbLinks = [
     { title: "My Volunteers", to: "/my-volunteers" },
     { title: "Dashboard" },
@@ -484,7 +887,42 @@ export default function MyVolunteersPage() {
           onApplyFilters={handleApplyFilters}
           onResetFilters={handleResetFilters}
           onRemoveFilter={handleRemoveFilter}
+          clearAdvancedFilterQuery={clearAdvancedFilterQuery}
+          advancedFilterQuery={advancedFilterQuery}
+          advancedFilter={
+            <button
+              className="text-[#1677FF] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
+              onClick={() => setQueryModalOpen(true)}
+              type="button"
+            >
+              Advanced Filter
+            </button>
+          }
           // ...other props as needed
+        />
+
+        {/* QueryBuilderModal */}
+        <QueryBuilderModal
+          open={queryModalOpen}
+          filterTableLoaded={filterTableLoaded}
+          setFilterTableLoaded={setFilterTableLoaded}
+          titleError={titleError}
+          setTitleError={setTitleError}
+          tableDefinitions={tableDefinitions}
+          newQueryData={newQueryData}
+          setNewQueryData={setNewQueryData}
+          savedQueries={savedQueries}
+          isSaving={isSaving}
+          isDeleting={isDeleting}
+          isRunning={loading}
+          isEditMode={isEditMode}
+          onApply={handleApplyQuery}
+          onClose={() => setQueryModalOpen(false)}
+          generateQueryString={generateAdvancedQueryString}
+          handleSaveFilter={handleSaveFilter}
+          handleVolunteersQueriesLoad={handleVolunteersQueriesLoad}
+          handleVolunteersQueriesDelete={handleVolunteersQueriesDelete}
+          handleVolunteersQueriesEdit={handleVolunteersQueriesEdit}
         />
       </MainCard>
     </div>
