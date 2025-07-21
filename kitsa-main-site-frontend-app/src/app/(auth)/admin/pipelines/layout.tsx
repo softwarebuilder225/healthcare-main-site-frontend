@@ -15,7 +15,7 @@ const tabs = [
   },
   {
     name: "Jobs",
-    href: "/admin/pipelines/jobs",
+    href: "/admin/pipelines/runs",
     icon: <NodeIndexOutlined />,
     shortName: "Jobs",
   },
