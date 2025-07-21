@@ -92,3 +92,50 @@ export type PipelineRunForm = {
   parameters: ParameterValue[];
   resource_config: ResourceOption;
 };
+
+export type PipelineRunDashboard = {
+  keyword?: string;
+  page: number;
+  limit: number;
+};
+
+export type PipelineRunStatus =
+  | "initiated"
+  | "queued"
+  | "running"
+  | "completed"
+  | "failed"
+  | "cancelled"
+  | "timeout";
+
+export type PipelineStageStatus =
+  | "pending"
+  | "queued"
+  | "running"
+  | "completed"
+  | "failed"
+  | "skipped"
+  | "cancelled"
+  | "timeout";
+
+export interface PipelineRun {
+  id: number;
+  pipeline_id: string;
+  pipeline_name: string;
+  recurring_run_id?: number;
+  status: PipelineRunStatus;
+  started_at: string;
+  completed_at?: string;
+  run_owner?: number;
+  team_info?: number[];
+  run_config: Record<string, any>;
+  run_summary: Record<string, any>;
+  run_count: number;
+  error_details?: Record<string, any>;
+  notify_on_failure: boolean;
+  notify_on_success: boolean;
+  tags: string[];
+  notes?: string;
+  created_at: string;
+  updated_at: string;
+}
