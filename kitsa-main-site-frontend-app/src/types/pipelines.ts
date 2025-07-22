@@ -118,12 +118,23 @@ export type PipelineStageStatus =
   | "cancelled"
   | "timeout";
 
+export interface PipelineRunStage {
+  id: number;
+  pipeline_stage_id: number;
+  pipeline_stage_key: string;
+  pipeline_stage_name: string;
+  stage_status: string;
+  run_count: number;
+}
+
 export interface PipelineRun {
   id: number;
   pipeline_id: string;
   pipeline_name: string;
   recurring_run_id?: number;
   status: PipelineRunStatus;
+  stages: PipelineRunStage[];
+  parameters: Parameter[];
   started_at: string;
   completed_at?: string;
   run_owner?: number;

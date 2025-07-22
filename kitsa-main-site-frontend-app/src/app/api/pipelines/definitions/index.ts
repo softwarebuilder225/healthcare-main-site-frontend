@@ -48,7 +48,7 @@ const pipelineParameterSchema = Yup.object().shape({
   ),
 });
 
-const pipelineRunSchema = Yup.object().shape({
+export const pipelineRunSchema = Yup.object().shape({
   stages: Yup.array(Yup.number().required()),
   parameters: Yup.array(
     Yup.object().shape({
