@@ -39,7 +39,7 @@ export default function EditOrganizationModal({
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
 
   // react-hook-form setup
   const {
@@ -128,7 +128,7 @@ export default function EditOrganizationModal({
       await onSave(formData);
 
       setMessage("Organization updated successfully!");
-      setMessageType('success');
+      setMessageType("success");
 
       // Clear success message after 3 seconds and close modal
       setTimeout(() => {
@@ -141,9 +141,9 @@ export default function EditOrganizationModal({
       let errorMessage = "Failed to update organization. Please try again.";
 
       if (error?.message) {
-        if (error.message.toLowerCase().includes('network')) {
+        if (error.message.toLowerCase().includes("network")) {
           errorMessage = "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes('validation')) {
+        } else if (error.message.toLowerCase().includes("validation")) {
           errorMessage = "Please check your information and try again.";
         } else {
           errorMessage = error.message;
@@ -151,7 +151,7 @@ export default function EditOrganizationModal({
       }
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     } finally {
       setLoading(false);
     }
@@ -188,9 +188,9 @@ export default function EditOrganizationModal({
         <div
           className="p-6 overflow-y-auto"
           style={{
-            maxHeight: 'calc(90vh - 140px)',
+            maxHeight: "calc(90vh - 140px)",
             // Ensure select dropdowns can escape this container
-            position: 'relative',
+            position: "relative",
             zIndex: 1
           }}
         >
@@ -247,7 +247,7 @@ export default function EditOrganizationModal({
                     Organization Type <span className="text-red-500">*</span>
                   </label>
                   <select
-                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.org_type ? 'border-red-500' : 'border-gray-300'
+                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.org_type ? "border-red-500" : "border-gray-300"
                       }`}
                     required={true}
                     disabled={true}
@@ -403,7 +403,7 @@ export default function EditOrganizationModal({
                   }}
                 />
 
-                <div style={{ position: 'relative', zIndex: 2 }}>
+                <div style={{ position: "relative", zIndex: 2 }}>
                   <Controller
                     name="country"
                     control={control}

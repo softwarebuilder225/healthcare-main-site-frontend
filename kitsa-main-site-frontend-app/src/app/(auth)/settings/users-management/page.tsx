@@ -25,7 +25,7 @@ export default function UserManagementPage() {
 
   // Message state for page-level notifications
   const [pageMessage, setPageMessage] = useState<{
-    type: 'success' | 'error' | 'info';
+    type: "success" | "error" | "info";
     text: string;
   } | null>(null);
 
@@ -97,35 +97,35 @@ export default function UserManagementPage() {
   const isEditingDisabled = (row: OrgUserData) => {
     if (!activeOrganization) return true;
 
-    if (activeOrganization.org_uq_id === 'kitsa') {
-      if (row.org_uq_id === 'kitsa' && row.role === 'superadmin') {
+    if (activeOrganization.org_uq_id === "kitsa") {
+      if (row.org_uq_id === "kitsa" && row.role === "superadmin") {
         return true;
       } else {
-        return !['admin', 'superadmin'].includes(activeOrganization.role);
+        return !["admin", "superadmin"].includes(activeOrganization.role);
       }
     } else {
       // For other organizations, user can only edit within their own organization
       // and only if they are admin or superadmin
       return row.org_uq_id !== activeOrganization.org_uq_id ||
-        !['admin', 'superadmin'].includes(activeOrganization.role);
+        !["admin", "superadmin"].includes(activeOrganization.role);
     }
   };
 
   const isRemovingDisabled = (row: OrgUserData) => {
     if (!activeOrganization) return true;
-    if (row.org_uq_id === 'no_org_uq_id') return true;
+    if (row.org_uq_id === "no_org_uq_id") return true;
 
-    if (activeOrganization.org_uq_id === 'kitsa') {
-      if (row.org_uq_id === 'kitsa' && row.role === 'superadmin') {
+    if (activeOrganization.org_uq_id === "kitsa") {
+      if (row.org_uq_id === "kitsa" && row.role === "superadmin") {
         return true;
       } else {
-        return !['admin', 'superadmin'].includes(activeOrganization.role);
+        return !["admin", "superadmin"].includes(activeOrganization.role);
       }
     } else {
       // For other organizations, user can only edit within their own organization
       // and only if they are admin or superadmin
       return row.org_uq_id !== activeOrganization.org_uq_id ||
-        !['admin', 'superadmin'].includes(activeOrganization.role);
+        !["admin", "superadmin"].includes(activeOrganization.role);
     }
   };
 
@@ -133,23 +133,23 @@ export default function UserManagementPage() {
   const getAvailableRoles = (row: OrgUserData) => {
     if (!activeOrganization) return [];
 
-    if (activeOrganization.org_uq_id === 'kitsa') {
-      if (['admin', 'superadmin'].includes(activeOrganization.role)) {
-        if (row.org_uq_id === 'kitsa') {
-          return USER_ROLE_TYPES.filter(role => role.value !== 'superadmin');
+    if (activeOrganization.org_uq_id === "kitsa") {
+      if (["admin", "superadmin"].includes(activeOrganization.role)) {
+        if (row.org_uq_id === "kitsa") {
+          return USER_ROLE_TYPES.filter(role => role.value !== "superadmin");
         } else {
-          return USER_ROLE_TYPES
+          return USER_ROLE_TYPES;
         }
       } else {
         return [];
       }
     } else {
       if (row.org_uq_id === activeOrganization.org_uq_id) {
-        if (activeOrganization.role === 'superadmin') {
+        if (activeOrganization.role === "superadmin") {
           return USER_ROLE_TYPES;
-        } else if (activeOrganization.role === 'admin') {
+        } else if (activeOrganization.role === "admin") {
           return USER_ROLE_TYPES
-            .filter(role => role.value !== 'superadmin');
+            .filter(role => role.value !== "superadmin");
         } else {
           return [];
         }
@@ -212,8 +212,8 @@ export default function UserManagementPage() {
           setIsAddModalOpen(false);
 
           setPageMessage({
-            type: 'success',
-            text: response.message || 'User added successfully!'
+            type: "success",
+            text: response.message || "User added successfully!"
           });
         }
       } else {
@@ -231,8 +231,8 @@ export default function UserManagementPage() {
       try {
         await updateOrgUserProfile(targetUserId, formData);
         setPageMessage({
-          type: 'success',
-          text: 'User profile updated successfully!'
+          type: "success",
+          text: "User profile updated successfully!"
         });
       } catch (error) {
         throw error;
@@ -273,16 +273,16 @@ export default function UserManagementPage() {
 
           // Show success message on page
           setPageMessage({
-            type: 'success',
-            text: response.message || 'User deleted successfully!'
+            type: "success",
+            text: response.message || "User deleted successfully!"
           });
 
           // Scroll to top to show the success message
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }
       } else {
         // Throw error so modal can catch it
-        throw new Error(response.message || 'Failed to delete user');
+        throw new Error(response.message || "Failed to delete user");
       }
     } catch (err: any) {
       // Re-throw the error so the modal can catch it and display it
@@ -324,12 +324,12 @@ export default function UserManagementPage() {
       setIsEditingRole(false);
 
       setPageMessage({
-        type: 'success',
-        text: 'User role updated successfully!'
+        type: "success",
+        text: "User role updated successfully!"
       });
     } catch (err: any) {
       setPageMessage({
-        type: 'error',
+        type: "error",
         text: err?.message || "Failed to update role"
       });
       setIsEditingRole(false);
@@ -565,7 +565,7 @@ export default function UserManagementPage() {
       const responseData = await getOrgUsers({
         page: pagination.page - 1,
         limit: pagination.pageSize,
-        ...(activeOrganization?.role !== 'admin' && activeOrganization?.role !== 'superadmin' ? { org_uq_id: activeOrganization?.org_uq_id } : {}),
+        ...(activeOrganization?.role !== "admin" && activeOrganization?.role !== "superadmin" ? { org_uq_id: activeOrganization?.org_uq_id } : {}),
         ...cleanPayload,
       });
 
@@ -579,7 +579,7 @@ export default function UserManagementPage() {
     } catch (err: any) {
       console.error("Error fetching users:", err);
       setPageMessage({
-        type: 'error',
+        type: "error",
         text: err?.message || "Failed to fetch users"
       });
     } finally {
@@ -629,7 +629,7 @@ export default function UserManagementPage() {
       ariaLabel: "add-user",
       title: "Add User",
       variant: "primary" as const,
-      disabled: !['admin', 'superadmin'].includes(activeOrganization.role)
+      disabled: !["admin", "superadmin"].includes(activeOrganization.role)
     },
   ];
 

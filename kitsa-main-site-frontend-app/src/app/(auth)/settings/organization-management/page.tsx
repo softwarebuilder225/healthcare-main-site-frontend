@@ -19,7 +19,7 @@ export default function OrganizationManagementPage() {
     : null;
 
   const [pageMessage, setPageMessage] = useState<{
-    type: 'success' | 'error' | 'info';
+    type: "success" | "error" | "info";
     text: string;
   } | null>(null);
 
@@ -96,8 +96,8 @@ export default function OrganizationManagementPage() {
       await updateOrg(selectedOrganization.org_uq_id, formData);
 
       setPageMessage({
-        type: 'success',
-        text: 'Organization updated successfully!'
+        type: "success",
+        text: "Organization updated successfully!"
       });
 
       // Refresh the data
@@ -105,8 +105,8 @@ export default function OrganizationManagementPage() {
       setIsEditModalOpen(false);
     } catch (error: any) {
       setPageMessage({
-        type: 'error',
-        text: error?.message || 'Failed to update organization'
+        type: "error",
+        text: error?.message || "Failed to update organization"
       });
       throw error;
     }
@@ -118,13 +118,13 @@ export default function OrganizationManagementPage() {
   const isEditingDisabled = (row: OrganizationData) => {
     if (!activeOrganization) return true;
 
-    if (activeOrganization.org_uq_id === 'kitsa') {
-      return !['admin', 'superadmin'].includes(activeOrganization.role);
+    if (activeOrganization.org_uq_id === "kitsa") {
+      return !["admin", "superadmin"].includes(activeOrganization.role);
     } else {
       // For other organizations, user can only edit within their own organization
       // and only if they are admin or superadmin
       return row.org_uq_id !== activeOrganization.org_uq_id ||
-        !['admin', 'superadmin'].includes(activeOrganization.role);
+        !["admin", "superadmin"].includes(activeOrganization.role);
     }
   };
 
@@ -151,18 +151,13 @@ export default function OrganizationManagementPage() {
       ),
     },
     {
-      label: "Organization ID",
-      accessor: "org_uq_id",
-      sortable: true,
-    },
-    {
       label: "Website",
       accessor: "website",
       sortable: true,
       renderCell: (row: OrganizationData) => (
         row.website ? (
           <a
-            href={row.website.startsWith('http') ? row.website : `https://${row.website}`}
+            href={row.website.startsWith("http") ? row.website : `https://${row.website}`}
             target="_blank"
             rel="noopener noreferrer"
             className="text-blue-600 hover:text-blue-800 underline"
@@ -344,7 +339,7 @@ export default function OrganizationManagementPage() {
     } catch (err: any) {
       console.error("Error fetching organizations:", err);
       setPageMessage({
-        type: 'error',
+        type: "error",
         text: err?.message || "Failed to fetch organizations"
       });
     } finally {

@@ -27,7 +27,7 @@ const addUserSchema = Yup.object({
     .required("Organization is required"),
   email: Yup.string()
     .required("Email address is required")
-    .test('email-format', 'Must be a valid email address', function (value) {
+    .test("email-format", "Must be a valid email address", function (value) {
       if (!value) return false; // Required field, so don't allow empty
       return validateEmail(value);
     })
@@ -55,7 +55,7 @@ export default function AddUserModal({
 }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
 
   // react-hook-form setup
   const {
@@ -95,10 +95,10 @@ export default function AddUserModal({
   };
 
   useEffect(() => {
-    if (['admin', 'superadmin'].includes(activeOrganization.role)) {
-      if (selectedOrg === 'kitsa') {
+    if (["admin", "superadmin"].includes(activeOrganization.role)) {
+      if (selectedOrg === "kitsa") {
         setRoles(USER_ROLE_TYPES
-          .filter(role => role.value !== 'superadmin')
+          .filter(role => role.value !== "superadmin")
         );
       } else {
         setRoles(USER_ROLE_TYPES);
@@ -116,6 +116,7 @@ export default function AddUserModal({
         page: 0,
         limit: 100,
         kitsa_admin: ["admin", "superadmin"].includes(activeOrganization.role),
+        add_user: true
       };
       if (!activeOrganization?.org_uq_id) {
         throw new Error("Active organization ID is required");
@@ -177,8 +178,8 @@ export default function AddUserModal({
 
       await onSave(formData);
 
-      setMessage('User added to organization successfully!');
-      setMessageType('success');
+      setMessage("User added to organization successfully!");
+      setMessageType("success");
 
       // Clear success message after 3 seconds and close modal
       setTimeout(() => {
@@ -186,12 +187,12 @@ export default function AddUserModal({
         handleClose();
       }, 3000);
     } catch (error: any) {
-      console.error('Error adding user to organization:', error);
+      console.error("Error adding user to organization:", error);
 
-      let errorMessage = error?.message || 'Failed to add user to organization. Please try again.';
+      let errorMessage = error?.message || "Failed to add user to organization. Please try again.";
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     } finally {
       setLoading(false);
     }
@@ -253,7 +254,7 @@ export default function AddUserModal({
                       Organization <span className="text-red-500">*</span>
                     </label>
                     <select
-                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.organization ? 'border-red-500' : 'border-gray-300'
+                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.organization ? "border-red-500" : "border-gray-300"
                         }`}
                       disabled={loading}
                       {...register("organization")}
@@ -293,7 +294,7 @@ export default function AddUserModal({
                       Role <span className="text-red-500">*</span>
                     </label>
                     <select
-                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.role ? 'border-red-500' : 'border-gray-300'
+                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.role ? "border-red-500" : "border-gray-300"
                         }`}
                       disabled={loading}
                       {...register("role")}

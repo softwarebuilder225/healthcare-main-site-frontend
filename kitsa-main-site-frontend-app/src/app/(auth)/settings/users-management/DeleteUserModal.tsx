@@ -18,7 +18,7 @@ export const DeleteConfirmModal = ({
   loading: boolean;
 }) => {
   const [message, setMessage] = useState<{
-    type: 'success' | 'error' | 'info';
+    type: "success" | "error" | "info";
     text: string;
   } | null>(null);
 
@@ -37,8 +37,8 @@ export const DeleteConfirmModal = ({
       // The modal will be closed by the parent component
     } catch (error: any) {
       setMessage({
-        type: 'error',
-        text: error?.message || 'Failed to remove user'
+        type: "error",
+        text: error?.message || "Failed to remove user"
       });
     }
   };

@@ -18,7 +18,7 @@ export const DeleteConfirmModal = ({
   loading: boolean;
 }) => {
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
 
   // Clear messages when modal opens/closes
   useEffect(() => {
@@ -31,17 +31,17 @@ export const DeleteConfirmModal = ({
   // Handle keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !loading) {
+      if (e.key === "Escape" && !loading) {
         onClose();
       }
-      if (e.key === 'Enter' && !loading) {
+      if (e.key === "Enter" && !loading) {
         handleConfirm();
       }
     };
 
     if (isOpen) {
-      document.addEventListener('keydown', handleKeyDown);
-      return () => document.removeEventListener('keydown', handleKeyDown);
+      document.addEventListener("keydown", handleKeyDown);
+      return () => document.removeEventListener("keydown", handleKeyDown);
     }
   }, [isOpen, loading, onClose]);
 
@@ -60,9 +60,9 @@ export const DeleteConfirmModal = ({
       let errorMessage = "An error occurred while trying to delete the organization.";
 
       if (error instanceof Error) {
-        if (error.message.toLowerCase().includes('network')) {
+        if (error.message.toLowerCase().includes("network")) {
           errorMessage = "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes('permission')) {
+        } else if (error.message.toLowerCase().includes("permission")) {
           errorMessage = "You don't have permission to delete this organization.";
         } else if (error.message) {
           errorMessage = error.message;
@@ -70,7 +70,7 @@ export const DeleteConfirmModal = ({
       }
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     }
   };
 
