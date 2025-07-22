@@ -5,17 +5,24 @@ import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { FilterField } from "@/types";
-import { filterPipelineRuns } from "@/app/api/pipelines/runs";
+import { filterPipelineRuns, rerunPipeline } from "@/app/api/pipelines/runs";
 import {
   PipelineRun,
   PipelineRunStatus,
   PipelineRunDashboard,
+  StageReference,
+  ParameterValue,
+  ResourceOption,
+  PipelineRunForm,
 } from "@/types/pipelines";
+import RerunModal from "./RerunModal";
 
 export default function PipelineRunsPage() {
   const [data, setData] = useState<PipelineRun[]>([]);
   const [loading, setLoading] = useState(false);
   const FILTERS_STORAGE_KEY = "pipeline-runs-table-filters";
+  const [selectedRun, setSelectedRun] = useState<PipelineRun | null>(null);
+  const [showRerunModal, setShowRerunModal] = useState(false);
 
   const defaultFilters: FilterField[] = [
     {
@@ -155,20 +162,36 @@ export default function PipelineRunsPage() {
     // }
   };
 
-  const handleRetryRun = async (row: PipelineRun) => {
-    if (row.status !== "failed" && row.status !== "cancelled") {
+  const onClickRerun = (row: PipelineRun) => {
+    setSelectedRun(row);
+    setShowRerunModal(true);
+  };
+
+  const handleRetryRun = async (
+    stages: StageReference[],
+    parameters: ParameterValue[],
+    resource_config: ResourceOption
+  ) => {
+    if (
+      !selectedRun ||
+      (selectedRun.status !== "failed" && selectedRun.status !== "cancelled")
+    ) {
       return;
     }
 
-    // setLoading(true);
-    // try {
-    //   await retryPipelineRun(row.id);
-    //   await fetchRuns(false);
-    // } catch (error) {
-    //   console.error("Failed to retry run:", error);
-    // } finally {
-    //   setLoading(false);
-    // }
+    setLoading(true);
+    try {
+      await rerunPipeline(selectedRun.id, {
+        stages: stages.map(({ id }) => id),
+        parameters,
+        resource_config,
+      } as PipelineRunForm);
+      await fetchRuns(false);
+    } catch (error) {
+      console.error("Failed to retry run:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -289,11 +312,13 @@ export default function PipelineRunsPage() {
                   },
                 ]
               : []),
-            ...(row.status === "failed" || row.status === "cancelled"
+            ...(row.status === "failed" ||
+            row.status === "cancelled" ||
+            row.status === "initiated"
               ? [
                   {
                     icon: <ReloadOutlined className="text-green-500" />,
-                    onClick: () => handleRetryRun(row),
+                    onClick: () => onClickRerun(row),
                     ariaLabel: "retry-run",
                   },
                 ]
@@ -334,6 +359,16 @@ export default function PipelineRunsPage() {
           />
         </div>
       </MainCard>
+      {!!selectedRun && (
+        <RerunModal
+          isOpen={showRerunModal}
+          onClose={() => setShowRerunModal(false)}
+          pipelineRun={selectedRun}
+          loading={loading}
+          setLoading={setLoading}
+          onRerun={handleRetryRun}
+        />
+      )}
     </div>
   );
 }
