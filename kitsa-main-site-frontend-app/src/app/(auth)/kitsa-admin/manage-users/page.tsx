@@ -6,6 +6,8 @@ import { DeleteOutlined, EditOutlined, CheckOutlined, CloseOutlined, LoadingOutl
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import { useAuth } from "@/components/Contexts/AuthContext";
 import AddUserModal from "./AddUserModal";
 import EditUserModal from "./EditUserModal";
 import { DeleteConfirmModal } from "./DeleteUserModal";
@@ -14,36 +16,10 @@ import { AdminAddUserForm, AdminUpdateUserForm, OrgUserData } from "@/types/org"
 import { getOrgUsers, addOrgUser, deleteOrgUser, updateOrgUserRole, updateOrgUserProfile } from "@/app/api/org";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
 
-// Message component for page-level notifications
-const MessageBanner = ({
-  type,
-  message,
-  onClose
-}: {
-  type: 'success' | 'error' | 'info';
-  message: string;
-  onClose: () => void;
-}) => {
-  const bgColor = {
-    success: 'bg-green-50 border-green-200 text-green-800',
-    error: 'bg-red-50 border-red-200 text-red-800',
-    info: 'bg-blue-50 border-blue-200 text-blue-800'
-  }[type];
-
-  return (
-    <div className={`p-4 mb-4 border rounded-md ${bgColor} flex justify-between items-center`}>
-      <span className="text-sm">{message}</span>
-      <button
-        onClick={onClose}
-        className="text-gray-500 hover:text-gray-700"
-      >
-        <CloseOutlined className="text-xs" />
-      </button>
-    </div>
-  );
-};
 
 export default function UserManagementPage() {
+  const { user, fetchUserOrgData } = useAuth();
+
   const activeOrganization = localStorage.getItem("active-org")
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
     : null;
@@ -203,12 +179,17 @@ export default function UserManagementPage() {
       const response = await addOrgUser(formData);
 
       if (response.status === "success") {
-        await fetchUsers(false);
-        setIsAddModalOpen(false);
-        setPageMessage({
-          type: 'success',
-          text: response.message || 'User added successfully!'
-        });
+        if (user?.email === formData.email) {
+          await fetchUserOrgData(user.id.toString());
+          location.reload(); // Reload to update user data in context
+        } else {
+          await fetchUsers(false);
+          setIsAddModalOpen(false);
+          setPageMessage({
+            type: 'success',
+            text: response.message || 'User added successfully!'
+          });
+        }
       } else {
         throw new Error(response.message || "Failed to add user");
       }
@@ -253,21 +234,26 @@ export default function UserManagementPage() {
       const response = await deleteOrgUser(userToDelete.orgUniqueId, userToDelete.targetUserId);
 
       if (response.status === "success") {
-        // Update the data state
-        fetchUsers(false);
+        if (user?.id && user.id.toString() === userToDelete.targetUserId) {
+          await fetchUserOrgData(user.id.toString());
+          location.reload(); // Reload to update user data in context
+        } else {
+          // Update the data state
+          await fetchUsers(false);
 
-        // Close modal and clear state
-        setIsDeleteModalOpen(false);
-        setUserToDelete(null);
+          // Close modal and clear state
+          setIsDeleteModalOpen(false);
+          setUserToDelete(null);
 
-        // Show success message on the main page
-        setPageMessage({
-          type: 'success',
-          text: response.message || 'User deleted successfully!'
-        });
+          // Show success message on the main page
+          setPageMessage({
+            type: 'success',
+            text: response.message || 'User deleted successfully!'
+          });
 
-        // Scroll to top to show the success message
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+          // Scroll to top to show the success message
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       } else {
         // If response status is not success, throw error to be caught below
         throw new Error(response.message || "Failed to delete user");
@@ -634,7 +620,7 @@ export default function UserManagementPage() {
 
         {/* Page-level message banner */}
         {pageMessage && (
-          <MessageBanner
+          <InlineMessage
             type={pageMessage.type}
             message={pageMessage.text}
             onClose={() => setPageMessage(null)}

@@ -137,7 +137,7 @@ export default function AddUserModal({
       const apiParams = {
         page: 0,
         limit: 100,
-        admin_only: true,
+        kitsa_admin: activeOrganization?.org_uq_id === "kitsa" && ["admin", "superadmin"].includes(activeOrganization.role) ? true : false,
       };
       if (!activeOrganization?.org_uq_id) {
         throw new Error("Active organization ID is required");
@@ -175,7 +175,7 @@ export default function AddUserModal({
       reset({
         organization: "",
         email: "",
-        role: "member"
+        role: ""
       });
       fetchOrgData();
       clearMessage();
