@@ -187,7 +187,13 @@ export default function OrganizationManagementPage() {
 
   const isDeletingDisabled = (row: OrganizationData) => {
     // Disable delete button for kitsa organization type
-    return row.org_type === "kitsa";
+    if (row.org_type === "kitsa") return true;
+    // Disable delete button if the user is not an admin or superadmin of the active organization
+    if (!activeOrganization || !["admin", "superadmin"].includes(activeOrganization.role))
+      return true;
+    // Disable delete button if the organization is the active one
+    if (row.org_uq_id === activeOrganization.org_uq_id) return true;
+    return false;
   };
 
   const [data, setData] = useState<OrganizationData[]>([]);
@@ -196,8 +202,9 @@ export default function OrganizationManagementPage() {
     if (!activeOrganization) return true;
 
     if (row.org_uq_id === activeOrganization.org_uq_id) {
-      return !['admin', 'superadmin'].includes(activeOrganization.role);
+      return !["admin", "superadmin"].includes(activeOrganization.role);
     }
+    return true;
   };
 
   // Updated columns to match the organization data structure
@@ -495,9 +502,9 @@ export default function OrganizationManagementPage() {
     <div className="flex-1 min-h-0"> {/* min-h-0 prevents flex overflow */}
       <MainCard className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px]" border={true}>
         <div className="mb-4 sm:mb-6 flex-shrink-0">
-          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Kitsa Admin Organizations</h2>
+          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Organization Management</h2>
           <p className="text-xs sm:text-sm text-gray-600 mt-1">
-            Browse and manage kitsa admin organizations in the system.
+            Browse and manage organizations in the system.
           </p>
         </div>
 

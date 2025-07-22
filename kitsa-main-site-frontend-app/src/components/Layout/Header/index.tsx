@@ -117,10 +117,11 @@ const Header: React.FC = () => {
           }
         ));
         localStorage.setItem("auth-token", response.access_token);
+
         setShowOrgSwitcher(false); // Go back to main view after selection
 
         // Add this to reload main content
-        router.refresh(); // This refreshes the current route without changing the URL
+        location.reload();
       } catch (error) {
         console.error("Failed to update active organization:", error);
       }

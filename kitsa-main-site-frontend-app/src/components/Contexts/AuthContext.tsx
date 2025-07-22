@@ -17,7 +17,6 @@ import { getUserOrgs, getUserActiveOrg } from "@/app/api/user/orgs";
 import {
   AuthContextType,
   User,
-  UserOrg,
   LoginData,
   OAuthData,
 } from "@/types/auth";
@@ -403,6 +402,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated,
         user,
         token,
+        fetchUserOrgData,
         login,
         logout,
         updateUser,

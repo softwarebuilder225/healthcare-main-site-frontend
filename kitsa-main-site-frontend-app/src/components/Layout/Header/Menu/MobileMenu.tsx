@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { X, ChevronRight, Check, LoaderCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -34,7 +34,10 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
     setShowOrgSwitcher(true);
   };
 
+  const [selectedOrg, setSelectedOrg] = useState<string | null>(null);
+
   const handleOrganizationClick = (orgUqId: string) => {
+    setSelectedOrg(orgUqId);
     handleOrganizationSelect(orgUqId);
     setShowOrgSwitcher(false);
   };
@@ -47,9 +50,8 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
 
       <div
         ref={mobileMenuRef}
-        className={`lg:hidden fixed top-0 right-0 w-full bg-white shadow-lg transform transition-transform duration-300 max-w-sm font-roboto ${
-          navbarOpen ? "translate-x-0" : "translate-x-full"
-        } z-50 overflow-y-auto`}
+        className={`lg:hidden fixed top-0 right-0 w-full bg-white shadow-lg transform transition-transform duration-300 max-w-sm font-roboto ${navbarOpen ? "translate-x-0" : "translate-x-full"
+          } z-50 overflow-y-auto`}
         style={{ maxHeight: "100vh" }}
       >
         {/* Header */}
@@ -100,7 +102,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                           </div>
                         ) : (
                           <>
-                            {updatingActiveOrg ? (
+                            {updatingActiveOrg && selectedOrg === org.org_uq_id ? (
                               <LoaderCircle
                                 size={20}
                                 className="border-blue-500 animate-spin"
@@ -187,7 +189,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                       )
                     } */}
 
-                    {availableOrganizations.length > 0 && (
+                    {availableOrganizations.length > 1 && (
                       <button
                         className="flex font-medium text-sm items-center justify-between w-full p-3 text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
                         onClick={handleOrgSwitchClick}

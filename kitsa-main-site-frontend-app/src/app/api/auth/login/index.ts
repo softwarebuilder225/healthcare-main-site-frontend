@@ -17,16 +17,12 @@ export const login = async (data: LoginData): Promise<LoginResponse> => {
   try {
     await LoginSchema.validate(data);
 
-    console.log("Attempting login for:", data.email);
-
     const response = await apiClient.post("/auth/login", {
       email: data.email,
       password: data.password,
     });
 
     if (response.status === 200) {
-      console.log("Login successful:", response.data);
-
       return {
         success: true,
         message: "User logged in successfully",

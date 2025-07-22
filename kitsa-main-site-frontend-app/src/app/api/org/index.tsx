@@ -22,7 +22,7 @@ const GetOrgsDataSchema = Yup.object().shape({
   org_uq_id: Yup.string().optional(),
   name: Yup.string().optional(),
   org_type: Yup.string().optional(),
-  admin_only: Yup.boolean().optional()
+  kitsa_admin: Yup.boolean().optional()
 });
 
 const GetAvailableRolesDataSchema = Yup.object().shape({
