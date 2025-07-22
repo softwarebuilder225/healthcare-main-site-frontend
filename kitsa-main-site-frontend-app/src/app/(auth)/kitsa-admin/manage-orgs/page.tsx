@@ -71,7 +71,7 @@ export default function OrganizationManagementPage() {
 
   // Message state
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
 
   // Clear messages when user interacts with components
   const clearMessage = () => {
@@ -103,11 +103,11 @@ export default function OrganizationManagementPage() {
         const response = await addOrg(formData);
         console.log("Organization added successfully", response);
         setMessage("Organization added successfully!");
-        setMessageType('success');
+        setMessageType("success");
       } else {
         await updateOrg(selectedOrganization.org_uq_id, formData);
         setMessage("Organization updated successfully!");
-        setMessageType('success');
+        setMessageType("success");
       }
 
       // Refresh the data
@@ -123,11 +123,11 @@ export default function OrganizationManagementPage() {
       let errorMessage = "Failed to save organization. Please try again.";
 
       if (error instanceof Error) {
-        if (error.message.toLowerCase().includes('network')) {
+        if (error.message.toLowerCase().includes("network")) {
           errorMessage = "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes('validation')) {
+        } else if (error.message.toLowerCase().includes("validation")) {
           errorMessage = "Please check your organization information and try again.";
-        } else if (error.message.toLowerCase().includes('duplicate')) {
+        } else if (error.message.toLowerCase().includes("duplicate")) {
           errorMessage = "An organization with this name already exists.";
         } else if (error.message) {
           errorMessage = error.message;
@@ -135,7 +135,7 @@ export default function OrganizationManagementPage() {
       }
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
       throw error;
     }
   };
@@ -156,7 +156,7 @@ export default function OrganizationManagementPage() {
       await deleteOrg(String(organizationToDelete.id));
 
       setMessage(`Organization "${organizationToDelete.name}" deleted successfully.`);
-      setMessageType('success');
+      setMessageType("success");
 
       // After successful API call, refresh the data
       await fetchOrganizationData(false);
@@ -175,7 +175,7 @@ export default function OrganizationManagementPage() {
       let errorMessage = err.message || `Failed to delete organization "${organizationToDelete.name}". Please try again.`;
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
 
       // Close the modal on error too
       setIsDeleteModalOpen(false);
@@ -241,7 +241,7 @@ export default function OrganizationManagementPage() {
       renderCell: (row: OrganizationData) => (
         row.website ? (
           <a
-            href={row.website.startsWith('http') ? row.website : `https://${row.website}`}
+            href={row.website.startsWith("http") ? row.website : `https://${row.website}`}
             target="_blank"
             rel="noopener noreferrer"
             className="text-blue-600 hover:text-blue-800 underline"
@@ -435,7 +435,7 @@ export default function OrganizationManagementPage() {
       let errorMessage = err.message || "Failed to load organizations. Please try again.";
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     } finally {
       setLoading(false);
     }
@@ -495,6 +495,7 @@ export default function OrganizationManagementPage() {
       ariaLabel: "add-organization",
       title: "Add New",
       variant: "primary" as const,
+      disabled: !["admin", "superadmin"].includes(activeOrganization.role) || !activeOrganization,
     },
   ];
 

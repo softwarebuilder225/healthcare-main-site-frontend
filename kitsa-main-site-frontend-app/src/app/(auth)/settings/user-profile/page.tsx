@@ -107,7 +107,7 @@ export default function UserSettingsPage() {
 
   // Message state
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
 
   const currentYear = new Date().getFullYear();
   const minDate = "1900-01-01";
@@ -117,7 +117,7 @@ export default function UserSettingsPage() {
   const hasFetchedProfile = useRef(false);
 
   // Determine if user should see "Set Password" instead of "Change Password"
-  const shouldShowSetPassword = user?.has_password === false && user?.provider === 'google';
+  const shouldShowSetPassword = user?.has_password === false && user?.provider === "google";
 
   // Get country options and conversion functions
   const countryOptions = useMemo(() => {
@@ -477,7 +477,7 @@ export default function UserSettingsPage() {
     value: string
   ): void => {
     // Transform country to uppercase if it's the country field
-    const transformedValue = field === 'country' && value ? value.toUpperCase() : value;
+    const transformedValue = field === "country" && value ? value.toUpperCase() : value;
 
     setFormData((prev) => ({ ...prev, [field]: transformedValue }));
 
@@ -485,7 +485,7 @@ export default function UserSettingsPage() {
     clearMessage();
 
     // For required fields, validate immediately to provide instant feedback
-    const requiredFields = ['name', 'email', 'date_of_birth', 'country'];
+    const requiredFields = ["name", "email", "date_of_birth", "country"];
     if (requiredFields.includes(field) || touched[field]) {
       validateField(field as keyof FormValidationErrors, transformedValue);
     }
@@ -544,7 +544,7 @@ export default function UserSettingsPage() {
       } catch (err: any) {
         const errorMessage = err?.message || "Failed to fetch user profile. Please refresh the page to try again.";
         setMessage(errorMessage);
-        setMessageType('error');
+        setMessageType("error");
         throw err; // Re-throw to handle in the calling effect
       }
     }
@@ -668,7 +668,7 @@ export default function UserSettingsPage() {
         setShowAddress(false);
 
         setMessage("Profile updated successfully!");
-        setMessageType('success');
+        setMessageType("success");
 
         // Clear success message after 3 seconds
         setTimeout(() => {
@@ -679,7 +679,7 @@ export default function UserSettingsPage() {
       let errorMessage = err.message || "Failed to update profile. Please try again.";
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     } finally {
       setIsProfileUpdating(false);
     }
@@ -697,7 +697,7 @@ export default function UserSettingsPage() {
         });
 
         setMessage("Password updated successfully!");
-        setMessageType('success');
+        setMessageType("success");
 
         // Clear password fields after successful update
         setCurrentPassword("");
@@ -712,7 +712,7 @@ export default function UserSettingsPage() {
         let errorMessage = err.message || "Failed to update password. Please try again.";
 
         setMessage(errorMessage);
-        setMessageType('error');
+        setMessageType("error");
       } finally {
         setIsPasswordUpdating(false);
       }
@@ -730,7 +730,7 @@ export default function UserSettingsPage() {
         });
 
         setMessage("Password set successfully! You can now login with email and password.");
-        setMessageType('success');
+        setMessageType("success");
 
         // Clear password fields after successful update
         setNewPassword("");
@@ -745,7 +745,7 @@ export default function UserSettingsPage() {
         let errorMessage = "Failed to set password. Please try again.";
 
         if (err?.message) {
-          if (err.message.toLowerCase().includes('network')) {
+          if (err.message.toLowerCase().includes("network")) {
             errorMessage = "Network error. Please check your connection and try again.";
           } else {
             errorMessage = err.message;
@@ -753,7 +753,7 @@ export default function UserSettingsPage() {
         }
 
         setMessage(errorMessage);
-        setMessageType('error');
+        setMessageType("error");
       } finally {
         setIsPasswordUpdating(false);
       }
@@ -761,17 +761,17 @@ export default function UserSettingsPage() {
   };
 
   // Handle input changes for password fields to clear messages
-  const handlePasswordInputChange = (field: 'current' | 'new' | 'confirm', value: string) => {
+  const handlePasswordInputChange = (field: "current" | "new" | "confirm", value: string) => {
     clearMessage(); // Clear messages when user starts typing
 
     switch (field) {
-      case 'current':
+      case "current":
         setCurrentPassword(value);
         break;
-      case 'new':
+      case "new":
         setNewPassword(value);
         break;
-      case 'confirm':
+      case "confirm":
         setConfirmPassword(value);
         break;
     }
@@ -1255,7 +1255,7 @@ export default function UserSettingsPage() {
                         autoComplete="current-password"
                         fullWidth
                         value={currentPassword}
-                        onChange={(e) => handlePasswordInputChange('current', e.target.value)}
+                        onChange={(e) => handlePasswordInputChange("current", e.target.value)}
                       />
                       <button
                         type="button"
@@ -1280,7 +1280,7 @@ export default function UserSettingsPage() {
                       autoComplete="new-password"
                       fullWidth
                       value={newPassword}
-                      onChange={(e) => handlePasswordInputChange('new', e.target.value)}
+                      onChange={(e) => handlePasswordInputChange("new", e.target.value)}
                     />
                     <button
                       type="button"
@@ -1304,7 +1304,7 @@ export default function UserSettingsPage() {
                       autoComplete="new-password"
                       fullWidth
                       value={confirmPassword}
-                      onChange={(e) => handlePasswordInputChange('confirm', e.target.value)}
+                      onChange={(e) => handlePasswordInputChange("confirm", e.target.value)}
                     />
                     <button
                       type="button"
