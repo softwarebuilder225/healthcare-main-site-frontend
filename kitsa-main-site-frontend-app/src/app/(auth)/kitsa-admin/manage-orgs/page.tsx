@@ -200,11 +200,7 @@ export default function OrganizationManagementPage() {
   // Helper function to determine if editing should be disabled for an org
   const isEditingDisabled = (row: OrganizationData) => {
     if (!activeOrganization) return true;
-
-    if (row.org_uq_id === activeOrganization.org_uq_id) {
-      return !["admin", "superadmin"].includes(activeOrganization.role);
-    }
-    return true;
+    return !["admin", "superadmin"].includes(activeOrganization.role);
   };
 
   // Updated columns to match the organization data structure
