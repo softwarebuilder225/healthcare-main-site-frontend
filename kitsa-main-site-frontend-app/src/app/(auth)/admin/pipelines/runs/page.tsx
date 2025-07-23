@@ -187,6 +187,7 @@ export default function PipelineRunsPage() {
         resource_config,
       } as PipelineRunForm);
       await fetchRuns(false);
+      setShowRerunModal(false);
     } catch (error) {
       console.error("Failed to retry run:", error);
     } finally {
