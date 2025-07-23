@@ -116,7 +116,7 @@ export default function AddUserModal({
         page: 0,
         limit: 100,
         kitsa_admin: ["admin", "superadmin"].includes(activeOrganization.role),
-        add_user: true
+        module: "add_user"
       };
       if (!activeOrganization?.org_uq_id) {
         throw new Error("Active organization ID is required");

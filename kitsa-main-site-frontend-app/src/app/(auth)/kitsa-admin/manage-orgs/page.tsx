@@ -414,6 +414,7 @@ export default function OrganizationManagementPage() {
         page: Math.max(0, (pagination.page - 1) || 0),
         limit: Math.max(1, pagination.pageSize || 25),
         kitsa_admin: true,
+        module: "organization_management",
         ...cleanPayload,
       };
 

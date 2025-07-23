@@ -22,7 +22,8 @@ const GetOrgsDataSchema = Yup.object().shape({
   org_uq_id: Yup.string().optional(),
   name: Yup.string().optional(),
   org_type: Yup.string().optional(),
-  kitsa_admin: Yup.boolean().optional()
+  kitsa_admin: Yup.boolean().optional(),
+  module: Yup.string().required("Module is required").oneOf(["organization_management", "add_user"], "Invalid module specified"),
 });
 
 const GetAvailableRolesDataSchema = Yup.object().shape({
