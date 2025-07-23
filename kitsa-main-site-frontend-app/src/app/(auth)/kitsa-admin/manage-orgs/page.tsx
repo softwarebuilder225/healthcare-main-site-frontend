@@ -200,11 +200,7 @@ export default function OrganizationManagementPage() {
   // Helper function to determine if editing should be disabled for an org
   const isEditingDisabled = (row: OrganizationData) => {
     if (!activeOrganization) return true;
-
-    if (row.org_uq_id === activeOrganization.org_uq_id) {
-      return !["admin", "superadmin"].includes(activeOrganization.role);
-    }
-    return true;
+    return !["admin", "superadmin"].includes(activeOrganization.role);
   };
 
   // Updated columns to match the organization data structure
@@ -414,6 +410,7 @@ export default function OrganizationManagementPage() {
         page: Math.max(0, (pagination.page - 1) || 0),
         limit: Math.max(1, pagination.pageSize || 25),
         kitsa_admin: true,
+        module: "organization_management",
         ...cleanPayload,
       };
 

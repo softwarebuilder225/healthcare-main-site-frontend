@@ -2,7 +2,7 @@ import * as Yup from "yup";
 import apiClient from "../client";
 import { AxiosError } from "axios";
 import { validateEmail } from "@/utils/validateEmail"; // Ensure this utility is available
-import { GetOrgUsersData, GetOrgsData, OrganizationFormData, AdminAddUserForm, AdminUpdateUserForm, OrgUserRoleData } from "@/types/org";
+import { GetOrgUsersData, GetOrgsData, OrganizationFormData, AdminAddUserForm, AdminUpdateUserForm, OrgUserRoleData, FilterValuesRequest, FilterValuesResponse } from "@/types/org";
 
 const GetOrgUsersDataSchema = Yup.object().shape({
   page: Yup.number().required(),
@@ -22,12 +22,72 @@ const GetOrgsDataSchema = Yup.object().shape({
   org_uq_id: Yup.string().optional(),
   name: Yup.string().optional(),
   org_type: Yup.string().optional(),
-  kitsa_admin: Yup.boolean().optional()
+  kitsa_admin: Yup.boolean().optional(),
+  module: Yup.string().required("Module is required").oneOf(["organization_management", "add_user"], "Invalid module specified"),
 });
 
 const GetAvailableRolesDataSchema = Yup.object().shape({
   org_uq_id: Yup.string().optional(),
 });
+
+const FilterValuesRequestSchema = Yup.object().shape({
+  module: Yup.string()
+    .required("Module is required")
+    .oneOf(
+      ["kitsa_iam", "trial_finder_dashboard", "user_management"],
+      "Invalid module specified"
+    ),
+  org_uq_id: Yup.string().optional(),
+  selected_org_ids: Yup.array().of(Yup.string()).optional(),
+  active_org_id: Yup.number().optional(),
+  active_org_type: Yup.string().optional(),
+  kitsa_admin: Yup.boolean().optional().default(false),
+});
+
+// Add this API function with your existing functions
+export const getFilterValues = async (data: FilterValuesRequest): Promise<FilterValuesResponse> => {
+  try {
+    // Validate the request data
+    await FilterValuesRequestSchema.validate(data);
+
+    // Build query parameters, filtering out undefined values
+    const params: Record<string, any> = {
+      module: data.module,
+    };
+
+    if (data.org_uq_id !== undefined) {
+      params.org_uq_id = data.org_uq_id;
+    }
+    if (data.selected_org_ids !== undefined && data.selected_org_ids.length > 0) {
+      params.selected_org_ids = data.selected_org_ids;
+    }
+    if (data.active_org_id !== undefined) {
+      params.active_org_id = data.active_org_id;
+    }
+    if (data.active_org_type !== undefined) {
+      params.active_org_type = data.active_org_type;
+    }
+    if (data.kitsa_admin !== undefined) {
+      params.kitsa_admin = data.kitsa_admin;
+    }
+
+    const response = await apiClient.get("/general/filter_values", {
+      params,
+    });
+
+    if (response.status === 200) {
+      return response.data.data; // Assuming the response follows StandardResponse format
+    } else {
+      throw new Error(response.data.exception || "Failed to fetch filter values");
+    }
+  } catch (error) {
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(error.response?.data?.details?.detail || "Invalid request data for fetching filter values");
+    } else {
+      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred while fetching filter values");
+    }
+  }
+};
 
 export const OrganizationUpdateFormDataSchema = Yup.object({
   name: Yup.string()

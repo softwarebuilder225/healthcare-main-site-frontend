@@ -9,10 +9,10 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
-import { AdminAddUserForm, OrganizationData } from "@/types/org";
+import { AdminAddUserForm, OrganizationInfo } from "@/types/org";
 import { UserOrg } from "@/types/auth";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
-import { getOrgs } from "@/app/api/org";
+import { getFilterValues } from "@/app/api/org";
 
 // Email validation function
 const validateEmail = (email: string): boolean => {
@@ -76,7 +76,7 @@ export default function AddUserModal({
   });
 
   const [fetchingOrgs, setFetchingOrgs] = useState(false);
-  const [orgs, setOrgs] = useState<OrganizationData[]>([]);
+  const [orgs, setOrgs] = useState<OrganizationInfo[]>([]);
   const selectedOrg = watch("organization");
   const [roles, setRoles] = useState<{ label: string; value: string; }[]>([]);
 
@@ -135,18 +135,16 @@ export default function AddUserModal({
     try {
       // Ensure all required parameters are valid
       const apiParams = {
-        page: 0,
-        limit: 100,
         kitsa_admin: activeOrganization?.org_uq_id === "kitsa" && ["admin", "superadmin"].includes(activeOrganization.role) ? true : false,
-        add_user: true
+        module: "user_management"
       };
       if (!activeOrganization?.org_uq_id) {
         throw new Error("Active organization ID is required");
       }
-      const response = await getOrgs(apiParams);
+      const response = await getFilterValues(apiParams);
 
       // Set the organizations data from the correct response path
-      const orgsData: OrganizationData[] = response?.data?.organizations || [];
+      const orgsData: OrganizationInfo[] = response?.organizations || [];
       setOrgs(orgsData);
 
     } catch (err: any) {
