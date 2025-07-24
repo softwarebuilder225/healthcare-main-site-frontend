@@ -222,7 +222,7 @@ export default function AddUserModal({
     reset({
       organization: "",
       email: "",
-      role: "member"
+      role: ""
     });
     clearMessage();
     clearErrors();
@@ -323,6 +323,7 @@ export default function AddUserModal({
                         register("role").onChange(e);
                       }}
                     >
+                      <option value="">Select a role</option>
                       {roles.map((role) => (
                         <option key={role.value} value={role.value}>
                           {role.label}
