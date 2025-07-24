@@ -106,7 +106,12 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
     const availEntities: string[] = [];
     if (Object.keys(notesData).length > 0) {
       for (const key in mappings) {
-        if (!!notesData && !!notesData[key] && notesData[key].length > 0) {
+        if (
+          !!notesData &&
+          !!notesData[key] &&
+          Array.isArray(notesData[key]) &&
+          notesData[key]!.length > 0
+        ) {
           availEntities.push(key);
         }
       }
