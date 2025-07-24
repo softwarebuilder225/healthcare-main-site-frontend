@@ -398,7 +398,8 @@ const VolunteerDetailResults: React.FC<VolunteerDetailResultsProps> = ({
                 if (
                   !!notesData &&
                   !!notesData[key] &&
-                  notesData[key].length > 0
+                  Array.isArray(notesData[key]) &&
+                  notesData[key]!.length > 0
                 ) {
                   const isSelected = key === entity;
 
