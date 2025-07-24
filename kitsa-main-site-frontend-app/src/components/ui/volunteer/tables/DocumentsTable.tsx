@@ -49,7 +49,7 @@ const DocumentsTable: React.FC<DocumentsTableProps> = ({
     setOpenedDocuments(newOpenedDocuments);
     localStorage.setItem(
       "document_opened_status",
-      JSON.stringify([...newOpenedDocuments])
+      JSON.stringify(Array.from(newOpenedDocuments))
     );
     onClick(record);
   };
