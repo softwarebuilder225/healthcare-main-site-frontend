@@ -12,6 +12,7 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import { useAuth } from "@/components/Contexts/AuthContext";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
 import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
@@ -38,7 +39,7 @@ export default function EditOrganizationModal({
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
 
   // react-hook-form setup
   const {
@@ -127,7 +128,7 @@ export default function EditOrganizationModal({
       await onSave(formData);
 
       setMessage("Organization updated successfully!");
-      setMessageType('success');
+      setMessageType("success");
 
       // Clear success message after 3 seconds and close modal
       setTimeout(() => {
@@ -140,9 +141,9 @@ export default function EditOrganizationModal({
       let errorMessage = "Failed to update organization. Please try again.";
 
       if (error?.message) {
-        if (error.message.toLowerCase().includes('network')) {
+        if (error.message.toLowerCase().includes("network")) {
           errorMessage = "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes('validation')) {
+        } else if (error.message.toLowerCase().includes("validation")) {
           errorMessage = "Please check your information and try again.";
         } else {
           errorMessage = error.message;
@@ -150,7 +151,7 @@ export default function EditOrganizationModal({
       }
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     } finally {
       setLoading(false);
     }
@@ -165,34 +166,6 @@ export default function EditOrganizationModal({
   // Handle input changes to clear messages
   const handleInputChange = () => {
     clearMessage(); // Clear any existing messages when user starts typing
-  };
-
-  // Render message
-  const renderMessage = () => {
-    if (!message) return null;
-
-    const messageClasses = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "" // Add empty string case
-    };
-
-    return (
-      <div className={`mb-4 sm:mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]} relative`}>
-        <div className="pr-8">
-          {message}
-        </div>
-        <button
-          type="button"
-          onClick={clearMessage}
-          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
-          aria-label="Close message"
-        >
-          <CloseOutlined className="text-sm" />
-        </button>
-      </div>
-    );
   };
 
   if (!isOpen) return null;
@@ -215,14 +188,20 @@ export default function EditOrganizationModal({
         <div
           className="p-6 overflow-y-auto"
           style={{
-            maxHeight: 'calc(90vh - 140px)',
+            maxHeight: "calc(90vh - 140px)",
             // Ensure select dropdowns can escape this container
-            position: 'relative',
+            position: "relative",
             zIndex: 1
           }}
         >
           {/* Message display */}
-          {renderMessage()}
+          {message && messageType && (
+            <InlineMessage
+              type={messageType}
+              message={message}
+              onClose={clearMessage}
+            />
+          )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Organization Information */}
@@ -268,7 +247,7 @@ export default function EditOrganizationModal({
                     Organization Type <span className="text-red-500">*</span>
                   </label>
                   <select
-                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.org_type ? 'border-red-500' : 'border-gray-300'
+                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.org_type ? "border-red-500" : "border-gray-300"
                       }`}
                     required={true}
                     disabled={true}
@@ -424,7 +403,7 @@ export default function EditOrganizationModal({
                   }}
                 />
 
-                <div style={{ position: 'relative', zIndex: 2 }}>
+                <div style={{ position: "relative", zIndex: 2 }}>
                   <Controller
                     name="country"
                     control={control}

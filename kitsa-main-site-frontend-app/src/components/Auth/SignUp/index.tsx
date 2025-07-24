@@ -5,6 +5,7 @@ import { Eye, EyeOff, Check, X } from 'lucide-react';
 import Logo from "@/components/Layout/Header/Logo";
 import Loader from "@/components/Common/Loader";
 import CustomInput from "@/components/SharedComponent/CustomInput";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import SocialSignUp from "../SocialSignUp";
 import { register } from "@/app/api/auth/signup";
 import { RegisterData } from "@/types/auth";
@@ -347,24 +348,6 @@ const SignUp = () => {
     }
   };
 
-  // Render message
-  const renderMessage = () => {
-    if (!message) return null;
-
-    const messageClasses = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "" // Add empty string case
-    };
-
-    return (
-      <div className={`mb-4 p-3 rounded-md border text-sm ${messageClasses[messageType]}`}>
-        {message}
-      </div>
-    );
-  };
-
   return (
     <>
       <div className="mb-10 text-center mx-auto inline-block">
@@ -509,7 +492,13 @@ const SignUp = () => {
         </div>
 
         {/* Display message */}
-        {renderMessage()}
+        {message && messageType && (
+          <InlineMessage
+            type={messageType}
+            message={message}
+            onClose={clearMessage}
+          />
+        )}
 
         {/* Submit Button - Only disabled when loading */}
         <div className="mb-9">

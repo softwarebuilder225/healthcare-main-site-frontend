@@ -46,7 +46,7 @@ export const mobileAuthMenu: HeaderItem[] = [
     path: "/trial-finder/dashboard",
   },
   {
-    label: "Kitsa Admin",
+    label: "Kitsa Management",
     href: "#",
     id: "kitsa-admin",
     path: "#",
@@ -101,7 +101,7 @@ export const desktopMenu: HeaderItem[] = [
     path: "/trial-finder/dashboard",
   },
   {
-    label: "Kitsa Admin",
+    label: "Kitsa Management",
     href: "#",
     id: "kitsa-admin",
     path: "#",

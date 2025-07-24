@@ -9,6 +9,7 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import { useAuth } from "@/components/Contexts/AuthContext";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
 import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
@@ -111,7 +112,7 @@ export default function OrganizationModal({
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
 
   // Form data and validation states
   const [formData, setFormData] = useState<OrgFormData>(initialFormData);
@@ -442,7 +443,7 @@ export default function OrganizationModal({
     value: string
   ): void => {
     // Transform country to uppercase if it's the country field
-    const transformedValue = field === 'country' && value ? value.toUpperCase() : value;
+    const transformedValue = field === "country" && value ? value.toUpperCase() : value;
 
     setFormData((prev) => ({ ...prev, [field]: transformedValue }));
 
@@ -450,7 +451,7 @@ export default function OrganizationModal({
     clearMessage();
 
     // For required fields, validate immediately to provide instant feedback
-    const requiredFields = ['name', 'org_type'];
+    const requiredFields = ["name", "org_type"];
     if (requiredFields.includes(field) || touched[field]) {
       validateField(field as keyof FormValidationErrors, transformedValue);
     }
@@ -597,8 +598,8 @@ export default function OrganizationModal({
 
       await onSave(organizationFormData);
 
-      setMessage(`Organization ${isAddMode ? 'created' : 'updated'} successfully!`);
-      setMessageType('success');
+      setMessage(`Organization ${isAddMode ? "created" : "updated"} successfully!`);
+      setMessageType("success");
 
       // Clear success message after 3 seconds and close modal
       setTimeout(() => {
@@ -606,12 +607,12 @@ export default function OrganizationModal({
         handleClose();
       }, 3000);
     } catch (error: any) {
-      console.error(`Error ${isAddMode ? 'creating' : 'saving'} organization:`, error);
+      console.error(`Error ${isAddMode ? "creating" : "saving"} organization:`, error);
 
-      let errorMessage = error.message || `Failed to ${isAddMode ? 'create' : 'update'} organization. Please try again.`;
+      let errorMessage = error.message || `Failed to ${isAddMode ? "create" : "update"} organization. Please try again.`;
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     } finally {
       setLoading(false);
     }
@@ -630,34 +631,6 @@ export default function OrganizationModal({
     setIsFormValid(false);
     clearMessage();
     onClose();
-  };
-
-  // Render message
-  const renderMessage = () => {
-    if (!message) return null;
-
-    const messageClasses = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "" // Add empty string case
-    };
-
-    return (
-      <div className={`mb-4 sm:mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]} relative`}>
-        <div className="pr-8">
-          {message}
-        </div>
-        <button
-          type="button"
-          onClick={clearMessage}
-          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
-          aria-label="Close message"
-        >
-          <CloseOutlined className="text-sm" />
-        </button>
-      </div>
-    );
   };
 
   if (!isOpen) return null;
@@ -684,14 +657,20 @@ export default function OrganizationModal({
         <div
           className="p-6 overflow-y-auto"
           style={{
-            maxHeight: 'calc(90vh - 140px)',
+            maxHeight: "calc(90vh - 140px)",
             // Ensure select dropdowns can escape this container
-            position: 'relative',
+            position: "relative",
             zIndex: 1
           }}
         >
           {/* Display message */}
-          {renderMessage()}
+          {message && messageType && (
+            <InlineMessage
+              type={messageType}
+              message={message}
+              onClose={clearMessage}
+            />
+          )}
 
           <form onSubmit={onSubmit} className="space-y-6">
             {/* Organization Information */}
@@ -733,7 +712,7 @@ export default function OrganizationModal({
                     Organization Type <span className="text-red-500">*</span>
                   </label>
                   <select
-                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${touched.org_type && errors.org_type.error ? 'border-red-500' : 'border-gray-300'
+                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${touched.org_type && errors.org_type.error ? "border-red-500" : "border-gray-300"
                       }`}
                     required
                     disabled={isAddMode ? loading : true}
@@ -742,7 +721,7 @@ export default function OrganizationModal({
                     onBlur={() => handleBlur("org_type")}
                   >
                     <option value="">Select Type</option>
-                    {ORGANIZATION_TYPES.filter(type => type.value !== 'kitsa').map((type) => (
+                    {ORGANIZATION_TYPES.filter(type => type.value !== "kitsa").map((type) => (
                       <option key={type.value} value={type.value}>
                         {type.label}
                       </option>
@@ -873,7 +852,7 @@ export default function OrganizationModal({
                 />
 
                 {/* ENHANCED: Country select with better positioning context */}
-                <div style={{ position: 'relative', zIndex: 2 }}>
+                <div style={{ position: "relative", zIndex: 2 }}>
                   <CountrySelect
                     label="Country"
                     openDirection="top"

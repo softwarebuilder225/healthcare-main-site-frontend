@@ -10,6 +10,7 @@ type ButtonProps = {
   ariaLabel?: string;
   title?: string;
   variant?: "primary" | "secondary" | "tertiary";
+  disabled?: boolean;
 };
 
 type FilterChipsProps = {
@@ -187,6 +188,7 @@ export default function FilterChips({
               title={button.title || ""}
               onClick={button.onClick}
               startIcon={button.icon}
+              disabled={button.disabled}
             />
           ))}
       </div>

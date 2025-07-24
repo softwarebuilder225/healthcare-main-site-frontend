@@ -8,6 +8,7 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
 import { UpdateOrgUserData, AdminUpdateUserForm } from "@/types/org";
 import { getOrgUserProfile } from "@/app/api/org";
@@ -90,7 +91,7 @@ export default function EditUserModal({
   const [fetchLoading, setFetchLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
 
   // Form data and validation states
   const [formData, setFormData] = useState<UserFormData>(initialFormData);
@@ -412,7 +413,7 @@ export default function EditUserModal({
     value: string
   ): void => {
     // Transform country to uppercase if it's the country field
-    const transformedValue = field === 'country' && value ? value.toUpperCase() : value;
+    const transformedValue = field === "country" && value ? value.toUpperCase() : value;
 
     setFormData((prev) => ({ ...prev, [field]: transformedValue }));
 
@@ -420,7 +421,7 @@ export default function EditUserModal({
     clearMessage();
 
     // For required fields, validate immediately to provide instant feedback
-    const requiredFields = ['name', 'date_of_birth', 'country'];
+    const requiredFields = ["name", "date_of_birth", "country"];
     if (requiredFields.includes(field) || touched[field]) {
       validateField(field as keyof FormValidationErrors, transformedValue);
     }
@@ -462,22 +463,10 @@ export default function EditUserModal({
         } catch (error: any) {
           console.error("Error fetching user:", error);
 
-          let errorMessage = "Failed to load user data. Please try again.";
-
-          if (error?.message) {
-            if (error.message.toLowerCase().includes('network')) {
-              errorMessage = "Network error. Please check your connection and try again.";
-            } else if (error.message.toLowerCase().includes('permission')) {
-              errorMessage = "You don't have permission to view this user's profile.";
-            } else if (error.message.toLowerCase().includes('not found')) {
-              errorMessage = "User not found. The user may have been deleted or you may not have access.";
-            } else {
-              errorMessage = error.message;
-            }
-          }
+          const errorMessage = error.message || "Failed to load user data. Please try again.";
 
           setMessage(errorMessage);
-          setMessageType('error');
+          setMessageType("error");
         } finally {
           setFetchLoading(false);
         }
@@ -516,8 +505,8 @@ export default function EditUserModal({
     try {
       await onSave(formData, user.user_id);
 
-      setMessage('User profile updated successfully!');
-      setMessageType('success');
+      setMessage("User profile updated successfully!");
+      setMessageType("success");
 
       // Clear success message after 3 seconds and close modal
       setTimeout(() => {
@@ -527,24 +516,10 @@ export default function EditUserModal({
     } catch (error: any) {
       console.error("Error saving user:", error);
 
-      let errorMessage = "Failed to update user profile. Please try again.";
-
-      if (error?.message) {
-        if (error.message.toLowerCase().includes('network')) {
-          errorMessage = "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes('validation')) {
-          errorMessage = "Please check the user information and try again.";
-        } else if (error.message.toLowerCase().includes('permission')) {
-          errorMessage = "You don't have permission to update this user's profile.";
-        } else if (error.message.toLowerCase().includes('not found')) {
-          errorMessage = "User not found. The user may have been deleted.";
-        } else {
-          errorMessage = error.message;
-        }
-      }
+      const errorMessage = error.message || "Failed to update user profile. Please try again.";
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     } finally {
       setLoading(false);
     }
@@ -555,34 +530,6 @@ export default function EditUserModal({
     setErrors(initialErrors);
     setTouched(initialTouched);
     onClose();
-  };
-
-  // Render message
-  const renderMessage = () => {
-    if (!message) return null;
-
-    const messageClasses = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "" // Add empty string case
-    };
-
-    return (
-      <div className={`mb-4 sm:mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]} relative`}>
-        <div className="pr-8">
-          {message}
-        </div>
-        <button
-          type="button"
-          onClick={clearMessage}
-          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
-          aria-label="Close message"
-        >
-          <CloseOutlined className="text-sm" />
-        </button>
-      </div>
-    );
   };
 
   if (!isOpen) return null;
@@ -606,14 +553,19 @@ export default function EditUserModal({
         <div
           className="p-6 overflow-y-auto"
           style={{
-            maxHeight: 'calc(90vh - 140px)',
-            // Ensure select dropdowns can escape this container
-            position: 'relative',
+            maxHeight: "calc(90vh - 140px)",
+            position: "relative",
             zIndex: 1
           }}
         >
           {/* Message display */}
-          {renderMessage()}
+          {message && messageType && (
+            <InlineMessage
+              type={messageType}
+              message={message}
+              onClose={clearMessage}
+            />
+          )}
 
           {fetchLoading ? (
             <div className="flex justify-center items-center py-12">
@@ -763,7 +715,7 @@ export default function EditUserModal({
                   />
 
                   {/* ENHANCED: Country select with better positioning context */}
-                  <div style={{ position: 'relative', zIndex: 2 }}>
+                  <div style={{ position: "relative", zIndex: 2 }}>
                     <CountrySelect
                       label="Country"
                       required

@@ -5,6 +5,7 @@ import { EditOutlined, PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import OrganizationModal from "./AddEditOrgModal";
 import { DeleteConfirmModal } from "./DeleteOrgModal";
 import { FilterField } from "@/types";
@@ -70,7 +71,7 @@ export default function OrganizationManagementPage() {
 
   // Message state
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
 
   // Clear messages when user interacts with components
   const clearMessage = () => {
@@ -102,11 +103,11 @@ export default function OrganizationManagementPage() {
         const response = await addOrg(formData);
         console.log("Organization added successfully", response);
         setMessage("Organization added successfully!");
-        setMessageType('success');
+        setMessageType("success");
       } else {
         await updateOrg(selectedOrganization.org_uq_id, formData);
         setMessage("Organization updated successfully!");
-        setMessageType('success');
+        setMessageType("success");
       }
 
       // Refresh the data
@@ -122,11 +123,11 @@ export default function OrganizationManagementPage() {
       let errorMessage = "Failed to save organization. Please try again.";
 
       if (error instanceof Error) {
-        if (error.message.toLowerCase().includes('network')) {
+        if (error.message.toLowerCase().includes("network")) {
           errorMessage = "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes('validation')) {
+        } else if (error.message.toLowerCase().includes("validation")) {
           errorMessage = "Please check your organization information and try again.";
-        } else if (error.message.toLowerCase().includes('duplicate')) {
+        } else if (error.message.toLowerCase().includes("duplicate")) {
           errorMessage = "An organization with this name already exists.";
         } else if (error.message) {
           errorMessage = error.message;
@@ -134,7 +135,7 @@ export default function OrganizationManagementPage() {
       }
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
       throw error;
     }
   };
@@ -155,7 +156,7 @@ export default function OrganizationManagementPage() {
       await deleteOrg(String(organizationToDelete.id));
 
       setMessage(`Organization "${organizationToDelete.name}" deleted successfully.`);
-      setMessageType('success');
+      setMessageType("success");
 
       // After successful API call, refresh the data
       await fetchOrganizationData(false);
@@ -174,7 +175,7 @@ export default function OrganizationManagementPage() {
       let errorMessage = err.message || `Failed to delete organization "${organizationToDelete.name}". Please try again.`;
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
 
       // Close the modal on error too
       setIsDeleteModalOpen(false);
@@ -186,17 +187,20 @@ export default function OrganizationManagementPage() {
 
   const isDeletingDisabled = (row: OrganizationData) => {
     // Disable delete button for kitsa organization type
-    return row.org_type === "kitsa";
+    if (row.org_type === "kitsa") return true;
+    // Disable delete button if the user is not an admin or superadmin of the active organization
+    if (!activeOrganization || !["admin", "superadmin"].includes(activeOrganization.role))
+      return true;
+    // Disable delete button if the organization is the active one
+    if (row.org_uq_id === activeOrganization.org_uq_id) return true;
+    return false;
   };
 
   const [data, setData] = useState<OrganizationData[]>([]);
   // Helper function to determine if editing should be disabled for an org
   const isEditingDisabled = (row: OrganizationData) => {
     if (!activeOrganization) return true;
-
-    if (row.org_uq_id === activeOrganization.org_uq_id) {
-      return !['admin', 'superadmin'].includes(activeOrganization.role);
-    }
+    return !["admin", "superadmin"].includes(activeOrganization.role);
   };
 
   // Updated columns to match the organization data structure
@@ -233,7 +237,7 @@ export default function OrganizationManagementPage() {
       renderCell: (row: OrganizationData) => (
         row.website ? (
           <a
-            href={row.website.startsWith('http') ? row.website : `https://${row.website}`}
+            href={row.website.startsWith("http") ? row.website : `https://${row.website}`}
             target="_blank"
             rel="noopener noreferrer"
             className="text-blue-600 hover:text-blue-800 underline"
@@ -406,6 +410,7 @@ export default function OrganizationManagementPage() {
         page: Math.max(0, (pagination.page - 1) || 0),
         limit: Math.max(1, pagination.pageSize || 25),
         kitsa_admin: true,
+        module: "organization_management",
         ...cleanPayload,
       };
 
@@ -427,7 +432,7 @@ export default function OrganizationManagementPage() {
       let errorMessage = err.message || "Failed to load organizations. Please try again.";
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     } finally {
       setLoading(false);
     }
@@ -487,39 +492,28 @@ export default function OrganizationManagementPage() {
       ariaLabel: "add-organization",
       title: "Add New",
       variant: "primary" as const,
+      disabled: !["admin", "superadmin"].includes(activeOrganization.role) || !activeOrganization,
     },
   ];
-
-  // Render message
-  const renderMessage = () => {
-    if (!message) return null;
-
-    const messageClasses = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "" // Add empty string case
-    };
-
-    return (
-      <div className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]}`}>
-        {message}
-      </div>
-    );
-  };
 
   return (
     <div className="flex-1 min-h-0"> {/* min-h-0 prevents flex overflow */}
       <MainCard className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px]" border={true}>
         <div className="mb-4 sm:mb-6 flex-shrink-0">
-          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Kitsa Admin Organizations</h2>
+          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Organization Management</h2>
           <p className="text-xs sm:text-sm text-gray-600 mt-1">
-            Browse and manage kitsa admin organizations in the system.
+            Browse and manage organizations in the system.
           </p>
         </div>
 
         {/* Display message */}
-        {renderMessage()}
+        {message && messageType && (
+          <InlineMessage
+            type={messageType}
+            message={message}
+            onClose={clearMessage}
+          />
+        )}
 
         <div className="flex-1 min-h-0">
           <Table

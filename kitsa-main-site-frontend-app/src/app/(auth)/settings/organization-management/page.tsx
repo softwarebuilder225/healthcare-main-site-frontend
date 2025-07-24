@@ -6,39 +6,12 @@ import { EditOutlined, CloseOutlined } from "@ant-design/icons";
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import EditOrganizationModal from "./EditOrgModal";
 import { FilterField } from "@/types";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { getOrgs, updateOrg } from "@/app/api/org";
 
-// Message component for page-level notifications
-const MessageBanner = ({
-  type,
-  message,
-  onClose
-}: {
-  type: 'success' | 'error' | 'info';
-  message: string;
-  onClose: () => void;
-}) => {
-  const bgColor = {
-    success: 'bg-green-50 border-green-200 text-green-800',
-    error: 'bg-red-50 border-red-200 text-red-800',
-    info: 'bg-blue-50 border-blue-200 text-blue-800'
-  }[type];
-
-  return (
-    <div className={`p-4 mb-4 border rounded-md ${bgColor} flex justify-between items-center`}>
-      <span className="text-sm">{message}</span>
-      <button
-        onClick={onClose}
-        className="text-gray-500 hover:text-gray-700"
-      >
-        <CloseOutlined className="text-xs" />
-      </button>
-    </div>
-  );
-};
 
 export default function OrganizationManagementPage() {
   const activeOrganization = localStorage.getItem("active-org")
@@ -46,7 +19,7 @@ export default function OrganizationManagementPage() {
     : null;
 
   const [pageMessage, setPageMessage] = useState<{
-    type: 'success' | 'error' | 'info';
+    type: "success" | "error" | "info";
     text: string;
   } | null>(null);
 
@@ -123,8 +96,8 @@ export default function OrganizationManagementPage() {
       await updateOrg(selectedOrganization.org_uq_id, formData);
 
       setPageMessage({
-        type: 'success',
-        text: 'Organization updated successfully!'
+        type: "success",
+        text: "Organization updated successfully!"
       });
 
       // Refresh the data
@@ -132,8 +105,8 @@ export default function OrganizationManagementPage() {
       setIsEditModalOpen(false);
     } catch (error: any) {
       setPageMessage({
-        type: 'error',
-        text: error?.message || 'Failed to update organization'
+        type: "error",
+        text: error?.message || "Failed to update organization"
       });
       throw error;
     }
@@ -145,13 +118,13 @@ export default function OrganizationManagementPage() {
   const isEditingDisabled = (row: OrganizationData) => {
     if (!activeOrganization) return true;
 
-    if (activeOrganization.org_uq_id === 'kitsa') {
-      return !['admin', 'superadmin'].includes(activeOrganization.role);
+    if (activeOrganization.org_uq_id === "kitsa") {
+      return !["admin", "superadmin"].includes(activeOrganization.role);
     } else {
       // For other organizations, user can only edit within their own organization
       // and only if they are admin or superadmin
       return row.org_uq_id !== activeOrganization.org_uq_id ||
-        !['admin', 'superadmin'].includes(activeOrganization.role);
+        !["admin", "superadmin"].includes(activeOrganization.role);
     }
   };
 
@@ -178,18 +151,13 @@ export default function OrganizationManagementPage() {
       ),
     },
     {
-      label: "Organization ID",
-      accessor: "org_uq_id",
-      sortable: true,
-    },
-    {
       label: "Website",
       accessor: "website",
       sortable: true,
       renderCell: (row: OrganizationData) => (
         row.website ? (
           <a
-            href={row.website.startsWith('http') ? row.website : `https://${row.website}`}
+            href={row.website.startsWith("http") ? row.website : `https://${row.website}`}
             target="_blank"
             rel="noopener noreferrer"
             className="text-blue-600 hover:text-blue-800 underline"
@@ -353,6 +321,7 @@ export default function OrganizationManagementPage() {
       const apiParams = {
         page: Math.max(0, (pagination.page - 1) || 0),
         limit: Math.max(1, pagination.pageSize || 25),
+        module: "organization_management",
         ...cleanPayload,
       };
 
@@ -371,7 +340,7 @@ export default function OrganizationManagementPage() {
     } catch (err: any) {
       console.error("Error fetching organizations:", err);
       setPageMessage({
-        type: 'error',
+        type: "error",
         text: err?.message || "Failed to fetch organizations"
       });
     } finally {
@@ -427,7 +396,7 @@ export default function OrganizationManagementPage() {
 
         {/* Page-level message banner */}
         {pageMessage && (
-          <MessageBanner
+          <InlineMessage
             type={pageMessage.type}
             message={pageMessage.text}
             onClose={() => setPageMessage(null)}

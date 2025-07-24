@@ -108,3 +108,48 @@ export type AdminUpdateUserForm = {
 export type OrgUserRoleData = {
   role: string;
 };
+
+export interface FilterValuesRequest {
+  module: string;
+  org_uq_id?: string;
+  selected_org_ids?: string[];
+  active_org_id?: number;
+  active_org_type?: string;
+  kitsa_admin?: boolean;
+}
+
+export interface OrgInfo {
+  org_id: string;
+  org_name: string;
+  org_type?: string;
+}
+
+export interface OrganizationInfo {
+  id: number;
+  org_uq_id: string;
+  name: string;
+  org_type: string;
+}
+
+export interface FilterValuesResponse {
+  tags?: string[];
+  status?: Array<{ [key: string]: string }>;
+  list_names?: string[];
+  org_ids?: OrgInfo[];
+  organizations?: OrganizationInfo[];
+  display_races?: string[];
+  display_ethnicities?: string[];
+  nct_ids?: string[];
+  active_version_ids?: string[];
+  study_phases?: string[];
+  study_types?: string[];
+  trial_statuses?: string[];
+  countries?: string[];
+  date_range?: {
+    min?: string;
+    max?: string;
+  };
+  ehrs?: string[];
+  resources?: Array<{ [key: string]: any }>;
+  status_values?: string[];
+}

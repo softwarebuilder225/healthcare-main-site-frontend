@@ -6,6 +6,8 @@ import { DeleteOutlined, EditOutlined, CheckOutlined, CloseOutlined, LoadingOutl
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import { useAuth } from "@/components/Contexts/AuthContext";
 import AddUserModal from "./AddUserModal";
 import EditUserModal from "./EditUserModal";
 import { DeleteConfirmModal } from "./DeleteUserModal";
@@ -14,43 +16,17 @@ import { AdminAddUserForm, AdminUpdateUserForm, OrgUserData } from "@/types/org"
 import { getOrgUsers, addOrgUser, deleteOrgUser, updateOrgUserRole, updateOrgUserProfile } from "@/app/api/org";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
 
-// Message component for page-level notifications
-const MessageBanner = ({
-  type,
-  message,
-  onClose
-}: {
-  type: 'success' | 'error' | 'info';
-  message: string;
-  onClose: () => void;
-}) => {
-  const bgColor = {
-    success: 'bg-green-50 border-green-200 text-green-800',
-    error: 'bg-red-50 border-red-200 text-red-800',
-    info: 'bg-blue-50 border-blue-200 text-blue-800'
-  }[type];
-
-  return (
-    <div className={`p-4 mb-4 border rounded-md ${bgColor} flex justify-between items-center`}>
-      <span className="text-sm">{message}</span>
-      <button
-        onClick={onClose}
-        className="text-gray-500 hover:text-gray-700"
-      >
-        <CloseOutlined className="text-xs" />
-      </button>
-    </div>
-  );
-};
 
 export default function UserManagementPage() {
+  const { user, fetchUserOrgData } = useAuth();
+
   const activeOrganization = localStorage.getItem("active-org")
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
     : null;
 
   // Message state for page-level notifications
   const [pageMessage, setPageMessage] = useState<{
-    type: 'success' | 'error' | 'info';
+    type: "success" | "error" | "info";
     text: string;
   } | null>(null);
 
@@ -122,23 +98,23 @@ export default function UserManagementPage() {
   const isEditingDisabled = (row: OrgUserData) => {
     if (!activeOrganization) return true;
 
-    if (row.org_uq_id === 'kitsa') {
-      if (row.role === 'superadmin') return true;
-      return !['admin', 'superadmin'].includes(activeOrganization.role);
+    if (row.org_uq_id === "kitsa") {
+      if (row.role === "superadmin") return true;
+      return !["admin", "superadmin"].includes(activeOrganization.role);
     } else {
-      return !['admin', 'superadmin'].includes(activeOrganization.role);
+      return !["admin", "superadmin"].includes(activeOrganization.role);
     }
   };
 
   const isRoleAndRemoveDisabled = (row: OrgUserData) => {
     if (!activeOrganization) return true;
-    if (row.org_uq_id === 'no_org_uq_id') return true;
+    if (row.org_uq_id === "no_org_uq_id") return true;
 
-    if (row.org_uq_id === 'kitsa') {
-      if (row.role === 'superadmin') return true;
-      return !['admin', 'superadmin'].includes(activeOrganization.role);
+    if (row.org_uq_id === "kitsa") {
+      if (row.role === "superadmin") return true;
+      return !["admin", "superadmin"].includes(activeOrganization.role);
     } else {
-      return !['admin', 'superadmin'].includes(activeOrganization.role);
+      return !["admin", "superadmin"].includes(activeOrganization.role);
     }
   };
 
@@ -146,9 +122,9 @@ export default function UserManagementPage() {
   const getAvailableRoles = (row: OrgUserData) => {
     if (!activeOrganization) return [];
 
-    if (row.org_uq_id === 'kitsa') {
-      if (['admin', 'superadmin'].includes(activeOrganization.role)) {
-        return USER_ROLE_TYPES.filter(role => role.value !== 'superadmin');
+    if (row.org_uq_id === "kitsa") {
+      if (["admin", "superadmin"].includes(activeOrganization.role)) {
+        return USER_ROLE_TYPES.filter(role => role.value !== "superadmin");
       } else {
         return [];
       }
@@ -203,12 +179,17 @@ export default function UserManagementPage() {
       const response = await addOrgUser(formData);
 
       if (response.status === "success") {
-        await fetchUsers(false);
-        setIsAddModalOpen(false);
-        setPageMessage({
-          type: 'success',
-          text: response.message || 'User added successfully!'
-        });
+        if (user?.email === formData.email) {
+          await fetchUserOrgData(user.id.toString());
+          location.reload(); // Reload to update user data in context
+        } else {
+          await fetchUsers(false);
+          setIsAddModalOpen(false);
+          setPageMessage({
+            type: "success",
+            text: response.message || "User added successfully!"
+          });
+        }
       } else {
         throw new Error(response.message || "Failed to add user");
       }
@@ -224,8 +205,8 @@ export default function UserManagementPage() {
       try {
         await updateOrgUserProfile(targetUserId, formData);
         setPageMessage({
-          type: 'success',
-          text: 'User profile updated successfully!'
+          type: "success",
+          text: "User profile updated successfully!"
         });
       } catch (error) {
         throw error;
@@ -253,21 +234,26 @@ export default function UserManagementPage() {
       const response = await deleteOrgUser(userToDelete.orgUniqueId, userToDelete.targetUserId);
 
       if (response.status === "success") {
-        // Update the data state
-        fetchUsers(false);
+        if (user?.id && user.id.toString() === userToDelete.targetUserId) {
+          await fetchUserOrgData(user.id.toString());
+          location.reload(); // Reload to update user data in context
+        } else {
+          // Update the data state
+          await fetchUsers(false);
 
-        // Close modal and clear state
-        setIsDeleteModalOpen(false);
-        setUserToDelete(null);
+          // Close modal and clear state
+          setIsDeleteModalOpen(false);
+          setUserToDelete(null);
 
-        // Show success message on the main page
-        setPageMessage({
-          type: 'success',
-          text: response.message || 'User deleted successfully!'
-        });
+          // Show success message on the main page
+          setPageMessage({
+            type: "success",
+            text: response.message || "User deleted successfully!"
+          });
 
-        // Scroll to top to show the success message
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+          // Scroll to top to show the success message
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       } else {
         // If response status is not success, throw error to be caught below
         throw new Error(response.message || "Failed to delete user");
@@ -301,7 +287,7 @@ export default function UserManagementPage() {
       await updateOrgUserRole(orgId, targetUserId, payload);
       setData(prevData =>
         prevData.map(user =>
-          user.user_id === Number(targetUserId)
+          user.user_id === Number(targetUserId) && user.org_uq_id === orgId
             ? { ...user, role: tempRole }
             : user
         )
@@ -312,12 +298,12 @@ export default function UserManagementPage() {
       setIsEditingRole(false);
 
       setPageMessage({
-        type: 'success',
-        text: 'User role updated successfully!'
+        type: "success",
+        text: "User role updated successfully!"
       });
     } catch (err: any) {
       setPageMessage({
-        type: 'error',
+        type: "error",
         text: err?.message || "Failed to update role"
       });
       setIsEditingRole(false);
@@ -553,7 +539,6 @@ export default function UserManagementPage() {
       const responseData = await getOrgUsers({
         page: pagination.page - 1,
         limit: pagination.pageSize,
-        ...(activeOrganization?.role !== 'admin' && activeOrganization?.role !== 'superadmin' ? { org_uq_id: activeOrganization?.org_uq_id } : {}),
         ...cleanPayload,
         kitsa_admin: true
       });
@@ -568,7 +553,7 @@ export default function UserManagementPage() {
     } catch (err: any) {
       console.error("Error fetching users:", err);
       setPageMessage({
-        type: 'error',
+        type: "error",
         text: err?.message || "Failed to fetch users"
       });
     } finally {
@@ -618,7 +603,7 @@ export default function UserManagementPage() {
       ariaLabel: "add-user",
       title: "Add User",
       variant: "primary" as const,
-      disabled: !['admin', 'superadmin'].includes(activeOrganization.role)
+      disabled: !["admin", "superadmin"].includes(activeOrganization.role) || !activeOrganization,
     },
   ];
 
@@ -634,7 +619,7 @@ export default function UserManagementPage() {
 
         {/* Page-level message banner */}
         {pageMessage && (
-          <MessageBanner
+          <InlineMessage
             type={pageMessage.type}
             message={pageMessage.text}
             onClose={() => setPageMessage(null)}

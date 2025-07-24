@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { UserAvatar } from "@/components/Common/UserAvartar";
@@ -48,7 +49,10 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
     setShowOrgSwitcher(false);
   };
 
+  const [selectedOrg, setSelectedOrg] = useState<string | null>(null);
+
   const handleOrganizationClick = (orgUqId: string) => {
+    setSelectedOrg(orgUqId);
     handleOrganizationSelect(orgUqId);
   };
 
@@ -106,8 +110,8 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                         <button
                           key={org.id}
                           className={`flex items-center w-full px-4 py-3 text-left transition-colors group ${isDisabled
-                              ? 'cursor-not-allowed'
-                              : 'hover:bg-gray-50 cursor-pointer'
+                            ? 'cursor-not-allowed'
+                            : 'hover:bg-gray-50 cursor-pointer'
                             }`}
                           onClick={() => !isDisabled && handleOrganizationClick(org.org_uq_id)}
                           disabled={isDisabled}
@@ -118,7 +122,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                                 <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center">
                                   <Check className="w-3 h-3 text-white" />
                                 </div>
-                              ) : updatingActiveOrg ? (
+                              ) : updatingActiveOrg && selectedOrg === org.org_uq_id ? (
                                 <LoaderCircle
                                   size={20}
                                   className="text-blue-500 animate-spin"
@@ -142,41 +146,27 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
             ) : (
               // Main Dropdown View
               <div>
+                <div className="px-4 pt-4">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
+                      <UserAvatar
+                        isAuthenticated={isAuthenticated}
+                        user={user}
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-semibold text-gray-900 text-base truncate">
+                        {user?.name}
+                      </h3>
+                      <p className="text-sm text-gray-500 truncate">
+                        {user?.email}
+                      </p>
+                    </div>
+                  </div>
+                </div>
                 {/* Organization Section */}
                 {activeOrganization && (
                   <>
-                    <div className="px-4 pt-4">
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className="w-12 h-12 rounded-xl bg-blue-500 flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
-                          {activeOrganization.logo_url ? (
-                            <Image
-                              src={activeOrganization.logo_url}
-                              alt="Org avatar"
-                              width={32}
-                              height={32}
-                              className="h-full w-full object-cover rounded-xl"
-                              priority
-                              unoptimized
-                            />
-                          ) : (
-                            <span>
-                              {activeOrganization?.name
-                                ?.charAt(0)
-                                ?.toUpperCase()}
-                            </span>
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="font-semibold text-gray-900 text-base truncate">
-                            {activeOrganization?.name}
-                          </h3>
-                          <p className="text-sm text-gray-500 truncate">
-                            {activeOrganization?.role}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
                     {/* Organization Menu Items */}
                     <div className="mb-2 px-1">
                       <Link
@@ -197,13 +187,15 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                         Users Management
                       </Link>
 
-                      <button
-                        className="flex items-center justify-between w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
-                        onClick={handleOrgSwitchClick}
-                      >
-                        <span>Switch Organization</span>
-                        <ChevronRight className="h-4 w-4 text-gray-400" />
-                      </button>
+                      {availableOrganizations?.length > 1 && (
+                        <button
+                          className="flex items-center justify-between w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                          onClick={handleOrgSwitchClick}
+                        >
+                          <span>Switch Organization</span>
+                          <ChevronRight className="h-4 w-4 text-gray-400" />
+                        </button>
+                      )}
                     </div>
 
                     {/* Divider */}
@@ -214,24 +206,39 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                 )}
 
                 {/* User Section */}
-                <div className="px-4 pt-2">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
-                      <UserAvatar
-                        isAuthenticated={isAuthenticated}
-                        user={user}
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-semibold text-gray-900 text-base truncate">
-                        {user?.name}
-                      </h3>
-                      <p className="text-sm text-gray-500 truncate">
-                        {user?.email}
-                      </p>
+                {activeOrganization && (
+                  <div className="px-4 pt-2">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-12 h-12 rounded-xl bg-blue-500 flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
+                        {activeOrganization.logo_url ? (
+                          <Image
+                            src={activeOrganization.logo_url}
+                            alt="Org avatar"
+                            width={32}
+                            height={32}
+                            className="h-full w-full object-cover rounded-xl"
+                            priority
+                            unoptimized
+                          />
+                        ) : (
+                          <span>
+                            {activeOrganization?.name
+                              ?.charAt(0)
+                              ?.toUpperCase()}
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-semibold text-gray-900 text-base truncate">
+                          {activeOrganization?.name}
+                        </h3>
+                        <p className="text-sm text-gray-500 truncate">
+                          {activeOrganization?.role}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
+                )}
 
                 {/* User Menu Items */}
                 <div className="pb-3 px-1">

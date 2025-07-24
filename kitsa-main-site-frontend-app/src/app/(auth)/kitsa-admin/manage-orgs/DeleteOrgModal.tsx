@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 
 // Delete Confirmation Modal Component for Organizations
 export const DeleteConfirmModal = ({
@@ -17,7 +18,7 @@ export const DeleteConfirmModal = ({
   loading: boolean;
 }) => {
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
 
   // Clear messages when modal opens/closes
   useEffect(() => {
@@ -30,17 +31,17 @@ export const DeleteConfirmModal = ({
   // Handle keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !loading) {
+      if (e.key === "Escape" && !loading) {
         onClose();
       }
-      if (e.key === 'Enter' && !loading) {
+      if (e.key === "Enter" && !loading) {
         handleConfirm();
       }
     };
 
     if (isOpen) {
-      document.addEventListener('keydown', handleKeyDown);
-      return () => document.removeEventListener('keydown', handleKeyDown);
+      document.addEventListener("keydown", handleKeyDown);
+      return () => document.removeEventListener("keydown", handleKeyDown);
     }
   }, [isOpen, loading, onClose]);
 
@@ -59,9 +60,9 @@ export const DeleteConfirmModal = ({
       let errorMessage = "An error occurred while trying to delete the organization.";
 
       if (error instanceof Error) {
-        if (error.message.toLowerCase().includes('network')) {
+        if (error.message.toLowerCase().includes("network")) {
           errorMessage = "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes('permission')) {
+        } else if (error.message.toLowerCase().includes("permission")) {
           errorMessage = "You don't have permission to delete this organization.";
         } else if (error.message) {
           errorMessage = error.message;
@@ -69,26 +70,8 @@ export const DeleteConfirmModal = ({
       }
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     }
-  };
-
-  // Render message
-  const renderMessage = () => {
-    if (!message) return null;
-
-    const messageClasses = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": ""
-    };
-
-    return (
-      <div className={`mb-4 p-3 rounded-md border text-sm ${messageClasses[messageType]}`}>
-        {message}
-      </div>
-    );
   };
 
   if (!isOpen) return null;
@@ -120,7 +103,12 @@ export const DeleteConfirmModal = ({
         {/* Modal Content */}
         <div className="p-6">
           {/* Display message if any */}
-          {renderMessage()}
+          {message && messageType && (
+            <InlineMessage
+              type={messageType}
+              message={message}
+            />
+          )}
 
           <div className="text-center">
             <h3 className="text-lg font-medium text-gray-900 mb-2">

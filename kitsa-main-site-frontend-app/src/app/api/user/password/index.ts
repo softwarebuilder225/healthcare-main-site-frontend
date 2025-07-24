@@ -37,7 +37,8 @@ export const changePassword = async (
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(error.response?.data?.details.detail || "Invalid registration data");
     } else {
-      throw new Error("An unexpected error occurred during registration");
+      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
+      throw new Error(errorMessage);
     }
   }
 };

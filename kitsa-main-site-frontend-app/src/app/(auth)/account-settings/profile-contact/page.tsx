@@ -4,6 +4,7 @@ import RequireAuth from "@/components/Contexts/RequireAuth";
 import CustomButton from "@/components/SharedComponent/CustomButton";
 import CustomInput from "@/components/SharedComponent/CustomInput";
 import { useAuth } from "@/components/Contexts/AuthContext";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import {
   User,
   PersonalInfo,
@@ -606,24 +607,6 @@ export default function AccountProfileContactPage() {
     }
   };
 
-  // Render message
-  const renderMessage = () => {
-    if (!message) return null;
-
-    const messageClasses = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "" // Add empty string case
-    };
-
-    return (
-      <div className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]}`}>
-        {message}
-      </div>
-    );
-  };
-
   if (isLoading) {
     return (
       <RequireAuth>
@@ -669,7 +652,12 @@ export default function AccountProfileContactPage() {
 
         <div className="container mx-auto max-w-screen-lg px-4 pb-10">
           {/* Display message */}
-          {renderMessage()}
+          {message && messageType && (
+            <InlineMessage
+              type={messageType}
+              message={message}
+            />
+          )}
 
           <form onSubmit={handleSaveChanges}>
             {/* Personal Information Section */}

@@ -194,6 +194,7 @@ export interface AuthContextType {
   isAuthenticated: boolean;
   user: User | null;
   token: string | null;
+  fetchUserOrgData: (userId: string) => Promise<any>;
   login: (loginData: LoginData) => Promise<boolean>;
   logout: () => Promise<void>;
   updateUser: (updates: Partial<User>) => void;

@@ -3,6 +3,7 @@
 import RequireAuth from "@/components/Contexts/RequireAuth";
 import CustomButton from "@/components/SharedComponent/CustomButton";
 import CustomInput from "@/components/SharedComponent/CustomInput";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { changePassword } from "@/app/api/user/password";
 import Link from "next/link";
 import { useState } from "react";
@@ -198,24 +199,6 @@ export default function AccountSecurityPage() {
     }
   };
 
-  // Render message
-  const renderMessage = () => {
-    if (!message) return null;
-
-    const messageClasses = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "" // Add empty string case
-    };
-
-    return (
-      <div className={`mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]}`}>
-        {message}
-      </div>
-    );
-  };
-
   return (
     <RequireAuth>
       <div className="min-h-screen">
@@ -242,7 +225,12 @@ export default function AccountSecurityPage() {
 
         <div className="container mx-auto max-w-screen-lg px-6 pb-10">
           {/* Display message */}
-          {renderMessage()}
+          {message && messageType && (
+            <InlineMessage
+              type={messageType}
+              message={message}
+            />
+          )}
 
           {/* Password Change Card */}
           <div className="bg-white rounded-lg shadow-md ring-1 ring-gray-200 p-6 max-w-md">
@@ -301,7 +289,7 @@ export default function AccountSecurityPage() {
                 <CustomButton
                   name="Save Changes"
                   type="submit"
-                  onClick={() => {}}
+                  onClick={() => { }}
                   loading={isLoading}
                 />
               </div>

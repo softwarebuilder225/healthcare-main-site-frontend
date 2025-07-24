@@ -8,10 +8,11 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
-import { AdminAddUserForm, OrganizationData } from "@/types/org";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import { AdminAddUserForm, OrganizationInfo } from "@/types/org";
 import { UserOrg } from "@/types/auth";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
-import { getOrgs } from "@/app/api/org";
+import { getFilterValues } from "@/app/api/org";
 
 // Email validation function
 const validateEmail = (email: string): boolean => {
@@ -26,7 +27,7 @@ const addUserSchema = Yup.object({
     .required("Organization is required"),
   email: Yup.string()
     .required("Email address is required")
-    .test('email-format', 'Must be a valid email address', function (value) {
+    .test("email-format", "Must be a valid email address", function (value) {
       if (!value) return false; // Required field, so don't allow empty
       return validateEmail(value);
     })
@@ -54,7 +55,7 @@ export default function AddUserModal({
 }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
 
   // react-hook-form setup
   const {
@@ -75,7 +76,7 @@ export default function AddUserModal({
   });
 
   const [fetchingOrgs, setFetchingOrgs] = useState(false);
-  const [orgs, setOrgs] = useState<OrganizationData[]>([]);
+  const [orgs, setOrgs] = useState<OrganizationInfo[]>([]);
   const selectedOrg = watch("organization");
   const [roles, setRoles] = useState<{ label: string; value: string; }[]>([]);
 
@@ -94,17 +95,17 @@ export default function AddUserModal({
   };
 
   useEffect(() => {
-    if (activeOrganization?.org_uq_id === 'kitsa') {
-      if (selectedOrg && selectedOrg === 'kitsa') {
-        if (['admin', 'superadmin'].includes(activeOrganization.role)) {
+    if (activeOrganization?.org_uq_id === "kitsa") {
+      if (selectedOrg && selectedOrg === "kitsa") {
+        if (["admin", "superadmin"].includes(activeOrganization.role)) {
           setRoles(USER_ROLE_TYPES
-            .filter(role => role.value !== 'superadmin')
+            .filter(role => role.value !== "superadmin")
           );
         } else {
           setRoles([]);
         }
       } else {
-        if (['admin', 'superadmin'].includes(activeOrganization.role)) {
+        if (["admin", "superadmin"].includes(activeOrganization.role)) {
           setRoles(USER_ROLE_TYPES);
         } else {
           setRoles([]);
@@ -113,11 +114,11 @@ export default function AddUserModal({
 
     } else {
       if (selectedOrg && selectedOrg === activeOrganization.org_uq_id) {
-        if (activeOrganization.role === 'superadmin') {
+        if (activeOrganization.role === "superadmin") {
           setRoles(USER_ROLE_TYPES);
-        } else if (activeOrganization.role === 'admin') {
+        } else if (activeOrganization.role === "admin") {
           setRoles(USER_ROLE_TYPES
-            .filter(role => role.value !== 'superadmin')
+            .filter(role => role.value !== "superadmin")
           );
         } else {
           setRoles([]);
@@ -134,17 +135,16 @@ export default function AddUserModal({
     try {
       // Ensure all required parameters are valid
       const apiParams = {
-        page: 0,
-        limit: 100,
-        admin_only: true,
+        kitsa_admin: activeOrganization?.org_uq_id === "kitsa" && ["admin", "superadmin"].includes(activeOrganization.role) ? true : false,
+        module: "user_management"
       };
       if (!activeOrganization?.org_uq_id) {
         throw new Error("Active organization ID is required");
       }
-      const response = await getOrgs(apiParams);
+      const response = await getFilterValues(apiParams);
 
       // Set the organizations data from the correct response path
-      const orgsData: OrganizationData[] = response?.data?.organizations || [];
+      const orgsData: OrganizationInfo[] = response?.organizations || [];
       setOrgs(orgsData);
 
     } catch (err: any) {
@@ -174,7 +174,7 @@ export default function AddUserModal({
       reset({
         organization: "",
         email: "",
-        role: "member"
+        role: ""
       });
       fetchOrgData();
       clearMessage();
@@ -198,8 +198,8 @@ export default function AddUserModal({
 
       await onSave(formData);
 
-      setMessage('User added to organization successfully!');
-      setMessageType('success');
+      setMessage("User added to organization successfully!");
+      setMessageType("success");
 
       // Clear success message after 3 seconds and close modal
       setTimeout(() => {
@@ -207,12 +207,12 @@ export default function AddUserModal({
         handleClose();
       }, 3000);
     } catch (error: any) {
-      console.error('Error adding user to organization:', error);
+      console.error("Error adding user to organization:", error);
 
-      let errorMessage = error?.message || 'Failed to add user to organization. Please try again.';
+      let errorMessage = error?.message || "Failed to add user to organization. Please try again.";
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     } finally {
       setLoading(false);
     }
@@ -222,39 +222,11 @@ export default function AddUserModal({
     reset({
       organization: "",
       email: "",
-      role: "member"
+      role: ""
     });
     clearMessage();
     clearErrors();
     onClose();
-  };
-
-  // Render message
-  const renderMessage = () => {
-    if (!message) return null;
-
-    const messageClasses = {
-      success: "bg-green-50 border-green-200 text-green-800",
-      error: "bg-red-50 border-red-200 text-red-800",
-      info: "bg-blue-50 border-blue-200 text-blue-800",
-      "": "" // Add empty string case
-    };
-
-    return (
-      <div className={`mb-4 sm:mb-6 p-4 rounded-md border text-sm ${messageClasses[messageType]} relative`}>
-        <div className="pr-8">
-          {message}
-        </div>
-        <button
-          type="button"
-          onClick={clearMessage}
-          className="absolute top-3 right-3 text-current hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-sm transition-colors duration-200"
-          aria-label="Close message"
-        >
-          <CloseOutlined className="text-sm" />
-        </button>
-      </div>
-    );
   };
 
   if (!isOpen) return null;
@@ -277,7 +249,13 @@ export default function AddUserModal({
         {/* Modal Content */}
         <div className="p-6">
           {/* Message display */}
-          {renderMessage()}
+          {message && messageType && (
+            <InlineMessage
+              type={messageType}
+              message={message}
+              onClose={clearMessage}
+            />
+          )}
 
           {fetchingOrgs ? (
             <div className="flex justify-center items-center py-12">
@@ -296,7 +274,7 @@ export default function AddUserModal({
                       Organization <span className="text-red-500">*</span>
                     </label>
                     <select
-                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.organization ? 'border-red-500' : 'border-gray-300'
+                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.organization ? "border-red-500" : "border-gray-300"
                         }`}
                       disabled={loading}
                       {...register("organization")}
@@ -336,7 +314,7 @@ export default function AddUserModal({
                       Role <span className="text-red-500">*</span>
                     </label>
                     <select
-                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.role ? 'border-red-500' : 'border-gray-300'
+                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.role ? "border-red-500" : "border-gray-300"
                         }`}
                       disabled={loading}
                       {...register("role")}
@@ -345,6 +323,7 @@ export default function AddUserModal({
                         register("role").onChange(e);
                       }}
                     >
+                      <option value="">Select a role</option>
                       {roles.map((role) => (
                         <option key={role.value} value={role.value}>
                           {role.label}

@@ -1,8 +1,11 @@
 "use client";
 
 import CustomButton from "@/components/SharedComponent/CustomButton";
+import { useRouter } from "next/navigation";
 
 const ClinicalTrialSites = () => {
+  const router = useRouter();
+
   return (
     <section className="main-section" id="site-management">
       <div className="container mx-auto px-8 md:px-16 flex flex-col items-center">
@@ -34,7 +37,7 @@ const ClinicalTrialSites = () => {
             minimal disruption to your workflow.
           </p>
           <div className="flex justify-center mt-6">
-            <CustomButton name="Get Started" onClick={() => {}} />
+            <CustomButton name="Get Started" onClick={() => { router.push("/contact"); }} />
           </div>
         </div>
       </div>
