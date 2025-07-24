@@ -101,15 +101,15 @@ const splitCriteriaWeightSchema = Yup.object().shape({
 
 const smartmatchJobsDashboardSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
-  page: Yup.string().required(),
-  limit: Yup.string().required(),
+  page: Yup.number().required(),
+  limit: Yup.number().required(),
 });
 
 const smartmatchJobsDetailSchema = Yup.object().shape({
   nct_id: Yup.string().required(),
   job_id: Yup.string().required(),
-  page: Yup.string().required(),
-  limit: Yup.string().required(),
+  page: Yup.number().required(),
+  limit: Yup.number().required(),
 });
 
 const smartmatchJobDeleteSchema = Yup.object().shape({
@@ -259,15 +259,15 @@ interface SplitCriteriaWeightData {
 
 interface SmartmatchJobsDashboardData {
   nct_id: string;
-  page: string;
-  limit: string;
+  page: number;
+  limit: number;
 }
 
 interface SmartmatchJobsDetailData {
   nct_id: string;
   job_id: string;
-  page: string;
-  limit: string;
+  page: number;
+  limit: number;
 }
 
 interface SmartmatchJobDeleteData {

@@ -4,15 +4,15 @@ import React, { useState, useEffect, useRef } from "react";
 interface ChipItemsProps {
   items: string[];
   chipColor?: "default" | "warning" | "condition" | "sponsor";
-  size?: "small" | "medium" | "large"; 
+  size?: "small" | "medium" | "large";
   truncate?: boolean; // Add option to control text truncation
 }
 
-const ChipItems = ({ 
-  items = [], 
+const ChipItems = ({
+  items = [],
   chipColor = "default",
   size = "medium",
-  truncate = false // Default to showing full text
+  truncate = false, // Default to showing full text
 }: ChipItemsProps) => {
   const [expanded, setExpanded] = useState(false);
   const [containerWidth, setContainerWidth] = useState(0);
@@ -35,31 +35,39 @@ const ChipItems = ({
 
   // Determine background color based on chipColor prop
   const getBgColor = () => {
-    switch(chipColor) {
-      case "warning": return "bg-[#FFECE5]";
-      case "condition": return "bg-[#FFEDDC]";
-      case "sponsor": return "bg-[#E8EFFF]";
-      default: return "bg-[#F5F5F5]";
+    switch (chipColor) {
+      case "warning":
+        return "bg-[#FFECE5]";
+      case "condition":
+        return "bg-[#FFEDDC]";
+      case "sponsor":
+        return "bg-[#E8EFFF]";
+      default:
+        return "bg-[#F5F5F5]";
     }
   };
 
   const getTextColor = () => {
-    switch(chipColor) {
-      case "warning": return "text-[#E64A19]";
-      case "condition": return "text-[#803E00]";
-      case "sponsor": return "text-[#133882]";
-      default: return "text-[#757575]";
+    switch (chipColor) {
+      case "warning":
+        return "text-[#E64A19]";
+      case "condition":
+        return "text-[#803E00]";
+      case "sponsor":
+        return "text-[#133882]";
+      default:
+        return "text-[#757575]";
     }
   };
-  
+
   const bgColor = getBgColor();
   const textColor = getTextColor();
-  
+
   // Determine size-related styles
   const sizeStyles = {
-    small: "px-2 py-0.5 text-xs",
-    medium: "px-2.5 py-1 text-xs sm:text-sm",
-    large: "px-3 py-1.5 text-sm"
+    small: "px-2 py-1 text-sm",
+    medium: "px-2.5 py-1.5 text-sm sm:text-sm",
+    large: "px-3 py-2 text-md",
   };
 
   // Check for viewport changes
@@ -100,11 +108,23 @@ const ChipItems = ({
         <div
           key={index}
           title={item} // Keep tooltip for accessibility
-          className={`${bgColor} ${textColor} rounded-[4px] ${sizeStyles[size]} 
-                     flex items-center ${truncate ? 'whitespace-nowrap overflow-hidden text-ellipsis' : 'break-words'} 
-                     ${truncate ? 
-                       (size === 'small' ? 'max-w-[120px]' : size === 'medium' ? 'max-w-[150px]' : 'max-w-[180px]') 
-                       : ''}`}
+          className={`${bgColor} ${textColor} rounded-[16px] ${
+            sizeStyles[size]
+          } 
+                     flex items-center ${
+                       truncate
+                         ? "whitespace-nowrap overflow-hidden text-ellipsis"
+                         : "break-words"
+                     } 
+                     ${
+                       truncate
+                         ? size === "small"
+                           ? "max-w-[120px]"
+                           : size === "medium"
+                           ? "max-w-[150px]"
+                           : "max-w-[180px]"
+                         : ""
+                     }`}
         >
           <span className={truncate ? "truncate" : ""}>{item}</span>
         </div>
@@ -115,9 +135,13 @@ const ChipItems = ({
         <button
           onClick={() => setExpanded(!expanded)}
           className={`bg-blue-100 text-blue-600 rounded-[4px] font-medium hover:bg-blue-200 transition-colors
-                    ${size === 'small' ? 'px-1.5 py-0.5 text-xs' : 
-                      size === 'medium' ? 'px-2 py-1 text-xs sm:text-sm' : 
-                      'px-3 py-1.5 text-sm'}`}
+                    ${
+                      size === "small"
+                        ? "px-1.5 py-0.5 text-xs"
+                        : size === "medium"
+                        ? "px-2 py-1 text-xs sm:text-sm"
+                        : "px-3 py-1.5 text-sm"
+                    }`}
         >
           {expanded ? "Show Less" : `+${items.length - maxVisible}`}
         </button>

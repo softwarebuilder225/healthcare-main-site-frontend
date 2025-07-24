@@ -16,9 +16,15 @@ import { SiteCardDetailModalProps } from "@/types/sites/details";
 import { HeaderItem } from "@/types/header-menu";
 import { Icon } from "@iconify/react";
 import { updateSavedSite } from "@/app/api/user/saved-sites";
+import Card from "@/components/ui/site-finder/Card";
+import StatisticsCard from "@/components/ui/site-finder/StatisticsCard";
+import StatusBadge from "@/components/ui/site-finder/Badge";
+import TrialCard from "@/components/ui/site-finder/TrialCard";
+import SiteDetailsTab from "@/components/ui/site-finder/Tab";
+import DebouncedInput from "@/components/ui/DebouncedInput";
 
 // Message types
-type MessageType = 'success' | 'error' | 'info' | 'warning' | '';
+type MessageType = "success" | "error" | "info" | "warning" | "";
 
 // Constants
 const HEADER_TABS: HeaderItem[] = [
@@ -65,21 +71,33 @@ const createMessageManager = () => {
     setMessageType("");
   }, []);
 
-  const showSuccess = useCallback((msg: string) => {
-    showMessage('success', msg);
-  }, [showMessage]);
+  const showSuccess = useCallback(
+    (msg: string) => {
+      showMessage("success", msg);
+    },
+    [showMessage]
+  );
 
-  const showError = useCallback((msg: string) => {
-    showMessage('error', msg);
-  }, [showMessage]);
+  const showError = useCallback(
+    (msg: string) => {
+      showMessage("error", msg);
+    },
+    [showMessage]
+  );
 
-  const showInfo = useCallback((msg: string) => {
-    showMessage('info', msg);
-  }, [showMessage]);
+  const showInfo = useCallback(
+    (msg: string) => {
+      showMessage("info", msg);
+    },
+    [showMessage]
+  );
 
-  const showWarning = useCallback((msg: string) => {
-    showMessage('warning', msg);
-  }, [showMessage]);
+  const showWarning = useCallback(
+    (msg: string) => {
+      showMessage("warning", msg);
+    },
+    [showMessage]
+  );
 
   return {
     message,
@@ -88,7 +106,7 @@ const createMessageManager = () => {
     showError,
     showInfo,
     showWarning,
-    clearMessage
+    clearMessage,
   };
 };
 
@@ -154,8 +172,14 @@ const createDateFormatter = () => {
   return { formatDate };
 };
 
-const createUrlManager = (showSuccess: (message: string) => void, showError: (message: string) => void) => {
-  const createShareUrl = (facilityId: string | number, facilityName: string) => {
+const createUrlManager = (
+  showSuccess: (message: string) => void,
+  showError: (message: string) => void
+) => {
+  const createShareUrl = (
+    facilityId: string | number,
+    facilityName: string
+  ) => {
     return `${window.location.origin}/site?site=${facilityId}`;
   };
 
@@ -190,28 +214,6 @@ const createUrlManager = (showSuccess: (message: string) => void, showError: (me
   return { handleShare };
 };
 
-// Message renderer
-const MessageDisplay: React.FC<{
-  message: string;
-  messageType: MessageType;
-}> = ({ message, messageType }) => {
-  if (!message) return null;
-
-  const messageClasses = {
-    success: "bg-green-50 border-green-200 text-green-800",
-    error: "bg-red-50 border-red-200 text-red-800",
-    info: "bg-blue-50 border-blue-200 text-blue-800",
-    warning: "bg-yellow-50 border-yellow-200 text-yellow-800",
-    "": ""
-  };
-
-  return (
-    <div className={`mb-4 p-3 rounded-md border text-sm ${messageClasses[messageType]}`}>
-      {message}
-    </div>
-  );
-};
-
 // UI Components
 const LoadingSpinner: React.FC = () => (
   <div className="flex-1 flex items-center justify-center p-10 h-full">
@@ -240,40 +242,6 @@ const ErrorDisplay: React.FC<{ onClose: () => void }> = ({ onClose }) => (
   </div>
 );
 
-const StatisticCard: React.FC<{
-  label: string;
-  value: string | number;
-  colorClass: string;
-}> = ({ label, value, colorClass }) => (
-  <div className="bg-gray-50 p-3 rounded-md border border-gray-200">
-    <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">
-      {label}
-    </p>
-    <p className={`text-xl font-semibold ${colorClass}`}>{value}</p>
-  </div>
-);
-
-const StatusBadge: React.FC<{ status: string }> = ({ status }) => {
-  const getStatusClass = (status: string) => {
-    const normalizedStatus = status.toLowerCase();
-    if (normalizedStatus === "recruiting") return "bg-green-100 text-green-800";
-    if (normalizedStatus === "completed") return "bg-blue-100 text-blue-800";
-    if (normalizedStatus === "active not recruiting")
-      return "bg-yellow-100 text-yellow-800";
-    return "bg-gray-100 text-gray-800";
-  };
-
-  return (
-    <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusClass(
-        status
-      )}`}
-    >
-      {status}
-    </span>
-  );
-};
-
 const PaginationButton: React.FC<{
   onClick: () => void;
   disabled: boolean;
@@ -293,64 +261,7 @@ const PaginationButton: React.FC<{
   </button>
 );
 
-// Complex UI Sections
-const ContactSection: React.FC<{ contact: any }> = ({ contact }) => (
-  <CustomBox>
-    <div className="border-l-4 border-green-500 pl-4 mb-4">
-      <h2 className="text-xl font-semibold text-[#133882] mb-2">
-        Primary Contact
-      </h2>
-    </div>
-    <CustomBox>
-      <div className="flex items-center mb-4">
-        <div className="bg-green-100 p-1.5 rounded-full mr-4">
-          <Icon
-            icon="tabler:user"
-            width="16"
-            height="16"
-            className="text-green-600"
-          />
-        </div>
-        <h3 className="text-lg font-medium text-gray-800">
-          {contact.name || "N/A"}
-        </h3>
-      </div>
-      <div className="pl-2">
-        {contact.email && (
-          <p className="flex items-center text-gray-700 mb-3">
-            <Icon
-              icon="tabler:mail"
-              width="20"
-              height="20"
-              className="mr-3 text-green-600"
-            />
-            <a
-              href={`mailto:${contact.email}`}
-              className="text-blue-600 hover:underline"
-            >
-              {contact.email}
-            </a>
-          </p>
-        )}
-        {contact.phone && (
-          <p className="flex items-center text-gray-700">
-            <Icon
-              icon="tabler:phone"
-              width="20"
-              height="20"
-              className="mr-3 text-green-600"
-            />
-            {contact.phone}
-          </p>
-        )}
-      </div>
-    </CustomBox>
-  </CustomBox>
-);
-
-const SiteStatisticsSection: React.FC<{ statistics: any }> = ({
-  statistics,
-}) => {
+const StatisticsSection: React.FC<{ statistics: any }> = ({ statistics }) => {
   const statItems = [
     {
       key: "recruitment_status",
@@ -362,63 +273,73 @@ const SiteStatisticsSection: React.FC<{ statistics: any }> = ({
       key: "active_trials_count",
       label: "Active Trials",
       value: statistics.active_trials_count,
-      colorClass: "text-blue-600",
+      colorClass: "text-[#101828]",
+      iconName: "tabler:circle-check",
     },
     {
       key: "recruiting_trials_count",
       label: "Recruiting Trials",
       value: statistics.recruiting_trials_count,
-      colorClass: "text-green-600",
+      colorClass: "text-[#101828]",
+      iconName: "tabler:circle-check",
     },
     {
       key: "completed_trials_count",
       label: "Completed Trials",
       value: statistics.completed_trials_count,
-      colorClass: "text-purple-600",
+      colorClass: "text-[#101828]",
+      iconName: "tabler:circle-check",
     },
     {
       key: "total_trials_count",
       label: "Total Trials",
       value: statistics.total_trials_count,
-      colorClass: "text-gray-700",
+      colorClass: "text-[#101828]",
+      iconName: "tabler:circle-check",
     },
     {
       key: "unique_sponsors_count",
       label: "Unique Sponsors",
       value: statistics.unique_sponsors_count,
-      colorClass: "text-indigo-600",
+      colorClass: "text-[#101828]",
+      iconName: "tabler:wave-saw-tool",
     },
     {
       key: "unique_conditions_count",
       label: "Therapeutic Areas",
       value: statistics.unique_conditions_count,
-      colorClass: "text-orange-600",
+      colorClass: "text-[#101828]",
+      iconName: "tabler:arrow-guide-filled",
     },
     {
       key: "total_patients",
       label: "Total Patients",
       value: statistics.total_patients,
-      colorClass: "text-teal-600",
+      colorClass: "text-[#101828]",
+      iconName: "tabler:circle-check",
     },
     {
       key: "total_enrolled_patients",
       label: "Enrolled Patients",
       value: statistics.total_enrolled_patients,
-      colorClass: "text-cyan-600",
+      colorClass: "text-[#101828]",
+      iconName: "tabler:circle-check",
     },
     {
       key: "avg_enrollment_rate",
       label: "Avg. Enrollment Rate",
       value: statistics.avg_enrollment_rate,
-      colorClass: "text-emerald-600",
+      colorClass: "text-[#101828]",
       suffix: "%",
+      iconName: "tabler:circle-check",
     },
     {
       key: "avg_retention_rate",
       label: "Avg. Retention Rate",
       value: statistics.avg_retention_rate,
-      colorClass: "text-lime-600",
+      colorClass: "text-[#101828]",
       suffix: "%",
+      iconName: "tabler:circle-check",
     },
   ];
 
@@ -436,11 +357,8 @@ const SiteStatisticsSection: React.FC<{ statistics: any }> = ({
   if (validStats.length === 0) return null;
 
   return (
-    <CustomBox className="mt-4">
-      <h3 className="text-lg font-semibold text-[#133882] mb-4">
-        Site Statistics
-      </h3>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <>
+      <div className="grid grid-cols-3 gap-4 px-2">
         {validStats.map((item) => {
           if (item.type === "status") {
             return (
@@ -460,145 +378,19 @@ const SiteStatisticsSection: React.FC<{ statistics: any }> = ({
 
           const displayValue = `${item.value}${item.suffix || ""}`;
           return (
-            <StatisticCard
+            <StatisticsCard
               key={item.key}
               label={item.label}
               value={displayValue}
               colorClass={item.colorClass || "text-gray-700"}
+              iconName={item.iconName || "tabler:circle-check"}
             />
           );
         })}
       </div>
-    </CustomBox>
+    </>
   );
 };
-
-const TrialCard: React.FC<{
-  trial: any;
-  formatDate: (date: string) => string;
-}> = ({ trial, formatDate }) => (
-  <CustomBox className="bg-white relative">
-    <div className="p-5">
-      <div
-        className={`absolute top-4 right-0 rounded-br-none rounded-tr-none px-3 py-1 rounded-full text-xs font-medium ${
-          trial.overall_status === "RECRUITING"
-            ? "bg-green-100 text-green-800"
-            : trial.overall_status === "COMPLETED"
-            ? "bg-blue-100 text-blue-800"
-            : trial.overall_status === "ACTIVE_NOT_RECRUITING"
-            ? "bg-yellow-100 text-yellow-800"
-            : "bg-gray-100 text-gray-800"
-        }`}
-      >
-        {trial.overall_status?.toLowerCase() === "recruiting"
-          ? "Actively Recruiting"
-          : trial.overall_status}
-      </div>
-
-      <h3 className="text-lg text-gray-800 mb-2 pr-24">
-        <a
-          href={`https://clinicaltrials.gov/study/${trial.nct_id}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[#006FE7] font-bold hover:underline"
-        >
-          {trial.nct_id}
-        </a>
-      </h3>
-
-      <p className="text-[#133882] mb-2">{trial.brief_title}</p>
-
-      <div className="flex flex-row w-full">
-        <div className="w-1/2 pr-2">
-          <p className="text-[#006FE7]2 mb-1">Conditions:</p>
-          {trial.conditions?.length > 0 && (
-            <div className="mb-1">
-              <ChipItems items={trial.conditions} chipColor="condition" />
-            </div>
-          )}
-        </div>
-        <div className="w-1/2 pl-2">
-          <p className="text-[#006FE7]2 mb-1">Sponsors worked for:</p>
-          {trial.sponsors?.length > 0 && (
-            <div className="mb-1">
-              <ChipItems items={trial.sponsors} chipColor="sponsor" />
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-
-    <hr className="border-gray-200" />
-
-    <div className="flex flex-wrap w-full p-5 bg-[#F9FAFC]">
-      <div className="w-1/3 mb-2">
-        <span className="text-[#006FE7]2">Phase: </span>
-        <span className="text-[#133882] font-bold">{trial.phase || ""}</span>
-      </div>
-      <div className="w-1/3">
-        <span className="text-[#006FE7]2">Start Date: </span>
-        <span className="text-[#133882] font-bold">
-          {formatDate(trial.start_date) || ""}
-        </span>
-      </div>
-      <div className="w-1/3">
-        <span className="text-[#006FE7]2">End Date: </span>
-        <span className="text-[#133882] font-bold">
-          {formatDate(trial.completion_date) || ""}
-        </span>
-      </div>
-      <div className="w-1/3">
-        <span className="text-[#006FE7]2">Study Type: </span>
-        <span className="text-[#133882] font-bold">
-          {trial.study_type || ""}
-        </span>
-      </div>
-      <div className="w-1/3">
-        <span className="text-[#006FE7]2">Central Contacts: </span>
-        <span className="text-[#133882] font-bold">
-          {trial.central_contacts?.length > 0 ? (
-            <ChipItems
-              items={trial.central_contacts.map((contact: any) =>
-                typeof contact === "string"
-                  ? contact
-                  : contact.name || "Unknown Contact"
-              )}
-              chipColor="sponsor"
-            />
-          ) : (
-            "N/A"
-          )}
-        </span>
-      </div>
-      <div className="w-1/3">
-        <span className="text-[#006FE7]2">Investigators: </span>
-        <span className="text-[#133882] font-bold">
-          {trial.investigators?.length > 0 ? (
-            <ChipItems
-              items={trial.investigators.map((investigator: any) =>
-                typeof investigator === "string"
-                  ? investigator
-                  : investigator.name || "Unknown Investigator"
-              )}
-              chipColor="sponsor"
-            />
-          ) : (
-            "N/A"
-          )}
-        </span>
-      </div>
-    </div>
-
-    {trial.official_title && (
-      <>
-        <hr className="border-gray-200" />
-        <div className="text-[#133882] leading-relaxed p-5 bg-[#F9FAFC] rounded-b-lg">
-          {trial.official_title}
-        </div>
-      </>
-    )}
-  </CustomBox>
-);
 
 const PaginationControls: React.FC<{
   currentPage: number;
@@ -709,13 +501,23 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   facilityName,
 }) => {
   const { state, updateState, resetState } = createModalStateManager();
-  const { message, messageType, showSuccess, showError, clearMessage } = createMessageManager();
+  const { message, messageType, showSuccess, showError, clearMessage } =
+    createMessageManager();
+
+  const [searchValue, setSearchValue] = useState("");
 
   const favoriteManager = useMemo(() => createFavoriteManager(), []);
   const { formatDate } = useMemo(() => createDateFormatter(), []);
-  const { handleShare } = useMemo(() => createUrlManager(showSuccess, showError), [showSuccess, showError]);
+  const { handleShare } = useMemo(
+    () => createUrlManager(showSuccess, showError),
+    [showSuccess, showError]
+  );
 
   const contentContainerRef = useRef<HTMLDivElement>(null);
+
+  const [activeHeaderItem, setActiveHeaderItem] = useState<string | undefined>(
+    "site-details"
+  );
 
   // Data fetching
   const fetchSiteDetails = useCallback(
@@ -744,20 +546,23 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           throw new Error(response?.message || "Failed to get site details");
         }
 
-      updateState({
-        apiResponse: response.data,
-        siteId: response.data.site_id,
-        currentTrialPage: response.data.clinical_trials_page ?? page,
-      });
-    } catch (err) {
-      console.error("Error fetching site details:", err);
-      const errorMessage = err instanceof Error ? err.message : "An unknown error occurred";
-      updateState({ error: errorMessage });
-      showError("Failed to load site details. Please try again.");
-    } finally {
-      updateState({ isLoading: false });
-    }
-  }, [updateState, showError]);
+        updateState({
+          apiResponse: response.data,
+          siteId: response.data.site_id,
+          currentTrialPage: response.data.clinical_trials_page ?? page,
+        });
+      } catch (err) {
+        console.error("Error fetching site details:", err);
+        const errorMessage =
+          err instanceof Error ? err.message : "An unknown error occurred";
+        updateState({ error: errorMessage });
+        showError("Failed to load site details. Please try again.");
+      } finally {
+        updateState({ isLoading: false });
+      }
+    },
+    [updateState, showError]
+  );
 
   // Event handlers
   const handleTrialPageChange = useCallback(
@@ -821,12 +626,29 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       updateState({ isFavorite: newFavoriteState });
       favoriteManager.updateFavoriteCache(state.siteId, newFavoriteState);
 
-      showSuccess(state.isFavorite ? "Site removed from saved sites" : "Site added to saved sites");
+      showSuccess(
+        state.isFavorite
+          ? "Site removed from saved sites"
+          : "Site added to saved sites"
+      );
     } catch (error) {
       console.error("Error toggling favorite:", error);
-      showError(String(error) || "An error occurred while updating saved sites");
+      showError(
+        String(error) || "An error occurred while updating saved sites"
+      );
     }
-  }, [state.siteId, state.isFavorite, updateState, favoriteManager, showSuccess, showError]);
+  }, [
+    state.siteId,
+    state.isFavorite,
+    updateState,
+    favoriteManager,
+    showSuccess,
+    showError,
+  ]);
+
+  const onHeaderItemClick = useCallback((id?: string) => {
+    setActiveHeaderItem(id);
+  }, []);
 
   // Effects
   useEffect(() => {
@@ -884,6 +706,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     );
   }, [state.apiResponse?.all_sponsors]);
 
+  const handleSearch = (value: string) => {
+    console.log(value);
+  };
+
   if (!isOpen) return null;
 
   return (
@@ -893,261 +719,213 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative flex flex-col w-11/12 max-w-6xl h-full min-h-[90vh] overflow-hidden bg-white rounded-lg shadow-lg animate-slideIn">
-        {/* Modal Header */}
-        <div className="sticky top-0 z-50 flex items-center justify-between p-3 bg-white border-b border-gray-200 shadow-sm">
-          <div className="flex-none min-w-12 md:min-w-16">
-            <button
-              className="flex items-center gap-1 px-3 py-2 text-sm bg-transparent border-none cursor-pointer transition-all duration-200"
-              onClick={onClose}
-            >
-              <Icon icon="tabler:arrow-left" width="20" height="20" />
-              <span className="hidden md:inline">Back to search</span>
-            </button>
-          </div>
+      <div className="relative flex flex-col w-11/12 max-w-6xl h-full min-h-[90vh] overflow-hidden bg-white rounded-[16px] shadow-lg animate-slideIn">
+        {state.isLoading ? (
+          <LoadingSpinner />
+        ) : state.error ? (
+          <ErrorDisplay onClose={onClose} />
+        ) : (
+          <>
+            {/* Modal Header */}
+            <div className="sticky top-0 z-50 flex flex-col items-center justify-between p-3 pb-0 gap-2 bg-white border-b border-gray-200 shadow-sm">
+              <div className="flex w-full items-center justify-between bg-white">
+                <div className="flex-none min-w-12 md:min-w-16">
+                  <button
+                    className="flex gap-6 px-3 py-2 text-sm bg-transparent border-none cursor-pointer transition-all duration-200"
+                    onClick={onClose}
+                  >
+                    <Icon
+                      icon="tabler:arrow-left"
+                      width="24"
+                      height="24"
+                      className="text-[#133882] mt-1"
+                    />
+                    <div className="flex flex-col items-start gap-1">
+                      <p className="hidden md:inline text-xl font-semibold text-[#133882]">
+                        {state.apiResponse?.locations?.[0]?.name ||
+                          state.apiResponse?.profile_id ||
+                          "Unknown Site"}
+                      </p>
+                      <p className="hidden md:inline text-[#3E3E3E]">
+                        {state.apiResponse?.locations?.[0]?.address || ""}{" "}
+                        {[
+                          state.apiResponse?.locations?.[0]?.city,
+                          state.apiResponse?.locations?.[0]?.state,
+                          state.apiResponse?.locations?.[0]?.zip,
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}{" "}
+                        {state.apiResponse?.locations?.[0]?.country || ""}
+                      </p>
+                    </div>
+                  </button>
+                </div>
 
-          <div className="flex-1 flex justify-center">
-            <div className="flex justify-center">
-              {HEADER_TABS.map((item, index) => (
-                <HeaderLink key={index} item={item} />
-              ))}
-            </div>
-          </div>
-
-          <div className="flex-none min-w-32">
-            <div className="flex gap-2 justify-end">
-              <button
-                onClick={toggleFavorite}
-                className="flex items-center gap-1 px-2.5 py-1.5 text-sm bg-transparent border-none cursor-pointer transition-all duration-200"
-              >
-                <Icon
-                  icon={
-                    state.isFavorite ? "tabler:heart-filled" : "tabler:heart"
-                  }
-                  width="20"
-                  height="20"
-                  color={state.isFavorite ? "#ed8936" : "currentColor"}
-                />
-                <span className="md:inline hidden">
-                  {state.isFavorite ? "Saved" : "Save"}
-                </span>
-              </button>
-              <button
-                onClick={() =>
-                  facilityId &&
-                  facilityName &&
-                  handleShare(facilityId, facilityName)
-                }
-                className="flex items-center gap-1 px-2.5 py-1.5 text-sm bg-transparent border-none cursor-pointer transition-all duration-200"
-              >
-                <Icon icon="tabler:upload" width="20" height="20" />
-                <span className="md:inline hidden">Share</span>
-              </button>
-              <button className="flex items-center gap-1 px-2.5 py-1.5 text-sm bg-transparent border-none cursor-pointer transition-all duration-200">
-                <Icon icon="tabler:dots" width="20" height="20" />
-                <span className="md:inline hidden">More</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Modal Body */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {state.isLoading ? (
-            <LoadingSpinner />
-          ) : state.error ? (
-            <ErrorDisplay onClose={onClose} />
-          ) : (
-            <div
-              className="overflow-y-auto flex-1 h-full"
-              ref={contentContainerRef}
-            >
-              {/* Site Details Section */}
-              <div className="p-5" id="site-details">
-                <h2 className="text-2xl font-semibold text-[#133882] mb-4 pb-2 border-b border-gray-200 px-2.5">
-                  Site Details
-                </h2>
-
-                <div className="p-2">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    {/* Organization Info */}
-                    <CustomBox>
-                      <div className="border-l-4 border-blue-600 pl-4 mb-6">
-                        <h2 className="text-xl font-semibold text-[#133882] mb-2">
-                          {state.apiResponse?.locations?.[0]?.name ||
-                            state.apiResponse?.profile_id ||
-                            "Unknown Site"}
-                        </h2>
-                        <p className="text-gray-600 mb-1">
-                          {state.apiResponse?.locations?.[0]?.address || ""}
-                        </p>
-                        <p className="text-gray-600 mb-1">
-                          {[
-                            state.apiResponse?.locations?.[0]?.city,
-                            state.apiResponse?.locations?.[0]?.state,
-                            state.apiResponse?.locations?.[0]?.zip,
-                          ]
-                            .filter(Boolean)
-                            .join(", ")}
-                        </p>
-                        {state.apiResponse?.locations?.[0]?.country && (
-                          <p className="text-gray-600 mb-4">
-                            {state.apiResponse.locations[0].country}
-                          </p>
-                        )}
-                        {state.apiResponse?.phone && (
-                          <p className="text-gray-700 font-medium">
-                            <Icon
-                              icon="tabler:phone"
-                              className="h-4 w-4 inline mr-2"
-                            />
-                            {state.apiResponse.phone}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap gap-3 mt-6">
-                        {state.apiResponse?.locations?.[0]?.name && (
-                          <a
-                            href={`https://www.google.com/maps/search/${encodeURIComponent(
-                              state.apiResponse.locations[0].name
-                            )}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-button inline-flex items-center px-4 h-9 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition duration-300"
-                          >
-                            <Icon
-                              icon="tabler:map"
-                              width="16"
-                              height="16"
-                              className="mr-2"
-                            />
-                            Google Map
-                          </a>
-                        )}
-                        {state.apiResponse?.website_url && (
-                          <a
-                            href={state.apiResponse.website_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-button inline-flex items-center px-4 h-9 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition duration-300"
-                          >
-                            <Icon
-                              icon="tabler:world"
-                              className="h-4 w-4 mr-2"
-                            />
-                            Website
-                          </a>
-                        )}
-                      </div>
-                    </CustomBox>
-
-                    {/* Contact Section */}
-                    {state.apiResponse?.contacts?.length > 0 && (
-                      <ContactSection contact={state.apiResponse.contacts[0]} />
-                    )}
+                <div className="flex-none min-w-32">
+                  <div className="flex justify-end">
+                    <button
+                      onClick={toggleFavorite}
+                      className="flex items-center gap-1 px-2.5 py-1.5 text-sm bg-transparent border-none cursor-pointer transition-all duration-200"
+                    >
+                      <Icon
+                        icon={
+                          state.isFavorite
+                            ? "tabler:heart-filled"
+                            : "tabler:heart"
+                        }
+                        width="20"
+                        height="20"
+                        color={state.isFavorite ? "#0E82FF" : "#A0A0A0"}
+                      />
+                    </button>
+                    <button
+                      onClick={() =>
+                        facilityId &&
+                        facilityName &&
+                        handleShare(facilityId, facilityName)
+                      }
+                      className="flex items-center gap-1 px-2.5 py-1.5 text-sm bg-transparent border-none cursor-pointer transition-all duration-200 text-[#A0A0A0]"
+                    >
+                      <Icon
+                        icon="tabler:share"
+                        width="20"
+                        height="20"
+                        className="text-[#A0A0A0]"
+                      />
+                    </button>
+                    <button className="flex items-center gap-1 px-2.5 py-1.5 text-sm bg-transparent border-none cursor-pointer transition-all duration-200">
+                      <Icon
+                        icon="tabler:dots"
+                        width="20"
+                        height="20"
+                        className="text-[#A0A0A0]"
+                      />
+                    </button>
                   </div>
+                </div>
+              </div>
 
-                  {/* Therapeutic Areas */}
-                  {state.apiResponse?.therapeutic_areas?.length > 0 && (
-                    <CustomBox className="mt-8">
-                      <h3 className="text-lg font-semibold text-[#133882] mb-4">
-                        Therapeutic Areas
-                      </h3>
-                      <div className="flex flex-wrap gap-2">
-                        <ChipItems
-                          items={state.apiResponse.therapeutic_areas}
-                          size="small"
-                        />
-                      </div>
-                    </CustomBox>
-                  )}
+              <div className="flex-1 flex justify-center">
+                <div className="flex justify-center">
+                  {HEADER_TABS.map((item, index) => (
+                    <SiteDetailsTab
+                      key={index}
+                      item={item}
+                      onClick={onHeaderItemClick}
+                      isActive={
+                        !!activeHeaderItem && activeHeaderItem === item?.id
+                      }
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
 
-                  {/* Conditions */}
-                  {formattedConditions.length > 0 && (
-                    <CustomBox className="mt-4">
-                      <h3 className="text-lg font-semibold text-[#133882] mb-4">
-                        Conditions
-                      </h3>
-                      <div className="flex flex-wrap gap-2">
-                        <ChipItems items={formattedConditions} size="small" />
-                      </div>
-                    </CustomBox>
-                  )}
-
-                  {/* Sponsors */}
-                  {formattedSponsors.length > 0 && (
-                    <CustomBox className="mt-4">
-                      <h3 className="text-lg font-semibold text-[#133882] mb-4">
-                        Sponsors
-                      </h3>
-                      <div className="flex flex-wrap gap-2">
-                        <ChipItems items={formattedSponsors} size="small" />
-                      </div>
-                    </CustomBox>
-                  )}
+            {/* Modal Body */}
+            <div className="flex-1 flex flex-col overflow-hidden">
+              <div
+                className="overflow-y-auto flex-1 h-full"
+                ref={contentContainerRef}
+              >
+                {/* Site Details Section */}
+                <div className="p-5" id="site-details">
+                  <h2 className="text-2xl font-semibold text-[#133882] mb-4 pb-2 px-2.5">
+                    Site Details
+                  </h2>
 
                   {/* Statistics */}
                   {state.apiResponse?.statistics &&
                     Object.keys(state.apiResponse.statistics).length > 0 && (
-                      <SiteStatisticsSection
+                      <StatisticsSection
                         statistics={state.apiResponse.statistics}
                       />
                     )}
-                </div>
-              </div>
 
-              {/* Trials Section */}
-              {state.apiResponse?.clinical_trials?.length > 0 && (
-                <div className="p-5 mb-8" id="trials">
-                  <h2 className="text-2xl font-semibold mb-2 text-[#133882] pb-2 border-gray-200 px-2.5">
-                    Trials
-                  </h2>
-                  <div className="flex justify-between items-center mb-2 px-2.5">
-                    <h3 className="text-[#133882] font-semibold text-xl">
-                      Clinical Trials
-                    </h3>
-                    {state.apiResponse.clinical_trials_total > 0 && (
-                      <div className="text-sm text-gray-600">
-                        Showing{" "}
-                        {state.currentTrialPage * state.trialPageSize + 1} to{" "}
-                        {Math.min(
-                          (state.currentTrialPage + 1) * state.trialPageSize,
-                          state.apiResponse.clinical_trials_total
-                        )}{" "}
-                        of {state.apiResponse.clinical_trials_total} Trials
-                      </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    {/* Conditions */}
+                    {formattedConditions.length > 0 && (
+                      <Card className="mt-4" title="Conditions Studied">
+                        <div className="flex flex-wrap gap-2">
+                          <ChipItems
+                            items={formattedConditions}
+                            chipColor="condition"
+                            size="small"
+                          />
+                        </div>
+                      </Card>
+                    )}
+
+                    {/* Sponsors */}
+                    {formattedSponsors.length > 0 && (
+                      <Card className="mt-4" title="Partner Sponsors">
+                        <div className="flex flex-wrap gap-2">
+                          <ChipItems
+                            items={formattedSponsors}
+                            chipColor="sponsor"
+                            size="small"
+                          />
+                        </div>
+                      </Card>
                     )}
                   </div>
+                </div>
 
-                  <div className="flex flex-col gap-4 px-2.5">
-                    {state.apiResponse.clinical_trials.map(
-                      (trial: any, index: number) => (
-                        <TrialCard
-                          key={index}
-                          trial={trial}
-                          formatDate={formatDate}
+                {/* Trials Section */}
+                {state.apiResponse?.clinical_trials?.length > 0 && (
+                  <div className="p-5 mb-8" id="trials">
+                    <h2 className="text-2xl font-semibold mb-2 text-[#133882] pb-2 border-gray-200 px-2.5">
+                      Trials
+                    </h2>
+                    <div className="flex justify-between items-center mb-2 px-2.5">
+                      <h3 className="text-[#133882] font-semibold text-xl">
+                        Clinical Trials
+                      </h3>
+                      <div className="flex flex-row gap-2">
+                        <DebouncedInput
+                          value={searchValue || ""}
+                          onChange={handleSearch}
+                          placeholder={"Search"}
+                          className="h-[40px] rounded-[48px]"
                         />
-                      )
+                        {state.apiResponse.clinical_trials_total > 0 && (
+                          <div className="text-sm text-gray-600 flex items-center">
+                            Showing{" "}
+                            {state.apiResponse.clinical_trials?.length || 0} of{" "}
+                            {state.apiResponse.clinical_trials_total}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-4 px-2.5">
+                      {state.apiResponse.clinical_trials.map(
+                        (trial: any, index: number) => (
+                          <TrialCard
+                            key={index}
+                            trial={trial}
+                            formatDate={formatDate}
+                          />
+                        )
+                      )}
+                    </div>
+
+                    {/* Pagination */}
+                    {state.apiResponse.clinical_trials_pages > 0 && (
+                      <PaginationControls
+                        currentPage={state.currentTrialPage}
+                        totalPages={state.apiResponse.clinical_trials_pages}
+                        pageSize={state.trialPageSize}
+                        total={state.apiResponse.clinical_trials_total}
+                        onPageChange={handleTrialPageChange}
+                        onPageSizeChange={handlePageSizeChange}
+                      />
                     )}
                   </div>
-
-                  {/* Pagination */}
-                  {state.apiResponse.clinical_trials_pages > 0 && (
-                    <PaginationControls
-                      currentPage={state.currentTrialPage}
-                      totalPages={state.apiResponse.clinical_trials_pages}
-                      pageSize={state.trialPageSize}
-                      total={state.apiResponse.clinical_trials_total}
-                      onPageChange={handleTrialPageChange}
-                      onPageSizeChange={handlePageSizeChange}
-                    />
-                  )}
-                </div>
-              )}
+                )}
+              </div>
             </div>
-          )}
-        </div>
+          </>
+        )}
       </div>
     </div>
   );

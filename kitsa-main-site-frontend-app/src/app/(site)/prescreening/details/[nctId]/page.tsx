@@ -36,7 +36,7 @@ import StatusCell from "@/components/ui/table/cell/StatusCell";
 
 export default function PrescreeningDetailsPage() {
   const params = useParams();
-  const id = params?.id as string;
+  const nctId = params?.nctId as string;
 
   // Static admin check as requested
   const isAdmin = true;
@@ -62,7 +62,7 @@ export default function PrescreeningDetailsPage() {
   const [search, setSearch] = useState("");
 
   // Filter states - matching the DashboardTable pattern
-  const FILTERS_STORAGE_KEY = `${id}_smart_match_filter_status`;
+  const FILTERS_STORAGE_KEY = `${nctId}_prescreening_filter_status`;
   const defaultFilters: FilterField[] = [
     {
       key: "tags",
@@ -210,7 +210,7 @@ export default function PrescreeningDetailsPage() {
           row={row}
           api={smartmatchStageStatusUpdate}
           buildPayload={(row: any, status: string) => ({
-            nct_id: id,
+            nct_id: nctId,
             job_id: row.job_id || 1,
             volunteer_id: row.volunteer_id,
             stage_id: row.stage_id || "default",
@@ -232,7 +232,7 @@ export default function PrescreeningDetailsPage() {
           api={smartmatchVolunteerDetailsUpdate}
           buildPayload={(row: any, notes: string) => ({
             volunteer_id: row.volunteer_id,
-            nct_id: id,
+            nct_id: nctId,
             version_id: row.version_id || "1",
             notes: notes,
           })}
@@ -260,7 +260,7 @@ export default function PrescreeningDetailsPage() {
           api={smartmatchVolunteerDetailsUpdate}
           buildPayload={(row: any, tags: string[]) => ({
             volunteer_id: row.volunteer_id,
-            nct_id: id,
+            nct_id: nctId,
             version_id: row.version_id || "1",
             tags: tags,
           })}
@@ -295,7 +295,7 @@ export default function PrescreeningDetailsPage() {
   useEffect(() => {
     const fetchTrialDetails = async () => {
       try {
-        const responseData = await myTrialsDetails({ nct_id: id });
+        const responseData = await myTrialsDetails({ nct_id: nctId });
         setData(responseData);
         setNotes(responseData?.notes || "");
       } catch (err: any) {
@@ -303,10 +303,10 @@ export default function PrescreeningDetailsPage() {
       }
     };
 
-    if (id) {
+    if (nctId) {
       fetchTrialDetails();
     }
-  }, [id]);
+  }, [nctId]);
 
   // Initialize data
   useEffect(() => {
@@ -325,10 +325,10 @@ export default function PrescreeningDetailsPage() {
       }
     };
 
-    if (id) {
+    if (nctId) {
       initializeData();
     }
-  }, [id]);
+  }, [nctId]);
 
   // Handle pagination changes
   useEffect(() => {
@@ -389,7 +389,7 @@ export default function PrescreeningDetailsPage() {
   const fetchSmartMatchDashboard = async (isReset: boolean) => {
     try {
       const payload = {
-        nct_id: id,
+        nct_id: nctId,
         page: pagination.page - 1,
         limit: pagination.pageSize,
         ...(isReset
@@ -485,7 +485,7 @@ export default function PrescreeningDetailsPage() {
 
   const updateNote = async () => {
     try {
-      await myTrialsUpdateDetails({ nct_id: id, note: notes });
+      await myTrialsUpdateDetails({ nct_id: nctId, note: notes });
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to update notes");
     }
@@ -498,14 +498,14 @@ export default function PrescreeningDetailsPage() {
   const handleClickRequestSmartMatch = useCallback(async () => {
     setLoadingSmartmatchRequest(true);
     try {
-      const resp = await myTrialsRequestSmartmatch({ nct_id: id });
+      const resp = await myTrialsRequestSmartmatch({ nct_id: nctId });
       showSuccessToast(resp?.message || "SmartMatch request sent successfully");
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to request SmartMatch");
     } finally {
       setLoadingSmartmatchRequest(false);
     }
-  }, [id]);
+  }, [nctId]);
 
   const handleFilterChange = (newFilters: FilterField[]) => {
     setFilters(newFilters);
@@ -562,7 +562,7 @@ export default function PrescreeningDetailsPage() {
               label: "SmartMatch Jobs",
               buttonType: "primary" as const,
               onClick: () => {
-                window.location.href = `/my-trials/details/${id}/smart-match-jobs`;
+                window.location.href = `/my-trials/details/${nctId}/smart-match-jobs`;
               },
             },
             {
@@ -570,7 +570,7 @@ export default function PrescreeningDetailsPage() {
               label: "Trial Eligibility",
               buttonType: "secondary" as const,
               onClick: () => {
-                window.location.href = `/my-trials/details/${id}/trial-eligibility`;
+                window.location.href = `/my-trials/details/${nctId}/trial-eligibility`;
               },
             },
             {
@@ -587,7 +587,7 @@ export default function PrescreeningDetailsPage() {
               label: "Trial Eligibility",
               buttonType: "secondary" as const,
               onClick: () => {
-                window.location.href = `/my-trials/details/${id}/trial-eligibility`;
+                window.location.href = `/my-trials/details/${nctId}/trial-eligibility`;
               },
             },
             {
@@ -598,12 +598,12 @@ export default function PrescreeningDetailsPage() {
               disabled: loadingSmartmatchRequest,
             },
           ],
-    [id, isAdmin, handleClickRequestSmartMatch, loadingSmartmatchRequest]
+    [nctId, isAdmin, handleClickRequestSmartMatch, loadingSmartmatchRequest]
   );
 
   const breadcrumbLinks = [
     { title: "My Trials", to: "/my-trials" },
-    { title: id },
+    { title: nctId },
   ];
 
   return (
@@ -619,8 +619,8 @@ export default function PrescreeningDetailsPage() {
                 <div className="space-y-4">
                   <h1 className="text-2xl font-bold">
                     {data?.trial_display_name
-                      ? `${data.trial_display_name} (${id})`
-                      : id}
+                      ? `${data.trial_display_name} (${nctId})`
+                      : nctId}
                     : {data?.brief_title}
                   </h1>
 

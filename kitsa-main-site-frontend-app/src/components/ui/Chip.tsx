@@ -45,7 +45,7 @@ const Chip: React.FC<CustomChipProps> = ({
 }) => {
   const base =
     "inline-block rounded-full px-3 py-1 text-xs font-normal mr-1 align-middle";
-  const colorClass = statusStyles[status] || "bg-gray-100 text-gray-700";
+  const colorClass = statusStyles[status] || "";
   const borderClass = borderColors[status] || "";
 
   return (
