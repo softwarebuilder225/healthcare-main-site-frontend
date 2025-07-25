@@ -106,8 +106,12 @@ export default function UserManagementPage() {
     } else {
       // For other organizations, user can only edit within their own organization
       // and only if they are admin or superadmin
-      return row.org_uq_id !== activeOrganization.org_uq_id ||
-        !["admin", "superadmin"].includes(activeOrganization.role);
+      if (row.org_uq_id !== activeOrganization.org_uq_id) return true;
+      if (activeOrganization.role === "superadmin") return false;
+      if (activeOrganization.role === "admin") {
+        return row.role === "superadmin"; // Admins cannot edit superadmins
+      }
+      return activeOrganization.role !== "admin" && activeOrganization.role !== "superadmin"; // Other roles cannot edit
     }
   };
 
