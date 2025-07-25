@@ -80,6 +80,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       const activeOrg = activeOrgResponse?.active_org || null;
       const orgs = userOrgsResponse?.orgs || [];
+      // add no-org into orgs
+      // orgs.unshift({
+      //   id: null,
+      //   name: "No Organization",
+      //   org_type: "no-org",
+      //   org_uq_id: "no-org",
+      //   description: "No Organization",
+      //   website: null,
+      //   logo_url: null,
+      //   role: "viewer", // Default role for no-org
+      // });
 
       localStorage.setItem("active-org", JSON.stringify(activeOrg));
       localStorage.setItem("available-orgs", JSON.stringify(orgs));

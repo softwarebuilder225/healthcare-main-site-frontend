@@ -96,7 +96,7 @@ export default function UserManagementPage() {
 
   // Helper function to determine if editing should be disabled for a user
   const isEditingDisabled = (row: OrgUserData) => {
-    if (!activeOrganization) return true;
+    if (!activeOrganization?.id) return true;
 
     if (row.org_uq_id === "kitsa") {
       if (row.role === "superadmin") return true;
@@ -107,7 +107,7 @@ export default function UserManagementPage() {
   };
 
   const isRoleAndRemoveDisabled = (row: OrgUserData) => {
-    if (!activeOrganization) return true;
+    if (!activeOrganization?.id) return true;
     if (row.org_uq_id === "no_org_uq_id") return true;
 
     if (row.org_uq_id === "kitsa") {
@@ -120,7 +120,7 @@ export default function UserManagementPage() {
 
   // Helper function to get available roles for a user
   const getAvailableRoles = (row: OrgUserData) => {
-    if (!activeOrganization) return [];
+    if (!activeOrganization?.id) return [];
 
     if (row.org_uq_id === "kitsa") {
       if (["admin", "superadmin"].includes(activeOrganization.role)) {
@@ -603,7 +603,7 @@ export default function UserManagementPage() {
       ariaLabel: "add-user",
       title: "Add User",
       variant: "primary" as const,
-      disabled: !["admin", "superadmin"].includes(activeOrganization.role) || !activeOrganization,
+      disabled: !["admin", "superadmin"].includes(activeOrganization.role) || !activeOrganization?.id,
     },
   ];
 

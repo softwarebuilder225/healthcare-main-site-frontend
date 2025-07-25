@@ -40,7 +40,7 @@ export default function SettingsLayout({
 
   // Redirect if user doesn't have active organization but is on organization pages
   useEffect(() => {
-    if (!activeOrganization) {
+    if (!activeOrganization?.id) {
       const organizationPaths = ["/settings/organization-management", "/settings/users-management"];
       if (organizationPaths.includes(pathname)) {
         router.push("/settings/user-profile");
@@ -56,12 +56,12 @@ export default function SettingsLayout({
             Settings
           </h1>
           <p className="text-sm md:text-base text-gray-500">
-            Manage your account{activeOrganization ? " and organization" : ""} preferences
+            Manage your account{activeOrganization?.id ? " and organization" : ""} preferences
           </p>
         </div>
 
         {/* Only show tabs when activeOrganization exists */}
-        {activeOrganization && (
+        {activeOrganization?.id && (
           <div className="mb-2 md:mb-4">
             <div className="flex space-x-1 sm:space-x-2 overflow-x-auto scrollbar-hide pb-1">
               {tabs.map((tab) => (

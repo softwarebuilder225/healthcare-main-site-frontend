@@ -146,67 +146,8 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
             ) : (
               // Main Dropdown View
               <div>
-                <div className="px-4 pt-4">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
-                      <UserAvatar
-                        isAuthenticated={isAuthenticated}
-                        user={user}
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-semibold text-gray-900 text-base truncate">
-                        {user?.name}
-                      </h3>
-                      <p className="text-sm text-gray-500 truncate">
-                        {user?.email}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                {/* Organization Section */}
-                {activeOrganization && (
-                  <>
-                    {/* Organization Menu Items */}
-                    <div className="mb-2 px-1">
-                      <Link
-                        href="/settings/organization-management"
-                        className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
-                        role="menuitem"
-                        onClick={() => setAccountNavbarOpen(false)}
-                      >
-                        Organization Management
-                      </Link>
-
-                      <Link
-                        href="/settings/users-management"
-                        className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
-                        role="menuitem"
-                        onClick={() => setAccountNavbarOpen(false)}
-                      >
-                        Users Management
-                      </Link>
-
-                      {availableOrganizations?.length > 1 && (
-                        <button
-                          className="flex items-center justify-between w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
-                          onClick={handleOrgSwitchClick}
-                        >
-                          <span>Switch Organization</span>
-                          <ChevronRight className="h-4 w-4 text-gray-400" />
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Divider */}
-                    <div className="px-4 my-3">
-                      <hr className="border-gray-200" />
-                    </div>
-                  </>
-                )}
-
                 {/* User Section */}
-                {activeOrganization && (
+                {activeOrganization?.id ? (
                   <div className="px-4 pt-2">
                     <div className="flex items-center gap-3 mb-4">
                       <div className="w-12 h-12 rounded-xl bg-blue-500 flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
@@ -238,17 +179,45 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                       </div>
                     </div>
                   </div>
+                ) : (
+                  <div className="px-4 pt-4">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center text-white font-semibold text-lg flex-shrink-0">
+                        <UserAvatar
+                          isAuthenticated={isAuthenticated}
+                          user={user}
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-semibold text-gray-900 text-base truncate">
+                          {user?.name}
+                        </h3>
+                        <p className="text-sm text-gray-500 truncate">
+                          {user?.email}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 )}
 
                 {/* User Menu Items */}
                 <div className="pb-3 px-1">
+                  {availableOrganizations?.length > 1 && (
+                    <button
+                      className="flex items-center justify-between w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                      onClick={handleOrgSwitchClick}
+                    >
+                      <span>Switch Organization</span>
+                      <ChevronRight className="h-4 w-4 text-gray-400" />
+                    </button>
+                  )}
                   <Link
                     href="/settings/user-profile"
                     className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
                     role="menuitem"
                     onClick={() => setAccountNavbarOpen(false)}
                   >
-                    User Profile
+                    Settings
                   </Link>
                   <Link
                     href="#"

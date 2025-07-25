@@ -56,9 +56,9 @@ export const mobileAuthMenu: HeaderItem[] = [
     ],
   },
   {
-    label: "User Profile",
+    label: "Settings",
     href: "/settings/user-profile",
-    id: "user-profile",
+    id: "settings",
     path: "/settings/user-profile",
   },
 ];

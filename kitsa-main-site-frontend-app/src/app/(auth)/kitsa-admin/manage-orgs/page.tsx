@@ -189,7 +189,7 @@ export default function OrganizationManagementPage() {
     // Disable delete button for kitsa organization type
     if (row.org_type === "kitsa") return true;
     // Disable delete button if the user is not an admin or superadmin of the active organization
-    if (!activeOrganization || !["admin", "superadmin"].includes(activeOrganization.role))
+    if (!activeOrganization?.id || !["admin", "superadmin"].includes(activeOrganization.role))
       return true;
     // Disable delete button if the organization is the active one
     if (row.org_uq_id === activeOrganization.org_uq_id) return true;
@@ -199,7 +199,7 @@ export default function OrganizationManagementPage() {
   const [data, setData] = useState<OrganizationData[]>([]);
   // Helper function to determine if editing should be disabled for an org
   const isEditingDisabled = (row: OrganizationData) => {
-    if (!activeOrganization) return true;
+    if (!activeOrganization?.id) return true;
     return !["admin", "superadmin"].includes(activeOrganization.role);
   };
 
@@ -492,7 +492,7 @@ export default function OrganizationManagementPage() {
       ariaLabel: "add-organization",
       title: "Add New",
       variant: "primary" as const,
-      disabled: !["admin", "superadmin"].includes(activeOrganization.role) || !activeOrganization,
+      disabled: !["admin", "superadmin"].includes(activeOrganization.role) || !activeOrganization?.id,
     },
   ];
 

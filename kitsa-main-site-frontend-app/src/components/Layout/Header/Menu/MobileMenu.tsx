@@ -1,7 +1,6 @@
-import { useCallback, useState } from "react";
-import { X, ChevronRight, Check, LoaderCircle } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { X, ChevronRight, Check, LoaderCircle, ChevronLeft } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { mobileMenu, mobileAuthMenu } from "./menuData";
 import MobileHeaderLink from "../Navigation/MobileHeaderLink";
 import { MobileMenuProps, HeaderItem } from "@/types/header-menu";
@@ -39,8 +38,13 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
   const handleOrganizationClick = (orgUqId: string) => {
     setSelectedOrg(orgUqId);
     handleOrganizationSelect(orgUqId);
-    setShowOrgSwitcher(false);
   };
+
+  useEffect(() => {
+    if (!updatingActiveOrg) {
+      setShowOrgSwitcher(false);
+    }
+  }, [updatingActiveOrg]);
 
   return (
     <>
@@ -57,17 +61,49 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
         {/* Header */}
         <div className="flex justify-between items-center p-4 border-b bg-white sticky top-0 z-10">
           {isAuthenticated ? (
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-teal-500 flex items-center justify-center text-white font-medium text-lg flex-shrink-0">
-                <UserAvatar isAuthenticated={isAuthenticated} user={user} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h3 className="font-medium text-gray-900 truncate">
-                  {user?.name}
-                </h3>
-                <p className="text-sm text-gray-500 truncate">{user?.email}</p>
-              </div>
-            </div>
+            <>
+              {activeOrganization?.id ? (
+                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg w-full">
+                  <div className="w-10 h-10 rounded-lg bg-blue-500 flex items-center justify-center text-white font-medium flex-shrink-0">
+                    {activeOrganization?.logo_url ? (
+                      <Image
+                        src={activeOrganization.logo_url}
+                        alt="Org avatar"
+                        width={24}
+                        height={24}
+                        className="h-full w-full object-cover rounded-lg"
+                        priority
+                        unoptimized
+                      />
+                    ) : (
+                      <span className="text-sm">
+                        {activeOrganization?.name?.charAt(0)?.toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h4 className="font-medium text-[#344545] text-sm truncate">
+                      {activeOrganization?.name}
+                    </h4>
+                    <p className="text-xs text-gray-500 truncate">
+                      {activeOrganization?.role}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-xl bg-teal-500 flex items-center justify-center text-white font-medium text-lg flex-shrink-0">
+                    <UserAvatar isAuthenticated={isAuthenticated} user={user} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-medium text-gray-900 truncate">
+                      {user?.name}
+                    </h3>
+                    <p className="text-sm text-gray-500 truncate">{user?.email}</p>
+                  </div>
+                </div>
+              )}
+            </>
           ) : (
             <h2 className="text-lg font-medium">Menu</h2>
           )}
@@ -84,111 +120,72 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
           {showOrgSwitcher ? (
             // Organization Switcher View
             <div className="px-4 pt-4">
+              {/* Header with back button */}
+              <div className="flex items-center gap-2 pb-3 mb-3 border-b border-gray-200">
+                <button
+                  onClick={() => setShowOrgSwitcher(false)}
+                  className="p-1 hover:bg-gray-100 rounded transition-colors"
+                  aria-label="Back to main menu"
+                >
+                  <ChevronLeft className="w-4 h-4 text-gray-500" />
+                </button>
+                <span className="text-sm font-medium text-gray-700">
+                  Switch Organization
+                </span>
+              </div>
+
               <div className="space-y-2">
-                {availableOrganizations?.map((org: any) => (
-                  <button
-                    key={org.id}
-                    className="flex items-center w-full p-3 text-left hover:bg-gray-50 rounded-lg transition-colors border border-gray-100"
-                    onClick={() => handleOrganizationClick(org.org_uq_id)}
-                    disabled={
-                      updatingActiveOrg && activeOrganization?.id === org.id
-                    }
-                  >
-                    <div className="flex items-center gap-3 w-full">
-                      <div className="relative flex-shrink-0">
-                        {activeOrganization?.id === org.id ? (
-                          <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
-                            <Check className="w-4 h-4 text-white" />
-                          </div>
-                        ) : (
-                          <>
-                            {updatingActiveOrg && selectedOrg === org.org_uq_id ? (
-                              <LoaderCircle
-                                size={20}
-                                className="border-blue-500 animate-spin"
-                              />
-                            ) : (
-                              <div className="w-6 h-6 rounded-full border-2 border-gray-300"></div>
-                            )}
-                          </>
-                        )}
+                {availableOrganizations?.map((org: any) => {
+                  const isActiveOrg = activeOrganization?.id === org.id;
+                  const isDisabled = isActiveOrg || updatingActiveOrg;
+
+                  return (
+                    <button
+                      key={org.id}
+                      className={`flex items-center w-full p-3 text-left hover:bg-gray-50 rounded-lg transition-colors border border-gray-100 ${isDisabled
+                        ? 'cursor-not-allowed'
+                        : 'hover:bg-gray-50 cursor-pointer'
+                        }`}
+                      onClick={() => !isDisabled && handleOrganizationClick(org.org_uq_id)}
+                      disabled={isDisabled}
+                    >
+                      <div className="flex items-center gap-3 w-full">
+                        <div className="relative flex-shrink-0">
+                          {activeOrganization?.id === org.id ? (
+                            <div className="w-6 h-6 rounded-full bg-blue-500 flex items-center justify-center">
+                              <Check className="w-4 h-4 text-white" />
+                            </div>
+                          ) : (
+                            <>
+                              {updatingActiveOrg && selectedOrg === org.org_uq_id ? (
+                                <LoaderCircle
+                                  size={20}
+                                  className="border-blue-500 animate-spin"
+                                />
+                              ) : (
+                                <div className="w-6 h-6 rounded-full border-2 border-gray-300"></div>
+                              )}
+                            </>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <span className="text-gray-900 block truncate">
+                            {org.name}
+                          </span>
+                        </div>
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <span className="text-gray-900 block truncate">
-                          {org.name}
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-                ))}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ) : (
             // Main Menu View
             <>
-              {/* User Profile Section */}
               {isAuthenticated && activeOrganization && (
                 <div className="p-4 border-b border-gray-100">
-                  {/* Organization Section */}
-                  <div className="mb-4">
-                    <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
-                      <div className="w-10 h-10 rounded-lg bg-blue-500 flex items-center justify-center text-white font-medium flex-shrink-0">
-                        {activeOrganization?.logo_url ? (
-                          <Image
-                            src={activeOrganization.logo_url}
-                            alt="Org avatar"
-                            width={24}
-                            height={24}
-                            className="h-full w-full object-cover rounded-lg"
-                            priority
-                            unoptimized
-                          />
-                        ) : (
-                          <span className="text-sm">
-                            {activeOrganization?.name?.charAt(0)?.toUpperCase()}
-                          </span>
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h4 className="font-medium text-[#344545] text-sm truncate">
-                          {activeOrganization?.name}
-                        </h4>
-                        <p className="text-xs text-gray-500 truncate">
-                          {activeOrganization?.role}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
                   {/* Quick Actions */}
                   <div className="space-y-1">
-                    <Link
-                      href="/settings/organization-management"
-                      className="flex font-medium items-center w-full p-3 text-sm text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
-                      onClick={closeMenu}
-                    >
-                      Organization Management
-                    </Link>
-
-                    <Link
-                      href="/members"
-                      className="flex font-medium items-center w-full p-3 text-sm text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"
-                      onClick={closeMenu}
-                    >
-                      Users Management
-                    </Link>
-
-                    {/* {
-                      activeOrganization?.org_type === "kitsa" && (
-                        <>
-                          {
-                            kitsaMenuData.map((item: HeaderItem, index: number) => (
-                              <MobileHeaderLink key={index} item={item} closeMenu={closeMenu} />
-                            ))
-                          }
-                        </>
-                      )
-                    } */}
-
                     {availableOrganizations.length > 1 && (
                       <button
                         className="flex font-medium text-sm items-center justify-between w-full p-3 text-[#344545] hover:bg-gray-50 rounded-lg transition-colors"

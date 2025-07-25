@@ -73,7 +73,7 @@ export interface GetUserData {
 }
 
 export interface UpdateUserActiveOrgData {
-  org_id: number;
+  org_id: number | null; // org_id can be null if no organization is selected
   user_id: number;
 }
 

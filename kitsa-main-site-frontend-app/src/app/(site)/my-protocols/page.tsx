@@ -2,9 +2,8 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
+import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 
-import { useAuth } from "@/components/Contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
@@ -23,13 +22,8 @@ import {
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
 
 export default function MyProtocolsPage() {
-  const { user } = useAuth();
   const router = useRouter();
   const FILTERS_STORAGE_KEY = "my-protocols-table-filters";
-
-  const activeOrganization = localStorage.getItem("active-org")
-    ? JSON.parse(localStorage.getItem("active-org") || "{}")
-    : null;
 
   const defaultFilters: FilterField[] = [
     {
