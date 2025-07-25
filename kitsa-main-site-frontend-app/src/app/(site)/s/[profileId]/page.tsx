@@ -1,10 +1,15 @@
 "use client";
 import React, { useEffect } from "react";
-import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation'
-import SiteCardDetailModal from '../Mapbox/MapLayerControl/SiteCardDetailModal';
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
+import SiteCardDetailModal from "../Mapbox/MapLayerControl/SiteCardDetailModal";
 
 function SiteFinderProfileDetail() {
-  const params = useParams<{ profileId: string; }>()
+  const params = useParams<{ profileId: string }>();
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -25,11 +30,11 @@ function SiteFinderProfileDetail() {
     const currentPath = pathname;
 
     // Split the path and remove the last segment
-    const pathSegments = currentPath.split('/');
+    const pathSegments = currentPath.split("/");
     pathSegments.pop();
 
     // Join the remaining segments
-    const parentPath = pathSegments.join('/');
+    const parentPath = pathSegments.join("/");
 
     // Navigate to the parent path
     router.push(`${parentPath}?${searchParams}`);

@@ -106,16 +106,17 @@ const Header: React.FC = () => {
         setUpdatingActiveOrg(false);
 
         // Update local state with the result
-        localStorage.setItem("active-org", JSON.stringify(
-          {
+        localStorage.setItem(
+          "active-org",
+          JSON.stringify({
             user_id: response.user_id,
             org_uq_id: response.org_uq_id,
             id: response.org_id,
             name: response.org_name,
             org_type: response.org_type,
-            role: response.role
-          }
-        ));
+            role: response.role,
+          })
+        );
         localStorage.setItem("auth-token", response.access_token);
 
         setShowOrgSwitcher(false); // Go back to main view after selection
@@ -194,7 +195,7 @@ const Header: React.FC = () => {
       >
         <div className="h-full flex items-center">
           <div
-            className={`container mx-auto flex items-center justify-between h-full`}
+            className={`container mx-auto flex items-center justify-between h-full px-[10px] md:px-0`}
           >
             {pageDetection.isSiteFinder && (
               <>

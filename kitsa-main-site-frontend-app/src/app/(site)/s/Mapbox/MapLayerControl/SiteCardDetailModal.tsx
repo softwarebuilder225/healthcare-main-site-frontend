@@ -176,38 +176,20 @@ const createUrlManager = (
   showSuccess: (message: string) => void,
   showError: (message: string) => void
 ) => {
-  const createShareUrl = (
-    facilityId: string | number,
-    facilityName: string
-  ) => {
-    return `${window.location.origin}/site?site=${facilityId}`;
+  const createShareUrl = (facilityId: string | number) => {
+    return `${window.location.origin}/s/${facilityId}`;
   };
 
-  const handleShare = async (
-    facilityId: string | number,
-    facilityName: string
-  ) => {
-    if (!facilityId || !facilityName) return;
+  const handleShare = async (facilityId: string | number) => {
+    if (!facilityId) return;
 
-    const shareUrl = createShareUrl(facilityId, facilityName);
+    const shareUrl = createShareUrl(facilityId);
 
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: `${facilityName} - Site Details`,
-          text: `Check out this clinical trial site: ${facilityName}`,
-          url: shareUrl,
-        });
-      } catch (error) {
-        console.log("Error sharing:", error);
-      }
-    } else {
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        showSuccess("Link copied to clipboard");
-      } catch {
-        showError("Failed to copy link");
-      }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showSuccess("Link copied to clipboard");
+    } catch {
+      showError("Failed to copy link");
     }
   };
 
@@ -358,7 +340,7 @@ const StatisticsSection: React.FC<{ statistics: any }> = ({ statistics }) => {
 
   return (
     <>
-      <div className="grid grid-cols-3 gap-4 px-2">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-2">
         {validStats.map((item) => {
           if (item.type === "status") {
             return (
@@ -648,6 +630,16 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
 
   const onHeaderItemClick = useCallback((id?: string) => {
     setActiveHeaderItem(id);
+
+    // Scroll to the corresponding section
+    if (id) {
+      setTimeout(() => {
+        const element = document.getElementById(id);
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 100);
+    }
   }, []);
 
   // Effects
@@ -728,10 +720,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           <>
             {/* Modal Header */}
             <div className="sticky top-0 z-50 flex flex-col items-center justify-between p-3 pb-0 gap-2 bg-white border-b border-gray-200 shadow-sm">
-              <div className="flex w-full items-center justify-between bg-white">
+              <div className=" flex-col md:flex-row flex w-full md:items-center justify-between bg-white">
                 <div className="flex-none min-w-12 md:min-w-16">
                   <button
-                    className="flex gap-6 px-3 py-2 text-sm bg-transparent border-none cursor-pointer transition-all duration-200"
+                    className="flex gap-1 md:gap-6 px-3 py-2 text-sm bg-transparent border-none cursor-pointer transition-all duration-200"
                     onClick={onClose}
                   >
                     <Icon
@@ -741,12 +733,12 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                       className="text-[#133882] mt-1"
                     />
                     <div className="flex flex-col items-start gap-1">
-                      <p className="hidden md:inline text-xl font-semibold text-[#133882]">
+                      <p className="text-xl font-semibold text-[#133882] text-left md:text-center">
                         {state.apiResponse?.locations?.[0]?.name ||
                           state.apiResponse?.profile_id ||
                           "Unknown Site"}
                       </p>
-                      <p className="hidden md:inline text-[#3E3E3E]">
+                      <p className="text-[#3E3E3E] text-left md:text-center">
                         {state.apiResponse?.locations?.[0]?.address || ""}{" "}
                         {[
                           state.apiResponse?.locations?.[0]?.city,
@@ -779,11 +771,9 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                       />
                     </button>
                     <button
-                      onClick={() =>
-                        facilityId &&
-                        facilityName &&
-                        handleShare(facilityId, facilityName)
-                      }
+                      onClick={() => {
+                        facilityId && handleShare(facilityId);
+                      }}
                       className="flex items-center gap-1 px-2.5 py-1.5 text-sm bg-transparent border-none cursor-pointer transition-all duration-200 text-[#A0A0A0]"
                     >
                       <Icon
@@ -841,7 +831,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                       />
                     )}
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Conditions */}
                     {formattedConditions.length > 0 && (
                       <Card className="mt-4" title="Conditions Studied">
@@ -883,7 +873,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                       <div className="flex flex-row gap-2">
                         <DebouncedInput
                           value={searchValue || ""}
-                          onChange={handleSearch}
+                          onChange={(value) => handleSearch(value)}
                           placeholder={"Search"}
                           className="h-[40px] rounded-[48px]"
                         />
