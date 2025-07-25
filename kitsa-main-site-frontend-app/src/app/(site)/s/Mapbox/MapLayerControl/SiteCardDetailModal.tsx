@@ -22,6 +22,7 @@ import StatusBadge from "@/components/ui/site-finder/Badge";
 import TrialCard from "@/components/ui/site-finder/TrialCard";
 import SiteDetailsTab from "@/components/ui/site-finder/Tab";
 import DebouncedInput from "@/components/ui/DebouncedInput";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 // Message types
 type MessageType = "success" | "error" | "info" | "warning" | "";
@@ -187,9 +188,9 @@ const createUrlManager = (
 
     try {
       await navigator.clipboard.writeText(shareUrl);
-      showSuccess("Link copied to clipboard");
+      showSuccessToast("Link copied to clipboard");
     } catch {
-      showError("Failed to copy link");
+      showErrorToast("Failed to copy link");
     }
   };
 
