@@ -100,7 +100,7 @@ const Header: React.FC = () => {
         setUpdatingActiveOrg(true);
         // Call the API with the numeric org_id
         const response = await updateUserActiveOrg({
-          org_id: Number(organization.id),
+          org_id: organization.id ? Number(organization.id) : null,
           user_id: Number(user?.id || 0),
         });
         setUpdatingActiveOrg(false);

@@ -7,7 +7,7 @@ const UserIDSchema = Yup.object().shape({
 });
 
 const UpdateUserActiveOrgSchema = Yup.object().shape({
-  org_id: Yup.number().required("Organization ID is required"),
+  org_id: Yup.number().nullable().notRequired(), // org_id can be null if no organization is selected
   user_id: Yup.number().required("User ID is required"),
 });
 
