@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 
 import countries from "i18n-iso-countries";
@@ -8,8 +8,8 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
+import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { UpdateOrgUserData, AdminUpdateUserForm } from "@/types/org";
 import { getOrgUserProfile } from "@/app/api/org";
 
@@ -98,9 +98,21 @@ export default function EditUserModal({
   const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
   const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
 
-  const currentYear = new Date().getFullYear();
-  const minDate = "1900-01-01";
-  const maxDate = `${currentYear}-12-31`;
+  // Calculate dynamic date limits based on age constraints
+  const { minDate, maxDate } = useMemo(() => {
+    const today = new Date();
+
+    // Max date: 18 years ago (for minimum age requirement)
+    const maxDate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+
+    // Min date: 120 years ago (for maximum age limit)  
+    const minDate = new Date(today.getFullYear() - 120, today.getMonth(), today.getDate());
+
+    return {
+      minDate: minDate.toISOString().split('T')[0],
+      maxDate: maxDate.toISOString().split('T')[0]
+    };
+  }, []);
 
   // Clear messages when user interacts with forms
   const clearMessage = () => {
@@ -173,32 +185,59 @@ export default function EditUserModal({
             date_of_birth: { error: true, message: "Date of Birth is required" },
           }));
         } else {
-          // Additional date validation
-          const selectedDate = new Date(value);
-          const currentDate = new Date();
-          const minDateObj = new Date(minDate);
-          const maxDateObj = new Date(maxDate);
+          // Parse the date value (YYYY-MM-DD format from date input)
+          const dateParts = value.split('-');
+          if (dateParts.length !== 3) {
+            setErrors((prev) => ({
+              ...prev,
+              date_of_birth: { error: true, message: "Please enter a valid date" },
+            }));
+            return;
+          }
 
-          if (selectedDate > currentDate) {
+          const year = parseInt(dateParts[0]);
+          const month = parseInt(dateParts[1]) - 1; // Month is 0-indexed in Date constructor
+          const day = parseInt(dateParts[2]);
+
+          const selectedDate = new Date(year, month, day);
+          const today = new Date();
+
+          // Check if date is in the future
+          if (selectedDate > today) {
             setErrors((prev) => ({
               ...prev,
-              date_of_birth: { error: true, message: "Date of Birth cannot be in the future" },
-            }));
-          } else if (selectedDate < minDateObj) {
-            setErrors((prev) => ({
-              ...prev,
-              date_of_birth: { error: true, message: "Please enter a valid date of birth" },
-            }));
-          } else if (selectedDate > maxDateObj) {
-            setErrors((prev) => ({
-              ...prev,
-              date_of_birth: { error: true, message: "Please enter a valid date of birth" },
+              date_of_birth: { error: true, message: "Date of birth cannot be in the future" },
             }));
           } else {
-            setErrors((prev) => ({
-              ...prev,
-              date_of_birth: { error: false, message: "" },
-            }));
+            // Calculate age more precisely
+            let age = today.getFullYear() - selectedDate.getFullYear();
+            const monthDifference = today.getMonth() - selectedDate.getMonth();
+
+            // Adjust age if birthday hasn't occurred this year
+            if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < selectedDate.getDate())) {
+              age--;
+            }
+
+            // Check if user is at least 18 years old
+            if (age < 18) {
+              setErrors((prev) => ({
+                ...prev,
+                date_of_birth: { error: true, message: "User must be at least 18 years old" },
+              }));
+            }
+            // Check if age is reasonable (not older than 120)
+            else if (age > 120) {
+              setErrors((prev) => ({
+                ...prev,
+                date_of_birth: { error: true, message: "Please enter a valid date of birth" },
+              }));
+            }
+            else {
+              setErrors((prev) => ({
+                ...prev,
+                date_of_birth: { error: false, message: "" },
+              }));
+            }
           }
         }
         break;
@@ -370,11 +409,35 @@ export default function EditUserModal({
       /^[a-zA-Z\s'-]+$/.test(formData.name);
 
     const dateOfBirthValid = Boolean(formData.date_of_birth.trim()) && (() => {
-      const selectedDate = new Date(formData.date_of_birth);
-      const currentDate = new Date();
-      const minDateObj = new Date(minDate);
-      const maxDateObj = new Date(maxDate);
-      return selectedDate <= currentDate && selectedDate >= minDateObj && selectedDate <= maxDateObj;
+      // Parse the date value (YYYY-MM-DD format from date input)
+      const dateParts = formData.date_of_birth.split('-');
+      if (dateParts.length !== 3) {
+        return false;
+      }
+
+      const year = parseInt(dateParts[0]);
+      const month = parseInt(dateParts[1]) - 1; // Month is 0-indexed in Date constructor
+      const day = parseInt(dateParts[2]);
+
+      const selectedDate = new Date(year, month, day);
+      const today = new Date();
+
+      // Check if date is in the future
+      if (selectedDate > today) {
+        return false;
+      }
+
+      // Calculate age
+      let age = today.getFullYear() - selectedDate.getFullYear();
+      const monthDifference = today.getMonth() - selectedDate.getMonth();
+
+      // Adjust age if birthday hasn't occurred this year
+      if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < selectedDate.getDate())) {
+        age--;
+      }
+
+      // Check age constraints (18-120)
+      return age >= 18 && age <= 120;
     })();
 
     const countryValid = Boolean(formData.country.trim()) && validateCountry(formData.country);
@@ -608,7 +671,7 @@ export default function EditUserModal({
                     error={touched.date_of_birth && errors.date_of_birth.error}
                     helperText={touched.date_of_birth ? errors.date_of_birth.message : ""}
                     min={minDate}
-                    max={maxDate}
+                  // max={maxDate}
                   />
 
                   <TextField
@@ -714,7 +777,7 @@ export default function EditUserModal({
                     helperText={touched.postal_code ? errors.postal_code.message : ""}
                   />
 
-                  {/* ENHANCED: Country select with better positioning context */}
+                  {/* Country select with better positioning context */}
                   <div style={{ position: "relative", zIndex: 2 }}>
                     <CountrySelect
                       label="Country"
