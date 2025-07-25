@@ -246,18 +246,31 @@ export default function UserSettingsPage() {
             date_of_birth: { error: true, message: "Date of Birth is required" },
           }));
         } else {
-          const selectedDate = new Date(value);
-          const currentDate = new Date();
+          // Parse the date value (YYYY-MM-DD format from date input)
+          const dateParts = value.split('-');
+          if (dateParts.length !== 3) {
+            setErrors((prev) => ({
+              ...prev,
+              date_of_birth: { error: true, message: "Please enter a valid date" },
+            }));
+            return;
+          }
+
+          const year = parseInt(dateParts[0]);
+          const month = parseInt(dateParts[1]) - 1; // Month is 0-indexed in Date constructor
+          const day = parseInt(dateParts[2]);
+
+          const selectedDate = new Date(year, month, day);
+          const today = new Date();
 
           // Check if date is in the future
-          if (selectedDate > currentDate) {
+          if (selectedDate > today) {
             setErrors((prev) => ({
               ...prev,
               date_of_birth: { error: true, message: "Date of birth cannot be in the future" },
             }));
           } else {
-            // Calculate age
-            const today = new Date();
+            // Calculate age more precisely
             let age = today.getFullYear() - selectedDate.getFullYear();
             const monthDifference = today.getMonth() - selectedDate.getMonth();
 
@@ -459,16 +472,25 @@ export default function UserSettingsPage() {
     const emailValid = Boolean(formData.email.trim()) && validateEmail(formData.email);
 
     const dateOfBirthValid = Boolean(formData.date_of_birth.trim()) && (() => {
-      const selectedDate = new Date(formData.date_of_birth);
-      const currentDate = new Date();
+      // Parse the date value (YYYY-MM-DD format from date input)
+      const dateParts = formData.date_of_birth.split('-');
+      if (dateParts.length !== 3) {
+        return false;
+      }
+
+      const year = parseInt(dateParts[0]);
+      const month = parseInt(dateParts[1]) - 1; // Month is 0-indexed in Date constructor
+      const day = parseInt(dateParts[2]);
+
+      const selectedDate = new Date(year, month, day);
+      const today = new Date();
 
       // Check if date is in the future
-      if (selectedDate > currentDate) {
+      if (selectedDate > today) {
         return false;
       }
 
       // Calculate age
-      const today = new Date();
       let age = today.getFullYear() - selectedDate.getFullYear();
       const monthDifference = today.getMonth() - selectedDate.getMonth();
 
@@ -528,6 +550,10 @@ export default function UserSettingsPage() {
     // For required fields, validate immediately to provide instant feedback
     const requiredFields = ["name", "email", "date_of_birth", "country"];
     if (requiredFields.includes(field) || touched[field]) {
+      // Mark the field as touched so error messages can display
+      if (requiredFields.includes(field)) {
+        setTouched((prev) => ({ ...prev, [field]: true }));
+      }
       validateField(field as keyof FormValidationErrors, transformedValue);
     }
   };
@@ -1072,7 +1098,7 @@ export default function UserSettingsPage() {
                       error={touched.date_of_birth && errors.date_of_birth.error}
                       helperText={touched.date_of_birth ? errors.date_of_birth.message : ""}
                       min={minDate}
-                      max={maxDate}
+                    // max={maxDate}
                     />
                     <TextField
                       label="Company Name"
