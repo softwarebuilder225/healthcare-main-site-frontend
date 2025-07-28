@@ -51,6 +51,10 @@ export const mobileAuthMenu: HeaderItem[] = [
     id: "kitsa-admin",
     path: "#",
     submenu: [
+      {
+        label: "Claim Request Site",
+        href: "/manage/claim-request-site/claim-site",
+      },
       { label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" },
       { label: "Manage Users", href: "/kitsa-admin/manage-users" },
       { label: "Manage Pipelines", href: "/admin/pipelines/definitions" },
@@ -107,6 +111,10 @@ export const desktopMenu: HeaderItem[] = [
     id: "kitsa-admin",
     path: "#",
     submenu: [
+      {
+        label: "Claim Request Site",
+        href: "/manage/claim-request-site/claim-site",
+      },
       { label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" },
       { label: "Manage Users", href: "/kitsa-admin/manage-users" },
       { label: "Manage Pipelines", href: "/admin/pipelines/definitions" },
