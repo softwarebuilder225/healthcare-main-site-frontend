@@ -53,6 +53,7 @@ export const mobileAuthMenu: HeaderItem[] = [
     submenu: [
       { label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" },
       { label: "Manage Users", href: "/kitsa-admin/manage-users" },
+      { label: "Manage Pipelines", href: "/admin/pipelines/definitions" },
     ],
   },
   {
@@ -108,6 +109,7 @@ export const desktopMenu: HeaderItem[] = [
     submenu: [
       { label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" },
       { label: "Manage Users", href: "/kitsa-admin/manage-users" },
+      { label: "Manage Pipelines", href: "/admin/pipelines/definitions" },
     ],
   },
 ];

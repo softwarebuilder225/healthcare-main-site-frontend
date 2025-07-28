@@ -1,0 +1,389 @@
+// Updated UserManagementPage.tsx - Converted to PipelineDefinitionsPage
+"use client";
+import React, { useEffect, useState } from "react";
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PlusOutlined,
+  SettingOutlined,
+  PlaySquareOutlined,
+} from "@ant-design/icons";
+import MainCard from "@/components/ui/MainCard";
+import Table from "@/components/ui/table/Table";
+import ActionCell from "@/components/ui/table/cell/ActionCell";
+import { FilterField } from "@/types";
+import {
+  createPipelineDefinition,
+  deletePipelineDefinition,
+  filterPipelineDefinitions,
+  runPipeline,
+  updatePipelineDefinition,
+  updatePipelineParameters,
+} from "@/app/api/pipelines/definitions";
+import {
+  PipelineDefinition,
+  PipelineDefinitionForm,
+  PipelineParameterForm,
+  ResourceOption,
+  PipelineStageDefinition,
+  Parameter,
+  ParameterValue,
+  StageReference,
+} from "@/types/pipelines";
+import PipelineDefinitionModal from "./DefinitionModal";
+import { DeletePipelineConfirmModal } from "./DeleteModal";
+import PipelineParameterModal from "./ParameterModal";
+import StartModal from "./StartModal";
+
+export default function PipelineDefinitionsPage() {
+  const [data, setData] = useState<PipelineDefinition[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [showParameterModal, setShowParameterModal] = useState(false);
+  const [editMode, setEditMode] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showStartModal, setShowStartModal] = useState(false);
+  const FILTERS_STORAGE_KEY = "pipelines-table-filters";
+  const [selectedDefinition, setSelectedDefinition] =
+    useState<PipelineDefinition | null>(null);
+  const defaultFilters: FilterField[] = [
+    {
+      key: "keyword",
+      label: "keyword",
+      chipLabel: "keyword",
+      type: "text" as const,
+      value: "",
+    },
+  ];
+
+  const [filters, setFilters] = useState<FilterField[]>(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
+      if (stored) {
+        try {
+          return JSON.parse(stored);
+        } catch {}
+      }
+    }
+    return defaultFilters;
+  });
+
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: 25,
+    total: 0,
+    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
+    onPageSizeChange: (pageSize: number) =>
+      setPagination((p) => ({ ...p, pageSize })),
+  });
+
+  const fetchPipelines = async (isReset: boolean) => {
+    const { page, pageSize } = pagination;
+    setLoading(true);
+    try {
+      const {
+        data: {
+          pipelines,
+          pagination: { total_items: total },
+        },
+      } = await filterPipelineDefinitions({
+        keyword: isReset
+          ? ""
+          : filters.find((f) => f.key === "keyword")?.value || "",
+        page: page,
+        limit: pageSize,
+      });
+      setData(pipelines);
+      setPagination((p) => ({ ...p, total: total }));
+    } catch (error) {
+      console.error("Failed to fetch pipeline definitions:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFilterChange = (newFilters: FilterField[]) => {
+    setFilters(newFilters);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
+    }
+  };
+
+  const handleApplyFilters = async () => {
+    setPagination((p) => ({ ...p, page: 1 }));
+    await fetchPipelines(false);
+  };
+
+  const handleResetFilters = async () => {
+    setFilters(defaultFilters);
+    if (typeof window !== "undefined") {
+      localStorage.removeItem(FILTERS_STORAGE_KEY);
+    }
+    setPagination((p) => ({ ...p, page: 1 }));
+    await fetchPipelines(true);
+  };
+
+  const handleRemoveFilter = (key: string) => {
+    setFilters((prev) =>
+      prev.map((f) =>
+        f.key === key
+          ? {
+              ...f,
+              value: f.type === "select" ? "" : "",
+            }
+          : f
+      )
+    );
+  };
+
+  const handleAddPipeline = () => {
+    setSelectedDefinition(null);
+    setEditMode(false);
+    setShowModal(true);
+  };
+
+  const handleEditButton = (row: PipelineDefinition) => {
+    setSelectedDefinition(row);
+    setEditMode(true);
+    setShowModal(true);
+  };
+
+  const handleConfigure = (row: PipelineDefinition) => {
+    setSelectedDefinition(row);
+    setShowParameterModal(true);
+  };
+
+  const handleDeleteButton = (row: PipelineDefinition) => {
+    setSelectedDefinition(row);
+    setShowDeleteModal(true);
+  };
+
+  const handlerRunButton = (row: PipelineDefinition) => {
+    setSelectedDefinition(row);
+    setShowStartModal(true);
+  };
+
+  useEffect(() => {
+    fetchPipelines(false);
+  }, []);
+
+  const tableButtons = [
+    {
+      icon: <PlusOutlined />,
+      onClick: handleAddPipeline,
+      ariaLabel: "add-pipeline",
+      title: "Add New",
+      variant: "primary" as const,
+    },
+  ];
+
+  const onSave = async (data: PipelineDefinitionForm) => {
+    setLoading(true);
+
+    if (editMode) {
+      return updatePipelineDefinition(data)
+        .then(() => {
+          fetchPipelines(false);
+        })
+        .catch(() => {
+          setLoading(false);
+        });
+    } else {
+      return createPipelineDefinition(data)
+        .then(() => {
+          fetchPipelines(false);
+        })
+        .catch(() => {
+          setLoading(false);
+        });
+    }
+  };
+
+  const onSaveParameters = async (data: Parameter[]) => {
+    if (!selectedDefinition) {
+      return;
+    }
+
+    setLoading(true);
+
+    const formData: PipelineParameterForm = {
+      parameters: data,
+    };
+
+    return updatePipelineParameters(selectedDefinition.pipeline_id, formData)
+      .then(() => {
+        fetchPipelines(false);
+      })
+      .catch((error) => {
+        console.error(error);
+        setLoading(false);
+      })
+      .finally(() => {
+        fetchPipelines(false);
+      });
+  };
+
+  const onDelete = async () => {
+    setLoading(true);
+
+    if (!selectedDefinition) {
+      return false;
+    }
+
+    return deletePipelineDefinition(selectedDefinition.pipeline_id)
+      .then(() => {
+        setShowDeleteModal(false);
+        fetchPipelines(false);
+      })
+      .catch(() => {
+        setLoading(false);
+      });
+  };
+
+  const onStartPipeline = async (
+    stages: StageReference[],
+    parameters: ParameterValue[],
+    resource_config: ResourceOption
+  ) => {
+    if (!selectedDefinition) return null;
+
+    setLoading(true);
+    return runPipeline(selectedDefinition.pipeline_id, {
+      stages: stages.map(({ id }) => id),
+      parameters,
+      resource_config,
+    }).then(({ data, status }) => {
+      console.log(status, data);
+      setLoading(false);
+    });
+  };
+
+  const columns = [
+    { label: "id", accessor: "pipeline_id", sortable: true },
+    { label: "Name", accessor: "pipeline_name", sortable: true },
+    {
+      label: "Stages",
+      accessor: "stages",
+      sortable: false,
+      renderCell: (row: Object, value: Array<PipelineStageDefinition>) =>
+        value.map(({ stage_id }) => stage_id).join(","),
+    },
+    {
+      label: "Resource",
+      accessor: "resource_config",
+      sortable: false,
+      renderCell: (row: PipelineDefinition, value: ResourceOption) =>
+        `cpu: ${value.cpu}, memory: ${value.memory}`,
+    },
+    {
+      label: "Created At",
+      accessor: "created_at",
+      sortable: true,
+      renderCell: (row: Object, value: string) => value.substring(0, 19),
+    },
+    {
+      label: "Actions",
+      accessor: "action",
+      renderCell: (row: PipelineDefinition) => (
+        <ActionCell
+          buttons={[
+            {
+              icon: <PlaySquareOutlined className="text-green-500" />,
+              onClick: () => handlerRunButton(row),
+              ariaLabel: "run-pipeline",
+            },
+            {
+              icon: <EditOutlined className="text-blue-500" />,
+              onClick: () => handleEditButton(row),
+              ariaLabel: "edit-pipeline-definition",
+            },
+            {
+              icon: <SettingOutlined className="text-yellow-500" />,
+              onClick: () => handleConfigure(row),
+              ariaLabel: "config-pipeline-params",
+            },
+            {
+              icon: <DeleteOutlined className="text-red-500" />,
+              onClick: () => handleDeleteButton(row),
+              ariaLabel: "delete-pipeline-definition",
+            },
+          ]}
+        />
+      ),
+    },
+  ];
+
+  return (
+    <div className="flex-1 min-h-0">
+      <MainCard
+        className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px]"
+        border={true}
+      >
+        <div className="mb-4 sm:mb-6 flex-shrink-0">
+          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
+            Pipeline Definitions
+          </h2>
+          <p className="text-xs sm:text-sm text-gray-600 mt-1">
+            Browse all pipeline definitions in the system.
+          </p>
+        </div>
+        <div className="flex-1 min-h-0">
+          <Table
+            id={"pipeline-definitions-table"}
+            buttons={tableButtons}
+            columns={columns}
+            data={data}
+            loading={loading}
+            filters={filters}
+            pagination={pagination}
+            searchPlaceholder="search pipeline definitions..."
+            onFilterChange={handleFilterChange}
+            onApplyFilters={handleApplyFilters}
+            onResetFilters={handleResetFilters}
+            onRemoveFilter={handleRemoveFilter}
+          />
+        </div>
+      </MainCard>
+      <PipelineDefinitionModal
+        isOpen={showModal}
+        onClose={() => {
+          setShowModal(false);
+        }}
+        definition={selectedDefinition}
+        onSave={onSave}
+        mode={editMode ? "edit" : "add"}
+      />
+      <DeletePipelineConfirmModal
+        isOpen={showDeleteModal}
+        onClose={() => {
+          setShowDeleteModal(false);
+        }}
+        definition={selectedDefinition}
+        loading={loading}
+        onConfirm={onDelete}
+      />
+      {!!selectedDefinition && (
+        <PipelineParameterModal
+          isOpen={showParameterModal}
+          onClose={() => setShowParameterModal(false)}
+          definition={selectedDefinition}
+          onSave={onSaveParameters}
+          loading={loading}
+          setLoading={setLoading}
+        />
+      )}
+      {!!selectedDefinition && (
+        <StartModal
+          isOpen={showStartModal}
+          onClose={() => {
+            setShowStartModal(false);
+          }}
+          definition={selectedDefinition}
+          loading={loading}
+          setLoading={setLoading}
+          onStart={onStartPipeline}
+        />
+      )}
+    </div>
+  );
+}
