@@ -16,7 +16,7 @@ import {
 
 // Validation schema for parameter form
 const parameterSchema = Yup.object({
-  id: Yup.number().nullable().optional(),
+  // id: Yup.number().optional(),
   name: Yup.string()
     .required("Parameter name is required")
     .min(1, "Name must be at least 1 character")
@@ -24,39 +24,9 @@ const parameterSchema = Yup.object({
     .matches(/^[a-zA-Z_][a-zA-Z0-9_]*$/, "Name must be a valid identifier")
     .trim(),
   param_type: Yup.string()
-    .oneOf(["text", "number", "select"], "Invalid parameter param_type")
     .required("Parameter param_type is required")
     .default("text"),
-  default: Yup.mixed()
-    .required("Default value is required")
-    .test(
-      "type-validation",
-      "Invalid default value for selected type",
-      function (value) {
-        const { param_type } = this.parent;
-        if (param_type === "number") {
-          return !isNaN(Number(value)) && value !== "";
-        }
-        return typeof value === "string" && value.trim() !== "";
-      }
-    ),
-  choices: Yup.string()
-    .default("")
-    .when("param_type", {
-      is: "select",
-      then: (schema) =>
-        schema
-          .required("Choices are required for select param_type")
-          .test("valid-choices", "Must have at least one choice", (value) => {
-            if (!value) return false;
-            const choices = value
-              .split(",")
-              .map((c) => c.trim())
-              .filter((c) => c);
-            return choices.length > 0;
-          }),
-      otherwise: (schema) => schema.notRequired(),
-    }),
+  default: Yup.string().required("Default value is required"),
   stages: Yup.array()
     .of(Yup.number().required("Each stage must be a number"))
     .required("Stages are required")
@@ -114,7 +84,7 @@ export const ParameterFormModal = ({
 
     try {
       const parameter: Parameter = {
-        id: data.id,
+        id: data?.id,
         name: data.name.trim(),
         param_type: data.param_type,
         default: String(data.default).trim(),
@@ -138,7 +108,7 @@ export const ParameterFormModal = ({
       clearErrors();
       onClose();
       reset({
-        id: null,
+        id: undefined,
         name: "",
         param_type: "text",
         default: "",
