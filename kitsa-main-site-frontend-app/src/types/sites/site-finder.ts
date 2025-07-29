@@ -250,9 +250,12 @@ export interface FilterMenuProps {
   selectedLayer?: string | null;
   onToggleLayer?: (layerId: string | null) => void;
   selectedCondition: string;
+  onConditionChange?: (condition: string) => void;
   selectedSponsor: string;
+  onSponsorChange?: (sponsor: string) => void;
   selectedFacilityName?: string;
   selectedNctID?: string;
+  onNctIDChange?: (nctID: string) => void;
   selectedLocationValue: string;
   cancerTypes?: string[];
   selectedCancerType?: string;

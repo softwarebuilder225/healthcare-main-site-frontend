@@ -6,7 +6,6 @@ import { ChevronDown, Filter, LoaderCircle } from "lucide-react";
 import { createPortal } from "react-dom";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import Select from "react-select";
-import GeocoderSearchbox from "@/components/SharedComponent/GeocoderSearchbox";
 import {
   Layer,
   SelectOption,
@@ -41,8 +40,8 @@ const SELECT_STYLES = {
     backgroundColor: state.isSelected
       ? "#EFF6FF"
       : state.isFocused
-      ? "#F9FAFB"
-      : "white",
+        ? "#F9FAFB"
+        : "white",
     color: state.isSelected ? "#1E40AF" : "#4B5563",
     "&:active": {
       backgroundColor: "#EFF6FF",
@@ -102,9 +101,8 @@ const LayerButton = ({
 }) => (
   <button
     onClick={() => onToggle(layer)}
-    className={`flex items-center w-full text-left transition-colors duration-200 ${
-      isLoading ? "opacity-60 cursor-wait" : ""
-    } ${isSelected ? "" : "hover:bg-gray-50"}`}
+    className={`flex items-center w-full text-left transition-colors duration-200 ${isLoading ? "opacity-60 cursor-wait" : ""
+      } ${isSelected ? "" : "hover:bg-gray-50"}`}
     disabled={isLoading}
     style={{
       height: "auto",
@@ -116,9 +114,8 @@ const LayerButton = ({
     <div className="flex items-start gap-2 w-full">
       <div className="flex items-center justify-center relative">
         <div
-          className={`flex items-center justify-center transition-colors ${
-            isSelected ? "border-blue-500 bg-white" : "border-gray-300"
-          }`}
+          className={`flex items-center justify-center transition-colors ${isSelected ? "border-blue-500 bg-white" : "border-gray-300"
+            }`}
           style={{
             width: "18px",
             height: "18px",
@@ -136,9 +133,8 @@ const LayerButton = ({
         </div>
       </div>
       <span
-        className={`text-xs md:text-sm font-normal leading-[18px] ${
-          isSelected ? "text-[#133882]" : "text-gray-700"
-        }`}
+        className={`text-xs md:text-sm font-normal leading-[18px] ${isSelected ? "text-[#133882]" : "text-gray-700"
+          }`}
       >
         {layer.name}
       </span>
@@ -164,9 +160,12 @@ const FilterMenu = ({
   selectedLayer,
   onToggleLayer,
   selectedCondition = "",
+  onConditionChange,
   selectedSponsor = "",
+  onSponsorChange,
   selectedFacilityName = "",
   selectedNctID = "",
+  onNctIDChange,
   selectedLocationValue = "",
   cancerTypes = [],
   selectedCancerType,
@@ -311,8 +310,7 @@ const FilterMenu = ({
         }
       } catch (error) {
         console.warn(
-          `Error change cancer layer visibility: ${
-            error instanceof Error ? error.message : "Unknown error"
+          `Error change cancer layer visibility: ${error instanceof Error ? error.message : "Unknown error"
           }`
         );
       }
@@ -457,9 +455,8 @@ const FilterMenu = ({
           {layers.map((layer, index) => (
             <div
               key={layer.id}
-              className={`transition-all duration-200 ${
-                selectedLayer === layer.id ? "bg-blue-50" : ""
-              }`}
+              className={`transition-all duration-200 ${selectedLayer === layer.id ? "bg-blue-50" : ""
+                }`}
               style={{
                 borderBottom:
                   index < layers.length - 1 ? "1px solid #DDDDDD" : "none",
@@ -519,20 +516,18 @@ const FilterMenu = ({
       <div className="container mx-auto pl-2 pr-4 h-full">
         <div className="flex justify-between items-center h-full">
           {/* Left side - Filters and Map Layers */}
-          <div className="flex items-center gap-2 md:gap-4">
+          <div className="flex items-center gap-2">
             {/* Filters Button */}
             {!openFilterSidebar && (
               <div ref={filterDropdownRef} className="relative">
                 <button
                   onClick={isFiltersLoading ? undefined : toggleFilters}
                   disabled={isFiltersLoading}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors h-10 pl-3 pr-3 gap-2 ${
-                    isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                  } ${
-                    activeFilters.hasActive
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors h-10 pl-3 pr-3 gap-2 ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                    } ${activeFilters.hasActive
                       ? "border-blue-500"
                       : "border-gray-300"
-                  }`}
+                    }`}
                   style={filterButtonStyles}
                   id="filters-toggle"
                   name="filtersToggle"
@@ -562,9 +557,8 @@ const FilterMenu = ({
               <div ref={dataLayersDropdownRef} className="relative">
                 <button
                   onClick={toggleDataLayers}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
-                    !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-                  } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+                    } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
                   style={mapLayerButtonStyles}
                   disabled={!mapLoaded || isLayerLoading}
                   id="map-layers-toggle"
@@ -589,18 +583,37 @@ const FilterMenu = ({
           </div>
 
           {/* Right side - Search Bar and Map/List Toggle */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
             {/* Search Bar */}
-            <div
-              className="hidden md:block relative"
-              style={{
-                width: "300px",
-                overflow: "visible",
-                zIndex: 20,
-              }}
-            >
-              {isMapView && <GeocoderSearchbox />}
-            </div>
+            <input
+              id="condition-input"
+              name="condition"
+              type="text"
+              placeholder="Enter condition (e.g., Breast Cancer, Diabetes)"
+              value={selectedCondition}
+              onChange={(e) => onConditionChange?.(e.target.value)}
+              className="hidden md:block px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-32 md:w-30 lg:w-48 xl:w-56 min-w-[100px]"
+            />
+
+            <input
+              id="sponsor-input"
+              name="sponsor"
+              type="text"
+              placeholder="Enter sponsor name (e.g., Pfizer, Moderna)"
+              value={selectedSponsor}
+              onChange={(e) => onSponsorChange?.(e.target.value)}
+              className="hidden md:block px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-32 md:w-30 lg:w-48 xl:w-56 min-w-[100px]"
+            />
+
+            <input
+              id="nct-id-input"
+              name="nctID"
+              type="text"
+              placeholder="Enter NCT ID"
+              value={selectedNctID}
+              onChange={(e) => onNctIDChange?.(e.target.value)}
+              className="hidden md:block px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-32 md:w-30 lg:w-48 xl:w-56 min-w-[100px]"
+            />
 
             {/* Map/List Toggle */}
             <div
