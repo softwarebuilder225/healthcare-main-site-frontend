@@ -50,7 +50,6 @@ const pipelineDefinitionSchema = Yup.object({
       id: Yup.number().optional(),
       stage_id: Yup.string().required(),
       stage_name: Yup.string().required(),
-      stage_description: Yup.string().required(),
       display_order: Yup.number().required(),
       stage_run_config: Yup.object().required(),
     })
@@ -221,6 +220,10 @@ export default function PipelineDefinitionModal({
     } finally {
       setLoading(false);
     }
+  };
+
+  const onFormError = (errors: any) => {
+    console.log("Form validation errors:", errors);
   };
 
   const handleClose = () => {
@@ -461,7 +464,7 @@ export default function PipelineDefinitionModal({
             title={loading ? loadingText : submitButtonText}
             variant="secondary"
             size="large"
-            onClick={handleSubmit(onSubmit)}
+            onClick={handleSubmit(onSubmit, onFormError)}
             disabled={loading}
           />
         </div>

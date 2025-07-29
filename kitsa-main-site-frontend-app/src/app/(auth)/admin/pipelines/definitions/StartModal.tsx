@@ -67,7 +67,7 @@ export default function StartModal({
     );
   }, [definition]);
 
-  const handleInputChange = (index: number, value: string | number) => {
+  const handleInputChange = (index: number, value: string) => {
     setParameters((prev) =>
       prev.map((item, idx) =>
         idx === index ? { ...item, parameter_value: value } : item
@@ -185,9 +185,7 @@ export default function StartModal({
                   <input
                     type="number"
                     value={param.parameter_value}
-                    onChange={(e) =>
-                      handleInputChange(index, parseFloat(e.target.value))
-                    }
+                    onChange={(e) => handleInputChange(index, e.target.value)}
                     disabled={loading}
                     className="border border-gray-300 rounded px-3 py-1 w-full"
                   />

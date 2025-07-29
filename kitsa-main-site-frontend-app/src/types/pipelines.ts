@@ -15,28 +15,28 @@ export interface StageReference {
 }
 
 export interface Parameter {
-  id: number | null | undefined;
+  id?: number;
   name: string;
-  param_type: "text" | "number" | "select";
+  param_type: string;
   stages: StageReference[];
-  default: string | number;
+  default: string;
   choices?: string[];
 }
 
 export type ParameterForm = {
-  id: number | null | undefined;
+  id?: number;
   name: string;
-  param_type: "text" | "number" | "select";
+  param_type: string;
   stages: number[];
-  default: string | number;
-  choices: string;
+  default: string;
+  choices?: string;
 };
 
 export interface ParameterValue {
   parameter_id: number;
   parameter_name: string;
-  param_type: "text" | "number" | "select";
-  parameter_value: string | number;
+  param_type: string;
+  parameter_value: string;
   choices?: string[];
   stages: StageReference[];
 }
@@ -47,7 +47,7 @@ export type PipelineStageDefinition = {
   stage_id: string;
   stage_name: string;
   display_order: number;
-  stage_description: string;
+  stage_description?: string;
   stage_run_config: Object;
   details?: Object;
 };
@@ -66,7 +66,7 @@ export type PipelineDefinition = {
 export type PipelineStageDefinitionForm = {
   stage_id: string;
   stage_name: string;
-  stage_description: string;
+  stage_description?: string;
   display_order: number;
   stage_run_config: object;
 };

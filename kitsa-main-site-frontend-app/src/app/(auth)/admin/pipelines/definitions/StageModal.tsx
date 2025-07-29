@@ -59,7 +59,7 @@ export default function StageModal({
       .min(2, "Name must be at least 2 characters")
       .max(255, "Name must not exceed 255 characters")
       .trim(),
-    stage_description: Yup.string().required(),
+    // stage_description: Yup.string().optional(),
     display_order: Yup.number().required().min(1),
     stage_run_config: Yup.object().required(),
   });
@@ -81,7 +81,7 @@ export default function StageModal({
     defaultValues: {
       stage_id: "",
       stage_name: "",
-      stage_description: "",
+      // stage_description: "",
       display_order: 1,
       stage_run_config: {},
     },
@@ -101,7 +101,7 @@ export default function StageModal({
       reset({
         stage_id: definition.stage_id || "",
         stage_name: definition.stage_name || "",
-        stage_description: definition.stage_description,
+        // stage_description: definition?.stage_description,
         stage_run_config: definition.stage_run_config || {},
         display_order: 1,
       });
@@ -110,7 +110,7 @@ export default function StageModal({
       reset({
         stage_id: "",
         stage_name: "",
-        stage_description: "",
+        // stage_description: "",
         stage_run_config: {},
         display_order: 1,
       });
@@ -130,7 +130,7 @@ export default function StageModal({
       const formData: PipelineStageDefinitionForm = {
         stage_id: data.stage_id,
         stage_name: data.stage_name,
-        stage_description: data.stage_description,
+        // stage_description: data.stage_description,
         stage_run_config: data.stage_run_config,
         display_order: data.display_order,
       };
@@ -143,7 +143,7 @@ export default function StageModal({
         reset({
           stage_id: "",
           stage_name: "",
-          stage_description: "",
+          // stage_description: "",
           display_order: 1,
           stage_run_config: {},
         });
@@ -189,7 +189,7 @@ export default function StageModal({
       reset({
         stage_id: "",
         stage_name: "",
-        stage_description: "",
+        // stage_description: "",
         display_order: 1,
         stage_run_config: {},
       });
@@ -297,7 +297,7 @@ export default function StageModal({
                   />
                 </div>
 
-                <div className="col-span-2">
+                {/* <div className="col-span-2">
                   <TextField
                     label="Stage Description"
                     fullWidth
@@ -312,7 +312,7 @@ export default function StageModal({
                       register("stage_description").onChange(e);
                     }}
                   />
-                </div>
+                </div> */}
               </div>
             </MainCard>
           </form>

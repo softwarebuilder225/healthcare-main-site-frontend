@@ -48,7 +48,7 @@ export function ParameterConfigurator({
 
   const handleAddParameter = () => {
     setEditingParameter({
-      id: null,
+      id: undefined,
       name: "",
       param_type: "text",
       default: "",
