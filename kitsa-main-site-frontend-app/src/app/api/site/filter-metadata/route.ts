@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 
+// Force this route to be dynamic
+export const dynamic = 'force-dynamic';
+
 export async function GET(request: Request) {
   try {
     // Parse the request URL to extract query parameters

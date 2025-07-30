@@ -555,9 +555,12 @@ export default function SiteFinderLayout({
           map={mapRef.current}
           layers={DEFAULT_LAYERS}
           selectedCondition={filterState.condition}
+          onConditionChange={(value) => updateFilterState({ condition: value })}
           selectedSponsor={filterState.sponsor}
+          onSponsorChange={(value) => updateFilterState({ sponsor: value })}
           selectedFacilityName={filterState.facilityName}
           selectedNctID={filterState.nctID}
+          onNctIDChange={(value) => updateFilterState({ nctID: value })}
           selectedLocationValue={filterState.locationValue}
           selectedLayer={selectedLayer}
           onToggleLayer={handleToggleLayer}

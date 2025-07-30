@@ -84,6 +84,34 @@ const Mapbox = ({
     }
   }, [onLoadingStateChange]);
 
+  const getLayerStatus = (map: mapboxgl.Map) => {
+    const source = map.getSource("base_layer");
+    const layer = map.getLayer("base_layer");
+
+    if (!source || !layer) {
+      return {
+        exists: false,
+        loaded: false,
+        hasFeatures: false,
+        visibleFeatures: 0
+      };
+    }
+
+    const isLoaded = map.isSourceLoaded("base_layer");
+    const renderedFeatures = map.queryRenderedFeatures({
+      layers: ["base_layer"]
+    });
+
+    return {
+      exists: true,
+      loaded: isLoaded,
+      hasFeatures: renderedFeatures.length > 0,
+      visibleFeatures: renderedFeatures.length,
+      source: source,
+      layer: layer
+    };
+  };
+
   // Main function for loading facility data
   const loadFacilityData = useCallback(
     async (
@@ -148,9 +176,8 @@ const Mapbox = ({
 
       // Add query parameters to endpoint
       if (queryParams.length > 0) {
-        tileEndpoint = `${tileEndpoint}${
-          tileEndpoint.includes("?") ? "&" : "?"
-        }${queryParams.join("&")}`;
+        tileEndpoint = `${tileEndpoint}${tileEndpoint.includes("?") ? "&" : "?"
+          }${queryParams.join("&")}`;
       }
 
       // Only reload if different URL or forced refresh
@@ -162,8 +189,6 @@ const Mapbox = ({
         return;
       }
 
-      console.log(`Loading facility data: ${tileEndpoint}`);
-
       // Set loading state
       const loadingType =
         (loadingSource as "initial" | "search" | "filter" | "area") ||
@@ -171,8 +196,8 @@ const Mapbox = ({
       const message = searchQuery
         ? `Searching for "${searchQuery}"...`
         : loadingSource === "area"
-        ? "Searching this map area..."
-        : "Loading site data...";
+          ? "Searching this map area..."
+          : "Loading site data...";
 
       onLoadingStateChange(true, loadingType, message);
       mapStateRef.current.lastLoadTime = Date.now();
@@ -183,24 +208,11 @@ const Mapbox = ({
           throw new Error("Map reference lost during facility data loading");
         }
 
-        // Remove previous source and layers
-        if ((mapRef.current as mapboxgl.Map).getSource("base_layer")) {
-          ["base_layer", "base_layer-outline"].forEach((layerId) => {
-            if (
-              mapRef.current &&
-              (mapRef.current as mapboxgl.Map).getLayer(layerId)
-            ) {
-              (mapRef.current as mapboxgl.Map).removeLayer(layerId);
-            }
-          });
-          (mapRef.current as mapboxgl.Map).removeSource("base_layer");
-        }
-
         // Store the current tile URL
         mapStateRef.current.currentTileUrl = tileEndpoint;
 
         // Add the facility data layer
-        initBaseLayer(
+        await initBaseLayer(
           mapRef,
           router,
           selectedFeatureRef,
@@ -229,7 +241,17 @@ const Mapbox = ({
         }
         loadingTimeoutRef.current = setTimeout(() => {
           clearLoadingState();
-        }, 10000);
+
+          const status = getLayerStatus(mapRef.current as mapboxgl.Map);
+          console.log("Layer status:", status);
+          if (status.exists && status.loaded && status.hasFeatures) {
+            if (status.visibleFeatures === 0) {
+              onLoadingStateChange(false, loadingType, "No Results found");
+            }
+          } else if (status.exists && status.loaded && !status.hasFeatures) {
+            onLoadingStateChange(false, loadingType, "No Results found");
+          }
+        }, 3000);
       } catch (error) {
         console.error("Error in loadFacilityData:", error);
         mapStateRef.current.facilityDataLoaded = true;
@@ -264,8 +286,6 @@ const Mapbox = ({
   // Initialize map
   useEffect(() => {
     if (!mapRef.current) {
-      console.log("Initializing map, isMobile:", isMobile);
-
       onLoadingStateChange(true, "initial", "Initializing map...");
       mapStateRef.current.lastLoadTime = Date.now();
 
@@ -578,8 +598,7 @@ const Mapbox = ({
       />
 
       {/* Search this area button */}
-      {(showSearchAreaButton ||
-        (loadingState.isLoading && loadingState.type === "area")) && (
+      {(showSearchAreaButton || loadingState.type === "area") ? (
         <button
           onClick={loadingState.isLoading ? undefined : handleSearchArea}
           disabled={loadingState.isLoading}
@@ -598,6 +617,34 @@ const Mapbox = ({
               : "Search this area"}
           </span>
         </button>
+      ) : (
+        <>
+          {loadingState.isLoading ? (
+            <div
+              className="absolute top-6 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
+            px-4 py-2 rounded-full shadow-lg z-10 flex items-center space-x-2
+            transition-all duration-400 ease-in-out opacity-100 scale-100"
+            >
+              <LoaderCircle className="animate-spin h-4 w-4 text-blue-500" />
+              <span className="text-sm font-medium">
+                Loading...
+              </span>
+            </div>
+          ) : loadingState.message === "No Results found" ? (
+            <div
+              className="absolute top-6 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
+              px-4 py-2 rounded-full shadow-lg z-10 flex items-center space-x-2
+              transition-all duration-400 ease-in-out opacity-100 scale-100"
+            >
+              <span className="text-sm font-medium">
+                {loadingState.message}
+              </span>
+            </div>
+          ) : (
+            <div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
