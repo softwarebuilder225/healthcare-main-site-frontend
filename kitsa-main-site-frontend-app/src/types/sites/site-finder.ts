@@ -268,6 +268,8 @@ export interface FilterMenuProps {
   availableSponsors?: string[];
   isMapView?: boolean;
   isListView?: boolean;
+  onReset?: () => void;
+  onApply?: () => void;
 }
 
 /****
