@@ -36,7 +36,7 @@ const claimSitesDashboardSchema = Yup.object().shape({
 export const claimSitesAdd = async (data: any) => {
   try {
     await claimSitesAddSchema.validate(data);
-    const response = await apiClient.post("/claim-site/add", data);
+    const response = await apiClient.post("/manage/claim-site/add", data);
     const responseData = response.data;
 
     if (responseData?.status === "error") {
@@ -56,10 +56,10 @@ export const claimSitesAdd = async (data: any) => {
 export const claimSitesUpdate = async (data: any) => {
   try {
     await claimSitesUpdateSchema.validate(data);
-    const { claim_site_id, ...updateData } = data;
+    const { claim_site_id } = data;
     const response = await apiClient.put(
-      `/claim-site/update/${claim_site_id}`,
-      updateData
+      `/manage/claim-site/update/${claim_site_id}`,
+      data
     );
 
     const responseData = response.data;
@@ -83,7 +83,7 @@ export const claimSitesDelete = async (data: any) => {
     await claimSitesDeleteSchema.validate(data);
     const { claim_site_id } = data;
     const response = await apiClient.delete(
-      `/claim-site/delete/${claim_site_id}`
+      `/manage/claim-site/delete/${claim_site_id}`
     );
 
     const responseData = response.data;
@@ -106,7 +106,7 @@ export const claimSitesDashboard = async (data: any) => {
   try {
     await claimSitesDashboardSchema.validate(data);
     const { ...queryParams } = data;
-    const response = await apiClient.get(`/claim-site/list`, {
+    const response = await apiClient.get(`/manage/claim-site/list`, {
       params: {
         ...queryParams,
         sort_by: queryParams.sort_by || "name",

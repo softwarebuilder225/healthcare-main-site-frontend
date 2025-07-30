@@ -1,6 +1,9 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
-import { GetSiteDetailsData } from "@/types/sites/details";
+import {
+  GetSiteDetailsData,
+  GetSiteSimplifiedDetailsData,
+} from "@/types/sites/details";
 
 // GET Site Details - Retrieve site details with pagination and sorting
 const GetSiteDetailsSchema = Yup.object().shape({
@@ -11,6 +14,10 @@ const GetSiteDetailsSchema = Yup.object().shape({
     .oneOf(["start_date", "completion_date", "phase", "overall_status"])
     .optional(),
   trials_sort_dir: Yup.string().oneOf(["asc", "desc"]).optional(),
+});
+
+const GetSiteSimplifiedDetailsSchema = Yup.object().shape({
+  profile_id: Yup.string().required("Profile ID is required"),
 });
 
 export const getSiteDetails = async (data: GetSiteDetailsData) => {
@@ -25,8 +32,6 @@ export const getSiteDetails = async (data: GetSiteDetailsData) => {
       trials_sort_by: data.trials_sort_by ?? "start_date",
       trials_sort_dir: data.trials_sort_dir ?? "desc",
     };
-
-    console.log(`Fetching site details for Profile ID: ${data.profile_id}`);
 
     const response = await apiClient.get("/site/detail", {
       params,
@@ -43,6 +48,39 @@ export const getSiteDetails = async (data: GetSiteDetailsData) => {
     } else {
       throw new Error(
         "An unexpected error occurred while fetching site details"
+      );
+    }
+  }
+};
+
+export const getSiteSimplifiedDetails = async (
+  data: GetSiteSimplifiedDetailsData
+): Promise<any> => {
+  try {
+    await GetSiteSimplifiedDetailsSchema.validate(data);
+
+    // Build query parameters exactly as the backend expects them
+    const params: Record<string, string | number> = {
+      profile_id: data.profile_id,
+    };
+
+    const response = await apiClient.get("/site/simplified_detail", {
+      params,
+    });
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(
+        response.data.message || "Failed to fetch site simplified details"
+      );
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching site simplified details"
       );
     }
   }

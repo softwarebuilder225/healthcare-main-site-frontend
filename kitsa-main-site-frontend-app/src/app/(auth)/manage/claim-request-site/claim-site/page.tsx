@@ -1,26 +1,20 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { portalGeneralFilterValues } from "@/app/api/common";
 import {
   claimSitesDashboard,
   claimSitesDelete,
   claimSitesUpdate,
 } from "@/app/api/kitsa-admin/claim-request-site/claim-site";
-import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
 
 export default function KitsaAdminClaimSitePage() {
-  const router = useRouter();
   const FILTERS_STORAGE_KEY = "claim-site-table-filters";
 
   const defaultFilters: FilterField[] = [
@@ -93,7 +87,7 @@ export default function KitsaAdminClaimSitePage() {
           row={row}
           api={claimSitesUpdate}
           buildPayload={(row, status) => ({
-            claim_site_id: row.claim_site_id,
+            claim_site_id: row.id,
             status,
           })}
           availableStatus={availableStatus}
@@ -110,8 +104,7 @@ export default function KitsaAdminClaimSitePage() {
           row={row}
           api={claimSitesUpdate}
           buildPayload={(row: any, tags: any) => ({
-            org_id: row.org_id,
-            claim_site_id: row.claim_site_id,
+            claim_site_id: row.id,
             tags: tags,
           })}
           tagOptions={[]}
@@ -119,6 +112,7 @@ export default function KitsaAdminClaimSitePage() {
           volunteerListNames={row.tags}
         />
       ),
+      width: "300px",
     },
     {
       label: "Notes",
@@ -130,14 +124,13 @@ export default function KitsaAdminClaimSitePage() {
           value={value}
           api={claimSitesUpdate}
           buildPayload={(row, notes) => ({
-            claim_site_id: row.claim_site_id,
-            notes,
-            ...(row.org_id ? { org_id: row.org_id } : {}),
+            claim_site_id: row.id,
+            notes: notes,
           })}
         />
       ),
       sortable: true,
-      width: "500px",
+      width: "300px",
     },
   ];
   const [loading, setLoading] = useState(false);
@@ -156,7 +149,6 @@ export default function KitsaAdminClaimSitePage() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        // await Promise.all([fetchFilterValues(), fetchClaimSites(false)]);
         await Promise.all([fetchClaimSites(false)]);
       } catch (error) {
         console.log("Error initializing data: " + error);
@@ -182,35 +174,6 @@ export default function KitsaAdminClaimSitePage() {
     fetchData();
   }, [pagination.page, pagination.pageSize]);
 
-  // const fetchFilterValues = async () => {
-  //   try {
-  //     const responseData = await portalGeneralFilterValues({
-  //       module: "claim_site_dashboard",
-  //     });
-
-  //     setFilters((prev) =>
-  //       prev.map((f) => {
-  //         switch (f.key) {
-  //           case "status":
-  //             return {
-  //               ...f,
-  //               options: convertStatusFilterOptions(responseData?.status || []),
-  //             };
-  //           case "tags":
-  //             return {
-  //               ...f,
-  //               options: convertSingleOptions(responseData?.tags || []),
-  //             };
-  //           default:
-  //             return f;
-  //         }
-  //       })
-  //     );
-  //   } catch (err: any) {
-  //     showErrorToast(err?.message || "Failed to fetch filter values");
-  //   }
-  // };
-
   const fetchClaimSites = async (isReset: boolean) => {
     try {
       const payload = isReset
@@ -229,6 +192,9 @@ export default function KitsaAdminClaimSitePage() {
                 .filter((f) => f.key === "tags")
                 .map((f) => f.value)[0]
                 ?.map((v: any) => v.value) || [],
+            name:
+              filters.filter((f) => f.key === "name").map((f) => f.value)[0] ||
+              "",
           };
 
       const responseData = await claimSitesDashboard({
@@ -288,11 +254,6 @@ export default function KitsaAdminClaimSitePage() {
       )
     );
   };
-
-  const breadcrumbLinks = [
-    { title: "My Protocols", to: "/my-protocols" },
-    { title: "Dashboard" },
-  ];
 
   return (
     <div className="flex-1 min-h-0">

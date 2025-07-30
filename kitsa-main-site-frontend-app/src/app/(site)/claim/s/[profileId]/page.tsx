@@ -1,0 +1,382 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter, useParams } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as Yup from "yup";
+import CustomButton from "@/components/SharedComponent/CustomButton";
+import TextField from "@/components/SharedComponent/CustomTextField";
+import { claimSitesAdd } from "@/app/api/kitsa-admin/claim-request-site/claim-site";
+import { getSiteSimplifiedDetails } from "@/app/api/site/detail";
+import Spin from "@/components/ui/Spin";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+
+// Email validation function
+const validateEmail = (email: string): boolean => {
+  if (!email.trim()) return false;
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  return emailRegex.test(email) && email.length <= 254;
+};
+
+// Simple CAPTCHA generation
+const generateCaptcha = () => {
+  const num1 = Math.floor(Math.random() * 9) + 1;
+  const num2 = Math.floor(Math.random() * 9) + 1;
+  return {
+    question: `${num1} + ${num2} = ?`,
+    answer: num1 + num2,
+  };
+};
+
+// Validation schema
+const claimSiteSchema = Yup.object({
+  name: Yup.string()
+    .required("Name is required")
+    .min(2, "Name must be at least 2 characters")
+    .trim(),
+  contact_email: Yup.string()
+    .required("Email address is required")
+    .test("email-format", "Must be a valid email address", function (value) {
+      if (!value) return false;
+      return validateEmail(value);
+    })
+    .trim(),
+  contact_phone: Yup.string().default("").trim(),
+  role: Yup.string().default("").trim(),
+  comment: Yup.string()
+    .required("Comment is required")
+    .min(30, "Comment must be at least 30 characters")
+    .max(500, "Comment must not exceed 500 characters")
+    .trim(),
+  captcha: Yup.string()
+    .required("Please solve the CAPTCHA")
+    .test("captcha-validation", "Incorrect answer", function (value) {
+      return value === this.options.context?.captchaAnswer?.toString();
+    }),
+});
+
+// Define the form type to match our needs
+type ClaimSiteFormValues = {
+  name: string;
+  contact_email: string;
+  contact_phone: string;
+  role: string;
+  comment: string;
+  captcha: string;
+};
+
+const ClaimSite = () => {
+  const { profileId } = useParams();
+  const router = useRouter();
+  const [loaded, setLoaded] = useState(false);
+  const [isClaming, setIsClaming] = useState(false);
+  const [captchaData, setCaptchaData] = useState(generateCaptcha());
+
+  // react-hook-form setup
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+    watch,
+    setValue,
+    clearErrors,
+  } = useForm<ClaimSiteFormValues>({
+    resolver: yupResolver(claimSiteSchema),
+    defaultValues: {
+      name: "",
+      contact_email: "",
+      contact_phone: "",
+      role: "",
+      comment: "",
+      captcha: "",
+    },
+    mode: "onChange", // Validate on change for better UX
+    context: { captchaAnswer: captchaData.answer },
+  });
+
+  const [siteDetails, setSiteDetails] = useState<any>(null);
+
+  const fetchSiteSimplifiedDetails = async () => {
+    try {
+      const response = await getSiteSimplifiedDetails({
+        profile_id: profileId as string,
+      });
+      if (response.status !== "success") {
+        throw new Error(response?.message || "Failed to get site details");
+      }
+      setSiteDetails(response?.data);
+    } catch (error) {
+      console.error("Error fetching site details:", error);
+    }
+  };
+
+  // Refresh CAPTCHA
+  const refreshCaptcha = () => {
+    const newCaptcha = generateCaptcha();
+    setCaptchaData(newCaptcha);
+    setValue("captcha", "");
+    clearErrors("captcha");
+  };
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoaded(false);
+      await fetchSiteSimplifiedDetails();
+      setLoaded(true);
+    };
+
+    fetchData();
+  }, [profileId]);
+
+  const onSubmit = async (data: ClaimSiteFormValues) => {
+    // Validate CAPTCHA
+    if (data.captcha !== captchaData.answer.toString()) {
+      showErrorToast("Incorrect CAPTCHA answer. Please try again.");
+      refreshCaptcha();
+      return;
+    }
+
+    setIsClaming(true);
+
+    try {
+      const response = await claimSitesAdd({
+        site_id: siteDetails?.site_id,
+        name: data.name.trim(),
+        contact_email: data.contact_email.trim(),
+        contact_phone: data.contact_phone.trim() || "",
+        role: data.role?.trim() || "",
+        comment: data.comment.trim(),
+        tags: [],
+        notes: "",
+      });
+
+      showSuccessToast("Site Claim submitted");
+      router.push("/s");
+    } catch (error: any) {
+      showErrorToast(error?.message || "Error claiming site");
+    } finally {
+      setIsClaming(false);
+    }
+  };
+
+  if (!loaded) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <Spin size="large" />
+      </div>
+    );
+  }
+
+  if (!siteDetails) {
+    return (
+      <div className="flex flex-col items-center justify-center h-screen bg-gray-50">
+        <h2 className="text-xl font-medium mb-2 border-red-200 text-red-800">
+          Site Detail Not Found
+        </h2>
+      </div>
+    );
+  }
+
+  return (
+    <section className="relative pb-0 pt-4">
+      <div className="container mx-auto lg:max-w-screen-lg md:max-w-screen-md mt-0 sm:mt-4 mb-10 px-4">
+        <div className="flex justify-between items-center p-4">
+          <h2 className="text-md font-medium text-[#212121] dark:text-white mx-auto text-center px-20">
+            Please complete this form to claim your site and share additional
+            details. <br />A representative from Kitsa will contact you to
+            verify your claim and assist you in gaining access to manage your
+            Site profile.
+          </h2>
+        </div>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <div className="grid grid-cols-12 gap-5 rounded-lg p-4">
+            <div className="col-span-12 flex flex-col justify-center">
+              <div className="mb-4">
+                <h2 className="text-2xl font-bold text-[#212121] dark:text-white mx-auto">
+                  Site Details
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-[22px]">
+                <TextField
+                  label="Site Name"
+                  id="site_name"
+                  placeholder="Site Name"
+                  type="text"
+                  value={siteDetails?.locations?.[0]?.name}
+                  disabled
+                  required
+                />
+                <TextField
+                  label="Kitsa Profile URL"
+                  id="kitsa_profile_url"
+                  placeholder="Kitsa Profile URL"
+                  type="text"
+                  value={`${window.location.origin}/s/${profileId}`}
+                  disabled
+                  required
+                />
+              </div>
+              <div className="mb-6">
+                <TextField
+                  label="Address"
+                  id="address"
+                  placeholder="Address"
+                  type="text"
+                  value={
+                    siteDetails?.locations?.[0]?.address ||
+                    "" +
+                      " " +
+                      [
+                        siteDetails?.locations?.[0]?.city,
+                        siteDetails?.locations?.[0]?.state,
+                        siteDetails?.locations?.[0]?.zip,
+                      ]
+                        .filter(Boolean)
+                        .join(", ") +
+                      " " +
+                      siteDetails?.locations?.[0]?.country ||
+                    ""
+                  }
+                  disabled
+                  required
+                />
+              </div>
+
+              <div className="mb-4">
+                <h2 className="text-2xl font-bold text-[#212121] dark:text-white mx-auto">
+                  Contact Details
+                </h2>
+              </div>
+
+              {/* Name and Email - One line on desktop, separate on mobile */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-[22px]">
+                <TextField
+                  label="Name"
+                  id="name"
+                  placeholder="Name"
+                  required
+                  error={!!errors.name}
+                  helperText={errors.name?.message}
+                  {...register("name")}
+                  onChange={(e) => {
+                    register("name").onChange(e);
+                  }}
+                />
+                <TextField
+                  label="Contact Email"
+                  id="contact_email"
+                  placeholder="Contact Email"
+                  type="email"
+                  required
+                  error={!!errors.contact_email}
+                  helperText={errors.contact_email?.message}
+                  {...register("contact_email")}
+                  onChange={(e) => {
+                    register("contact_email").onChange(e);
+                  }}
+                />
+              </div>
+
+              {/* Contact Phone and Role - One line on desktop, separate on mobile */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-[22px]">
+                <TextField
+                  label="Contact Phone"
+                  id="contact_phone"
+                  placeholder="Contact Phone"
+                  error={!!errors.contact_phone}
+                  helperText={errors.contact_phone?.message}
+                  {...register("contact_phone")}
+                  onChange={(e) => {
+                    register("contact_phone").onChange(e);
+                  }}
+                />
+                <TextField
+                  label="Role"
+                  id="role"
+                  placeholder="Role"
+                  error={!!errors.role}
+                  helperText={errors.role?.message}
+                  {...register("role")}
+                  onChange={(e) => {
+                    register("role").onChange(e);
+                  }}
+                />
+              </div>
+
+              {/* Comment */}
+              <div className="mb-6">
+                <TextField
+                  label="Comment"
+                  id="comment"
+                  placeholder="Please provide additional information about yourself that can help Kitsa validate your claim"
+                  rows={4}
+                  multiple
+                  required
+                  error={!!errors.comment}
+                  helperText={errors.comment?.message}
+                  {...register("comment")}
+                  onChange={(e) => {
+                    register("comment").onChange(e);
+                  }}
+                />
+              </div>
+
+              {/* Simple CAPTCHA */}
+              <div className="mb-6">
+                <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border">
+                  <div className="flex items-center justify-between mb-3">
+                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Security Verification
+                    </label>
+                    <button
+                      type="button"
+                      onClick={refreshCaptcha}
+                      className="text-blue-600 hover:text-blue-800 text-sm"
+                    >
+                      ↻ New
+                    </button>
+                  </div>
+
+                  <div className="bg-white dark:bg-gray-700 p-3 rounded border mb-3">
+                    <span className="text-lg font-mono font-bold text-gray-800 dark:text-gray-200">
+                      {captchaData.question}
+                    </span>
+                  </div>
+
+                  <TextField
+                    label="Answer"
+                    id="captcha"
+                    placeholder="Enter answer"
+                    type="number"
+                    required
+                    error={!!errors.captcha}
+                    helperText={errors.captcha?.message}
+                    {...register("captcha")}
+                    onChange={(e) => {
+                      register("captcha").onChange(e);
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Submit Button */}
+              <div className="flex justify-end">
+                <CustomButton
+                  name="Send"
+                  loading={isClaming}
+                  type="submit"
+                  onClick={() => {}}
+                />
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+  );
+};
+
+export default ClaimSite;

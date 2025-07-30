@@ -7,6 +7,7 @@ import React, {
   useCallback,
   useMemo,
 } from "react";
+import { useRouter } from "next/navigation";
 import { ModalState } from "@/types/sites/site-finder";
 import HeaderLink from "@/components/Layout/Header/Navigation/HeaderLink";
 import ChipItems from "@/components/SharedComponent/ChipItems";
@@ -16,6 +17,7 @@ import { SiteCardDetailModalProps } from "@/types/sites/details";
 import { HeaderItem } from "@/types/header-menu";
 import { Icon } from "@iconify/react";
 import { updateSavedSite } from "@/app/api/user/saved-sites";
+import Button from "@/components/ui/Button";
 import Card from "@/components/ui/site-finder/Card";
 import StatisticsCard from "@/components/ui/site-finder/StatisticsCard";
 import StatusBadge from "@/components/ui/site-finder/Badge";
@@ -483,6 +485,8 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   facilityId,
   facilityName,
 }) => {
+  const router = useRouter();
+
   const { state, updateState, resetState } = createModalStateManager();
   const { message, messageType, showSuccess, showError, clearMessage } =
     createMessageManager();
@@ -756,6 +760,13 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
 
                 <div className="flex-none min-w-32">
                   <div className="flex justify-end">
+                    <Button
+                      variant="quaternary"
+                      title="Claim this site"
+                      onClick={() => {
+                        router.push(`/claim/s/${facilityId}`);
+                      }}
+                    />
                     <button
                       onClick={toggleFavorite}
                       className="flex items-center gap-1 px-2.5 py-1.5 text-sm bg-transparent border-none cursor-pointer transition-all duration-200"

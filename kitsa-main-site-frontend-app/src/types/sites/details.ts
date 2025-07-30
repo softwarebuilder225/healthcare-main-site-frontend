@@ -17,6 +17,10 @@ export interface GetSiteDetailsData {
   trials_sort_dir?: "asc" | "desc";
 }
 
+export interface GetSiteSimplifiedDetailsData {
+  profile_id: string;
+}
+
 export interface SiteDetailResponse {
   site_id: number;
   profile_id: string;

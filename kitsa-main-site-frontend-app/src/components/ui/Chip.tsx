@@ -17,6 +17,8 @@ const statusStyles: Record<string, string> = {
   in_review: "bg-yellow-100 text-yellow-900",
   approved: "bg-green-100 text-green-800",
   finalized: "bg-green-100 text-green-800",
+  new_request: "bg-gray-400 text-white",
+  rejected: "bg-red-100 text-red-800",
 };
 
 const borderColors: Record<string, string> = {

@@ -38,7 +38,7 @@ export interface TouchedFields {
  * Get in touch form data interface
  * This interface defines the structure of the data submitted through the "Get in Touch" form.
  * It includes fields for the user's name, company name, email, role, and message.
-***/
+ ***/
 
 export interface GetinTouchFormData {
   name: string;
