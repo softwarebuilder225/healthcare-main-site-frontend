@@ -73,6 +73,7 @@ export interface SignUpFormErrors {
 export interface VerifyEmailData {
   email: string;
   token: string;
+  password?: string;
 }
 
 export interface VerifyEmailResponse {

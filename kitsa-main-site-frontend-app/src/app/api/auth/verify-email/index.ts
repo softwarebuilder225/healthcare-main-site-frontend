@@ -15,11 +15,16 @@ const VerifyEmailSchema = Yup.object().shape({
 export const verifyEmail = async (data: VerifyEmailData): Promise<VerifyEmailResponse> => {
   try {
     await VerifyEmailSchema.validate(data);
-
-    const response = await apiClient.post("/auth/verify-email", {
+    let payload: { email: string; token: string; password?: string } = {
       email: data.email,
       token: data.token,
-    });
+    };
+
+    if (data.password) {
+      payload = { ...payload, password: data.password };
+    }
+
+    const response = await apiClient.post("/auth/verify-email", payload);
 
     if (response.status === 200) {
       return {
