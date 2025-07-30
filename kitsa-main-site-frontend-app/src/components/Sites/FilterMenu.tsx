@@ -182,6 +182,7 @@ const FilterMenu = ({
   const pathname = usePathname();
   const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
   const [isLayerLoading, setIsLayerLoading] = useState(false);
+  const [showSiteRegisterModal, setShowSiteRegisterModal] = useState(false);
 
   // References for click-outside detection
   const filterDropdownRef = useRef<HTMLDivElement>(null);
@@ -556,6 +557,33 @@ const FilterMenu = ({
                 </button>
               </div>
             )}
+
+            <div className="relative">
+              <button
+                onClick={() => setShowSiteRegisterModal(true)}
+                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors`}
+                style={{
+                  height: "40px",
+                  paddingLeft: "12px",
+                  paddingRight: "12px",
+                  border: `1px solid ${selectedLayer ? "#4B679F" : "#DDDDDD"}`,
+                  gap: "8px",
+                }}
+                id="register-site"
+                name="registerSite"
+              >
+                <span
+                  className="text-xs md:text-sm font-normal text-[#4B679F]"
+                  style={{
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                  }}
+                >
+                  Register Site
+                </span>
+              </button>
+            </div>
 
             {/* Map Layers Dropdown */}
             {isMapView && (
