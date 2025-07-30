@@ -768,7 +768,7 @@ declare global {
 }
 
 // Main initialization function
-const initBaseLayer = (
+const initBaseLayer = async (
   map: MutableRefObject<mapboxgl.Map | null>,
   _router: AppRouterInstance,
   selectedFeatureRef: MutableRefObject<Feature | null>,
@@ -778,7 +778,7 @@ const initBaseLayer = (
   userId?: string | number,
   authToken?: string | null,
   forceRefresh: boolean = false
-): void => {
+): Promise<void> => {
   if (!map.current) return;
 
   window._router = _router;

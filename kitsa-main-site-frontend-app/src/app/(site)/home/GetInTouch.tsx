@@ -250,7 +250,7 @@ const GetInTouch = () => {
       // Success case
       setMessage(
         response.message ||
-          "Thank you for your message! We'll get back to you soon."
+        "Thank you for your message! We'll get back to you soon."
       );
       setMessageType("success");
 
@@ -363,7 +363,7 @@ const GetInTouch = () => {
                 {/* Email */}
                 <div className="flex items-center sm:flex-row mb-4">
                   <div
-                    className="flex-shrink-0 mr-2"
+                    className="relative flex-shrink-0 mr-2"
                     style={{
                       width: "20px",
                       height: "20px",
@@ -372,9 +372,9 @@ const GetInTouch = () => {
                   >
                     <Image
                       src="/images/Landing/sms.svg"
-                      alt="Call"
-                      width={20}
-                      height={20}
+                      alt="Email"
+                      fill
+                      className="object-contain"
                     />
                   </div>
                   <div>
@@ -390,7 +390,7 @@ const GetInTouch = () => {
                 {/* Phone */}
                 <div className="flex items-center sm:flex-row">
                   <div
-                    className="flex-shrink-0 mr-2"
+                    className="relative flex-shrink-0 mr-2"
                     style={{
                       width: "20px",
                       height: "20px",
@@ -400,8 +400,8 @@ const GetInTouch = () => {
                     <Image
                       src="/images/Landing/call-calling.svg"
                       alt="Call"
-                      width={20}
-                      height={20}
+                      fill
+                      className="object-contain"
                     />
                   </div>
 
@@ -531,7 +531,7 @@ const GetInTouch = () => {
               <div className="mt-4 flex justify-start sm:justify-start md:justify-start lg:justify-start">
                 <CustomButton
                   name="Send"
-                  onClick={() => {}} // The button will use type="submit" so we don't need onClick handler
+                  onClick={() => { }} // The button will use type="submit" so we don't need onClick handler
                   loading={loading}
                   type="submit"
                 />
@@ -544,7 +544,7 @@ const GetInTouch = () => {
             {/* Email for small screens */}
             <div className="flex items-center">
               <div
-                className="flex-shrink-0 mr-2"
+                className="relative flex-shrink-0 mr-2"
                 style={{
                   width: "20px",
                   height: "20px",
@@ -553,9 +553,9 @@ const GetInTouch = () => {
               >
                 <Image
                   src="/images/Landing/sms.svg"
-                  alt="Call"
-                  width={20}
-                  height={20}
+                  alt="Email"
+                  fill
+                  className="object-contain"
                 />
               </div>
               <a
@@ -569,7 +569,7 @@ const GetInTouch = () => {
             {/* Phone for small screens */}
             <div className="flex items-center">
               <div
-                className="flex-shrink-0 mr-2"
+                className="relative flex-shrink-0 mr-2"
                 style={{
                   width: "20px",
                   height: "20px",
@@ -579,8 +579,8 @@ const GetInTouch = () => {
                 <Image
                   src="/images/Landing/call-calling.svg"
                   alt="Call"
-                  width={20}
-                  height={20}
+                  fill
+                  className="object-contain"
                 />
               </div>
 
