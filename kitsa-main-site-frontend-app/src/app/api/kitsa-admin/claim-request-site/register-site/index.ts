@@ -16,7 +16,7 @@ const filterSiteRegisterRequestsSchema = Yup.object().shape({
 export const filterSiteRegisterRequests = async (data: any) => {
   try {
     await filterSiteRegisterRequestsSchema.validate(data);
-    const response = await apiClient.get("/manage/sites/registers", data);
+    const response = await apiClient.get("/manage/register-site/list", data);
     const responseData = response.data;
 
     if (responseData?.status === "error") {

@@ -199,10 +199,10 @@ export default function KitsaAdminRegisterSitePage() {
           ...payload,
         });
 
-        setData(responseData?.requests || []);
+        setData(responseData?.items || []);
         setPagination((p) => ({
           ...p,
-          total: responseData?.pagination?.total_count || 0,
+          total: responseData?.pagination?.total_items || 0,
         }));
       } catch (err: any) {
         console.log(err?.message || "Failed to fetch claim sites");
