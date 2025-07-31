@@ -176,6 +176,8 @@ const FilterMenu = ({
   setOpenFilterSidebar,
   isMapView,
   isListView,
+  onReset,
+  onApply
 }: FilterMenuProps) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -580,29 +582,24 @@ const FilterMenu = ({
                 {dropdownPanel}
               </div>
             )}
-          </div>
-
-          {/* Right side - Search Bar and Map/List Toggle */}
-          <div className="flex items-center gap-2">
-            {/* Search Bar */}
             <input
               id="condition-input"
               name="condition"
               type="text"
-              placeholder="Enter condition (e.g., Breast Cancer, Diabetes)"
+              placeholder="Enter condition"
               value={selectedCondition}
               onChange={(e) => onConditionChange?.(e.target.value)}
-              className="hidden md:block px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-32 md:w-30 lg:w-48 xl:w-56 min-w-[100px]"
+              className="hidden md:block px-3 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
             />
 
             <input
               id="sponsor-input"
               name="sponsor"
               type="text"
-              placeholder="Enter sponsor name (e.g., Pfizer, Moderna)"
+              placeholder="Enter sponsor name"
               value={selectedSponsor}
               onChange={(e) => onSponsorChange?.(e.target.value)}
-              className="hidden md:block px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-32 md:w-30 lg:w-48 xl:w-56 min-w-[100px]"
+              className="hidden md:block px-3 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
             />
 
             <input
@@ -612,9 +609,37 @@ const FilterMenu = ({
               placeholder="Enter NCT ID"
               value={selectedNctID}
               onChange={(e) => onNctIDChange?.(e.target.value)}
-              className="hidden md:block px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-32 md:w-30 lg:w-48 xl:w-56 min-w-[100px]"
+              className="hidden md:block px-3 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-42 min-w-[100px]"
             />
 
+            <button
+              onClick={isFiltersLoading ? undefined : onApply}
+              disabled={isFiltersLoading}
+              className={`h-10 py-3 px-2 rounded-full text-blue-600 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${isFiltersLoading ? "cursor-wait" : ""}`}
+              style={{
+                letterSpacing: 0,
+              }}
+              type="button"
+            >
+              {isFiltersLoading ? "Applying..." : "Apply"}
+            </button>
+
+            <button
+              onClick={() => {
+                onReset?.();
+              }}
+              className="h-10 py-3 px-2 rounded-full text-gray-700 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-gray-900 hover:font-semibold focus:outline-none"
+              style={{
+                letterSpacing: 0,
+              }}
+              type="button"
+            >
+              Reset
+            </button>
+          </div>
+
+          {/* Right side - Search Bar and Map/List Toggle */}
+          <div className="flex items-center gap-2">
             {/* Map/List Toggle */}
             <div
               className="flex bg-white rounded-full overflow-hidden z-20"

@@ -575,6 +575,8 @@ export default function SiteFinderLayout({
           setOpenFilterSidebar={setOpenFilterSidebar}
           isMapView={true}
           isListView={false}
+          onReset={handleResetFilters}
+          onApply={handleApplyFilters}
         />
       </div>
 
