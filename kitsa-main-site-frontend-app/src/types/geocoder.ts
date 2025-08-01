@@ -101,4 +101,5 @@ export interface GeocoderSearchboxProps {
     | "postcode"
   >;
   country?: string | null;
+  closeOnSelect?: boolean;
 }

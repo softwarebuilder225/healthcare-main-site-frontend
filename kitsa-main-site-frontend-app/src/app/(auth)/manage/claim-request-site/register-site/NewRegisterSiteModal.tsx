@@ -341,6 +341,7 @@ export default function NewSiteRegistrationModal({
                     zIndex: 10,
                   }}
                   onSelect={handleGeocoderSelect}
+                  closeOnSelect={true}
                 />
               </div>
 

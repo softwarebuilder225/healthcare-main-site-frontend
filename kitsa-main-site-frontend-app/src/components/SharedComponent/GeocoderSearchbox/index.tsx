@@ -22,6 +22,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
   limit = 5,
   types = ["place", "locality", "neighborhood", "postcode"],
   country = null,
+  closeOnSelect = false,
 }) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -161,17 +162,21 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
         router.push(`/s`);
         return;
       } else {
-        window.dispatchEvent(
-          new CustomEvent("set-map-location", {
-            detail: {
-              lng: parseFloat(lng.toString()),
-              lat: parseFloat(lat.toString()),
-              zoom: 8,
-            },
-          })
-        );
+        // window.dispatchEvent(
+        //   new CustomEvent("set-map-location", {
+        //     detail: {
+        //       lng: parseFloat(lng.toString()),
+        //       lat: parseFloat(lat.toString()),
+        //       zoom: 8,
+        //     },
+        //   })
+        // );
         onSelect?.(result);
       }
+    }
+
+    if (closeOnSelect) {
+      setIsOpen(false);
     }
   };
 
