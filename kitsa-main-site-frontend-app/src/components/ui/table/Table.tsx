@@ -36,6 +36,7 @@ type Column<T> = {
     onEdit: (val: any) => void
   ) => React.ReactNode;
   width?: string;
+  hidden?: boolean;
 };
 
 type Pagination = {
@@ -505,10 +506,12 @@ export default function Table<T extends object>({
   // Helper to get the full visibility map
   function getFullVisibilityMap(base: Record<string, boolean> = {}) {
     const map: Record<string, boolean> = {};
-    columns.forEach((col) => {
-      const key = String(col.accessor);
-      map[key] = base.hasOwnProperty(key) ? base[key] : true;
-    });
+    columns
+      .filter((col) => !col?.hidden)
+      .forEach((col) => {
+        const key = String(col.accessor);
+        map[key] = base.hasOwnProperty(key) ? base[key] : true;
+      });
     return map;
   }
 
@@ -546,8 +549,10 @@ export default function Table<T extends object>({
   // Column visibility
   const visibleColumns = useMemo(
     () =>
-      columns.filter(
-        (col) => columnVisibility?.[String(col.accessor)] !== false
+      columns.filter((col) =>
+        columnVisibility?.[String(col.accessor)] !== undefined
+          ? columnVisibility?.[String(col.accessor)]
+          : !col.hidden
       ),
     [columns, columnVisibility]
   );
@@ -760,7 +765,7 @@ export default function Table<T extends object>({
                   columns.forEach((col) => {
                     const key = String(col.accessor);
                     if (!(key in newVisibility)) {
-                      newVisibility[key] = true;
+                      newVisibility[key] = visible;
                     }
                   });
                   return newVisibility;

@@ -15,6 +15,7 @@ type Column<T> = {
     onEdit: (val: any) => void
   ) => React.ReactNode;
   width?: string | number;
+  hidden?: boolean;
 };
 
 type ColumnVisibilityProps<T> = {
@@ -63,7 +64,11 @@ export default function ColumnVisibility<T extends object>({
                 className="flex items-center gap-2 cursor-pointer text-sm mr-6"
               >
                 <Checkbox
-                  checked={columnVisibility[col.accessor as string] !== false}
+                  checked={
+                    columnVisibility[col.accessor as string] !== undefined
+                      ? columnVisibility[col.accessor as string]
+                      : !col?.hidden
+                  }
                   onChange={(e) =>
                     onColumnVisibilityChange?.(
                       col.accessor as string,

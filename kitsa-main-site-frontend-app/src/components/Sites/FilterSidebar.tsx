@@ -152,7 +152,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               />
             </div>
 
-            <div className="mb-1">
+            {/* <div className="mb-1">
               <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
                 Location Filters
               </label>
@@ -215,7 +215,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 }
                 className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
               />
-            </div>
+            </div> */}
 
             {/* Action Buttons */}
             <div className="flex gap-4 mt-16">

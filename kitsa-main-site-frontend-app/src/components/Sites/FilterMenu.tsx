@@ -6,12 +6,14 @@ import { ChevronDown, Filter, LoaderCircle } from "lucide-react";
 import { createPortal } from "react-dom";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import Select from "react-select";
-import GeocoderSearchbox from "@/components/SharedComponent/GeocoderSearchbox";
 import {
   Layer,
   SelectOption,
   FilterMenuProps,
 } from "@/types/sites/site-finder";
+import NewSiteRegistrationModal from "@/app/(auth)/manage/claim-request-site/register-site/NewRegisterSiteModal";
+import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
+import { createSiteRegisterRequest } from "@/app/api/kitsa-admin/claim-request-site/register-site";
 
 // Constants moved outside component to prevent recreation
 const SELECT_STYLES = {
@@ -41,8 +43,8 @@ const SELECT_STYLES = {
     backgroundColor: state.isSelected
       ? "#EFF6FF"
       : state.isFocused
-      ? "#F9FAFB"
-      : "white",
+        ? "#F9FAFB"
+        : "white",
     color: state.isSelected ? "#1E40AF" : "#4B5563",
     "&:active": {
       backgroundColor: "#EFF6FF",
@@ -102,9 +104,8 @@ const LayerButton = ({
 }) => (
   <button
     onClick={() => onToggle(layer)}
-    className={`flex items-center w-full text-left transition-colors duration-200 ${
-      isLoading ? "opacity-60 cursor-wait" : ""
-    } ${isSelected ? "" : "hover:bg-gray-50"}`}
+    className={`flex items-center w-full text-left transition-colors duration-200 ${isLoading ? "opacity-60 cursor-wait" : ""
+      } ${isSelected ? "" : "hover:bg-gray-50"}`}
     disabled={isLoading}
     style={{
       height: "auto",
@@ -116,9 +117,8 @@ const LayerButton = ({
     <div className="flex items-start gap-2 w-full">
       <div className="flex items-center justify-center relative">
         <div
-          className={`flex items-center justify-center transition-colors ${
-            isSelected ? "border-blue-500 bg-white" : "border-gray-300"
-          }`}
+          className={`flex items-center justify-center transition-colors ${isSelected ? "border-blue-500 bg-white" : "border-gray-300"
+            }`}
           style={{
             width: "18px",
             height: "18px",
@@ -136,9 +136,8 @@ const LayerButton = ({
         </div>
       </div>
       <span
-        className={`text-xs md:text-sm font-normal leading-[18px] ${
-          isSelected ? "text-[#133882]" : "text-gray-700"
-        }`}
+        className={`text-xs md:text-sm font-normal leading-[18px] ${isSelected ? "text-[#133882]" : "text-gray-700"
+          }`}
       >
         {layer.name}
       </span>
@@ -164,9 +163,12 @@ const FilterMenu = ({
   selectedLayer,
   onToggleLayer,
   selectedCondition = "",
+  onConditionChange,
   selectedSponsor = "",
+  onSponsorChange,
   selectedFacilityName = "",
   selectedNctID = "",
+  onNctIDChange,
   selectedLocationValue = "",
   cancerTypes = [],
   selectedCancerType,
@@ -177,11 +179,15 @@ const FilterMenu = ({
   setOpenFilterSidebar,
   isMapView,
   isListView,
+  onReset,
+  onApply
 }: FilterMenuProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
   const [isLayerLoading, setIsLayerLoading] = useState(false);
+  const [showSiteRegisterModal, setShowSiteRegisterModal] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   // References for click-outside detection
   const filterDropdownRef = useRef<HTMLDivElement>(null);
@@ -311,8 +317,7 @@ const FilterMenu = ({
         }
       } catch (error) {
         console.warn(
-          `Error change cancer layer visibility: ${
-            error instanceof Error ? error.message : "Unknown error"
+          `Error change cancer layer visibility: ${error instanceof Error ? error.message : "Unknown error"
           }`
         );
       }
@@ -417,6 +422,22 @@ const FilterMenu = ({
     handleToggleView("list");
   }, [handleToggleView]);
 
+  const handleCreateSiteRegisterRequest = async (
+    data: RegisterSiteRequestForm
+  ) => {
+    setLoading(true);
+    try {
+      const responseData = await createSiteRegisterRequest(data);
+      if (responseData) {
+        setShowSiteRegisterModal(false);
+      }
+    } catch (err: any) {
+      console.error(err?.message || "Failed to create site register request");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Optimized click outside handler
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -457,9 +478,8 @@ const FilterMenu = ({
           {layers.map((layer, index) => (
             <div
               key={layer.id}
-              className={`transition-all duration-200 ${
-                selectedLayer === layer.id ? "bg-blue-50" : ""
-              }`}
+              className={`transition-all duration-200 ${selectedLayer === layer.id ? "bg-blue-50" : ""
+                }`}
               style={{
                 borderBottom:
                   index < layers.length - 1 ? "1px solid #DDDDDD" : "none",
@@ -519,20 +539,18 @@ const FilterMenu = ({
       <div className="container mx-auto pl-2 pr-4 h-full">
         <div className="flex justify-between items-center h-full">
           {/* Left side - Filters and Map Layers */}
-          <div className="flex items-center gap-2 md:gap-4">
+          <div className="flex items-center gap-2">
             {/* Filters Button */}
             {!openFilterSidebar && (
               <div ref={filterDropdownRef} className="relative">
                 <button
                   onClick={isFiltersLoading ? undefined : toggleFilters}
                   disabled={isFiltersLoading}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors h-10 pl-3 pr-3 gap-2 ${
-                    isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                  } ${
-                    activeFilters.hasActive
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors h-10 pl-3 pr-3 gap-2 ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                    } ${activeFilters.hasActive
                       ? "border-blue-500"
                       : "border-gray-300"
-                  }`}
+                    }`}
                   style={filterButtonStyles}
                   id="filters-toggle"
                   name="filtersToggle"
@@ -557,14 +575,40 @@ const FilterMenu = ({
               </div>
             )}
 
+            <div className="relative">
+              <button
+                onClick={() => setShowSiteRegisterModal(true)}
+                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors`}
+                style={{
+                  height: "40px",
+                  paddingLeft: "12px",
+                  paddingRight: "12px",
+                  border: `1px solid ${selectedLayer ? "#4B679F" : "#DDDDDD"}`,
+                  gap: "8px",
+                }}
+                id="register-site"
+                name="registerSite"
+              >
+                <span
+                  className="text-xs md:text-sm font-normal text-[#4B679F]"
+                  style={{
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                  }}
+                >
+                  Register Site
+                </span>
+              </button>
+            </div>
+
             {/* Map Layers Dropdown */}
             {isMapView && (
               <div ref={dataLayersDropdownRef} className="relative">
                 <button
                   onClick={toggleDataLayers}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
-                    !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-                  } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+                    } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
                   style={mapLayerButtonStyles}
                   disabled={!mapLoaded || isLayerLoading}
                   id="map-layers-toggle"
@@ -586,22 +630,64 @@ const FilterMenu = ({
                 {dropdownPanel}
               </div>
             )}
+            <input
+              id="condition-input"
+              name="condition"
+              type="text"
+              placeholder="Enter condition"
+              value={selectedCondition}
+              onChange={(e) => onConditionChange?.(e.target.value)}
+              className="hidden md:block px-3 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
+            />
+
+            <input
+              id="sponsor-input"
+              name="sponsor"
+              type="text"
+              placeholder="Enter sponsor name"
+              value={selectedSponsor}
+              onChange={(e) => onSponsorChange?.(e.target.value)}
+              className="hidden md:block px-3 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
+            />
+
+            <input
+              id="nct-id-input"
+              name="nctID"
+              type="text"
+              placeholder="Enter NCT ID"
+              value={selectedNctID}
+              onChange={(e) => onNctIDChange?.(e.target.value)}
+              className="hidden md:block px-3 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-42 min-w-[100px]"
+            />
+
+            <button
+              onClick={isFiltersLoading ? undefined : onApply}
+              disabled={isFiltersLoading}
+              className={`h-10 py-3 px-2 rounded-full text-blue-600 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${isFiltersLoading ? "cursor-wait" : ""}`}
+              style={{
+                letterSpacing: 0,
+              }}
+              type="button"
+            >
+              {isFiltersLoading ? "Applying..." : "Apply"}
+            </button>
+
+            <button
+              onClick={() => {
+                onReset?.();
+              }}
+              className="h-10 py-3 px-2 rounded-full text-gray-700 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-gray-900 hover:font-semibold focus:outline-none"
+              style={{
+                letterSpacing: 0,
+              }}
+              type="button"
+            >
+              Reset
+            </button>
           </div>
 
           {/* Right side - Search Bar and Map/List Toggle */}
-          <div className="flex items-center gap-4">
-            {/* Search Bar */}
-            <div
-              className="hidden md:block relative"
-              style={{
-                width: "300px",
-                overflow: "visible",
-                zIndex: 20,
-              }}
-            >
-              {isMapView && <GeocoderSearchbox />}
-            </div>
-
+          <div className="flex items-center gap-2">
             {/* Map/List Toggle */}
             <div
               className="flex bg-white rounded-full overflow-hidden z-20"
@@ -661,6 +747,12 @@ const FilterMenu = ({
 
       {/* Loading indicator */}
       {isLayerLoading && <LoadingIndicator />}
+      <NewSiteRegistrationModal
+        isOpen={showSiteRegisterModal}
+        onClose={() => setShowSiteRegisterModal(false)}
+        loading={loading}
+        onSave={handleCreateSiteRegisterRequest}
+      />
     </div>
   );
 };

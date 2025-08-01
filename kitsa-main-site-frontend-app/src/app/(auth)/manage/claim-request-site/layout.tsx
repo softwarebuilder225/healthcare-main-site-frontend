@@ -33,7 +33,9 @@ export default function SettingsLayout({
       <div className="py-2 md:py-4 px-4 md:px-6">
         <div className="mb-2 md:mb-4">
           <h1 className="text-xl md:text-2xl lg:text-3xl font-semibold">
-            Claim Request Site
+            {`Manage ${
+              tabs.find((tab) => pathname.startsWith(tab.href))?.name
+            } requests`}
           </h1>
         </div>
 

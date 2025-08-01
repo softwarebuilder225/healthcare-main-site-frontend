@@ -13,7 +13,7 @@ import ResetPassword from "@/components/Auth/ResetPassword";
 import CustomButton from "@/components/SharedComponent/CustomButton";
 import AuthModalEventHandler from "@/components/Contexts/AuthModalEventHandler";
 import { AccountDropdown } from "./Menu/AccountDropdown";
-import { MobileMenu, MobileGeoSearch } from "./Menu/MobileMenu";
+import { MobileMenu } from "./Menu/MobileMenu";
 import { updateUserActiveOrg } from "@/app/api/user/orgs";
 
 import { desktopMenu } from "./Menu/menuData";
@@ -198,13 +198,7 @@ const Header: React.FC = () => {
             className={`container mx-auto flex items-center justify-between h-full px-[10px] md:px-0`}
           >
             {pageDetection.isSiteFinder && (
-              <>
-                {pageDetection.isMapView ? (
-                  <MobileGeoSearch isSiteFinder={pageDetection.isSiteFinder} />
-                ) : (
-                  <div className="block md:hidden"></div>
-                )}
-              </>
+              <div className="block md:hidden"></div>
             )}
 
             {!pageDetection.isSiteFinder && (

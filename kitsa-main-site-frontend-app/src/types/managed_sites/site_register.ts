@@ -1,0 +1,31 @@
+export type RegisterSiteRequest = {
+  id: number;
+  site_name: string;
+  contact_name: string;
+  contact_email: string;
+  contact_phone?: string | null;
+  role?: string | null;
+  status: string;
+  site_address: string;
+  site_city: string;
+  site_state: string;
+  site_zip_code: string;
+  site_country: string;
+  site_latitude: number;
+  site_longitude: number;
+};
+
+export type RegisterSiteRequestForm = {
+  site_name: string;
+  contact_name: string;
+  contact_email: string;
+  contact_phone?: string | null;
+  role?: string | null;
+  site_address: string;
+  site_city: string;
+  site_state: string;
+  site_zip_code: string;
+  site_country: string;
+  site_latitude: number;
+  site_longitude: number;
+};
