@@ -17,7 +17,7 @@ const createSiteRegisterRequestSchema = Yup.object().shape({
   contact_name: Yup.string().required(),
   contact_email: Yup.string().email().required(),
   contact_phone: Yup.string().optional().nullable(),
-  role: Yup.string().required(),
+  role: Yup.string().optional().nullable(),
   site_name: Yup.string().required(),
   site_address: Yup.string().required(),
   site_city: Yup.string().required(),

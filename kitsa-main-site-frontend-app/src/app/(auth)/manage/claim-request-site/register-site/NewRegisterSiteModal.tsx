@@ -12,10 +12,7 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 
 import GeocoderSearchbox from "@/components/SharedComponent/GeocoderSearchbox";
-import {
-  RegisterSiteRequest,
-  RegisterSiteRequestForm,
-} from "@/types/managed_sites/site_register";
+import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
 
 // Initialize the countries library
 countries.registerLocale(en);
@@ -311,7 +308,6 @@ export default function NewSiteRegistrationModal({
                   <TextField
                     label="Role"
                     fullWidth
-                    required
                     error={!!errors.role}
                     helperText={errors.role?.message}
                     placeholder="Enter role"

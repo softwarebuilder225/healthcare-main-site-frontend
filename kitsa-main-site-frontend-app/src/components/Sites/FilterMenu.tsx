@@ -12,6 +12,9 @@ import {
   SelectOption,
   FilterMenuProps,
 } from "@/types/sites/site-finder";
+import NewSiteRegistrationModal from "@/app/(auth)/manage/claim-request-site/register-site/NewRegisterSiteModal";
+import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
+import { createSiteRegisterRequest } from "@/app/api/kitsa-admin/claim-request-site/register-site";
 
 // Constants moved outside component to prevent recreation
 const SELECT_STYLES = {
@@ -183,6 +186,7 @@ const FilterMenu = ({
   const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
   const [isLayerLoading, setIsLayerLoading] = useState(false);
   const [showSiteRegisterModal, setShowSiteRegisterModal] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   // References for click-outside detection
   const filterDropdownRef = useRef<HTMLDivElement>(null);
@@ -417,6 +421,22 @@ const FilterMenu = ({
     // Navigate immediately without waiting
     handleToggleView("list");
   }, [handleToggleView]);
+
+  const handleCreateSiteRegisterRequest = async (
+    data: RegisterSiteRequestForm
+  ) => {
+    setLoading(true);
+    try {
+      const responseData = await createSiteRegisterRequest(data);
+      if (responseData) {
+        setShowSiteRegisterModal(false);
+      }
+    } catch (err: any) {
+      console.error(err?.message || "Failed to create site register request");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Optimized click outside handler
   useEffect(() => {
@@ -689,6 +709,12 @@ const FilterMenu = ({
 
       {/* Loading indicator */}
       {isLayerLoading && <LoadingIndicator />}
+      <NewSiteRegistrationModal
+        isOpen={showSiteRegisterModal}
+        onClose={() => setShowSiteRegisterModal(false)}
+        loading={loading}
+        onSave={handleCreateSiteRegisterRequest}
+      />
     </div>
   );
 };
