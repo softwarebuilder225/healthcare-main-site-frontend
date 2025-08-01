@@ -900,14 +900,14 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                   <div className="flex flex-row gap-6 px-2 mb-6">
                     <div className="w-[45%] min-h-[250px]">
                       <SiteLocationMap
-                        latitude={state.apiResponse?.latitude}
-                        longitude={state.apiResponse?.longitude}
+                        latitude={state.apiResponse?.locations?.[0]?.latitude}
+                        longitude={state.apiResponse?.locations?.[0]?.longitude}
                         siteName={state.apiResponse?.locations?.[0]?.name}
                       />
                     </div>
                     <div className="w-[55%] flex flex-col justify-between">
                       <div className="flex flex-col items-start gap-1 mb-4">
-                        <p className="text-xl font-semibold text-[#133882] text-left md:text-center">
+                        <p className="text-xl font-semibold text-[#133882] text-left">
                           {state.apiResponse?.locations?.[0]?.name ||
                             state.apiResponse?.profile_id ||
                             "Unknown Site"}
