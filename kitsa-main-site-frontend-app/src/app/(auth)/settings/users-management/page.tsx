@@ -13,7 +13,7 @@ import EditUserModal from "./EditUserModal";
 import { DeleteConfirmModal } from "./DeleteUserModal";
 import { FilterField } from "@/types";
 import { AdminAddUserForm, AdminUpdateUserForm, OrgUserData } from "@/types/org";
-import { getOrgUsers, addOrgUser, deleteOrgUser, updateOrgUserRole, updateOrgUserProfile } from "@/app/api/org";
+import { getOrgUsers, addOrgUser, deleteOrgUser, updateOrgUserRole, updateOrgUserProfile } from "@/app/api/kitsa-admin/org";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
 
 export default function UserManagementPage() {

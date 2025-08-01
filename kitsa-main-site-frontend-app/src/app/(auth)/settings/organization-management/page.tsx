@@ -10,7 +10,7 @@ import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import EditOrganizationModal from "./EditOrgModal";
 import { FilterField } from "@/types";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
-import { getOrgs, updateOrg } from "@/app/api/org";
+import { getOrgs, updateOrg } from "@/app/api/kitsa-admin/org";
 
 
 export default function OrganizationManagementPage() {
