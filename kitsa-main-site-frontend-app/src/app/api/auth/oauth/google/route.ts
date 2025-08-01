@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 
+// Force this route to be dynamic
+export const dynamic = 'force-dynamic';
+
 export async function GET(request: NextRequest) {
   try {
-    // Get the redirect_uri from the request
+    // Get the redirect_uri from the request using nextUrl instead of request.url
     const API_URL = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL;
 
-    const url = new URL(request.url);
-    const redirectUri = url.searchParams.get("redirect_uri");
+    // Use request.nextUrl.searchParams instead of creating new URL from request.url
+    const redirectUri = request.nextUrl.searchParams.get("redirect_uri");
 
     if (!redirectUri) {
       return NextResponse.json(

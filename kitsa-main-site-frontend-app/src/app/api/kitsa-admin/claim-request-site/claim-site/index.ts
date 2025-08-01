@@ -40,7 +40,7 @@ export const claimSitesAdd = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to add claim site");
+      throw new Error(responseData?.message || "Failed to add claim site");
     }
 
     return responseData?.data;
@@ -65,7 +65,7 @@ export const claimSitesUpdate = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to update claim site");
+      throw new Error(responseData?.message || "Failed to update claim site");
     }
 
     return responseData?.data;
@@ -89,7 +89,7 @@ export const claimSitesDelete = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to delete claim site");
+      throw new Error(responseData?.message || "Failed to delete claim site");
     }
 
     return responseData?.data;
@@ -117,7 +117,7 @@ export const claimSitesDashboard = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to fetch claim sites");
+      throw new Error(responseData?.message || "Failed to fetch claim sites");
     }
 
     return responseData?.data;

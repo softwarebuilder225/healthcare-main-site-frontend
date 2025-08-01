@@ -100,16 +100,14 @@ const BenefitsSection = () => {
                 onMouseLeave={() => setHoveredCard(null)}
                 onTouchStart={() => setHoveredCard(index)}
                 onTouchEnd={() => setHoveredCard(null)}
-                className={`relative transition-all duration-300 ease-in-out ${
-                  hoveredCard === index ? "z-10" : ""
-                }`}
+                className={`relative transition-all duration-300 ease-in-out ${hoveredCard === index ? "z-10" : ""
+                  }`}
               >
                 <div
-                  className={`bg-white border border-gray-200 rounded-2xl p-6 h-48 flex flex-col transition-all duration-300 ease-in-out ${
-                    hoveredCard === index
+                  className={`bg-white border border-gray-200 rounded-2xl p-6 h-48 flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === index
                       ? "shadow-lg transform scale-105"
                       : "shadow-sm"
-                  }`}
+                    }`}
                   style={{
                     transformOrigin: "50% 50% 0px",
                   }}
@@ -117,7 +115,7 @@ const BenefitsSection = () => {
                   <div>
                     <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4">
                       <div
-                        className="mr-2"
+                        className="relative mr-2"
                         style={{
                           width: "36px",
                           height: "40px",
@@ -127,8 +125,8 @@ const BenefitsSection = () => {
                         <Image
                           src={benefit.icon}
                           alt={benefit.title}
-                          width={36}
-                          height={40}
+                          fill
+                          className="object-contain"
                         />
                       </div>
                     </div>
@@ -172,16 +170,14 @@ const BenefitsSection = () => {
                 onMouseLeave={() => setHoveredCard(null)}
                 onTouchStart={() => setHoveredCard(index + 3)}
                 onTouchEnd={() => setHoveredCard(null)}
-                className={`relative transition-all duration-300 ease-in-out ${
-                  hoveredCard === index + 3 ? "z-10" : ""
-                }`}
+                className={`relative transition-all duration-300 ease-in-out ${hoveredCard === index + 3 ? "z-10" : ""
+                  }`}
               >
                 <div
-                  className={`bg-white border border-gray-200 rounded-2xl p-6 h-48 flex flex-col transition-all duration-300 ease-in-out ${
-                    hoveredCard === index + 3
+                  className={`bg-white border border-gray-200 rounded-2xl p-6 h-48 flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === index + 3
                       ? "shadow-lg transform scale-105"
                       : "shadow-sm"
-                  }`}
+                    }`}
                   style={{
                     transformOrigin: "50% 50% 0px",
                   }}
@@ -189,7 +185,7 @@ const BenefitsSection = () => {
                   <div>
                     <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4">
                       <div
-                        className="mr-2"
+                        className="relative mr-2"
                         style={{
                           width: "36px",
                           height: "40px",
@@ -199,8 +195,8 @@ const BenefitsSection = () => {
                         <Image
                           src={benefit.icon}
                           alt={benefit.title}
-                          width={36}
-                          height={40}
+                          fill
+                          className="object-contain"
                         />
                       </div>
                     </div>

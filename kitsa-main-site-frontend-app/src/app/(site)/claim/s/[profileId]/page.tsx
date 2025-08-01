@@ -11,6 +11,7 @@ import { claimSitesAdd } from "@/app/api/kitsa-admin/claim-request-site/claim-si
 import { getSiteSimplifiedDetails } from "@/app/api/site/detail";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { useAuth } from "@/components/Contexts/AuthContext";
 
 // Email validation function
 const validateEmail = (email: string): boolean => {
@@ -69,9 +70,12 @@ type ClaimSiteFormValues = {
 const ClaimSite = () => {
   const { profileId } = useParams();
   const router = useRouter();
+  const { isAuthenticated } = useAuth();
   const [loaded, setLoaded] = useState(false);
   const [isClaming, setIsClaming] = useState(false);
   const [captchaData, setCaptchaData] = useState(generateCaptcha());
+  const [pendingClaimData, setPendingClaimData] =
+    useState<ClaimSiteFormValues | null>(null);
 
   // react-hook-form setup
   const {
@@ -82,6 +86,7 @@ const ClaimSite = () => {
     watch,
     setValue,
     clearErrors,
+    getValues,
   } = useForm<ClaimSiteFormValues>({
     resolver: yupResolver(claimSiteSchema),
     defaultValues: {
@@ -130,14 +135,26 @@ const ClaimSite = () => {
     fetchData();
   }, [profileId]);
 
-  const onSubmit = async (data: ClaimSiteFormValues) => {
-    // Validate CAPTCHA
-    if (data.captcha !== captchaData.answer.toString()) {
-      showErrorToast("Incorrect CAPTCHA answer. Please try again.");
-      refreshCaptcha();
-      return;
-    }
+  // Listen for successful login and submit pending claim
+  useEffect(() => {
+    const handleSuccessfulLogin = () => {
+      if (pendingClaimData && isAuthenticated) {
+        // Submit the pending claim
+        submitClaimRequest(pendingClaimData);
+        setPendingClaimData(null);
+      }
+    };
 
+    // Listen for login success event
+    window.addEventListener("loginSuccess", handleSuccessfulLogin);
+
+    return () => {
+      window.removeEventListener("loginSuccess", handleSuccessfulLogin);
+    };
+  }, [isAuthenticated, pendingClaimData]);
+
+  // Submit claim request function
+  const submitClaimRequest = async (data: ClaimSiteFormValues) => {
     setIsClaming(true);
 
     try {
@@ -159,6 +176,35 @@ const ClaimSite = () => {
     } finally {
       setIsClaming(false);
     }
+  };
+
+  const onSubmit = async (data: ClaimSiteFormValues) => {
+    // Validate CAPTCHA
+    if (data.captcha !== captchaData.answer.toString()) {
+      showErrorToast("Incorrect CAPTCHA answer. Please try again.");
+      refreshCaptcha();
+      return;
+    }
+
+    // Check if user is authenticated
+    if (!isAuthenticated) {
+      // Store the form data for later submission
+      setPendingClaimData(data);
+
+      // Open sign-in modal with redirect parameter
+      const signInEvent = new CustomEvent("openSignInModal", {
+        detail: {
+          message: "Please sign in to submit your site claim request.",
+          messageType: "info",
+        },
+      });
+      window.dispatchEvent(signInEvent);
+
+      return;
+    }
+
+    // User is authenticated, submit the claim directly
+    await submitClaimRequest(data);
   };
 
   if (!loaded) {
@@ -365,7 +411,7 @@ const ClaimSite = () => {
               {/* Submit Button */}
               <div className="flex justify-end">
                 <CustomButton
-                  name="Send"
+                  name={"Send"}
                   loading={isClaming}
                   type="submit"
                   onClick={() => {}}

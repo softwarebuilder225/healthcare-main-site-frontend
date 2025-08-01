@@ -2,7 +2,7 @@
 
 import { useState, useEffect, FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff } from "lucide-react";
 import SocialSignIn from "../SocialSignIn";
 import Logo from "@/components/Layout/Header/Logo";
 import Loader from "@/components/Common/Loader";
@@ -26,7 +26,7 @@ type FormTouchedFields = {
 
 interface SigninProps {
   initialMessage?: string;
-  initialMessageType?: 'success' | 'error' | 'info' | '';
+  initialMessageType?: "success" | "error" | "info" | "";
   onMessageClear?: () => void;
 }
 
@@ -47,8 +47,8 @@ const initialTouched: FormTouchedFields = {
 
 const Signin: React.FC<SigninProps> = ({
   initialMessage,
-  initialMessageType = '',
-  onMessageClear
+  initialMessageType = "",
+  onMessageClear,
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -74,13 +74,15 @@ const Signin: React.FC<SigninProps> = ({
   const [loading, setLoading] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [message, setMessage] = useState<string>(initialMessage || "");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>(initialMessageType || "");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >(initialMessageType || "");
 
   // Set initial message from props
   useEffect(() => {
     if (initialMessage) {
       setMessage(initialMessage);
-      setMessageType(initialMessageType || 'info');
+      setMessageType(initialMessageType || "info");
     }
   }, [initialMessage, initialMessageType]);
 
@@ -158,14 +160,17 @@ const Signin: React.FC<SigninProps> = ({
   // Run validation on all fields and return if form is valid
   const validateFields = (): boolean => {
     // Validate each field
-    const fieldsToValidate = Object.keys(formData) as (keyof FormValidationErrors)[];
+    const fieldsToValidate = Object.keys(
+      formData
+    ) as (keyof FormValidationErrors)[];
 
     fieldsToValidate.forEach((field) => {
       validateField(field, formData[field]);
     });
 
     // Check if form is valid based on current values
-    const emailValid = Boolean(formData.email.trim()) &&
+    const emailValid =
+      Boolean(formData.email.trim()) &&
       formData.email.length <= 254 &&
       validateEmail(formData.email);
     const passwordValid = Boolean(formData.password.trim());
@@ -180,12 +185,9 @@ const Signin: React.FC<SigninProps> = ({
   };
 
   // Handle input change
-  const handleChange = (
-    field: keyof LoginFormData,
-    value: string
-  ): void => {
+  const handleChange = (field: keyof LoginFormData, value: string): void => {
     // Convert email to lowercase if it's the email field
-    const transformedValue = field === 'email' ? value.toLowerCase() : value;
+    const transformedValue = field === "email" ? value.toLowerCase() : value;
 
     setFormData((prev) => ({ ...prev, [field]: transformedValue }));
 
@@ -216,7 +218,7 @@ const Signin: React.FC<SigninProps> = ({
 
     if (!isValid) {
       setMessage("Please correct the errors below and try again.");
-      setMessageType('error');
+      setMessageType("error");
       return;
     }
 
@@ -231,7 +233,7 @@ const Signin: React.FC<SigninProps> = ({
 
       if (success) {
         setMessage("Sign in successful! Redirecting...");
-        setMessageType('success');
+        setMessageType("success");
 
         // Redirect after a short delay
         setTimeout(() => {
@@ -249,7 +251,7 @@ const Signin: React.FC<SigninProps> = ({
       } else {
         // This handles the case where login returns false instead of throwing an error
         setMessage("Invalid email or password. Please try again.");
-        setMessageType('error');
+        setMessageType("error");
         setErrors({
           email: { error: true, message: "Invalid email or password" },
           password: { error: true, message: "Invalid email or password" },
@@ -262,21 +264,26 @@ const Signin: React.FC<SigninProps> = ({
 
       if (err instanceof Error) {
         // Handle specific error messages
-        if (err.message.toLowerCase().includes('invalid') ||
-          err.message.toLowerCase().includes('incorrect') ||
-          err.message.toLowerCase().includes('wrong')) {
-          errorMessage = "Invalid email or password. Please check your credentials and try again.";
+        if (
+          err.message.toLowerCase().includes("invalid") ||
+          err.message.toLowerCase().includes("incorrect") ||
+          err.message.toLowerCase().includes("wrong")
+        ) {
+          errorMessage =
+            "Invalid email or password. Please check your credentials and try again.";
           setErrors({
             email: { error: true, message: "Invalid email or password" },
             password: { error: true, message: "Invalid email or password" },
           });
-        } else if (err.message.toLowerCase().includes('network')) {
-          errorMessage = "Network error. Please check your connection and try again.";
-        } else if (err.message.toLowerCase().includes('account')) {
-          errorMessage = "Account not found or inactive. Please check your email or sign up.";
-          setErrors(prev => ({
+        } else if (err.message.toLowerCase().includes("network")) {
+          errorMessage =
+            "Network error. Please check your connection and try again.";
+        } else if (err.message.toLowerCase().includes("account")) {
+          errorMessage =
+            "Account not found or inactive. Please check your email or sign up.";
+          setErrors((prev) => ({
             ...prev,
-            email: { error: true, message: "Account not found" }
+            email: { error: true, message: "Account not found" },
           }));
         } else if (err.message) {
           errorMessage = err.message;
@@ -284,7 +291,7 @@ const Signin: React.FC<SigninProps> = ({
       }
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     } finally {
       setLoading(false);
     }
@@ -322,10 +329,12 @@ const Signin: React.FC<SigninProps> = ({
         />
       )}
 
-      <SocialSignIn onMessage={(msg, type) => {
-        setMessage(msg);
-        setMessageType(type);
-      }} />
+      <SocialSignIn
+        onMessage={(msg, type) => {
+          setMessage(msg);
+          setMessageType(type);
+        }}
+      />
 
       <span className="z-1 relative my-8 block text-center before:content-[''] before:absolute before:h-px before:w-40% before:bg-dark_border before:bg-opacity-60 before:left-0 before:top-3 after:content-[''] after:absolute after:h-px after:w-40% after:bg-dark_border after:bg-opacity-60 after:top-3 after:right-0">
         <span className="text-body-secondary relative z-10 inline-block px-3 text-base text-black dark:text-white">
@@ -373,11 +382,7 @@ const Signin: React.FC<SigninProps> = ({
               tabIndex={-1}
             >
               <div>
-                {showPassword ? (
-                  <EyeOff size={20} />
-                ) : (
-                  <Eye size={20} />
-                )}
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </div>
             </button>
           </div>
@@ -388,8 +393,9 @@ const Signin: React.FC<SigninProps> = ({
           <button
             type="submit"
             disabled={loading}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${loading ? "opacity-70 cursor-not-allowed" : ""
-              }`}
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white bg-primary-500 hover:bg-primary-600 active:bg-primary-700 ${
+              loading ? "opacity-70 cursor-not-allowed" : ""
+            }`}
           >
             {loading ? <Loader /> : "Sign In"}
           </button>
