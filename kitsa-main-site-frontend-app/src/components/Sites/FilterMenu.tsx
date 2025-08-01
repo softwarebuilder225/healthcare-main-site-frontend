@@ -11,6 +11,9 @@ import {
   SelectOption,
   FilterMenuProps,
 } from "@/types/sites/site-finder";
+import NewSiteRegistrationModal from "@/app/(auth)/manage/claim-request-site/register-site/NewRegisterSiteModal";
+import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
+import { createSiteRegisterRequest } from "@/app/api/kitsa-admin/claim-request-site/register-site";
 
 // Constants moved outside component to prevent recreation
 const SELECT_STYLES = {
@@ -183,6 +186,8 @@ const FilterMenu = ({
   const pathname = usePathname();
   const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
   const [isLayerLoading, setIsLayerLoading] = useState(false);
+  const [showSiteRegisterModal, setShowSiteRegisterModal] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   // References for click-outside detection
   const filterDropdownRef = useRef<HTMLDivElement>(null);
@@ -417,6 +422,22 @@ const FilterMenu = ({
     handleToggleView("list");
   }, [handleToggleView]);
 
+  const handleCreateSiteRegisterRequest = async (
+    data: RegisterSiteRequestForm
+  ) => {
+    setLoading(true);
+    try {
+      const responseData = await createSiteRegisterRequest(data);
+      if (responseData) {
+        setShowSiteRegisterModal(false);
+      }
+    } catch (err: any) {
+      console.error(err?.message || "Failed to create site register request");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Optimized click outside handler
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -553,6 +574,33 @@ const FilterMenu = ({
                 </button>
               </div>
             )}
+
+            <div className="relative">
+              <button
+                onClick={() => setShowSiteRegisterModal(true)}
+                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors`}
+                style={{
+                  height: "40px",
+                  paddingLeft: "12px",
+                  paddingRight: "12px",
+                  border: `1px solid ${selectedLayer ? "#4B679F" : "#DDDDDD"}`,
+                  gap: "8px",
+                }}
+                id="register-site"
+                name="registerSite"
+              >
+                <span
+                  className="text-xs md:text-sm font-normal text-[#4B679F]"
+                  style={{
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                  }}
+                >
+                  Register Site
+                </span>
+              </button>
+            </div>
 
             {/* Map Layers Dropdown */}
             {isMapView && (
@@ -699,6 +747,12 @@ const FilterMenu = ({
 
       {/* Loading indicator */}
       {isLayerLoading && <LoadingIndicator />}
+      <NewSiteRegistrationModal
+        isOpen={showSiteRegisterModal}
+        onClose={() => setShowSiteRegisterModal(false)}
+        loading={loading}
+        onSave={handleCreateSiteRegisterRequest}
+      />
     </div>
   );
 };
