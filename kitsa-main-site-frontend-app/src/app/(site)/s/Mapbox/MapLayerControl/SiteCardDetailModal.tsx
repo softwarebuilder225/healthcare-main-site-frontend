@@ -8,16 +8,15 @@ import React, {
   useMemo,
 } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { ModalState } from "@/types/sites/site-finder";
-import HeaderLink from "@/components/Layout/Header/Navigation/HeaderLink";
 import ChipItems from "@/components/SharedComponent/ChipItems";
-import CustomBox from "@/components/SharedComponent/CustomBox";
+import CustomButton from "@/components/SharedComponent/CustomButton";
 import { getSiteDetails } from "@/app/api/site/detail";
 import { SiteCardDetailModalProps } from "@/types/sites/details";
 import { HeaderItem } from "@/types/header-menu";
 import { Icon } from "@iconify/react";
 import { updateSavedSite } from "@/app/api/user/saved-sites";
-import Button from "@/components/ui/Button";
 import Card from "@/components/ui/site-finder/Card";
 import StatisticsCard from "@/components/ui/site-finder/StatisticsCard";
 import StatusBadge from "@/components/ui/site-finder/Badge";
@@ -25,6 +24,16 @@ import TrialCard from "@/components/ui/site-finder/TrialCard";
 import SiteDetailsTab from "@/components/ui/site-finder/Tab";
 import DebouncedInput from "@/components/ui/DebouncedInput";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import {
+  MailOutlined,
+  PhoneOutlined,
+  UserOutlined,
+  GlobalOutlined,
+} from "@ant-design/icons";
+
+// Map imports
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
 
 // Message types
 type MessageType = "success" | "error" | "info" | "warning" | "";
@@ -168,6 +177,7 @@ const createDateFormatter = () => {
     const options: Intl.DateTimeFormatOptions = {
       year: "numeric",
       month: "short",
+      day: "numeric",
     };
     return date.toLocaleDateString("en-US", options);
   };
@@ -226,6 +236,80 @@ const ErrorDisplay: React.FC<{ onClose: () => void }> = ({ onClose }) => (
     </div>
   </div>
 );
+
+// Simple Map Component for Site Location
+const SiteLocationMap: React.FC<{
+  latitude?: number;
+  longitude?: number;
+  siteName?: string;
+}> = ({ latitude, longitude, siteName }) => {
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<mapboxgl.Map | null>(null);
+  const markerRef = useRef<mapboxgl.Marker | null>(null);
+
+  useEffect(() => {
+    if (!mapContainerRef.current || !latitude || !longitude) return;
+
+    // Set Mapbox access token
+    const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+    if (!accessToken) {
+      console.warn("Mapbox access token not found");
+      return;
+    }
+    mapboxgl.accessToken = accessToken;
+
+    // Create map instance
+    mapRef.current = new mapboxgl.Map({
+      container: mapContainerRef.current,
+      style: "mapbox://styles/mapbox/streets-v12",
+      center: [longitude, latitude],
+      zoom: 12,
+      attributionControl: false,
+    });
+
+    // Add navigation control
+    mapRef.current.addControl(new mapboxgl.NavigationControl(), "top-right");
+
+    // Add marker
+    markerRef.current = new mapboxgl.Marker({
+      color: "#0E82FF",
+      scale: 1.2,
+    })
+      .setLngLat([longitude, latitude])
+      .addTo(mapRef.current);
+
+    // Add popup if site name is provided
+    if (siteName) {
+      const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
+        `<h3 class="font-semibold text-sm">${siteName}</h3>`
+      );
+
+      markerRef.current.setPopup(popup);
+    }
+
+    // Cleanup function
+    return () => {
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+      }
+    };
+  }, [latitude, longitude, siteName]);
+
+  if (!latitude || !longitude) {
+    return (
+      <div className="w-full h-[250px] bg-gray-100 rounded-lg flex items-center justify-center">
+        <p className="text-gray-500 text-sm">Location not available</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full h-[250px] rounded-lg overflow-hidden border border-gray-200">
+      <div ref={mapContainerRef} className="w-full h-full" />
+    </div>
+  );
+};
 
 const PaginationButton: React.FC<{
   onClick: () => void;
@@ -367,7 +451,7 @@ const StatisticsSection: React.FC<{ statistics: any }> = ({ statistics }) => {
               key={item.key}
               label={item.label}
               value={displayValue}
-              colorClass={item.colorClass || "text-gray-700"}
+              colorClass={item.colorClass || "text-[#101828]"}
               iconName={item.iconName || "tabler:circle-check"}
             />
           );
@@ -487,6 +571,8 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
 }) => {
   const router = useRouter();
 
+  const [isVerified, setIsVerified] = useState(false);
+
   const { state, updateState, resetState } = createModalStateManager();
   const { message, messageType, showSuccess, showError, clearMessage } =
     createMessageManager();
@@ -538,6 +624,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           siteId: response.data.site_id,
           currentTrialPage: response.data.clinical_trials_page ?? page,
         });
+        setIsVerified(response.data?.is_verified || false);
       } catch (err) {
         console.error("Error fetching site details:", err);
         const errorMessage =
@@ -728,45 +815,24 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
               <div className=" flex-col md:flex-row flex w-full md:items-center justify-between bg-white">
                 <div className="flex-none min-w-12 md:min-w-16">
                   <button
-                    className="flex gap-1 md:gap-6 px-3 py-2 text-sm bg-transparent border-none cursor-pointer transition-all duration-200"
+                    className="flex gap-1 md:gap-2 px-3 py-2 text-sm border-none cursor-pointer"
                     onClick={onClose}
                   >
                     <Icon
                       icon="tabler:arrow-left"
                       width="24"
                       height="24"
-                      className="text-[#133882] mt-1"
+                      className="text-[#3E3E3E]"
+                      style={{ strokeWidth: 1.5 }}
                     />
-                    <div className="flex flex-col items-start gap-1">
-                      <p className="text-xl font-semibold text-[#133882] text-left md:text-center">
-                        {state.apiResponse?.locations?.[0]?.name ||
-                          state.apiResponse?.profile_id ||
-                          "Unknown Site"}
-                      </p>
-                      <p className="text-[#3E3E3E] text-left md:text-center">
-                        {state.apiResponse?.locations?.[0]?.address || ""}{" "}
-                        {[
-                          state.apiResponse?.locations?.[0]?.city,
-                          state.apiResponse?.locations?.[0]?.state,
-                          state.apiResponse?.locations?.[0]?.zip,
-                        ]
-                          .filter(Boolean)
-                          .join(", ")}{" "}
-                        {state.apiResponse?.locations?.[0]?.country || ""}
-                      </p>
-                    </div>
+                    <span className="text-[#3E3E3E] text-base hidden md:inline">
+                      Go back
+                    </span>
                   </button>
                 </div>
 
                 <div className="flex-none min-w-32">
                   <div className="flex justify-end">
-                    <Button
-                      variant="quaternary"
-                      title="Claim this site"
-                      onClick={() => {
-                        router.push(`/claim/s/${facilityId}`);
-                      }}
-                    />
                     <button
                       onClick={toggleFavorite}
                       className="flex items-center gap-1 px-2.5 py-1.5 text-sm bg-transparent border-none cursor-pointer transition-all duration-200"
@@ -777,8 +843,8 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                             ? "tabler:heart-filled"
                             : "tabler:heart"
                         }
-                        width="20"
-                        height="20"
+                        width="24"
+                        height="24"
                         color={state.isFavorite ? "#0E82FF" : "#A0A0A0"}
                       />
                     </button>
@@ -790,16 +856,16 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                     >
                       <Icon
                         icon="tabler:share"
-                        width="20"
-                        height="20"
+                        width="24"
+                        height="24"
                         className="text-[#A0A0A0]"
                       />
                     </button>
                     <button className="flex items-center gap-1 px-2.5 py-1.5 text-sm bg-transparent border-none cursor-pointer transition-all duration-200">
                       <Icon
                         icon="tabler:dots"
-                        width="20"
-                        height="20"
+                        width="24"
+                        height="24"
                         className="text-[#A0A0A0]"
                       />
                     </button>
@@ -831,7 +897,141 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
               >
                 {/* Site Details Section */}
                 <div className="p-5" id="site-details">
-                  <h2 className="text-2xl font-semibold text-[#133882] mb-4 pb-2 px-2.5">
+                  <div className="flex flex-row gap-6 px-2 mb-6">
+                    <div className="w-[45%] min-h-[250px]">
+                      <SiteLocationMap
+                        latitude={state.apiResponse?.locations?.[0]?.latitude}
+                        longitude={state.apiResponse?.locations?.[0]?.longitude}
+                        siteName={state.apiResponse?.locations?.[0]?.name}
+                      />
+                    </div>
+                    <div className="w-[55%] flex flex-col justify-between">
+                      <div className="flex flex-col items-start gap-1 mb-4">
+                        <p className="text-xl font-semibold text-[#133882] text-left">
+                          {state.apiResponse?.locations?.[0]?.name ||
+                            state.apiResponse?.profile_id ||
+                            "Unknown Site"}
+                        </p>
+                        <p className="text-[#3E3E3E] text-left text-sm md:text-center">
+                          {state.apiResponse?.locations?.[0]?.address || ""}{" "}
+                          {[
+                            state.apiResponse?.locations?.[0]?.city,
+                            state.apiResponse?.locations?.[0]?.state,
+                            state.apiResponse?.locations?.[0]?.zip,
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}{" "}
+                          {state.apiResponse?.locations?.[0]?.country || ""}
+                        </p>
+                      </div>
+                      {isVerified ? (
+                        <div className="flex flex-col gap-2">
+                          <div className="flex">
+                            <Image
+                              src="/images/Sites/verified_badge.svg"
+                              alt="Verified"
+                              width={73}
+                              height={73}
+                            />
+                          </div>
+                          <div className="flex flex-col">
+                            <h2 className="text-base font-semibold text-[#133882] border-[#DDDDDD] border-b pb-2">
+                              Primary contact
+                            </h2>
+                            <div className="flex flex-col gap-2 mt-2">
+                              <div className="flex flex-row justify-between">
+                                <div className="flex w-1/2">
+                                  <div className="flex items-center gap-3 text-gray-700">
+                                    <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                      <UserOutlined className="text-sm text-[#4A5565]" />
+                                    </span>
+                                    <div className="flex flex-col min-w-0 flex-1">
+                                      <span className="text-xs text-[#3E3E3E]">
+                                        Contact Person
+                                      </span>
+                                      <span className="text-xs text-[#101828] break-all">
+                                        {state.apiResponse?.contact_person ||
+                                          ""}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="flex w-1/2">
+                                  <div className="flex items-center gap-3 text-gray-700">
+                                    <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                      <MailOutlined className="text-sm text-[#4A5565]" />
+                                    </span>
+                                    <div className="flex flex-col min-w-0 flex-1">
+                                      <span className="text-xs text-[#3E3E3E]">
+                                        Email
+                                      </span>
+                                      <span className="text-xs text-[#101828] break-all">
+                                        {state.apiResponse?.email || ""}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="flex flex-row justify-between">
+                                <div className="flex w-1/2">
+                                  <div className="flex items-center gap-3">
+                                    <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                      <PhoneOutlined className="text-sm text-[#4A5565]" />
+                                    </span>
+                                    <div className="flex flex-col min-w-0 flex-1">
+                                      <span className="text-xs text-[#3E3E3E]">
+                                        Phone
+                                      </span>
+                                      <span className="text-xs text-[#101828] break-all">
+                                        {state.apiResponse?.phone || ""}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="flex w-1/2">
+                                  <div className="flex items-center gap-3 text-gray-700">
+                                    <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                      <GlobalOutlined className="text-sm text-[#4A5565]" />
+                                    </span>
+                                    <div className="flex flex-col min-w-0 flex-1">
+                                      <span className="text-xs text-[#3E3E3E]">
+                                        Website
+                                      </span>
+                                      <span className="text-xs text-[#101828] break-all">
+                                        {state.apiResponse?.website || ""}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex flex-row justify-between bg-[#F9FAFC] border border-[#DDDDDD] rounded-[16px] p-4">
+                          <div className="flex flex-col">
+                            <p className="text-sm text-[#133882] font-semibold">
+                              Claim This Site
+                            </p>
+                            <p className="text-xs text-[#3E3E3E]">
+                              Are you the site administrator? Claim this site to
+                              update information.
+                            </p>
+                          </div>
+                          <div className="flex flex-row gap-2">
+                            <CustomButton
+                              name="Claim Ownership"
+                              onClick={() => {
+                                router.push(`/claim/s/${facilityId}`);
+                              }}
+                              customClassName="font-normal"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <h2 className="text-xl font-semibold text-[#133882] mb-2 pb-2 px-2.5">
                     Site Details
                   </h2>
 
@@ -843,29 +1043,29 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                       />
                     )}
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 px-2">
                     {/* Conditions */}
                     {formattedConditions.length > 0 && (
-                      <Card className="mt-4" title="Conditions Studied">
+                      <Card
+                        className="mt-4"
+                        title="Conditions"
+                        icon="/images/Sites/conditions.svg"
+                      >
                         <div className="flex flex-wrap gap-2">
-                          <ChipItems
-                            items={formattedConditions}
-                            chipColor="condition"
-                            size="small"
-                          />
+                          <ChipItems items={formattedConditions} size="small" />
                         </div>
                       </Card>
                     )}
 
                     {/* Sponsors */}
                     {formattedSponsors.length > 0 && (
-                      <Card className="mt-4" title="Partner Sponsors">
+                      <Card
+                        className="mt-4"
+                        title="Sponsors"
+                        icon="/images/Sites/sponsors.svg"
+                      >
                         <div className="flex flex-wrap gap-2">
-                          <ChipItems
-                            items={formattedSponsors}
-                            chipColor="sponsor"
-                            size="small"
-                          />
+                          <ChipItems items={formattedSponsors} size="small" />
                         </div>
                       </Card>
                     )}
@@ -875,11 +1075,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                 {/* Trials Section */}
                 {state.apiResponse?.clinical_trials?.length > 0 && (
                   <div className="p-5 mb-8" id="trials">
-                    <h2 className="text-2xl font-semibold mb-2 text-[#133882] pb-2 border-gray-200 px-2.5">
+                    <h2 className="text-xl font-semibold text-[#133882] mb-2 pb-2 border-gray-200 px-2.5">
                       Trials
                     </h2>
                     <div className="flex justify-between items-center mb-2 px-2.5">
-                      <h3 className="text-[#133882] font-semibold text-xl">
+                      <h3 className="text-[#133882] font-semibold text-base">
                         Clinical Trials
                       </h3>
                       <div className="flex flex-row gap-2">
@@ -890,7 +1090,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                           className="h-[40px] rounded-[48px]"
                         />
                         {state.apiResponse.clinical_trials_total > 0 && (
-                          <div className="text-sm text-gray-600 flex items-center">
+                          <div className="text-sm text-[#3E3E3E] flex items-center">
                             Showing{" "}
                             {state.apiResponse.clinical_trials?.length || 0} of{" "}
                             {state.apiResponse.clinical_trials_total}

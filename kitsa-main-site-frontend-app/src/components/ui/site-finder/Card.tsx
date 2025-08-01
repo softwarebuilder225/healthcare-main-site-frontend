@@ -1,10 +1,12 @@
 import React, { ReactNode } from "react";
+import Image from "next/image";
 
 interface CardProps {
   children: ReactNode;
   className?: string;
   title: string;
   onClick?: () => void;
+  icon?: string;
 }
 
 /**
@@ -15,9 +17,10 @@ const Card: React.FC<CardProps> = ({
   className = "",
   onClick,
   title,
+  icon,
 }) => {
   const baseStyles =
-    "rounded-[12px] p-4 bg-white outline-none relative transition-[background-color,box-shadow] duration-200 ease-in-out border border-solid border-[#DDDDDD]";
+    "flex flex-row justify-between rounded-[12px] p-4 bg-white relative border border-solid border-[#DDDDDD]";
 
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
 
@@ -26,7 +29,19 @@ const Card: React.FC<CardProps> = ({
       className={`${baseStyles} ${interactiveStyles} ${className}`}
       onClick={onClick}
     >
-      <h3 className="text-lg font-semibold text-[#133882] hover:text-[#0056D2] mb-4">
+      <h3 className="text-base font-medium text-[#133882] hover:text-[#0056D2] mb-4 min-w-[30%] flex items-center">
+        {icon && (
+          <div
+            className="mr-2"
+            style={{
+              width: "14px",
+              height: "14px",
+              flexShrink: 0,
+            }}
+          >
+            <Image src={icon} width={14} height={14} alt={title} />
+          </div>
+        )}
         {title}
       </h3>
       {children}

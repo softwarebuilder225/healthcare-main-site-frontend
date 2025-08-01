@@ -5,6 +5,7 @@ export type RegisterSiteRequest = {
   contact_email: string;
   contact_phone?: string | null;
   role?: string | null;
+  status: string;
   site_address: string;
   site_city: string;
   site_state: string;

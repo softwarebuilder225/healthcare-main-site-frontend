@@ -12,9 +12,9 @@ const TrialCard: React.FC<{
           trial.overall_status === "RECRUITING"
             ? "bg-[#DEEFED] text-[#005C4B]"
             : trial.overall_status === "COMPLETED"
-            ? "bg-[#ECECEC] text-[#133882]"
+            ? "bg-[#F1F1F1] text-[#133882]"
             : trial.overall_status === "ACTIVE_NOT_RECRUITING"
-            ? "bg-yellow-100 text-yellow-800"
+            ? "bg-[#F1F1F1] text-[#005C4B]"
             : "bg-gray-100 text-gray-800"
         }`}
       >
@@ -23,33 +23,37 @@ const TrialCard: React.FC<{
           : trial.overall_status}
       </div>
 
-      <h3 className="text-lg text-gray-800 mb-2 pr-24">
+      <h3 className="mb-2 pr-24">
         <a
           href={`https://clinicaltrials.gov/study/${trial.nct_id}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[#006FE7] font-semibold hover:underline"
+          className="text-[#133882] font-semibold text-base hover:underline"
         >
           {trial.nct_id}
         </a>
       </h3>
 
-      <p className="text-[#133882] mb-4">{trial.brief_title}</p>
+      <p className="text-[#3E3E3E] text-sm mb-4">{trial.brief_title}</p>
 
-      <div className="flex flex-row w-full">
-        <div className="w-1/2 pr-2">
-          <p className="text-[#3E3E3E] mb-1">Conditions:</p>
+      <div className="flex flex-col w-full">
+        <div className="flex flex-row gap-2">
+          <p className="text-[#3E3E3E] text-sm font-medium mb-1 min-w-[30%]">
+            Conditions:
+          </p>
           {trial.conditions?.length > 0 && (
             <div className="mb-1">
-              <ChipItems items={trial.conditions} chipColor="condition" />
+              <ChipItems items={trial.conditions} size="small" />
             </div>
           )}
         </div>
-        <div className="w-1/2 pl-2">
-          <p className="text-[#3E3E3E] mb-1">Sponsors worked for:</p>
+        <div className="flex flex-row gap-2">
+          <p className="text-[#3E3E3E] text-sm font-medium mb-1 min-w-[30%]">
+            Sponsors worked for:
+          </p>
           {trial.sponsors?.length > 0 && (
             <div className="mb-1">
-              <ChipItems items={trial.sponsors} chipColor="sponsor" />
+              <ChipItems items={trial.sponsors} size="small" />
             </div>
           )}
         </div>
@@ -58,7 +62,7 @@ const TrialCard: React.FC<{
 
     <hr className="border-gray-200" />
 
-    <div className="flex flex-wrap w-full p-5 bg-[#F9FAFC]">
+    <div className="flex flex-wrap w-full p-5 bg-[#F9FAFC] text-sm">
       <div className="w-1/3 mb-2">
         <span className="text-[#3E3E3E]">Phase: </span>
         <span className="text-[#133882] font-medium">{trial.phase || ""}</span>
@@ -69,19 +73,7 @@ const TrialCard: React.FC<{
           {formatDate(trial.start_date) || ""}
         </span>
       </div>
-      <div className="w-1/3">
-        <span className="text-[#3E3E3E]">End Date: </span>
-        <span className="text-[#133882] font-medium">
-          {formatDate(trial.completion_date) || ""}
-        </span>
-      </div>
-      <div className="w-1/3">
-        <span className="text-[#3E3E3E]">Study Type: </span>
-        <span className="bg-[#FFEBB2] text-[#846200] rounded-[16px] px-2 py-1 text-sm items-center break-words font-medium">
-          {trial.study_type}
-        </span>
-      </div>
-      <div className="w-1/3">
+      <div className="w-1/3 flex flex-row gap-2">
         <span className="text-[#3E3E3E]">Central Contacts: </span>
         <span className="text-[#133882] font-medium">
           {trial.central_contacts?.length > 1 ? (
@@ -91,10 +83,11 @@ const TrialCard: React.FC<{
                   ? contact
                   : contact.name || "Unknown Contact"
               )}
-              chipColor="sponsor"
+              size="small"
+              maxVisible={1}
             />
           ) : trial.central_contacts?.length === 1 ? (
-            <span className="bg-[#E8EFFF] text-[#133882] rounded-[16px] px-2 py-1 text-sm items-center break-words font-medium">
+            <span className="bg-[#F1F1F1] text-[#3E3E3E] rounded-[16px] px-[8px] py-[2.5px] text-xs items-center font-medium">
               {typeof trial.central_contacts[0] === "string"
                 ? trial.central_contacts[0]
                 : trial.central_contacts[0].name || "Unknown Contact"}
@@ -102,6 +95,17 @@ const TrialCard: React.FC<{
           ) : (
             "N/A"
           )}
+        </span>
+      </div>
+
+      <div className="w-1/3">
+        <span className="text-[#3E3E3E]">Study Type: </span>
+        <span className="text-[#133882] font-medium">{trial.study_type}</span>
+      </div>
+      <div className="w-1/3">
+        <span className="text-[#3E3E3E]">End Date: </span>
+        <span className="text-[#133882] font-medium">
+          {formatDate(trial.completion_date) || ""}
         </span>
       </div>
       <div className="w-1/3">
@@ -114,7 +118,7 @@ const TrialCard: React.FC<{
                   ? investigator
                   : investigator.name || "Unknown Investigator"
               )}
-              chipColor="sponsor"
+              size="small"
             />
           ) : (
             "N/A"
@@ -126,7 +130,7 @@ const TrialCard: React.FC<{
     {trial.official_title && (
       <>
         <hr className="border-gray-200" />
-        <div className="text-[#133882] leading-relaxed p-5 bg-[#F9FAFC] rounded-b-lg">
+        <div className="text-[#3E3E3E] text-sm leading-relaxed p-5 bg-[#F9FAFC] rounded-[16px]">
           {trial.official_title}
         </div>
       </>
