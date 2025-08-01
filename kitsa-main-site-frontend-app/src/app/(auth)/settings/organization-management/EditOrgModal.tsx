@@ -16,7 +16,7 @@ import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
 import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
-import { OrganizationUpdateFormDataSchema } from "@/app/api/org";
+import { OrganizationUpdateFormDataSchema } from "@/app/api/kitsa-admin/org";
 
 // Initialize the countries library
 countries.registerLocale(en);

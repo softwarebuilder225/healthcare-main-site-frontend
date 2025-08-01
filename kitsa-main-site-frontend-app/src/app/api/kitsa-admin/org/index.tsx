@@ -1,5 +1,5 @@
 import * as Yup from "yup";
-import apiClient from "../client";
+import apiClient from "../../client";
 import { AxiosError } from "axios";
 import { validateEmail } from "@/utils/validateEmail"; // Ensure this utility is available
 import { GetOrgUsersData, GetOrgsData, OrganizationFormData, AdminAddUserForm, AdminUpdateUserForm, OrgUserRoleData, FilterValuesRequest, FilterValuesResponse } from "@/types/org";

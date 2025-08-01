@@ -11,7 +11,7 @@ import Spin from "@/components/ui/Spin";
 import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
 import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { UpdateOrgUserData, AdminUpdateUserForm } from "@/types/org";
-import { getOrgUserProfile } from "@/app/api/org";
+import { getOrgUserProfile } from "@/app/api/kitsa-admin/org";
 
 // Initialize the countries library
 countries.registerLocale(en);

@@ -12,7 +12,7 @@ import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { AdminAddUserForm, OrganizationInfo } from "@/types/org";
 import { UserOrg } from "@/types/auth";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
-import { getFilterValues } from "@/app/api/org";
+import { getFilterValues } from "@/app/api/kitsa-admin/org";
 
 // Email validation function
 const validateEmail = (email: string): boolean => {

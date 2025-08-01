@@ -10,7 +10,7 @@ import OrganizationModal from "./AddEditOrgModal";
 import { DeleteConfirmModal } from "./DeleteOrgModal";
 import { FilterField } from "@/types";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
-import { getOrgs, addOrg, updateOrg, deleteOrg } from "@/app/api/org";
+import { getOrgs, addOrg, updateOrg, deleteOrg } from "@/app/api/kitsa-admin/org";
 
 export default function OrganizationManagementPage() {
   const activeOrganization = localStorage.getItem("active-org")
