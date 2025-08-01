@@ -1,26 +1,52 @@
 "use client";
 import React, { useCallback, useEffect, useState } from "react";
+import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
+import ActionCell from "@/components/ui/table/cell/ActionCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
-import Chip from "@/components/ui/Chip";
 import { FilterField } from "@/types";
-import { filterSiteRegisterRequests } from "@/app/api/kitsa-admin/claim-request-site/register-site";
-import { access } from "fs";
+import {
+  createSiteRegisterRequest,
+  deleteSiteRegisterRequest,
+  filterSiteRegisterRequests,
+  updatedSiteRegisterRequest,
+} from "@/app/api/kitsa-admin/claim-request-site/register-site";
+import ConfirmModal from "@/components/SharedComponent/modals/ConfirmModal";
+
+import {
+  RegisterSiteRequest,
+  RegisterSiteRequestForm,
+} from "@/types/managed_sites/site_register";
+import NewSiteRegistrationModal from "./NewRegisterSiteModal";
 
 export default function KitsaAdminRegisterSitePage() {
   const FILTERS_STORAGE_KEY = "register-site-table-filters";
+  const [showNewModal, setShowNewModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [selectedRequest, setSelectedRequest] =
+    useState<RegisterSiteRequest | null>(null);
+
+  const [loading, setLoading] = useState(false);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: 25,
+    total: 0,
+    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
+    onPageSizeChange: (pageSize: number) =>
+      setPagination((p) => ({ ...p, pageSize })),
+  });
 
   const defaultFilters: FilterField[] = [
     {
       key: "status",
       label: "Status",
       chipLabel: "Status",
-      type: "select" as const,
-      value: [],
+      type: "text" as const,
+      value: "",
       options: [
         { label: "New Request", value: "new_request" },
         { label: "In Review", value: "in_review" },
@@ -34,6 +60,25 @@ export default function KitsaAdminRegisterSitePage() {
       chipLabel: "keyword",
       type: "text" as const,
       value: "",
+    },
+  ];
+
+  const availableStatus = [
+    {
+      label: "New Request",
+      value: "new_request",
+    },
+    {
+      label: "In Review",
+      value: "in_review",
+    },
+    {
+      label: "Approved",
+      value: "approved",
+    },
+    {
+      label: "Rejected",
+      value: "rejected",
     },
   ];
 
@@ -53,6 +98,16 @@ export default function KitsaAdminRegisterSitePage() {
     }
     return defaultFilters;
   });
+
+  const tableButtons = [
+    {
+      icon: <PlusOutlined />,
+      onClick: () => setShowNewModal(true),
+      ariaLabel: "add-pipeline",
+      title: "Add New",
+      variant: "primary" as const,
+    },
+  ];
 
   const [data, setData] = useState<any[]>([]);
   const columns = [
@@ -103,19 +158,14 @@ export default function KitsaAdminRegisterSitePage() {
       label: "Status",
       accessor: "status",
       renderCell: (row: any) => (
-        <Chip
-          label={row.status}
-          color={
-            row.status === "new_request"
-              ? "blue"
-              : row.status === "in_review"
-              ? "yellow"
-              : row.status === "approved"
-              ? "green"
-              : "red"
-          }
-          className="capitalize"
-          status={row.status}
+        <StatusCell
+          row={row}
+          api={updatedSiteRegisterRequest}
+          buildPayload={(row, status) => ({
+            request_id: row.id,
+            status,
+          })}
+          availableStatus={availableStatus}
         />
       ),
       sortable: true,
@@ -127,9 +177,9 @@ export default function KitsaAdminRegisterSitePage() {
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
         <TagCell
           row={row}
-          api={() => {}}
+          api={updatedSiteRegisterRequest}
           buildPayload={(row: any, tags: any) => ({
-            claim_site_id: row.id,
+            request_id: row.id,
             tags: tags,
           })}
           tagOptions={[]}
@@ -147,9 +197,9 @@ export default function KitsaAdminRegisterSitePage() {
         <NoteCell
           row={row}
           value={value}
-          api={() => {}}
+          api={updatedSiteRegisterRequest}
           buildPayload={(row, notes) => ({
-            claim_site_id: row.id,
+            request_id: row.id,
             notes: notes,
           })}
         />
@@ -157,16 +207,38 @@ export default function KitsaAdminRegisterSitePage() {
       sortable: true,
       width: "300px",
     },
+    {
+      label: "Actions",
+      accessor: "action",
+      renderCell: (row: RegisterSiteRequest) => (
+        <ActionCell
+          buttons={[
+            // {
+            //   icon: <EditOutlined className="text-blue-500" />,
+            //   onClick: () => {
+            //     setSelectedRequest(row);
+            //     setShowEditModal(true);
+            //   },
+            //   ariaLabel: "edit-pipeline-definition",
+            // },
+            // {
+            //   icon: <SettingOutlined className="text-yellow-500" />,
+            //   onClick: () => handleConfigure(row),
+            //   ariaLabel: "config-pipeline-params",
+            // },
+            {
+              icon: <DeleteOutlined className="text-red-500" />,
+              onClick: () => {
+                setSelectedRequest(row);
+                setShowDeleteModal(true);
+              },
+              ariaLabel: "delete-pipeline-definition",
+            },
+          ]}
+        />
+      ),
+    },
   ];
-  const [loading, setLoading] = useState(false);
-  const [pagination, setPagination] = useState({
-    page: 1,
-    pageSize: 25,
-    total: 0,
-    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
-    onPageSizeChange: (pageSize: number) =>
-      setPagination((p) => ({ ...p, pageSize })),
-  });
 
   // Handle pagination changes
   useEffect(() => {
@@ -186,7 +258,7 @@ export default function KitsaAdminRegisterSitePage() {
               status:
                 filters
                   .filter((f) => f.key === "status")
-                  .map(({ value }) => value)[0] || [],
+                  .map(({ value }) => value)[0] || "",
               search_query:
                 filters
                   .filter((f) => f.key === "search_query")
@@ -234,6 +306,38 @@ export default function KitsaAdminRegisterSitePage() {
     setLoading(false);
   };
 
+  const handleCreateSiteRegisterRequest = async (
+    data: RegisterSiteRequestForm
+  ) => {
+    setLoading(true);
+    try {
+      const responseData = await createSiteRegisterRequest(data);
+      if (responseData) {
+        setShowNewModal(false);
+        await fetchSiteRegisterRequests(false);
+      }
+    } catch (err: any) {
+      console.error(err?.message || "Failed to create site register request");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteSiteRegisterRequest = async () => {
+    if (!selectedRequest) return;
+
+    setLoading(true);
+    try {
+      await deleteSiteRegisterRequest(selectedRequest.id);
+      setSelectedRequest(null);
+      await fetchSiteRegisterRequests(false);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to delete site register request");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleRemoveFilter = (key: string) => {
     setFilters((prev) =>
       prev.map((f) =>
@@ -265,6 +369,7 @@ export default function KitsaAdminRegisterSitePage() {
             data={data}
             loading={loading}
             filters={filters}
+            buttons={tableButtons}
             pagination={pagination}
             searchPlaceholder="Search..."
             onFilterChange={handleFilterChange}
@@ -274,6 +379,25 @@ export default function KitsaAdminRegisterSitePage() {
           />
         </div>
       </MainCard>
+      <NewSiteRegistrationModal
+        isOpen={showNewModal}
+        onClose={() => {
+          setShowNewModal(false);
+        }}
+        loading={loading}
+        onSave={handleCreateSiteRegisterRequest}
+      />
+      {selectedRequest && (
+        <ConfirmModal
+          isOpen={showDeleteModal}
+          onClose={() => setShowDeleteModal(false)}
+          onConfirm={handleDeleteSiteRegisterRequest}
+          title="Delete Site Registration Request"
+          description={`Are you sure you want to delete the site registration request for ${selectedRequest.site_name}? This action cannot be undone.`}
+          confirmText="Delete"
+          loading={loading}
+        />
+      )}
     </div>
   );
 }

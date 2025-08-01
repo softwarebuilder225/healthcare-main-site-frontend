@@ -4,7 +4,7 @@ import apiClient from "@/app/api/client";
 const filterSiteRegisterRequestsSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
-  status: Yup.array().of(Yup.string()).optional(),
+  status: Yup.string().optional(),
   site_name: Yup.string().optional(),
   contact_name: Yup.string().optional(),
   site_city: Yup.string().optional(),
@@ -13,10 +13,35 @@ const filterSiteRegisterRequestsSchema = Yup.object().shape({
   searcH_query: Yup.string().optional(),
 });
 
+const createSiteRegisterRequestSchema = Yup.object().shape({
+  contact_name: Yup.string().required(),
+  contact_email: Yup.string().email().required(),
+  contact_phone: Yup.string().optional().nullable(),
+  role: Yup.string().required(),
+  site_name: Yup.string().required(),
+  site_address: Yup.string().required(),
+  site_city: Yup.string().required(),
+  site_state: Yup.string().required(),
+  site_zip_code: Yup.string().required(),
+  site_country: Yup.string().required(),
+  site_latitude: Yup.number().required(),
+  site_longitude: Yup.number().required(),
+});
+
+const updateSiteRegistrationRequestSchema = Yup.object().shape({
+  request_id: Yup.string().required(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  status: Yup.string().optional(),
+  notes: Yup.string().optional(),
+});
+
 export const filterSiteRegisterRequests = async (data: any) => {
   try {
     await filterSiteRegisterRequestsSchema.validate(data);
-    const response = await apiClient.get("/manage/register-site/list", data);
+    // Need to update the following line to send get request with query params
+    const response = await apiClient.get("/manage/register-site/list", {
+      params: data,
+    });
     const responseData = response.data;
 
     if (responseData?.status === "error") {
@@ -29,6 +54,76 @@ export const filterSiteRegisterRequests = async (data: any) => {
       throw error;
     } else {
       throw new Error("An unexpected error occurred while adding claim site");
+    }
+  }
+};
+
+export const createSiteRegisterRequest = async (data: any) => {
+  try {
+    await createSiteRegisterRequestSchema.validate(data);
+    const response = await apiClient.post("/manage/register-site/add", data);
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to create claim site request");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while creating claim site request"
+      );
+    }
+  }
+};
+
+export const updatedSiteRegisterRequest = async (data: any) => {
+  try {
+    await updateSiteRegistrationRequestSchema.validate(data);
+    const { request_id } = data;
+    const response = await apiClient.put(
+      `/manage/register-site/update/${request_id}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to update claim site");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while updating claim site");
+    }
+  }
+};
+
+export const deleteSiteRegisterRequest = async (id: number) => {
+  try {
+    const response = await apiClient.delete(
+      `/manage/register-site/delete/${id}`
+    );
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to delete claim site request");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while deleting claim site request"
+      );
     }
   }
 };
