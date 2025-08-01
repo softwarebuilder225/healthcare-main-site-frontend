@@ -91,7 +91,8 @@ export default function UserSettingsPage() {
   const [isProfileUpdating, setIsProfileUpdating] = useState(false);
 
   // Form data and validation states
-  const [formData, setFormData] = useState<PersonalInfoFormData>(initialProfile);
+  const [formData, setFormData] =
+    useState<PersonalInfoFormData>(initialProfile);
   const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
   const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
 
@@ -107,21 +108,31 @@ export default function UserSettingsPage() {
 
   // Message state
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   // Calculate dynamic date limits based on age constraints
   const { minDate, maxDate } = useMemo(() => {
     const today = new Date();
 
     // Max date: 18 years ago (for minimum age requirement)
-    const maxDate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+    const maxDate = new Date(
+      today.getFullYear() - 18,
+      today.getMonth(),
+      today.getDate()
+    );
 
-    // Min date: 120 years ago (for maximum age limit)  
-    const minDate = new Date(today.getFullYear() - 120, today.getMonth(), today.getDate());
+    // Min date: 120 years ago (for maximum age limit)
+    const minDate = new Date(
+      today.getFullYear() - 120,
+      today.getMonth(),
+      today.getDate()
+    );
 
     return {
-      minDate: minDate.toISOString().split('T')[0],
-      maxDate: maxDate.toISOString().split('T')[0]
+      minDate: minDate.toISOString().split("T")[0],
+      maxDate: maxDate.toISOString().split("T")[0],
     };
   }, []);
 
@@ -129,21 +140,26 @@ export default function UserSettingsPage() {
   const hasFetchedProfile = useRef(false);
 
   // Determine if user should see "Set Password" instead of "Change Password"
-  const shouldShowSetPassword = user?.has_password === false && user?.provider === "google";
+  const shouldShowSetPassword =
+    user?.has_password === false && user?.provider === "google";
 
   // Get country options and conversion functions
   const countryOptions = useMemo(() => {
-    return countryList().getData().map(country => ({
-      value: countries.alpha2ToAlpha3(country.value), // Convert to 3-letter code
-      label: country.label,
-      alpha2: country.value
-    }));
+    return countryList()
+      .getData()
+      .map((country) => ({
+        value: countries.alpha2ToAlpha3(country.value), // Convert to 3-letter code
+        label: country.label,
+        alpha2: country.value,
+      }));
   }, []);
 
   // Helper function to get country name from 3-letter code
   const getCountryName = (countryCode: string | null | undefined): string => {
     if (!countryCode) return "";
-    const country = countryOptions.find(option => option.value === countryCode);
+    const country = countryOptions.find(
+      (option) => option.value === countryCode
+    );
     return country ? country.label : countryCode;
   };
 
@@ -206,7 +222,8 @@ export default function UserSettingsPage() {
             ...prev,
             name: {
               error: true,
-              message: "Name can only contain letters, spaces, hyphens, and apostrophes",
+              message:
+                "Name can only contain letters, spaces, hyphens, and apostrophes",
             },
           }));
         } else {
@@ -243,15 +260,21 @@ export default function UserSettingsPage() {
         if (!value.trim()) {
           setErrors((prev) => ({
             ...prev,
-            date_of_birth: { error: true, message: "Date of Birth is required" },
+            date_of_birth: {
+              error: true,
+              message: "Date of Birth is required",
+            },
           }));
         } else {
           // Parse the date value (YYYY-MM-DD format from date input)
-          const dateParts = value.split('-');
+          const dateParts = value.split("-");
           if (dateParts.length !== 3) {
             setErrors((prev) => ({
               ...prev,
-              date_of_birth: { error: true, message: "Please enter a valid date" },
+              date_of_birth: {
+                error: true,
+                message: "Please enter a valid date",
+              },
             }));
             return;
           }
@@ -267,7 +290,10 @@ export default function UserSettingsPage() {
           if (selectedDate > today) {
             setErrors((prev) => ({
               ...prev,
-              date_of_birth: { error: true, message: "Date of birth cannot be in the future" },
+              date_of_birth: {
+                error: true,
+                message: "Date of birth cannot be in the future",
+              },
             }));
           } else {
             // Calculate age more precisely
@@ -275,7 +301,11 @@ export default function UserSettingsPage() {
             const monthDifference = today.getMonth() - selectedDate.getMonth();
 
             // Adjust age if birthday hasn't occurred this year
-            if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < selectedDate.getDate())) {
+            if (
+              monthDifference < 0 ||
+              (monthDifference === 0 &&
+                today.getDate() < selectedDate.getDate())
+            ) {
               age--;
             }
 
@@ -283,17 +313,22 @@ export default function UserSettingsPage() {
             if (age < 18) {
               setErrors((prev) => ({
                 ...prev,
-                date_of_birth: { error: true, message: "User must be at least 18 years old" },
+                date_of_birth: {
+                  error: true,
+                  message: "User must be at least 18 years old",
+                },
               }));
             }
             // Check if age is reasonable (not older than 120)
             else if (age > 120) {
               setErrors((prev) => ({
                 ...prev,
-                date_of_birth: { error: true, message: "Please enter a valid date of birth" },
+                date_of_birth: {
+                  error: true,
+                  message: "Please enter a valid date of birth",
+                },
               }));
-            }
-            else {
+            } else {
               setErrors((prev) => ({
                 ...prev,
                 date_of_birth: { error: false, message: "" },
@@ -314,7 +349,8 @@ export default function UserSettingsPage() {
             ...prev,
             country: {
               error: true,
-              message: "Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)",
+              message:
+                "Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)",
             },
           }));
         } else {
@@ -331,7 +367,8 @@ export default function UserSettingsPage() {
             ...prev,
             phone_primary: {
               error: true,
-              message: "Phone must start with optional + and contain 1-17 digits",
+              message:
+                "Phone must start with optional + and contain 1-17 digits",
             },
           }));
         } else {
@@ -457,65 +494,81 @@ export default function UserSettingsPage() {
   // Run validation on all fields and return if form is valid
   const validateFields = (): boolean => {
     // Validate each field
-    const fieldsToValidate = Object.keys(formData) as (keyof FormValidationErrors)[];
+    const fieldsToValidate = Object.keys(
+      formData
+    ) as (keyof FormValidationErrors)[];
 
     fieldsToValidate.forEach((field) => {
       validateField(field, formData[field]);
     });
 
     // Check if form is valid based on current values
-    const nameValid = Boolean(formData.name.trim()) &&
+    const nameValid =
+      Boolean(formData.name.trim()) &&
       formData.name.trim().length >= 2 &&
       formData.name.trim().length <= 50 &&
       /^[a-zA-Z\s'-]+$/.test(formData.name);
 
-    const emailValid = Boolean(formData.email.trim()) && validateEmail(formData.email);
+    const emailValid =
+      Boolean(formData.email.trim()) && validateEmail(formData.email);
 
-    const dateOfBirthValid = Boolean(formData.date_of_birth.trim()) && (() => {
-      // Parse the date value (YYYY-MM-DD format from date input)
-      const dateParts = formData.date_of_birth.split('-');
-      if (dateParts.length !== 3) {
-        return false;
-      }
+    const dateOfBirthValid =
+      Boolean(formData.date_of_birth.trim()) &&
+      (() => {
+        // Parse the date value (YYYY-MM-DD format from date input)
+        const dateParts = formData.date_of_birth.split("-");
+        if (dateParts.length !== 3) {
+          return false;
+        }
 
-      const year = parseInt(dateParts[0]);
-      const month = parseInt(dateParts[1]) - 1; // Month is 0-indexed in Date constructor
-      const day = parseInt(dateParts[2]);
+        const year = parseInt(dateParts[0]);
+        const month = parseInt(dateParts[1]) - 1; // Month is 0-indexed in Date constructor
+        const day = parseInt(dateParts[2]);
 
-      const selectedDate = new Date(year, month, day);
-      const today = new Date();
+        const selectedDate = new Date(year, month, day);
+        const today = new Date();
 
-      // Check if date is in the future
-      if (selectedDate > today) {
-        return false;
-      }
+        // Check if date is in the future
+        if (selectedDate > today) {
+          return false;
+        }
 
-      // Calculate age
-      let age = today.getFullYear() - selectedDate.getFullYear();
-      const monthDifference = today.getMonth() - selectedDate.getMonth();
+        // Calculate age
+        let age = today.getFullYear() - selectedDate.getFullYear();
+        const monthDifference = today.getMonth() - selectedDate.getMonth();
 
-      // Adjust age if birthday hasn't occurred this year
-      if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < selectedDate.getDate())) {
-        age--;
-      }
+        // Adjust age if birthday hasn't occurred this year
+        if (
+          monthDifference < 0 ||
+          (monthDifference === 0 && today.getDate() < selectedDate.getDate())
+        ) {
+          age--;
+        }
 
-      // Check age constraints (18-120)
-      return age >= 18 && age <= 120;
-    })();
+        // Check age constraints (18-120)
+        return age >= 18 && age <= 120;
+      })();
 
-    const countryValid = Boolean(formData.country.trim()) && validateCountry(formData.country);
+    const countryValid =
+      Boolean(formData.country.trim()) && validateCountry(formData.country);
 
-    const phoneValid = !formData.phone_primary || validatePhone(formData.phone_primary);
+    const phoneValid =
+      !formData.phone_primary || validatePhone(formData.phone_primary);
 
     // Additional validations for optional fields with length limits
-    const companyNameValid = !formData.company_name || formData.company_name.trim().length <= 150;
-    const addressLine1Valid = !formData.address_line1 || formData.address_line1.trim().length <= 150;
-    const addressLine2Valid = !formData.address_line2 || formData.address_line2.trim().length <= 150;
+    const companyNameValid =
+      !formData.company_name || formData.company_name.trim().length <= 150;
+    const addressLine1Valid =
+      !formData.address_line1 || formData.address_line1.trim().length <= 150;
+    const addressLine2Valid =
+      !formData.address_line2 || formData.address_line2.trim().length <= 150;
     const cityValid = !formData.city || formData.city.trim().length <= 50;
     const stateValid = !formData.state || formData.state.trim().length <= 50;
-    const postalCodeValid = !formData.postal_code || formData.postal_code.trim().length <= 50;
+    const postalCodeValid =
+      !formData.postal_code || formData.postal_code.trim().length <= 50;
 
-    return nameValid &&
+    return (
+      nameValid &&
       emailValid &&
       dateOfBirthValid &&
       countryValid &&
@@ -525,7 +578,8 @@ export default function UserSettingsPage() {
       addressLine2Valid &&
       cityValid &&
       stateValid &&
-      postalCodeValid;
+      postalCodeValid
+    );
   };
 
   // Handle input blur
@@ -540,7 +594,8 @@ export default function UserSettingsPage() {
     value: string
   ): void => {
     // Transform country to uppercase if it's the country field
-    const transformedValue = field === "country" && value ? value.toUpperCase() : value;
+    const transformedValue =
+      field === "country" && value ? value.toUpperCase() : value;
 
     setFormData((prev) => ({ ...prev, [field]: transformedValue }));
 
@@ -560,7 +615,7 @@ export default function UserSettingsPage() {
 
   // Check if form has changes
   const hasFormChanges = (): boolean => {
-    return Object.keys(formData).some(key => {
+    return Object.keys(formData).some((key) => {
       const field = key as keyof PersonalInfoFormData;
       return (formData[field] || "") !== (profile[field] || "");
     });
@@ -571,7 +626,7 @@ export default function UserSettingsPage() {
       updateUser({
         ...user,
         name: profile.name,
-      })
+      });
     }
   }, [profile]);
 
@@ -609,7 +664,9 @@ export default function UserSettingsPage() {
         const updatedProfile = { ...user, ...responseData };
         setProfile(updatedProfile);
       } catch (err: any) {
-        const errorMessage = err?.message || "Failed to fetch user profile. Please refresh the page to try again.";
+        const errorMessage =
+          err?.message ||
+          "Failed to fetch user profile. Please refresh the page to try again.";
         setMessage(errorMessage);
         setMessageType("error");
         throw err; // Re-throw to handle in the calling effect
@@ -683,7 +740,9 @@ export default function UserSettingsPage() {
   };
 
   // Save: update profile and exit edit mode
-  const handleSavePersonalInfo = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSavePersonalInfo = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
     e.preventDefault();
 
     // Clear any existing messages
@@ -691,10 +750,13 @@ export default function UserSettingsPage() {
     setMessageType("");
 
     // Mark all fields as touched
-    const allTouched: FormTouchedFields = Object.keys(formData).reduce((acc, key) => ({
-      ...acc,
-      [key]: true
-    }), {} as FormTouchedFields);
+    const allTouched: FormTouchedFields = Object.keys(formData).reduce(
+      (acc, key) => ({
+        ...acc,
+        [key]: true,
+      }),
+      {} as FormTouchedFields
+    );
     setTouched(allTouched);
 
     // Validate all fields
@@ -728,7 +790,7 @@ export default function UserSettingsPage() {
 
         setProfile((prev) => ({
           ...prev,
-          ...formData
+          ...formData,
         }));
 
         setEditMode(false);
@@ -743,7 +805,8 @@ export default function UserSettingsPage() {
         }, 3000);
       }
     } catch (err: any) {
-      let errorMessage = err.message || "Failed to update profile. Please try again.";
+      let errorMessage =
+        err.message || "Failed to update profile. Please try again.";
 
       setMessage(errorMessage);
       setMessageType("error");
@@ -776,7 +839,8 @@ export default function UserSettingsPage() {
           clearMessage();
         }, 3000);
       } catch (err: any) {
-        let errorMessage = err.message || "Failed to update password. Please try again.";
+        let errorMessage =
+          err.message || "Failed to update password. Please try again.";
 
         setMessage(errorMessage);
         setMessageType("error");
@@ -796,7 +860,9 @@ export default function UserSettingsPage() {
           new_password: newPassword,
         });
 
-        setMessage("Password set successfully! You can now login with email and password.");
+        setMessage(
+          "Password set successfully! You can now login with email and password."
+        );
         setMessageType("success");
 
         // Clear password fields after successful update
@@ -813,7 +879,8 @@ export default function UserSettingsPage() {
 
         if (err?.message) {
           if (err.message.toLowerCase().includes("network")) {
-            errorMessage = "Network error. Please check your connection and try again.";
+            errorMessage =
+              "Network error. Please check your connection and try again.";
           } else {
             errorMessage = err.message;
           }
@@ -828,7 +895,10 @@ export default function UserSettingsPage() {
   };
 
   // Handle input changes for password fields to clear messages
-  const handlePasswordInputChange = (field: "current" | "new" | "confirm", value: string) => {
+  const handlePasswordInputChange = (
+    field: "current" | "new" | "confirm",
+    value: string
+  ) => {
     clearMessage(); // Clear messages when user starts typing
 
     switch (field) {
@@ -971,8 +1041,19 @@ export default function UserSettingsPage() {
 
   // For set password, we don't need current password validation
   const allRequirementsMet = shouldShowSetPassword
-    ? passwordLength && hasLowercase && hasUppercase && hasNumber && hasSpecial && passwordsMatch
-    : passwordLength && hasLowercase && hasUppercase && hasNumber && hasSpecial && passwordsMatch && currentPassword !== "";
+    ? passwordLength &&
+      hasLowercase &&
+      hasUppercase &&
+      hasNumber &&
+      hasSpecial &&
+      passwordsMatch
+    : passwordLength &&
+      hasLowercase &&
+      hasUppercase &&
+      hasNumber &&
+      hasSpecial &&
+      passwordsMatch &&
+      currentPassword !== "";
 
   if (loading) {
     return (
@@ -1015,7 +1096,9 @@ export default function UserSettingsPage() {
                   <MailOutlined className="text-sm sm:text-lg text-blue-500" />
                 </span>
                 <div className="flex flex-col min-w-0 flex-1">
-                  <span className="text-xs text-gray-500 font-medium">Email</span>
+                  <span className="text-xs text-gray-500 font-medium">
+                    Email
+                  </span>
                   <span className="text-xs sm:text-sm font-medium text-link-300 break-all">
                     {user.email}
                   </span>
@@ -1029,7 +1112,9 @@ export default function UserSettingsPage() {
                   <PhoneOutlined className="text-sm sm:text-lg text-blue-500" />
                 </span>
                 <div className="flex flex-col min-w-0 flex-1">
-                  <span className="text-xs text-gray-500 font-medium">Phone</span>
+                  <span className="text-xs text-gray-500 font-medium">
+                    Phone
+                  </span>
                   <span className="text-xs sm:text-sm font-medium text-link-300">
                     {profile.phone_primary}
                   </span>
@@ -1047,7 +1132,8 @@ export default function UserSettingsPage() {
                     Location
                   </span>
                   <span className="text-xs sm:text-sm font-medium text-link-300">
-                    {profile.city}, {profile.state}, {getCountryName(profile.country)}
+                    {profile.city}, {profile.state},{" "}
+                    {getCountryName(profile.country)}
                   </span>
                 </div>
               </div>
@@ -1066,7 +1152,9 @@ export default function UserSettingsPage() {
         <div className="flex-1 flex flex-col gap-4 sm:gap-6">
           {/* Personal Info */}
           <MainCard className="p-4 sm:p-6 lg:p-8" border={true}>
-            <div className="text-base sm:text-lg font-semibold mb-4 sm:mb-6">Personal Information</div>
+            <div className="text-base sm:text-lg font-semibold mb-4 sm:mb-6">
+              Personal Information
+            </div>
             <form onSubmit={handleSavePersonalInfo}>
               {editMode ? (
                 <>
@@ -1093,22 +1181,34 @@ export default function UserSettingsPage() {
                       type="date"
                       fullWidth
                       value={formData.date_of_birth}
-                      onChange={(e) => handleChange("date_of_birth", e.target.value)}
+                      onChange={(e) =>
+                        handleChange("date_of_birth", e.target.value)
+                      }
                       onBlur={() => handleBlur("date_of_birth")}
-                      error={touched.date_of_birth && errors.date_of_birth.error}
-                      helperText={touched.date_of_birth ? errors.date_of_birth.message : ""}
+                      error={
+                        touched.date_of_birth && errors.date_of_birth.error
+                      }
+                      helperText={
+                        touched.date_of_birth
+                          ? errors.date_of_birth.message
+                          : ""
+                      }
                       min={minDate}
-                    // max={maxDate}
+                      // max={maxDate}
                     />
                     <TextField
                       label="Company Name"
                       fullWidth
                       maxLength={150}
                       value={formData.company_name}
-                      onChange={(e) => handleChange("company_name", e.target.value)}
+                      onChange={(e) =>
+                        handleChange("company_name", e.target.value)
+                      }
                       onBlur={() => handleBlur("company_name")}
                       error={touched.company_name && errors.company_name.error}
-                      helperText={touched.company_name ? errors.company_name.message : ""}
+                      helperText={
+                        touched.company_name ? errors.company_name.message : ""
+                      }
                     />
                     <TextField
                       label="Phone"
@@ -1116,10 +1216,18 @@ export default function UserSettingsPage() {
                       type="tel"
                       maxLength={17}
                       value={formData.phone_primary}
-                      onChange={(e) => handleChange("phone_primary", e.target.value)}
+                      onChange={(e) =>
+                        handleChange("phone_primary", e.target.value)
+                      }
                       onBlur={() => handleBlur("phone_primary")}
-                      error={touched.phone_primary && errors.phone_primary.error}
-                      helperText={touched.phone_primary ? errors.phone_primary.message : ""}
+                      error={
+                        touched.phone_primary && errors.phone_primary.error
+                      }
+                      helperText={
+                        touched.phone_primary
+                          ? errors.phone_primary.message
+                          : ""
+                      }
                     />
                     <TextField
                       label={"Email"}
@@ -1141,20 +1249,36 @@ export default function UserSettingsPage() {
                         fullWidth
                         maxLength={150}
                         value={formData.address_line1}
-                        onChange={(e) => handleChange("address_line1", e.target.value)}
+                        onChange={(e) =>
+                          handleChange("address_line1", e.target.value)
+                        }
                         onBlur={() => handleBlur("address_line1")}
-                        error={touched.address_line1 && errors.address_line1.error}
-                        helperText={touched.address_line1 ? errors.address_line1.message : ""}
+                        error={
+                          touched.address_line1 && errors.address_line1.error
+                        }
+                        helperText={
+                          touched.address_line1
+                            ? errors.address_line1.message
+                            : ""
+                        }
                       />
                       <TextField
                         label="Address Line 2"
                         fullWidth
                         maxLength={150}
                         value={formData.address_line2}
-                        onChange={(e) => handleChange("address_line2", e.target.value)}
+                        onChange={(e) =>
+                          handleChange("address_line2", e.target.value)
+                        }
                         onBlur={() => handleBlur("address_line2")}
-                        error={touched.address_line2 && errors.address_line2.error}
-                        helperText={touched.address_line2 ? errors.address_line2.message : ""}
+                        error={
+                          touched.address_line2 && errors.address_line2.error
+                        }
+                        helperText={
+                          touched.address_line2
+                            ? errors.address_line2.message
+                            : ""
+                        }
                       />
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1183,20 +1307,28 @@ export default function UserSettingsPage() {
                         fullWidth
                         maxLength={50}
                         value={formData.postal_code}
-                        onChange={(e) => handleChange("postal_code", e.target.value)}
+                        onChange={(e) =>
+                          handleChange("postal_code", e.target.value)
+                        }
                         onBlur={() => handleBlur("postal_code")}
                         error={touched.postal_code && errors.postal_code.error}
-                        helperText={touched.postal_code ? errors.postal_code.message : ""}
+                        helperText={
+                          touched.postal_code ? errors.postal_code.message : ""
+                        }
                       />
                       <CountrySelect
                         label="Country"
                         id="country"
                         required
                         value={formData.country || ""}
-                        onChange={(selectedValue) => handleChange("country", selectedValue)}
+                        onChange={(selectedValue) =>
+                          handleChange("country", selectedValue)
+                        }
                         onBlur={() => handleBlur("country")}
                         error={touched.country && errors.country.error}
-                        helperText={touched.country ? errors.country.message : ""}
+                        helperText={
+                          touched.country ? errors.country.message : ""
+                        }
                       />
                     </div>
                   </div>
@@ -1290,7 +1422,9 @@ export default function UserSettingsPage() {
                     Address Information
                   </button>
                   {(showAddress || editMode) && !editMode && (
-                    <div className="transition-all duration-200">{AddressInfo}</div>
+                    <div className="transition-all duration-200">
+                      {AddressInfo}
+                    </div>
                   )}
                 </div>
               )}
@@ -1307,7 +1441,8 @@ export default function UserSettingsPage() {
               {shouldShowSetPassword && (
                 <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                   <p className="text-sm text-blue-800">
-                    <strong>Set up a password</strong> to enable email/password login in addition to your Google account.
+                    <strong>Set up a password</strong> to enable email/password
+                    login in addition to your Google account.
                   </p>
                 </div>
               )}
@@ -1322,12 +1457,16 @@ export default function UserSettingsPage() {
                         autoComplete="current-password"
                         fullWidth
                         value={currentPassword}
-                        onChange={(e) => handlePasswordInputChange("current", e.target.value)}
+                        onChange={(e) =>
+                          handlePasswordInputChange("current", e.target.value)
+                        }
                       />
                       <button
                         type="button"
                         className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
-                        onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                        onClick={() =>
+                          setShowCurrentPassword(!showCurrentPassword)
+                        }
                         tabIndex={-1}
                       >
                         <div className="pt-7">
@@ -1347,7 +1486,9 @@ export default function UserSettingsPage() {
                       autoComplete="new-password"
                       fullWidth
                       value={newPassword}
-                      onChange={(e) => handlePasswordInputChange("new", e.target.value)}
+                      onChange={(e) =>
+                        handlePasswordInputChange("new", e.target.value)
+                      }
                     />
                     <button
                       type="button"
@@ -1371,12 +1512,16 @@ export default function UserSettingsPage() {
                       autoComplete="new-password"
                       fullWidth
                       value={confirmPassword}
-                      onChange={(e) => handlePasswordInputChange("confirm", e.target.value)}
+                      onChange={(e) =>
+                        handlePasswordInputChange("confirm", e.target.value)
+                      }
                     />
                     <button
                       type="button"
                       className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      onClick={() =>
+                        setShowConfirmPassword(!showConfirmPassword)
+                      }
                       tabIndex={-1}
                     >
                       <div className="pt-7">
@@ -1433,7 +1578,9 @@ export default function UserSettingsPage() {
                         ) : (
                           <CloseOutlined className="text-red-500 flex-shrink-0" />
                         )}
-                        <span className="text-xs">One special character (e.g. ! @ # $ %)</span>
+                        <span className="text-xs">
+                          One special character (e.g. ! @ # $ %)
+                        </span>
                       </li>
                       <li className="flex items-center gap-2">
                         {passwordsMatch ? (
@@ -1449,10 +1596,16 @@ export default function UserSettingsPage() {
               </div>
               <div className="flex justify-end mt-4 sm:mt-6">
                 <Button
-                  title={shouldShowSetPassword ? "Set Password" : "Update Password"}
+                  title={
+                    shouldShowSetPassword ? "Set Password" : "Update Password"
+                  }
                   variant="secondary"
                   size="large"
-                  onClick={shouldShowSetPassword ? handleSetPassword : handleUpdatePassword}
+                  onClick={
+                    shouldShowSetPassword
+                      ? handleSetPassword
+                      : handleUpdatePassword
+                  }
                   disabled={!allRequirementsMet || isPasswordUpdating}
                   className="w-full sm:w-auto"
                   endIcon={

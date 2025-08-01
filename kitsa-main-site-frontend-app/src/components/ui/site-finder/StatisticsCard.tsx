@@ -7,13 +7,13 @@ const StatisticsCard: React.FC<{
   colorClass: string;
   iconName: string;
 }> = ({ label, value, colorClass, iconName }) => (
-  <div className="p-3 rounded-xl border border-gray-200  bg-gradient-to-r from-white to-[#EFF6FF] flex flex-row justify-between items-start">
+  <div className="p-3 rounded-[12px] border border-[#DDDDDD] flex flex-row justify-between items-start">
     <div className="flex flex-col gap-1">
-      <p className={`text-xl font-semibold ${colorClass}`}>{value}</p>
-      <p className="text-xs text-[#4A5565] tracking-wider mb-1">{label}</p>
+      <p className={`text-base font-semibold ${colorClass}`}>{value}</p>
+      <p className="text-sm text-[#3E3E3E] font-medium">{label}</p>
     </div>
-    <div className="bg-[#DBEAFE] rounded-[40px] p-1.5">
-      <Icon icon={iconName} width="16" height="16" className="text-[#4A5565]" />
+    <div className="bg-[#DBEAFE] rounded-[6px] p-[6px]">
+      <Icon icon={iconName} width="14" height="14" className="text-[#133882]" />
     </div>
   </div>
 );

@@ -49,7 +49,7 @@ const CustomButton: React.FC<CustomButtonProps> = ({
 }) => {
   // Determine size class based on prop
   const sizeClass = size === "small" ? "h-8" : "h-10";
-  const textClass = size === "small" ? "text-xs " : "text-sm";
+  const textClass = size === "small" ? "text-xs" : "text-sm";
   // Determine padding based on size
   const paddingClass = size === "small" ? "px-3.5" : "px-6 py-3.5";
   // Determine color class based on prop
