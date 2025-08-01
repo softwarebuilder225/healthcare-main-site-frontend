@@ -98,10 +98,10 @@ export default function NewSiteRegistrationModal({
       geometry: { coordinates = null } = {},
       properties: {
         context: {
-          country: { name: site_country } = {},
-          place: { name: site_city } = {},
-          region: { name: site_state } = {},
-          postcode: { name: zip_code } = {},
+          country: { name: site_country = "" } = {},
+          place: { name: site_city = "" } = {},
+          region: { name: site_state = "" } = {},
+          postcode: { name: zip_code = "" } = {},
         } = {},
         name: site_address = "",
       } = {},
@@ -222,7 +222,7 @@ export default function NewSiteRegistrationModal({
   if (!isOpen) return null;
 
   const modalTitle = "Register new Site";
-  const submitButtonText = "Submit Request";
+  const submitButtonText = "Submit";
   const loadingText = "Submitting...";
 
   return (
@@ -374,7 +374,6 @@ export default function NewSiteRegistrationModal({
                       placeholder="Select an address using the search box above"
                       disabled={loading}
                       {...register("site_address")}
-                      className="bg-gray-50"
                     />
                   </div>
                   <div className="col-span-1">
@@ -386,7 +385,7 @@ export default function NewSiteRegistrationModal({
                       error={!!errors.site_city}
                       helperText={errors.site_city?.message}
                       placeholder="Auto-filled from address search"
-                      disabled={loading}
+                      disabled={true}
                       {...register("site_city")}
                       className="bg-gray-50"
                     />
@@ -400,7 +399,7 @@ export default function NewSiteRegistrationModal({
                       error={!!errors.site_state}
                       helperText={errors.site_state?.message}
                       placeholder="Auto-filled from address search"
-                      disabled={loading}
+                      disabled={true}
                       {...register("site_state")}
                       className="bg-gray-50"
                     />
@@ -414,7 +413,7 @@ export default function NewSiteRegistrationModal({
                       error={!!errors.site_zip_code}
                       helperText={errors.site_zip_code?.message}
                       placeholder="Auto-filled from address search"
-                      disabled={loading}
+                      disabled={true}
                       {...register("site_zip_code")}
                       className="bg-gray-50"
                     />
@@ -428,44 +427,8 @@ export default function NewSiteRegistrationModal({
                       error={!!errors.site_country}
                       helperText={errors.site_country?.message}
                       placeholder="Auto-filled from address search"
-                      disabled={loading}
+                      disabled={true}
                       {...register("site_country")}
-                      className="bg-gray-50"
-                    />
-                  </div>
-                </div>
-
-                {/* Coordinates - Hidden but required for validation */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="col-span-1">
-                    <TextField
-                      label="Latitude"
-                      fullWidth
-                      required
-                      readOnly
-                      type="number"
-                      step="any"
-                      error={!!errors.site_latitude}
-                      helperText={errors.site_latitude?.message}
-                      placeholder="Auto-filled from address search"
-                      disabled={loading}
-                      {...register("site_latitude")}
-                      className="bg-gray-50"
-                    />
-                  </div>
-                  <div className="col-span-1">
-                    <TextField
-                      label="Longitude"
-                      fullWidth
-                      required
-                      readOnly
-                      type="number"
-                      step="any"
-                      error={!!errors.site_longitude}
-                      helperText={errors.site_longitude?.message}
-                      placeholder="Auto-filled from address search"
-                      disabled={loading}
-                      {...register("site_longitude")}
                       className="bg-gray-50"
                     />
                   </div>
@@ -482,7 +445,7 @@ export default function NewSiteRegistrationModal({
             onClick={handleClose}
             disabled={loading}
             className="px-6 py-2"
-            title="Close without saving"
+            title="Cancel"
           />
           <Button
             type="submit"

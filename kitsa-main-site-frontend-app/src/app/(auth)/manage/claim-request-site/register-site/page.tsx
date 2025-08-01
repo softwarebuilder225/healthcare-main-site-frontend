@@ -1,6 +1,11 @@
 "use client";
 import React, { useCallback, useEffect, useState } from "react";
-import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  PlusOutlined,
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+} from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
@@ -213,26 +218,43 @@ export default function KitsaAdminRegisterSitePage() {
       renderCell: (row: RegisterSiteRequest) => (
         <ActionCell
           buttons={[
-            // {
-            //   icon: <EditOutlined className="text-blue-500" />,
-            //   onClick: () => {
-            //     setSelectedRequest(row);
-            //     setShowEditModal(true);
-            //   },
-            //   ariaLabel: "edit-pipeline-definition",
-            // },
-            // {
-            //   icon: <SettingOutlined className="text-yellow-500" />,
-            //   onClick: () => handleConfigure(row),
-            //   ariaLabel: "config-pipeline-params",
-            // },
+            // Approve button - only show if status is not already approved
+            ...(row.status !== "approved"
+              ? [
+                  {
+                    icon: <CheckCircleOutlined className="text-green-500" />,
+                    onClick: () => {
+                      setSelectedRequest(row);
+                    },
+                    ariaLabel: "approve-request",
+                    title: "Approve the request",
+                  },
+                ]
+              : []),
+
+            // Reject button - only show if status is not already rejected
+            ...(row.status !== "rejected"
+              ? [
+                  {
+                    icon: <CloseCircleOutlined className="text-red-500" />,
+                    onClick: () => {
+                      setSelectedRequest(row);
+                    },
+                    ariaLabel: "reject-request",
+                    title: "Reject the request",
+                  },
+                ]
+              : []),
+
+            // Delete button
             {
               icon: <DeleteOutlined className="text-red-500" />,
               onClick: () => {
                 setSelectedRequest(row);
                 setShowDeleteModal(true);
               },
-              ariaLabel: "delete-pipeline-definition",
+              ariaLabel: "delete-request",
+              title: "Delete the request",
             },
           ]}
         />

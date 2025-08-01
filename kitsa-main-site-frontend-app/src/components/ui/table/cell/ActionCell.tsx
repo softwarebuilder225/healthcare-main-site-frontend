@@ -7,6 +7,7 @@ interface ActionButton {
   color?: string; // e.g., "text-red-500", "text-blue-500"
   disabled?: boolean;
   className?: string;
+  title?: string;
 }
 
 interface ActionCellProps {
@@ -21,6 +22,7 @@ const ActionCell: React.FC<ActionCellProps> = ({ buttons }) => (
         aria-label={btn.ariaLabel}
         onClick={btn.onClick}
         disabled={btn.disabled}
+        title={btn?.title}
         className={`
           p-1 rounded-full hover:bg-gray-100 transition
           focus:outline-none

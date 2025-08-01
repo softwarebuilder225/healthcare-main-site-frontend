@@ -52,7 +52,7 @@ export const mobileAuthMenu: HeaderItem[] = [
     path: "#",
     submenu: [
       {
-        label: "Claim Request Site",
+        label: "Manage Site Requests",
         href: "/manage/claim-request-site/claim-site",
       },
       { label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" },
@@ -112,7 +112,7 @@ export const desktopMenu: HeaderItem[] = [
     path: "#",
     submenu: [
       {
-        label: "Claim Request Site",
+        label: "Manage Site Requests",
         href: "/manage/claim-request-site/claim-site",
       },
       { label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" },
