@@ -127,3 +127,94 @@ export const deleteSiteRegisterRequest = async (id: number) => {
     }
   }
 };
+
+export const createSite = async (requestId: number) => {
+  try {
+    const response = await apiClient.post(
+      `/manage/register-site/create-site/${requestId}`,
+      {}
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to create site from claim request"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while creating site from claim request"
+      );
+    }
+  }
+};
+
+export const approveSiteRegisterRequest = async (
+  requestId: number,
+  organizationId: number,
+  siteId: number
+) => {
+  try {
+    const response = await apiClient.put(
+      `/manage/register-site/approve/${requestId}`,
+      {
+        org_id: organizationId,
+        request_type: "register-site",
+        site_id: siteId,
+        request_id: requestId,
+      }
+    );
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to approve claim site request");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while approving claim site request"
+      );
+    }
+  }
+};
+
+export const rejectSiteRegisterRequest = async (
+  requestId: number,
+  rejectionReason: string
+) => {
+  try {
+    const response = await apiClient.put(
+      `/manage/register-site/reject/${requestId}`,
+      {
+        rejection_reason: rejectionReason,
+        request_id: requestId,
+        request_type: "register-site",
+      }
+    );
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to reject claim site request");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while rejecting claim site request"
+      );
+    }
+  }
+};

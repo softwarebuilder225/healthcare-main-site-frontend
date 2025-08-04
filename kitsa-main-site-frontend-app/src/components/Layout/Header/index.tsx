@@ -235,10 +235,7 @@ const Header: React.FC = () => {
               {isAuthenticated && activeOrganization?.org_type !== "kitsa" && (
                 <>
                   {desktopMenu
-                    .filter(
-                      (item: HeaderItem) =>
-                        item.id === "site-finder" || item.id === "saved-sites"
-                    )
+                    .filter((item: HeaderItem) => item.isExternal)
                     .map((item: HeaderItem, index: number) => (
                       <HeaderLink key={index} item={item} />
                     ))}
