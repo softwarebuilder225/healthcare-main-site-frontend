@@ -359,26 +359,19 @@ export default function KitsaAdminClaimSitePage() {
 
   return (
     <div className="flex-1 min-h-0">
-      <MainCard
-        className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px]"
-        border={true}
-      >
-        <div className="flex-1 min-h-0">
-          <Table
-            id={"claim-site-table"}
-            columns={columns}
-            data={data}
-            loading={loading}
-            filters={filters}
-            pagination={pagination}
-            searchPlaceholder="Search..."
-            onFilterChange={handleFilterChange}
-            onApplyFilters={handleApplyFilters}
-            onResetFilters={handleResetFilters}
-            onRemoveFilter={handleRemoveFilter}
-          />
-        </div>
-      </MainCard>
+      <Table
+        id={"claim-site-table"}
+        columns={columns}
+        data={data}
+        loading={loading}
+        filters={filters}
+        pagination={pagination}
+        searchPlaceholder="Search..."
+        onFilterChange={handleFilterChange}
+        onApplyFilters={handleApplyFilters}
+        onResetFilters={handleResetFilters}
+        onRemoveFilter={handleRemoveFilter}
+      />
 
       {/* Request Details Modal */}
       <RequestDetailsModal

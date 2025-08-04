@@ -8,7 +8,7 @@ import {
   SettingOutlined,
   PlaySquareOutlined,
 } from "@ant-design/icons";
-import MainCard from "@/components/ui/MainCard";
+
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { FilterField } from "@/types";
@@ -315,35 +315,30 @@ export default function PipelineDefinitionsPage() {
 
   return (
     <div className="flex-1 min-h-0">
-      <MainCard
-        className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px]"
-        border={true}
-      >
-        <div className="mb-4 sm:mb-6 flex-shrink-0">
-          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
-            Pipeline Definitions
-          </h2>
-          <p className="text-xs sm:text-sm text-gray-600 mt-1">
-            Browse all pipeline definitions in the system.
-          </p>
-        </div>
-        <div className="flex-1 min-h-0">
-          <Table
-            id={"pipeline-definitions-table"}
-            buttons={tableButtons}
-            columns={columns}
-            data={data}
-            loading={loading}
-            filters={filters}
-            pagination={pagination}
-            searchPlaceholder="search pipeline definitions..."
-            onFilterChange={handleFilterChange}
-            onApplyFilters={handleApplyFilters}
-            onResetFilters={handleResetFilters}
-            onRemoveFilter={handleRemoveFilter}
-          />
-        </div>
-      </MainCard>
+      <div className="mb-4 sm:mb-6 flex-shrink-0">
+        <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
+          Pipeline Definitions
+        </h2>
+        <p className="text-xs sm:text-sm text-gray-600 mt-1">
+          Browse all pipeline definitions in the system.
+        </p>
+      </div>
+      <div className="flex-1 min-h-0">
+        <Table
+          id={"pipeline-definitions-table"}
+          buttons={tableButtons}
+          columns={columns}
+          data={data}
+          loading={loading}
+          filters={filters}
+          pagination={pagination}
+          searchPlaceholder="search pipeline definitions..."
+          onFilterChange={handleFilterChange}
+          onApplyFilters={handleApplyFilters}
+          onResetFilters={handleResetFilters}
+          onRemoveFilter={handleRemoveFilter}
+        />
+      </div>
       <PipelineDefinitionModal
         isOpen={showModal}
         onClose={() => {

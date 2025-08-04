@@ -7,7 +7,11 @@ import Table from "@/components/ui/table/Table";
 import ChipItems from "@/components/SharedComponent/ChipItems";
 import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import { FilterField } from "@/types";
-import { getAdminLayersList, LayerWithOrgsResponse, AdminLayersListResponse } from "@/app/api/kitsa-admin/layer";
+import {
+  getAdminLayersList,
+  LayerWithOrgsResponse,
+  AdminLayersListResponse,
+} from "@/app/api/kitsa-admin/layer";
 
 export default function LayerCentricManagementPage() {
   const activeOrganization = localStorage.getItem("active-org")
@@ -55,7 +59,7 @@ export default function LayerCentricManagementPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -63,7 +67,9 @@ export default function LayerCentricManagementPage() {
 
   // Message state
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   // Clear messages when user interacts with components
   const clearMessage = () => {
@@ -88,18 +94,24 @@ export default function LayerCentricManagementPage() {
       sortable: true,
       renderCell: (row: LayerWithOrgsResponse) => (
         <div className="flex flex-col">
-          <span className="font-medium text-gray-900">{row.name} {row.l1_v_label && `(${row.l1_name}:${row.l1_v_label})`}</span>
+          <span className="font-medium text-gray-900">
+            {row.name} {row.l1_v_label && `(${row.l1_name}:${row.l1_v_label})`}
+          </span>
           {/* Show the specific configuration for this layer variant */}
           <div className="text-xs space-y-1">
             {row.l2_v_label && (
               <div className="bg-green-50 px-2 py-1 rounded">
-                <span className="font-medium text-green-800">{row.l2_name}:</span>
+                <span className="font-medium text-green-800">
+                  {row.l2_name}:
+                </span>
                 <span className="text-green-700 ml-1">{row.l2_v_label}</span>
               </div>
             )}
             {row.l3_v_label && (
               <div className="bg-purple-50 px-2 py-1 rounded">
-                <span className="font-medium text-purple-800">{row.l3_name}:</span>
+                <span className="font-medium text-purple-800">
+                  {row.l3_name}:
+                </span>
                 <span className="text-purple-700 ml-1">{row.l3_v_label}</span>
               </div>
             )}
@@ -113,16 +125,22 @@ export default function LayerCentricManagementPage() {
       sortable: true,
       renderCell: (row: LayerWithOrgsResponse) => (
         <div className="flex flex-col gap-1">
-          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.is_public
-            ? "bg-green-100 text-green-800"
-            : "bg-blue-100 text-blue-800"
-            }`}>
+          <span
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+              row.is_public
+                ? "bg-green-100 text-green-800"
+                : "bg-blue-100 text-blue-800"
+            }`}
+          >
             {row.is_public ? "Public" : "Private"}
           </span>
-          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.is_active
-            ? "bg-green-100 text-green-800"
-            : "bg-red-100 text-red-800"
-            }`}>
+          <span
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+              row.is_active
+                ? "bg-green-100 text-green-800"
+                : "bg-red-100 text-red-800"
+            }`}
+          >
             {row.is_active ? "Active" : "Inactive"}
           </span>
         </div>
@@ -135,10 +153,16 @@ export default function LayerCentricManagementPage() {
       renderCell: (row: LayerWithOrgsResponse) => (
         <div className="flex flex-col">
           <span className="font-medium text-gray-900">
-            {row.organization_count} {row.organization_count === 1 ? 'Organization' : 'Organizations'}
+            {row.organization_count}{" "}
+            {row.organization_count === 1 ? "Organization" : "Organizations"}
           </span>
           {row.organizations.length > 0 && (
-            <ChipItems size="small" items={row.organizations.map((org) => org.org_name).filter((name): name is string => name !== undefined)} />
+            <ChipItems
+              size="small"
+              items={row.organizations
+                .map((org) => org.org_name)
+                .filter((name): name is string => name !== undefined)}
+            />
           )}
         </div>
       ),
@@ -168,7 +192,8 @@ export default function LayerCentricManagementPage() {
     const prevPageSize = prevPaginationRef.current.pageSize;
 
     // Check if this is initial load or if page/pageSize actually changed
-    const shouldFetch = isInitialLoadRef.current ||
+    const shouldFetch =
+      isInitialLoadRef.current ||
       currentPage !== prevPage ||
       currentPageSize !== prevPageSize;
 
@@ -176,7 +201,10 @@ export default function LayerCentricManagementPage() {
       fetchLayerCentricData(false);
 
       // Update the ref with current values
-      prevPaginationRef.current = { page: currentPage, pageSize: currentPageSize };
+      prevPaginationRef.current = {
+        page: currentPage,
+        pageSize: currentPageSize,
+      };
 
       // Mark initial load as complete
       if (isInitialLoadRef.current) {
@@ -206,24 +234,33 @@ export default function LayerCentricManagementPage() {
 
       const payload = isReset
         ? {
-          is_public: undefined,
-          org_id: undefined,
-          layer_id: undefined,
-        }
+            is_public: undefined,
+            org_id: undefined,
+            layer_id: undefined,
+          }
         : {
-          is_public: getFilterValue("is_public") === "true" ? true : getFilterValue("is_public") === "false" ? false : undefined,
-          org_id: getFilterValue("org_id") ? parseInt(getFilterValue("org_id")) : undefined,
-          layer_id: getFilterValue("layer_id", undefined),
-        };
+            is_public:
+              getFilterValue("is_public") === "true"
+                ? true
+                : getFilterValue("is_public") === "false"
+                ? false
+                : undefined,
+            org_id: getFilterValue("org_id")
+              ? parseInt(getFilterValue("org_id"))
+              : undefined,
+            layer_id: getFilterValue("layer_id", undefined),
+          };
 
       // Remove undefined values from payload
       const cleanPayload = Object.fromEntries(
-        Object.entries(payload).filter(([_, value]) => value !== undefined && value !== "")
+        Object.entries(payload).filter(
+          ([_, value]) => value !== undefined && value !== ""
+        )
       );
 
       // Ensure all required parameters are valid
       const apiParams = {
-        page: Math.max(0, (pagination.page - 1) || 0),
+        page: Math.max(0, pagination.page - 1 || 0),
         limit: Math.max(1, pagination.pageSize || 25),
         sort_by: "name",
         sort_dir: "asc",
@@ -231,7 +268,9 @@ export default function LayerCentricManagementPage() {
       };
 
       console.log("Fetching layers with params:", apiParams);
-      const responseData: AdminLayersListResponse = await getAdminLayersList(apiParams);
+      const responseData: AdminLayersListResponse = await getAdminLayersList(
+        apiParams
+      );
 
       // Set the layers data from the response
       const layersData: LayerWithOrgsResponse[] = responseData?.layers || [];
@@ -240,24 +279,29 @@ export default function LayerCentricManagementPage() {
       // Update pagination
       setPagination((p) => ({
         ...p,
-        total: responseData?.pagination?.total_items || layersData.length
+        total: responseData?.pagination?.total_items || layersData.length,
       }));
 
       if (layersData.length === 0) {
         setMessage("No layers found matching the current filters.");
         setMessageType("info");
       }
-
     } catch (err: any) {
       console.error("Error fetching layers:", err);
 
-      let errorMessage = err.message || "Failed to load layers. Please try again.";
+      let errorMessage =
+        err.message || "Failed to load layers. Please try again.";
 
       // Handle specific error cases
       if (errorMessage.includes("permission") || errorMessage.includes("403")) {
-        errorMessage = "You don't have permission to view layer data. Admin access required.";
-      } else if (errorMessage.includes("network") || errorMessage.includes("fetch")) {
-        errorMessage = "Network error. Please check your connection and try again.";
+        errorMessage =
+          "You don't have permission to view layer data. Admin access required.";
+      } else if (
+        errorMessage.includes("network") ||
+        errorMessage.includes("fetch")
+      ) {
+        errorMessage =
+          "Network error. Please check your connection and try again.";
       }
 
       setMessage(errorMessage);
@@ -299,9 +343,9 @@ export default function LayerCentricManagementPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value: f.type === "select" ? "" : "",
-          }
+              ...f,
+              value: f.type === "select" ? "" : "",
+            }
           : f
       )
     );
@@ -316,42 +360,43 @@ export default function LayerCentricManagementPage() {
   };
 
   return (
-    <div className="flex-1 min-h-0"> {/* min-h-0 prevents flex overflow */}
-      <MainCard className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px]" border={true}>
-        <div className="mb-4 sm:mb-6 flex-shrink-0">
-          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Layer Centric Management</h2>
-          <p className="text-xs sm:text-sm text-gray-600 mt-1">
-            Browse and manage layers in the system. View which organizations have access to each layer.
-          </p>
-        </div>
-
-        {/* Display message */}
-        {message && messageType && (
-          <InlineMessage
-            type={messageType}
-            message={message}
-            onClose={clearMessage}
-          />
-        )}
-
-        <div className="flex-1 min-h-0">
-          <Table
-            id={"management-layers-table"}
-            columns={columns}
-            data={data}
-            loading={loading}
-            searchValue={search}
-            onSearch={handleSearch}
-            pagination={pagination}
-            filters={filters}
-            onFilterChange={handleFilterChange}
-            onApplyFilters={handleApplyFilters}
-            onResetFilters={handleResetFilters}
-            onRemoveFilter={handleRemoveFilter}
-            searchPlaceholder="Search layers..."
-          />
-        </div>
-      </MainCard>
+    <div className="flex-1 min-h-0">
+      {" "}
+      {/* min-h-0 prevents flex overflow */}
+      <div className="mb-4 sm:mb-6 flex-shrink-0">
+        <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
+          Layer Centric Management
+        </h2>
+        <p className="text-xs sm:text-sm text-gray-600 mt-1">
+          Browse and manage layers in the system. View which organizations have
+          access to each layer.
+        </p>
+      </div>
+      {/* Display message */}
+      {message && messageType && (
+        <InlineMessage
+          type={messageType}
+          message={message}
+          onClose={clearMessage}
+        />
+      )}
+      <div className="flex-1 min-h-0">
+        <Table
+          id={"management-layers-table"}
+          columns={columns}
+          data={data}
+          loading={loading}
+          searchValue={search}
+          onSearch={handleSearch}
+          pagination={pagination}
+          filters={filters}
+          onFilterChange={handleFilterChange}
+          onApplyFilters={handleApplyFilters}
+          onResetFilters={handleResetFilters}
+          onRemoveFilter={handleRemoveFilter}
+          searchPlaceholder="Search layers..."
+        />
+      </div>
     </div>
   );
 }

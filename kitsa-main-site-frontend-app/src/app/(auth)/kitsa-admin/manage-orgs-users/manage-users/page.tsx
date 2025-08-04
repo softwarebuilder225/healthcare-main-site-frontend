@@ -1,7 +1,14 @@
 // Updated UserManagementPage.tsx - Complete with inline message handling and edit permissions
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import { DeleteOutlined, EditOutlined, CheckOutlined, CloseOutlined, LoadingOutlined, PlusOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  EditOutlined,
+  CheckOutlined,
+  CloseOutlined,
+  LoadingOutlined,
+  PlusOutlined,
+} from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
@@ -12,10 +19,19 @@ import AddUserModal from "./AddUserModal";
 import EditUserModal from "./EditUserModal";
 import { DeleteConfirmModal } from "./DeleteUserModal";
 import { FilterField } from "@/types";
-import { AdminAddUserForm, AdminUpdateUserForm, OrgUserData } from "@/types/org";
-import { getOrgUsers, addOrgUser, deleteOrgUser, updateOrgUserRole, updateOrgUserProfile } from "@/app/api/kitsa-admin/org";
+import {
+  AdminAddUserForm,
+  AdminUpdateUserForm,
+  OrgUserData,
+} from "@/types/org";
+import {
+  getOrgUsers,
+  addOrgUser,
+  deleteOrgUser,
+  updateOrgUserRole,
+  updateOrgUserProfile,
+} from "@/app/api/kitsa-admin/org";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
-
 
 export default function UserManagementPage() {
   const { user, fetchUserOrgData } = useAuth();
@@ -67,7 +83,7 @@ export default function UserManagementPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -88,7 +104,11 @@ export default function UserManagementPage() {
   const [deleteLoading, setDeleteLoading] = useState(false);
 
   // State for managing role editing
-  const [editingRole, setEditingRole] = useState<{ targetUserId: number; currentRole: string; org_uq_id: string } | null>(null);
+  const [editingRole, setEditingRole] = useState<{
+    targetUserId: number;
+    currentRole: string;
+    org_uq_id: string;
+  } | null>(null);
   const [isEditingRole, setIsEditingRole] = useState(false);
   const [tempRole, setTempRole] = useState<string>("");
 
@@ -124,7 +144,7 @@ export default function UserManagementPage() {
 
     if (row.org_uq_id === "kitsa") {
       if (["admin", "superadmin"].includes(activeOrganization.role)) {
-        return USER_ROLE_TYPES.filter(role => role.value !== "superadmin");
+        return USER_ROLE_TYPES.filter((role) => role.value !== "superadmin");
       } else {
         return [];
       }
@@ -147,14 +167,21 @@ export default function UserManagementPage() {
   const RoleBadge = ({ role }: { role: string }) => {
     const getStyleByRole = (role: string) => {
       switch (role) {
-        case "superadmin": return "bg-orange-100 text-orange-800";
-        case "admin": return "bg-blue-100 text-blue-800";
-        default: return "bg-green-100 text-green-800";
+        case "superadmin":
+          return "bg-orange-100 text-orange-800";
+        case "admin":
+          return "bg-blue-100 text-blue-800";
+        default:
+          return "bg-green-100 text-green-800";
       }
     };
 
     return (
-      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStyleByRole(role)}`}>
+      <span
+        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStyleByRole(
+          role
+        )}`}
+      >
         {role}
       </span>
     );
@@ -165,7 +192,7 @@ export default function UserManagementPage() {
   };
 
   const handleClickEditUserProfile = (targetUserId: number) => {
-    const user = data.find(u => u.user_id === targetUserId);
+    const user = data.find((u) => u.user_id === targetUserId);
     if (user) {
       setSelectedUser(user);
       setIsEditModalOpen(true);
@@ -187,7 +214,7 @@ export default function UserManagementPage() {
           setIsAddModalOpen(false);
           setPageMessage({
             type: "success",
-            text: response.message || "User added successfully!"
+            text: response.message || "User added successfully!",
           });
         }
       } else {
@@ -200,13 +227,16 @@ export default function UserManagementPage() {
     }
   };
 
-  const handleUpdateUser = async (formData: AdminUpdateUserForm, targetUserId?: number) => {
+  const handleUpdateUser = async (
+    formData: AdminUpdateUserForm,
+    targetUserId?: number
+  ) => {
     if (targetUserId) {
       try {
         await updateOrgUserProfile(targetUserId, formData);
         setPageMessage({
           type: "success",
-          text: "User profile updated successfully!"
+          text: "User profile updated successfully!",
         });
       } catch (error) {
         throw error;
@@ -215,13 +245,13 @@ export default function UserManagementPage() {
   };
 
   const handleDeleteUser = (orgUniqueId: string, targetUserId: string) => {
-    const user = data.find(u => u.user_id === parseInt(targetUserId));
+    const user = data.find((u) => u.user_id === parseInt(targetUserId));
     const userName = user ? user.name : "this user";
 
     setUserToDelete({
       orgUniqueId,
       targetUserId,
-      userName
+      userName,
     });
     setIsDeleteModalOpen(true);
   };
@@ -231,7 +261,10 @@ export default function UserManagementPage() {
 
     setDeleteLoading(true);
     try {
-      const response = await deleteOrgUser(userToDelete.orgUniqueId, userToDelete.targetUserId);
+      const response = await deleteOrgUser(
+        userToDelete.orgUniqueId,
+        userToDelete.targetUserId
+      );
 
       if (response.status === "success") {
         if (user?.id && user.id.toString() === userToDelete.targetUserId) {
@@ -248,7 +281,7 @@ export default function UserManagementPage() {
           // Show success message on the main page
           setPageMessage({
             type: "success",
-            text: response.message || "User deleted successfully!"
+            text: response.message || "User deleted successfully!",
           });
 
           // Scroll to top to show the success message
@@ -273,20 +306,27 @@ export default function UserManagementPage() {
     }
   };
 
-  const handleEditRole = (targetUserId: number, currentRole: string, org_uq_id: string) => {
+  const handleEditRole = (
+    targetUserId: number,
+    currentRole: string,
+    org_uq_id: string
+  ) => {
     setEditingRole({ targetUserId, currentRole, org_uq_id });
     setTempRole(currentRole);
   };
 
-  const handleSaveRole = async (targetUserId: string | number, orgId: string) => {
+  const handleSaveRole = async (
+    targetUserId: string | number,
+    orgId: string
+  ) => {
     try {
       const payload = {
-        role: tempRole
+        role: tempRole,
       };
       setIsEditingRole(true);
       await updateOrgUserRole(orgId, targetUserId, payload);
-      setData(prevData =>
-        prevData.map(user =>
+      setData((prevData) =>
+        prevData.map((user) =>
           user.user_id === Number(targetUserId) && user.org_uq_id === orgId
             ? { ...user, role: tempRole }
             : user
@@ -299,12 +339,12 @@ export default function UserManagementPage() {
 
       setPageMessage({
         type: "success",
-        text: "User role updated successfully!"
+        text: "User role updated successfully!",
       });
     } catch (err: any) {
       setPageMessage({
         type: "error",
-        text: err?.message || "Failed to update role"
+        text: err?.message || "Failed to update role",
       });
       setIsEditingRole(false);
     }
@@ -326,7 +366,7 @@ export default function UserManagementPage() {
       label: "Email",
       accessor: "email",
       sortable: false,
-      renderCell: (row: OrgUserData) => (
+      renderCell: (row: OrgUserData) =>
         row.email ? (
           <a
             href={`mailto:${row.email}`}
@@ -336,15 +376,16 @@ export default function UserManagementPage() {
           </a>
         ) : (
           <span className="text-gray-400">No email</span>
-        )
-      ),
+        ),
     },
     {
       label: "Role",
       accessor: "role",
       sortable: true,
       renderCell: (row: OrgUserData) => {
-        const isEditing = editingRole?.targetUserId === row.user_id && editingRole.org_uq_id === row.org_uq_id;
+        const isEditing =
+          editingRole?.targetUserId === row.user_id &&
+          editingRole.org_uq_id === row.org_uq_id;
         const disabled = isRoleAndRemoveDisabled(row);
         const availableRoles = getAvailableRoles(row);
 
@@ -358,19 +399,25 @@ export default function UserManagementPage() {
                 autoFocus
                 disabled={disabled}
               >
-                {availableRoles.map(option => (
+                {availableRoles.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
                 ))}
               </select>
               <button
-                onClick={() => handleSaveRole(String(row.user_id), String(row.org_uq_id))}
+                onClick={() =>
+                  handleSaveRole(String(row.user_id), String(row.org_uq_id))
+                }
                 className="text-green-600 hover:text-green-800 p-1 disabled:text-gray-400 disabled:cursor-not-allowed"
                 title="Save"
                 disabled={isEditingRole || disabled}
               >
-                {isEditingRole ? <LoadingOutlined className="text-xs" /> : <CheckOutlined className="text-xs" />}
+                {isEditingRole ? (
+                  <LoadingOutlined className="text-xs" />
+                ) : (
+                  <CheckOutlined className="text-xs" />
+                )}
               </button>
               <button
                 onClick={handleCancelEdit}
@@ -389,7 +436,13 @@ export default function UserManagementPage() {
             {row.role && <RoleBadge role={row.role} />}
             {!disabled && (
               <button
-                onClick={() => handleEditRole(row.user_id, row.role ?? "", row.org_uq_id ?? "")}
+                onClick={() =>
+                  handleEditRole(
+                    row.user_id,
+                    row.role ?? "",
+                    row.org_uq_id ?? ""
+                  )
+                }
                 className="text-gray-500 hover:text-blue-600 p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                 title="Edit role"
               >
@@ -410,10 +463,13 @@ export default function UserManagementPage() {
       accessor: "is_email_verified",
       sortable: true,
       renderCell: (row: OrgUserData) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.is_email_verified
-          ? "bg-green-100 text-green-800"
-          : "bg-red-100 text-red-800"
-          }`}>
+        <span
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+            row.is_email_verified
+              ? "bg-green-100 text-green-800"
+              : "bg-red-100 text-red-800"
+          }`}
+        >
           {row.is_email_verified ? "Verified" : "Not Verified"}
         </span>
       ),
@@ -428,14 +484,23 @@ export default function UserManagementPage() {
           <ActionCell
             buttons={[
               {
-                icon: <EditOutlined className={disabled ? "text-gray-400" : "text-blue-500"} />,
+                icon: (
+                  <EditOutlined
+                    className={disabled ? "text-gray-400" : "text-blue-500"}
+                  />
+                ),
                 onClick: () => handleClickEditUserProfile(row.user_id),
                 ariaLabel: "edit-user-profile",
                 disabled: isEditingDisabled(row),
               },
               {
-                icon: <DeleteOutlined className={disabled ? "text-gray-400" : "text-red-500"} />,
-                onClick: () => handleDeleteUser(String(row.org_uq_id), String(row.user_id)),
+                icon: (
+                  <DeleteOutlined
+                    className={disabled ? "text-gray-400" : "text-red-500"}
+                  />
+                ),
+                onClick: () =>
+                  handleDeleteUser(String(row.org_uq_id), String(row.user_id)),
                 ariaLabel: "user-delete",
                 disabled: isRoleAndRemoveDisabled(row),
               },
@@ -468,13 +533,17 @@ export default function UserManagementPage() {
     const prevPage = prevPaginationRef.current.page;
     const prevPageSize = prevPaginationRef.current.pageSize;
 
-    const shouldFetch = isInitialLoadRef.current ||
+    const shouldFetch =
+      isInitialLoadRef.current ||
       currentPage !== prevPage ||
       currentPageSize !== prevPageSize;
 
     if (shouldFetch) {
       fetchUsers(false);
-      prevPaginationRef.current = { page: currentPage, pageSize: currentPageSize };
+      prevPaginationRef.current = {
+        page: currentPage,
+        pageSize: currentPageSize,
+      };
 
       if (isInitialLoadRef.current) {
         isInitialLoadRef.current = false;
@@ -486,7 +555,7 @@ export default function UserManagementPage() {
   const flattenUserData = (organizations: any[]) => {
     const users: OrgUserData[] = [];
 
-    organizations.forEach(org => {
+    organizations.forEach((org) => {
       if (org.users && Array.isArray(org.users)) {
         org.users.forEach((user: any) => {
           users.push({
@@ -522,39 +591,43 @@ export default function UserManagementPage() {
 
       const payload = isReset
         ? {
-          role: undefined,
-          email: undefined,
-          name: undefined,
-        }
+            role: undefined,
+            email: undefined,
+            name: undefined,
+          }
         : {
-          role: getFilterValue("role"),
-          email: getFilterValue("email"),
-          name: getFilterValue("name"),
-        };
+            role: getFilterValue("role"),
+            email: getFilterValue("email"),
+            name: getFilterValue("name"),
+          };
 
       const cleanPayload = Object.fromEntries(
-        Object.entries(payload).filter(([_, value]) => value !== undefined && value !== "")
+        Object.entries(payload).filter(
+          ([_, value]) => value !== undefined && value !== ""
+        )
       );
 
       const responseData = await getOrgUsers({
         page: pagination.page - 1,
         limit: pagination.pageSize,
         ...cleanPayload,
-        kitsa_admin: true
+        kitsa_admin: true,
       });
 
-      const flattenedUsers = flattenUserData(responseData.data.organizations || []);
+      const flattenedUsers = flattenUserData(
+        responseData.data.organizations || []
+      );
       setData(flattenedUsers);
 
       setPagination((p) => ({
         ...p,
-        total: responseData.data.pagination.total_items
+        total: responseData.data.pagination.total_items,
       }));
     } catch (err: any) {
       console.error("Error fetching users:", err);
       setPageMessage({
         type: "error",
-        text: err?.message || "Failed to fetch users"
+        text: err?.message || "Failed to fetch users",
       });
     } finally {
       setLoading(false);
@@ -587,9 +660,9 @@ export default function UserManagementPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value: f.type === "select" ? "" : "",
-          }
+              ...f,
+              value: f.type === "select" ? "" : "",
+            }
           : f
       )
     );
@@ -603,48 +676,50 @@ export default function UserManagementPage() {
       ariaLabel: "add-user",
       title: "Add User",
       variant: "primary" as const,
-      disabled: !["admin", "superadmin"].includes(activeOrganization.role) || !activeOrganization?.id,
+      disabled:
+        !["admin", "superadmin"].includes(activeOrganization.role) ||
+        !activeOrganization?.id,
     },
   ];
 
   return (
     <div className="flex-1 min-h-0">
-      <MainCard className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px]" border={true}>
-        <div className="mb-4 sm:mb-6 flex-shrink-0">
-          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">User Management</h2>
-          <p className="text-xs sm:text-sm text-gray-600 mt-1">
-            Browse and manage all users across organizations in the system.
-          </p>
-        </div>
+      <div className="mb-4 sm:mb-6 flex-shrink-0">
+        <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
+          User Management
+        </h2>
+        <p className="text-xs sm:text-sm text-gray-600 mt-1">
+          Browse and manage all users across organizations in the system.
+        </p>
+      </div>
 
-        {/* Page-level message banner */}
-        {pageMessage && (
-          <InlineMessage
-            type={pageMessage.type}
-            message={pageMessage.text}
-            onClose={() => setPageMessage(null)}
-          />
-        )}
+      {/* Page-level message banner */}
+      {pageMessage && (
+        <InlineMessage
+          type={pageMessage.type}
+          message={pageMessage.text}
+          onClose={() => setPageMessage(null)}
+        />
+      )}
 
-        <div className="flex-1 min-h-0">
-          <Table
-            id={"user-management-table"}
-            columns={columns}
-            data={data}
-            loading={loading}
-            searchValue={search}
-            onSearch={setSearch}
-            pagination={pagination}
-            filters={filters}
-            buttons={tableButtons}
-            onFilterChange={handleFilterChange}
-            onApplyFilters={handleApplyFilters}
-            onResetFilters={handleResetFilters}
-            onRemoveFilter={handleRemoveFilter}
-            searchPlaceholder="Search users..."
-          />
-        </div>
-      </MainCard>
+      <div className="flex-1 min-h-0">
+        <Table
+          id={"user-management-table"}
+          columns={columns}
+          data={data}
+          loading={loading}
+          searchValue={search}
+          onSearch={setSearch}
+          pagination={pagination}
+          filters={filters}
+          buttons={tableButtons}
+          onFilterChange={handleFilterChange}
+          onApplyFilters={handleApplyFilters}
+          onResetFilters={handleResetFilters}
+          onRemoveFilter={handleRemoveFilter}
+          searchPlaceholder="Search users..."
+        />
+      </div>
 
       {/* Add Modal */}
       <AddUserModal

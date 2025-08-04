@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { EyeOutlined, ReloadOutlined, StopOutlined } from "@ant-design/icons";
-import MainCard from "@/components/ui/MainCard";
+
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { FilterField } from "@/types";
@@ -332,34 +332,29 @@ export default function PipelineRunsPage() {
 
   return (
     <div className="flex-1 min-h-0">
-      <MainCard
-        className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px]"
-        border={true}
-      >
-        <div className="mb-4 sm:mb-6 flex-shrink-0">
-          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
-            Pipeline Runs
-          </h2>
-          <p className="text-xs sm:text-sm text-gray-600 mt-1">
-            Monitor and manage all pipeline executions in the system.
-          </p>
-        </div>
-        <div className="flex-1 min-h-0">
-          <Table
-            id={"pipeline-runs-table"}
-            columns={columns}
-            data={data}
-            loading={loading}
-            filters={filters}
-            pagination={pagination}
-            searchPlaceholder="search pipeline runs..."
-            onFilterChange={handleFilterChange}
-            onApplyFilters={handleApplyFilters}
-            onResetFilters={handleResetFilters}
-            onRemoveFilter={handleRemoveFilter}
-          />
-        </div>
-      </MainCard>
+      <div className="mb-4 sm:mb-6 flex-shrink-0">
+        <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
+          Pipeline Runs
+        </h2>
+        <p className="text-xs sm:text-sm text-gray-600 mt-1">
+          Monitor and manage all pipeline executions in the system.
+        </p>
+      </div>
+      <div className="flex-1 min-h-0">
+        <Table
+          id={"pipeline-runs-table"}
+          columns={columns}
+          data={data}
+          loading={loading}
+          filters={filters}
+          pagination={pagination}
+          searchPlaceholder="search pipeline runs..."
+          onFilterChange={handleFilterChange}
+          onApplyFilters={handleApplyFilters}
+          onResetFilters={handleResetFilters}
+          onRemoveFilter={handleRemoveFilter}
+        />
+      </div>
       {!!selectedRun && (
         <RerunModal
           isOpen={showRerunModal}
