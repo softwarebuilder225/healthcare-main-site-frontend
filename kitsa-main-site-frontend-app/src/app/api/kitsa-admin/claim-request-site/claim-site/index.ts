@@ -109,8 +109,8 @@ export const claimSitesDashboard = async (data: any) => {
     const response = await apiClient.get(`/manage/claim-site/list`, {
       params: {
         ...queryParams,
-        sort_by: queryParams.sort_by || "name",
-        sort_dir: queryParams.sort_dir || "asc",
+        sort_by: queryParams.sort_by || "created_at",
+        sort_dir: queryParams.sort_dir || "desc",
       },
     });
 

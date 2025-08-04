@@ -812,7 +812,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           <>
             {/* Modal Header */}
             <div className="sticky top-0 z-50 flex flex-col items-center justify-between p-3 pb-0 gap-2 bg-white border-b border-gray-200 shadow-sm">
-              <div className=" flex-col md:flex-row flex w-full md:items-center justify-between bg-white">
+              <div className=" flex-row flex w-full items-center justify-between bg-white">
                 <div className="flex-none min-w-12 md:min-w-16">
                   <button
                     className="flex gap-1 md:gap-2 px-3 py-2 text-sm border-none cursor-pointer"
@@ -897,15 +897,15 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
               >
                 {/* Site Details Section */}
                 <div className="p-5" id="site-details">
-                  <div className="flex flex-row gap-6 px-2 mb-6">
-                    <div className="w-[45%] min-h-[250px]">
+                  <div className="flex flex-col sm:flex-row gap-6 px-2 mb-6">
+                    <div className="w-full sm:w-[45%] min-h-[250px]">
                       <SiteLocationMap
                         latitude={state.apiResponse?.locations?.[0]?.latitude}
                         longitude={state.apiResponse?.locations?.[0]?.longitude}
                         siteName={state.apiResponse?.locations?.[0]?.name}
                       />
                     </div>
-                    <div className="w-[55%] flex flex-col justify-between">
+                    <div className="w-full sm:w-[55%] flex flex-col justify-between">
                       <div className="flex flex-col items-start gap-1 mb-4">
                         <p className="text-xl font-semibold text-[#133882] text-left">
                           {state.apiResponse?.locations?.[0]?.name ||
@@ -1008,7 +1008,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                           </div>
                         </div>
                       ) : (
-                        <div className="flex flex-row justify-between bg-[#F9FAFC] border border-[#DDDDDD] rounded-[16px] p-4">
+                        <div className="flex flex-col md:flex-row gap-2 justify-between bg-[#F9FAFC] border border-[#DDDDDD] rounded-[16px] p-4">
                           <div className="flex flex-col">
                             <p className="text-sm text-[#133882] font-semibold">
                               Claim This Site
@@ -1018,13 +1018,13 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                               update information.
                             </p>
                           </div>
-                          <div className="flex flex-row gap-2">
+                          <div className="flex flex-row gap-2 items-center">
                             <CustomButton
                               name="Claim Ownership"
                               onClick={() => {
                                 router.push(`/claim/s/${facilityId}`);
                               }}
-                              customClassName="font-normal"
+                              customClassName="font-normal whitespace-nowrap"
                             />
                           </div>
                         </div>
@@ -1075,10 +1075,10 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                 {/* Trials Section */}
                 {state.apiResponse?.clinical_trials?.length > 0 && (
                   <div className="p-5 mb-8" id="trials">
-                    <h2 className="text-xl font-semibold text-[#133882] mb-2 pb-2 border-gray-200 px-2.5">
+                    <h2 className="text-xl font-semibold text-[#133882] mb-2 pb-2 border-gray-200 px-2">
                       Trials
                     </h2>
-                    <div className="flex justify-between items-center mb-2 px-2.5">
+                    <div className="flex justify-between items-center mb-2 px-2">
                       <h3 className="text-[#133882] font-semibold text-base">
                         Clinical Trials
                       </h3>
