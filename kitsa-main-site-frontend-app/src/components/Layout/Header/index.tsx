@@ -235,7 +235,7 @@ const Header: React.FC = () => {
               {isAuthenticated && activeOrganization?.org_type !== "kitsa" && (
                 <>
                   {desktopMenu
-                    .filter((item: HeaderItem) => item.isExternal)
+                    .filter((item: HeaderItem) => item.isNonKitsa)
                     .map((item: HeaderItem, index: number) => (
                       <HeaderLink key={index} item={item} />
                     ))}

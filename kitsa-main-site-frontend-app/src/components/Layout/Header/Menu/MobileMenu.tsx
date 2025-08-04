@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { X, ChevronRight, Check, LoaderCircle, ChevronLeft } from "lucide-react";
+import {
+  X,
+  ChevronRight,
+  Check,
+  LoaderCircle,
+  ChevronLeft,
+} from "lucide-react";
 import Image from "next/image";
 import { mobileMenu, mobileAuthMenu } from "./menuData";
 import MobileHeaderLink from "../Navigation/MobileHeaderLink";
@@ -54,8 +60,9 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
 
       <div
         ref={mobileMenuRef}
-        className={`lg:hidden fixed top-0 right-0 w-full bg-white shadow-lg transform transition-transform duration-300 max-w-sm font-roboto ${navbarOpen ? "translate-x-0" : "translate-x-full"
-          } z-50 overflow-y-auto`}
+        className={`lg:hidden fixed top-0 right-0 w-full bg-white shadow-lg transform transition-transform duration-300 max-w-sm font-roboto ${
+          navbarOpen ? "translate-x-0" : "translate-x-full"
+        } z-50 overflow-y-auto`}
         style={{ maxHeight: "100vh" }}
       >
         {/* Header */}
@@ -99,7 +106,9 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                     <h3 className="font-medium text-gray-900 truncate">
                       {user?.name}
                     </h3>
-                    <p className="text-sm text-gray-500 truncate">{user?.email}</p>
+                    <p className="text-sm text-gray-500 truncate">
+                      {user?.email}
+                    </p>
                   </div>
                 </div>
               )}
@@ -142,11 +151,14 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                   return (
                     <button
                       key={org.id}
-                      className={`flex items-center w-full p-3 text-left hover:bg-gray-50 rounded-lg transition-colors border border-gray-100 ${isDisabled
-                        ? 'cursor-not-allowed'
-                        : 'hover:bg-gray-50 cursor-pointer'
-                        }`}
-                      onClick={() => !isDisabled && handleOrganizationClick(org.org_uq_id)}
+                      className={`flex items-center w-full p-3 text-left hover:bg-gray-50 rounded-lg transition-colors border border-gray-100 ${
+                        isDisabled
+                          ? "cursor-not-allowed"
+                          : "hover:bg-gray-50 cursor-pointer"
+                      }`}
+                      onClick={() =>
+                        !isDisabled && handleOrganizationClick(org.org_uq_id)
+                      }
                       disabled={isDisabled}
                     >
                       <div className="flex items-center gap-3 w-full">
@@ -157,7 +169,8 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                             </div>
                           ) : (
                             <>
-                              {updatingActiveOrg && selectedOrg === org.org_uq_id ? (
+                              {updatingActiveOrg &&
+                              selectedOrg === org.org_uq_id ? (
                                 <LoaderCircle
                                   size={20}
                                   className="border-blue-500 animate-spin"
@@ -222,10 +235,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                   {isAuthenticated &&
                     activeOrganization?.org_type !== "kitsa" &&
                     mobileAuthMenu
-                      .filter(
-                        (item: HeaderItem) =>
-                          item.id === "site-finder" || item.id === "saved-sites"
-                      )
+                      .filter((item: HeaderItem) => item.isNonKitsa)
                       .map((item: HeaderItem, index: number) => (
                         <MobileHeaderLink
                           key={index}

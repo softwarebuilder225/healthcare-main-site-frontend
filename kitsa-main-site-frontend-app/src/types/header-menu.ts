@@ -11,7 +11,7 @@ export type HeaderItem = {
   id: string;
   path: string;
   submenu?: SubmenuItem[];
-  isExternal?: boolean;
+  isNonKitsa?: boolean;
 };
 
 export interface AccountDropdownProps {
