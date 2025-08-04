@@ -17,7 +17,7 @@ import {
   claimSitesDelete,
   claimSitesUpdate,
 } from "@/app/api/kitsa-admin/claim-request-site/claim-site";
-import { addOrg, getFilterValues } from "@/app/api/org";
+import { addOrg, getFilterValues } from "@/app/api/kitsa-admin/org";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { EyeOutlined } from "@ant-design/icons";
 import RequestDetailsModal from "../modal/RequestDetailsModal";
