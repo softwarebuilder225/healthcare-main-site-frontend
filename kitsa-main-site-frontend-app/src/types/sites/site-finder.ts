@@ -231,6 +231,8 @@ export interface FilterSidebarProps {
   onReset?: () => void;
   onApply?: () => void;
   isFiltersLoading?: boolean;
+  showSiteRegisterModal: boolean;
+  setShowSiteRegisterModal: (open: boolean) => void;
 }
 
 /****
@@ -261,6 +263,7 @@ export interface FilterMenuProps {
   selectedCancerType?: string;
   setSelectedCancerType?: (type: string) => void;
   layerControls?: any;
+  loadingState: LoadingState;
   isFiltersLoading?: boolean;
   openFilterSidebar?: boolean;
   setOpenFilterSidebar?: React.Dispatch<React.SetStateAction<boolean>>;
@@ -270,6 +273,10 @@ export interface FilterMenuProps {
   isListView?: boolean;
   onReset?: () => void;
   onApply?: () => void;
+  showSiteRegisterModal: boolean;
+  setShowSiteRegisterModal: (open: boolean) => void;
+  handleCreateSiteRegisterRequest: (data?: any) => Promise<void>;
+  loadingSiteRegister: boolean;
 }
 
 /****

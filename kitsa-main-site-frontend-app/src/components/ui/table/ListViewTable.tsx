@@ -61,6 +61,7 @@ type TableProps<T> = {
   headerActions?: React.ReactNode;
   pagination?: Pagination;
   loading?: boolean;
+  disableColumnVisability?: boolean;
 };
 
 // --- Table ---
@@ -83,6 +84,7 @@ export default function Table<T extends object>({
   headerActions,
   pagination,
   loading,
+  disableColumnVisability = false
 }: TableProps<T>) {
   const [expandedRows, setExpandedRows] = useState<Record<number, boolean>>({});
   const [sortBy, setSortBy] = useState<string | null>(null);
@@ -109,7 +111,7 @@ export default function Table<T extends object>({
       if (stored) {
         try {
           return getFullVisibilityMap(JSON.parse(stored));
-        } catch {}
+        } catch { }
       }
     }
     return getFullVisibilityMap();
@@ -199,23 +201,25 @@ export default function Table<T extends object>({
           <div className="flex items-center gap-2">
             {headerActions}
 
-            <ColumnVisibility
-              columns={columns}
-              columnVisibility={columnVisibility}
-              onColumnVisibilityChange={(colKey, visible) => {
-                setColumnVisibility((prev) => {
-                  // Build a new visibility map for all columns
-                  const newVisibility = { ...prev, [colKey]: visible };
-                  columns.forEach((col) => {
-                    const key = String(col.accessor);
-                    if (!(key in newVisibility)) {
-                      newVisibility[key] = true;
-                    }
+            {!disableColumnVisability && (
+              <ColumnVisibility
+                columns={columns}
+                columnVisibility={columnVisibility}
+                onColumnVisibilityChange={(colKey, visible) => {
+                  setColumnVisibility((prev) => {
+                    // Build a new visibility map for all columns
+                    const newVisibility = { ...prev, [colKey]: visible };
+                    columns.forEach((col) => {
+                      const key = String(col.accessor);
+                      if (!(key in newVisibility)) {
+                        newVisibility[key] = true;
+                      }
+                    });
+                    return newVisibility;
                   });
-                  return newVisibility;
-                });
-              }}
-            />
+                }}
+              />
+            )}
           </div>
         </div>
         <div className="flex mb-2 pl-[10px]">
@@ -238,25 +242,24 @@ export default function Table<T extends object>({
                 {visibleColumns.map((col) => (
                   <th
                     key={col.accessor as string}
-                    className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${
-                      col.sortable ? "cursor-pointer group" : ""
-                    }`}
+                    className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${col.sortable ? "cursor-pointer group" : ""
+                      }`}
                     style={col.width ? { width: col.width } : undefined}
                     onClick={
                       col.sortable
                         ? () => {
-                            if (sortBy !== col.accessor) {
-                              setSortBy(col.accessor as string);
-                              setSortDirection("asc");
-                            } else if (sortDirection === "asc") {
-                              setSortDirection("desc");
-                            } else if (sortDirection === "desc") {
-                              setSortBy(null);
-                              setSortDirection(null);
-                            } else {
-                              setSortDirection("asc");
-                            }
+                          if (sortBy !== col.accessor) {
+                            setSortBy(col.accessor as string);
+                            setSortDirection("asc");
+                          } else if (sortDirection === "asc") {
+                            setSortDirection("desc");
+                          } else if (sortDirection === "desc") {
+                            setSortBy(null);
+                            setSortDirection(null);
+                          } else {
+                            setSortDirection("asc");
                           }
+                        }
                         : undefined
                     }
                   >
@@ -265,20 +268,18 @@ export default function Table<T extends object>({
                       {col.sortable && (
                         <span className="flex flex-col ml-1 gap-[2px]">
                           <CaretUpOutlined
-                            className={`text-xs ${
-                              sortBy === col.accessor && sortDirection === "asc"
+                            className={`text-xs ${sortBy === col.accessor && sortDirection === "asc"
                                 ? "text-[#D9D9D9]"
                                 : "text-[#8C8C8C]"
-                            }`}
+                              }`}
                             style={{ fontSize: "10px" }}
                           />
                           <CaretDownOutlined
-                            className={`text-xs -mt-1 ${
-                              sortBy === col.accessor &&
-                              sortDirection === "desc"
+                            className={`text-xs -mt-1 ${sortBy === col.accessor &&
+                                sortDirection === "desc"
                                 ? "text-[#D9D9D9]"
                                 : "text-[#8C8C8C]"
-                            }`}
+                              }`}
                             style={{ fontSize: "10px" }}
                           />
                         </span>
@@ -311,9 +312,8 @@ export default function Table<T extends object>({
                 sortedData.map((row, idx) => (
                   <React.Fragment key={idx}>
                     <tr
-                      className={`hover:bg-gray-50 ${
-                        expandableRows ? "cursor-pointer" : ""
-                      }`}
+                      className={`hover:bg-gray-50 ${expandableRows ? "cursor-pointer" : ""
+                        }`}
                       onClick={
                         expandableRows ? () => handleExpand(idx) : undefined
                       }
@@ -358,7 +358,7 @@ export default function Table<T extends object>({
                             col.renderCell(
                               row,
                               row[col.accessor as keyof T],
-                              () => {}
+                              () => { }
                             )
                           ) : (
                             (row[col.accessor as keyof T] as any)

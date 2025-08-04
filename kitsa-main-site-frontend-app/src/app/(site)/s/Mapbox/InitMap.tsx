@@ -111,6 +111,9 @@ const initMap = (
 
   signalMapReady(map.current, isMobile);
 
+  // Add navigation control to the map (e.g., top-right)
+  map.current.addControl(navigationControl, "bottom-left");
+
   // Add styles control (left side)
   map.current.addControl(
     new StylesControl({
@@ -128,11 +131,8 @@ const initMap = (
       ],
       compact: true,
     }),
-    "top-right"
+    "bottom-left"
   );
-
-  // Add navigation control to the map (e.g., top-right)
-  map.current.addControl(navigationControl, "top-right");
 
   // Initialize map utilities
   // @ts-ignore - U.init may not have proper type definitions

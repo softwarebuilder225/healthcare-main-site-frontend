@@ -1,9 +1,10 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import { EyeOutlined, InfoCircleOutlined, SettingOutlined } from "@ant-design/icons";
+import { EyeOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
+import Button from "@/components/ui/Button";
 import ChipItems from "@/components/SharedComponent/ChipItems";
 import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
@@ -199,13 +200,11 @@ const LayerDetailsModal: React.FC<LayerDetailsModalProps> = ({ isOpen, onClose, 
         </div>
 
         {/* Sticky Footer */}
-        <div className="sticky bottom-0 z-10 bg-gray-50 rounded-b-lg border-t border-gray-200 px-6 py-4">
-          <button
+        <div className="sticky bottom-0 z-10 bg-gray-50 rounded-b-lg border-t border-gray-200 px-6 py-4 flex justify-end">
+          <Button
+            title="Close"
             onClick={onClose}
-            className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-          >
-            Close
-          </button>
+          />
         </div>
       </div>
     </div>
@@ -352,13 +351,11 @@ const OrganizationLayersModal: React.FC<OrganizationLayersModalProps> = ({ isOpe
         </div>
 
         {/* Sticky Footer */}
-        <div className="sticky bottom-0 z-10 bg-gray-50 rounded-b-lg border-t border-gray-200 px-6 py-4">
-          <button
+        <div className="sticky bottom-0 z-10 bg-gray-50 rounded-b-lg border-t border-gray-200 px-6 py-4 flex justify-end">
+          <Button
+            title="Close"
             onClick={onClose}
-            className="w-full sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-          >
-            Close
-          </button>
+          />
         </div>
       </div>
     </div>
