@@ -3,8 +3,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   DeleteOutlined,
   PlusOutlined,
-  CheckCircleOutlined,
-  CloseCircleOutlined,
+  InfoCircleOutlined,
 } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
@@ -14,7 +13,11 @@ import ActionCell from "@/components/ui/table/cell/ActionCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import { FilterField } from "@/types";
+import { websiteGeneralFilterValues } from "@/app/api/common";
 import {
+  approveSiteRegisterRequest,
+  rejectSiteRegisterRequest,
+  createSite,
   createSiteRegisterRequest,
   deleteSiteRegisterRequest,
   filterSiteRegisterRequests,
@@ -27,13 +30,17 @@ import {
   RegisterSiteRequestForm,
 } from "@/types/managed_sites/site_register";
 import NewSiteRegistrationModal from "./NewRegisterSiteModal";
+import { OrganizationInfo } from "@/types/org";
+import RegisterSiteDetailsModal from "./RegisterSiteDetailsModal";
 
 export default function KitsaAdminRegisterSitePage() {
   const FILTERS_STORAGE_KEY = "register-site-table-filters";
   const [showNewModal, setShowNewModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [selectedRequest, setSelectedRequest] =
     useState<RegisterSiteRequest | null>(null);
+  const [organizations, setOrganizations] = useState<OrganizationInfo[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState({
@@ -219,32 +226,15 @@ export default function KitsaAdminRegisterSitePage() {
         <ActionCell
           buttons={[
             // Approve button - only show if status is not already approved
-            ...(row.status !== "approved"
-              ? [
-                  {
-                    icon: <CheckCircleOutlined className="text-green-500" />,
-                    onClick: () => {
-                      setSelectedRequest(row);
-                    },
-                    ariaLabel: "approve-request",
-                    title: "Approve the request",
-                  },
-                ]
-              : []),
-
-            // Reject button - only show if status is not already rejected
-            ...(row.status !== "rejected"
-              ? [
-                  {
-                    icon: <CloseCircleOutlined className="text-red-500" />,
-                    onClick: () => {
-                      setSelectedRequest(row);
-                    },
-                    ariaLabel: "reject-request",
-                    title: "Reject the request",
-                  },
-                ]
-              : []),
+            {
+              icon: <InfoCircleOutlined className="text-green-500" />,
+              onClick: () => {
+                setSelectedRequest(row);
+                setShowDetailsModal(true);
+              },
+              ariaLabel: "request-details",
+              title: "Review the request",
+            },
 
             // Delete button
             {
@@ -261,6 +251,23 @@ export default function KitsaAdminRegisterSitePage() {
       ),
     },
   ];
+
+  const fetchOrganizations = async () => {
+    try {
+      const { organizations } = await websiteGeneralFilterValues({
+        module: "user_management",
+      });
+      setOrganizations(organizations || []);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to fetch organizations");
+    }
+  };
+
+  useEffect(() => {
+    // Fetch organizations for autocomplete filter
+
+    fetchOrganizations();
+  }, []);
 
   // Handle pagination changes
   useEffect(() => {
@@ -378,6 +385,64 @@ export default function KitsaAdminRegisterSitePage() {
     );
   };
 
+  const handleCreateSite = async (requestId: number) => {
+    setLoading(true);
+    try {
+      await createSite(requestId);
+      await fetchSiteRegisterRequests(false);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to create site from request");
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleApproveSiteRegisterRequest = async (
+    requestId: number,
+    organizationId: number | null,
+    siteId: number
+  ) => {
+    if (organizationId === null) {
+      console.error("Organization ID is required for approval");
+      return;
+    }
+    setLoading(true);
+    try {
+      await approveSiteRegisterRequest(requestId, organizationId, siteId);
+      setSelectedRequest(null);
+      await fetchSiteRegisterRequests(false);
+      setShowDetailsModal(false);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to approve site register request");
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRejectSiteRegisterRequest = async (
+    requestId: number,
+    rejectionReason: string
+  ) => {
+    if (!rejectionReason.trim()) {
+      console.error("Rejection reason is required");
+      return;
+    }
+    setLoading(true);
+    try {
+      await rejectSiteRegisterRequest(requestId, rejectionReason);
+      setSelectedRequest(null);
+      await fetchSiteRegisterRequests(false);
+      setShowDetailsModal(false);
+    } catch (err: any) {
+      console.error(err?.message || "Failed to reject site register request");
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="flex-1 min-h-0">
       <MainCard
@@ -410,15 +475,31 @@ export default function KitsaAdminRegisterSitePage() {
         onSave={handleCreateSiteRegisterRequest}
       />
       {selectedRequest && (
-        <ConfirmModal
-          isOpen={showDeleteModal}
-          onClose={() => setShowDeleteModal(false)}
-          onConfirm={handleDeleteSiteRegisterRequest}
-          title="Delete Site Registration Request"
-          description={`Are you sure you want to delete the site registration request for ${selectedRequest.site_name}? This action cannot be undone.`}
-          confirmText="Delete"
-          loading={loading}
-        />
+        <>
+          <ConfirmModal
+            isOpen={showDeleteModal}
+            onClose={() => setShowDeleteModal(false)}
+            onConfirm={handleDeleteSiteRegisterRequest}
+            title="Delete Site Registration Request"
+            description={`Are you sure you want to delete the site registration request for ${selectedRequest.site_name}? This action cannot be undone.`}
+            confirmText="Delete"
+            loading={loading}
+          />
+          <RegisterSiteDetailsModal
+            isOpen={showDetailsModal}
+            onClose={() => setShowDetailsModal(false)}
+            request={selectedRequest}
+            onCreateSite={handleCreateSite}
+            onApprove={handleApproveSiteRegisterRequest}
+            onReject={handleRejectSiteRegisterRequest}
+            loading={loading}
+            organizations={organizations}
+            viewOnly={
+              selectedRequest.status === "approved" ||
+              selectedRequest.status === "rejected"
+            }
+          />
+        </>
       )}
     </div>
   );

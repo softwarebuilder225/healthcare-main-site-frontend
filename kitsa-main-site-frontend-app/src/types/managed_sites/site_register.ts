@@ -13,6 +13,11 @@ export type RegisterSiteRequest = {
   site_country: string;
   site_latitude: number;
   site_longitude: number;
+  tags: string[];
+  comment?: string | null;
+  notes?: string | null;
+  created_at: string;
+  site_id?: number | null;
 };
 
 export type RegisterSiteRequestForm = {
