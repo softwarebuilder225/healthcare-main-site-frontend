@@ -20,6 +20,14 @@ export const mobileAuthMenu: HeaderItem[] = [
     href: "/saved-sites",
     id: "saved-sites",
     path: "/saved-sites",
+    isExternal: true,
+  },
+  {
+    label: "Manage Sites",
+    href: "/manage-sites",
+    id: "manage-sites",
+    path: "/manage-sites",
+    isExternal: true,
   },
   {
     label: "Site Agent",
@@ -55,8 +63,18 @@ export const mobileAuthMenu: HeaderItem[] = [
         label: "Manage Site Requests",
         href: "/manage/claim-request-site/claim-site",
       },
-      { label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" },
-      { label: "Manage Users", href: "/kitsa-admin/manage-users" },
+      {
+        label: "Manage Orgs",
+        href: "/kitsa-admin/manage-orgs-users/manage-orgs",
+      },
+      {
+        label: "Manage Users",
+        href: "/kitsa-admin/manage-orgs-users/manage-users",
+      },
+      {
+        label: "Manage Layers",
+        href: "/kitsa-admin/manage-layers/layer-centric",
+      },
       { label: "Manage Pipelines", href: "/admin/pipelines/definitions" },
     ],
   },
@@ -74,12 +92,21 @@ export const desktopMenu: HeaderItem[] = [
     href: "/s",
     id: "site-finder",
     path: "/s",
+    isExternal: true,
   },
   {
     label: "Saved Sites",
     href: "/saved-sites",
     id: "saved-sites",
     path: "/saved-sites",
+    isExternal: true,
+  },
+  {
+    label: "Manage Sites",
+    href: "/manage-sites",
+    id: "manage-sites",
+    path: "/manage-sites",
+    isExternal: true,
   },
   {
     label: "Site Agent",
@@ -115,8 +142,18 @@ export const desktopMenu: HeaderItem[] = [
         label: "Manage Site Requests",
         href: "/manage/claim-request-site/claim-site",
       },
-      { label: "Manage Orgs", href: "/kitsa-admin/manage-orgs" },
-      { label: "Manage Users", href: "/kitsa-admin/manage-users" },
+      {
+        label: "Manage Orgs",
+        href: "/kitsa-admin/manage-orgs-users/manage-orgs",
+      },
+      {
+        label: "Manage Users",
+        href: "/kitsa-admin/manage-orgs-users/manage-users",
+      },
+      {
+        label: "Manage Layers",
+        href: "/kitsa-admin/manage-layers/layer-centric",
+      },
       { label: "Manage Pipelines", href: "/admin/pipelines/definitions" },
     ],
   },
