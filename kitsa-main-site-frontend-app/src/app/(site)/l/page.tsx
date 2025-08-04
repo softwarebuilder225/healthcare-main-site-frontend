@@ -506,6 +506,7 @@ export default function ListViewPage() {
             onRemoveFilter={handleRemoveFilter}
             expandableRows={true}
             renderExpandedRow={(row) => <ExpandedRow row={row} />}
+            disableColumnVisability={true}
           />
         </MainCard>
       </div>

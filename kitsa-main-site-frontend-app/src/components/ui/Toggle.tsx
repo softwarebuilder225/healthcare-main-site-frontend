@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { Filter, LoaderCircle } from "lucide-react";
+import { Icon } from "@iconify/react";
 
 export interface ToggleProps {
   isListView?: boolean;
@@ -41,7 +41,7 @@ const Toggle = ({
 
   return (
     <div id="site-filter-menu" className="w-full h-[72px]">
-      <div className="container mx-auto pl-2 pr-4 h-full">
+      <div className="w-full px-2 h-full">
         <div className="flex justify-between items-center h-full">
           <div className="flex items-center gap-2 md:gap-4">
             {!drawerOpen && (
@@ -53,8 +53,13 @@ const Toggle = ({
                   id="filters-toggle"
                   name="filtersToggle"
                 >
-                  <Filter size={16} color="#4B679F" />
-                  <span className="text-xs md:text-sm font-normal text-[#4B679F]">
+                  <Icon
+                    icon="mage:filter"
+                    color="#3E3E3E"
+                    width="16"
+                    height="16"
+                  />
+                  <span className="text-xs md:text-sm font-normal text-[#3E3E3E]">
                     Filters
                     {filterCount > 0 && (
                       <span className="ml-1 inline-flex items-center justify-center w-4 h-4 text-xs font-bold text-white bg-blue-500 rounded-full">
@@ -81,10 +86,7 @@ const Toggle = ({
                 name="mapView"
                 className="flex-1 flex items-center justify-center rounded-full transition-colors text-xs md:text-sm font-normal"
                 style={{
-                  color: !isListView ? "#0E82FF" : "#4B679F",
-                  backgroundColor: !isListView
-                    ? "rgba(14, 130, 255, 0.08)"
-                    : "transparent",
+                  color: !isListView ? "#0E82FF" : "#3E3E3E",
                 }}
                 onClick={() => handleToggleView("map")}
                 disabled={!isListView}
@@ -107,10 +109,7 @@ const Toggle = ({
                 name="listView"
                 className="flex-1 flex items-center justify-center rounded-full transition-colors hover:bg-gray-50 text-xs md:text-sm font-normal"
                 style={{
-                  color: isListView ? "#0E82FF" : "#4B679F",
-                  backgroundColor: isListView
-                    ? "rgba(14, 130, 255, 0.08)"
-                    : "transparent",
+                  color: isListView ? "#0E82FF" : "#3E3E3E",
                 }}
                 onClick={() => handleToggleView("list")}
                 disabled={isListView}

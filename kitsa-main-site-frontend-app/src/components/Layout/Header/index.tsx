@@ -153,6 +153,37 @@ const Header: React.FC = () => {
   const headerHeight = pageDetection.isSiteFinder
     ? "h-[45px] md:h-16"
     : "h-14 md:h-16";
+  
+  const [scrollbarWidth, setScrollbarWidth] = useState(0);
+  useEffect(() => {
+    const checkScrollbar = () => {
+      // Calculate scrollbar width
+      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+      setScrollbarWidth(scrollbarWidth);
+    };
+
+    // Check on mount and after a brief delay to ensure DOM is ready
+    const timeoutId = setTimeout(checkScrollbar, 100);
+    checkScrollbar();
+
+    // Check on resize
+    window.addEventListener('resize', checkScrollbar);
+    
+    // Optional: Use MutationObserver to detect content changes
+    const observer = new MutationObserver(() => {
+      setTimeout(checkScrollbar, 50);
+    });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+
+    return () => {
+      clearTimeout(timeoutId);
+      window.removeEventListener('resize', checkScrollbar);
+      observer.disconnect();
+    };
+  }, []);
 
   return (
     <AuthModalEventHandler
@@ -194,9 +225,12 @@ const Header: React.FC = () => {
         style={{ boxShadow: "rgb(0 0 0 / 8%) 0 1px 0" }}
       >
         <div className="h-full flex items-center">
-          <div
-            className={`container mx-auto flex items-center justify-between h-full px-[10px] md:px-0`}
-          >
+        <div
+          className={`w-full flex items-center justify-between h-full px-4`}
+          style={{
+            paddingRight: scrollbarWidth > 0 ? `${16 + scrollbarWidth}px` : '16px'
+          }}
+        >
             {pageDetection.isSiteFinder && (
               <div className="block md:hidden"></div>
             )}

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { X } from "lucide-react";
 import { FilterSidebarProps } from "@/types/sites/site-finder";
+import Button from "@/components/ui/Button";
 
 const FilterSidebar: React.FC<FilterSidebarProps> = ({
   children,
@@ -23,6 +24,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   onReset,
   onApply,
   isFiltersLoading,
+  showSiteRegisterModal,
+  setShowSiteRegisterModal,
 }) => {
   const [isMobile, setIsMobile] = useState(false);
 
@@ -53,13 +56,13 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
           style={{ height: `calc(100dvh - ${isMobile ? "44px" : "64px"})` }}
         >
           <div className="flex items-center justify-between border-b border-gray-200 px-6 h-[72px]">
-            <h2 className="text-lg font-semibold text-gray-900 text-[#133882]">
+            <h2 className="text-lg font-semibold text-gray-900 text-[#3E3E3E]">
               Filters
             </h2>
             <div className="flex items-center gap-4">
               <button
                 onClick={onReset}
-                className="text-sm text-[#8FA0C1] hover:underline focus:outline-none"
+                className="text-sm text-[#3E3E3E] hover:underline focus:outline-none"
                 type="button"
               >
                 Clear all
@@ -83,7 +86,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
             <div className="mb-6">
               <label
                 htmlFor="condition-input"
-                className="block text-sm font-medium text-[#1F4BA4] mb-2"
+                className="block text-sm font-medium text-[#3E3E3E] mb-2"
               >
                 Condition
               </label>
@@ -91,35 +94,35 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 id="condition-input"
                 name="condition"
                 type="text"
-                placeholder="e.g. Breast Cancer, Diabetes"
+                placeholder="Filter Conditions"
                 value={selectedCondition}
                 onChange={(e) => onConditionChange?.(e.target.value)}
-                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
               />
             </div>
 
             <div className="mb-6">
               <label
                 htmlFor="sponsor-input"
-                className="block text-sm font-medium text-[#1F4BA4] mb-2"
+                className="block text-sm font-medium text-[#3E3E3E] mb-2"
               >
                 Sponsor
               </label>
               <input
                 id="sponsor-input"
-                name="sponsor"
+                name="sponsors"
                 type="text"
-                placeholder="e.g. Pfizer, Moderna"
+                placeholder="Filter Sponsors"
                 value={selectedSponsor}
                 onChange={(e) => onSponsorChange?.(e.target.value)}
-                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
               />
             </div>
 
             <div className="mb-6">
               <label
                 htmlFor="facility-name-input"
-                className="block text-sm font-medium text-[#1F4BA4] mb-2"
+                className="block text-sm font-medium text-[#3E3E3E] mb-2"
               >
                 Facility Name
               </label>
@@ -127,17 +130,17 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 id="facility-name-input"
                 name="facilityName"
                 type="text"
-                placeholder="Enter Facility Name"
+                placeholder="Filter Facility Name"
                 value={selectedFacilityName}
                 onChange={(e) => onFacilityNameChange?.(e.target.value)}
-                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
               />
             </div>
 
             <div className="mb-6">
               <label
                 htmlFor="nct-id-input"
-                className="block text-sm font-medium text-[#1F4BA4] mb-2"
+                className="block text-sm font-medium text-[#3E3E3E] mb-2"
               >
                 NCT ID
               </label>
@@ -145,10 +148,10 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 id="nct-id-input"
                 name="nctID"
                 type="text"
-                placeholder="Enter NCT ID"
+                placeholder="Filter NCT ID"
                 value={selectedNctID}
                 onChange={(e) => onNctIDChange?.(e.target.value)}
-                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
               />
             </div>
 
@@ -234,9 +237,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               <button
                 onClick={isFiltersLoading ? undefined : onApply}
                 disabled={isFiltersLoading}
-                className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-blue-600 text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                  isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                }`}
+                className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-blue-600 text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                  }`}
                 style={{
                   letterSpacing: 0,
                 }}
@@ -244,6 +246,14 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               >
                 {isFiltersLoading ? "Applying..." : "Apply"}
               </button>
+            </div>
+
+            <div className="mt-16">
+              <Button
+                title="Register Site"
+                onClick={() => setShowSiteRegisterModal(true)}
+                className="w-full"
+              />
             </div>
           </div>
         </aside>

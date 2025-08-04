@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { ChevronDown, Filter, LoaderCircle } from "lucide-react";
+import { ChevronDown, LoaderCircle } from "lucide-react";
+import { Icon } from "@iconify/react";
 import { createPortal } from "react-dom";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import Select from "react-select";
@@ -12,8 +13,6 @@ import {
   FilterMenuProps,
 } from "@/types/sites/site-finder";
 import NewSiteRegistrationModal from "@/app/(auth)/kitsa-admin/claim-request-site/register-site/NewRegisterSiteModal";
-import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
-import { createSiteRegisterRequest } from "@/app/api/kitsa-admin/claim-request-site/register-site";
 
 // Constants moved outside component to prevent recreation
 const SELECT_STYLES = {
@@ -43,8 +42,8 @@ const SELECT_STYLES = {
     backgroundColor: state.isSelected
       ? "#EFF6FF"
       : state.isFocused
-      ? "#F9FAFB"
-      : "white",
+        ? "#F9FAFB"
+        : "white",
     color: state.isSelected ? "#1E40AF" : "#4B5563",
     "&:active": {
       backgroundColor: "#EFF6FF",
@@ -104,9 +103,8 @@ const LayerButton = ({
 }) => (
   <button
     onClick={() => onToggle(layer)}
-    className={`flex items-center w-full text-left transition-colors duration-200 ${
-      isLoading ? "opacity-60 cursor-wait" : ""
-    } ${isSelected ? "" : "hover:bg-gray-50"}`}
+    className={`flex items-center w-full text-left transition-colors duration-200 ${isLoading ? "opacity-60 cursor-wait" : ""
+      }`}
     disabled={isLoading}
     style={{
       height: "auto",
@@ -116,31 +114,15 @@ const LayerButton = ({
     }}
   >
     <div className="flex items-start gap-2 w-full">
-      <div className="flex items-center justify-center relative">
-        <div
-          className={`flex items-center justify-center transition-colors ${
-            isSelected ? "border-blue-500 bg-white" : "border-gray-300"
-          }`}
-          style={{
-            width: "18px",
-            height: "18px",
-            borderRadius: "50%",
-            border: isSelected ? "2px solid #133882" : "2px solid #D1D5DB",
-            flexShrink: 0,
-          }}
-        >
-          {isSelected && (
-            <div
-              className="rounded-full bg-[#133882]"
-              style={{ width: "8px", height: "8px" }}
-            />
-          )}
-        </div>
-      </div>
+      <Icon
+        icon="material-symbols:radio-button-checked-outline"
+        color={isSelected ? "#1677ff" : "#3E3E3E"}
+        width="16"
+        height="16"
+      />
       <span
-        className={`text-xs md:text-sm font-normal leading-[18px] ${
-          isSelected ? "text-[#133882]" : "text-gray-700"
-        }`}
+        className={`text-xs md:text-sm font-normal leading-[18px] ${isSelected ? "text-[#1677ff]" : "text-gray-700"
+          }`}
       >
         {layer.name}
       </span>
@@ -177,6 +159,7 @@ const FilterMenu = ({
   selectedCancerType,
   setSelectedCancerType,
   layerControls,
+  loadingState,
   isFiltersLoading = false,
   openFilterSidebar,
   setOpenFilterSidebar,
@@ -184,13 +167,15 @@ const FilterMenu = ({
   isListView,
   onReset,
   onApply,
+  showSiteRegisterModal,
+  setShowSiteRegisterModal,
+  handleCreateSiteRegisterRequest,
+  loadingSiteRegister
 }: FilterMenuProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
   const [isLayerLoading, setIsLayerLoading] = useState(false);
-  const [showSiteRegisterModal, setShowSiteRegisterModal] = useState(false);
-  const [loading, setLoading] = useState(false);
 
   // References for click-outside detection
   const filterDropdownRef = useRef<HTMLDivElement>(null);
@@ -251,7 +236,7 @@ const FilterMenu = ({
   // Memoized filter button styles
   const filterButtonStyles = useMemo(
     () => ({
-      border: `1px solid ${activeFilters.hasActive ? "#4B679F" : "#DDDDDD"}`,
+      border: `1px solid ${activeFilters.hasActive ? "#3E3E3E" : "#DDDDDD"}`,
     }),
     [activeFilters.hasActive]
   );
@@ -259,9 +244,9 @@ const FilterMenu = ({
   const mapLayerButtonStyles = useMemo(
     () => ({
       height: "40px",
-      paddingLeft: "12px",
-      paddingRight: "12px",
-      border: `1px solid ${selectedLayer ? "#4B679F" : "#DDDDDD"}`,
+      paddingLeft: "14px",
+      paddingRight: "14px",
+      border: `1px solid ${selectedLayer ? "#3E3E3E" : "#DDDDDD"}`,
       gap: "8px",
     }),
     [selectedLayer]
@@ -320,8 +305,7 @@ const FilterMenu = ({
         }
       } catch (error) {
         console.warn(
-          `Error change cancer layer visibility: ${
-            error instanceof Error ? error.message : "Unknown error"
+          `Error change cancer layer visibility: ${error instanceof Error ? error.message : "Unknown error"
           }`
         );
       }
@@ -426,22 +410,6 @@ const FilterMenu = ({
     handleToggleView("list");
   }, [handleToggleView]);
 
-  const handleCreateSiteRegisterRequest = async (
-    data: RegisterSiteRequestForm
-  ) => {
-    setLoading(true);
-    try {
-      const responseData = await createSiteRegisterRequest(data);
-      if (responseData) {
-        setShowSiteRegisterModal(false);
-      }
-    } catch (err: any) {
-      console.error(err?.message || "Failed to create site register request");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   // Optimized click outside handler
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -482,9 +450,7 @@ const FilterMenu = ({
           {layers.map((layer, index) => (
             <div
               key={layer.id}
-              className={`transition-all duration-200 ${
-                selectedLayer === layer.id ? "bg-blue-50" : ""
-              }`}
+              className={`transition-all duration-200`}
               style={{
                 borderBottom:
                   index < layers.length - 1 ? "1px solid #DDDDDD" : "none",
@@ -508,7 +474,7 @@ const FilterMenu = ({
                     >
                       Cancer Type
                     </label>
-                    <Select
+                    <Select<SelectOption, false>
                       id="cancer-type-select"
                       name="cancerType"
                       value={selectedCancerOption}
@@ -540,8 +506,8 @@ const FilterMenu = ({
   ]);
 
   return (
-    <div id="site-filter-menu" className="w-full h-[72px]">
-      <div className="container mx-auto pl-2 pr-4 h-full">
+    <div id="site-filter-menu" className="relative w-full h-[72px]">
+      <div className="w-full pl-2 pr-4 h-full">
         <div className="flex justify-between items-center h-full">
           {/* Left side - Filters and Map Layers */}
           <div className="flex items-center gap-2">
@@ -551,13 +517,11 @@ const FilterMenu = ({
                 <button
                   onClick={isFiltersLoading ? undefined : toggleFilters}
                   disabled={isFiltersLoading}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors h-10 pl-3 pr-3 gap-2 ${
-                    isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                  } ${
-                    activeFilters.hasActive
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors h-10 pl-3 pr-3 gap-2 ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                    } ${activeFilters.hasActive
                       ? "border-blue-500"
                       : "border-gray-300"
-                  }`}
+                    }`}
                   style={filterButtonStyles}
                   id="filters-toggle"
                   name="filtersToggle"
@@ -568,9 +532,14 @@ const FilterMenu = ({
                       className="animate-spin text-blue-500"
                     />
                   ) : (
-                    <Filter size={16} color="#4B679F" />
+                    <Icon
+                      icon="mage:filter"
+                      color="#3E3E3E"
+                      width="16"
+                      height="16"
+                    />
                   )}
-                  <span className="text-xs md:text-sm font-normal text-[#4B679F]">
+                  <span className="text-xs md:text-sm font-normal text-[#3E3E3E]">
                     {isFiltersLoading ? "Filtering..." : "Filters"}
                     {activeFilters.hasActive && !isFiltersLoading && (
                       <span className="ml-1 inline-flex items-center justify-center w-4 h-4 text-xs font-bold text-white bg-blue-500 rounded-full">
@@ -581,99 +550,44 @@ const FilterMenu = ({
                 </button>
               </div>
             )}
+          </div>
 
-            <div className="relative">
-              <button
-                onClick={() => setShowSiteRegisterModal(true)}
-                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors`}
-                style={{
-                  height: "40px",
-                  paddingLeft: "12px",
-                  paddingRight: "12px",
-                  border: `1px solid ${selectedLayer ? "#4B679F" : "#DDDDDD"}`,
-                  gap: "8px",
-                }}
-                id="register-site"
-                name="registerSite"
-              >
-                <span
-                  className="text-xs md:text-sm font-normal text-[#4B679F]"
-                  style={{
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                  }}
-                >
-                  Register Site
-                </span>
-              </button>
-            </div>
-
-            {/* Map Layers Dropdown */}
-            {isMapView && (
-              <div ref={dataLayersDropdownRef} className="relative">
-                <button
-                  onClick={toggleDataLayers}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
-                    !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-                  } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
-                  style={mapLayerButtonStyles}
-                  disabled={!mapLoaded || isLayerLoading}
-                  id="map-layers-toggle"
-                  name="mapLayersToggle"
-                >
-                  <span
-                    className="text-xs md:text-sm font-normal text-[#4B679F]"
-                    style={{
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                    }}
-                  >
-                    Map Layers
-                  </span>
-                  <ChevronDown size={16} color="#4B679F" />
-                </button>
-
-                {dropdownPanel}
-              </div>
-            )}
+          <div className="flex items-center gap-2">
             <input
               id="condition-input"
               name="condition"
               type="text"
-              placeholder="Enter condition"
+              placeholder="Filter Conditions"
               value={selectedCondition}
               onChange={(e) => onConditionChange?.(e.target.value)}
-              className="hidden md:block px-3 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
+              className="hidden md:block px-4 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
             />
 
             <input
               id="sponsor-input"
               name="sponsor"
               type="text"
-              placeholder="Enter sponsor name"
+              placeholder="Filter Sponsors"
               value={selectedSponsor}
               onChange={(e) => onSponsorChange?.(e.target.value)}
-              className="hidden md:block px-3 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
+              className="hidden md:block px-4 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
             />
 
             <input
               id="nct-id-input"
               name="nctID"
               type="text"
-              placeholder="Enter NCT ID"
+              placeholder="Filter NCT ID"
               value={selectedNctID}
               onChange={(e) => onNctIDChange?.(e.target.value)}
-              className="hidden md:block px-3 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-42 min-w-[100px]"
+              className="hidden md:block px-4 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-42 min-w-[100px]"
             />
 
             <button
               onClick={isFiltersLoading ? undefined : onApply}
               disabled={isFiltersLoading}
-              className={`h-10 py-3 px-2 rounded-full text-blue-600 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${
-                isFiltersLoading ? "cursor-wait" : ""
-              }`}
+              className={`h-10 py-3 px-2 rounded-full text-blue-600 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${isFiltersLoading ? "cursor-wait" : ""
+                }`}
               style={{
                 letterSpacing: 0,
               }}
@@ -695,6 +609,53 @@ const FilterMenu = ({
               Reset
             </button>
           </div>
+        </div>
+      </div>
+
+      <div className="absolute z-10 left-0 right-0">
+        {/* Please add the notification bar here */}
+        {loadingState?.message === "No Results found" && (
+          <div className="bg-[#FFF1F2] p-2 rounded-md text-center">
+            <span className="text-gray-700 text-sm">
+              No results found. 
+            </span>
+            {selectedFacilityName && (
+              <button onClick={() => setShowSiteRegisterModal(true)} className="text-blue-600 hover:text-blue-800 text-sm ml-1 font-medium transition-colors">
+                Register New Site
+              </button>
+            )}
+          </div>
+        )}
+
+        <div className="w-full mt-4 flex items-center justify-between pl-2 pr-4">
+          {/* Map Layers Dropdown */}
+          {isMapView && (
+            <div ref={dataLayersDropdownRef} className="relative">
+              <button
+                onClick={toggleDataLayers}
+                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+                  } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
+                style={mapLayerButtonStyles}
+                disabled={!mapLoaded || isLayerLoading}
+                id="map-layers-toggle"
+                name="mapLayersToggle"
+              >
+                <span
+                  className="text-xs md:text-sm font-normal text-[#3E3E3E]"
+                  style={{
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                  }}
+                >
+                  Map Layers
+                </span>
+                <ChevronDown size={16} color="#3E3E3E" />
+              </button>
+
+              {dropdownPanel}
+            </div>
+          )}
 
           {/* Right side - Search Bar and Map/List Toggle */}
           <div className="flex items-center gap-2">
@@ -713,10 +674,7 @@ const FilterMenu = ({
                 name="mapView"
                 className="flex-1 flex items-center justify-center rounded-full transition-colors text-xs md:text-sm font-normal"
                 style={{
-                  color: isMapView ? "#0E82FF" : "#4B679F",
-                  backgroundColor: isMapView
-                    ? "rgba(14, 130, 255, 0.08)"
-                    : "transparent",
+                  color: isMapView ? "#0E82FF" : "#3E3E3E",
                 }}
                 onClick={() => handleToggleView("map")}
                 disabled={isMapView}
@@ -737,10 +695,7 @@ const FilterMenu = ({
                 name="listView"
                 className="flex-1 flex items-center justify-center rounded-full transition-colors hover:bg-gray-50 text-xs md:text-sm font-normal"
                 style={{
-                  color: isListView ? "#0E82FF" : "#4B679F",
-                  backgroundColor: isListView
-                    ? "rgba(14, 130, 255, 0.08)"
-                    : "transparent",
+                  color: isListView ? "#0E82FF" : "#3E3E3E",
                 }}
                 onClick={handleListViewToggle}
                 disabled={isListView}
@@ -760,7 +715,7 @@ const FilterMenu = ({
       <NewSiteRegistrationModal
         isOpen={showSiteRegisterModal}
         onClose={() => setShowSiteRegisterModal(false)}
-        loading={loading}
+        loading={loadingSiteRegister}
         onSave={handleCreateSiteRegisterRequest}
       />
     </div>
