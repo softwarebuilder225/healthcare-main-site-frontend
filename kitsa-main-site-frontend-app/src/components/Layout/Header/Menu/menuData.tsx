@@ -60,7 +60,7 @@ export const mobileAuthMenu: HeaderItem[] = [
     submenu: [
       {
         label: "Manage Site Requests",
-        href: "/manage/claim-request-site/claim-site",
+        href: "/kitsa-admin/claim-request-site/claim-site",
       },
       {
         label: "Manage Orgs",
@@ -74,7 +74,7 @@ export const mobileAuthMenu: HeaderItem[] = [
         label: "Manage Layers",
         href: "/kitsa-admin/manage-layers/layer-centric",
       },
-      { label: "Manage Pipelines", href: "/admin/pipelines/definitions" },
+      { label: "Manage Pipelines", href: "/kitsa-admin/pipelines/definitions" },
     ],
   },
   {
@@ -138,7 +138,7 @@ export const desktopMenu: HeaderItem[] = [
     submenu: [
       {
         label: "Manage Site Requests",
-        href: "/manage/claim-request-site/claim-site",
+        href: "/kitsa-admin/claim-request-site/claim-site",
       },
       {
         label: "Manage Orgs",
@@ -152,7 +152,7 @@ export const desktopMenu: HeaderItem[] = [
         label: "Manage Layers",
         href: "/kitsa-admin/manage-layers/layer-centric",
       },
-      { label: "Manage Pipelines", href: "/admin/pipelines/definitions" },
+      { label: "Manage Pipelines", href: "/kitsa-admin/pipelines/definitions" },
     ],
   },
 ];

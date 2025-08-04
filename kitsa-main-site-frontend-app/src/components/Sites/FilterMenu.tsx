@@ -11,7 +11,7 @@ import {
   SelectOption,
   FilterMenuProps,
 } from "@/types/sites/site-finder";
-import NewSiteRegistrationModal from "@/app/(auth)/manage/claim-request-site/register-site/NewRegisterSiteModal";
+import NewSiteRegistrationModal from "@/app/(auth)/kitsa-admin/claim-request-site/register-site/NewRegisterSiteModal";
 import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
 import { createSiteRegisterRequest } from "@/app/api/kitsa-admin/claim-request-site/register-site";
 
@@ -43,8 +43,8 @@ const SELECT_STYLES = {
     backgroundColor: state.isSelected
       ? "#EFF6FF"
       : state.isFocused
-        ? "#F9FAFB"
-        : "white",
+      ? "#F9FAFB"
+      : "white",
     color: state.isSelected ? "#1E40AF" : "#4B5563",
     "&:active": {
       backgroundColor: "#EFF6FF",
@@ -104,8 +104,9 @@ const LayerButton = ({
 }) => (
   <button
     onClick={() => onToggle(layer)}
-    className={`flex items-center w-full text-left transition-colors duration-200 ${isLoading ? "opacity-60 cursor-wait" : ""
-      } ${isSelected ? "" : "hover:bg-gray-50"}`}
+    className={`flex items-center w-full text-left transition-colors duration-200 ${
+      isLoading ? "opacity-60 cursor-wait" : ""
+    } ${isSelected ? "" : "hover:bg-gray-50"}`}
     disabled={isLoading}
     style={{
       height: "auto",
@@ -117,8 +118,9 @@ const LayerButton = ({
     <div className="flex items-start gap-2 w-full">
       <div className="flex items-center justify-center relative">
         <div
-          className={`flex items-center justify-center transition-colors ${isSelected ? "border-blue-500 bg-white" : "border-gray-300"
-            }`}
+          className={`flex items-center justify-center transition-colors ${
+            isSelected ? "border-blue-500 bg-white" : "border-gray-300"
+          }`}
           style={{
             width: "18px",
             height: "18px",
@@ -136,8 +138,9 @@ const LayerButton = ({
         </div>
       </div>
       <span
-        className={`text-xs md:text-sm font-normal leading-[18px] ${isSelected ? "text-[#133882]" : "text-gray-700"
-          }`}
+        className={`text-xs md:text-sm font-normal leading-[18px] ${
+          isSelected ? "text-[#133882]" : "text-gray-700"
+        }`}
       >
         {layer.name}
       </span>
@@ -180,7 +183,7 @@ const FilterMenu = ({
   isMapView,
   isListView,
   onReset,
-  onApply
+  onApply,
 }: FilterMenuProps) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -317,7 +320,8 @@ const FilterMenu = ({
         }
       } catch (error) {
         console.warn(
-          `Error change cancer layer visibility: ${error instanceof Error ? error.message : "Unknown error"
+          `Error change cancer layer visibility: ${
+            error instanceof Error ? error.message : "Unknown error"
           }`
         );
       }
@@ -478,8 +482,9 @@ const FilterMenu = ({
           {layers.map((layer, index) => (
             <div
               key={layer.id}
-              className={`transition-all duration-200 ${selectedLayer === layer.id ? "bg-blue-50" : ""
-                }`}
+              className={`transition-all duration-200 ${
+                selectedLayer === layer.id ? "bg-blue-50" : ""
+              }`}
               style={{
                 borderBottom:
                   index < layers.length - 1 ? "1px solid #DDDDDD" : "none",
@@ -546,11 +551,13 @@ const FilterMenu = ({
                 <button
                   onClick={isFiltersLoading ? undefined : toggleFilters}
                   disabled={isFiltersLoading}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors h-10 pl-3 pr-3 gap-2 ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                    } ${activeFilters.hasActive
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors h-10 pl-3 pr-3 gap-2 ${
+                    isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                  } ${
+                    activeFilters.hasActive
                       ? "border-blue-500"
                       : "border-gray-300"
-                    }`}
+                  }`}
                   style={filterButtonStyles}
                   id="filters-toggle"
                   name="filtersToggle"
@@ -607,8 +614,9 @@ const FilterMenu = ({
               <div ref={dataLayersDropdownRef} className="relative">
                 <button
                   onClick={toggleDataLayers}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-                    } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
+                    !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+                  } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
                   style={mapLayerButtonStyles}
                   disabled={!mapLoaded || isLayerLoading}
                   id="map-layers-toggle"
@@ -663,7 +671,9 @@ const FilterMenu = ({
             <button
               onClick={isFiltersLoading ? undefined : onApply}
               disabled={isFiltersLoading}
-              className={`h-10 py-3 px-2 rounded-full text-blue-600 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${isFiltersLoading ? "cursor-wait" : ""}`}
+              className={`h-10 py-3 px-2 rounded-full text-blue-600 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${
+                isFiltersLoading ? "cursor-wait" : ""
+              }`}
               style={{
                 letterSpacing: 0,
               }}
