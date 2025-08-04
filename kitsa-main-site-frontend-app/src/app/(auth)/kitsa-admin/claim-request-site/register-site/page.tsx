@@ -6,7 +6,6 @@ import {
   InfoCircleOutlined,
 } from "@ant-design/icons";
 
-import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
@@ -445,27 +444,20 @@ export default function KitsaAdminRegisterSitePage() {
 
   return (
     <div className="flex-1 min-h-0">
-      <MainCard
-        className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px]"
-        border={true}
-      >
-        <div className="flex-1 min-h-0">
-          <Table
-            id={"register-site-table"}
-            columns={columns}
-            data={data}
-            loading={loading}
-            filters={filters}
-            buttons={tableButtons}
-            pagination={pagination}
-            searchPlaceholder="Search..."
-            onFilterChange={handleFilterChange}
-            onApplyFilters={handleApplyFilters}
-            onResetFilters={handleResetFilters}
-            onRemoveFilter={handleRemoveFilter}
-          />
-        </div>
-      </MainCard>
+      <Table
+        id={"register-site-table"}
+        columns={columns}
+        data={data}
+        loading={loading}
+        filters={filters}
+        buttons={tableButtons}
+        pagination={pagination}
+        searchPlaceholder="Search..."
+        onFilterChange={handleFilterChange}
+        onApplyFilters={handleApplyFilters}
+        onResetFilters={handleResetFilters}
+        onRemoveFilter={handleRemoveFilter}
+      />
       <NewSiteRegistrationModal
         isOpen={showNewModal}
         onClose={() => {

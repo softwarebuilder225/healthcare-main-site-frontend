@@ -10,7 +10,12 @@ import OrganizationModal from "./AddEditOrgModal";
 import { DeleteConfirmModal } from "./DeleteOrgModal";
 import { FilterField } from "@/types";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
-import { getOrgs, addOrg, updateOrg, deleteOrg } from "@/app/api/kitsa-admin/org";
+import {
+  getOrgs,
+  addOrg,
+  updateOrg,
+  deleteOrg,
+} from "@/app/api/kitsa-admin/org";
 
 export default function OrganizationManagementPage() {
   const activeOrganization = localStorage.getItem("active-org")
@@ -54,7 +59,7 @@ export default function OrganizationManagementPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -64,14 +69,19 @@ export default function OrganizationManagementPage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [selectedOrganization, setSelectedOrganization] = useState<OrganizationData | null>(null);
-  const [organizationToDelete, setOrganizationToDelete] = useState<{ id: string | number, name: string } | null>(null);
+  const [selectedOrganization, setSelectedOrganization] =
+    useState<OrganizationData | null>(null);
+  const [organizationToDelete, setOrganizationToDelete] = useState<{
+    id: string | number;
+    name: string;
+  } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-
 
   // Message state
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   // Clear messages when user interacts with components
   const clearMessage = () => {
@@ -83,7 +93,7 @@ export default function OrganizationManagementPage() {
 
   const handleEditOrganization = (orgId: number) => {
     clearMessage(); // Clear any existing messages
-    const organization = data.find(org => org.id === orgId);
+    const organization = data.find((org) => org.id === orgId);
     if (organization) {
       setSelectedOrganization(organization);
       setIsEditModalOpen(true);
@@ -124,9 +134,11 @@ export default function OrganizationManagementPage() {
 
       if (error instanceof Error) {
         if (error.message.toLowerCase().includes("network")) {
-          errorMessage = "Network error. Please check your connection and try again.";
+          errorMessage =
+            "Network error. Please check your connection and try again.";
         } else if (error.message.toLowerCase().includes("validation")) {
-          errorMessage = "Please check your organization information and try again.";
+          errorMessage =
+            "Please check your organization information and try again.";
         } else if (error.message.toLowerCase().includes("duplicate")) {
           errorMessage = "An organization with this name already exists.";
         } else if (error.message) {
@@ -140,7 +152,10 @@ export default function OrganizationManagementPage() {
     }
   };
 
-  const handleDeleteOrganization = (orgId: string | number, orgName: string) => {
+  const handleDeleteOrganization = (
+    orgId: string | number,
+    orgName: string
+  ) => {
     clearMessage(); // Clear any existing messages
     setOrganizationToDelete({ id: orgId, name: orgName });
     setIsDeleteModalOpen(true);
@@ -155,7 +170,9 @@ export default function OrganizationManagementPage() {
 
       await deleteOrg(String(organizationToDelete.id));
 
-      setMessage(`Organization "${organizationToDelete.name}" deleted successfully.`);
+      setMessage(
+        `Organization "${organizationToDelete.name}" deleted successfully.`
+      );
       setMessageType("success");
 
       // After successful API call, refresh the data
@@ -172,7 +189,9 @@ export default function OrganizationManagementPage() {
     } catch (err: any) {
       console.error("Delete organization error:", err);
 
-      let errorMessage = err.message || `Failed to delete organization "${organizationToDelete.name}". Please try again.`;
+      let errorMessage =
+        err.message ||
+        `Failed to delete organization "${organizationToDelete.name}". Please try again.`;
 
       setMessage(errorMessage);
       setMessageType("error");
@@ -189,7 +208,10 @@ export default function OrganizationManagementPage() {
     // Disable delete button for kitsa organization type
     if (row.org_type === "kitsa") return true;
     // Disable delete button if the user is not an admin or superadmin of the active organization
-    if (!activeOrganization?.id || !["admin", "superadmin"].includes(activeOrganization.role))
+    if (
+      !activeOrganization?.id ||
+      !["admin", "superadmin"].includes(activeOrganization.role)
+    )
       return true;
     // Disable delete button if the organization is the active one
     if (row.org_uq_id === activeOrganization.org_uq_id) return true;
@@ -215,12 +237,15 @@ export default function OrganizationManagementPage() {
       accessor: "org_type",
       sortable: true,
       renderCell: (row: OrganizationData) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.org_type === "kitsa"
-          ? "bg-orange-100 text-orange-800"
-          : row.org_type === "company"
-            ? "bg-blue-100 text-blue-800"
-            : "bg-green-100 text-green-800"
-          }`}>
+        <span
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+            row.org_type === "kitsa"
+              ? "bg-orange-100 text-orange-800"
+              : row.org_type === "company"
+              ? "bg-blue-100 text-blue-800"
+              : "bg-green-100 text-green-800"
+          }`}
+        >
           {row.org_type}
         </span>
       ),
@@ -234,10 +259,14 @@ export default function OrganizationManagementPage() {
       label: "Website",
       accessor: "website",
       sortable: true,
-      renderCell: (row: OrganizationData) => (
+      renderCell: (row: OrganizationData) =>
         row.website ? (
           <a
-            href={row.website.startsWith("http") ? row.website : `https://${row.website}`}
+            href={
+              row.website.startsWith("http")
+                ? row.website
+                : `https://${row.website}`
+            }
             target="_blank"
             rel="noopener noreferrer"
             className="text-blue-600 hover:text-blue-800 underline"
@@ -246,14 +275,13 @@ export default function OrganizationManagementPage() {
           </a>
         ) : (
           <span className="text-gray-400">No website</span>
-        )
-      ),
+        ),
     },
     {
       label: "Contact Email",
       accessor: "contact_email",
       sortable: false,
-      renderCell: (row: OrganizationData) => (
+      renderCell: (row: OrganizationData) =>
         row.contact?.email ? (
           <a
             href={`mailto:${row.contact.email}`}
@@ -263,28 +291,29 @@ export default function OrganizationManagementPage() {
           </a>
         ) : (
           <span className="text-gray-400">No email</span>
-        )
-      ),
+        ),
     },
     {
       label: "Contact Phone",
       accessor: "contact_phone",
       sortable: false,
-      renderCell: (row: OrganizationData) => (
+      renderCell: (row: OrganizationData) =>
         row.contact?.phone ? (
           <span>{row.contact.phone}</span>
         ) : (
           <span className="text-gray-400">No phone</span>
-        )
-      ),
+        ),
     },
     {
       label: "Location",
       accessor: "address",
       sortable: false,
       renderCell: (row: OrganizationData) => {
-        const { address1, address2, city, state, country, postal_code } = row.address || {};
-        const location = [address1, address2, city, state, country, postal_code].filter(Boolean).join(", ");
+        const { address1, address2, city, state, country, postal_code } =
+          row.address || {};
+        const location = [address1, address2, city, state, country, postal_code]
+          .filter(Boolean)
+          .join(", ");
         return location || <span className="text-gray-400">No location</span>;
       },
     },
@@ -292,18 +321,16 @@ export default function OrganizationManagementPage() {
       label: "Description",
       accessor: "description",
       sortable: false,
-      renderCell: (row: OrganizationData) => (
+      renderCell: (row: OrganizationData) =>
         row.description ? (
           <span className="text-sm" title={row.description}>
             {row.description.length > 50
               ? `${row.description.substring(0, 50)}...`
-              : row.description
-            }
+              : row.description}
           </span>
         ) : (
           <span className="text-gray-400">No description</span>
-        )
-      ),
+        ),
     },
     {
       label: "Actions",
@@ -352,7 +379,8 @@ export default function OrganizationManagementPage() {
     const prevPageSize = prevPaginationRef.current.pageSize;
 
     // Check if this is initial load or if page/pageSize actually changed
-    const shouldFetch = isInitialLoadRef.current ||
+    const shouldFetch =
+      isInitialLoadRef.current ||
       currentPage !== prevPage ||
       currentPageSize !== prevPageSize;
 
@@ -360,7 +388,10 @@ export default function OrganizationManagementPage() {
       fetchOrganizationData(false);
 
       // Update the ref with current values
-      prevPaginationRef.current = { page: currentPage, pageSize: currentPageSize };
+      prevPaginationRef.current = {
+        page: currentPage,
+        pageSize: currentPageSize,
+      };
 
       // Mark initial load as complete
       if (isInitialLoadRef.current) {
@@ -390,24 +421,26 @@ export default function OrganizationManagementPage() {
 
       const payload = isReset
         ? {
-          org_type: undefined,
-          name: undefined,
-          website: undefined,
-        }
+            org_type: undefined,
+            name: undefined,
+            website: undefined,
+          }
         : {
-          org_type: getFilterValue("org_type", undefined),
-          name: getFilterValue("name", undefined),
-          website: getFilterValue("website", undefined),
-        };
+            org_type: getFilterValue("org_type", undefined),
+            name: getFilterValue("name", undefined),
+            website: getFilterValue("website", undefined),
+          };
 
       // Remove undefined values from payload
       const cleanPayload = Object.fromEntries(
-        Object.entries(payload).filter(([_, value]) => value !== undefined && value !== "")
+        Object.entries(payload).filter(
+          ([_, value]) => value !== undefined && value !== ""
+        )
       );
 
       // Ensure all required parameters are valid
       const apiParams = {
-        page: Math.max(0, (pagination.page - 1) || 0),
+        page: Math.max(0, pagination.page - 1 || 0),
         limit: Math.max(1, pagination.pageSize || 25),
         kitsa_admin: true,
         module: "organization_management",
@@ -417,19 +450,20 @@ export default function OrganizationManagementPage() {
       const responseData = await getOrgs(apiParams);
 
       // Set the organizations data from the correct response path
-      const orgsData: OrganizationData[] = responseData?.data?.organizations || [];
+      const orgsData: OrganizationData[] =
+        responseData?.data?.organizations || [];
       setData(orgsData);
 
       // Update pagination
       setPagination((p) => ({
         ...p,
-        total: responseData?.data?.pagination?.total_items || orgsData.length
+        total: responseData?.data?.pagination?.total_items || orgsData.length,
       }));
-
     } catch (err: any) {
       console.error("Error fetching organizations:", err);
 
-      let errorMessage = err.message || "Failed to load organizations. Please try again.";
+      let errorMessage =
+        err.message || "Failed to load organizations. Please try again.";
 
       setMessage(errorMessage);
       setMessageType("error");
@@ -470,9 +504,9 @@ export default function OrganizationManagementPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value: f.type === "select" ? "" : "",
-          }
+              ...f,
+              value: f.type === "select" ? "" : "",
+            }
           : f
       )
     );
@@ -492,49 +526,50 @@ export default function OrganizationManagementPage() {
       ariaLabel: "add-organization",
       title: "Add New",
       variant: "primary" as const,
-      disabled: !["admin", "superadmin"].includes(activeOrganization.role) || !activeOrganization?.id,
+      disabled:
+        !["admin", "superadmin"].includes(activeOrganization.role) ||
+        !activeOrganization?.id,
     },
   ];
 
   return (
-    <div className="flex-1 min-h-0"> {/* min-h-0 prevents flex overflow */}
-      <MainCard className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px]" border={true}>
-        <div className="mb-4 sm:mb-6 flex-shrink-0">
-          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Organization Management</h2>
-          <p className="text-xs sm:text-sm text-gray-600 mt-1">
-            Browse and manage organizations in the system.
-          </p>
-        </div>
-
-        {/* Display message */}
-        {message && messageType && (
-          <InlineMessage
-            type={messageType}
-            message={message}
-            onClose={clearMessage}
-          />
-        )}
-
-        <div className="flex-1 min-h-0">
-          <Table
-            id={"organization-management-table"}
-            columns={columns}
-            data={data}
-            loading={loading}
-            searchValue={search}
-            onSearch={handleSearch}
-            pagination={pagination}
-            filters={filters}
-            buttons={tableButtons}
-            onFilterChange={handleFilterChange}
-            onApplyFilters={handleApplyFilters}
-            onResetFilters={handleResetFilters}
-            onRemoveFilter={handleRemoveFilter}
-            searchPlaceholder="Search organizations..."
-          />
-        </div>
-      </MainCard>
-
+    <div className="flex-1 min-h-0">
+      {" "}
+      {/* min-h-0 prevents flex overflow */}
+      <div className="mb-4 sm:mb-6 flex-shrink-0">
+        <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
+          Organization Management
+        </h2>
+        <p className="text-xs sm:text-sm text-gray-600 mt-1">
+          Browse and manage organizations in the system.
+        </p>
+      </div>
+      {/* Display message */}
+      {message && messageType && (
+        <InlineMessage
+          type={messageType}
+          message={message}
+          onClose={clearMessage}
+        />
+      )}
+      <div className="flex-1 min-h-0">
+        <Table
+          id={"organization-management-table"}
+          columns={columns}
+          data={data}
+          loading={loading}
+          searchValue={search}
+          onSearch={handleSearch}
+          pagination={pagination}
+          filters={filters}
+          buttons={tableButtons}
+          onFilterChange={handleFilterChange}
+          onApplyFilters={handleApplyFilters}
+          onResetFilters={handleResetFilters}
+          onRemoveFilter={handleRemoveFilter}
+          searchPlaceholder="Search organizations..."
+        />
+      </div>
       {/* Edit Modal */}
       <OrganizationModal
         isOpen={isEditModalOpen}
@@ -542,7 +577,6 @@ export default function OrganizationManagementPage() {
         organization={selectedOrganization}
         onSave={handleSaveOrganization}
       />
-
       {/* Add Modal */}
       <OrganizationModal
         isOpen={isAddModalOpen}
@@ -551,7 +585,6 @@ export default function OrganizationManagementPage() {
         onSave={handleSaveOrganization}
         mode="add"
       />
-
       {/* Delete Confirmation Modal */}
       <DeleteConfirmModal
         isOpen={isDeleteModalOpen}

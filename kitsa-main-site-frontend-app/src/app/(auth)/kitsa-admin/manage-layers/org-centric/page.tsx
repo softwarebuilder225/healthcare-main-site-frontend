@@ -1,6 +1,10 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import { EyeOutlined, InfoCircleOutlined, SettingOutlined } from "@ant-design/icons";
+import {
+  EyeOutlined,
+  InfoCircleOutlined,
+  SettingOutlined,
+} from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
@@ -8,7 +12,11 @@ import ChipItems from "@/components/SharedComponent/ChipItems";
 import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { FilterField } from "@/types";
-import { getAdminOrgsList, OrganizationWithLayersResponse, AdminOrgLayersListResponse } from "@/app/api/kitsa-admin/layer";
+import {
+  getAdminOrgsList,
+  OrganizationWithLayersResponse,
+  AdminOrgLayersListResponse,
+} from "@/app/api/kitsa-admin/layer";
 
 // Layer Details Modal Component (for individual layer details)
 interface LayerDetailsModalProps {
@@ -18,17 +26,22 @@ interface LayerDetailsModalProps {
   organizationName: string;
 }
 
-const LayerDetailsModal: React.FC<LayerDetailsModalProps> = ({ isOpen, onClose, layer, organizationName }) => {
+const LayerDetailsModal: React.FC<LayerDetailsModalProps> = ({
+  isOpen,
+  onClose,
+  layer,
+  organizationName,
+}) => {
   if (!isOpen || !layer) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop */}
-      <div 
+      <div
         className="absolute inset-0 bg-black bg-opacity-50 transition-opacity"
         onClick={onClose}
       />
-      
+
       {/* Modal */}
       <div className="relative bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] flex flex-col">
         {/* Sticky Header */}
@@ -38,8 +51,18 @@ const LayerDetailsModal: React.FC<LayerDetailsModalProps> = ({ isOpen, onClose, 
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
@@ -55,29 +78,49 @@ const LayerDetailsModal: React.FC<LayerDetailsModalProps> = ({ isOpen, onClose, 
           {/* Layer Basic Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Layer ID</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Layer ID
+              </label>
               <p className="text-gray-900 bg-gray-50 p-2 rounded">{layer.id}</p>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Layer Name</label>
-              <p className="text-gray-900 bg-gray-50 p-2 rounded">{layer.name || 'N/A'}</p>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Layer Name
+              </label>
+              <p className="text-gray-900 bg-gray-50 p-2 rounded">
+                {layer.name || "N/A"}
+              </p>
             </div>
           </div>
 
           {/* Layer Status */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-              <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${layer.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                }`}>
-                {layer.is_active ? 'Active' : 'Inactive'}
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Status
+              </label>
+              <span
+                className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                  layer.is_active
+                    ? "bg-green-100 text-green-800"
+                    : "bg-red-100 text-red-800"
+                }`}
+              >
+                {layer.is_active ? "Active" : "Inactive"}
               </span>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Visibility</label>
-              <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${layer.is_public ? 'bg-blue-100 text-blue-800' : 'bg-orange-100 text-orange-800'
-                }`}>
-                {layer.is_public ? 'Public' : 'Private'}
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Visibility
+              </label>
+              <span
+                className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                  layer.is_public
+                    ? "bg-blue-100 text-blue-800"
+                    : "bg-orange-100 text-orange-800"
+                }`}
+              >
+                {layer.is_public ? "Public" : "Private"}
               </span>
             </div>
           </div>
@@ -90,25 +133,33 @@ const LayerDetailsModal: React.FC<LayerDetailsModalProps> = ({ isOpen, onClose, 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {layer.l1_name && (
                     <div>
-                      <label className="block text-sm font-medium text-blue-900 mb-1">L1 Name</label>
+                      <label className="block text-sm font-medium text-blue-900 mb-1">
+                        L1 Name
+                      </label>
                       <p className="text-blue-800">{layer.l1_name}</p>
                     </div>
                   )}
                   {layer.l1_id && (
                     <div>
-                      <label className="block text-sm font-medium text-blue-900 mb-1">L1 ID</label>
+                      <label className="block text-sm font-medium text-blue-900 mb-1">
+                        L1 ID
+                      </label>
                       <p className="text-blue-800">{layer.l1_id}</p>
                     </div>
                   )}
                   {layer.l1_v_value && (
                     <div>
-                      <label className="block text-sm font-medium text-blue-900 mb-1">L1 Value</label>
+                      <label className="block text-sm font-medium text-blue-900 mb-1">
+                        L1 Value
+                      </label>
                       <p className="text-blue-800">{layer.l1_v_value}</p>
                     </div>
                   )}
                   {layer.l1_v_label && (
                     <div>
-                      <label className="block text-sm font-medium text-blue-900 mb-1">L1 Version Label</label>
+                      <label className="block text-sm font-medium text-blue-900 mb-1">
+                        L1 Version Label
+                      </label>
                       <p className="text-blue-800">{layer.l1_v_label}</p>
                     </div>
                   )}
@@ -125,25 +176,33 @@ const LayerDetailsModal: React.FC<LayerDetailsModalProps> = ({ isOpen, onClose, 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {layer.l2_name && (
                     <div>
-                      <label className="block text-sm font-medium text-green-900 mb-1">L2 Name</label>
+                      <label className="block text-sm font-medium text-green-900 mb-1">
+                        L2 Name
+                      </label>
                       <p className="text-green-800">{layer.l2_name}</p>
                     </div>
                   )}
                   {layer.l2_id && (
                     <div>
-                      <label className="block text-sm font-medium text-green-900 mb-1">L2 ID</label>
+                      <label className="block text-sm font-medium text-green-900 mb-1">
+                        L2 ID
+                      </label>
                       <p className="text-green-800">{layer.l2_id}</p>
                     </div>
                   )}
                   {layer.l2_v_value && (
                     <div>
-                      <label className="block text-sm font-medium text-green-900 mb-1">L2 Value</label>
+                      <label className="block text-sm font-medium text-green-900 mb-1">
+                        L2 Value
+                      </label>
                       <p className="text-green-800">{layer.l2_v_value}</p>
                     </div>
                   )}
                   {layer.l2_v_label && (
                     <div>
-                      <label className="block text-sm font-medium text-green-900 mb-1">L2 Version Label</label>
+                      <label className="block text-sm font-medium text-green-900 mb-1">
+                        L2 Version Label
+                      </label>
                       <p className="text-green-800">{layer.l2_v_label}</p>
                     </div>
                   )}
@@ -160,25 +219,33 @@ const LayerDetailsModal: React.FC<LayerDetailsModalProps> = ({ isOpen, onClose, 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {layer.l3_name && (
                     <div>
-                      <label className="block text-sm font-medium text-purple-900 mb-1">L3 Name</label>
+                      <label className="block text-sm font-medium text-purple-900 mb-1">
+                        L3 Name
+                      </label>
                       <p className="text-purple-800">{layer.l3_name}</p>
                     </div>
                   )}
                   {layer.l3_id && (
                     <div>
-                      <label className="block text-sm font-medium text-purple-900 mb-1">L3 ID</label>
+                      <label className="block text-sm font-medium text-purple-900 mb-1">
+                        L3 ID
+                      </label>
                       <p className="text-purple-800">{layer.l3_id}</p>
                     </div>
                   )}
                   {layer.l3_v_value && (
                     <div>
-                      <label className="block text-sm font-medium text-purple-900 mb-1">L3 Value</label>
+                      <label className="block text-sm font-medium text-purple-900 mb-1">
+                        L3 Value
+                      </label>
                       <p className="text-purple-800">{layer.l3_v_value}</p>
                     </div>
                   )}
                   {layer.l3_v_label && (
                     <div>
-                      <label className="block text-sm font-medium text-purple-900 mb-1">L3 Version Label</label>
+                      <label className="block text-sm font-medium text-purple-900 mb-1">
+                        L3 Version Label
+                      </label>
                       <p className="text-purple-800">{layer.l3_v_label}</p>
                     </div>
                   )}
@@ -219,25 +286,44 @@ interface OrganizationLayersModalProps {
   organization: OrganizationWithLayersResponse | null;
 }
 
-const OrganizationLayersModal: React.FC<OrganizationLayersModalProps> = ({ isOpen, onClose, organization }) => {
+const OrganizationLayersModal: React.FC<OrganizationLayersModalProps> = ({
+  isOpen,
+  onClose,
+  organization,
+}) => {
   if (!isOpen || !organization) return null;
 
   const renderLayerCard = (layer: any, index: number) => (
-    <div key={layer.id} className="border border-gray-200 rounded-lg p-4 space-y-3">
+    <div
+      key={layer.id}
+      className="border border-gray-200 rounded-lg p-4 space-y-3"
+    >
       {/* Layer Header */}
       <div className="flex items-start justify-between">
         <div>
           <h5 className="font-medium text-gray-900">{layer.name}</h5>
-          <p className="text-sm text-gray-500">ID: {layer.id} • Layer ID: {layer.layer_id}</p>
+          <p className="text-sm text-gray-500">
+            ID: {layer.id} • Layer ID: {layer.layer_id}
+          </p>
         </div>
         <div className="flex gap-2">
-          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${layer.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-            }`}>
-            {layer.is_active ? 'Active' : 'Inactive'}
+          <span
+            className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+              layer.is_active
+                ? "bg-green-100 text-green-800"
+                : "bg-red-100 text-red-800"
+            }`}
+          >
+            {layer.is_active ? "Active" : "Inactive"}
           </span>
-          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${layer.is_public ? 'bg-blue-100 text-blue-800' : 'bg-orange-100 text-orange-800'
-            }`}>
-            {layer.is_public ? 'Public' : 'Private'}
+          <span
+            className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+              layer.is_public
+                ? "bg-blue-100 text-blue-800"
+                : "bg-orange-100 text-orange-800"
+            }`}
+          >
+            {layer.is_public ? "Public" : "Private"}
           </span>
         </div>
       </div>
@@ -247,30 +333,42 @@ const OrganizationLayersModal: React.FC<OrganizationLayersModalProps> = ({ isOpe
         {/* L1 Information */}
         {layer.l1_name && (
           <div className="bg-blue-50 p-3 rounded">
-            <h6 className="font-medium text-blue-900 text-sm mb-2">L1 - {layer.l1_name}</h6>
+            <h6 className="font-medium text-blue-900 text-sm mb-2">
+              L1 - {layer.l1_name}
+            </h6>
             <p className="text-xs text-blue-700">ID: {layer.l1_id}</p>
             <p className="text-xs text-blue-700">Value: {layer.l1_v_value}</p>
-            <p className="text-sm text-blue-800 font-medium mt-1">{layer.l1_v_label}</p>
+            <p className="text-sm text-blue-800 font-medium mt-1">
+              {layer.l1_v_label}
+            </p>
           </div>
         )}
 
         {/* L2 Information */}
         {layer.l2_name && (
           <div className="bg-green-50 p-3 rounded">
-            <h6 className="font-medium text-green-900 text-sm mb-2">L2 - {layer.l2_name}</h6>
+            <h6 className="font-medium text-green-900 text-sm mb-2">
+              L2 - {layer.l2_name}
+            </h6>
             <p className="text-xs text-green-700">ID: {layer.l2_id}</p>
             <p className="text-xs text-green-700">Value: {layer.l2_v_value}</p>
-            <p className="text-sm text-green-800 font-medium mt-1">{layer.l2_v_label}</p>
+            <p className="text-sm text-green-800 font-medium mt-1">
+              {layer.l2_v_label}
+            </p>
           </div>
         )}
 
         {/* L3 Information */}
         {layer.l3_name && (
           <div className="bg-purple-50 p-3 rounded">
-            <h6 className="font-medium text-purple-900 text-sm mb-2">L3 - {layer.l3_name}</h6>
+            <h6 className="font-medium text-purple-900 text-sm mb-2">
+              L3 - {layer.l3_name}
+            </h6>
             <p className="text-xs text-purple-700">ID: {layer.l3_id}</p>
             <p className="text-xs text-purple-700">Value: {layer.l3_v_value}</p>
-            <p className="text-sm text-purple-800 font-medium mt-1">{layer.l3_v_label}</p>
+            <p className="text-sm text-purple-800 font-medium mt-1">
+              {layer.l3_v_label}
+            </p>
           </div>
         )}
       </div>
@@ -290,17 +388,30 @@ const OrganizationLayersModal: React.FC<OrganizationLayersModalProps> = ({ isOpe
         {/* Sticky Header */}
         <div className="sticky top-0 z-10 bg-white rounded-t-lg border-b border-gray-200 flex items-center justify-between p-6">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">Organization Layer Details</h3>
+            <h3 className="text-lg font-semibold text-gray-900">
+              Organization Layer Details
+            </h3>
             <p className="text-sm text-gray-600 mt-1">
-              {organization.org_name || `Organization ${organization.org_id}`} • {organization.layer_count} layers
+              {organization.org_name || `Organization ${organization.org_id}`} •{" "}
+              {organization.layer_count} layers
             </p>
           </div>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
         </div>
@@ -311,25 +422,40 @@ const OrganizationLayersModal: React.FC<OrganizationLayersModalProps> = ({ isOpe
           <div className="bg-blue-50 p-4 rounded-lg mb-6">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div>
-                <label className="block text-sm font-medium text-blue-900 mb-1">Organization Name</label>
-                <p className="text-blue-800">{organization.org_name || 'N/A'}</p>
+                <label className="block text-sm font-medium text-blue-900 mb-1">
+                  Organization Name
+                </label>
+                <p className="text-blue-800">
+                  {organization.org_name || "N/A"}
+                </p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-blue-900 mb-1">Organization ID</label>
+                <label className="block text-sm font-medium text-blue-900 mb-1">
+                  Organization ID
+                </label>
                 <p className="text-blue-800">{organization.org_id}</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-blue-900 mb-1">Unique ID</label>
-                <p className="text-blue-800">{organization.org_uq_id || 'N/A'}</p>
+                <label className="block text-sm font-medium text-blue-900 mb-1">
+                  Unique ID
+                </label>
+                <p className="text-blue-800">
+                  {organization.org_uq_id || "N/A"}
+                </p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-blue-900 mb-1">Type</label>
-                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${organization.org_type === "kitsa"
-                    ? "bg-orange-100 text-orange-800"
-                    : organization.org_type === "company"
+                <label className="block text-sm font-medium text-blue-900 mb-1">
+                  Type
+                </label>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                    organization.org_type === "kitsa"
+                      ? "bg-orange-100 text-orange-800"
+                      : organization.org_type === "company"
                       ? "bg-blue-100 text-blue-800"
                       : "bg-green-100 text-green-800"
-                  }`}>
+                  }`}
+                >
                   {organization.org_type || "Unknown"}
                 </span>
               </div>
@@ -338,10 +464,14 @@ const OrganizationLayersModal: React.FC<OrganizationLayersModalProps> = ({ isOpe
 
           {/* Layers Section */}
           <div>
-            <h4 className="font-medium text-gray-900 mb-4">Accessible Layers ({organization.layer_count})</h4>
+            <h4 className="font-medium text-gray-900 mb-4">
+              Accessible Layers ({organization.layer_count})
+            </h4>
             {organization.layers && organization.layers.length > 0 ? (
               <div className="space-y-4">
-                {organization.layers.map((layer, index) => renderLayerCard(layer, index))}
+                {organization.layers.map((layer, index) =>
+                  renderLayerCard(layer, index)
+                )}
               </div>
             ) : (
               <div className="text-center py-8 text-gray-500">
@@ -411,7 +541,7 @@ export default function OrgCentricManagementPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -419,12 +549,15 @@ export default function OrgCentricManagementPage() {
 
   // Message state
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   // Modal states
-  const [selectedOrganization, setSelectedOrganization] = useState<OrganizationWithLayersResponse | null>(null);
+  const [selectedOrganization, setSelectedOrganization] =
+    useState<OrganizationWithLayersResponse | null>(null);
   const [isOrgModalOpen, setIsOrgModalOpen] = useState(false);
-  
+
   const [selectedLayer, setSelectedLayer] = useState<any>(null);
   const [selectedOrgName, setSelectedOrgName] = useState<string>("");
   const [isLayerModalOpen, setIsLayerModalOpen] = useState(false);
@@ -440,13 +573,20 @@ export default function OrgCentricManagementPage() {
   const [data, setData] = useState<OrganizationWithLayersResponse[]>([]);
 
   // Handle organization details click (eye icon)
-  const handleShowOrganizationDetails = (organization: OrganizationWithLayersResponse) => {
+  const handleShowOrganizationDetails = (
+    organization: OrganizationWithLayersResponse
+  ) => {
     setSelectedOrganization(organization);
     setIsOrgModalOpen(true);
   };
 
   // Handle layer chip click (for individual layer details)
-  const handleLayerChipClick = (item: string, index: number, layers: any[], orgName: string) => {
+  const handleLayerChipClick = (
+    item: string,
+    index: number,
+    layers: any[],
+    orgName: string
+  ) => {
     const layer = layers[index];
     if (layer) {
       setSelectedLayer(layer);
@@ -475,7 +615,9 @@ export default function OrgCentricManagementPage() {
       sortable: true,
       renderCell: (row: OrganizationWithLayersResponse) => (
         <div className="flex flex-col">
-          <span className="font-medium text-gray-900">{row.org_name || `Organization ${row.org_id}`}</span>
+          <span className="font-medium text-gray-900">
+            {row.org_name || `Organization ${row.org_id}`}
+          </span>
           <span className="text-xs text-gray-500">ID: {row.org_id}</span>
           {row.org_uq_id && (
             <span className="text-xs text-gray-500">UUID: {row.org_uq_id}</span>
@@ -488,12 +630,15 @@ export default function OrgCentricManagementPage() {
       accessor: "org_type",
       sortable: true,
       renderCell: (row: OrganizationWithLayersResponse) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.org_type === "kitsa"
-          ? "bg-orange-100 text-orange-800"
-          : row.org_type === "company"
-            ? "bg-blue-100 text-blue-800"
-            : "bg-green-100 text-green-800"
-          }`}>
+        <span
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+            row.org_type === "kitsa"
+              ? "bg-orange-100 text-orange-800"
+              : row.org_type === "company"
+              ? "bg-blue-100 text-blue-800"
+              : "bg-green-100 text-green-800"
+          }`}
+        >
           {row.org_type || "Unknown"}
         </span>
       ),
@@ -505,21 +650,35 @@ export default function OrgCentricManagementPage() {
       renderCell: (row: OrganizationWithLayersResponse) => (
         <div className="flex flex-col">
           <span className="font-medium text-gray-900">
-            {row.layer_count} {row.layer_count === 1 ? 'Layer' : 'Layers'}
+            {row.layer_count} {row.layer_count === 1 ? "Layer" : "Layers"}
           </span>
           {row.layers && row.layers.length > 0 && (
             <div className="mt-1">
               <ChipItems
                 size="small"
-                items={row.layers.map(layer =>
-                  `${layer.id} ${layer.name}${layer.l1_v_label ? ` (${layer.l1_name}:${layer.l1_v_label})` : ""}`
+                items={row.layers.map(
+                  (layer) =>
+                    `${layer.id} ${layer.name}${
+                      layer.l1_v_label
+                        ? ` (${layer.l1_name}:${layer.l1_v_label})`
+                        : ""
+                    }`
                 )}
-                onChipClick={(item, index) => handleLayerChipClick(item, index, row.layers, row.org_name || `Organization ${row.org_id}`)}
+                onChipClick={(item, index) =>
+                  handleLayerChipClick(
+                    item,
+                    index,
+                    row.layers,
+                    row.org_name || `Organization ${row.org_id}`
+                  )
+                }
               />
             </div>
           )}
           {row.layer_count === 0 && (
-            <span className="text-xs text-gray-500 mt-1">No layers accessible</span>
+            <span className="text-xs text-gray-500 mt-1">
+              No layers accessible
+            </span>
           )}
         </div>
       ),
@@ -536,7 +695,7 @@ export default function OrgCentricManagementPage() {
               onClick: () => handleShowOrganizationDetails(row),
               ariaLabel: "view-org-details",
               icon: <EyeOutlined className="text-blue-500" />,
-            }
+            },
           ]}
         />
       ),
@@ -566,7 +725,8 @@ export default function OrgCentricManagementPage() {
     const prevPageSize = prevPaginationRef.current.pageSize;
 
     // Check if this is initial load or if page/pageSize actually changed
-    const shouldFetch = isInitialLoadRef.current ||
+    const shouldFetch =
+      isInitialLoadRef.current ||
       currentPage !== prevPage ||
       currentPageSize !== prevPageSize;
 
@@ -574,7 +734,10 @@ export default function OrgCentricManagementPage() {
       fetchOrgCentricData(false);
 
       // Update the ref with current values
-      prevPaginationRef.current = { page: currentPage, pageSize: currentPageSize };
+      prevPaginationRef.current = {
+        page: currentPage,
+        pageSize: currentPageSize,
+      };
 
       // Mark initial load as complete
       if (isInitialLoadRef.current) {
@@ -604,24 +767,33 @@ export default function OrgCentricManagementPage() {
 
       const payload = isReset
         ? {
-          is_public: undefined,
-          org_id: undefined,
-          layer_id: undefined,
-        }
+            is_public: undefined,
+            org_id: undefined,
+            layer_id: undefined,
+          }
         : {
-          is_public: getFilterValue("is_public") === "true" ? true : getFilterValue("is_public") === "false" ? false : undefined,
-          org_id: getFilterValue("org_id") ? parseInt(getFilterValue("org_id")) : undefined,
-          layer_id: getFilterValue("layer_id", undefined),
-        };
+            is_public:
+              getFilterValue("is_public") === "true"
+                ? true
+                : getFilterValue("is_public") === "false"
+                ? false
+                : undefined,
+            org_id: getFilterValue("org_id")
+              ? parseInt(getFilterValue("org_id"))
+              : undefined,
+            layer_id: getFilterValue("layer_id", undefined),
+          };
 
       // Remove undefined values from payload
       const cleanPayload = Object.fromEntries(
-        Object.entries(payload).filter(([_, value]) => value !== undefined && value !== "")
+        Object.entries(payload).filter(
+          ([_, value]) => value !== undefined && value !== ""
+        )
       );
 
       // Ensure all required parameters are valid
       const apiParams = {
-        page: Math.max(0, (pagination.page - 1) || 0),
+        page: Math.max(0, pagination.page - 1 || 0),
         limit: Math.max(1, pagination.pageSize || 25),
         sort_by: "name",
         sort_dir: "asc",
@@ -629,33 +801,41 @@ export default function OrgCentricManagementPage() {
       };
 
       console.log("Fetching organizations with params:", apiParams);
-      const responseData: AdminOrgLayersListResponse = await getAdminOrgsList(apiParams);
+      const responseData: AdminOrgLayersListResponse = await getAdminOrgsList(
+        apiParams
+      );
 
       // Set the organizations data from the response
-      const orgsData: OrganizationWithLayersResponse[] = responseData?.orgs || [];
+      const orgsData: OrganizationWithLayersResponse[] =
+        responseData?.orgs || [];
       setData(orgsData);
 
       // Update pagination
       setPagination((p) => ({
         ...p,
-        total: responseData?.pagination?.total_items || orgsData.length
+        total: responseData?.pagination?.total_items || orgsData.length,
       }));
 
       if (orgsData.length === 0) {
         setMessage("No organizations found matching the current filters.");
         setMessageType("info");
       }
-
     } catch (err: any) {
       console.error("Error fetching organizations:", err);
 
-      let errorMessage = err.message || "Failed to load organizations. Please try again.";
+      let errorMessage =
+        err.message || "Failed to load organizations. Please try again.";
 
       // Handle specific error cases
       if (errorMessage.includes("permission") || errorMessage.includes("403")) {
-        errorMessage = "You don't have permission to view organization data. Admin access required.";
-      } else if (errorMessage.includes("network") || errorMessage.includes("fetch")) {
-        errorMessage = "Network error. Please check your connection and try again.";
+        errorMessage =
+          "You don't have permission to view organization data. Admin access required.";
+      } else if (
+        errorMessage.includes("network") ||
+        errorMessage.includes("fetch")
+      ) {
+        errorMessage =
+          "Network error. Please check your connection and try again.";
       }
 
       setMessage(errorMessage);
@@ -697,9 +877,9 @@ export default function OrgCentricManagementPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value: f.type === "select" ? "" : "",
-          }
+              ...f,
+              value: f.type === "select" ? "" : "",
+            }
           : f
       )
     );
@@ -714,50 +894,49 @@ export default function OrgCentricManagementPage() {
   };
 
   return (
-    <div className="flex-1 min-h-0"> {/* min-h-0 prevents flex overflow */}
-      <MainCard className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px]" border={true}>
-        <div className="mb-4 sm:mb-6 flex-shrink-0">
-          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Organization Centric Management</h2>
-          <p className="text-xs sm:text-sm text-gray-600 mt-1">
-            Browse and manage organizations in the system. View which layers each organization has access to.
-          </p>
-        </div>
-
-        {/* Display message */}
-        {message && messageType && (
-          <InlineMessage
-            type={messageType}
-            message={message}
-            onClose={clearMessage}
-          />
-        )}
-
-        <div className="flex-1 min-h-0">
-          <Table
-            id={"management-orgs-table"}
-            columns={columns}
-            data={data}
-            loading={loading}
-            searchValue={search}
-            onSearch={handleSearch}
-            pagination={pagination}
-            filters={filters}
-            onFilterChange={handleFilterChange}
-            onApplyFilters={handleApplyFilters}
-            onResetFilters={handleResetFilters}
-            onRemoveFilter={handleRemoveFilter}
-            searchPlaceholder="Search organizations..."
-          />
-        </div>
-      </MainCard>
-
+    <div className="flex-1 min-h-0">
+      {" "}
+      {/* min-h-0 prevents flex overflow */}
+      <div className="mb-4 sm:mb-6 flex-shrink-0">
+        <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
+          Organization Centric Management
+        </h2>
+        <p className="text-xs sm:text-sm text-gray-600 mt-1">
+          Browse and manage organizations in the system. View which layers each
+          organization has access to.
+        </p>
+      </div>
+      {/* Display message */}
+      {message && messageType && (
+        <InlineMessage
+          type={messageType}
+          message={message}
+          onClose={clearMessage}
+        />
+      )}
+      <div className="flex-1 min-h-0">
+        <Table
+          id={"management-orgs-table"}
+          columns={columns}
+          data={data}
+          loading={loading}
+          searchValue={search}
+          onSearch={handleSearch}
+          pagination={pagination}
+          filters={filters}
+          onFilterChange={handleFilterChange}
+          onApplyFilters={handleApplyFilters}
+          onResetFilters={handleResetFilters}
+          onRemoveFilter={handleRemoveFilter}
+          searchPlaceholder="Search organizations..."
+        />
+      </div>
       {/* Organization Layers Modal (Eye icon click) */}
       <OrganizationLayersModal
         isOpen={isOrgModalOpen}
         onClose={closeOrgModal}
         organization={selectedOrganization}
       />
-
       {/* Layer Details Modal (Chip click) */}
       <LayerDetailsModal
         isOpen={isLayerModalOpen}
