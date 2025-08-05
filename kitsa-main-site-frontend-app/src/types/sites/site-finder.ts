@@ -264,7 +264,6 @@ export interface FilterMenuProps {
   setSelectedCancerType?: (type: string) => void;
   layerControls?: any;
   loadingState: LoadingState;
-  isFiltersLoading?: boolean;
   openFilterSidebar?: boolean;
   setOpenFilterSidebar?: React.Dispatch<React.SetStateAction<boolean>>;
   availableConditions?: string[];

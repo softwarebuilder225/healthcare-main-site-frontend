@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useRef, useCallback, useMemo } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { ChevronDown, LoaderCircle } from "lucide-react";
 import { Icon } from "@iconify/react";
 import { createPortal } from "react-dom";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
@@ -12,6 +11,7 @@ import {
   SelectOption,
   FilterMenuProps,
 } from "@/types/sites/site-finder";
+import { FILTERS_STORAGE_KEY } from "@/constants/sites";
 import NewSiteRegistrationModal from "@/app/(auth)/kitsa-admin/claim-request-site/register-site/NewRegisterSiteModal";
 
 // Constants moved outside component to prevent recreation
@@ -160,7 +160,6 @@ const FilterMenu = ({
   setSelectedCancerType,
   layerControls,
   loadingState,
-  isFiltersLoading = false,
   openFilterSidebar,
   setOpenFilterSidebar,
   isMapView,
@@ -221,6 +220,10 @@ const FilterMenu = ({
     [cancerTypeOptions, selectedCancerType]
   );
 
+  const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
+  const filters = stored ? JSON.parse(stored) : null;
+  const facilityNameValue: string | undefined = filters?.find((item: { key: string; value: string }) => item.key === "facility_name")?.value;
+
   // Memoized dropdown position calculation
   const dropdownPosition = useMemo(() => {
     if (!dataLayersDropdownRef.current || !isDataLayersOpen)
@@ -280,6 +283,11 @@ const FilterMenu = ({
     },
     [router, pathname, setOpenFilterSidebar]
   );
+
+  const [isFiltersLoading, setIsFiltersLoading] = useState(false);
+  useEffect(() => {
+    setIsFiltersLoading(loadingState.isLoading && loadingState.type === "filter");
+  }, [loadingState]);
 
   const toggleFilters = useCallback(() => {
     if (isFiltersLoading) return;
@@ -527,9 +535,11 @@ const FilterMenu = ({
                   name="filtersToggle"
                 >
                   {isFiltersLoading ? (
-                    <LoaderCircle
-                      size={24}
-                      className="animate-spin text-blue-500"
+                    <Icon
+                      icon="eos-icons:bubble-loading"
+                      color="#3E3E3E"
+                      width="16"
+                      height="16"
                     />
                   ) : (
                     <Icon
@@ -619,7 +629,7 @@ const FilterMenu = ({
             <span className="text-gray-700 text-sm">
               No results found. 
             </span>
-            {selectedFacilityName && (
+            {facilityNameValue && (
               <button onClick={() => setShowSiteRegisterModal(true)} className="text-blue-600 hover:text-blue-800 text-sm ml-1 font-medium transition-colors">
                 Register New Site
               </button>
@@ -650,7 +660,12 @@ const FilterMenu = ({
                 >
                   Map Layers
                 </span>
-                <ChevronDown size={16} color="#3E3E3E" />
+                <Icon
+                  icon="mingcute:down-line"
+                  color="#3E3E3E"
+                  width="16"
+                  height="16"
+                />
               </button>
 
               {dropdownPanel}
