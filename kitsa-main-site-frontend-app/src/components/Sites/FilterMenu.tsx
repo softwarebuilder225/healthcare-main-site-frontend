@@ -147,14 +147,8 @@ const FilterMenu = ({
   layers = [],
   selectedLayer,
   onToggleLayer,
-  selectedCondition = "",
-  onConditionChange,
-  selectedSponsor = "",
-  onSponsorChange,
-  selectedFacilityName = "",
-  selectedNctID = "",
-  onNctIDChange,
-  selectedLocationValue = "",
+  filterState,
+  updateFilterState,
   cancerTypes = [],
   selectedCancerType,
   setSelectedCancerType,
@@ -163,7 +157,6 @@ const FilterMenu = ({
   openFilterSidebar,
   setOpenFilterSidebar,
   isMapView,
-  isListView,
   onReset,
   onApply,
   showSiteRegisterModal,
@@ -175,19 +168,27 @@ const FilterMenu = ({
   const pathname = usePathname();
   const [isDataLayersOpen, setIsDataLayersOpen] = useState(false);
   const [isLayerLoading, setIsLayerLoading] = useState(false);
+  const [showNotification, setShowNotification] = useState(true);
 
   // References for click-outside detection
   const filterDropdownRef = useRef<HTMLDivElement>(null);
   const dataLayersDropdownRef = useRef<HTMLDivElement>(null);
 
+  // Reset notification visibility when loading state changes
+  useEffect(() => {
+    if (loadingState?.message === "No Results found") {
+      setShowNotification(true);
+    }
+  }, [loadingState?.message]);
+
   // Memoized calculations
   const activeFilters = useMemo(() => {
     const filters = [
-      selectedCondition,
-      selectedSponsor,
-      selectedFacilityName,
-      selectedNctID,
-      selectedLocationValue,
+      filterState.condition,
+      filterState.sponsor,
+      filterState.facilityName,
+      filterState.nctID,
+      filterState.locationValue,
     ].filter((filter) => filter.trim() !== "");
 
     return {
@@ -195,11 +196,11 @@ const FilterMenu = ({
       hasActive: filters.length > 0,
     };
   }, [
-    selectedCondition,
-    selectedSponsor,
-    selectedFacilityName,
-    selectedNctID,
-    selectedLocationValue,
+    filterState.condition,
+    filterState.sponsor,
+    filterState.facilityName,
+    filterState.nctID,
+    filterState.locationValue,
   ]);
 
   // Memoized cancer type options
@@ -255,6 +256,28 @@ const FilterMenu = ({
     [selectedLayer]
   );
 
+  // Filter change handlers
+  const handleConditionChange = useCallback(
+    (value: string) => {
+      updateFilterState({ condition: value });
+    },
+    [updateFilterState]
+  );
+
+  const handleSponsorChange = useCallback(
+    (value: string) => {
+      updateFilterState({ sponsor: value });
+    },
+    [updateFilterState]
+  );
+
+  const handleNctIDChange = useCallback(
+    (value: string) => {
+      updateFilterState({ nctID: value });
+    },
+    [updateFilterState]
+  );
+
   // OPTIMIZED: Immediate view toggle with request cancellation
   const handleToggleView = useCallback(
     (view: "map" | "list") => {
@@ -296,6 +319,10 @@ const FilterMenu = ({
 
   const toggleDataLayers = useCallback(() => {
     setIsDataLayersOpen((prev) => !prev);
+  }, []);
+
+  const handleCloseNotification = useCallback(() => {
+    setShowNotification(false);
   }, []);
 
   const removeCancerLayers = useCallback(() => {
@@ -543,7 +570,7 @@ const FilterMenu = ({
                     />
                   ) : (
                     <Icon
-                      icon="mage:filter"
+                      icon="ci:hamburger-md"
                       color="#3E3E3E"
                       width="16"
                       height="16"
@@ -568,8 +595,8 @@ const FilterMenu = ({
               name="condition"
               type="text"
               placeholder="Filter Conditions"
-              value={selectedCondition}
-              onChange={(e) => onConditionChange?.(e.target.value)}
+              value={filterState.condition}
+              onChange={(e) => handleConditionChange(e.target.value)}
               className="hidden md:block px-4 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
             />
 
@@ -578,8 +605,8 @@ const FilterMenu = ({
               name="sponsor"
               type="text"
               placeholder="Filter Sponsors"
-              value={selectedSponsor}
-              onChange={(e) => onSponsorChange?.(e.target.value)}
+              value={filterState.sponsor}
+              onChange={(e) => handleSponsorChange(e.target.value)}
               className="hidden md:block px-4 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
             />
 
@@ -588,8 +615,8 @@ const FilterMenu = ({
               name="nctID"
               type="text"
               placeholder="Filter NCT ID"
-              value={selectedNctID}
-              onChange={(e) => onNctIDChange?.(e.target.value)}
+              value={filterState.nctID}
+              onChange={(e) => handleNctIDChange(e.target.value)}
               className="hidden md:block px-4 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-42 min-w-[100px]"
             />
 
@@ -623,23 +650,40 @@ const FilterMenu = ({
       </div>
 
       <div className="absolute z-10 left-0 right-0">
-        {/* Please add the notification bar here */}
-        {loadingState?.message === "No Results found" && (
-          <div className="bg-[#FFF1F2] p-2 rounded-md text-center">
-            <span className="text-gray-700 text-sm">
-              No results found. 
-            </span>
-            {facilityNameValue && (
-              <button onClick={() => setShowSiteRegisterModal(true)} className="text-blue-600 hover:text-blue-800 text-sm ml-1 font-medium transition-colors">
-                Register New Site
-              </button>
-            )}
+        {/* Closable Notification Bar */}
+        {isMapView && loadingState?.message === "No Results found" && showNotification && (
+          <div className="bg-[#FFF1F2] p-2 flex items-center justify-between">
+            <div className="flex items-center justify-center flex-1">
+              <span className="text-gray-700 text-sm">
+                No results found.
+              </span>
+              {facilityNameValue && (
+                <button
+                  onClick={() => setShowSiteRegisterModal(true)}
+                  className="text-blue-600 hover:text-blue-800 text-sm ml-1 font-medium transition-colors"
+                >
+                  Register New Site
+                </button>
+              )}
+            </div>
+            <button
+              onClick={handleCloseNotification}
+              className="ml-2 p-1 text-gray-400 hover:text-gray-600 transition-colors focus:outline-none"
+              aria-label="Close notification"
+              type="button"
+            >
+              <Icon
+                icon="mdi:close"
+                width="16"
+                height="16"
+              />
+            </button>
           </div>
         )}
 
-        <div className="w-full mt-4 flex items-center justify-between pl-2 pr-4">
-          {/* Map Layers Dropdown */}
-          {isMapView && (
+        {/* Map Layers Dropdown */}
+        {isMapView && (
+          <div className="w-full mt-4 flex items-center justify-between pl-2 pr-4">
             <div ref={dataLayersDropdownRef} className="relative">
               <button
                 onClick={toggleDataLayers}
@@ -670,59 +714,59 @@ const FilterMenu = ({
 
               {dropdownPanel}
             </div>
-          )}
 
-          {/* Right side - Search Bar and Map/List Toggle */}
-          <div className="flex items-center gap-2">
-            {/* Map/List Toggle */}
-            <div
-              className="flex bg-white rounded-full overflow-hidden z-20"
-              style={{
-                height: "40px",
-                width: "133px",
-                border: "1px solid #DDDDDD",
-                padding: "4px 2px",
-              }}
-            >
-              <button
-                id="map-view-button"
-                name="mapView"
-                className="flex-1 flex items-center justify-center rounded-full transition-colors text-xs md:text-sm font-normal"
-                style={{
-                  color: isMapView ? "#0E82FF" : "#3E3E3E",
-                }}
-                onClick={() => handleToggleView("map")}
-                disabled={isMapView}
-                title={isMapView ? "Already in map view" : "Switch to map view"}
-              >
-                Map
-              </button>
+            {/* Right side - Search Bar and Map/List Toggle */}
+            <div className="flex items-center gap-2">
+              {/* Map/List Toggle */}
               <div
+                className="flex bg-white rounded-full overflow-hidden z-20"
                 style={{
-                  width: "1px",
-                  height: "24px",
-                  backgroundColor: "#DDDDDD",
-                  alignSelf: "center",
+                  height: "40px",
+                  width: "133px",
+                  border: "1px solid #DDDDDD",
+                  padding: "4px 2px",
                 }}
-              />
-              <button
-                id="list-view-button"
-                name="listView"
-                className="flex-1 flex items-center justify-center rounded-full transition-colors hover:bg-gray-50 text-xs md:text-sm font-normal"
-                style={{
-                  color: isListView ? "#0E82FF" : "#3E3E3E",
-                }}
-                onClick={handleListViewToggle}
-                disabled={isListView}
-                title={
-                  isListView ? "Already in list view" : "Switch to list view"
-                }
               >
-                List
-              </button>
+                <button
+                  id="map-view-button"
+                  name="mapView"
+                  className="flex-1 flex items-center justify-center rounded-full transition-colors text-xs md:text-sm font-normal"
+                  style={{
+                    color: isMapView ? "#0E82FF" : "#3E3E3E",
+                  }}
+                  onClick={() => handleToggleView("map")}
+                  disabled={isMapView}
+                  title={isMapView ? "Already in map view" : "Switch to map view"}
+                >
+                  Map
+                </button>
+                <div
+                  style={{
+                    width: "1px",
+                    height: "24px",
+                    backgroundColor: "#DDDDDD",
+                    alignSelf: "center",
+                  }}
+                />
+                <button
+                  id="list-view-button"
+                  name="listView"
+                  className="flex-1 flex items-center justify-center rounded-full transition-colors text-xs md:text-sm font-normal"
+                  style={{
+                    color: isMapView ? "#3E3E3E" : "#0E82FF",
+                  }}
+                  onClick={handleListViewToggle}
+                  disabled={!isMapView}
+                  title={
+                    isMapView ? "Switch to list view" : "Already in list view"
+                  }
+                >
+                  List
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Loading indicator */}
