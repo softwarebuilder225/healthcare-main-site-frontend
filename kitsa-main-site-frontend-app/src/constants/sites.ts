@@ -24,3 +24,5 @@ export const DEFAULT_FILTER_STATE: FilterState = {
   locationValue: "",
   searchQuery: "",
 };
+
+export const FILTERS_STORAGE_KEY = "list-view-table-filters";

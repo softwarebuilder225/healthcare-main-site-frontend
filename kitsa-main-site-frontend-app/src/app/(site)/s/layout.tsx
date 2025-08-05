@@ -22,6 +22,7 @@ import {
   DEFAULT_LAYERS,
   CANCER_TYPES,
   DEFAULT_FILTER_STATE,
+  FILTERS_STORAGE_KEY,
 } from "@/constants/sites";
 import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
 import { createSiteRegisterRequest } from "@/app/api/kitsa-admin/claim-request-site/register-site";
@@ -82,7 +83,6 @@ export default function SiteFinderLayout({
     message: "",
   });
 
-  const FILTERS_STORAGE_KEY = "list-view-table-filters";
   const defaultFilters = [
     {
       key: "condition",
@@ -593,9 +593,6 @@ export default function SiteFinderLayout({
           setSelectedCancerType={setSelectedCancerType}
           layerControls={layerControls}
           loadingState={loadingState}
-          isFiltersLoading={
-            loadingState.isLoading && loadingState.type === "filter"
-          }
           openFilterSidebar={openFilterSidebar}
           setOpenFilterSidebar={setOpenFilterSidebar}
           isMapView={true}

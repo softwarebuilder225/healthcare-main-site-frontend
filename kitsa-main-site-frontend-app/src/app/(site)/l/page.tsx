@@ -2,8 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
-import { MailOutlined, PhoneOutlined } from "@ant-design/icons";
-import { X } from "lucide-react";
 
 import SiteCardDetailModal from "@/app/(site)/s/Mapbox/MapLayerControl/SiteCardDetailModal";
 import { useAuth } from "@/components/Contexts/AuthContext";
@@ -49,14 +47,24 @@ const ExpandedRow = ({ row }: { row: any }) => {
               </h3>
               {row.email && (
                 <div className="flex items-center text-body-sm text-secondary-900">
-                  <MailOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
-                  <span className="truncate">{row.email}</span>
+                  <Icon
+                    icon="mdi-light:email"
+                    color="#3E3E3E"
+                    width="16"
+                    height="16"
+                  />
+                  <span className="truncate ml-1">{row.email}</span>
                 </div>
               )}
               {row.phone && (
                 <div className="flex items-center text-body-sm text-secondary-900">
-                  <PhoneOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
-                  {row.phone}
+                  <Icon
+                    icon="iconamoon:phone-light"
+                    color="#3E3E3E"
+                    width="16"
+                    height="16"
+                  />
+                  <span className="ml-1">{row.phone}</span>
                 </div>
               )}
             </div>
