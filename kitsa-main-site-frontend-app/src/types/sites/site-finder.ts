@@ -213,25 +213,13 @@ export interface ProcessedDataMetrics {
 export interface FilterSidebarProps {
   children: React.ReactNode;
   setOpenFilterSidebar: (open: boolean) => void; // Function to control sidebar visibility
+  filterState: FilterState; // Current filter state
+  updateFilterState: (newState: Partial<FilterState>) => void; // Function to update filter state
+  isMapView?: boolean; // Optional prop to indicate if this is used in map view
   showFilter?: boolean; // New prop to control whether to show the filter or not
-  availableConditions?: string[];
-  availableSponsors?: string[];
-  selectedCondition?: string;
-  selectedSponsor?: string;
-  selectedFacilityName?: string;
-  selectedNctID?: string;
-  selectedLocationType?: "city" | "state" | "zip";
-  selectedLocationValue?: string;
-  onConditionChange?: (condition: string) => void;
-  onSponsorChange?: (sponsor: string) => void;
-  onFacilityNameChange?: (facilityName: string) => void;
-  onNctIDChange?: (nctID: string) => void;
-  onLocationTypeChange?: (locationType: string) => void;
-  onLocationValueChange?: (locationValue: string) => void;
   onReset?: () => void;
   onApply?: () => void;
   isFiltersLoading?: boolean;
-  showSiteRegisterModal: boolean;
   setShowSiteRegisterModal: (open: boolean) => void;
 }
 
@@ -250,15 +238,8 @@ export interface FilterMenuProps {
   map?: any;
   layers?: Layer[];
   selectedLayer?: string | null;
-  onToggleLayer?: (layerId: string | null) => void;
-  selectedCondition: string;
-  onConditionChange?: (condition: string) => void;
-  selectedSponsor: string;
-  onSponsorChange?: (sponsor: string) => void;
-  selectedFacilityName?: string;
-  selectedNctID?: string;
-  onNctIDChange?: (nctID: string) => void;
-  selectedLocationValue: string;
+  onToggleLayer?: (layerId: string | null) => void;filterState: FilterState;
+  updateFilterState: (updates: Partial<FilterState>) => void;
   cancerTypes?: string[];
   selectedCancerType?: string;
   setSelectedCancerType?: (type: string) => void;
@@ -269,7 +250,6 @@ export interface FilterMenuProps {
   availableConditions?: string[];
   availableSponsors?: string[];
   isMapView?: boolean;
-  isListView?: boolean;
   onReset?: () => void;
   onApply?: () => void;
   showSiteRegisterModal: boolean;

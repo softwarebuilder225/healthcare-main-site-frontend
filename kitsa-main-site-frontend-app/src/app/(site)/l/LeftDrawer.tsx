@@ -1,5 +1,6 @@
 import React from "react";
 import { X } from "lucide-react";
+import Button from "@/components/ui/Button";
 import { FilterField } from "@/types";
 
 type LeftDrawerProps = {
@@ -12,6 +13,7 @@ type LeftDrawerProps = {
   onReset: () => void;
   locationType: string;
   setLocationType: (locationType: string) => void;
+  setShowSiteRegisterModal: (open: boolean) => void;
 };
 
 export function LeftDrawer({
@@ -24,6 +26,7 @@ export function LeftDrawer({
   onReset,
   locationType,
   setLocationType,
+  setShowSiteRegisterModal,
 }: LeftDrawerProps) {
   return (
     open && (
@@ -32,13 +35,13 @@ export function LeftDrawer({
         style={{ height: "calc(100vh - 64px)" }}
       >
         <div className="flex items-center justify-between border-b border-gray-200 px-6 h-[72px]">
-          <h2 className="text-lg font-semibold text-gray-900 text-[#133882]">
+          <h2 className="text-lg font-semibold text-gray-900 text-[#3E3E3E]">
             Filters
           </h2>
           <div className="flex items-center gap-4">
             <button
               onClick={onReset}
-              className="text-sm text-[#8FA0C1] hover:underline focus:outline-none"
+              className="text-sm text-[#3E3E3E] hover:underline focus:outline-none"
               type="button"
             >
               Clear all
@@ -52,7 +55,7 @@ export function LeftDrawer({
               type="button"
             >
               <span className="sr-only">Close</span>
-              <X size={24} />
+              <X size={18} />
             </button>
           </div>
         </div>
@@ -64,7 +67,7 @@ export function LeftDrawer({
               <div key={filter.key} className={`mb-6`}>
                 <label
                   htmlFor={`${filter.key}-input`}
-                  className="block text-sm font-medium text-[#1F4BA4] mb-2"
+                  className="block text-sm font-medium text-[#3E3E3E] mb-2"
                 >
                   {filter.label}
                 </label>
@@ -79,41 +82,38 @@ export function LeftDrawer({
                     newFilters[idx].value = e.target.value;
                     onChange(newFilters);
                   }}
-                  className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+                  className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
                 />
               </div>
             ))}
-          <div className="mb-1">
-            <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
+          {/* <div className="mb-1">
+            <label className="block text-sm font-medium text-[#3E3E3E] mb-2">
               Location Filters
             </label>
             <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
               <button
-                className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-                  locationType === "state"
-                    ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                    : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-                }`}
+                className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${locationType === "state"
+                  ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                  : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+                  }`}
                 onClick={() => setLocationType("state")}
               >
                 State
               </button>
               <button
-                className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-                  locationType === "city"
-                    ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                    : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-                }`}
+                className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${locationType === "city"
+                  ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                  : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+                  }`}
                 onClick={() => setLocationType("city")}
               >
                 City
               </button>
               <button
-                className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-                  locationType === "zip"
-                    ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                    : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-                }`}
+                className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${locationType === "zip"
+                  ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                  : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+                  }`}
                 onClick={() => setLocationType("zip")}
               >
                 ZIP
@@ -129,8 +129,8 @@ export function LeftDrawer({
               {locationType === "city"
                 ? "Enter City"
                 : locationType === "state"
-                ? "Enter State"
-                : "Enter ZIP"}
+                  ? "Enter State"
+                  : "Enter ZIP"}
             </label>
             <input
               id="location-input"
@@ -157,13 +157,13 @@ export function LeftDrawer({
                 locationType === "city"
                   ? "e.g. San Francisco"
                   : locationType === "state"
-                  ? "e.g. California"
-                  : "e.g. 94103"
+                    ? "e.g. California"
+                    : "e.g. 94103"
               }
-              className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+              className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
             />
-          </div>
-          <div className="flex gap-4 mt-16">
+          </div> */}
+          <div className="flex gap-4 mt-10">
             <button
               onClick={() => {
                 onReset?.();
@@ -179,9 +179,8 @@ export function LeftDrawer({
             <button
               onClick={onApply}
               disabled={loading}
-              className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-blue-600 text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                loading ? "opacity-80 cursor-wait" : ""
-              }`}
+              className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-blue-600 text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 ${loading ? "opacity-80 cursor-wait" : ""
+                }`}
               style={{
                 letterSpacing: 0,
               }}
@@ -190,6 +189,28 @@ export function LeftDrawer({
               {loading ? "Applying..." : "Apply"}
             </button>
           </div>
+          <div className="mt-6 relative overflow-hidden border border-[#DDDDDD] rounded-[16px] shadow-xl">
+              <div className="relative bg-white rounded-2xl p-5 backdrop-blur-xl bg-opacity-95">
+                <div className="relative z-10">
+                  {/* Content */}
+                  <div className="mb-4">
+                    <h3 className="text-base font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-1">
+                      Register Site
+                    </h3>
+                    <p className="text-sm text-gray-600 leading-relaxed">
+                      Cannot find the Site you are looking for:
+                    </p>
+                  </div>
+                  
+                  {/* Button */}
+                  <Button
+                    title="Register Site"
+                    onClick={() => setShowSiteRegisterModal(true)}
+                    className="w-full"
+                  />
+                </div>
+              </div>
+            </div>
         </div>
       </aside>
     )

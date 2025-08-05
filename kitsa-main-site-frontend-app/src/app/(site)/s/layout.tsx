@@ -90,7 +90,7 @@ export default function SiteFinderLayout({
       chipLabel: "Condition",
       type: "text",
       value: "",
-      placeholder: "e.g. Breast Cancer, Diabetes",
+      placeholder: "Filter Conditions",
     },
     {
       key: "sponsor",
@@ -98,7 +98,7 @@ export default function SiteFinderLayout({
       chipLabel: "Sponsor",
       type: "text",
       value: "",
-      placeholder: "e.g. Pfizer, Moderna",
+      placeholder: "Filter Sponsors",
     },
     {
       key: "facility_name",
@@ -106,7 +106,7 @@ export default function SiteFinderLayout({
       chipLabel: "Facility Name",
       type: "text",
       value: "",
-      placeholder: "Enter Facility Name",
+      placeholder: "Filter Facility Name",
     },
     {
       key: "nct_id",
@@ -114,7 +114,7 @@ export default function SiteFinderLayout({
       chipLabel: "NCT ID",
       type: "text",
       value: "",
-      placeholder: "Enter NCT ID",
+      placeholder: "Filter NCT ID",
     },
     {
       key: "state",
@@ -546,30 +546,14 @@ export default function SiteFinderLayout({
     <FilterSidebar
       showFilter={openFilterSidebar}
       setOpenFilterSidebar={setOpenFilterSidebar}
-      selectedCondition={filterState.condition}
-      selectedSponsor={filterState.sponsor}
-      selectedFacilityName={filterState.facilityName}
-      selectedNctID={filterState.nctID}
-      selectedLocationType={filterState.locationType}
-      selectedLocationValue={filterState.locationValue}
-      onConditionChange={(value) => updateFilterState({ condition: value })}
-      onSponsorChange={(value) => updateFilterState({ sponsor: value })}
-      onFacilityNameChange={(value) =>
-        updateFilterState({ facilityName: value })
-      }
-      onNctIDChange={(value) => updateFilterState({ nctID: value })}
-      onLocationTypeChange={(value) =>
-        updateFilterState({ locationType: value as "state" | "city" | "zip" })
-      }
-      onLocationValueChange={(value) =>
-        updateFilterState({ locationValue: value })
-      }
+      filterState={filterState}
+      updateFilterState={updateFilterState}
+      isMapView={true}
       onReset={handleResetFilters}
       onApply={handleApplyFilters}
       isFiltersLoading={
         loadingState.isLoading && loadingState.type === "filter"
       }
-      showSiteRegisterModal={showSiteRegisterModal}
       setShowSiteRegisterModal={setShowSiteRegisterModal}
     >
       {/* FilterMenu */}
@@ -578,16 +562,10 @@ export default function SiteFinderLayout({
           mapLoaded={mapLoaded}
           map={mapRef.current}
           layers={DEFAULT_LAYERS}
-          selectedCondition={filterState.condition}
-          onConditionChange={(value) => updateFilterState({ condition: value })}
-          selectedSponsor={filterState.sponsor}
-          onSponsorChange={(value) => updateFilterState({ sponsor: value })}
-          selectedFacilityName={filterState.facilityName}
-          selectedNctID={filterState.nctID}
-          onNctIDChange={(value) => updateFilterState({ nctID: value })}
-          selectedLocationValue={filterState.locationValue}
           selectedLayer={selectedLayer}
           onToggleLayer={handleToggleLayer}
+          filterState={filterState}
+          updateFilterState={updateFilterState}
           cancerTypes={CANCER_TYPES}
           selectedCancerType={selectedCancerType}
           setSelectedCancerType={setSelectedCancerType}
@@ -596,7 +574,6 @@ export default function SiteFinderLayout({
           openFilterSidebar={openFilterSidebar}
           setOpenFilterSidebar={setOpenFilterSidebar}
           isMapView={true}
-          isListView={false}
           onReset={handleResetFilters}
           onApply={handleApplyFilters}
           showSiteRegisterModal={showSiteRegisterModal}
