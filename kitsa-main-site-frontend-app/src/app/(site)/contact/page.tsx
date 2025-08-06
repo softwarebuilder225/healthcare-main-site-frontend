@@ -2,15 +2,16 @@
 
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import CustomButton from "@/components/SharedComponent/CustomButton";
-import TextField from "@/components/SharedComponent/CustomTextField";
-import Select from "@/components/SharedComponent/CustomSelect";
+import Button from "@/components/ui/Button";
+import TextField from "@/components/ui/TextField";
+import Select from "@/components/ui/Select";
 import { submitContactForm } from "@/app/api/contact";
 import {
   ContactFormState,
   ValidationErrors,
   TouchedFields,
 } from "@/types/contact";
+import Spin from "@/components/ui/Spin";
 
 const Contact = () => {
   const router = useRouter();
@@ -533,15 +534,20 @@ const Contact = () => {
               rows={4}
               multiple
               required
+              maxLength={500}
+              showCounter
             />
 
             {/* Submit Button */}
             <div className="flex justify-center">
-              <CustomButton
-                name="Get Started"
-                loading={loading}
+              <Button
+                title="Get Started"
+                variant="secondary"
                 type="submit"
-                onClick={() => {}}
+                disabled={loading}
+                endIcon={
+                  loading ? <Spin size="small" color="white" /> : undefined
+                }
               />
             </div>
           </div>
@@ -884,16 +890,21 @@ const Contact = () => {
                   rows={4}
                   multiple
                   required
+                  maxLength={500}
+                  showCounter
                 />
               </div>
 
               {/* Submit Button */}
               <div>
-                <CustomButton
-                  name="Get Started"
-                  loading={loading}
+                <Button
+                  title="Get Started"
+                  variant="secondary"
                   type="submit"
-                  onClick={() => {}}
+                  disabled={loading}
+                  endIcon={
+                    loading ? <Spin size="small" color="white" /> : undefined
+                  }
                 />
               </div>
             </div>

@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState, FormEvent } from "react";
-import { Eye, EyeOff, Check, X } from 'lucide-react';
-import Logo from "@/components/Layout/Header/Logo";
-import Loader from "@/components/Common/Loader";
-import CustomInput from "@/components/SharedComponent/CustomInput";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import { Eye, EyeOff, Check, X } from "lucide-react";
+import Logo from "@/components/layout/header/logo";
+import Loader from "@/components/ui/Loader";
+import TextField from "@/components/ui/TextField";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 import SocialSignUp from "../SocialSignUp";
 import { register } from "@/app/api/auth/signup";
 import { RegisterData } from "@/types/auth";
@@ -50,7 +50,9 @@ const SignUp = () => {
   const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
 
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   // Clear messages when user interacts with form
   const clearMessage = () => {
@@ -113,27 +115,43 @@ const SignUp = () => {
         } else if (value.length < 2) {
           setErrors((prev) => ({
             ...prev,
-            name: { error: true, message: "Name must be at least 2 characters" },
+            name: {
+              error: true,
+              message: "Name must be at least 2 characters",
+            },
           }));
         } else if (value.length > 50) {
           setErrors((prev) => ({
             ...prev,
-            name: { error: true, message: "Name must not exceed 50 characters" },
+            name: {
+              error: true,
+              message: "Name must not exceed 50 characters",
+            },
           }));
         } else if (!nameRegex.test(value)) {
           setErrors((prev) => ({
             ...prev,
-            name: { error: true, message: "Name can only contain letters, spaces, hyphens, apostrophes, and periods" },
+            name: {
+              error: true,
+              message:
+                "Name can only contain letters, spaces, hyphens, apostrophes, and periods",
+            },
           }));
         } else if (value.trim() !== value) {
           setErrors((prev) => ({
             ...prev,
-            name: { error: true, message: "Name cannot start or end with spaces" },
+            name: {
+              error: true,
+              message: "Name cannot start or end with spaces",
+            },
           }));
         } else if (/\s{2,}/.test(value)) {
           setErrors((prev) => ({
             ...prev,
-            name: { error: true, message: "Name cannot contain multiple consecutive spaces" },
+            name: {
+              error: true,
+              message: "Name cannot contain multiple consecutive spaces",
+            },
           }));
         } else {
           setErrors((prev) => ({
@@ -152,12 +170,18 @@ const SignUp = () => {
         } else if (value.length > 254) {
           setErrors((prev) => ({
             ...prev,
-            email: { error: true, message: "Email must not exceed 254 characters" },
+            email: {
+              error: true,
+              message: "Email must not exceed 254 characters",
+            },
           }));
         } else if (!validateEmail(value)) {
           setErrors((prev) => ({
             ...prev,
-            email: { error: true, message: "Please enter a valid email address" },
+            email: {
+              error: true,
+              message: "Please enter a valid email address",
+            },
           }));
         } else {
           setErrors((prev) => ({
@@ -176,17 +200,27 @@ const SignUp = () => {
         } else if (value.length < 8) {
           setErrors((prev) => ({
             ...prev,
-            password: { error: true, message: "Password must be at least 8 characters" },
+            password: {
+              error: true,
+              message: "Password must be at least 8 characters",
+            },
           }));
         } else if (value.length > 128) {
           setErrors((prev) => ({
             ...prev,
-            password: { error: true, message: "Password must not exceed 128 characters" },
+            password: {
+              error: true,
+              message: "Password must not exceed 128 characters",
+            },
           }));
         } else if (!validatePassword(value)) {
           setErrors((prev) => ({
             ...prev,
-            password: { error: true, message: "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character" },
+            password: {
+              error: true,
+              message:
+                "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character",
+            },
           }));
         } else {
           setErrors((prev) => ({
@@ -215,7 +249,9 @@ const SignUp = () => {
   // Run validation on all fields and return if form is valid
   const validateFields = (): boolean => {
     // Validate each field
-    const fieldsToValidate = Object.keys(formData) as (keyof FormValidationErrors)[];
+    const fieldsToValidate = Object.keys(
+      formData
+    ) as (keyof FormValidationErrors)[];
 
     fieldsToValidate.forEach((field) => {
       validateField(field, formData[field] as string);
@@ -233,20 +269,20 @@ const SignUp = () => {
   // Handle input blur
   const handleBlur = (field: keyof FormTouchedFields): void => {
     setTouched((prev) => ({ ...prev, [field]: true }));
-    validateField(field as keyof FormValidationErrors, formData[field] as string);
+    validateField(
+      field as keyof FormValidationErrors,
+      formData[field] as string
+    );
 
-    if (field === 'password') {
+    if (field === "password") {
       setIsPasswordFocused(false);
     }
   };
 
   // Handle input change
-  const handleChange = (
-    field: keyof RegisterData,
-    value: string
-  ): void => {
+  const handleChange = (field: keyof RegisterData, value: string): void => {
     // Transform email to lowercase if it's the email field
-    const transformedValue = field === 'email' ? value.toLowerCase() : value;
+    const transformedValue = field === "email" ? value.toLowerCase() : value;
 
     setFormData((prev) => ({ ...prev, [field]: transformedValue }));
 
@@ -279,7 +315,7 @@ const SignUp = () => {
 
     if (!isValid) {
       setMessage("Please correct the above errors and try again.");
-      setMessageType('error');
+      setMessageType("error");
       return;
     }
 
@@ -297,15 +333,21 @@ const SignUp = () => {
       const response = await register(registerFormData);
 
       if (!response.success) {
-        const errorMessage = response.error || response.message || "Registration failed. Please try again.";
+        const errorMessage =
+          response.error ||
+          response.message ||
+          "Registration failed. Please try again.";
         setMessage(errorMessage);
-        setMessageType('error');
+        setMessageType("error");
         return;
       }
 
       // Success case
-      setMessage(response.message || "Account created successfully! Redirecting to sign in...");
-      setMessageType('success');
+      setMessage(
+        response.message ||
+          "Account created successfully! Redirecting to sign in..."
+      );
+      setMessageType("success");
 
       // Close SignUp modal and open SignIn modal after a short delay
       setTimeout(() => {
@@ -316,32 +358,33 @@ const SignUp = () => {
           window.dispatchEvent(event);
         }
       }, 3000);
-
     } catch (err) {
       // Handle specific validation errors from backend
       if (err instanceof Error) {
         let errorMessage = "Registration failed. Please try again.";
 
         // Handle specific error messages
-        if (err.message.toLowerCase().includes('email')) {
-          errorMessage = "This email address is already registered. Please use a different email or sign in.";
-          setErrors(prev => ({
+        if (err.message.toLowerCase().includes("email")) {
+          errorMessage =
+            "This email address is already registered. Please use a different email or sign in.";
+          setErrors((prev) => ({
             ...prev,
-            email: { error: true, message: "Email already registered" }
+            email: { error: true, message: "Email already registered" },
           }));
-        } else if (err.message.toLowerCase().includes('network')) {
-          errorMessage = "Network error. Please check your connection and try again.";
-        } else if (err.message.toLowerCase().includes('validation')) {
+        } else if (err.message.toLowerCase().includes("network")) {
+          errorMessage =
+            "Network error. Please check your connection and try again.";
+        } else if (err.message.toLowerCase().includes("validation")) {
           errorMessage = "Please check your information and try again.";
         } else if (err.message) {
           errorMessage = err.message;
         }
 
         setMessage(errorMessage);
-        setMessageType('error');
+        setMessageType("error");
       } else {
         setMessage("An unexpected error occurred. Please try again.");
-        setMessageType('error');
+        setMessageType("error");
       }
     } finally {
       setLoading(false);
@@ -356,10 +399,12 @@ const SignUp = () => {
 
       <form onSubmit={handleSubmit}>
         {/* Social Sign Up buttons */}
-        <SocialSignUp onMessage={(msg, type) => {
-          setMessage(msg);
-          setMessageType(type);
-        }} />
+        <SocialSignUp
+          onMessage={(msg, type) => {
+            setMessage(msg);
+            setMessageType(type);
+          }}
+        />
 
         <span className="z-1 relative my-8 block text-center before:content-[''] before:absolute before:h-px before:w-40% before:bg-dark_border before:bg-opacity-60 before:left-0 before:top-3 after:content-[''] after:absolute after:h-px after:w-40% after:bg-dark_border before:bg-opacity-60 after:top-3 after:right-0">
           <span className="text-body-secondary relative z-10 inline-block px-3 text-base text-[#2b303b]">
@@ -369,13 +414,13 @@ const SignUp = () => {
 
         {/* Name Field */}
         <div className="mb-[22px]">
-          <CustomInput
+          <TextField
             label="Full Name"
-            id="name"
-            placeholder="Enter your full name"
+            fullWidth
             required
+            placeholder="Enter your full name"
             value={formData.name}
-            onChange={(value) => handleChange("name", value)}
+            onChange={(e) => handleChange("name", e.target.value)}
             onBlur={() => handleBlur("name")}
             error={touched.name && errors.name?.error}
             helperText={touched.name ? errors.name?.message : ""}
@@ -385,14 +430,14 @@ const SignUp = () => {
 
         {/* Email Field */}
         <div className="mb-[22px]">
-          <CustomInput
+          <TextField
             label="Email"
-            id="email"
+            fullWidth
             type="email"
-            placeholder="Enter your email"
             required
+            placeholder="Enter your email"
             value={formData.email}
-            onChange={(value) => handleChange("email", value)}
+            onChange={(e) => handleChange("email", e.target.value)}
             onBlur={() => handleBlur("email")}
             error={touched.email && errors.email?.error}
             helperText={touched.email ? errors.email?.message : ""}
@@ -406,34 +451,29 @@ const SignUp = () => {
             {/* Password Input */}
             <div className="flex-1">
               <div className="relative">
-                <CustomInput
+                <TextField
                   label="Password"
-                  id="password"
+                  fullWidth
                   type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
                   required
+                  placeholder="Enter your password"
                   value={formData.password}
-                  onChange={(value) => handleChange("password", value)}
+                  onChange={(e) => handleChange("password", e.target.value)}
                   onBlur={() => handleBlur("password")}
+                  onFocus={() => setIsPasswordFocused(true)}
                   error={touched.password && errors.password?.error}
+                  helperText={touched.password ? errors.password?.message : ""}
                   maxLength={128}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className={`absolute right-3 transition-colors focus:outline-none focus:text-gray-700 ${touched.password && errors.password?.error
-                    ? "top-4 text-gray-500 hover:text-gray-700"
-                    : "top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                    }`}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors focus:outline-none"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   tabIndex={-1}
                 >
                   <div>
-                    {showPassword ? (
-                      <EyeOff size={20} />
-                    ) : (
-                      <Eye size={20} />
-                    )}
+                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </div>
                 </button>
               </div>
@@ -447,7 +487,10 @@ const SignUp = () => {
                 <ul className="space-y-3">
                   <li className="flex items-center gap-2">
                     {passwordLength ? (
-                      <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                      <Check
+                        size={14}
+                        className="text-[#16C0A5] flex-shrink-0"
+                      />
                     ) : (
                       <X size={14} className="text-red-500 flex-shrink-0" />
                     )}
@@ -455,7 +498,10 @@ const SignUp = () => {
                   </li>
                   <li className="flex items-center gap-2">
                     {hasLowercase ? (
-                      <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                      <Check
+                        size={14}
+                        className="text-[#16C0A5] flex-shrink-0"
+                      />
                     ) : (
                       <X size={14} className="text-red-500 flex-shrink-0" />
                     )}
@@ -463,7 +509,10 @@ const SignUp = () => {
                   </li>
                   <li className="flex items-center gap-2">
                     {hasUppercase ? (
-                      <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                      <Check
+                        size={14}
+                        className="text-[#16C0A5] flex-shrink-0"
+                      />
                     ) : (
                       <X size={14} className="text-red-500 flex-shrink-0" />
                     )}
@@ -471,7 +520,10 @@ const SignUp = () => {
                   </li>
                   <li className="flex items-center gap-2">
                     {hasNumber ? (
-                      <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                      <Check
+                        size={14}
+                        className="text-[#16C0A5] flex-shrink-0"
+                      />
                     ) : (
                       <X size={14} className="text-red-500 flex-shrink-0" />
                     )}
@@ -479,11 +531,16 @@ const SignUp = () => {
                   </li>
                   <li className="flex items-center gap-2">
                     {hasSpecial ? (
-                      <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                      <Check
+                        size={14}
+                        className="text-[#16C0A5] flex-shrink-0"
+                      />
                     ) : (
                       <X size={14} className="text-red-500 flex-shrink-0" />
                     )}
-                    <span className="text-xs">One special character (e.g. ! @ # $ %)</span>
+                    <span className="text-xs">
+                      One special character (e.g. ! @ # $ %)
+                    </span>
                   </li>
                 </ul>
               </div>
@@ -505,10 +562,11 @@ const SignUp = () => {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white ${loading
-              ? "bg-primary-400 cursor-not-allowed opacity-70"
-              : "bg-primary-500 hover:bg-primary-600 active:bg-primary-700"
-              }`}
+            className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white ${
+              loading
+                ? "bg-primary-400 cursor-not-allowed opacity-70"
+                : "bg-primary-500 hover:bg-primary-600 active:bg-primary-700"
+            }`}
           >
             {loading ? <Loader /> : "Sign Up"}
           </button>

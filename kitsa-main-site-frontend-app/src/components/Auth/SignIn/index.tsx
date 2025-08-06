@@ -4,11 +4,11 @@ import { useState, useEffect, FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import SocialSignIn from "../SocialSignIn";
-import Logo from "@/components/Layout/Header/Logo";
-import Loader from "@/components/Common/Loader";
-import CustomInput from "@/components/SharedComponent/CustomInput";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
-import { useAuth } from "@/components/Contexts/AuthContext";
+import Logo from "@/components/layout/header/logo";
+import Loader from "@/components/ui/Loader";
+import TextField from "@/components/ui/TextField";
+import { InlineMessage } from "@/components/ui/InlineMessage";
+import { useAuth } from "@/components/contexts/AuthContext";
 
 // Types for form data and validation
 type LoginFormData = {
@@ -345,14 +345,14 @@ const Signin: React.FC<SigninProps> = ({
       <form onSubmit={loginUser}>
         {/* Email Field */}
         <div className="mb-[22px]">
-          <CustomInput
+          <TextField
             label="Email"
-            id="email"
+            fullWidth
             type="email"
-            placeholder="Enter your email"
             required
+            placeholder="Enter your email"
             value={formData.email}
-            onChange={(value) => handleChange("email", value)}
+            onChange={(e) => handleChange("email", e.target.value)}
             onBlur={() => handleBlur("email")}
             error={touched.email && errors.email.error}
             helperText={touched.email ? errors.email.message : ""}
@@ -362,14 +362,14 @@ const Signin: React.FC<SigninProps> = ({
         {/* Password Field with Eye Toggle */}
         <div className="mb-[22px]">
           <div className="relative">
-            <CustomInput
+            <TextField
               label="Password"
-              id="password"
+              fullWidth
               type={showPassword ? "text" : "password"}
-              placeholder="Enter your password"
               required
+              placeholder="Enter your password"
               value={formData.password}
-              onChange={(value) => handleChange("password", value)}
+              onChange={(e) => handleChange("password", e.target.value)}
               onBlur={() => handleBlur("password")}
               error={touched.password && errors.password.error}
               helperText={touched.password ? errors.password.message : ""}

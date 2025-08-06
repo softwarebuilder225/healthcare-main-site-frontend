@@ -7,12 +7,12 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import Image from "next/image";
-import { mobileMenu, mobileAuthMenu } from "./menuData";
-import MobileHeaderLink from "../Navigation/MobileHeaderLink";
+import { mobileMenu, mobileAuthMenu } from "./MenuData";
+import MobileHeaderLink from "../navigation/MobileHeaderLink";
 import { MobileMenuProps, HeaderItem } from "@/types/header-menu";
-import { UserAvatar } from "@/components/Common/UserAvartar";
-import GeocoderSearchbox from "@/components/SharedComponent/GeocoderSearchbox";
-import CustomButton from "@/components/SharedComponent/CustomButton";
+import { UserAvatar } from "@/components/ui/Avatar";
+import GeocoderSearchbox from "@/components/ui/GeocoderSearchbox";
+import Button from "@/components/ui/Button";
 import { MobileGeoSearchProps } from "@/types/header-menu";
 
 export const MobileMenu: React.FC<MobileMenuProps> = ({
@@ -247,10 +247,10 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
 
                 {/* Login/Logout Button */}
                 <div className="mt-6 border-gray-100">
-                  <CustomButton
-                    name={isAuthenticated ? "Sign Out" : "Login"}
-                    color={isAuthenticated ? "white" : "default"}
-                    customClassName={`mx-auto w-full text-sm font-medium text-[#344545]`}
+                  <Button
+                    title={isAuthenticated ? "Sign Out" : "Login"}
+                    variant={isAuthenticated ? "primary" : "secondary"}
+                    className={`mx-auto w-full text-sm font-medium`}
                     onClick={() => {
                       if (isAuthenticated) {
                         onLogout();

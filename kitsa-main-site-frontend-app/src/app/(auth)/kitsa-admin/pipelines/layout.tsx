@@ -56,11 +56,11 @@ export default function SettingsLayout({
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <MainCard
-        className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px]"
+        className="relative w-full p-[20px] flex-1 overflow-x-auto"
         border={true}
       >
         <div className="mb-2 md:mb-4">
-          <h1 className="text-xl md:text-2xl lg:text-3xl font-semibold">
+          <h1 className="text-xl md:text-2xl font-semibold text-[#262626]">
             Pipelines
           </h1>
           <p className="text-sm md:text-base text-gray-500">

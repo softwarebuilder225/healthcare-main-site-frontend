@@ -11,24 +11,26 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
-import { useAuth } from "@/components/Contexts/AuthContext";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import { useAuth } from "@/components/contexts/AuthContext";
+import { CountrySelect } from "@/components/ui/CountrySelect";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
-import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
 import { OrganizationUpdateFormDataSchema } from "@/app/api/kitsa-admin/org";
 
 // Initialize the countries library
 countries.registerLocale(en);
 
-type OrganizationFormValues = Yup.InferType<typeof OrganizationUpdateFormDataSchema>;
+type OrganizationFormValues = Yup.InferType<
+  typeof OrganizationUpdateFormDataSchema
+>;
 
 // Edit Modal Component
 export default function EditOrganizationModal({
   isOpen,
   onClose,
   organization,
-  onSave
+  onSave,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -39,7 +41,9 @@ export default function EditOrganizationModal({
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   // react-hook-form setup
   const {
@@ -65,7 +69,7 @@ export default function EditOrganizationModal({
       country: "",
       org_type: "",
       user_id: "",
-      org_uq_id: ""
+      org_uq_id: "",
     },
   });
 
@@ -94,7 +98,7 @@ export default function EditOrganizationModal({
         country: organization.address?.country || "",
         org_type: organization.org_type || "",
         org_uq_id: organization.org_uq_id || "",
-        user_id: user?.id || ""
+        user_id: user?.id || "",
       });
       clearMessage(); // Clear any previous messages
     }
@@ -122,7 +126,7 @@ export default function EditOrganizationModal({
         country: data.country || "",
         org_type: data.org_type,
         user_id: data.user_id,
-        org_uq_id: data.org_uq_id
+        org_uq_id: data.org_uq_id,
       };
 
       await onSave(formData);
@@ -142,7 +146,8 @@ export default function EditOrganizationModal({
 
       if (error?.message) {
         if (error.message.toLowerCase().includes("network")) {
-          errorMessage = "Network error. Please check your connection and try again.";
+          errorMessage =
+            "Network error. Please check your connection and try again.";
         } else if (error.message.toLowerCase().includes("validation")) {
           errorMessage = "Please check your information and try again.";
         } else {
@@ -191,7 +196,7 @@ export default function EditOrganizationModal({
             maxHeight: "calc(90vh - 140px)",
             // Ensure select dropdowns can escape this container
             position: "relative",
-            zIndex: 1
+            zIndex: 1,
           }}
         >
           {/* Message display */}
@@ -206,7 +211,9 @@ export default function EditOrganizationModal({
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Organization Information */}
             <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">Organization Information</div>
+              <div className="text-lg font-semibold mb-6">
+                Organization Information
+              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="col-span-2">
@@ -247,8 +254,9 @@ export default function EditOrganizationModal({
                     Organization Type <span className="text-red-500">*</span>
                   </label>
                   <select
-                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.org_type ? "border-red-500" : "border-gray-300"
-                      }`}
+                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${
+                      errors.org_type ? "border-red-500" : "border-gray-300"
+                    }`}
                     required={true}
                     disabled={true}
                     {...register("org_type")}
@@ -265,7 +273,9 @@ export default function EditOrganizationModal({
                     ))}
                   </select>
                   {errors.org_type && (
-                    <p className="mt-1 text-sm text-red-600">{errors.org_type.message}</p>
+                    <p className="mt-1 text-sm text-red-600">
+                      {errors.org_type.message}
+                    </p>
                   )}
                 </div>
 
@@ -321,7 +331,9 @@ export default function EditOrganizationModal({
 
             {/* Address Information */}
             <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">Address Information</div>
+              <div className="text-lg font-semibold mb-6">
+                Address Information
+              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="col-span-2">
@@ -407,7 +419,10 @@ export default function EditOrganizationModal({
                   <Controller
                     name="country"
                     control={control}
-                    render={({ field: { onChange, value }, fieldState: { error } }) => (
+                    render={({
+                      field: { onChange, value },
+                      fieldState: { error },
+                    }) => (
                       <CountrySelect
                         label="Country"
                         openDirection="top"
@@ -443,11 +458,7 @@ export default function EditOrganizationModal({
             size="large"
             onClick={handleSubmit(onSubmit)}
             disabled={loading || !isDirty}
-            endIcon={
-              loading ? (
-                <Spin size="small" color="white" />
-              ) : undefined
-            }
+            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
       </div>

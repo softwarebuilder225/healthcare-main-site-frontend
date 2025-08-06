@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useAuth } from "@/components/Contexts/AuthContext";
+import { useAuth } from "@/components/contexts/AuthContext";
 import { handleGoogleOAuthCallback } from "@/app/api/auth/oauth/google/callback";
 
 export default function OAuthGoogleCallbackPage() {
@@ -38,7 +38,10 @@ export default function OAuthGoogleCallbackPage() {
       const state = searchParams?.get("state");
       const error = searchParams?.get("error");
 
-      console.log("🔄 Processing OAuth callback with code:", code?.substring(0, 10) + "...");
+      console.log(
+        "🔄 Processing OAuth callback with code:",
+        code?.substring(0, 10) + "..."
+      );
 
       // Check for OAuth errors first
       if (error) {
@@ -68,7 +71,9 @@ export default function OAuthGoogleCallbackPage() {
         const oauthPayload = {
           access_token: oauthData.access_token,
           token_type: oauthData.token_type || "bearer",
-          expires_at: oauthData.expires_at ? Number(oauthData.expires_at) : undefined,
+          expires_at: oauthData.expires_at
+            ? Number(oauthData.expires_at)
+            : undefined,
           user: {
             id: String(oauthData.user.id), // Ensure ID is string
             email: oauthData.user.email || "",
@@ -83,7 +88,10 @@ export default function OAuthGoogleCallbackPage() {
           redirect_uri: oauthData.redirect_uri,
         };
 
-        console.log("🔄 Calling handleOAuthSuccess with user ID:", oauthPayload.user.id);
+        console.log(
+          "🔄 Calling handleOAuthSuccess with user ID:",
+          oauthPayload.user.id
+        );
 
         // This now handles fetchUserOrgData internally
         const success = await handleOAuthSuccess(oauthPayload);

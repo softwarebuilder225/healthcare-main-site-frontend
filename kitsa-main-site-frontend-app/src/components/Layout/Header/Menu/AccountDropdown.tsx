@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { UserAvatar } from "@/components/Common/UserAvartar";
+import { UserAvatar } from "@/components/ui/Avatar";
 import { AccountDropdownProps } from "@/types/header-menu";
 import {
   AlignJustify,
@@ -36,10 +36,10 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
   const dimensions = showOrgSwitcher
     ? DROPDOWN_DIMENSIONS.orgSwitcher
     : isAuthenticated
-      ? activeOrganization
-        ? DROPDOWN_DIMENSIONS.hasActiveOrg
-        : DROPDOWN_DIMENSIONS.authenticated
-      : DROPDOWN_DIMENSIONS.unauthenticated;
+    ? activeOrganization
+      ? DROPDOWN_DIMENSIONS.hasActiveOrg
+      : DROPDOWN_DIMENSIONS.authenticated
+    : DROPDOWN_DIMENSIONS.unauthenticated;
 
   const handleOrgSwitchClick = () => {
     setShowOrgSwitcher(true);
@@ -109,11 +109,15 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                       return (
                         <button
                           key={org.id}
-                          className={`flex items-center w-full px-4 py-3 text-left transition-colors group ${isDisabled
-                            ? 'cursor-not-allowed'
-                            : 'hover:bg-gray-50 cursor-pointer'
-                            }`}
-                          onClick={() => !isDisabled && handleOrganizationClick(org.org_uq_id)}
+                          className={`flex items-center w-full px-4 py-3 text-left transition-colors group ${
+                            isDisabled
+                              ? "cursor-not-allowed"
+                              : "hover:bg-gray-50 cursor-pointer"
+                          }`}
+                          onClick={() =>
+                            !isDisabled &&
+                            handleOrganizationClick(org.org_uq_id)
+                          }
                           disabled={isDisabled}
                         >
                           <div className="flex items-center gap-3 w-full">
@@ -122,7 +126,8 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                                 <div className="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center">
                                   <Check className="w-3 h-3 text-white" />
                                 </div>
-                              ) : updatingActiveOrg && selectedOrg === org.org_uq_id ? (
+                              ) : updatingActiveOrg &&
+                                selectedOrg === org.org_uq_id ? (
                                 <LoaderCircle
                                   size={20}
                                   className="text-blue-500 animate-spin"
@@ -163,9 +168,7 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                           />
                         ) : (
                           <span>
-                            {activeOrganization?.name
-                              ?.charAt(0)
-                              ?.toUpperCase()}
+                            {activeOrganization?.name?.charAt(0)?.toUpperCase()}
                           </span>
                         )}
                       </div>

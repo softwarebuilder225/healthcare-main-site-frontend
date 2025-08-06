@@ -27,8 +27,8 @@ export default function PipelineRunsPage() {
   const defaultFilters: FilterField[] = [
     {
       key: "keyword",
-      label: "keyword",
-      chipLabel: "keyword",
+      label: "Keyword",
+      chipLabel: "Keyword",
       type: "text" as const,
       value: "",
     },

@@ -7,7 +7,7 @@ import en from "i18n-iso-countries/langs/en.json";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 
-import { ParameterConfigurator } from "@/components/SharedComponent/ParameterConfigurator";
+import { ParameterConfigurator } from "@/components/ui/kitsa-admin/pipelines";
 import {
   Parameter,
   PipelineDefinition,

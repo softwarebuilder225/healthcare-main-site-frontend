@@ -1,11 +1,11 @@
 import { Metadata } from "next";
 
-import SponsorHero from "./Hero";
-import InsightsByNumbers from "./Insights";
-import KeyFeatures from "./KeyFeatures";
+import SponsorHero from "./hero";
+import InsightsByNumbers from "./insights";
+import KeyFeatures from "./key-features";
 // import InSites from "./InSites";
 // import Keys from "./Keys";
-import KeyBenefits from "./KeyBenefits";
+import KeyBenefits from "./key-benefits";
 
 // import SiteSelectionMain from "./SiteSelection/Main";
 // import FindRightSites from "./SiteSelection/FindRightSites";

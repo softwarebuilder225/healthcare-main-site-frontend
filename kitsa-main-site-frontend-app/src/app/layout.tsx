@@ -8,11 +8,10 @@ import "react-toastify/dist/ReactToastify.css";
 import "./globals.css";
 import "../Style/style.css";
 
-import Header from "@/components/Layout/Header";
-import Footer from "@/components/Layout/Footer";
-import ScrollToTop from "@/components/ScrollToTop";
-import ClientProviders from "@/components/Contexts/ClientProviders";
-import PathErrorHandler from "@/components/Contexts/PathErrorHandler";
+import Header from "@/components/layout/header";
+import FooterWrapper from "@/components/layout/footer/FooterWrapper";
+import ScrollToTop from "@/components/ui/ScrollToTop";
+import ClientProviders from "@/components/contexts/ClientProviders";
 
 // Load Inter font (default)
 const inter = Inter({
@@ -55,19 +54,17 @@ export default function RootLayout({
         className={`${inter.variable} ${roboto.variable} ${inter.className}`}
       >
         <ClientProviders>
-          <PathErrorHandler>
-            <Header />
-            {children}
-            <ToastContainer
-              position="bottom-right"
-              hideProgressBar
-              closeButton={false}
-              newestOnTop
-              draggable={false}
-            />
-            <Footer />
-            <ScrollToTop />
-          </PathErrorHandler>
+          <Header />
+          {children}
+          <ToastContainer
+            position="bottom-right"
+            hideProgressBar
+            closeButton={false}
+            newestOnTop
+            draggable={false}
+          />
+          <FooterWrapper />
+          <ScrollToTop />
         </ClientProviders>
 
         {process.env.NODE_ENV === "production" && (

@@ -10,16 +10,10 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { signOut, useSession, signIn } from "next-auth/react";
-import PageLoader from "@/components/Common/PageLoader";
 import { jwtDecode } from "jwt-decode";
 import { login as userLogin } from "@/app/api/auth/login";
 import { getUserOrgs, getUserActiveOrg } from "@/app/api/user/orgs";
-import {
-  AuthContextType,
-  User,
-  LoginData,
-  OAuthData,
-} from "@/types/auth";
+import { AuthContextType, User, LoginData, OAuthData } from "@/types/auth";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -422,7 +416,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         handleOAuthSuccess,
       }}
     >
-      {loading && !user ? <PageLoader /> : children}
+      {loading && !user ? (
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+        </div>
+      ) : (
+        children
+      )}
     </AuthContext.Provider>
   );
 }

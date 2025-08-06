@@ -1,8 +1,8 @@
 import { Metadata } from "next";
 
-import ClinicalTrialSites from "./ClinicalTrialSites";
+import ClinicalTrialSites from "./clinical-trial-sites";
 // import SiteManagementPlatform from "./SiteManagementPlatform";
-import SiteSolutions from "./SiteSolutions";
+import SiteSolutions from "./site-solutions";
 
 // import PreScreeningMain from "./PreScreening/Main";
 // import PreScreeningPatientRecruitment from "./PreScreening/PatientRecruitment";

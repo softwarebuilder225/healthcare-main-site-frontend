@@ -1,4 +1,4 @@
-import { useAuth } from "@/components/Contexts/AuthContext";
+import { useAuth } from "@/components/contexts/AuthContext";
 
 export const isSponsor = () => {
   const { user } = useAuth();

@@ -6,21 +6,21 @@ import { House } from "lucide-react";
 
 import { HeaderItem } from "@/types/header-menu";
 import { UserOrg } from "@/types/auth";
-import Signin from "@/components/Auth/SignIn";
-import SignUp from "@/components/Auth/SignUp";
-import ForgotPassword from "@/components/Auth/ForgotPassword";
-import ResetPassword from "@/components/Auth/ResetPassword";
-import CustomButton from "@/components/SharedComponent/CustomButton";
-import AuthModalEventHandler from "@/components/Contexts/AuthModalEventHandler";
-import { AccountDropdown } from "./Menu/AccountDropdown";
-import { MobileMenu } from "./Menu/MobileMenu";
+import Signin from "@/components/auth/signin";
+import SignUp from "@/components/auth/signup";
+import ForgotPassword from "@/components/auth/forgot-password";
+import ResetPassword from "@/components/auth/reset-password";
+import AuthModalEventHandler from "@/components/contexts/AuthModalEventHandler";
+import { AccountDropdown } from "./menu/AccountDropdown";
+import { MobileMenu } from "./menu/MobileMenu";
 import { updateUserActiveOrg } from "@/app/api/user/orgs";
 
-import { desktopMenu } from "./Menu/menuData";
-import { useModalState, Modal } from "./Menu/ModalLayout";
-import Logo from "./Logo";
-import HeaderLink from "./Navigation/HeaderLink";
-import { useAuth } from "@/components/Contexts/AuthContext";
+import { desktopMenu } from "./menu/MenuData";
+import { useModalState, Modal } from "./menu/ModalLayout";
+import Logo from "./logo";
+import HeaderLink from "./navigation/HeaderLink";
+import { useAuth } from "@/components/contexts/AuthContext";
+import Button from "@/components/ui/Button";
 
 interface ModalMessage {
   message: string;
@@ -190,12 +190,12 @@ const Header: React.FC = () => {
       setSignInMessage={setSignInMessage}
     >
       <header
-        className={`header fixed top-0 z-50 w-[100vw] bg-white dark:bg-gray-600 ${headerHeight}`}
+        className={`header fixed top-0 z-50 w-full bg-white dark:bg-gray-600 ${headerHeight}`}
         style={{ boxShadow: "rgb(0 0 0 / 8%) 0 1px 0" }}
       >
         <div className="h-full flex items-center">
           <div
-            className={`container mx-auto flex items-center justify-between h-full px-[10px] md:px-0`}
+            className={`flex flex-1 items-center justify-between h-full px-2 md:px-10`}
           >
             {pageDetection.isSiteFinder && (
               <div className="block md:hidden"></div>
@@ -204,11 +204,11 @@ const Header: React.FC = () => {
             {!pageDetection.isSiteFinder && (
               <div className="flex items-center justify-between w-full md:hidden">
                 <Logo />
-                <CustomButton
-                  name="Site Finder"
+                <Button
+                  title="Site Finder"
                   onClick={handleClickSiteFinder}
                   size="small"
-                  color="white"
+                  variant="primary"
                 />
               </div>
             )}
@@ -217,11 +217,11 @@ const Header: React.FC = () => {
               <Logo />
               {!isAuthenticated && (
                 <div className="flex items-center gap-3">
-                  <CustomButton
-                    name="Site Finder"
+                  <Button
+                    title="Site Finder"
                     onClick={handleClickSiteFinder}
                     size="small"
-                    color="white"
+                    variant="primary"
                   />
                 </div>
               )}

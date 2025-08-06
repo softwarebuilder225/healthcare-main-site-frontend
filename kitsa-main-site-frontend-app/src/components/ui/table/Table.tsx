@@ -787,10 +787,10 @@ export default function Table<T extends object>({
         )}
 
         {/* Table */}
-        <div className="overflow-x-auto bg-white rounded-[16px] border border-[#F6F6F6]">
+        <div className="overflow-x-auto bg-white">
           <table className="min-w-full divide-y divide-gray-200">
             <thead>
-              <tr className="bg-[#F6F6F6]">
+              <tr>
                 {selectableRows && (
                   <th className="w-8 px-4 py-2">
                     <Checkbox
@@ -892,7 +892,7 @@ export default function Table<T extends object>({
               ) : (
                 searchedAndSortedData?.map((row, idx) => (
                   <React.Fragment key={idx}>
-                    <tr className="hover:bg-gray-50">
+                    <tr className="hover:bg-gray-50 border-b border-[#E0E0E0]">
                       {selectableRows && (
                         <td className="px-4 py-2">
                           <Checkbox
@@ -904,7 +904,7 @@ export default function Table<T extends object>({
                         </td>
                       )}
                       {expandableRows && (
-                        <td className="pl-4">
+                        <td className="pl-4 border-b border-[#E0E0E0]">
                           <button onClick={() => handleExpand(idx)}>
                             {expandedRows[idx] ? (
                               <DownOutlined style={{ fontSize: 12 }} />
@@ -917,7 +917,7 @@ export default function Table<T extends object>({
                       {visibleColumns.map((col, idx) => (
                         <td
                           key={col.accessor as string}
-                          className="px-4 py-2"
+                          className="px-4 py-2 border-b border-[#E0E0E0]"
                           style={col.width ? { width: col.width } : undefined}
                         >
                           {col.editable && onEditCell ? (
@@ -958,7 +958,7 @@ export default function Table<T extends object>({
                               (selectableRows ? 1 : 0) +
                               1
                             }
-                            className="bg-gray-50"
+                            className="bg-gray-50 border-b border-[#E0E0E0]"
                           >
                             {renderExpandedRow(row)}
                           </td>

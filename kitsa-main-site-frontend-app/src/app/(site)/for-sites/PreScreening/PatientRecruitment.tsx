@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import CustomButton from "@/components/SharedComponent/CustomButton";
+import Button from "@/components/ui/Button";
 
 const PreScreeningPatientRecruitment = () => {
   return (
@@ -20,7 +20,7 @@ const PreScreeningPatientRecruitment = () => {
               accurately.
             </p>
             <div className="flex justify-start">
-              <CustomButton name="Contact Us" onClick={() => {}} />
+              <Button title="Contact Us" variant="secondary" />
             </div>
           </div>
 
@@ -250,7 +250,7 @@ const PreScreeningPatientRecruitment = () => {
 
           {/* Button only for small screens - below the cards */}
           <div className="flex justify-center mt-6 sm:hidden">
-            <CustomButton name="Contact Us" onClick={() => {}} />
+            <Button title="Contact Us" variant="secondary" />
           </div>
         </div>
       </div>

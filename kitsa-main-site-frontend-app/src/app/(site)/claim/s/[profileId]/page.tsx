@@ -5,13 +5,13 @@ import { useRouter, useParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
-import CustomButton from "@/components/SharedComponent/CustomButton";
-import TextField from "@/components/SharedComponent/CustomTextField";
+import Button from "@/components/ui/Button";
+import TextField from "@/components/ui/TextField";
 import { claimSitesAdd } from "@/app/api/kitsa-admin/claim-request-site/claim-site";
 import { getSiteSimplifiedDetails } from "@/app/api/site/detail";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import { useAuth } from "@/components/Contexts/AuthContext";
+import { useAuth } from "@/components/contexts/AuthContext";
 
 // Email validation function
 const validateEmail = (email: string): boolean => {
@@ -367,6 +367,8 @@ const ClaimSite = () => {
                   onChange={(e) => {
                     register("comment").onChange(e);
                   }}
+                  maxLength={500}
+                  showCounter
                 />
               </div>
 
@@ -410,11 +412,14 @@ const ClaimSite = () => {
 
               {/* Submit Button */}
               <div className="flex justify-end">
-                <CustomButton
-                  name={"Send"}
-                  loading={isClaming}
+                <Button
+                  title="Send"
+                  variant="secondary"
                   type="submit"
-                  onClick={() => {}}
+                  disabled={isClaming}
+                  endIcon={
+                    isClaming ? <Spin size="small" color="white" /> : undefined
+                  }
                 />
               </div>
             </div>

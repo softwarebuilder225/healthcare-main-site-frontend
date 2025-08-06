@@ -4,14 +4,12 @@ import { Icon } from "@iconify/react";
 import { MailOutlined, PhoneOutlined } from "@ant-design/icons";
 
 import SiteCardDetailModal from "@/app/(site)/s/Mapbox/MapLayerControl/SiteCardDetailModal";
-import { useAuth } from "@/components/Contexts/AuthContext";
+import { useAuth } from "@/components/contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
-// import NoteCell from "@/components/ui/table/cell/NoteCell";
-// import TagCell from "@/components/ui/table/cell/TagCell";
 import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import ChipItems from "@/components/SharedComponent/ChipItems";
+import ChipItems from "@/components/ui/ChipItems";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
@@ -157,7 +155,7 @@ export default function SavedSitesPage() {
       label: "Total Trials",
       accessor: "site.statistics.total_trials_count",
       renderCell: (row: any) => (
-        <div className="text-primary-900 text-body-sm font-semibold">
+        <div className="text-[#262626] text-sm font-semibold">
           {row?.site?.statistics?.total_trials_count}
         </div>
       ),
@@ -167,7 +165,7 @@ export default function SavedSitesPage() {
       label: "Active Trials",
       accessor: "site.statistics.active_trials_count",
       renderCell: (row: any) => (
-        <div className="text-primary-900 text-body-sm font-semibold">
+        <div className="text-[#262626] text-sm font-semibold">
           {row?.site?.statistics?.active_trials_count || 0}
         </div>
       ),
@@ -265,7 +263,7 @@ export default function SavedSitesPage() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchSavedSites(false, 1)]);
+        await Promise.all([fetchSavedSites(false)]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -282,7 +280,7 @@ export default function SavedSitesPage() {
 
     const fetchData = async () => {
       setLoading(true);
-      await fetchSavedSites(false, pagination.page);
+      await fetchSavedSites(false);
       setLoading(false);
     };
 
@@ -291,7 +289,7 @@ export default function SavedSitesPage() {
     fetchData();
   }, [pagination.page, pagination.pageSize]);
 
-  const fetchSavedSites = async (isReset: boolean, page: number) => {
+  const fetchSavedSites = async (isReset: boolean) => {
     try {
       const payload = isReset
         ? {}
@@ -324,7 +322,7 @@ export default function SavedSitesPage() {
           };
 
       const responseData = await getSavedSites({
-        page: page - 1,
+        page: pagination.page - 1,
         limit: pagination.pageSize,
         ...payload,
       });
@@ -351,11 +349,7 @@ export default function SavedSitesPage() {
 
   const handleApplyFilters = async () => {
     setLoading(true);
-    await fetchSavedSites(false, 1);
-    setPagination((p) => ({
-      ...p,
-      page: 1,
-    }));
+    await fetchSavedSites(false);
     setLoading(false);
   };
 
@@ -365,16 +359,11 @@ export default function SavedSitesPage() {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
     setLoading(true);
-    await fetchSavedSites(true, 1);
-    setPagination((p) => ({
-      ...p,
-      page: 1,
-    }));
+    await fetchSavedSites(true);
     setLoading(false);
   };
 
   const handleRemoveFilter = (key: string) => {
-    setPagination((p) => ({ ...p, page: 0, pageSize: 10 }));
     setFilters((prev) =>
       prev.map((f) =>
         f.key === key
@@ -394,7 +383,10 @@ export default function SavedSitesPage() {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <MainCard className="relative w-full p-[20px] flex-1" border={true}>
+      <MainCard
+        className="relative w-full p-[20px] flex-1 overflow-x-auto"
+        border={true}
+      >
         <Table
           id={"saved-sites-table"}
           columns={columns}

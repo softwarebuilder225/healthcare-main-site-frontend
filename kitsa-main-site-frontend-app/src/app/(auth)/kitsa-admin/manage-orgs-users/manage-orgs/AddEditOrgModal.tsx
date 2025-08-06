@@ -8,11 +8,11 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
-import { useAuth } from "@/components/Contexts/AuthContext";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import { useAuth } from "@/components/contexts/AuthContext";
+import { CountrySelect } from "@/components/ui/CountrySelect";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
-import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
 
 // Initialize the countries library
 countries.registerLocale(en);
@@ -57,7 +57,7 @@ const initialFormData: OrgFormData = {
   country: "",
   org_type: "",
   user_id: "",
-  org_uq_id: ""
+  org_uq_id: "",
 };
 
 const initialErrors: FormValidationErrors = {
@@ -74,7 +74,7 @@ const initialErrors: FormValidationErrors = {
   country: { error: false, message: "" },
   org_type: { error: false, message: "" },
   user_id: { error: false, message: "" },
-  org_uq_id: { error: false, message: "" }
+  org_uq_id: { error: false, message: "" },
 };
 
 const initialTouched: FormTouchedFields = {
@@ -91,7 +91,7 @@ const initialTouched: FormTouchedFields = {
   country: false,
   org_type: false,
   user_id: false,
-  org_uq_id: false
+  org_uq_id: false,
 };
 
 // Add/Edit Organization Modal Component
@@ -100,7 +100,7 @@ export default function OrganizationModal({
   onClose,
   organization,
   onSave,
-  mode = "edit"
+  mode = "edit",
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -112,7 +112,9 @@ export default function OrganizationModal({
 
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   // Form data and validation states
   const [formData, setFormData] = useState<OrgFormData>(initialFormData);
@@ -142,7 +144,8 @@ export default function OrganizationModal({
   // Validate website format
   const validateWebsite = (website: string): boolean => {
     if (!website.trim()) return true; // Optional field
-    const urlRegex = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
+    const urlRegex =
+      /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
     return urlRegex.test(website);
   };
 
@@ -248,7 +251,8 @@ export default function OrganizationModal({
             ...prev,
             phone: {
               error: true,
-              message: "Phone must start with optional + and contain 1-17 digits",
+              message:
+                "Phone must start with optional + and contain 1-17 digits",
             },
           }));
         } else {
@@ -265,7 +269,8 @@ export default function OrganizationModal({
             ...prev,
             country: {
               error: true,
-              message: "Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)",
+              message:
+                "Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)",
             },
           }));
         } else {
@@ -391,14 +396,17 @@ export default function OrganizationModal({
   // Run validation on all fields and return if form is valid
   const validateFields = (): boolean => {
     // Validate each field
-    const fieldsToValidate = Object.keys(formData) as (keyof FormValidationErrors)[];
+    const fieldsToValidate = Object.keys(
+      formData
+    ) as (keyof FormValidationErrors)[];
 
     fieldsToValidate.forEach((field) => {
       validateField(field, formData[field]);
     });
 
     // Check if form is valid based on current values
-    const nameValid = Boolean(formData.name.trim()) &&
+    const nameValid =
+      Boolean(formData.name.trim()) &&
       formData.name.trim().length >= 2 &&
       formData.name.trim().length <= 100;
 
@@ -410,14 +418,19 @@ export default function OrganizationModal({
     const countryValid = !formData.country || validateCountry(formData.country);
 
     // Additional validations for optional fields with length limits
-    const descriptionValid = !formData.description || formData.description.trim().length <= 500;
-    const address1Valid = !formData.address1 || formData.address1.trim().length <= 150;
-    const address2Valid = !formData.address2 || formData.address2.trim().length <= 150;
+    const descriptionValid =
+      !formData.description || formData.description.trim().length <= 500;
+    const address1Valid =
+      !formData.address1 || formData.address1.trim().length <= 150;
+    const address2Valid =
+      !formData.address2 || formData.address2.trim().length <= 150;
     const cityValid = !formData.city || formData.city.trim().length <= 50;
     const stateValid = !formData.state || formData.state.trim().length <= 50;
-    const postalCodeValid = !formData.postal_code || formData.postal_code.trim().length <= 50;
+    const postalCodeValid =
+      !formData.postal_code || formData.postal_code.trim().length <= 50;
 
-    return nameValid &&
+    return (
+      nameValid &&
       orgTypeValid &&
       websiteValid &&
       emailValid &&
@@ -428,7 +441,8 @@ export default function OrganizationModal({
       address2Valid &&
       cityValid &&
       stateValid &&
-      postalCodeValid;
+      postalCodeValid
+    );
   };
 
   // Handle input blur
@@ -438,12 +452,10 @@ export default function OrganizationModal({
   };
 
   // Handle input change
-  const handleChange = (
-    field: keyof OrgFormData,
-    value: string
-  ): void => {
+  const handleChange = (field: keyof OrgFormData, value: string): void => {
     // Transform country to uppercase if it's the country field
-    const transformedValue = field === "country" && value ? value.toUpperCase() : value;
+    const transformedValue =
+      field === "country" && value ? value.toUpperCase() : value;
 
     setFormData((prev) => ({ ...prev, [field]: transformedValue }));
 
@@ -482,7 +494,8 @@ export default function OrganizationModal({
   // Update form validity when form data changes
   useEffect(() => {
     // Check if form is valid based on current values
-    const nameValid = Boolean(formData.name.trim()) &&
+    const nameValid =
+      Boolean(formData.name.trim()) &&
       formData.name.trim().length >= 2 &&
       formData.name.trim().length <= 100;
 
@@ -494,14 +507,19 @@ export default function OrganizationModal({
     const countryValid = !formData.country || validateCountry(formData.country);
 
     // Additional validations for optional fields with length limits
-    const descriptionValid = !formData.description || formData.description.trim().length <= 500;
-    const address1Valid = !formData.address1 || formData.address1.trim().length <= 150;
-    const address2Valid = !formData.address2 || formData.address2.trim().length <= 150;
+    const descriptionValid =
+      !formData.description || formData.description.trim().length <= 500;
+    const address1Valid =
+      !formData.address1 || formData.address1.trim().length <= 150;
+    const address2Valid =
+      !formData.address2 || formData.address2.trim().length <= 150;
     const cityValid = !formData.city || formData.city.trim().length <= 50;
     const stateValid = !formData.state || formData.state.trim().length <= 50;
-    const postalCodeValid = !formData.postal_code || formData.postal_code.trim().length <= 50;
+    const postalCodeValid =
+      !formData.postal_code || formData.postal_code.trim().length <= 50;
 
-    const isValid = nameValid &&
+    const isValid =
+      nameValid &&
       orgTypeValid &&
       websiteValid &&
       emailValid &&
@@ -534,14 +552,14 @@ export default function OrganizationModal({
         country: organization.address?.country || "",
         org_type: organization.org_type || "",
         org_uq_id: organization.org_uq_id || "",
-        user_id: user?.id || ""
+        user_id: user?.id || "",
       };
       setFormData(orgData);
     } else if (isAddMode) {
       // Reset form for add mode
       setFormData({
         ...initialFormData,
-        user_id: user?.id || ""
+        user_id: user?.id || "",
       });
     }
 
@@ -552,7 +570,9 @@ export default function OrganizationModal({
     setIsFormValid(false);
   }, [organization, mode, user?.id, isEditMode, isAddMode]);
 
-  const onSubmit = async (e: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>) => {
+  const onSubmit = async (
+    e: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>
+  ) => {
     e.preventDefault();
 
     // Clear any existing messages
@@ -560,10 +580,13 @@ export default function OrganizationModal({
     setMessageType("");
 
     // Mark all fields as touched
-    const allTouched: FormTouchedFields = Object.keys(formData).reduce((acc, key) => ({
-      ...acc,
-      [key]: true
-    }), {} as FormTouchedFields);
+    const allTouched: FormTouchedFields = Object.keys(formData).reduce(
+      (acc, key) => ({
+        ...acc,
+        [key]: true,
+      }),
+      {} as FormTouchedFields
+    );
     setTouched(allTouched);
 
     // Validate all fields
@@ -593,12 +616,14 @@ export default function OrganizationModal({
         country: formData.country || "",
         org_type: formData.org_type,
         user_id: formData.user_id,
-        org_uq_id: formData.org_uq_id
+        org_uq_id: formData.org_uq_id,
       };
 
       await onSave(organizationFormData);
 
-      setMessage(`Organization ${isAddMode ? "created" : "updated"} successfully!`);
+      setMessage(
+        `Organization ${isAddMode ? "created" : "updated"} successfully!`
+      );
       setMessageType("success");
 
       // Clear success message after 3 seconds and close modal
@@ -607,9 +632,16 @@ export default function OrganizationModal({
         handleClose();
       }, 3000);
     } catch (error: any) {
-      console.error(`Error ${isAddMode ? "creating" : "saving"} organization:`, error);
+      console.error(
+        `Error ${isAddMode ? "creating" : "saving"} organization:`,
+        error
+      );
 
-      let errorMessage = error.message || `Failed to ${isAddMode ? "create" : "update"} organization. Please try again.`;
+      let errorMessage =
+        error.message ||
+        `Failed to ${
+          isAddMode ? "create" : "update"
+        } organization. Please try again.`;
 
       setMessage(errorMessage);
       setMessageType("error");
@@ -623,7 +655,7 @@ export default function OrganizationModal({
     if (isAddMode) {
       setFormData({
         ...initialFormData,
-        user_id: user?.id || ""
+        user_id: user?.id || "",
       });
     }
     setErrors(initialErrors);
@@ -640,7 +672,10 @@ export default function OrganizationModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden relative" style={{ zIndex: 51 }}>
+      <div
+        className="bg-white rounded-lg max-w-4xl w-full overflow-hidden relative"
+        style={{ zIndex: 51 }}
+      >
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
           <h2 className="text-xl font-semibold">{modalTitle}</h2>
@@ -660,7 +695,7 @@ export default function OrganizationModal({
             maxHeight: "calc(90vh - 140px)",
             // Ensure select dropdowns can escape this container
             position: "relative",
-            zIndex: 1
+            zIndex: 1,
           }}
         >
           {/* Display message */}
@@ -675,7 +710,9 @@ export default function OrganizationModal({
           <form onSubmit={onSubmit} className="space-y-6">
             {/* Organization Information */}
             <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">Organization Information</div>
+              <div className="text-lg font-semibold mb-6">
+                Organization Information
+              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="col-span-2">
@@ -712,8 +749,11 @@ export default function OrganizationModal({
                     Organization Type <span className="text-red-500">*</span>
                   </label>
                   <select
-                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${touched.org_type && errors.org_type.error ? "border-red-500" : "border-gray-300"
-                      }`}
+                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${
+                      touched.org_type && errors.org_type.error
+                        ? "border-red-500"
+                        : "border-gray-300"
+                    }`}
                     required
                     disabled={isAddMode ? loading : true}
                     value={formData.org_type}
@@ -721,14 +761,18 @@ export default function OrganizationModal({
                     onBlur={() => handleBlur("org_type")}
                   >
                     <option value="">Select Type</option>
-                    {ORGANIZATION_TYPES.filter(type => type.value !== "kitsa").map((type) => (
+                    {ORGANIZATION_TYPES.filter(
+                      (type) => type.value !== "kitsa"
+                    ).map((type) => (
                       <option key={type.value} value={type.value}>
                         {type.label}
                       </option>
                     ))}
                   </select>
                   {touched.org_type && errors.org_type.error && (
-                    <p className="mt-1 text-sm text-red-600">{errors.org_type.message}</p>
+                    <p className="mt-1 text-sm text-red-600">
+                      {errors.org_type.message}
+                    </p>
                   )}
                 </div>
 
@@ -768,10 +812,14 @@ export default function OrganizationModal({
                     placeholder="Brief description of the organization"
                     disabled={loading}
                     value={formData.description}
-                    onChange={(e) => handleChange("description", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("description", e.target.value)
+                    }
                     onBlur={() => handleBlur("description")}
                     error={touched.description && errors.description.error}
-                    helperText={touched.description ? errors.description.message : ""}
+                    helperText={
+                      touched.description ? errors.description.message : ""
+                    }
                   />
                 </div>
               </div>
@@ -779,7 +827,9 @@ export default function OrganizationModal({
 
             {/* Address Information */}
             <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">Address Information</div>
+              <div className="text-lg font-semibold mb-6">
+                Address Information
+              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="col-span-2">
@@ -848,7 +898,9 @@ export default function OrganizationModal({
                   onChange={(e) => handleChange("postal_code", e.target.value)}
                   onBlur={() => handleBlur("postal_code")}
                   error={touched.postal_code && errors.postal_code.error}
-                  helperText={touched.postal_code ? errors.postal_code.message : ""}
+                  helperText={
+                    touched.postal_code ? errors.postal_code.message : ""
+                  }
                 />
 
                 {/* ENHANCED: Country select with better positioning context */}
@@ -857,7 +909,9 @@ export default function OrganizationModal({
                     label="Country"
                     openDirection="top"
                     value={formData.country || ""}
-                    onChange={(selectedValue) => handleChange("country", selectedValue)}
+                    onChange={(selectedValue) =>
+                      handleChange("country", selectedValue)
+                    }
                     onBlur={() => handleBlur("country")}
                     error={touched.country && errors.country.error}
                     helperText={touched.country ? errors.country.message : ""}
@@ -883,12 +937,10 @@ export default function OrganizationModal({
             variant="secondary"
             size="large"
             onClick={onSubmit}
-            disabled={loading || (isEditMode && !hasFormChanges()) || !isFormValid}
-            endIcon={
-              loading ? (
-                <Spin size="small" color="white" />
-              ) : undefined
+            disabled={
+              loading || (isEditMode && !hasFormChanges()) || !isFormValid
             }
+            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
       </div>

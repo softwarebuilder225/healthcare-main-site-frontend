@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 import { PipelineDefinition } from "@/types/pipelines";
 
 // Delete Confirmation Modal Component

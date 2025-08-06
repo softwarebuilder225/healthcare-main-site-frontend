@@ -10,7 +10,7 @@ import useCustomLayers from "./MockupLayers";
 import initMap from "./InitMap";
 import dataLayers from "./MapLayerControl/dataLayers";
 import initBaseLayer from "./MapLayerControl/initBaseLayer";
-import { useAuth } from "@/components/Contexts/AuthContext";
+import { useAuth } from "@/components/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 
 const Mapbox = ({
@@ -93,13 +93,13 @@ const Mapbox = ({
         exists: false,
         loaded: false,
         hasFeatures: false,
-        visibleFeatures: 0
+        visibleFeatures: 0,
       };
     }
 
     const isLoaded = map.isSourceLoaded("base_layer");
     const renderedFeatures = map.queryRenderedFeatures({
-      layers: ["base_layer"]
+      layers: ["base_layer"],
     });
 
     return {
@@ -108,7 +108,7 @@ const Mapbox = ({
       hasFeatures: renderedFeatures.length > 0,
       visibleFeatures: renderedFeatures.length,
       source: source,
-      layer: layer
+      layer: layer,
     };
   };
 
@@ -176,8 +176,9 @@ const Mapbox = ({
 
       // Add query parameters to endpoint
       if (queryParams.length > 0) {
-        tileEndpoint = `${tileEndpoint}${tileEndpoint.includes("?") ? "&" : "?"
-          }${queryParams.join("&")}`;
+        tileEndpoint = `${tileEndpoint}${
+          tileEndpoint.includes("?") ? "&" : "?"
+        }${queryParams.join("&")}`;
       }
 
       // Only reload if different URL or forced refresh
@@ -196,8 +197,8 @@ const Mapbox = ({
       const message = searchQuery
         ? `Searching for "${searchQuery}"...`
         : loadingSource === "area"
-          ? "Searching this map area..."
-          : "Loading site data...";
+        ? "Searching this map area..."
+        : "Loading site data...";
 
       onLoadingStateChange(true, loadingType, message);
       mapStateRef.current.lastLoadTime = Date.now();
@@ -598,7 +599,7 @@ const Mapbox = ({
       />
 
       {/* Search this area button */}
-      {(showSearchAreaButton || loadingState.type === "area") ? (
+      {showSearchAreaButton || loadingState.type === "area" ? (
         <button
           onClick={loadingState.isLoading ? undefined : handleSearchArea}
           disabled={loadingState.isLoading}
@@ -626,9 +627,7 @@ const Mapbox = ({
             transition-all duration-400 ease-in-out opacity-100 scale-100"
             >
               <LoaderCircle className="animate-spin h-4 w-4 text-blue-500" />
-              <span className="text-sm font-medium">
-                Loading...
-              </span>
+              <span className="text-sm font-medium">Loading...</span>
             </div>
           ) : loadingState.message === "No Results found" ? (
             <div
@@ -641,8 +640,7 @@ const Mapbox = ({
               </span>
             </div>
           ) : (
-            <div>
-            </div>
+            <div></div>
           )}
         </>
       )}

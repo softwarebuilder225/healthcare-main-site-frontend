@@ -1,10 +1,10 @@
 "use client";
 
-import RequireAuth from "@/components/Contexts/RequireAuth";
-import CustomButton from "@/components/SharedComponent/CustomButton";
-import CustomInput from "@/components/SharedComponent/CustomInput";
-import { useAuth } from "@/components/Contexts/AuthContext";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import RequireAuth from "@/components/contexts/RequireAuth";
+import Button from "@/components/ui/Button";
+import TextField from "@/components/ui/TextField";
+import { useAuth } from "@/components/contexts/AuthContext";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 import {
   User,
   PersonalInfo,
@@ -19,6 +19,7 @@ import Select from "react-select";
 import countryList from "react-select-country-list";
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
+import Spin from "@/components/ui/Spin";
 
 // Initialize the countries library
 countries.registerLocale(en);
@@ -86,7 +87,9 @@ export default function AccountProfileContactPage() {
 
   // Message state
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   // Get country options using countryList
   const countryOptions = useMemo(() => countryList().getData(), []);
@@ -217,18 +220,20 @@ export default function AccountProfileContactPage() {
       } catch (error) {
         console.error("Error fetching user profile:", error);
 
-        let errorMessage = "Could not load profile information. Please try again later.";
+        let errorMessage =
+          "Could not load profile information. Please try again later.";
 
         if (error instanceof Error) {
-          if (error.message.toLowerCase().includes('network')) {
-            errorMessage = "Network error. Please check your connection and try again.";
+          if (error.message.toLowerCase().includes("network")) {
+            errorMessage =
+              "Network error. Please check your connection and try again.";
           } else if (error.message) {
             errorMessage = error.message;
           }
         }
 
         setMessage(errorMessage);
-        setMessageType('error');
+        setMessageType("error");
       } finally {
         setIsLoading(false);
       }
@@ -498,7 +503,7 @@ export default function AccountProfileContactPage() {
 
     if (!isValid) {
       setMessage("Please correct the errors in the form before submitting.");
-      setMessageType('error');
+      setMessageType("error");
       return;
     }
 
@@ -543,7 +548,7 @@ export default function AccountProfileContactPage() {
         }
 
         setMessage("Profile updated successfully!");
-        setMessageType('success');
+        setMessageType("success");
 
         // Clear success message after 3 seconds
         setTimeout(() => {
@@ -555,9 +560,10 @@ export default function AccountProfileContactPage() {
         let errorMessage = "Failed to update profile. Please try again.";
 
         if (error instanceof Error) {
-          if (error.message.toLowerCase().includes('network')) {
-            errorMessage = "Network error. Please check your connection and try again.";
-          } else if (error.message.toLowerCase().includes('validation')) {
+          if (error.message.toLowerCase().includes("network")) {
+            errorMessage =
+              "Network error. Please check your connection and try again.";
+          } else if (error.message.toLowerCase().includes("validation")) {
             errorMessage = "Please check your information and try again.";
           } else if (error.message) {
             errorMessage = error.message;
@@ -565,7 +571,7 @@ export default function AccountProfileContactPage() {
         }
 
         setMessage(errorMessage);
-        setMessageType('error');
+        setMessageType("error");
       } finally {
         setIsSaving(false);
       }
@@ -588,11 +594,11 @@ export default function AccountProfileContactPage() {
   }, []);
 
   // Function to handle phone number input - only allow digits and limit to 15 characters
-  const handlePhoneNumberChange = (value: string) => {
+  const handlePhoneNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     clearMessage(); // Clear any existing messages
 
     // Filter out non-numeric characters
-    const numericValue = value.replace(/\D/g, "");
+    const numericValue = e.target.value.replace(/\D/g, "");
 
     // Limit to 15 digits
     const limitedValue = numericValue.slice(0, 15);
@@ -641,11 +647,14 @@ export default function AccountProfileContactPage() {
             <h4 className="text-h4 font-semibold text-secondary-900">
               Profile & Contact
             </h4>
-            <CustomButton
-              name={isSaving ? "Saving..." : "Save Changes"}
+            <Button
+              title={isSaving ? "Saving..." : "Save Changes"}
+              variant="secondary"
               onClick={(e) => handleSaveChanges(e)}
-              color="white"
-              loading={isSaving}
+              disabled={isSaving}
+              endIcon={
+                isSaving ? <Spin size="small" color="white" /> : undefined
+              }
             />
           </div>
         </div>
@@ -653,10 +662,7 @@ export default function AccountProfileContactPage() {
         <div className="container mx-auto max-w-screen-lg px-4 pb-10">
           {/* Display message */}
           {message && messageType && (
-            <InlineMessage
-              type={messageType}
-              message={message}
-            />
+            <InlineMessage type={messageType} message={message} />
           )}
 
           <form onSubmit={handleSaveChanges}>
@@ -666,51 +672,52 @@ export default function AccountProfileContactPage() {
                 Personal Information
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <CustomInput
+                <TextField
                   label="Full Name"
-                  id="name"
+                  fullWidth
+                  required
+                  error={touched.name && errors.name.error}
+                  helperText={touched.name ? errors.name.message : ""}
                   placeholder="Enter your full name"
                   value={personalInfo.name}
-                  onChange={(value) => {
-                    clearMessage(); // Clear messages on input
+                  onChange={(e) => {
+                    clearMessage();
                     setPersonalInfo({
                       ...personalInfo,
-                      name: value,
+                      name: e.target.value,
                     });
                     if (touched.name) {
-                      validateField("name", value);
+                      validateField("name", e.target.value);
                     }
                   }}
                   onBlur={() => handleBlur("name", personalInfo.name)}
-                  error={touched.name && errors.name.error}
-                  helperText={touched.name ? errors.name.message : ""}
                 />
 
                 <div className="relative">
-                  <CustomInput
+                  <TextField
                     label="Date of Birth (optional)"
-                    id="date_of_birth"
+                    fullWidth
                     placeholder="MM/DD/YYYY"
                     value={personalInfo.date_of_birth}
-                    onChange={(value) => {
-                      clearMessage(); // Clear messages on input
+                    error={touched.date_of_birth && errors.date_of_birth.error}
+                    helperText={
+                      touched.date_of_birth ? errors.date_of_birth.message : ""
+                    }
+                    onChange={(e) => {
+                      clearMessage();
                       setPersonalInfo({
                         ...personalInfo,
-                        date_of_birth: value,
+                        date_of_birth: e.target.value,
                       });
                       if (touched.date_of_birth) {
-                        validateField("date_of_birth", value);
+                        validateField("date_of_birth", e.target.value);
                       }
                     }}
                     onBlur={() =>
                       handleBlur("date_of_birth", personalInfo.date_of_birth)
                     }
-                    error={touched.date_of_birth && errors.date_of_birth.error}
-                    helperText={
-                      touched.date_of_birth ? errors.date_of_birth.message : ""
-                    }
                   />
-                  <span className="absolute right-3 top-5 text-gray-400 pointer-events-none">
+                  <span className="absolute right-3 top-[32px] text-gray-400 pointer-events-none">
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       className="h-5 w-5"
@@ -728,39 +735,39 @@ export default function AccountProfileContactPage() {
                   </span>
                 </div>
 
-                <CustomInput
+                <TextField
                   label="Email"
-                  id="email"
+                  fullWidth
                   type="email"
+                  required
+                  error={touched.email && errors.email.error}
+                  helperText={touched.email ? errors.email.message : ""}
                   placeholder="Enter your email"
                   value={personalInfo.email}
-                  onChange={(value) => {
-                    clearMessage(); // Clear messages on input
+                  onChange={(e) => {
+                    clearMessage();
                     setPersonalInfo({
                       ...personalInfo,
-                      email: value,
+                      email: e.target.value,
                     });
                     if (touched.email) {
-                      validateField("email", value);
+                      validateField("email", e.target.value);
                     }
                   }}
                   onBlur={() => handleBlur("email", personalInfo.email)}
-                  error={touched.email && errors.email.error}
-                  helperText={touched.email ? errors.email.message : ""}
-                  required
                   disabled={true}
                 />
 
-                <CustomInput
+                <TextField
                   label="Company or Organization"
-                  id="company_name"
+                  fullWidth
                   placeholder="Enter your company name"
                   value={personalInfo.company_name}
-                  onChange={(value) => {
-                    clearMessage(); // Clear messages on input
+                  onChange={(e) => {
+                    clearMessage();
                     setPersonalInfo({
                       ...personalInfo,
-                      company_name: value,
+                      company_name: e.target.value,
                     });
                   }}
                   onBlur={() =>
@@ -770,7 +777,6 @@ export default function AccountProfileContactPage() {
                   helperText={
                     touched.company_name ? errors.company_name.message : ""
                   }
-                  required
                 />
               </div>
             </div>
@@ -782,49 +788,49 @@ export default function AccountProfileContactPage() {
               </h2>
               <div className="grid grid-cols-1 gap-4">
                 {/* Phone Number (full width on one line) - Updated to only accept numbers */}
-                <CustomInput
+                <TextField
                   label="Phone Number (optional)"
-                  id="phone_primary"
+                  fullWidth
+                  type="tel"
+                  maxLength={15}
+                  error={touched.phone_primary && errors.phone_primary.error}
+                  helperText={
+                    touched.phone_primary ? errors.phone_primary.message : ""
+                  }
                   placeholder="Enter your phone number"
                   value={contactInfo.phone_primary}
                   onChange={handlePhoneNumberChange}
                   onBlur={() =>
                     handleBlur("phone_primary", contactInfo.phone_primary)
                   }
-                  error={touched.phone_primary && errors.phone_primary.error}
-                  helperText={
-                    touched.phone_primary ? errors.phone_primary.message : ""
-                  }
-                  type="tel"
-                  maxLength={15}
                 />
 
                 {/* Address fields (on their own line) */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <CustomInput
+                  <TextField
                     label="Address Line 1"
-                    id="address_line1"
+                    fullWidth
                     placeholder="Enter Street name and number"
                     value={contactInfo.address_line1}
-                    onChange={(value) => {
-                      clearMessage(); // Clear messages on input
+                    onChange={(e) => {
+                      clearMessage();
                       setContactInfo({
                         ...contactInfo,
-                        address_line1: value,
+                        address_line1: e.target.value,
                       });
                     }}
                   />
 
-                  <CustomInput
+                  <TextField
                     label="Address Line 2 (optional)"
-                    id="address_line2"
+                    fullWidth
                     placeholder="Apt, Suite, Unit, etc. (optional)"
                     value={contactInfo.address_line2}
-                    onChange={(value) => {
-                      clearMessage(); // Clear messages on input
+                    onChange={(e) => {
+                      clearMessage();
                       setContactInfo({
                         ...contactInfo,
-                        address_line2: value,
+                        address_line2: e.target.value,
                       });
                     }}
                   />
@@ -832,50 +838,50 @@ export default function AccountProfileContactPage() {
 
                 {/* City and State fields (on first line of location) */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <CustomInput
+                  <TextField
                     label="City"
-                    id="city"
+                    fullWidth
                     placeholder="Enter your city"
                     value={contactInfo.city}
-                    onChange={(value) => {
-                      clearMessage(); // Clear messages on input
-                      setContactInfo({ ...contactInfo, city: value });
+                    onChange={(e) => {
+                      clearMessage();
+                      setContactInfo({ ...contactInfo, city: e.target.value });
                     }}
                   />
 
-                  <CustomInput
+                  <TextField
                     label="State"
-                    id="state"
+                    fullWidth
                     placeholder="Enter your state"
                     value={contactInfo.state}
-                    onChange={(value) => {
-                      clearMessage(); // Clear messages on input
+                    error={touched.state && errors.state.error}
+                    helperText={touched.state ? errors.state.message : ""}
+                    onChange={(e) => {
+                      clearMessage();
                       setContactInfo({
                         ...contactInfo,
-                        state: value,
+                        state: e.target.value,
                       });
                       if (touched.state) {
-                        validateField("state", value);
+                        validateField("state", e.target.value);
                       }
                     }}
                     onBlur={() => handleBlur("state", contactInfo.state)}
-                    error={touched.state && errors.state.error}
-                    helperText={touched.state ? errors.state.message : ""}
                   />
                 </div>
 
                 {/* ZIP Code and Country fields (on second line of location) */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <CustomInput
+                  <TextField
                     label="ZIP Code"
-                    id="postal_code"
+                    fullWidth
                     placeholder="Enter ZIP code"
                     value={contactInfo.postal_code}
-                    onChange={(value) => {
-                      clearMessage(); // Clear messages on input
+                    onChange={(e) => {
+                      clearMessage();
                       setContactInfo({
                         ...contactInfo,
-                        postal_code: value,
+                        postal_code: e.target.value,
                       });
                     }}
                   />
@@ -886,7 +892,7 @@ export default function AccountProfileContactPage() {
                       options={countryOptions}
                       value={contactInfo.country}
                       onChange={(selectedOption) => {
-                        clearMessage(); // Clear messages on input
+                        clearMessage();
                         setContactInfo({
                           ...contactInfo,
                           country: selectedOption as CountryOption,
@@ -922,8 +928,8 @@ export default function AccountProfileContactPage() {
                           backgroundColor: state.isSelected
                             ? "#EFF6FF"
                             : state.isFocused
-                              ? "#F9FAFB"
-                              : "white",
+                            ? "#F9FAFB"
+                            : "white",
                           color: state.isSelected ? "#1E40AF" : "#4B5563",
                           "&:active": {
                             backgroundColor: "#EFF6FF",

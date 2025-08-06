@@ -11,7 +11,7 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 
-import GeocoderSearchbox from "@/components/SharedComponent/GeocoderSearchbox";
+import GeocoderSearchbox from "@/components/ui/GeocoderSearchbox";
 import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
 
 // Initialize the countries library

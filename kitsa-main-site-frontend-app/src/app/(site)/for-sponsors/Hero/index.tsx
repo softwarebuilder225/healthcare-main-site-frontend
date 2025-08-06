@@ -1,6 +1,6 @@
 "use client";
 
-import CustomButton from "@/components/SharedComponent/CustomButton";
+import Button from "@/components/ui/Button";
 import { useRouter } from "next/navigation";
 
 const SponsorHero = () => {
@@ -30,7 +30,13 @@ const SponsorHero = () => {
           </p>
         </div>
         <div className="flex justify-center mb-14">
-          <CustomButton name="Get Started" onClick={() => { router.push("/contact"); }} />
+          <Button
+            title="Get Started"
+            variant="secondary"
+            onClick={() => {
+              router.push("/contact");
+            }}
+          />
         </div>
       </div>
     </section>

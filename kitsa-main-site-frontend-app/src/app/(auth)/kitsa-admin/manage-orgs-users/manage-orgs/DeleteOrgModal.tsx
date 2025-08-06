@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 
 // Delete Confirmation Modal Component for Organizations
 export const DeleteConfirmModal = ({
@@ -9,7 +9,7 @@ export const DeleteConfirmModal = ({
   onClose,
   onConfirm,
   organizationName,
-  loading
+  loading,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -18,7 +18,9 @@ export const DeleteConfirmModal = ({
   loading: boolean;
 }) => {
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   // Clear messages when modal opens/closes
   useEffect(() => {
@@ -57,13 +59,16 @@ export const DeleteConfirmModal = ({
       // Handle any immediate errors (though most will be handled by parent)
       console.error("Delete confirmation error:", error);
 
-      let errorMessage = "An error occurred while trying to delete the organization.";
+      let errorMessage =
+        "An error occurred while trying to delete the organization.";
 
       if (error instanceof Error) {
         if (error.message.toLowerCase().includes("network")) {
-          errorMessage = "Network error. Please check your connection and try again.";
+          errorMessage =
+            "Network error. Please check your connection and try again.";
         } else if (error.message.toLowerCase().includes("permission")) {
-          errorMessage = "You don't have permission to delete this organization.";
+          errorMessage =
+            "You don't have permission to delete this organization.";
         } else if (error.message) {
           errorMessage = error.message;
         }
@@ -104,23 +109,31 @@ export const DeleteConfirmModal = ({
         <div className="p-6">
           {/* Display message if any */}
           {message && messageType && (
-            <InlineMessage
-              type={messageType}
-              message={message}
-            />
+            <InlineMessage type={messageType} message={message} />
           )}
 
           <div className="text-center">
             <h3 className="text-lg font-medium text-gray-900 mb-2">
               Are you sure you want to delete this organization?
             </h3>
-            <p id="delete-modal-description" className="text-sm text-gray-500 mb-4">
-              You are about to delete <span className="font-semibold text-red-600">"{organizationName}"</span>.
-              This action cannot be undone and will permanently remove the organization and all associated data from the system.
+            <p
+              id="delete-modal-description"
+              className="text-sm text-gray-500 mb-4"
+            >
+              You are about to delete{" "}
+              <span className="font-semibold text-red-600">
+                "{organizationName}"
+              </span>
+              . This action cannot be undone and will permanently remove the
+              organization and all associated data from the system.
             </p>
-            <div className="bg-yellow-50 border border-yellow-200 rounded-md p-3 mb-4" role="alert">
+            <div
+              className="bg-yellow-50 border border-yellow-200 rounded-md p-3 mb-4"
+              role="alert"
+            >
               <p className="text-xs text-yellow-800">
-                <strong>Warning:</strong> This will also affect all users associated with this organization.
+                <strong>Warning:</strong> This will also affect all users
+                associated with this organization.
               </p>
             </div>
           </div>
@@ -143,8 +156,9 @@ export const DeleteConfirmModal = ({
             onClick={handleConfirm}
             disabled={loading}
             aria-label={`Delete organization ${organizationName}`}
-            className={`bg-red-600 hover:bg-red-700 text-white transition-colors ${loading ? "opacity-50 cursor-not-allowed" : ""
-              }`}
+            className={`bg-red-600 hover:bg-red-700 text-white transition-colors ${
+              loading ? "opacity-50 cursor-not-allowed" : ""
+            }`}
           />
         </div>
       </div>

@@ -47,6 +47,7 @@ const GetSavedSitesSchema = Yup.object().shape({
 
 export const getSavedSites = async (data: GetSavedSitesData = {}) => {
   try {
+    console.log(data);
     await GetSavedSitesSchema.validate(data);
 
     // Build query parameters - only include defined values

@@ -1,6 +1,6 @@
 "use client";
 
-import CustomButton from "@/components/SharedComponent/CustomButton";
+import Button from "@/components/ui/Button";
 
 const PreScreeningMain = () => {
   return (
@@ -28,7 +28,7 @@ const PreScreeningMain = () => {
             workload.
           </p>
           <div className="flex justify-center mt-6">
-            <CustomButton name="Get Started" onClick={() => {}} />
+            <Button title="Get Started" variant="secondary" />
           </div>
         </div>
       </div>

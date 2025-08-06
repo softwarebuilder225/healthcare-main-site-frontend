@@ -4,7 +4,7 @@ import React, { FC } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import Logo from "../Header/Logo";
+import Logo from "../header/logo";
 import { Icon } from "@iconify/react";
 
 const Footer: FC = () => {

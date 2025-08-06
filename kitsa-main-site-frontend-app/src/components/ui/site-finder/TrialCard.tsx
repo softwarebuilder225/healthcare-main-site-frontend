@@ -1,5 +1,4 @@
-import CustomBox from "@/components/SharedComponent/CustomBox";
-import ChipItems from "@/components/SharedComponent/ChipItems";
+import ChipItems from "@/components/ui/ChipItems";
 
 const TrialCard: React.FC<{
   trial: any;

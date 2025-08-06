@@ -4,7 +4,6 @@ import { useEffect, ReactNode, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useAuth } from "./AuthContext";
-import PageLoader from "../Common/PageLoader";
 
 interface RequireAuthProps {
   children: ReactNode;
@@ -28,7 +27,7 @@ const RequireAuth = ({ children }: RequireAuthProps) => {
 
     if (!isUserAuthenticated) {
       // Store the current path for redirect after login
-      const currentPath = pathname || '/';
+      const currentPath = pathname || "/";
       const encodedRedirect = encodeURIComponent(currentPath);
 
       // Open the sign-in modal
@@ -43,7 +42,11 @@ const RequireAuth = ({ children }: RequireAuthProps) => {
 
   // Show loader while checking authentication
   if (loading || status === "loading" || isChecking) {
-    return <PageLoader />;
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      </div>
+    );
   }
 
   // Only render children if authenticated

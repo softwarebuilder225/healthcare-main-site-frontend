@@ -29,8 +29,7 @@ const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   // Base styles for all buttons
-  const baseStyles =
-    "font-medium border border-solid rounded-[26px] cursor-pointer";
+  const baseStyles = "border border-solid rounded-[26px] cursor-pointer";
 
   // Size styles
   const sizeClasses = {
@@ -49,7 +48,8 @@ const Button: React.FC<ButtonProps> = ({
   // Variant styles (colors)
   const variantClasses = {
     primary: "border-[#007BFF] text-[#007BFF] bg-white hover:bg-[#007BFF14]",
-    secondary: "text-white bg-[#007BFF] hover:bg-[#1677ff]",
+    secondary:
+      "text-white bg-[#007BFF] hover:bg-[#1677ff] shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)]",
     tertiary: "border-[#DDDDDD] text-[#757575] bg-white hover:bg-[#75757514]",
     quaternary: "border-[#757575] text-[#757575] bg-white hover:bg-[#75757514]",
   };

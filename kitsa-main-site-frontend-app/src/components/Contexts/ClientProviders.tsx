@@ -2,7 +2,7 @@
 
 import { SessionProvider } from "next-auth/react";
 import { ThemeProvider } from "next-themes";
-import { AuthProvider } from "@/components/Contexts/AuthContext";
+import { AuthProvider } from "@/components/contexts/AuthContext";
 
 export default function ClientProviders({
   children,

@@ -1,10 +1,13 @@
 import React, { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import Loader from "@/components/Common/Loader";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import Loader from "@/components/ui/Loader";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 
 interface SocialSignInProps {
-  onMessage?: (message: string, type: 'success' | 'error' | 'info' | '') => void;
+  onMessage?: (
+    message: string,
+    type: "success" | "error" | "info" | ""
+  ) => void;
 }
 
 const SocialSignIn: React.FC<SocialSignInProps> = ({ onMessage }) => {
@@ -12,14 +15,21 @@ const SocialSignIn: React.FC<SocialSignInProps> = ({ onMessage }) => {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   // Get the redirect path from the URL if it exists
-  const redirectPath = searchParams?.get("redirect") || (typeof window !== "undefined" ? window.location.pathname : "/");
+  const redirectPath =
+    searchParams?.get("redirect") ||
+    (typeof window !== "undefined" ? window.location.pathname : "/");
 
   const NEXTAUTH_URL = process.env.NEXT_PUBLIC_NEXTAUTH_URL;
 
-  const handleMessage = (msg: string, type: 'success' | 'error' | 'info' | '') => {
+  const handleMessage = (
+    msg: string,
+    type: "success" | "error" | "info" | ""
+  ) => {
     if (onMessage) {
       onMessage(msg, type);
     } else {
@@ -51,7 +61,9 @@ const SocialSignIn: React.FC<SocialSignInProps> = ({ onMessage }) => {
 
     try {
       // Properly construct the redirect URI
-      const baseUrl = NEXTAUTH_URL || (typeof window !== "undefined" ? window.location.origin : "");
+      const baseUrl =
+        NEXTAUTH_URL ||
+        (typeof window !== "undefined" ? window.location.origin : "");
       const redirectUri = new URL(
         `auth/oauth/${provider}/callback`,
         baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`
@@ -83,7 +95,12 @@ const SocialSignIn: React.FC<SocialSignInProps> = ({ onMessage }) => {
 
       // Assuming the API returns a URL to redirect to
       if (response.ok && data.data?.authorization_url) {
-        handleMessage(`Redirecting to ${provider.charAt(0).toUpperCase() + provider.slice(1)}...`, 'info');
+        handleMessage(
+          `Redirecting to ${
+            provider.charAt(0).toUpperCase() + provider.slice(1)
+          }...`,
+          "info"
+        );
 
         // Add a timestamp to prevent browser caching
         const authUrl = new URL(data.data.authorization_url);
@@ -96,26 +113,34 @@ const SocialSignIn: React.FC<SocialSignInProps> = ({ onMessage }) => {
           }
         }, 1000);
       } else {
-        const errorMessage = data.message || `Failed to initiate ${provider.charAt(0).toUpperCase() + provider.slice(1)} sign-in. Please try again.`;
-        handleMessage(errorMessage, 'error');
+        const errorMessage =
+          data.message ||
+          `Failed to initiate ${
+            provider.charAt(0).toUpperCase() + provider.slice(1)
+          } sign-in. Please try again.`;
+        handleMessage(errorMessage, "error");
         setIsAuthenticating(false);
       }
     } catch (error) {
       console.error(`Authentication error with ${provider}:`, error);
 
-      let errorMessage = `An error occurred during ${provider.charAt(0).toUpperCase() + provider.slice(1)} sign-in. Please try again.`;
+      let errorMessage = `An error occurred during ${
+        provider.charAt(0).toUpperCase() + provider.slice(1)
+      } sign-in. Please try again.`;
 
       if (error instanceof Error) {
-        if (error.message.toLowerCase().includes('network')) {
-          errorMessage = "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes('blocked')) {
-          errorMessage = "Pop-up blocked. Please allow pop-ups for this site and try again.";
+        if (error.message.toLowerCase().includes("network")) {
+          errorMessage =
+            "Network error. Please check your connection and try again.";
+        } else if (error.message.toLowerCase().includes("blocked")) {
+          errorMessage =
+            "Pop-up blocked. Please allow pop-ups for this site and try again.";
         } else if (error.message) {
           errorMessage = error.message;
         }
       }
 
-      handleMessage(errorMessage, 'error');
+      handleMessage(errorMessage, "error");
       setIsAuthenticating(false);
     } finally {
       setLoading(false);
@@ -137,8 +162,9 @@ const SocialSignIn: React.FC<SocialSignInProps> = ({ onMessage }) => {
         <button
           onClick={() => handleSocialSignIn("google")}
           disabled={isAuthenticating || loading}
-          className={`flex w-full items-center justify-center gap-2.5 rounded-lg p-3.5 bg-primary hover:bg-primary/40 text-white transition-all duration-200 ${(isAuthenticating || loading) ? "opacity-70 cursor-not-allowed" : ""
-            }`}
+          className={`flex w-full items-center justify-center gap-2.5 rounded-lg p-3.5 bg-primary hover:bg-primary/40 text-white transition-all duration-200 ${
+            isAuthenticating || loading ? "opacity-70 cursor-not-allowed" : ""
+          }`}
         >
           {loading ? (
             <Loader />

@@ -439,7 +439,10 @@ const TrialEligibilityPage = () => {
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <MainCard className="relative w-full p-[20px] flex-1" border={true}>
+      <MainCard
+        className="relative w-full p-[20px] flex-1 overflow-x-auto"
+        border={true}
+      >
         <Breadcrumbs
           heading={`Trial Eligibility (${trialId}) / Version ID: ${versionId}`}
           links={breadcrumbLinks}

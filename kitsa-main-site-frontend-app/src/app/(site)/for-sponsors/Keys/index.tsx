@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { useRouter } from "next/navigation";
-import CustomButton from "@/components/SharedComponent/CustomButton";
+import Button from "@/components/ui/Button";
 
 const Keys = () => {
   // Key Features Data
@@ -120,8 +120,9 @@ const Keys = () => {
               <div className="flex-grow"></div>
 
               <div className="flex justify-start mt-6">
-                <CustomButton
-                  name="Contact Us"
+                <Button
+                  title="Contact Us"
+                  variant="secondary"
                   onClick={() => {
                     router.push("/contact");
                   }}

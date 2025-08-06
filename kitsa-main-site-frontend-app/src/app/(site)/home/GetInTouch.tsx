@@ -3,15 +3,16 @@
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import CustomButton from "@/components/SharedComponent/CustomButton";
-import TextField from "@/components/SharedComponent/CustomTextField";
-import Select from "@/components/SharedComponent/CustomSelect";
+import TextField from "@/components/ui/TextField";
+import Select from "@/components/ui/Select";
 import { submitContactForm } from "@/app/api/contact";
 import {
   GetinTouchFormData,
   FormValidationErrors,
   FormTouchedFields,
 } from "@/types/contact";
+import Button from "@/components/ui/Button";
+import Spin from "@/components/ui/Spin";
 
 const GetInTouch = () => {
   const router = useRouter();
@@ -250,7 +251,7 @@ const GetInTouch = () => {
       // Success case
       setMessage(
         response.message ||
-        "Thank you for your message! We'll get back to you soon."
+          "Thank you for your message! We'll get back to you soon."
       );
       setMessageType("success");
 
@@ -525,15 +526,20 @@ const GetInTouch = () => {
                 helperText={touched.message ? errors.message.message : ""}
                 required
                 rows={4}
+                maxLength={500}
+                showCounter={true}
               />
 
               {/* Submit Button */}
               <div className="mt-4 flex justify-start sm:justify-start md:justify-start lg:justify-start">
-                <CustomButton
-                  name="Send"
-                  onClick={() => { }} // The button will use type="submit" so we don't need onClick handler
-                  loading={loading}
+                <Button
+                  title="Send"
+                  variant="secondary"
                   type="submit"
+                  disabled={loading}
+                  endIcon={
+                    loading ? <Spin size="small" color="white" /> : undefined
+                  }
                 />
               </div>
             </div>

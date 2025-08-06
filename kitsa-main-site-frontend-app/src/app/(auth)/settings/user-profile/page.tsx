@@ -17,13 +17,13 @@ import countryList from "react-select-country-list";
 import countries from "i18n-iso-countries";
 import en from "i18n-iso-countries/langs/en.json";
 
-import { useAuth } from "@/components/Contexts/AuthContext";
+import { useAuth } from "@/components/contexts/AuthContext";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import MainCard from "@/components/ui/MainCard";
 import Spin from "@/components/ui/Spin";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
-import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
+import { InlineMessage } from "@/components/ui/InlineMessage";
+import { CountrySelect } from "@/components/ui/CountrySelect";
 import { getUserProfile, updateUserProfile } from "@/app/api/user/profile";
 import { changePassword, setPassword } from "@/app/api/user/password";
 import { PersonalInfoFormData } from "@/types/user";

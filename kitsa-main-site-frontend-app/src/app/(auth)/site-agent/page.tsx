@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useAuth } from "@/components/Contexts/AuthContext";
+import { useAuth } from "@/components/contexts/AuthContext";
 import { useState, useRef, useEffect } from "react";
 import { TypeAnimation } from "react-type-animation";
 import {

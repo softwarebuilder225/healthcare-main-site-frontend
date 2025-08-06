@@ -834,7 +834,7 @@ export default function TrialFinderDashboardPage() {
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-scroll md:overflow-hidden"
+        className="relative w-full p-[20px] flex-1 overflow-x-auto"
         border={true}
       >
         <Breadcrumbs links={breadcrumbLinks} />

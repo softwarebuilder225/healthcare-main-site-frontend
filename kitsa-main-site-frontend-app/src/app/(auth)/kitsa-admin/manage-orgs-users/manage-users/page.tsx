@@ -13,8 +13,8 @@ import {
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
-import { useAuth } from "@/components/Contexts/AuthContext";
+import { InlineMessage } from "@/components/ui/InlineMessage";
+import { useAuth } from "@/components/contexts/AuthContext";
 import AddUserModal from "./AddUserModal";
 import EditUserModal from "./EditUserModal";
 import { DeleteConfirmModal } from "./DeleteUserModal";

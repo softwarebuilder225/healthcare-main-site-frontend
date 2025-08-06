@@ -18,14 +18,14 @@ interface BaseTextFieldProps {
 
 interface InputTextFieldProps
   extends BaseTextFieldProps,
-  Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange'> {
+    Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange"> {
   multiple?: false;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 interface TextareaTextFieldProps
   extends BaseTextFieldProps,
-  Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'onChange'> {
+    Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange"> {
   multiple: true;
   onChange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
 }
@@ -57,17 +57,22 @@ const TextField = forwardRef<
     ref
   ) => {
     // Create internal ref to access the actual input/textarea element
-    const internalRef = React.useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+    const internalRef = React.useRef<
+      HTMLInputElement | HTMLTextAreaElement | null
+    >(null);
 
     // Combine external ref with internal ref
-    const combinedRef = React.useCallback((node: HTMLInputElement | HTMLTextAreaElement | null) => {
-      internalRef.current = node;
-      if (typeof ref === 'function') {
-        ref(node);
-      } else if (ref) {
-        ref.current = node;
-      }
-    }, [ref]);
+    const combinedRef = React.useCallback(
+      (node: HTMLInputElement | HTMLTextAreaElement | null) => {
+        internalRef.current = node;
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [ref]
+    );
 
     // Track current text length
     const [currentLength, setCurrentLength] = useState(() => {
@@ -104,7 +109,9 @@ const TextField = forwardRef<
     });
 
     // Handle input changes
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const handleChange = (
+      e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    ) => {
       const newLength = e.target.value.length;
       setCurrentLength(newLength);
 
@@ -132,9 +139,10 @@ const TextField = forwardRef<
     };
 
     // Base input styles - adjusted padding for counter
-    const baseStyles = maxLength && showCounter
-      ? "block w-full px-3 py-2 pr-16 text-sm shadow-sm placeholder-gray-400 placeholder:text-sm focus:outline-none"
-      : "block w-full px-3 py-2 text-sm shadow-sm placeholder-gray-400 placeholder:text-sm focus:outline-none";
+    const baseStyles =
+      maxLength && showCounter
+        ? "block w-full px-3 py-2 pr-16 text-sm shadow-sm placeholder-gray-400 placeholder:text-sm focus:outline-none"
+        : "block w-full px-3 py-2 text-sm shadow-sm placeholder-gray-400 placeholder:text-sm focus:outline-none";
 
     // Error styles
     const errorStyles = error
@@ -165,7 +173,7 @@ const TextField = forwardRef<
     return (
       <div className={`${fullWidth ? "w-full" : ""}`}>
         {label && (
-          <div className="flex mb-1">
+          <div className="flex items-center mb-1 h-6">
             <label className="block text-sm text-link-100">{label}</label>
             {required && (
               <span className="text-red-600 ml-1" aria-label="required">
@@ -198,15 +206,18 @@ const TextField = forwardRef<
             />
           )}
           {maxLength && showCounter && (
-            <div className={`absolute right-3 top-1/2 transform -translate-y-1/2 text-xs ${getCounterColor()} pointer-events-none`}>
+            <div
+              className={`absolute right-3 top-1/2 transform -translate-y-1/2 text-xs ${getCounterColor()} pointer-events-none`}
+            >
               {currentLength}/{maxLength}
             </div>
           )}
         </div>
         {helperText && (
           <p
-            className={`mt-1 text-sm ${error ? "text-red-600" : "text-gray-500"
-              }`}
+            className={`mt-1 text-sm ${
+              error ? "text-red-600" : "text-gray-500"
+            }`}
           >
             {helperText}
           </p>

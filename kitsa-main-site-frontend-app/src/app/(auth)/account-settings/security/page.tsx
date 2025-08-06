@@ -1,13 +1,14 @@
 "use client";
 
-import RequireAuth from "@/components/Contexts/RequireAuth";
-import CustomButton from "@/components/SharedComponent/CustomButton";
-import CustomInput from "@/components/SharedComponent/CustomInput";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import RequireAuth from "@/components/contexts/RequireAuth";
+import Button from "@/components/ui/Button";
+import TextField from "@/components/ui/TextField";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 import { changePassword } from "@/app/api/user/password";
 import Link from "next/link";
 import { useState } from "react";
-import { useAuth } from "@/components/Contexts/AuthContext";
+import { useAuth } from "@/components/contexts/AuthContext";
+import Spin from "@/components/ui/Spin";
 
 export default function AccountSecurityPage() {
   const { token } = useAuth();
@@ -29,7 +30,9 @@ export default function AccountSecurityPage() {
 
   // Message state
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   // Clear messages when user interacts with form
   const clearMessage = () => {
@@ -96,26 +99,26 @@ export default function AccountSecurityPage() {
     // Validate required fields
     if (!passwordForm.currentPassword) {
       setMessage("Current password is required.");
-      setMessageType('error');
+      setMessageType("error");
       return;
     }
 
     if (!passwordForm.newPassword) {
       setMessage("New password is required.");
-      setMessageType('error');
+      setMessageType("error");
       return;
     }
 
     if (!passwordForm.confirmPassword) {
       setMessage("Please confirm your new password.");
-      setMessageType('error');
+      setMessageType("error");
       return;
     }
 
     // Validate new password strength
     if (!validatePassword(passwordForm.newPassword)) {
       setMessage(getPasswordErrorMessage());
-      setMessageType('error');
+      setMessageType("error");
       return;
     }
 
@@ -126,14 +129,14 @@ export default function AccountSecurityPage() {
         confirmPassword: true,
       });
       setMessage("New passwords do not match. Please try again.");
-      setMessageType('error');
+      setMessageType("error");
       return;
     }
 
     // Check if new password is same as current password
     if (passwordForm.currentPassword === passwordForm.newPassword) {
       setMessage("New password must be different from your current password.");
-      setMessageType('error');
+      setMessageType("error");
       return;
     }
 
@@ -142,7 +145,7 @@ export default function AccountSecurityPage() {
 
       if (!token) {
         setMessage("Authentication token not found. Please sign in again.");
-        setMessageType('error');
+        setMessageType("error");
         return;
       }
 
@@ -164,7 +167,7 @@ export default function AccountSecurityPage() {
       });
 
       setMessage(response?.message || "Password changed successfully!");
-      setMessageType('success');
+      setMessageType("success");
 
       // Clear success message after 3 seconds
       setTimeout(() => {
@@ -178,13 +181,18 @@ export default function AccountSecurityPage() {
       let errorMessage = "Failed to change password. Please try again.";
 
       if (error instanceof Error) {
-        if (error.message.toLowerCase().includes('current password')) {
+        if (error.message.toLowerCase().includes("current password")) {
           errorMessage = "Current password is incorrect. Please try again.";
-        } else if (error.message.toLowerCase().includes('invalid')) {
-          errorMessage = "Invalid password format. Please check your password requirements.";
-        } else if (error.message.toLowerCase().includes('network')) {
-          errorMessage = "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes('token') || error.message.toLowerCase().includes('unauthorized')) {
+        } else if (error.message.toLowerCase().includes("invalid")) {
+          errorMessage =
+            "Invalid password format. Please check your password requirements.";
+        } else if (error.message.toLowerCase().includes("network")) {
+          errorMessage =
+            "Network error. Please check your connection and try again.";
+        } else if (
+          error.message.toLowerCase().includes("token") ||
+          error.message.toLowerCase().includes("unauthorized")
+        ) {
           errorMessage = "Session expired. Please sign in again.";
         } else if (error.message) {
           errorMessage = error.message;
@@ -192,7 +200,7 @@ export default function AccountSecurityPage() {
       }
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
       return false;
     } finally {
       setIsLoading(false);
@@ -226,10 +234,7 @@ export default function AccountSecurityPage() {
         <div className="container mx-auto max-w-screen-lg px-6 pb-10">
           {/* Display message */}
           {message && messageType && (
-            <InlineMessage
-              type={messageType}
-              message={message}
-            />
+            <InlineMessage type={messageType} message={message} />
           )}
 
           {/* Password Change Card */}
@@ -239,58 +244,64 @@ export default function AccountSecurityPage() {
             </h2>
             <form onSubmit={handleSaveChanges}>
               <div className="mb-4">
-                <CustomInput
+                <TextField
                   label="Current Password"
-                  id="currentPassword"
+                  fullWidth
                   type="password"
+                  required
                   placeholder="Enter your current password"
                   value={passwordForm.currentPassword}
-                  onChange={(value) =>
-                    handleInputChange("currentPassword", value)
+                  onChange={(e) =>
+                    handleInputChange("currentPassword", e.target.value)
                   }
-                  required
                 />
               </div>
 
               <div className="mb-4">
-                <CustomInput
+                <TextField
                   label="New Password"
-                  id="newPassword"
+                  fullWidth
                   type="password"
+                  required
                   placeholder="Enter your new password"
                   value={passwordForm.newPassword}
-                  onChange={(value) => handleInputChange("newPassword", value)}
-                  required
+                  onChange={(e) =>
+                    handleInputChange("newPassword", e.target.value)
+                  }
                 />
                 <p className="text-gray-500 text-xs mt-1">
-                  Password must be 8+ characters with uppercase, lowercase, and number
+                  Password must be 8+ characters with uppercase, lowercase, and
+                  number
                 </p>
               </div>
 
               <div className="mb-6">
-                <CustomInput
+                <TextField
                   label="Confirm New Password"
-                  id="confirmPassword"
+                  fullWidth
                   type="password"
+                  required
                   placeholder="Confirm your new password"
                   value={passwordForm.confirmPassword}
-                  onChange={(value) =>
-                    handleInputChange("confirmPassword", value)
+                  onChange={(e) =>
+                    handleInputChange("confirmPassword", e.target.value)
                   }
                   error={errors.confirmPassword}
                   helperText={
                     errors.confirmPassword ? "Passwords do not match" : ""
                   }
-                  required
                 />
               </div>
 
               <div className="flex justify-end">
-                <CustomButton
-                  name="Save Changes"
+                <Button
+                  title="Save Changes"
+                  variant="secondary"
                   type="submit"
-                  onClick={() => { }}
-                  loading={isLoading}
+                  disabled={isLoading}
+                  endIcon={
+                    isLoading ? <Spin size="small" color="white" /> : undefined
+                  }
                 />
               </div>
             </form>

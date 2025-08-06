@@ -1,6 +1,6 @@
 "use client";
-import RequireAuth from "@/components/Contexts/RequireAuth";
-import CustomButton from "@/components/SharedComponent/CustomButton";
+import RequireAuth from "@/components/contexts/RequireAuth";
+import Button from "@/components/ui/Button";
 import Link from "next/link";
 import { useState, FormEvent } from "react";
 
@@ -264,10 +264,10 @@ export default function AccountPreferencesPage() {
                 </div>
 
                 <div className="flex justify-end">
-                  <CustomButton
-                    name="Save Preferences"
+                  <Button
+                    title="Save Preferences"
+                    variant="secondary"
                     type="submit"
-                    onClick={() => {}}
                   />
                 </div>
               </form>
@@ -339,10 +339,10 @@ export default function AccountPreferencesPage() {
                 </div>
 
                 <div className="flex justify-end">
-                  <CustomButton
-                    name="Save Privacy Settings"
+                  <Button
+                    title="Save Privacy Settings"
+                    variant="secondary"
                     type="submit"
-                    onClick={() => {}}
                   />
                 </div>
               </form>

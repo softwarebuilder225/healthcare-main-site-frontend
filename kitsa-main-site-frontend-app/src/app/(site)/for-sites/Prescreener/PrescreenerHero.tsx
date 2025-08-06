@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 
-import CustomButton from "@/components/SharedComponent/CustomButton";
+import Button from "@/components/ui/Button";
 
 const PrescreenerHero: React.FC = () => {
   return (
@@ -31,11 +31,12 @@ const PrescreenerHero: React.FC = () => {
               eligible clinical trial participants from Day One.
             </p>
             <div className="flex justify-start mt-8">
-              <CustomButton
-                name="Schedule a Demo"
+              <Button
+                title="Schedule a Demo"
                 onClick={() =>
                   window.open("https://meet.kitsa.com/prescreen-demo", "_blank")
                 }
+                variant="secondary"
               />
             </div>
           </div>
@@ -62,11 +63,12 @@ const PrescreenerHero: React.FC = () => {
               eligible clinical trial participants from Day One.
             </p>
             <div className="flex justify-center mt-6">
-              <CustomButton
-                name="Schedule a Demo"
+              <Button
+                title="Schedule a Demo"
                 onClick={() =>
                   window.open("https://meet.kitsa.com/prescreen-demo", "_blank")
                 }
+                variant="secondary"
               />
             </div>
           </div>
