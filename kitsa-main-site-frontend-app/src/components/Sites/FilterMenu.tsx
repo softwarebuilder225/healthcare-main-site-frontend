@@ -115,7 +115,7 @@ const LayerButton = ({
   >
     <div className="flex items-start gap-2 w-full">
       <Icon
-        icon="material-symbols:radio-button-checked-outline"
+        icon={isSelected ? "material-symbols:radio-button-checked-outline" : "akar-icons:radio"}
         color={isSelected ? "#1677ff" : "#3E3E3E"}
         width="16"
         height="16"
@@ -541,7 +541,7 @@ const FilterMenu = ({
   ]);
 
   return (
-    <div id="site-filter-menu" className="relative w-full h-[72px]">
+    <div id="site-filter-menu" className={`relative w-full h-[72px] ${isMapView && "px-10" }`}>
       <div className="w-full pl-2 pr-4 h-full">
         <div className="flex justify-between items-center h-full">
           {/* Left side - Filters and Map Layers */}
@@ -683,7 +683,7 @@ const FilterMenu = ({
 
         {/* Map Layers Dropdown */}
         {isMapView && (
-          <div className="w-full mt-4 flex items-center justify-between pl-2 pr-4">
+          <div className="w-full mt-4 flex items-center justify-between pl-10 pr-10">
             <div ref={dataLayersDropdownRef} className="relative">
               <button
                 onClick={toggleDataLayers}
