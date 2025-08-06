@@ -650,10 +650,13 @@ export default function Table<T extends object>({
   };
 
   const isAllSelected =
+    searchedAndSortedData &&
     searchedAndSortedData.length > 0 &&
     searchedAndSortedData.every((_, idx) => selectedRows[idx]);
   const isIndeterminate =
-    !isAllSelected && searchedAndSortedData.some((_, idx) => selectedRows[idx]);
+    !isAllSelected &&
+    searchedAndSortedData &&
+    searchedAndSortedData.some((_, idx) => selectedRows[idx]);
 
   // Set indeterminate state on select all checkbox
   useEffect(() => {
