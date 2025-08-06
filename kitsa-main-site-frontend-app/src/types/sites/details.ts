@@ -141,3 +141,10 @@ interface ClinicalTrial {
   }>;
   facility_contacts?: SiteContact[];
 }
+
+export interface ManagedSitedDetailModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  facilityId?: string | number;
+  facilityName?: string;
+}
