@@ -1,18 +1,16 @@
 import React from "react";
 import { X } from "lucide-react";
 import Button from "@/components/ui/Button";
-import { FilterField } from "@/types";
+import { FilterState } from "@/types/sites/site-finder";
 
 type LeftDrawerProps = {
   loading: boolean;
   open: boolean;
   setOpen: (open: boolean) => void;
-  filters: FilterField[];
-  onChange: (filters: FilterField[]) => void;
+  filterState: FilterState;
+  updateFilterState: (updates: Partial<FilterState>) => void;
   onApply: () => void;
   onReset: () => void;
-  locationType: string;
-  setLocationType: (locationType: string) => void;
   setShowSiteRegisterModal: (open: boolean) => void;
 };
 
@@ -20,14 +18,19 @@ export function LeftDrawer({
   loading,
   open,
   setOpen,
-  filters,
-  onChange,
+  filterState,
+  updateFilterState,
   onApply,
   onReset,
-  locationType,
-  setLocationType,
   setShowSiteRegisterModal,
 }: LeftDrawerProps) {
+  const handleLocationTypeChange = (locationType: "state" | "city" | "zip") => {
+    updateFilterState({
+      locationType,
+      locationValue: "" // Reset location value when type changes
+    });
+  };
+
   return (
     open && (
       <aside
@@ -61,60 +64,115 @@ export function LeftDrawer({
         </div>
 
         <div className={`bg-white p-6 w-full max-w-sm flex-1 overflow-y-auto`}>
-          {filters
-            .filter((f) => !["state", "city", "zip"].includes(f.key))
-            .map((filter, idx) => (
-              <div key={filter.key} className={`mb-6`}>
-                <label
-                  htmlFor={`${filter.key}-input`}
-                  className="block text-sm font-medium text-[#3E3E3E] mb-2"
-                >
-                  {filter.label}
-                </label>
-                <input
-                  id={`${filter.key}-input`}
-                  name={filter.key}
-                  type="text"
-                  placeholder={filter.placeholder}
-                  value={filter.value}
-                  onChange={(e) => {
-                    const newFilters = [...filters];
-                    newFilters[idx].value = e.target.value;
-                    onChange(newFilters);
-                  }}
-                  className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
-                />
-              </div>
-            ))}
+          {/* Condition Filter */}
+          <div className="mb-6">
+            <label
+              htmlFor="condition-input"
+              className="block text-sm font-medium text-[#3E3E3E] mb-2"
+            >
+              Condition
+            </label>
+            <input
+              id="condition-input"
+              name="condition"
+              type="text"
+              placeholder="Filter Conditions"
+              value={filterState.condition || ""}
+              onChange={(e) => updateFilterState({ condition: e.target.value })}
+              className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+            />
+          </div>
+
+          {/* Sponsor Filter */}
+          <div className="mb-6">
+            <label
+              htmlFor="sponsor-input"
+              className="block text-sm font-medium text-[#3E3E3E] mb-2"
+            >
+              Sponsor
+            </label>
+            <input
+              id="sponsor-input"
+              name="sponsor"
+              type="text"
+              placeholder="Filter Sponsors"
+              value={filterState.sponsor || ""}
+              onChange={(e) => updateFilterState({ sponsor: e.target.value })}
+              className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+            />
+          </div>
+
+          {/* Facility Name Filter */}
+          <div className="mb-6">
+            <label
+              htmlFor="facility-name-input"
+              className="block text-sm font-medium text-[#3E3E3E] mb-2"
+            >
+              Facility Name
+            </label>
+            <input
+              id="facility-name-input"
+              name="facilityName"
+              type="text"
+              placeholder="Filter Facility Name"
+              value={filterState.facilityName || ""}
+              onChange={(e) => updateFilterState({ facilityName: e.target.value })}
+              className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+            />
+          </div>
+
+          {/* NCT ID Filter */}
+          <div className="mb-6">
+            <label
+              htmlFor="nct-id-input"
+              className="block text-sm font-medium text-[#3E3E3E] mb-2"
+            >
+              NCT ID
+            </label>
+            <input
+              id="nct-id-input"
+              name="nctID"
+              type="text"
+              placeholder="Filter NCT ID"
+              value={filterState.nctID || ""}
+              onChange={(e) => updateFilterState({ nctID: e.target.value })}
+              className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+            />
+          </div>
+
+          {/* Location Filters */}
           {/* <div className="mb-1">
             <label className="block text-sm font-medium text-[#3E3E3E] mb-2">
               Location Filters
             </label>
             <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
               <button
-                className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${locationType === "state"
+                className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${filterState.locationType === "state"
                   ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
                   : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
                   }`}
-                onClick={() => setLocationType("state")}
+                onClick={() => handleLocationTypeChange("state")}
+                type="button"
               >
                 State
               </button>
               <button
-                className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${locationType === "city"
+                className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${filterState.locationType === "city"
                   ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
                   : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
                   }`}
-                onClick={() => setLocationType("city")}
+                onClick={() => handleLocationTypeChange("city")}
+                type="button"
               >
                 City
               </button>
               <button
-                className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${locationType === "zip"
+                className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${filterState.locationType === "zip"
                   ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
                   : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
                   }`}
-                onClick={() => setLocationType("zip")}
+                onClick={() => handleLocationTypeChange("zip")}
+                type="button"
               >
                 ZIP
               </button>
@@ -126,43 +184,28 @@ export function LeftDrawer({
               htmlFor="location-input"
               className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2"
             >
-              {locationType === "city"
+              {filterState.locationType === "city"
                 ? "Enter City"
-                : locationType === "state"
+                : filterState.locationType === "state"
                   ? "Enter State"
                   : "Enter ZIP"}
             </label>
             <input
               id="location-input"
               type="text"
-              value={filters.find((f) => f.key === locationType)?.value}
-              onChange={(e) => {
-                const newFilters = [...filters];
-                // Reset all location type values first
-                newFilters.forEach((filter) => {
-                  if (["state", "city", "zip"].includes(filter.key)) {
-                    filter.value = "";
-                  }
-                });
-                // Set the value for the current location type
-                const locationFilter = newFilters.find(
-                  (f) => f.key === locationType
-                );
-                if (locationFilter) {
-                  locationFilter.value = e.target.value;
-                }
-                onChange(newFilters);
-              }}
+              value={filterState.locationValue || ""}
+              onChange={(e) => updateFilterState({ locationValue: e.target.value })}
               placeholder={
-                locationType === "city"
+                filterState.locationType === "city"
                   ? "e.g. San Francisco"
-                  : locationType === "state"
+                  : filterState.locationType === "state"
                     ? "e.g. California"
                     : "e.g. 94103"
               }
               className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
             />
           </div> */}
+
           <div className="flex gap-4 mt-10">
             <button
               onClick={() => {
@@ -190,27 +233,27 @@ export function LeftDrawer({
             </button>
           </div>
           <div className="mt-6 relative overflow-hidden border border-[#DDDDDD] rounded-[16px] shadow-xl">
-              <div className="relative bg-white rounded-2xl p-5 backdrop-blur-xl bg-opacity-95">
-                <div className="relative z-10">
-                  {/* Content */}
-                  <div className="mb-4">
-                    <h3 className="text-base font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-1">
-                      Register Site
-                    </h3>
-                    <p className="text-sm text-gray-600 leading-relaxed">
-                      Cannot find the Site you are looking for:
-                    </p>
-                  </div>
-                  
-                  {/* Button */}
-                  <Button
-                    title="Register Site"
-                    onClick={() => setShowSiteRegisterModal(true)}
-                    className="w-full"
-                  />
+            <div className="relative bg-white rounded-2xl p-5 backdrop-blur-xl bg-opacity-95">
+              <div className="relative z-10">
+                {/* Content */}
+                <div className="mb-4">
+                  <h3 className="text-base font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-1">
+                    Register Site
+                  </h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    Cannot find the Site you are looking for:
+                  </p>
                 </div>
+
+                {/* Button */}
+                <Button
+                  title="Register Site"
+                  onClick={() => setShowSiteRegisterModal(true)}
+                  className="w-full"
+                />
               </div>
             </div>
+          </div>
         </div>
       </aside>
     )

@@ -75,7 +75,7 @@ const createMapState = () => {
     map.getContainer().classList.remove('zoom-disabled');
   };
 
-  // NEW: Request cancellation methods
+  // Request cancellation methods
   const cancelAllRequests = () => {
     if (currentAbortController) {
       currentAbortController.abort();
@@ -192,8 +192,8 @@ const createMapState = () => {
     isFavorite,
     getAllFavorites,
     initFavorites,
-    
-    // NEW: Request cancellation methods
+
+    // Request cancellation methods
     cancelAllRequests,
     createNewAbortController,
     cancelTileRequests,
@@ -202,6 +202,75 @@ const createMapState = () => {
 
 // Create global state instance
 const mapState = createMapState();
+
+// Utility functions for safe data encoding/decoding
+const encodeDataForAttribute = (data: any): string => {
+  try {
+    return btoa(JSON.stringify(data));
+  } catch (error) {
+    console.warn('Error encoding data:', error);
+    return '';
+  }
+};
+
+const decodeDataFromAttribute = (encodedData: string): any => {
+  try {
+    return encodedData ? JSON.parse(atob(encodedData)) : {};
+  } catch (error) {
+    console.warn('Error decoding data:', error);
+    return {};
+  }
+};
+
+// Event delegation handler for popup interactions
+const handlePopupClick = (event: Event) => {
+  const target = event.target as HTMLElement;
+
+  // Check for specific button clicks FIRST (before general popup content)
+  // Handle favorite button clicks
+  const favoriteButton = target.closest('.favorite-button');
+  if (favoriteButton) {
+    event.stopPropagation();
+    event.preventDefault();
+    const facilityId = favoriteButton.getAttribute('data-facility-id');
+    if (facilityId) {
+      window.toggleFacilityFavorite(facilityId, event);
+    }
+    return;
+  }
+
+  // Handle close button clicks
+  const closeButton = target.closest('.close-popup-button');
+  if (closeButton) {
+    event.stopPropagation();
+    event.preventDefault();
+    window.closePopup(event);
+    return;
+  }
+
+  // Handle facility modal opening (only if no specific button was clicked)
+  const facilityPopup = target.closest('.facility-popup-content');
+  if (facilityPopup) {
+    const facilityId = facilityPopup.getAttribute('data-profile-id');
+    const facilityName = facilityPopup.getAttribute('data-facility-name');
+    const encodedFeatureProps = facilityPopup.getAttribute('data-feature-props');
+
+    if (facilityId && facilityName) {
+      const parsedProps = decodeDataFromAttribute(encodedFeatureProps || '');
+      window.openFacilityModal(facilityId, facilityName, parsedProps);
+    }
+    return;
+  }
+};
+
+// Setup popup event listeners
+const setupPopupEventListeners = () => {
+  // Remove existing listener if it exists
+  document.removeEventListener('click', handlePopupClick);
+
+  // Add event delegation for popup clicks
+  document.addEventListener('click', handlePopupClick);
+};
 
 // Utility functions
 const convertToAppFeature = (feature: GeoJSON.Feature): Feature => {
@@ -254,12 +323,10 @@ const createPopupHeader = (name: string, siteId: string, userId?: string | numbe
       <img src="/images/FeaturedSites/sites-1.png" alt="${name}" class="w-full h-full object-cover" />
       <div class="absolute top-3 right-3 flex gap-2 items-center h-6">
         <button class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer shadow transition-all hover:bg-gray-50 hover:scale-105 favorite-button" 
-                data-facility-id="${siteId}" data-user-id="${userId || 0}" 
-                onclick="window.toggleFacilityFavorite('${siteId}', event)">
+                data-facility-id="${siteId}" data-user-id="${userId || 0}">
           ${heartIcon}
         </button>
-        <button class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer shadow transition-all hover:bg-gray-50 hover:scale-105" 
-                onclick="window.closePopup(event)">
+        <button class="bg-white border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer shadow transition-all hover:bg-gray-50 hover:scale-105 close-popup-button">
           ${closeIcon}
         </button>
       </div>
@@ -360,13 +427,17 @@ const createPopupContent = (feature: Feature, userId?: string | number, isMultiP
     ? 'fill="#ed8936" stroke="#ed8936"'
     : 'fill="none" stroke="currentColor"';
 
-  const featureProperties = JSON.stringify(props).replace(/"/g, "&quot;").replace(/'/g, "\\'");
+  // Safely encode feature properties using base64
+  const encodedProps = encodeDataForAttribute(props);
 
+  // Store data in data attributes instead of inline handlers
   return `
-    <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50" 
-         data-facility-id="${siteId}" data-facility_name="${name}" data-profile-id="${profileId}" 
-         onclick="window.openFacilityModal('${profileId}', '${name}', ${featureProperties})">
-      
+    <div class="flex flex-col cursor-pointer rounded-2xl overflow-hidden bg-white shadow-lg transition-colors hover:bg-gray-50 facility-popup-content" 
+         data-facility-id="${siteId}" 
+         data-facility-name="${name}" 
+         data-profile-id="${profileId}"
+         data-feature-props="${encodedProps}">
+
       ${createPopupHeader(name, siteId, userId, heartFill)}
       ${createAddressSection(address)}
       ${createStatsSection(currentlyRecruiting, sponsorRelationships, conditions, totalTrials)}
@@ -626,6 +697,9 @@ const createLayerManager = (map: mapboxgl.Map, tileEndpoint: string, sourceLayer
 if (typeof window !== "undefined") {
   mapState.initFavorites();
 
+  // Setup popup event listeners
+  setupPopupEventListeners();
+
   // Event listeners for storage and favorite changes
   window.addEventListener('storage', (event) => {
     if (event.key === 'client-favorites-cache') {
@@ -640,7 +714,7 @@ if (typeof window !== "undefined") {
     }
   });
 
-  // NEW: Listen for view toggle to cancel requests
+  // Listen for view toggle to cancel requests
   window.addEventListener('toggle-map-to-list', () => {
     mapState.cancelTileRequests();
   });
@@ -726,7 +800,7 @@ if (typeof window !== "undefined") {
     return false;
   };
 
-  // NEW: Global function to cancel map requests
+  // Global function to cancel map requests
   window.cancelMapRequests = () => {
     mapState.cancelTileRequests();
   };
@@ -783,8 +857,8 @@ const initBaseLayer = async (
 
   window._router = _router;
   window._mapboxInstance = map.current;
-  
-  // NEW: Set map instance for request cancellation
+
+  // Set map instance for request cancellation
   mapState.setMapInstance(map.current);
 
   const popup = new mapboxgl.Popup({

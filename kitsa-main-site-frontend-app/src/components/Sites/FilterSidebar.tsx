@@ -35,8 +35,48 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const handleInputChange = (key: string, value: string) => {
-    updateFilterState({ [key as keyof FilterState]: value });
+  // Convert FilterState to the value for a specific field key
+  const getFieldValue = (fieldKey: string): string => {
+    switch (fieldKey) {
+      case "condition":
+        return filterState.condition || "";
+      case "sponsor":
+        return filterState.sponsor || "";
+      case "facility_name":
+        return filterState.facilityName || "";
+      case "nct_id":
+        return filterState.nctID || "";
+      case "state":
+        return filterState.locationType === "state" ? filterState.locationValue || "" : "";
+      case "city":
+        return filterState.locationType === "city" ? filterState.locationValue || "" : "";
+      case "zip":
+        return filterState.locationType === "zip" ? filterState.locationValue || "" : "";
+      default:
+        return "";
+    }
+  };
+
+  // Handle input changes with proper mapping
+  const handleInputChange = (fieldKey: string, value: string) => {
+    const updates: Partial<FilterState> = {};
+
+    switch (fieldKey) {
+      case "condition":
+        updates.condition = value;
+        break;
+      case "sponsor":
+        updates.sponsor = value;
+        break;
+      case "facility_name":
+        updates.facilityName = value;
+        break;
+      case "nct_id":
+        updates.nctID = value;
+        break;
+    }
+
+    updateFilterState(updates);
   };
 
   const handleLocationTypeChange = (locationType: "state" | "city" | "zip") => {
@@ -104,7 +144,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                     name={field.key}
                     type="text"
                     placeholder={field.placeholder}
-                    value={filterState[field.key as keyof FilterState] || ""}
+                    value={getFieldValue(field.key)}
                     onChange={(e) => handleInputChange(field.key, e.target.value)}
                     className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
                   />
@@ -222,7 +262,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                       Cannot find the Site you are looking for:
                     </p>
                   </div>
-                  
+
                   {/* Button */}
                   <Button
                     title="Register Site"
