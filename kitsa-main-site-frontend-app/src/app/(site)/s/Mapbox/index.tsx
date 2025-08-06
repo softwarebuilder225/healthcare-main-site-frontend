@@ -252,7 +252,7 @@ const Mapbox = ({
           } else if (status.exists && status.loaded && !status.hasFeatures) {
             onLoadingStateChange(false, loadingType, "No Results found");
           }
-        }, 3000);
+        }, 3500);
       } catch (error) {
         console.error("Error in loadFacilityData:", error);
         mapStateRef.current.facilityDataLoaded = true;
@@ -620,7 +620,7 @@ const Mapbox = ({
         </button>
       ) : (
         <>
-          {loadingState.isLoading ? (
+          {loadingState.isLoading && (
             <div
               className="absolute top-6 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
             px-4 py-2 rounded-full shadow-lg z-10 flex items-center space-x-2
@@ -629,18 +629,6 @@ const Mapbox = ({
               <LoaderCircle className="animate-spin h-4 w-4 text-blue-500" />
               <span className="text-sm font-medium">Loading...</span>
             </div>
-          ) : loadingState.message === "No Results found" ? (
-            <div
-              className="absolute top-6 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
-              px-4 py-2 rounded-full shadow-lg z-10 flex items-center space-x-2
-              transition-all duration-400 ease-in-out opacity-100 scale-100"
-            >
-              <span className="text-sm font-medium">
-                {loadingState.message}
-              </span>
-            </div>
-          ) : (
-            <div></div>
           )}
         </>
       )}

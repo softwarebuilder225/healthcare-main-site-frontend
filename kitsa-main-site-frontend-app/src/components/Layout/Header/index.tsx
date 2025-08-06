@@ -154,6 +154,38 @@ const Header: React.FC = () => {
     ? "h-[45px] md:h-16"
     : "h-14 md:h-16";
 
+  const [scrollbarWidth, setScrollbarWidth] = useState(0);
+  useEffect(() => {
+    const checkScrollbar = () => {
+      // Calculate scrollbar width
+      const scrollbarWidth =
+        window.innerWidth - document.documentElement.clientWidth;
+      setScrollbarWidth(scrollbarWidth);
+    };
+
+    // Check on mount and after a brief delay to ensure DOM is ready
+    const timeoutId = setTimeout(checkScrollbar, 100);
+    checkScrollbar();
+
+    // Check on resize
+    window.addEventListener("resize", checkScrollbar);
+
+    // Optional: Use MutationObserver to detect content changes
+    const observer = new MutationObserver(() => {
+      setTimeout(checkScrollbar, 50);
+    });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+
+    return () => {
+      clearTimeout(timeoutId);
+      window.removeEventListener("resize", checkScrollbar);
+      observer.disconnect();
+    };
+  }, []);
+
   return (
     <AuthModalEventHandler
       isSignInOpen={modalState.modals.signIn}

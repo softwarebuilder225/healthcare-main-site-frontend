@@ -7,7 +7,6 @@ import {
   useRef,
   ReactNode,
   useCallback,
-  useMemo,
 } from "react";
 import Loader from "@/components/ui/Loader";
 import {
@@ -23,7 +22,10 @@ import {
   DEFAULT_LAYERS,
   CANCER_TYPES,
   DEFAULT_FILTER_STATE,
+  FILTERS_STORAGE_KEY,
 } from "@/constants/sites";
+import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
+import { createSiteRegisterRequest } from "@/app/api/kitsa-admin/claim-request-site/register-site";
 
 // Use dynamic import for Mapbox
 const Mapbox = dynamic(() => import("./Mapbox"), {
@@ -81,7 +83,6 @@ export default function SiteFinderLayout({
     message: "",
   });
 
-  const FILTERS_STORAGE_KEY = "list-view-table-filters";
   const defaultFilters = [
     {
       key: "condition",
@@ -89,7 +90,7 @@ export default function SiteFinderLayout({
       chipLabel: "Condition",
       type: "text",
       value: "",
-      placeholder: "e.g. Breast Cancer, Diabetes",
+      placeholder: "Filter Conditions",
     },
     {
       key: "sponsor",
@@ -97,7 +98,7 @@ export default function SiteFinderLayout({
       chipLabel: "Sponsor",
       type: "text",
       value: "",
-      placeholder: "e.g. Pfizer, Moderna",
+      placeholder: "Filter Sponsors",
     },
     {
       key: "facility_name",
@@ -105,7 +106,7 @@ export default function SiteFinderLayout({
       chipLabel: "Facility Name",
       type: "text",
       value: "",
-      placeholder: "Enter Facility Name",
+      placeholder: "Filter Facility Name",
     },
     {
       key: "nct_id",
@@ -113,7 +114,7 @@ export default function SiteFinderLayout({
       chipLabel: "NCT ID",
       type: "text",
       value: "",
-      placeholder: "Enter NCT ID",
+      placeholder: "Filter NCT ID",
     },
     {
       key: "state",
@@ -159,14 +160,14 @@ export default function SiteFinderLayout({
             locationType: stateValue
               ? "state"
               : cityValue
-              ? "city"
-              : zipValue
-              ? "zip"
-              : "state",
+                ? "city"
+                : zipValue
+                  ? "zip"
+                  : "state",
             locationValue: stateValue || cityValue || zipValue || "",
             searchQuery: "",
           };
-        } catch {}
+        } catch { }
       }
     }
     return DEFAULT_FILTER_STATE;
@@ -181,24 +182,24 @@ export default function SiteFinderLayout({
           filter.key === "condition"
             ? filterState.condition
             : filter.key === "sponsor"
-            ? filterState.sponsor
-            : filter.key === "facility_name"
-            ? filterState.facilityName
-            : filter.key === "nct_id"
-            ? filterState.nctID
-            : filter.key === "state"
-            ? filterState.locationType === "state"
-              ? filterState.locationValue
-              : ""
-            : filter.key === "city"
-            ? filterState.locationType === "city"
-              ? filterState.locationValue
-              : ""
-            : filter.key === "zip"
-            ? filterState.locationType === "zip"
-              ? filterState.locationValue
-              : ""
-            : "",
+              ? filterState.sponsor
+              : filter.key === "facility_name"
+                ? filterState.facilityName
+                : filter.key === "nct_id"
+                  ? filterState.nctID
+                  : filter.key === "state"
+                    ? filterState.locationType === "state"
+                      ? filterState.locationValue
+                      : ""
+                    : filter.key === "city"
+                      ? filterState.locationType === "city"
+                        ? filterState.locationValue
+                        : ""
+                      : filter.key === "zip"
+                        ? filterState.locationType === "zip"
+                          ? filterState.locationValue
+                          : ""
+                        : "",
       }));
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(filters));
     }
@@ -520,33 +521,40 @@ export default function SiteFinderLayout({
     );
   }, []);
 
+  const [showSiteRegisterModal, setShowSiteRegisterModal] = useState(false);
+
+  const [loadingSiteRegister, setLoadingSiteRegister] = useState(false);
+
+
+  const handleCreateSiteRegisterRequest = async (
+    data: RegisterSiteRequestForm
+  ) => {
+    setLoadingSiteRegister(true);
+    try {
+      const responseData = await createSiteRegisterRequest(data);
+      if (responseData) {
+        setShowSiteRegisterModal(false);
+      }
+    } catch (err: any) {
+      console.error(err?.message || "Failed to create site register request");
+    } finally {
+      setLoadingSiteRegister(false);
+    }
+  };
+
   return (
     <FilterSidebar
       showFilter={openFilterSidebar}
       setOpenFilterSidebar={setOpenFilterSidebar}
-      selectedCondition={filterState.condition}
-      selectedSponsor={filterState.sponsor}
-      selectedFacilityName={filterState.facilityName}
-      selectedNctID={filterState.nctID}
-      selectedLocationType={filterState.locationType}
-      selectedLocationValue={filterState.locationValue}
-      onConditionChange={(value) => updateFilterState({ condition: value })}
-      onSponsorChange={(value) => updateFilterState({ sponsor: value })}
-      onFacilityNameChange={(value) =>
-        updateFilterState({ facilityName: value })
-      }
-      onNctIDChange={(value) => updateFilterState({ nctID: value })}
-      onLocationTypeChange={(value) =>
-        updateFilterState({ locationType: value as "state" | "city" | "zip" })
-      }
-      onLocationValueChange={(value) =>
-        updateFilterState({ locationValue: value })
-      }
+      filterState={filterState}
+      updateFilterState={updateFilterState}
+      isMapView={true}
       onReset={handleResetFilters}
       onApply={handleApplyFilters}
       isFiltersLoading={
         loadingState.isLoading && loadingState.type === "filter"
       }
+      setShowSiteRegisterModal={setShowSiteRegisterModal}
     >
       {/* FilterMenu */}
       <div className="w-full" style={{ height: "72px" }}>
@@ -554,29 +562,24 @@ export default function SiteFinderLayout({
           mapLoaded={mapLoaded}
           map={mapRef.current}
           layers={DEFAULT_LAYERS}
-          selectedCondition={filterState.condition}
-          onConditionChange={(value) => updateFilterState({ condition: value })}
-          selectedSponsor={filterState.sponsor}
-          onSponsorChange={(value) => updateFilterState({ sponsor: value })}
-          selectedFacilityName={filterState.facilityName}
-          selectedNctID={filterState.nctID}
-          onNctIDChange={(value) => updateFilterState({ nctID: value })}
-          selectedLocationValue={filterState.locationValue}
           selectedLayer={selectedLayer}
           onToggleLayer={handleToggleLayer}
+          filterState={filterState}
+          updateFilterState={updateFilterState}
           cancerTypes={CANCER_TYPES}
           selectedCancerType={selectedCancerType}
           setSelectedCancerType={setSelectedCancerType}
           layerControls={layerControls}
-          isFiltersLoading={
-            loadingState.isLoading && loadingState.type === "filter"
-          }
+          loadingState={loadingState}
           openFilterSidebar={openFilterSidebar}
           setOpenFilterSidebar={setOpenFilterSidebar}
           isMapView={true}
-          isListView={false}
           onReset={handleResetFilters}
           onApply={handleApplyFilters}
+          showSiteRegisterModal={showSiteRegisterModal}
+          setShowSiteRegisterModal={setShowSiteRegisterModal}
+          handleCreateSiteRegisterRequest={handleCreateSiteRegisterRequest}
+          loadingSiteRegister={loadingSiteRegister}
         />
       </div>
 

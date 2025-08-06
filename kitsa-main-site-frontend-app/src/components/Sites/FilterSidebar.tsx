@@ -1,28 +1,22 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { X } from "lucide-react";
-import { FilterSidebarProps } from "@/types/sites/site-finder";
+import { X, Plus, MapPin, Sparkles } from "lucide-react";
+import { FilterSidebarProps, FilterState } from "@/types/sites/site-finder";
+import Button from "@/components/ui/Button";
+import { defaultFilters } from "@/constants/sites";
 
 const FilterSidebar: React.FC<FilterSidebarProps> = ({
   children,
-  showFilter, // Default to true to maintain current behavior
+  showFilter,
   setOpenFilterSidebar,
-  selectedCondition = "All",
-  selectedSponsor = "All",
-  selectedFacilityName = "",
-  selectedNctID = "",
-  selectedLocationType,
-  selectedLocationValue,
-  onConditionChange,
-  onSponsorChange,
-  onFacilityNameChange,
-  onNctIDChange,
-  onLocationTypeChange,
-  onLocationValueChange,
+  filterState,
+  updateFilterState,
+  isMapView = true,
   onReset,
   onApply,
   isFiltersLoading,
+  setShowSiteRegisterModal,
 }) => {
   const [isMobile, setIsMobile] = useState(false);
 
@@ -41,6 +35,21 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  const handleInputChange = (key: string, value: string) => {
+    updateFilterState({ [key as keyof FilterState]: value });
+  };
+
+  const handleLocationTypeChange = (locationType: "state" | "city" | "zip") => {
+    updateFilterState({
+      locationType,
+      locationValue: "" // Reset location value when type changes
+    });
+  };
+
+  const handleLocationValueChange = (value: string) => {
+    updateFilterState({ locationValue: value });
+  };
+
   return (
     <div
       className="flex h-full max-md:relative"
@@ -53,13 +62,13 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
           style={{ height: `calc(100dvh - ${isMobile ? "44px" : "64px"})` }}
         >
           <div className="flex items-center justify-between border-b border-gray-200 px-6 h-[72px]">
-            <h2 className="text-lg font-semibold text-gray-900 text-[#133882]">
+            <h2 className="text-lg font-semibold text-gray-900 text-[#3E3E3E]">
               Filters
             </h2>
             <div className="flex items-center gap-4">
               <button
                 onClick={onReset}
-                className="text-sm text-[#8FA0C1] hover:underline focus:outline-none"
+                className="text-sm text-[#3E3E3E] hover:underline focus:outline-none"
                 type="button"
               >
                 Clear all
@@ -73,152 +82,107 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 type="button"
               >
                 <span className="sr-only">Close</span>
-                <X size={24} />
+                <X size={18} />
               </button>
             </div>
           </div>
-          <div
-            className={`bg-white p-6 w-full max-w-sm flex-1 overflow-y-auto`}
-          >
-            <div className="mb-6">
-              <label
-                htmlFor="condition-input"
-                className="block text-sm font-medium text-[#1F4BA4] mb-2"
-              >
-                Condition
-              </label>
-              <input
-                id="condition-input"
-                name="condition"
-                type="text"
-                placeholder="e.g. Breast Cancer, Diabetes"
-                value={selectedCondition}
-                onChange={(e) => onConditionChange?.(e.target.value)}
-                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
-              />
-            </div>
 
-            <div className="mb-6">
-              <label
-                htmlFor="sponsor-input"
-                className="block text-sm font-medium text-[#1F4BA4] mb-2"
-              >
-                Sponsor
-              </label>
-              <input
-                id="sponsor-input"
-                name="sponsor"
-                type="text"
-                placeholder="e.g. Pfizer, Moderna"
-                value={selectedSponsor}
-                onChange={(e) => onSponsorChange?.(e.target.value)}
-                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
-              />
-            </div>
+          <div className={`bg-white p-6 w-full max-w-sm flex-1 overflow-y-auto`}>
+            {/* Regular filter fields */}
+            {defaultFilters
+              .filter((f) => !["state", "city", "zip"].includes(f.key))
+              .map((field) => (
+                <div key={field.key} className="mb-6">
+                  <label
+                    htmlFor={`${field.key}-input`}
+                    className="block text-sm font-medium text-[#3E3E3E] mb-2"
+                  >
+                    {field.label}
+                  </label>
+                  <input
+                    id={`${field.key}-input`}
+                    name={field.key}
+                    type="text"
+                    placeholder={field.placeholder}
+                    value={filterState[field.key as keyof FilterState] || ""}
+                    onChange={(e) => handleInputChange(field.key, e.target.value)}
+                    className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+                  />
+                </div>
+              ))}
 
-            <div className="mb-6">
-              <label
-                htmlFor="facility-name-input"
-                className="block text-sm font-medium text-[#1F4BA4] mb-2"
-              >
-                Facility Name
-              </label>
-              <input
-                id="facility-name-input"
-                name="facilityName"
-                type="text"
-                placeholder="Enter Facility Name"
-                value={selectedFacilityName}
-                onChange={(e) => onFacilityNameChange?.(e.target.value)}
-                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
-              />
-            </div>
+            {/* Location Filters */}
+            {!isMapView && (
+              <>
+                <div className="mb-1">
+                  <label className="block text-sm font-medium text-[#3E3E3E] mb-2">
+                    Location Filters
+                  </label>
+                  <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+                    <button
+                      className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${filterState.locationType === "state"
+                        ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                        : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+                        }`}
+                      onClick={() => handleLocationTypeChange("state")}
+                      type="button"
+                    >
+                      State
+                    </button>
+                    <button
+                      className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${filterState.locationType === "city"
+                        ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                        : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+                        }`}
+                      onClick={() => handleLocationTypeChange("city")}
+                      type="button"
+                    >
+                      City
+                    </button>
+                    <button
+                      className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${filterState.locationType === "zip"
+                        ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                        : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+                        }`}
+                      onClick={() => handleLocationTypeChange("zip")}
+                      type="button"
+                    >
+                      ZIP
+                    </button>
+                  </div>
+                </div>
 
-            <div className="mb-6">
-              <label
-                htmlFor="nct-id-input"
-                className="block text-sm font-medium text-[#1F4BA4] mb-2"
-              >
-                NCT ID
-              </label>
-              <input
-                id="nct-id-input"
-                name="nctID"
-                type="text"
-                placeholder="Enter NCT ID"
-                value={selectedNctID}
-                onChange={(e) => onNctIDChange?.(e.target.value)}
-                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
-              />
-            </div>
-
-            {/* <div className="mb-1">
-              <label className="block text-sm font-medium text-[#1F4BA4] mb-2">
-                Location Filters
-              </label>
-              <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
-                <button
-                  className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-                    selectedLocationType === "state"
-                      ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                      : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-                  }`}
-                  onClick={() => onLocationTypeChange?.("state")}
-                >
-                  State
-                </button>
-                <button
-                  className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-                    selectedLocationType === "city"
-                      ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                      : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-                  }`}
-                  onClick={() => onLocationTypeChange?.("city")}
-                >
-                  City
-                </button>
-                <button
-                  className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-                    selectedLocationType === "zip"
-                      ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                      : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-                  }`}
-                  onClick={() => onLocationTypeChange?.("zip")}
-                >
-                  ZIP
-                </button>
-              </div>
-            </div>
-
-            <div className="py-1 mb-2">
-              <label
-                htmlFor="location-input"
-                className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2"
-              >
-                {selectedLocationType === "city"
-                  ? "Enter City"
-                  : selectedLocationType === "state"
-                  ? "Enter State"
-                  : "Enter ZIP"}
-              </label>
-              <input
-                id="location-input"
-                type="text"
-                value={selectedLocationValue}
-                onChange={(e) => onLocationValueChange?.(e.target.value)}
-                placeholder={
-                  selectedLocationType === "city"
-                    ? "e.g. San Francisco"
-                    : selectedLocationType === "state"
-                    ? "e.g. California"
-                    : "e.g. 94103"
-                }
-                className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
-              />
-            </div> */}
+                <div className="py-1 mb-2">
+                  <label
+                    htmlFor="location-input"
+                    className="block text-xs text-gray-600 dark:text-gray-400 mb-1 px-2"
+                  >
+                    {filterState.locationType === "city"
+                      ? "Enter City"
+                      : filterState.locationType === "state"
+                        ? "Enter State"
+                        : "Enter ZIP"}
+                  </label>
+                  <input
+                    id="location-input"
+                    type="text"
+                    value={filterState.locationValue || ""}
+                    onChange={(e) => handleLocationValueChange(e.target.value)}
+                    placeholder={
+                      filterState.locationType === "city"
+                        ? "e.g. San Francisco"
+                        : filterState.locationType === "state"
+                          ? "e.g. California"
+                          : "e.g. 94103"
+                    }
+                    className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
+                  />
+                </div>
+              </>
+            )}
 
             {/* Action Buttons */}
-            <div className="flex gap-4 mt-16">
+            <div className="flex gap-4 mt-10">
               <button
                 onClick={() => {
                   onReset?.();
@@ -234,9 +198,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               <button
                 onClick={isFiltersLoading ? undefined : onApply}
                 disabled={isFiltersLoading}
-                className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-blue-600 text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                  isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                }`}
+                className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-blue-600 text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                  }`}
                 style={{
                   letterSpacing: 0,
                 }}
@@ -245,11 +208,38 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 {isFiltersLoading ? "Applying..." : "Apply"}
               </button>
             </div>
+
+            {/* Enhanced Register Site Section */}
+            <div className="mt-6 relative overflow-hidden border border-[#DDDDDD] rounded-[16px] shadow-xl">
+              <div className="relative bg-white rounded-2xl p-5 backdrop-blur-xl bg-opacity-95">
+                <div className="relative z-10">
+                  {/* Content */}
+                  <div className="mb-4">
+                    <h3 className="text-base font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-1">
+                      Register Site
+                    </h3>
+                    <p className="text-sm text-gray-600 leading-relaxed">
+                      Cannot find the Site you are looking for:
+                    </p>
+                  </div>
+                  
+                  {/* Button */}
+                  <Button
+                    title="Register Site"
+                    onClick={() => setShowSiteRegisterModal(true)}
+                    className="w-full"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </aside>
       )}
+
       {/* Sidebar overlay for mobile - when sidebar is shown on mobile */}
-      {isMobile && <div className="fixed inset-0 z-0" aria-hidden="true" />}
+      {isMobile && showFilter && (
+        <div className="fixed inset-0 z-0" aria-hidden="true" />
+      )}
 
       {/* Main content - adjust margin to accommodate sidebar width */}
       <main
