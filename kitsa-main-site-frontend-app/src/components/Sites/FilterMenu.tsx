@@ -237,21 +237,26 @@ const FilterMenu = ({
     };
   }, [isDataLayersOpen]);
 
-  // Memoized filter button styles
+  // Memoized filter button styles with mobile optimization
   const filterButtonStyles = useMemo(
     () => ({
       border: `1px solid ${activeFilters.hasActive ? "#3E3E3E" : "#DDDDDD"}`,
+      height: window.innerWidth < 768 ? "32px" : "40px", // Smaller on mobile
+      paddingLeft: window.innerWidth < 768 ? "8px" : "12px", // Less padding on mobile
+      paddingRight: window.innerWidth < 768 ? "8px" : "12px",
+      gap: window.innerWidth < 768 ? "4px" : "8px", // Smaller gap on mobile
     }),
     [activeFilters.hasActive]
   );
 
+  // Updated Map Layer button styles with mobile optimization
   const mapLayerButtonStyles = useMemo(
     () => ({
-      height: "40px",
-      paddingLeft: "14px",
-      paddingRight: "14px",
+      height: window.innerWidth < 768 ? "32px" : "40px", // Smaller on mobile
+      paddingLeft: window.innerWidth < 768 ? "8px" : "14px", // Less padding on mobile
+      paddingRight: window.innerWidth < 768 ? "8px" : "14px",
       border: `1px solid ${selectedLayer ? "#3E3E3E" : "#DDDDDD"}`,
-      gap: "8px",
+      gap: window.innerWidth < 768 ? "4px" : "8px", // Smaller gap on mobile
     }),
     [selectedLayer]
   );
@@ -541,7 +546,7 @@ const FilterMenu = ({
   ]);
 
   return (
-    <div id="site-filter-menu" className={`relative w-full h-[72px] ${isMapView && "px-10" }`}>
+    <div id="site-filter-menu" className={`relative w-full h-[72px] ${isMapView && "px-0 md:px-10"}`}>
       <div className="w-full pl-2 pr-4 h-full">
         <div className="flex justify-between items-center h-full">
           {/* Left side - Filters and Map Layers */}
@@ -552,7 +557,7 @@ const FilterMenu = ({
                 <button
                   onClick={isFiltersLoading ? undefined : toggleFilters}
                   disabled={isFiltersLoading}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors h-10 pl-3 pr-3 gap-2 ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
                     } ${activeFilters.hasActive
                       ? "border-blue-500"
                       : "border-gray-300"
@@ -565,21 +570,28 @@ const FilterMenu = ({
                     <Icon
                       icon="eos-icons:bubble-loading"
                       color="#3E3E3E"
-                      width="16"
-                      height="16"
+                      width={window.innerWidth < 768 ? "12" : "16"}
+                      height={window.innerWidth < 768 ? "12" : "16"}
                     />
                   ) : (
                     <Icon
                       icon="ci:hamburger-md"
                       color="#3E3E3E"
-                      width="16"
-                      height="16"
+                      width={window.innerWidth < 768 ? "12" : "16"}
+                      height={window.innerWidth < 768 ? "12" : "16"}
                     />
                   )}
-                  <span className="text-xs md:text-sm font-normal text-[#3E3E3E]">
+                  <span className="text-[10px] md:text-sm font-normal text-[#3E3E3E]">
                     {isFiltersLoading ? "Filtering..." : "Filters"}
                     {activeFilters.hasActive && !isFiltersLoading && (
-                      <span className="ml-1 inline-flex items-center justify-center w-4 h-4 text-xs font-bold text-white bg-blue-500 rounded-full">
+                      <span
+                        className="ml-1 inline-flex items-center justify-center text-xs font-bold text-white bg-blue-500 rounded-full"
+                        style={{
+                          width: window.innerWidth < 768 ? "14px" : "16px",
+                          height: window.innerWidth < 768 ? "14px" : "16px",
+                          fontSize: window.innerWidth < 768 ? "10px" : "12px",
+                        }}
+                      >
                         {activeFilters.count}
                       </span>
                     )}
@@ -597,7 +609,10 @@ const FilterMenu = ({
               placeholder="Filter Conditions"
               value={filterState.condition}
               onChange={(e) => handleConditionChange(e.target.value)}
-              className="hidden md:block px-4 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
+              className="hidden md:block px-4 py-1.5 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
+              style={{
+                height: window.innerWidth < 768 ? "32px" : "40px",
+              }}
             />
 
             <input
@@ -607,7 +622,10 @@ const FilterMenu = ({
               placeholder="Filter Sponsors"
               value={filterState.sponsor}
               onChange={(e) => handleSponsorChange(e.target.value)}
-              className="hidden md:block px-4 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
+              className="hidden md:block px-4 py-1.5 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
+              style={{
+                height: window.innerWidth < 768 ? "32px" : "40px",
+              }}
             />
 
             <input
@@ -617,16 +635,20 @@ const FilterMenu = ({
               placeholder="Filter NCT ID"
               value={filterState.nctID}
               onChange={(e) => handleNctIDChange(e.target.value)}
-              className="hidden md:block px-4 py-1.5 h-10 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-42 min-w-[100px]"
+              className="hidden md:block px-4 py-1.5 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-42 min-w-[100px]"
+              style={{
+                height: window.innerWidth < 768 ? "32px" : "40px",
+              }}
             />
 
             <button
               onClick={isFiltersLoading ? undefined : onApply}
               disabled={isFiltersLoading}
-              className={`h-10 py-3 px-2 rounded-full text-blue-600 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${isFiltersLoading ? "cursor-wait" : ""
+              className={`hidden md:block py-3 px-2 rounded-full text-blue-600 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${isFiltersLoading ? "cursor-wait" : ""
                 }`}
               style={{
                 letterSpacing: 0,
+                height: window.innerWidth < 768 ? "32px" : "40px",
               }}
               type="button"
             >
@@ -637,9 +659,10 @@ const FilterMenu = ({
               onClick={() => {
                 onReset?.();
               }}
-              className="h-10 py-3 px-2 rounded-full text-gray-700 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-gray-900 hover:font-semibold focus:outline-none"
+              className="hidden md:block py-3 px-2 rounded-full text-gray-700 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-gray-900 hover:font-semibold focus:outline-none"
               style={{
                 letterSpacing: 0,
+                height: window.innerWidth < 768 ? "32px" : "40px",
               }}
               type="button"
             >
@@ -652,15 +675,28 @@ const FilterMenu = ({
       <div className="absolute z-10 left-0 right-0">
         {/* Closable Notification Bar */}
         {isMapView && loadingState?.message === "No Results found" && showNotification && (
-          <div className="bg-[#FFF1F2] p-2 flex items-center justify-between">
+          <div
+            className="bg-[#FFF1F2] flex items-center justify-between"
+            style={{
+              padding: window.innerWidth < 768 ? "6px 8px" : "8px 16px", // Less padding on mobile
+            }}
+          >
             <div className="flex items-center justify-center flex-1">
-              <span className="text-gray-700 text-sm">
+              <span
+                className="text-gray-700"
+                style={{
+                  fontSize: window.innerWidth < 768 ? "12px" : "14px",
+                }}
+              >
                 No results found.
               </span>
               {facilityNameValue && (
                 <button
                   onClick={() => setShowSiteRegisterModal(true)}
-                  className="text-blue-600 hover:text-blue-800 text-sm ml-1 font-medium transition-colors"
+                  className="text-blue-600 hover:text-blue-800 ml-1 font-medium transition-colors"
+                  style={{
+                    fontSize: window.innerWidth < 768 ? "12px" : "14px",
+                  }}
                 >
                   Register New Site
                 </button>
@@ -668,14 +704,17 @@ const FilterMenu = ({
             </div>
             <button
               onClick={handleCloseNotification}
-              className="ml-2 p-1 text-gray-400 hover:text-gray-600 transition-colors focus:outline-none"
+              className="ml-2 text-gray-400 hover:text-gray-600 transition-colors focus:outline-none"
+              style={{
+                padding: window.innerWidth < 768 ? "2px" : "4px",
+              }}
               aria-label="Close notification"
               type="button"
             >
               <Icon
                 icon="mdi:close"
-                width="16"
-                height="16"
+                width={window.innerWidth < 768 ? "14" : "16"}
+                height={window.innerWidth < 768 ? "14" : "16"}
               />
             </button>
           </div>
@@ -683,7 +722,7 @@ const FilterMenu = ({
 
         {/* Map Layers Dropdown */}
         {isMapView && (
-          <div className="w-full mt-4 flex items-center justify-between pl-10 pr-10">
+          <div className="w-full mt-4 flex items-center justify-between px-2 md:px-10">
             <div ref={dataLayersDropdownRef} className="relative">
               <button
                 onClick={toggleDataLayers}
@@ -695,20 +734,21 @@ const FilterMenu = ({
                 name="mapLayersToggle"
               >
                 <span
-                  className="text-xs md:text-sm font-normal text-[#3E3E3E]"
+                  className="text-[10px] md:text-sm font-normal text-[#3E3E3E]"
                   style={{
                     textOverflow: "ellipsis",
                     whiteSpace: "nowrap",
                     overflow: "hidden",
                   }}
                 >
-                  Map Layers
+                  <span className="md:hidden">Layers</span>
+                  <span className="hidden md:inline">Map Layers</span>
                 </span>
                 <Icon
                   icon="mingcute:down-line"
                   color="#3E3E3E"
-                  width="16"
-                  height="16"
+                  width={window.innerWidth < 768 ? "12" : "16"}
+                  height={window.innerWidth < 768 ? "12" : "16"}
                 />
               </button>
 
@@ -716,21 +756,21 @@ const FilterMenu = ({
             </div>
 
             {/* Right side - Search Bar and Map/List Toggle */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-0 md:gap-2">
               {/* Map/List Toggle */}
               <div
                 className="flex bg-white rounded-full overflow-hidden z-20"
                 style={{
-                  height: "40px",
-                  width: "133px",
+                  height: window.innerWidth < 768 ? "32px" : "40px", // Smaller on mobile
+                  width: window.innerWidth < 768 ? "85px" : "133px", // Narrower on mobile
                   border: "1px solid #DDDDDD",
-                  padding: "4px 2px",
+                  padding: window.innerWidth < 768 ? "2px 1px" : "4px 2px", // Less padding on mobile
                 }}
               >
                 <button
                   id="map-view-button"
                   name="mapView"
-                  className="flex-1 flex items-center justify-center rounded-full transition-colors text-xs md:text-sm font-normal"
+                  className="flex-1 flex items-center justify-center rounded-full transition-colors text-[10px] md:text-sm font-normal"
                   style={{
                     color: isMapView ? "#0E82FF" : "#3E3E3E",
                   }}
@@ -743,7 +783,7 @@ const FilterMenu = ({
                 <div
                   style={{
                     width: "1px",
-                    height: "24px",
+                    height: window.innerWidth < 768 ? "18px" : "24px", // Shorter divider on mobile
                     backgroundColor: "#DDDDDD",
                     alignSelf: "center",
                   }}
@@ -751,7 +791,7 @@ const FilterMenu = ({
                 <button
                   id="list-view-button"
                   name="listView"
-                  className="flex-1 flex items-center justify-center rounded-full transition-colors text-xs md:text-sm font-normal"
+                  className="flex-1 flex items-center justify-center rounded-full transition-colors text-[10px] md:text-sm font-normal"
                   style={{
                     color: isMapView ? "#3E3E3E" : "#0E82FF",
                   }}
