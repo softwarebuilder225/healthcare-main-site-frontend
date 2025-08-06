@@ -10,8 +10,7 @@ import React, {
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { ModalState } from "@/types/sites/site-finder";
-import ChipItems from "@/components/SharedComponent/ChipItems";
-import CustomButton from "@/components/SharedComponent/CustomButton";
+import ChipItems from "@/components/ui/ChipItems";
 import { getSiteDetails } from "@/app/api/site/detail";
 import { SiteCardDetailModalProps } from "@/types/sites/details";
 import { HeaderItem } from "@/types/header-menu";
@@ -30,6 +29,7 @@ import {
   UserOutlined,
   GlobalOutlined,
 } from "@ant-design/icons";
+import Button from "@/components/ui/Button";
 
 // Map imports
 import mapboxgl from "mapbox-gl";
@@ -1019,12 +1019,13 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                             </p>
                           </div>
                           <div className="flex flex-row gap-2 items-center">
-                            <CustomButton
-                              name="Claim Ownership"
+                            <Button
+                              title="Claim Ownership"
+                              variant="secondary"
+                              className="font-normal whitespace-nowrap"
                               onClick={() => {
                                 router.push(`/claim/s/${facilityId}`);
                               }}
-                              customClassName="font-normal whitespace-nowrap"
                             />
                           </div>
                         </div>

@@ -9,9 +9,6 @@ interface CardProps {
   icon?: string;
 }
 
-/**
- * CustomBox Component - A styled container with consistent styling
- */
 const Card: React.FC<CardProps> = ({
   children,
   className = "",

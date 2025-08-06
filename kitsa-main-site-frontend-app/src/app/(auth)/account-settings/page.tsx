@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import RequireAuth from "@/components/Contexts/RequireAuth";
+import RequireAuth from "@/components/contexts/RequireAuth";
 import { useRouter } from "next/navigation";
 
 export default function AccountSettingsPage() {

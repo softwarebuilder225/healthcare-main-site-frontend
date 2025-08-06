@@ -8,8 +8,8 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
-import { CountrySelect } from "@/components/SharedComponent/CountrySelector";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import { CountrySelect } from "@/components/ui/CountrySelect";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 import { UpdateOrgUserData, AdminUpdateUserForm } from "@/types/org";
 import { getOrgUserProfile } from "@/app/api/kitsa-admin/org";
 
@@ -81,7 +81,7 @@ export default function EditUserModal({
   isOpen,
   onClose,
   user,
-  onSave
+  onSave,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -91,7 +91,9 @@ export default function EditUserModal({
   const [fetchLoading, setFetchLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   // Form data and validation states
   const [formData, setFormData] = useState<UserFormData>(initialFormData);
@@ -103,14 +105,22 @@ export default function EditUserModal({
     const today = new Date();
 
     // Max date: 18 years ago (for minimum age requirement)
-    const maxDate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+    const maxDate = new Date(
+      today.getFullYear() - 18,
+      today.getMonth(),
+      today.getDate()
+    );
 
-    // Min date: 120 years ago (for maximum age limit)  
-    const minDate = new Date(today.getFullYear() - 120, today.getMonth(), today.getDate());
+    // Min date: 120 years ago (for maximum age limit)
+    const minDate = new Date(
+      today.getFullYear() - 120,
+      today.getMonth(),
+      today.getDate()
+    );
 
     return {
-      minDate: minDate.toISOString().split('T')[0],
-      maxDate: maxDate.toISOString().split('T')[0]
+      minDate: minDate.toISOString().split("T")[0],
+      maxDate: maxDate.toISOString().split("T")[0],
     };
   }, []);
 
@@ -167,7 +177,8 @@ export default function EditUserModal({
             ...prev,
             name: {
               error: true,
-              message: "Name can only contain letters, spaces, hyphens, and apostrophes",
+              message:
+                "Name can only contain letters, spaces, hyphens, and apostrophes",
             },
           }));
         } else {
@@ -182,15 +193,21 @@ export default function EditUserModal({
         if (!value.trim()) {
           setErrors((prev) => ({
             ...prev,
-            date_of_birth: { error: true, message: "Date of Birth is required" },
+            date_of_birth: {
+              error: true,
+              message: "Date of Birth is required",
+            },
           }));
         } else {
           // Parse the date value (YYYY-MM-DD format from date input)
-          const dateParts = value.split('-');
+          const dateParts = value.split("-");
           if (dateParts.length !== 3) {
             setErrors((prev) => ({
               ...prev,
-              date_of_birth: { error: true, message: "Please enter a valid date" },
+              date_of_birth: {
+                error: true,
+                message: "Please enter a valid date",
+              },
             }));
             return;
           }
@@ -206,7 +223,10 @@ export default function EditUserModal({
           if (selectedDate > today) {
             setErrors((prev) => ({
               ...prev,
-              date_of_birth: { error: true, message: "Date of birth cannot be in the future" },
+              date_of_birth: {
+                error: true,
+                message: "Date of birth cannot be in the future",
+              },
             }));
           } else {
             // Calculate age more precisely
@@ -214,7 +234,11 @@ export default function EditUserModal({
             const monthDifference = today.getMonth() - selectedDate.getMonth();
 
             // Adjust age if birthday hasn't occurred this year
-            if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < selectedDate.getDate())) {
+            if (
+              monthDifference < 0 ||
+              (monthDifference === 0 &&
+                today.getDate() < selectedDate.getDate())
+            ) {
               age--;
             }
 
@@ -222,17 +246,22 @@ export default function EditUserModal({
             if (age < 18) {
               setErrors((prev) => ({
                 ...prev,
-                date_of_birth: { error: true, message: "User must be at least 18 years old" },
+                date_of_birth: {
+                  error: true,
+                  message: "User must be at least 18 years old",
+                },
               }));
             }
             // Check if age is reasonable (not older than 120)
             else if (age > 120) {
               setErrors((prev) => ({
                 ...prev,
-                date_of_birth: { error: true, message: "Please enter a valid date of birth" },
+                date_of_birth: {
+                  error: true,
+                  message: "Please enter a valid date of birth",
+                },
               }));
-            }
-            else {
+            } else {
               setErrors((prev) => ({
                 ...prev,
                 date_of_birth: { error: false, message: "" },
@@ -253,7 +282,8 @@ export default function EditUserModal({
             ...prev,
             country: {
               error: true,
-              message: "Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)",
+              message:
+                "Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)",
             },
           }));
         } else {
@@ -270,7 +300,8 @@ export default function EditUserModal({
             ...prev,
             phone_primary: {
               error: true,
-              message: "Phone must start with optional + and contain 1-17 digits",
+              message:
+                "Phone must start with optional + and contain 1-17 digits",
             },
           }));
         } else {
@@ -396,63 +427,78 @@ export default function EditUserModal({
   // Run validation on all fields and return if form is valid
   const validateFields = (): boolean => {
     // Validate each field
-    const fieldsToValidate = Object.keys(formData) as (keyof FormValidationErrors)[];
+    const fieldsToValidate = Object.keys(
+      formData
+    ) as (keyof FormValidationErrors)[];
 
     fieldsToValidate.forEach((field) => {
       validateField(field, formData[field]);
     });
 
     // Check if form is valid based on current values
-    const nameValid = Boolean(formData.name.trim()) &&
+    const nameValid =
+      Boolean(formData.name.trim()) &&
       formData.name.trim().length >= 2 &&
       formData.name.trim().length <= 50 &&
       /^[a-zA-Z\s'-]+$/.test(formData.name);
 
-    const dateOfBirthValid = Boolean(formData.date_of_birth.trim()) && (() => {
-      // Parse the date value (YYYY-MM-DD format from date input)
-      const dateParts = formData.date_of_birth.split('-');
-      if (dateParts.length !== 3) {
-        return false;
-      }
+    const dateOfBirthValid =
+      Boolean(formData.date_of_birth.trim()) &&
+      (() => {
+        // Parse the date value (YYYY-MM-DD format from date input)
+        const dateParts = formData.date_of_birth.split("-");
+        if (dateParts.length !== 3) {
+          return false;
+        }
 
-      const year = parseInt(dateParts[0]);
-      const month = parseInt(dateParts[1]) - 1; // Month is 0-indexed in Date constructor
-      const day = parseInt(dateParts[2]);
+        const year = parseInt(dateParts[0]);
+        const month = parseInt(dateParts[1]) - 1; // Month is 0-indexed in Date constructor
+        const day = parseInt(dateParts[2]);
 
-      const selectedDate = new Date(year, month, day);
-      const today = new Date();
+        const selectedDate = new Date(year, month, day);
+        const today = new Date();
 
-      // Check if date is in the future
-      if (selectedDate > today) {
-        return false;
-      }
+        // Check if date is in the future
+        if (selectedDate > today) {
+          return false;
+        }
 
-      // Calculate age
-      let age = today.getFullYear() - selectedDate.getFullYear();
-      const monthDifference = today.getMonth() - selectedDate.getMonth();
+        // Calculate age
+        let age = today.getFullYear() - selectedDate.getFullYear();
+        const monthDifference = today.getMonth() - selectedDate.getMonth();
 
-      // Adjust age if birthday hasn't occurred this year
-      if (monthDifference < 0 || (monthDifference === 0 && today.getDate() < selectedDate.getDate())) {
-        age--;
-      }
+        // Adjust age if birthday hasn't occurred this year
+        if (
+          monthDifference < 0 ||
+          (monthDifference === 0 && today.getDate() < selectedDate.getDate())
+        ) {
+          age--;
+        }
 
-      // Check age constraints (18-120)
-      return age >= 18 && age <= 120;
-    })();
+        // Check age constraints (18-120)
+        return age >= 18 && age <= 120;
+      })();
 
-    const countryValid = Boolean(formData.country.trim()) && validateCountry(formData.country);
+    const countryValid =
+      Boolean(formData.country.trim()) && validateCountry(formData.country);
 
-    const phoneValid = !formData.phone_primary || validatePhone(formData.phone_primary);
+    const phoneValid =
+      !formData.phone_primary || validatePhone(formData.phone_primary);
 
     // Additional validations for optional fields with length limits
-    const companyNameValid = !formData.company_name || formData.company_name.trim().length <= 150;
-    const addressLine1Valid = !formData.address_line1 || formData.address_line1.trim().length <= 150;
-    const addressLine2Valid = !formData.address_line2 || formData.address_line2.trim().length <= 150;
+    const companyNameValid =
+      !formData.company_name || formData.company_name.trim().length <= 150;
+    const addressLine1Valid =
+      !formData.address_line1 || formData.address_line1.trim().length <= 150;
+    const addressLine2Valid =
+      !formData.address_line2 || formData.address_line2.trim().length <= 150;
     const cityValid = !formData.city || formData.city.trim().length <= 50;
     const stateValid = !formData.state || formData.state.trim().length <= 50;
-    const postalCodeValid = !formData.postal_code || formData.postal_code.trim().length <= 50;
+    const postalCodeValid =
+      !formData.postal_code || formData.postal_code.trim().length <= 50;
 
-    return nameValid &&
+    return (
+      nameValid &&
       dateOfBirthValid &&
       countryValid &&
       phoneValid &&
@@ -461,7 +507,8 @@ export default function EditUserModal({
       addressLine2Valid &&
       cityValid &&
       stateValid &&
-      postalCodeValid;
+      postalCodeValid
+    );
   };
 
   // Handle input blur
@@ -471,12 +518,10 @@ export default function EditUserModal({
   };
 
   // Handle input change
-  const handleChange = (
-    field: keyof UserFormData,
-    value: string
-  ): void => {
+  const handleChange = (field: keyof UserFormData, value: string): void => {
     // Transform country to uppercase if it's the country field
-    const transformedValue = field === "country" && value ? value.toUpperCase() : value;
+    const transformedValue =
+      field === "country" && value ? value.toUpperCase() : value;
 
     setFormData((prev) => ({ ...prev, [field]: transformedValue }));
 
@@ -492,7 +537,7 @@ export default function EditUserModal({
 
   // Check if form has changes (comparing with initial state from API)
   const hasFormChanges = (): boolean => {
-    return Object.keys(formData).some(key => {
+    return Object.keys(formData).some((key) => {
       const field = key as keyof UserFormData;
       return formData[field] !== initialFormData[field];
     });
@@ -518,7 +563,7 @@ export default function EditUserModal({
             city: responseData.city || "",
             state: responseData.state || "",
             postal_code: responseData.postal_code || "",
-            country: responseData.country || ""
+            country: responseData.country || "",
           };
           setFormData(userData);
           // Store initial data for change detection
@@ -526,7 +571,8 @@ export default function EditUserModal({
         } catch (error: any) {
           console.error("Error fetching user:", error);
 
-          const errorMessage = error.message || "Failed to load user data. Please try again.";
+          const errorMessage =
+            error.message || "Failed to load user data. Please try again.";
 
           setMessage(errorMessage);
           setMessageType("error");
@@ -539,7 +585,9 @@ export default function EditUserModal({
     fetchUser();
   }, [isOpen, user]);
 
-  const onSubmit = async (e: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>) => {
+  const onSubmit = async (
+    e: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>
+  ) => {
     e.preventDefault();
     if (!user) return;
 
@@ -548,10 +596,13 @@ export default function EditUserModal({
     setMessageType("");
 
     // Mark all fields as touched
-    const allTouched: FormTouchedFields = Object.keys(formData).reduce((acc, key) => ({
-      ...acc,
-      [key]: true
-    }), {} as FormTouchedFields);
+    const allTouched: FormTouchedFields = Object.keys(formData).reduce(
+      (acc, key) => ({
+        ...acc,
+        [key]: true,
+      }),
+      {} as FormTouchedFields
+    );
     setTouched(allTouched);
 
     // Validate all fields
@@ -579,7 +630,8 @@ export default function EditUserModal({
     } catch (error: any) {
       console.error("Error saving user:", error);
 
-      const errorMessage = error.message || "Failed to update user profile. Please try again.";
+      const errorMessage =
+        error.message || "Failed to update user profile. Please try again.";
 
       setMessage(errorMessage);
       setMessageType("error");
@@ -599,7 +651,10 @@ export default function EditUserModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden relative" style={{ zIndex: 51 }}>
+      <div
+        className="bg-white rounded-lg max-w-4xl w-full overflow-hidden relative"
+        style={{ zIndex: 51 }}
+      >
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
           <h2 className="text-xl font-semibold">Edit User Profile</h2>
@@ -618,7 +673,7 @@ export default function EditUserModal({
           style={{
             maxHeight: "calc(90vh - 140px)",
             position: "relative",
-            zIndex: 1
+            zIndex: 1,
           }}
         >
           {/* Message display */}
@@ -641,7 +696,9 @@ export default function EditUserModal({
             <form onSubmit={onSubmit} className="space-y-6">
               {/* User Information */}
               <MainCard className="p-6" border={true}>
-                <div className="text-lg font-semibold mb-6">Personal Information</div>
+                <div className="text-lg font-semibold mb-6">
+                  Personal Information
+                </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <TextField
@@ -666,12 +723,16 @@ export default function EditUserModal({
                     required
                     disabled={loading}
                     value={formData.date_of_birth}
-                    onChange={(e) => handleChange("date_of_birth", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("date_of_birth", e.target.value)
+                    }
                     onBlur={() => handleBlur("date_of_birth")}
                     error={touched.date_of_birth && errors.date_of_birth.error}
-                    helperText={touched.date_of_birth ? errors.date_of_birth.message : ""}
+                    helperText={
+                      touched.date_of_birth ? errors.date_of_birth.message : ""
+                    }
                     min={minDate}
-                  // max={maxDate}
+                    // max={maxDate}
                   />
 
                   <TextField
@@ -681,10 +742,14 @@ export default function EditUserModal({
                     placeholder="User's company or organization"
                     disabled={loading}
                     value={formData.company_name}
-                    onChange={(e) => handleChange("company_name", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("company_name", e.target.value)
+                    }
                     onBlur={() => handleBlur("company_name")}
                     error={touched.company_name && errors.company_name.error}
-                    helperText={touched.company_name ? errors.company_name.message : ""}
+                    helperText={
+                      touched.company_name ? errors.company_name.message : ""
+                    }
                   />
 
                   <TextField
@@ -695,17 +760,23 @@ export default function EditUserModal({
                     placeholder="Primary contact phone number"
                     disabled={loading}
                     value={formData.phone_primary}
-                    onChange={(e) => handleChange("phone_primary", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("phone_primary", e.target.value)
+                    }
                     onBlur={() => handleBlur("phone_primary")}
                     error={touched.phone_primary && errors.phone_primary.error}
-                    helperText={touched.phone_primary ? errors.phone_primary.message : ""}
+                    helperText={
+                      touched.phone_primary ? errors.phone_primary.message : ""
+                    }
                   />
                 </div>
               </MainCard>
 
               {/* Address Information */}
               <MainCard className="p-6" border={true}>
-                <div className="text-lg font-semibold mb-6">Address Information</div>
+                <div className="text-lg font-semibold mb-6">
+                  Address Information
+                </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="col-span-2">
@@ -716,10 +787,18 @@ export default function EditUserModal({
                       placeholder="Street address, P.O. box, company name"
                       disabled={loading}
                       value={formData.address_line1}
-                      onChange={(e) => handleChange("address_line1", e.target.value)}
+                      onChange={(e) =>
+                        handleChange("address_line1", e.target.value)
+                      }
                       onBlur={() => handleBlur("address_line1")}
-                      error={touched.address_line1 && errors.address_line1.error}
-                      helperText={touched.address_line1 ? errors.address_line1.message : ""}
+                      error={
+                        touched.address_line1 && errors.address_line1.error
+                      }
+                      helperText={
+                        touched.address_line1
+                          ? errors.address_line1.message
+                          : ""
+                      }
                     />
                   </div>
 
@@ -731,10 +810,18 @@ export default function EditUserModal({
                       placeholder="Apartment, suite, unit, building, floor, etc."
                       disabled={loading}
                       value={formData.address_line2}
-                      onChange={(e) => handleChange("address_line2", e.target.value)}
+                      onChange={(e) =>
+                        handleChange("address_line2", e.target.value)
+                      }
                       onBlur={() => handleBlur("address_line2")}
-                      error={touched.address_line2 && errors.address_line2.error}
-                      helperText={touched.address_line2 ? errors.address_line2.message : ""}
+                      error={
+                        touched.address_line2 && errors.address_line2.error
+                      }
+                      helperText={
+                        touched.address_line2
+                          ? errors.address_line2.message
+                          : ""
+                      }
                     />
                   </div>
 
@@ -771,10 +858,14 @@ export default function EditUserModal({
                     placeholder="ZIP or Postal Code"
                     disabled={loading}
                     value={formData.postal_code}
-                    onChange={(e) => handleChange("postal_code", e.target.value)}
+                    onChange={(e) =>
+                      handleChange("postal_code", e.target.value)
+                    }
                     onBlur={() => handleBlur("postal_code")}
                     error={touched.postal_code && errors.postal_code.error}
-                    helperText={touched.postal_code ? errors.postal_code.message : ""}
+                    helperText={
+                      touched.postal_code ? errors.postal_code.message : ""
+                    }
                   />
 
                   {/* Country select with better positioning context */}
@@ -784,7 +875,9 @@ export default function EditUserModal({
                       required
                       openDirection="top"
                       value={formData.country || ""}
-                      onChange={(selectedValue) => handleChange("country", selectedValue)}
+                      onChange={(selectedValue) =>
+                        handleChange("country", selectedValue)
+                      }
                       onBlur={() => handleBlur("country")}
                       error={touched.country && errors.country.error}
                       helperText={touched.country ? errors.country.message : ""}
@@ -812,11 +905,7 @@ export default function EditUserModal({
             size="large"
             onClick={onSubmit}
             disabled={loading || fetchLoading || !hasFormChanges()}
-            endIcon={
-              loading ? (
-                <Spin size="small" color="white" />
-              ) : undefined
-            }
+            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
       </div>

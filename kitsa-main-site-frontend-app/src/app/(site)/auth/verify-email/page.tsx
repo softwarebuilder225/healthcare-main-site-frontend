@@ -2,10 +2,10 @@
 
 import { useEffect, useState, useRef, FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff, Check, X } from 'lucide-react';
-import Loader from "@/components/Common/Loader";
-import CustomInput from "@/components/SharedComponent/CustomInput";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import { Eye, EyeOff, Check, X } from "lucide-react";
+import Loader from "@/components/ui/Loader";
+import TextField from "@/components/ui/TextField";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 import { verifyEmail } from "@/app/api/auth/verify-email";
 
 type PasswordFormData = {
@@ -47,7 +47,9 @@ export default function VerifyEmailPage() {
   const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
 
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<'success' | 'error' | 'info' | ''>("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   // Check if password setting is required
   const requiresPasswordSet = searchParams.get("p") === "1";
@@ -88,15 +90,25 @@ export default function VerifyEmailPage() {
       });
     } else if (value.length < 8) {
       setErrors({
-        password: { error: true, message: "Password must be at least 8 characters" },
+        password: {
+          error: true,
+          message: "Password must be at least 8 characters",
+        },
       });
     } else if (value.length > 128) {
       setErrors({
-        password: { error: true, message: "Password must not exceed 128 characters" },
+        password: {
+          error: true,
+          message: "Password must not exceed 128 characters",
+        },
       });
     } else if (!validatePassword(value)) {
       setErrors({
-        password: { error: true, message: "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character" },
+        password: {
+          error: true,
+          message:
+            "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character",
+        },
       });
     } else {
       setErrors({
@@ -146,9 +158,11 @@ export default function VerifyEmailPage() {
           if (typeof window !== "undefined") {
             const event = new CustomEvent("openSignInModal", {
               detail: {
-                message: response.message || "Email verified successfully! Please sign in to continue.",
-                messageType: "success"
-              }
+                message:
+                  response.message ||
+                  "Email verified successfully! Please sign in to continue.",
+                messageType: "success",
+              },
             });
             window.dispatchEvent(event);
           }
@@ -164,9 +178,11 @@ export default function VerifyEmailPage() {
         if (typeof window !== "undefined") {
           const event = new CustomEvent("openSignInModal", {
             detail: {
-              message: error.message || "Email verification failed. Please try again or contact support.",
-              messageType: "error"
-            }
+              message:
+                error.message ||
+                "Email verification failed. Please try again or contact support.",
+              messageType: "error",
+            },
           });
           window.dispatchEvent(event);
         }
@@ -194,7 +210,7 @@ export default function VerifyEmailPage() {
 
     if (!isValid) {
       setMessage("Please correct the password requirements and try again.");
-      setMessageType('error');
+      setMessageType("error");
       return;
     }
 
@@ -212,7 +228,7 @@ export default function VerifyEmailPage() {
       const response = await verifyEmail({
         email,
         token,
-        password: formData.password.trim()
+        password: formData.password.trim(),
       });
 
       if (response.success) {
@@ -224,31 +240,37 @@ export default function VerifyEmailPage() {
           if (typeof window !== "undefined") {
             const event = new CustomEvent("openSignInModal", {
               detail: {
-                message: response.message || "Email verified and password set successfully! Please sign in to continue.",
-                messageType: "success"
-              }
+                message:
+                  response.message ||
+                  "Email verified and password set successfully! Please sign in to continue.",
+                messageType: "success",
+              },
             });
             window.dispatchEvent(event);
           }
         }, 500);
       } else {
-        const errorMessage = response.error || response.message || "Email verification failed. Please try again.";
+        const errorMessage =
+          response.error ||
+          response.message ||
+          "Email verification failed. Please try again.";
         setMessage(errorMessage);
-        setMessageType('error');
+        setMessageType("error");
       }
     } catch (error: any) {
       let errorMessage = "Email verification failed. Please try again.";
 
-      if (error.message.toLowerCase().includes('network')) {
-        errorMessage = "Network error. Please check your connection and try again.";
-      } else if (error.message.toLowerCase().includes('validation')) {
+      if (error.message.toLowerCase().includes("network")) {
+        errorMessage =
+          "Network error. Please check your connection and try again.";
+      } else if (error.message.toLowerCase().includes("validation")) {
         errorMessage = "Please check your information and try again.";
       } else if (error.message) {
         errorMessage = error.message;
       }
 
       setMessage(errorMessage);
-      setMessageType('error');
+      setMessageType("error");
     } finally {
       setLoading(false);
     }
@@ -281,7 +303,9 @@ export default function VerifyEmailPage() {
           <>
             <div className="mb-8 text-center">
               <h2 className="text-2xl font-semibold mb-2">Set Your Password</h2>
-              <p className="text-gray-600">Please create a secure password to complete your account setup.</p>
+              <p className="text-gray-600">
+                Please create a secure password to complete your account setup.
+              </p>
             </div>
 
             <form onSubmit={handleSubmit}>
@@ -291,26 +315,29 @@ export default function VerifyEmailPage() {
                   {/* Password Input */}
                   <div className="flex-1">
                     <div className="relative">
-                      <CustomInput
+                      <TextField
                         label="Password"
-                        id="password"
+                        fullWidth
                         type={showPassword ? "text" : "password"}
-                        placeholder="Enter your password"
                         required
+                        placeholder="Enter your password"
                         value={formData.password}
-                        onChange={(value) => handleChange(value)}
+                        onChange={(e) => handleChange(e.target.value)}
                         onBlur={handleBlur}
+                        onFocus={() => setIsPasswordFocused(true)}
                         error={touched.password && errors.password?.error}
+                        helperText={
+                          touched.password ? errors.password?.message : ""
+                        }
                         maxLength={128}
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className={`absolute right-3 transition-colors focus:outline-none focus:text-gray-700 ${touched.password && errors.password?.error
-                          ? "top-4 text-gray-500 hover:text-gray-700"
-                          : "top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                          }`}
-                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors focus:outline-none"
+                        aria-label={
+                          showPassword ? "Hide password" : "Show password"
+                        }
                         tabIndex={-1}
                       >
                         <div>
@@ -332,43 +359,75 @@ export default function VerifyEmailPage() {
                       <ul className="space-y-3">
                         <li className="flex items-center gap-2">
                           {passwordLength ? (
-                            <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                            <Check
+                              size={14}
+                              className="text-[#16C0A5] flex-shrink-0"
+                            />
                           ) : (
-                            <X size={14} className="text-red-500 flex-shrink-0" />
+                            <X
+                              size={14}
+                              className="text-red-500 flex-shrink-0"
+                            />
                           )}
                           <span className="text-xs">At least 8 characters</span>
                         </li>
                         <li className="flex items-center gap-2">
                           {hasLowercase ? (
-                            <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                            <Check
+                              size={14}
+                              className="text-[#16C0A5] flex-shrink-0"
+                            />
                           ) : (
-                            <X size={14} className="text-red-500 flex-shrink-0" />
+                            <X
+                              size={14}
+                              className="text-red-500 flex-shrink-0"
+                            />
                           )}
                           <span className="text-xs">One lowercase letter</span>
                         </li>
                         <li className="flex items-center gap-2">
                           {hasUppercase ? (
-                            <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                            <Check
+                              size={14}
+                              className="text-[#16C0A5] flex-shrink-0"
+                            />
                           ) : (
-                            <X size={14} className="text-red-500 flex-shrink-0" />
+                            <X
+                              size={14}
+                              className="text-red-500 flex-shrink-0"
+                            />
                           )}
                           <span className="text-xs">One uppercase letter</span>
                         </li>
                         <li className="flex items-center gap-2">
                           {hasNumber ? (
-                            <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                            <Check
+                              size={14}
+                              className="text-[#16C0A5] flex-shrink-0"
+                            />
                           ) : (
-                            <X size={14} className="text-red-500 flex-shrink-0" />
+                            <X
+                              size={14}
+                              className="text-red-500 flex-shrink-0"
+                            />
                           )}
                           <span className="text-xs">One number</span>
                         </li>
                         <li className="flex items-center gap-2">
                           {hasSpecial ? (
-                            <Check size={14} className="text-[#16C0A5] flex-shrink-0" />
+                            <Check
+                              size={14}
+                              className="text-[#16C0A5] flex-shrink-0"
+                            />
                           ) : (
-                            <X size={14} className="text-red-500 flex-shrink-0" />
+                            <X
+                              size={14}
+                              className="text-red-500 flex-shrink-0"
+                            />
                           )}
-                          <span className="text-xs">One special character (e.g. ! @ # $ %)</span>
+                          <span className="text-xs">
+                            One special character (e.g. ! @ # $ %)
+                          </span>
                         </li>
                       </ul>
                     </div>
@@ -390,10 +449,11 @@ export default function VerifyEmailPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white ${loading
-                    ? "bg-primary-400 cursor-not-allowed opacity-70"
-                    : "bg-primary-500 hover:bg-primary-600 active:bg-primary-700"
-                    }`}
+                  className={`w-full h-12 rounded-lg flex items-center justify-center transition-all duration-500 ease-in-out px-6 py-3.5 text-base text-white ${
+                    loading
+                      ? "bg-primary-400 cursor-not-allowed opacity-70"
+                      : "bg-primary-500 hover:bg-primary-600 active:bg-primary-700"
+                  }`}
                 >
                   {loading ? <Loader /> : "Set Password & Verify Email"}
                 </button>

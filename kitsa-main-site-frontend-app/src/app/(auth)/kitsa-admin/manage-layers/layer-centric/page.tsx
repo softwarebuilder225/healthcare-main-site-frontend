@@ -3,9 +3,8 @@ import React, { useEffect, useState, useRef } from "react";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
-// import ActionCell from "@/components/ui/table/cell/ActionCell";
-import ChipItems from "@/components/SharedComponent/ChipItems";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import ChipItems from "@/components/ui/ChipItems";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 import { FilterField } from "@/types";
 import {
   getAdminLayersList,

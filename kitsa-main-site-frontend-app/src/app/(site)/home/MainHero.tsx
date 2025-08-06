@@ -1,6 +1,6 @@
 "use client";
 
-import GeocoderSearchbox from "@/components/SharedComponent/GeocoderSearchbox";
+import GeocoderSearchbox from "@/components/ui/GeocoderSearchbox";
 
 const MainHero = () => {
   return (

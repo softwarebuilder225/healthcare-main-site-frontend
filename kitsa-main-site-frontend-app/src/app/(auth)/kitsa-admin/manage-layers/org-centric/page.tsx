@@ -3,9 +3,9 @@ import React, { useEffect, useState, useRef } from "react";
 import { EyeOutlined } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
+import ChipItems from "@/components/ui/ChipItems";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 import Button from "@/components/ui/Button";
-import ChipItems from "@/components/SharedComponent/ChipItems";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { FilterField } from "@/types";
 import {
@@ -263,10 +263,7 @@ const LayerDetailsModal: React.FC<LayerDetailsModalProps> = ({
 
         {/* Sticky Footer */}
         <div className="sticky bottom-0 z-10 bg-gray-50 rounded-b-lg border-t border-gray-200 px-6 py-4 flex justify-end">
-          <Button
-            title="Close"
-            onClick={onClose}
-          />
+          <Button title="Close" onClick={onClose} />
         </div>
       </div>
     </div>
@@ -477,10 +474,7 @@ const OrganizationLayersModal: React.FC<OrganizationLayersModalProps> = ({
 
         {/* Sticky Footer */}
         <div className="sticky bottom-0 z-10 bg-gray-50 rounded-b-lg border-t border-gray-200 px-6 py-4 flex justify-end">
-          <Button
-            title="Close"
-            onClick={onClose}
-          />
+          <Button title="Close" onClick={onClose} />
         </div>
       </div>
     </div>

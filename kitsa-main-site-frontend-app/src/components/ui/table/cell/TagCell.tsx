@@ -4,9 +4,8 @@ import {
   CloseCircleOutlined,
   SaveOutlined,
 } from "@ant-design/icons";
-import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
-import Tags from "@/components/ui/Tags";
+import ChipItems from "@/components/ui/ChipItems";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
@@ -79,55 +78,44 @@ const TagCell = ({
             placeholder=""
             ref={inputRef}
           />
-          <Button
-            variant="tertiary"
-            size="small"
+          <button
+            type="button"
             onClick={handleCancel}
-            title=""
-            endIcon={
-              <CloseCircleOutlined
-                style={{ fontSize: "16px", color: "#212121" }}
-              />
-            }
-            noGap
-            className="border-none px-[0px]"
-          />
-          <Button
-            variant="primary"
-            size="small"
-            onClick={handleSave}
-            title=""
-            endIcon={
-              saving ? (
-                <Spin size="small" />
-              ) : (
-                <SaveOutlined style={{ fontSize: "16px", color: "#212121" }} />
-              )
-            }
             disabled={saving}
-            noGap
-            className="border-none px-[0px]"
-          />
+            className="p-1 rounded-full hover:bg-gray-100 transition focus:outline-none border-none"
+          >
+            <CloseCircleOutlined style={{ color: "#212121" }} />
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving}
+            className="p-1 rounded-full hover:bg-gray-100 transition focus:outline-none border-none"
+          >
+            {saving ? (
+              <Spin size="small" />
+            ) : (
+              <SaveOutlined style={{ color: "#212121" }} />
+            )}
+          </button>
         </>
       ) : (
         <>
-          <Tags
-            tags={tags.map((t: any) => t.value)}
-            limit={2}
-            variant="secondary"
-            chipSize="small"
-          />
-          <Button
-            variant="primary"
+          <ChipItems
+            items={tags.map((t: any) => t.value)}
+            maxVisible={2}
             size="small"
-            onClick={() => setEdit(true)}
-            title=""
-            endIcon={
-              <EditOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
-            }
-            noGap
-            className="border-none px-[0px]"
           />
+          <button
+            onClick={() => setEdit(true)}
+            className={`
+          p-1 rounded-full hover:bg-gray-100 transition
+          focus:outline-none
+        `}
+            type="button"
+          >
+            <EditOutlined style={{ color: "#1890ff" }} />
+          </button>
         </>
       )}
     </div>

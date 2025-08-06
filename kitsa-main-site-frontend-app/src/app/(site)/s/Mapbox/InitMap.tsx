@@ -4,7 +4,7 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import U from "map-gl-utils";
 import StylesControl from "@mapbox-controls/styles";
 import "@mapbox-controls/styles/src/index.css";
-import { signalMapReady } from "@/components/SharedComponent/GeocoderSearchbox/service";
+import { signalMapReady } from "@/components/ui/GeocoderSearchbox";
 import {
   MapRef,
   MapContainerRef,

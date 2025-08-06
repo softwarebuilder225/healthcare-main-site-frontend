@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 
 // Delete Confirmation Modal Component
 export const DeleteConfirmModal = ({
@@ -9,7 +9,7 @@ export const DeleteConfirmModal = ({
   onClose,
   onConfirm,
   userName,
-  loading
+  loading,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -38,7 +38,7 @@ export const DeleteConfirmModal = ({
     } catch (error: any) {
       setMessage({
         type: "error",
-        text: error?.message || "Failed to remove user"
+        text: error?.message || "Failed to remove user",
       });
     }
   };
@@ -50,7 +50,9 @@ export const DeleteConfirmModal = ({
       <div className="bg-white rounded-lg max-w-md w-full overflow-hidden">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Remove the user from Organization</h2>
+          <h2 className="text-xl font-semibold">
+            Remove the user from Organization
+          </h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -78,8 +80,9 @@ export const DeleteConfirmModal = ({
               Are you sure you want to remove this user from the organization?
             </h3>
             <p className="text-sm text-gray-500 mb-4">
-              You are about to remove <span className="font-semibold">"{userName}"</span>.
-              This action cannot be undone and will remove the user from the organization.
+              You are about to remove{" "}
+              <span className="font-semibold">"{userName}"</span>. This action
+              cannot be undone and will remove the user from the organization.
             </p>
             {loading && (
               <div className="text-sm text-blue-600 mb-4">

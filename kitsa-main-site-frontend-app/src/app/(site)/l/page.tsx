@@ -5,12 +5,12 @@ import { Icon } from "@iconify/react";
 import { useRouter } from "next/navigation";
 
 import SiteCardDetailModal from "@/app/(site)/s/Mapbox/MapLayerControl/SiteCardDetailModal";
-import { useAuth } from "@/components/Contexts/AuthContext";
+import { useAuth } from "@/components/contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/ListViewTable";
 import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import ChipItems from "@/components/SharedComponent/ChipItems";
+import ChipItems from "@/components/ui/ChipItems";
 import Spin from "@/components/ui/Spin";
 import FilterMenu from "@/components/Sites/FilterMenu";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";

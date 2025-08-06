@@ -34,13 +34,13 @@ export default function SiteDetailCell({
       <div className="flex-grow pr-0 md:pr-4 flex flex-col justify-center mb-3 md:mb-0">
         {/* Title row */}
         <div className="mb-1">
-          <h2 className="text-primary md:text-body-lg font-semibold text-secondary-900 md:pr-0 line-clamp-2">
+          <h2 className="text-[#262626] md:text-lg font-semibold md:pr-0 line-clamp-2">
             {site.name || site.profile_id}
           </h2>
         </div>
 
         {/* Location */}
-        <div className="flex items-center text-body-sm text-secondary">
+        <div className="flex items-center text-sm text-secondary">
           <EnvironmentOutlined className="h-4 w-4 mr-1 flex-shrink-0" />
           <span className="truncate">
             {[location.city, location.state, location.zip]

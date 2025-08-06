@@ -49,8 +49,8 @@ export default function PipelineDefinitionsPage() {
   const defaultFilters: FilterField[] = [
     {
       key: "keyword",
-      label: "keyword",
-      chipLabel: "keyword",
+      label: "Keyword",
+      chipLabel: "Keyword",
       type: "text" as const,
       value: "",
     },
@@ -259,7 +259,7 @@ export default function PipelineDefinitionsPage() {
   };
 
   const columns = [
-    { label: "id", accessor: "pipeline_id", sortable: true },
+    { label: "ID", accessor: "pipeline_id", sortable: true },
     { label: "Name", accessor: "pipeline_name", sortable: true },
     {
       label: "Stages",

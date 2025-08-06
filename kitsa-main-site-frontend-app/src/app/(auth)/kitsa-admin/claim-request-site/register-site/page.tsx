@@ -22,7 +22,7 @@ import {
   filterSiteRegisterRequests,
   updatedSiteRegisterRequest,
 } from "@/app/api/kitsa-admin/claim-request-site/register-site";
-import ConfirmModal from "@/components/SharedComponent/modals/ConfirmModal";
+import ConfirmModal from "@/components/ui/ConfirmModal";
 
 import {
   RegisterSiteRequest,

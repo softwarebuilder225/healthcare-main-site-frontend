@@ -8,7 +8,7 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
-import { InlineMessage } from "@/components/SharedComponent/MessageBanner";
+import { InlineMessage } from "@/components/ui/InlineMessage";
 import { AdminAddUserForm, OrganizationInfo } from "@/types/org";
 import { UserOrg } from "@/types/auth";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
@@ -23,8 +23,7 @@ const validateEmail = (email: string): boolean => {
 
 // Validation schema
 const addUserSchema = Yup.object({
-  organization: Yup.string()
-    .required("Organization is required"),
+  organization: Yup.string().required("Organization is required"),
   email: Yup.string()
     .required("Email address is required")
     .test("email-format", "Must be a valid email address", function (value) {
@@ -35,9 +34,9 @@ const addUserSchema = Yup.object({
   role: Yup.string()
     .required("User role is required")
     .oneOf(
-      USER_ROLE_TYPES.map(role => role.value),
+      USER_ROLE_TYPES.map((role) => role.value),
       "Please select a valid role"
-    )
+    ),
 });
 
 type AddUserFormValues = Yup.InferType<typeof addUserSchema>;
@@ -46,7 +45,7 @@ export default function AddUserModal({
   isOpen,
   onClose,
   activeOrganization,
-  onSave
+  onSave,
 }: {
   isOpen: boolean;
   onClose: () => void;
@@ -55,7 +54,9 @@ export default function AddUserModal({
 }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   // react-hook-form setup
   const {
@@ -64,21 +65,21 @@ export default function AddUserModal({
     reset,
     formState: { errors, isDirty },
     clearErrors,
-    watch
+    watch,
   } = useForm<AddUserFormValues>({
     resolver: yupResolver(addUserSchema),
     defaultValues: {
       organization: "",
       email: "",
-      role: ""
+      role: "",
     },
-    mode: "onChange" // Validate on change for better UX
+    mode: "onChange", // Validate on change for better UX
   });
 
   const [fetchingOrgs, setFetchingOrgs] = useState(false);
   const [orgs, setOrgs] = useState<OrganizationInfo[]>([]);
   const selectedOrg = watch("organization");
-  const [roles, setRoles] = useState<{ label: string; value: string; }[]>([]);
+  const [roles, setRoles] = useState<{ label: string; value: string }[]>([]);
 
   // Watch all form values for validation
   const formValues = watch();
@@ -98,8 +99,8 @@ export default function AddUserModal({
     if (activeOrganization?.org_uq_id === "kitsa") {
       if (selectedOrg && selectedOrg === "kitsa") {
         if (["admin", "superadmin"].includes(activeOrganization.role)) {
-          setRoles(USER_ROLE_TYPES
-            .filter(role => role.value !== "superadmin")
+          setRoles(
+            USER_ROLE_TYPES.filter((role) => role.value !== "superadmin")
           );
         } else {
           setRoles([]);
@@ -111,14 +112,13 @@ export default function AddUserModal({
           setRoles([]);
         }
       }
-
     } else {
       if (selectedOrg && selectedOrg === activeOrganization.org_uq_id) {
         if (activeOrganization.role === "superadmin") {
           setRoles(USER_ROLE_TYPES);
         } else if (activeOrganization.role === "admin") {
-          setRoles(USER_ROLE_TYPES
-            .filter(role => role.value !== "superadmin")
+          setRoles(
+            USER_ROLE_TYPES.filter((role) => role.value !== "superadmin")
           );
         } else {
           setRoles([]);
@@ -135,8 +135,12 @@ export default function AddUserModal({
     try {
       // Ensure all required parameters are valid
       const apiParams = {
-        kitsa_admin: activeOrganization?.org_uq_id === "kitsa" && ["admin", "superadmin"].includes(activeOrganization.role) ? true : false,
-        module: "user_management"
+        kitsa_admin:
+          activeOrganization?.org_uq_id === "kitsa" &&
+          ["admin", "superadmin"].includes(activeOrganization.role)
+            ? true
+            : false,
+        module: "user_management",
       };
       if (!activeOrganization?.org_uq_id) {
         throw new Error("Active organization ID is required");
@@ -146,9 +150,10 @@ export default function AddUserModal({
       // Set the organizations data from the correct response path
       const orgsData: OrganizationInfo[] = response?.organizations || [];
       setOrgs(orgsData);
-
     } catch (err: any) {
-      setMessage(err.message || "Failed to fetch organizations. Please try again.");
+      setMessage(
+        err.message || "Failed to fetch organizations. Please try again."
+      );
       setMessageType("error");
     } finally {
       setFetchingOrgs(false);
@@ -174,7 +179,7 @@ export default function AddUserModal({
       reset({
         organization: "",
         email: "",
-        role: ""
+        role: "",
       });
       fetchOrgData();
       clearMessage();
@@ -193,7 +198,7 @@ export default function AddUserModal({
       const formData: AdminAddUserForm = {
         org_uq_id: data.organization,
         email: data.email.trim(),
-        role: data.role
+        role: data.role,
       };
 
       await onSave(formData);
@@ -209,7 +214,9 @@ export default function AddUserModal({
     } catch (error: any) {
       console.error("Error adding user to organization:", error);
 
-      let errorMessage = error?.message || "Failed to add user to organization. Please try again.";
+      let errorMessage =
+        error?.message ||
+        "Failed to add user to organization. Please try again.";
 
       setMessage(errorMessage);
       setMessageType("error");
@@ -222,7 +229,7 @@ export default function AddUserModal({
     reset({
       organization: "",
       email: "",
-      role: ""
+      role: "",
     });
     clearMessage();
     clearErrors();
@@ -265,7 +272,6 @@ export default function AddUserModal({
               </div>
             </div>
           ) : (
-
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <MainCard className="p-4" border={true}>
                 <div className="space-y-4">
@@ -274,8 +280,11 @@ export default function AddUserModal({
                       Organization <span className="text-red-500">*</span>
                     </label>
                     <select
-                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.organization ? "border-red-500" : "border-gray-300"
-                        }`}
+                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${
+                        errors.organization
+                          ? "border-red-500"
+                          : "border-gray-300"
+                      }`}
                       disabled={loading}
                       {...register("organization")}
                       onChange={(e) => {
@@ -290,7 +299,9 @@ export default function AddUserModal({
                       ))}
                     </select>
                     {errors.organization && (
-                      <p className="mt-1 text-sm text-red-600">{errors.organization.message}</p>
+                      <p className="mt-1 text-sm text-red-600">
+                        {errors.organization.message}
+                      </p>
                     )}
                   </div>
                   <TextField
@@ -314,8 +325,9 @@ export default function AddUserModal({
                       Role <span className="text-red-500">*</span>
                     </label>
                     <select
-                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.role ? "border-red-500" : "border-gray-300"
-                        }`}
+                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${
+                        errors.role ? "border-red-500" : "border-gray-300"
+                      }`}
                       disabled={loading}
                       {...register("role")}
                       onChange={(e) => {
@@ -331,12 +343,15 @@ export default function AddUserModal({
                       ))}
                     </select>
                     {errors.role && (
-                      <p className="mt-1 text-sm text-red-600">{errors.role.message}</p>
+                      <p className="mt-1 text-sm text-red-600">
+                        {errors.role.message}
+                      </p>
                     )}
                   </div>
 
                   <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded-md">
-                    <strong>Note:</strong> Only superadmin or admin can add a user to an organization.
+                    <strong>Note:</strong> Only superadmin or admin can add a
+                    user to an organization.
                   </div>
                 </div>
               </MainCard>
@@ -359,11 +374,7 @@ export default function AddUserModal({
             size="large"
             onClick={handleSubmit(onSubmit)}
             disabled={loading || !isFormValid()}
-            endIcon={
-              loading ? (
-                <Spin size="small" color="white" />
-              ) : undefined
-            }
+            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
       </div>

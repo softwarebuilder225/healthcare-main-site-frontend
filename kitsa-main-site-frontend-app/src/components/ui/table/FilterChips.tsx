@@ -78,7 +78,11 @@ export default function FilterChips({
     <div className="flex justify-between items-center mb-2 w-full">
       {/* Left: Filters and actions */}
       <div className="flex items-center gap-2 text-sm">
-        <span className="text-[#212121]">Filters added:</span>
+        {(activeFilters.length > 0 ||
+          (showMapBounds && mapBoundsExist) ||
+          advancedFilterQuery) && (
+          <span className="text-[#212121]">Filters added:</span>
+        )}
         {activeFilters.map((f) => (
           <span
             key={f.key}
@@ -159,24 +163,28 @@ export default function FilterChips({
             </button>
           </span>
         )}
-        <button
-          className="text-[#1677FF] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
-          onClick={onApply}
-          type="button"
-        >
-          Apply
-        </button>
-        <button
-          className="text-link-50 font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
-          onClick={() => {
-            localStorage.removeItem("map-bounds");
-            setMapBoundsExist(false);
-            onReset();
-          }}
-          type="button"
-        >
-          Clear
-        </button>
+        {activeFilters.length > 0 && (
+          <>
+            <button
+              className="text-[#1677FF] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
+              onClick={onApply}
+              type="button"
+            >
+              Apply
+            </button>
+            <button
+              className="text-link-50 font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"
+              onClick={() => {
+                localStorage.removeItem("map-bounds");
+                setMapBoundsExist(false);
+                onReset();
+              }}
+              type="button"
+            >
+              Clear
+            </button>
+          </>
+        )}
       </div>
       {/* Right: Buttons */}
       <div className="flex items-center gap-2">

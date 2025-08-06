@@ -112,8 +112,11 @@ export default function VolunteerDetailPage() {
 
   if (!loaded) {
     return (
-      <div className="px-2 py-1 md:px-10 md:py-4 flex-1">
-        <MainCard className="relative w-full p-[20px] flex-1" border={true}>
+      <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+        <MainCard
+          className="relative w-full p-[20px] flex-1 overflow-x-auto"
+          border={true}
+        >
           <div className="flex items-center justify-center h-64">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
           </div>
@@ -123,8 +126,11 @@ export default function VolunteerDetailPage() {
   }
 
   return (
-    <div className="px-2 py-1 md:px-10 md:py-4 flex-1">
-      <MainCard className="relative w-full p-[20px] flex-1" border={true}>
+    <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <MainCard
+        className="relative w-full p-[20px] flex-1 overflow-x-auto"
+        border={true}
+      >
         <Breadcrumbs
           heading={volunteerData?.display_demographic_details?.display_name}
           links={breadcrumbLinks}
