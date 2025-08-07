@@ -3,7 +3,7 @@ import React, { useState } from "react";
 // Update type definition to include new color options and click handler
 interface ChipItemsProps {
   items: string[];
-  chipColor?: "default" | "warning" | "condition" | "sponsor";
+  chipColor?: "default" | "warning" | "condition" | "sponsor" | "tag";
   size?: "small" | "medium" | "large";
   truncate?: boolean; // Add option to control text truncation
   onChipClick?: (item: string, index: number) => void; // Optional click handler
@@ -33,6 +33,8 @@ const ChipItems = ({
         return "bg-[#FFEDDC]";
       case "sponsor":
         return "bg-[#E8EFFF]";
+      case "tag":
+        return "bg-[#EDFFFB]";
       default:
         return "bg-[#F1F1F1]";
     }
@@ -46,6 +48,8 @@ const ChipItems = ({
         return "text-[#803E00]";
       case "sponsor":
         return "text-[#133882]";
+      case "tag":
+        return "text-[#3D8E8F]";
       default:
         return "text-[#3E3E3E]";
     }

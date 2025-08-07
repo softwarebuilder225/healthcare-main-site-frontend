@@ -15,8 +15,8 @@ export default function SiteDetailCell({
   const { location } = site;
 
   return (
-    <div className="px-3 md:px-4 flex flex-col md:flex-row md:items-center cursor-pointer relative">
-      <div
+    <div className="px-3 md:px-4 py-2 flex flex-col md:flex-row md:items-center cursor-pointer relative">
+      {/* <div
         className="w-full md:w-24 h-20 mb-3 md:mb-0 md:mr-4 rounded-md overflow-hidden flex-shrink-0 flex items-center"
         onClick={(e) => e.stopPropagation()} // Prevent image clicks from triggering expand
       >
@@ -29,7 +29,7 @@ export default function SiteDetailCell({
             className="object-cover w-24 h-20 md:w-full md:h-full rounded-[8px]"
           />
         </div>
-      </div>
+      </div> */}
 
       <div className="flex-grow pr-0 md:pr-4 flex flex-col justify-center mb-3 md:mb-0">
         {/* Title row */}
@@ -54,13 +54,12 @@ export default function SiteDetailCell({
         {onViewDetails && (
           <div>
             <Button
-              variant="primary"
-              title="View Site Details"
+              variant="tertiary"
+              title="Site Details"
               onClick={(e) => {
                 e.stopPropagation();
                 onViewDetails();
               }}
-              size="small"
             />
           </div>
         )}

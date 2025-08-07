@@ -6,7 +6,7 @@ const statusStyles: Record<string, string> = {
   error: "bg-red-100 text-red-800",
   success: "bg-green-100 text-green-800",
   not_started: "bg-gray-400 text-white",
-  tag: "bg-teal-50 text-teal-700",
+  tag: "bg-[#EDFFFB] text-[#3D8E8F]",
   tag1: "bg-orange-100 text-orange-700",
   active: "bg-green-100 text-green-800",
   prospect: "bg-yellow-100 text-yellow-900",

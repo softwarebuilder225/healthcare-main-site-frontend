@@ -104,6 +104,7 @@ const TagCell = ({
           <ChipItems
             items={tags.map((t: any) => t.value)}
             maxVisible={2}
+            chipColor="tag"
             size="small"
           />
           <button

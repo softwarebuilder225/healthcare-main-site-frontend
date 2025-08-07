@@ -42,13 +42,7 @@ export default function RootLayout({
         <ClientProviders>
           <Header />
           {children}
-          <ToastContainer
-            position="bottom-right"
-            hideProgressBar
-            closeButton={false}
-            newestOnTop
-            draggable={false}
-          />
+          <ToastContainer position="top-right" newestOnTop limit={5} />
           <FooterWrapper />
           <ScrollToTop />
         </ClientProviders>

@@ -1,5 +1,6 @@
 import * as Yup from "yup";
-import apiClient, { apbApiClient } from "../client";
+import apiClient from "../client";
+import portalClient from "../portalClient";
 
 // Schema definitions
 const myProtocolsAddSchema = Yup.object().shape({
@@ -222,7 +223,7 @@ interface MyProtocolsEditData {
 export const myProtocolsAdd = async (data: any) => {
   try {
     await myProtocolsAddSchema.validate(data);
-    const response = await apbApiClient.post("/protocol/add", data);
+    const response = await portalClient.post("/protocol/add", data);
     const responseData = response.data;
 
     if (responseData?.status === "error") {
@@ -243,7 +244,7 @@ export const myProtocolsEdit = async (data: MyProtocolsEditData) => {
   try {
     await myProtocolsEditSchema.validate(data);
     const { protocol_uq_id, ...editData } = data;
-    const response = await apbApiClient.put(
+    const response = await portalClient.put(
       `/protocol/edit/${protocol_uq_id}`,
       editData
     );
@@ -268,7 +269,7 @@ export const myProtocolsUpdate = async (data: any) => {
   try {
     await myProtocolsUpdateSchema.validate(data);
     const { protocol_uq_id, ...updateData } = data;
-    const response = await apbApiClient.put(
+    const response = await portalClient.put(
       `/protocol/update/${protocol_uq_id}`,
       updateData
     );
@@ -293,7 +294,7 @@ export const myProtocolsDelete = async (data: any) => {
   try {
     await myProtocolsDeleteSchema.validate(data);
     const { protocol_uq_id } = data;
-    const response = await apbApiClient.delete(
+    const response = await portalClient.delete(
       `/protocol/delete/${protocol_uq_id}`
     );
 
@@ -317,7 +318,7 @@ export const myProtocolsDetail = async (data: any) => {
   try {
     await myProtocolsDetailSchema.validate(data);
     const { protocol_uq_id } = data;
-    const response = await apbApiClient.get(
+    const response = await portalClient.get(
       `/protocol/detail/${protocol_uq_id}`
     );
 
@@ -343,7 +344,7 @@ export const myProtocolsDashboard = async (data: any) => {
   try {
     await myProtocolsDashboardSchema.validate(data);
     const { ...queryParams } = data;
-    const response = await apbApiClient.get(`/protocol/list`, {
+    const response = await portalClient.get(`/protocol/list`, {
       params: {
         ...queryParams,
         sort_by: queryParams.sort_by || "updated_at",
@@ -396,7 +397,7 @@ export const trialFinderSmartSearch = async (
 export const trialFinderTrialDetails = async (data: MyTrialsDetailsData) => {
   try {
     await MyTrialsDetailsSchema.validate(data);
-    const response = await apbApiClient.post(
+    const response = await portalClient.post(
       "/trial_finder/trial_details",
       data
     );
@@ -417,7 +418,7 @@ export const myTrialsAddUpdateTrial = async (
 ) => {
   try {
     await MyTrialsAddUpdateTrialSchema.validate(data);
-    const response = await apbApiClient.post(
+    const response = await portalClient.post(
       "/my_trials/add_update_trial",
       data
     );
@@ -436,7 +437,7 @@ export const myTrialsAddUpdateTrial = async (
 export const myTrialsStatistics = async (data: MyTrialsStatisticsData) => {
   try {
     await MyTrialsStatisticsSchema.validate(data);
-    const response = await apbApiClient.post("/my_trials/statistics", data);
+    const response = await portalClient.post("/my_trials/statistics", data);
     return response.data;
   } catch (error) {
     if (error instanceof Error) {
@@ -453,7 +454,7 @@ export const myTrialsDashboard = async (data: MyTrialsDashboardData) => {
   try {
     await MyTrialsDashboardSchema.validate(data);
     const { org_id, ...queryParams } = data;
-    const response = await apbApiClient.get(`/protocol/dashboard/${org_id}`, {
+    const response = await portalClient.get(`/protocol/dashboard/${org_id}`, {
       params: queryParams,
     });
     return response.data;
@@ -471,7 +472,7 @@ export const myTrialsAddExistingTrials = async (
 ) => {
   try {
     await MyTrialsAddExistingTrialsSchema.validate(data);
-    const response = await apbApiClient.post(
+    const response = await portalClient.post(
       "/my_trials/add_existing_trials",
       data
     );
@@ -490,7 +491,7 @@ export const myTrialsAddExistingTrials = async (
 export const myTrialsDetails = async (data: MyTrialsDetailsData) => {
   try {
     await MyTrialsDetailsSchema.validate(data);
-    const response = await apbApiClient.post("/my_trials/trial_details", data);
+    const response = await portalClient.post("/my_trials/trial_details", data);
     const responseData = response.data;
 
     if (responseData?.status === "FAILED") {
@@ -514,7 +515,7 @@ export const myTrialsUpdateDetails = async (
 ) => {
   try {
     await MyTrialsUpdateDetailsSchema.validate(data);
-    const response = await apbApiClient.post(
+    const response = await portalClient.post(
       "/my_trials/update_trial_details",
       data
     );
@@ -539,7 +540,7 @@ export const myTrialsUpdateDetails = async (
 export const myTrialsDeleteTrials = async (data: MyTrialsDeleteTrialsData) => {
   try {
     await MyTrialsDeleteTrialsSchema.validate(data);
-    const response = await apbApiClient.post("/my_trials/delete_trials", data);
+    const response = await portalClient.post("/my_trials/delete_trials", data);
     return response.data;
   } catch (error) {
     if (error instanceof Error) {
@@ -555,7 +556,7 @@ export const myTrialsRequestSmartmatch = async (
 ) => {
   try {
     await MyTrialsRequestSmartmatchSchema.validate(data);
-    const response = await apbApiClient.post(
+    const response = await portalClient.post(
       "/my_trials/request_smart_match",
       data
     );
@@ -576,7 +577,7 @@ export const myTrialsCriteriaDashboard = async (
 ) => {
   try {
     await MyTrialsCriteriaDashboardSchema.validate(data);
-    const response = await apbApiClient.post(
+    const response = await portalClient.post(
       "/my_trials/criteria/dashboard",
       data
     );
@@ -608,7 +609,7 @@ export const getCoordinatesFromAddress = async (
   )}&key=${apiKey}`;
 
   try {
-    const response = await apbApiClient.get(apiUrl);
+    const response = await portalClient.get(apiUrl);
     const { results } = response.data;
 
     if (results.length > 0) {

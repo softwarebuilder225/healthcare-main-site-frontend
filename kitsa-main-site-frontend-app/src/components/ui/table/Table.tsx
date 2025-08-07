@@ -894,19 +894,30 @@ export default function Table<T extends object>({
               ) : (
                 searchedAndSortedData?.map((row, idx) => (
                   <React.Fragment key={idx}>
-                    <tr className="hover:bg-gray-50 border-b border-[#E0E0E0]">
+                    <tr
+                      className={`hover:bg-gray-50 border-b border-[#E0E0E0] ${
+                        expandableRows ? "cursor-pointer" : ""
+                      }`}
+                      onClick={
+                        expandableRows ? () => handleExpand(idx) : undefined
+                      }
+                    >
                       {selectableRows && (
                         <td className="px-4 py-2">
                           <Checkbox
                             checked={!!selectedRows[idx]}
-                            onChange={(e) =>
-                              handleRowSelect(idx, e.target.checked)
-                            }
+                            onChange={(e) => {
+                              e.stopPropagation(); // Prevent row expansion when clicking checkbox
+                              handleRowSelect(idx, e.target.checked);
+                            }}
                           />
                         </td>
                       )}
                       {expandableRows && (
-                        <td className="pl-4 border-b border-[#E0E0E0]">
+                        <td
+                          className="pl-4 border-b border-[#E0E0E0]"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <button onClick={() => handleExpand(idx)}>
                             {expandedRows[idx] ? (
                               <CaretDownOutlined
@@ -920,7 +931,7 @@ export default function Table<T extends object>({
                           </button>
                         </td>
                       )}
-                      {visibleColumns.map((col, idx) => (
+                      {visibleColumns.map((col, colIdx) => (
                         <td
                           key={col.accessor as string}
                           className="px-4 py-2 border-b border-[#E0E0E0]"
@@ -928,18 +939,22 @@ export default function Table<T extends object>({
                         >
                           {col.editable && onEditCell ? (
                             col.renderCell ? (
-                              col.renderCell(
-                                row,
-                                row[col.accessor as keyof T],
-                                (val) => onEditCell(row, col, val, idx)
-                              )
+                              <div onClick={(e) => e.stopPropagation()}>
+                                {col.renderCell(
+                                  row,
+                                  row[col.accessor as keyof T],
+                                  (val) => onEditCell(row, col, val, idx)
+                                )}
+                              </div>
                             ) : (
                               <input
                                 className="input input-sm"
                                 value={row[col.accessor as keyof T] as any}
-                                onChange={(e) =>
-                                  onEditCell(row, col, e.target.value, idx)
-                                }
+                                onChange={(e) => {
+                                  e.stopPropagation();
+                                  onEditCell(row, col, e.target.value, idx);
+                                }}
+                                onClick={(e) => e.stopPropagation()}
                               />
                             )
                           ) : col.renderCell ? (
