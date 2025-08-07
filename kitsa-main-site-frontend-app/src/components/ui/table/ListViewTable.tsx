@@ -4,6 +4,7 @@ import {
   CaretUpOutlined,
   CaretDownOutlined,
   RightOutlined,
+  CaretRightOutlined,
 } from "@ant-design/icons";
 
 import DebouncedInput from "@/components/ui/DebouncedInput";
@@ -89,7 +90,7 @@ export default function Table<T extends object>({
   loading,
   toggleButton,
   disableColumnVisability = false,
-  setShowSiteRegisterModal
+  setShowSiteRegisterModal,
 }: TableProps<T>) {
   const [expandedRows, setExpandedRows] = useState<Record<number, boolean>>({});
   const [sortBy, setSortBy] = useState<string | null>(null);
@@ -116,7 +117,7 @@ export default function Table<T extends object>({
       if (stored) {
         try {
           return getFullVisibilityMap(JSON.parse(stored));
-        } catch { }
+        } catch {}
       }
     }
     return getFullVisibilityMap();
@@ -124,7 +125,9 @@ export default function Table<T extends object>({
 
   const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
   const filterStates = stored ? JSON.parse(stored) : null;
-  const facilityNameValue: string | undefined = filterStates?.find((item: { key: string; value: string }) => item.key === "facility_name")?.value;
+  const facilityNameValue: string | undefined = filterStates?.find(
+    (item: { key: string; value: string }) => item.key === "facility_name"
+  )?.value;
 
   // Sync to localStorage
   useEffect(() => {
@@ -245,32 +248,33 @@ export default function Table<T extends object>({
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto bg-white rounded-[16px] border border-[#F6F6F6]">
+        <div className="overflow-x-auto bg-white">
           <table className="min-w-full divide-y divide-gray-200">
             <thead>
-              <tr className="bg-[#F6F6F6]">
+              <tr className="bg-[#f5f5f5]">
                 {expandableRows && <th className="w-8"></th>}
                 {visibleColumns.map((col) => (
                   <th
                     key={col.accessor as string}
-                    className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${col.sortable ? "cursor-pointer group" : ""
-                      }`}
+                    className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${
+                      col.sortable ? "cursor-pointer group" : ""
+                    }`}
                     style={col.width ? { width: col.width } : undefined}
                     onClick={
                       col.sortable
                         ? () => {
-                          if (sortBy !== col.accessor) {
-                            setSortBy(col.accessor as string);
-                            setSortDirection("asc");
-                          } else if (sortDirection === "asc") {
-                            setSortDirection("desc");
-                          } else if (sortDirection === "desc") {
-                            setSortBy(null);
-                            setSortDirection(null);
-                          } else {
-                            setSortDirection("asc");
+                            if (sortBy !== col.accessor) {
+                              setSortBy(col.accessor as string);
+                              setSortDirection("asc");
+                            } else if (sortDirection === "asc") {
+                              setSortDirection("desc");
+                            } else if (sortDirection === "desc") {
+                              setSortBy(null);
+                              setSortDirection(null);
+                            } else {
+                              setSortDirection("asc");
+                            }
                           }
-                        }
                         : undefined
                     }
                   >
@@ -279,18 +283,20 @@ export default function Table<T extends object>({
                       {col.sortable && (
                         <span className="flex flex-col ml-1 gap-[2px]">
                           <CaretUpOutlined
-                            className={`text-xs ${sortBy === col.accessor && sortDirection === "asc"
-                              ? "text-[#D9D9D9]"
-                              : "text-[#8C8C8C]"
-                              }`}
+                            className={`text-xs ${
+                              sortBy === col.accessor && sortDirection === "asc"
+                                ? "text-[#D9D9D9] font-semibold"
+                                : "text-[#8C8C8C]"
+                            }`}
                             style={{ fontSize: "10px" }}
                           />
                           <CaretDownOutlined
-                            className={`text-xs -mt-1 ${sortBy === col.accessor &&
+                            className={`text-xs -mt-1 ${
+                              sortBy === col.accessor &&
                               sortDirection === "desc"
-                              ? "text-[#D9D9D9]"
-                              : "text-[#8C8C8C]"
-                              }`}
+                                ? "text-[#D9D9D9] font-semibold"
+                                : "text-[#8C8C8C]"
+                            }`}
                             style={{ fontSize: "10px" }}
                           />
                         </span>
@@ -331,22 +337,27 @@ export default function Table<T extends object>({
                 sortedData.map((row, idx) => (
                   <React.Fragment key={idx}>
                     <tr
-                      className={`hover:bg-gray-50 ${expandableRows ? "cursor-pointer" : ""
-                        }`}
+                      className={`hover:bg-gray-50 border-b border-[#E0E0E0] ${
+                        expandableRows ? "cursor-pointer" : ""
+                      }`}
                       onClick={
                         expandableRows ? () => handleExpand(idx) : undefined
                       }
                     >
                       {expandableRows && (
                         <td
-                          className="pl-4"
+                          className="pl-4 border-b border-[#E0E0E0]"
                           onClick={(e) => e.stopPropagation()}
                         >
                           <button onClick={() => handleExpand(idx)}>
                             {expandedRows[idx] ? (
-                              <DownOutlined style={{ fontSize: 12 }} />
+                              <CaretDownOutlined
+                                style={{ fontSize: 12, color: "#0000008a" }}
+                              />
                             ) : (
-                              <RightOutlined style={{ fontSize: 12 }} />
+                              <CaretRightOutlined
+                                style={{ fontSize: 12, color: "#0000008a" }}
+                              />
                             )}
                           </button>
                         </td>
@@ -354,7 +365,7 @@ export default function Table<T extends object>({
                       {visibleColumns.map((col) => (
                         <td
                           key={col.accessor as string}
-                          className="px-4 py-2"
+                          className="px-4 py-2 border-b border-[#E0E0E0]"
                           style={col.width ? { width: col.width } : undefined}
                         >
                           {col.editable && onEditCell ? (
@@ -377,7 +388,7 @@ export default function Table<T extends object>({
                             col.renderCell(
                               row,
                               row[col.accessor as keyof T],
-                              () => { }
+                              () => {}
                             )
                           ) : (
                             (row[col.accessor as keyof T] as any)
@@ -391,7 +402,7 @@ export default function Table<T extends object>({
                         <tr>
                           <td
                             colSpan={visibleColumns.length + 1}
-                            className="bg-gray-50"
+                            className="bg-gray-50 border-b border-[#E0E0E0]"
                           >
                             {renderExpandedRow(row)}
                           </td>

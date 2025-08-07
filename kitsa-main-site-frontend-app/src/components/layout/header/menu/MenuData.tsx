@@ -105,7 +105,6 @@ export const desktopMenu: HeaderItem[] = [
     href: "/manage-sites",
     id: "manage-sites",
     path: "/manage-sites",
-    isNonKitsa: true,
   },
   {
     label: "Site Agent",

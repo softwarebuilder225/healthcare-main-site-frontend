@@ -845,20 +845,20 @@ export default function TrialFinderDashboardPage() {
             {/* Header Row */}
             <div className="flex flex-row justify-between items-center gap-4 h-full mb-4">
               <div className="flex-1 flex flex-col items-center justify-center">
-                <h5 className="text-xl font-semibold text-gray-900">
+                <h5 className="text-base font-semibold text-[#262626]">
                   Total Sponsors
                 </h5>
-                <h5 className="text-xl font-semibold text-gray-900">
+                <h5 className="text-base font-semibold text-[#262626]">
                   {dashboardData.totalSponsors.toLocaleString()}
                 </h5>
               </div>
               <div className="flex-1 flex flex-col items-center justify-center">
-                <h5 className="text-xl font-semibold text-gray-900 mb-1">
+                <h5 className="text-base font-semibold text-[#262626] mb-1">
                   Study Phase
                 </h5>
               </div>
               <div className="flex-1 flex flex-col items-center justify-center">
-                <h5 className="text-xl font-semibold text-gray-900 mb-1">
+                <h5 className="text-base font-semibold text-[#262626] mb-1">
                   Study Type
                 </h5>
               </div>

@@ -54,10 +54,10 @@ export default function SettingsLayout({
         border={true}
       >
         <div className="mb-2 md:mb-4">
-          <h1 className="text-xl md:text-2xl font-semibold text-[#262626]">
+          <h1 className="text-xl font-medium text-[#262626]">
             Management Layers
           </h1>
-          <p className="text-sm md:text-base text-gray-500">
+          <p className="text-sm text-gray-500">
             Manage your layers and organizational preferences
           </p>
         </div>

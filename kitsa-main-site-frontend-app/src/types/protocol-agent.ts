@@ -27,6 +27,21 @@ export interface Protocol {
   updated_at: string;
 }
 
+export interface ProtocolSection {
+  id: number;
+  protocol_id: number;
+  title: string;
+  section_number: number;
+  section_type: string;
+  info_count: number;
+  notes?: string;
+  has_additional_info: boolean;
+  status: string;
+  tags?: string[];
+  created_at: string;
+  updated_at: string;
+}
+
 export interface ScenarioOptionsResponse {
   type: "scenario_options";
   options: string[];

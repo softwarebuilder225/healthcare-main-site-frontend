@@ -884,10 +884,10 @@ export default function OrgCentricManagementPage() {
       {" "}
       {/* min-h-0 prevents flex overflow */}
       <div className="mb-4 sm:mb-6 flex-shrink-0">
-        <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
+        <h2 className="text-lg font-medium text-gray-800">
           Organization Centric Management
         </h2>
-        <p className="text-xs sm:text-sm text-gray-600 mt-1">
+        <p className="text-sm text-gray-600 mt-1">
           Browse and manage organizations in the system. View which layers each
           organization has access to.
         </p>
