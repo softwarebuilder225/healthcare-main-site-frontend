@@ -101,9 +101,9 @@ export default function NewSiteRegistrationModal({
           country: { name: site_country = "" } = {},
           place: { name: site_city = "" } = {},
           region: { name: site_state = "" } = {},
-          postcode: { name: zip_code = "" } = {},
         } = {},
         name: site_address = "",
+        zipcode: zip_code = "",
       } = {},
     } = result;
 
@@ -156,24 +156,7 @@ export default function NewSiteRegistrationModal({
     } catch (error) {
       console.error(`Error: `, error);
 
-      let errorMessage = `Failed to register site request. Please try again.`;
-
-      if (error instanceof Error) {
-        if (error.message.toLowerCase().includes("network")) {
-          errorMessage =
-            "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes("validation")) {
-          errorMessage =
-            "Please check your site registration information and try again.";
-        } else if (error.message.toLowerCase().includes("duplicate")) {
-          errorMessage =
-            "A site registration request with this information already exists.";
-        } else if (error.message.toLowerCase().includes("permission")) {
-          errorMessage = "You don't have permission to perform this action.";
-        } else if (error.message) {
-          errorMessage = error.message;
-        }
-      }
+      let errorMessage = error instanceof Error && error.message || `Failed to register site request. Please try again.`;
 
       setMessage(errorMessage);
       setMessageType("error");
@@ -295,7 +278,7 @@ export default function NewSiteRegistrationModal({
                     fullWidth
                     error={!!errors.contact_phone}
                     helperText={errors.contact_phone?.message}
-                    placeholder="Enter contact name"
+                    placeholder="Enter contact phone"
                     disabled={loading}
                     {...register("contact_phone")}
                     onChange={(e) => {
