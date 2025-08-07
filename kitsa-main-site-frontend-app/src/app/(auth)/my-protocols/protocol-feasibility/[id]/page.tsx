@@ -33,7 +33,7 @@ import { convertSingleOptions } from "@/utils";
 export default function ProtocolFeasibilityPage() {
   const router = useRouter();
   const params = useParams();
-  const trialId = params?.id as string;
+  const protocolUniqueID = params.id as string;
 
   const FILTERS_STORAGE_KEY = "protocol-feasibility-table-filters";
 
@@ -85,7 +85,7 @@ export default function ProtocolFeasibilityPage() {
       accessor: "id",
       renderCell: (row: any) => (
         <Link
-          href={`/my-protocols/protocol-feasibility/trial/${trialId}/section/${row.id}`}
+          href={`/my-protocols/protocol-feasibility/trial/${protocolUniqueID}/section/${row.id}`}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
           {row.id}
@@ -115,7 +115,7 @@ export default function ProtocolFeasibilityPage() {
                 sectionName
               );
               router.push(
-                `/my-protocols/protocol-feasibility/${trialId}/eligibility-criteria/${row.id}`
+                `/my-protocols/protocol-feasibility/${protocolUniqueID}/eligibility-criteria/${row.id}`
               );
             }}
           />
@@ -255,7 +255,7 @@ export default function ProtocolFeasibilityPage() {
   const fetchProtocolSponsorTrialDetail = async () => {
     try {
       const responseData = await myProtocolsDetail({
-        trial_id: trialId,
+        protocol_uq_ID: protocolUniqueID,
       });
       setSponsorTrial(responseData);
       setNotes(responseData?.notes || "");
@@ -316,7 +316,7 @@ export default function ProtocolFeasibilityPage() {
       const responseData = await myProtocolsDashboard({
         page: pagination.page - 1,
         limit: pagination.pageSize,
-        trial_id: trialId,
+        protocol_uq_id: protocolUniqueID,
         ...payload,
       });
 
@@ -378,7 +378,7 @@ export default function ProtocolFeasibilityPage() {
     setIsNoteUpdating(true);
     try {
       const responseData = await myProtocolsUpdate({
-        trial_id: trialId,
+        protocol_uq_id: protocolUniqueID,
         notes: notes,
       });
       showSuccessToast("Notes updated successfully");
@@ -417,7 +417,7 @@ export default function ProtocolFeasibilityPage() {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `${trialId}_Protocol_Template.docx`;
+      link.download = `${protocolUniqueID}_Protocol_Template.docx`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -437,7 +437,7 @@ export default function ProtocolFeasibilityPage() {
         buttonType: "secondary" as const,
         onClick: () =>
           router.push(
-            `/my-protocols/protocol-feasibility/trial/${trialId}/section/new`
+            `/my-protocols/protocol-feasibility/trial/${protocolUniqueID}/section/new`
           ),
       },
       {
@@ -451,15 +451,17 @@ export default function ProtocolFeasibilityPage() {
         label: "Protocol Versions",
         buttonType: "primary" as const,
         onClick: () =>
-          router.push(`/my-protocols/protocol-feasibility/trial/${trialId}`),
+          router.push(
+            `/my-protocols/protocol-feasibility/trial/${protocolUniqueID}`
+          ),
       },
     ],
-    [trialId, router]
+    [protocolUniqueID, router]
   );
 
   const breadcrumbLinks = [
     { title: "My Protocols", to: "/my-protocols" },
-    { title: `Generate Protocol (${trialId})` },
+    { title: `Generate Protocol (${protocolUniqueID})` },
   ];
 
   return (
@@ -477,7 +479,7 @@ export default function ProtocolFeasibilityPage() {
             <div className="space-y-2">
               <div>
                 <h1 className="text-2xl font-semibold text-gray-900">
-                  {trialId}: {sponsorTrial?.brief_title}
+                  {protocolUniqueID}: {sponsorTrial?.brief_title}
                 </h1>
               </div>
               <div className="flex items-center gap-2 flex-wrap">

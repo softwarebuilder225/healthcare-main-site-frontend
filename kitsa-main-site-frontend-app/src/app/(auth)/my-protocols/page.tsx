@@ -13,6 +13,7 @@ import ActionCell from "@/components/ui/table/cell/ActionCell";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
+import { Protocol } from "@/types/protocol-agent";
 import { portalGeneralFilterValues } from "@/app/api/common";
 import {
   myProtocolsDashboard,
@@ -83,20 +84,18 @@ export default function MyProtocolsPage() {
     }
   };
 
-  const [data, setData] = useState<any[]>([]);
+  const [data, setData] = useState<Protocol[]>([]);
   const [deletingRows, setDeletingRows] = useState<Set<string>>(new Set());
   const columns = [
     {
       label: "Trial ID",
       accessor: "trial_id",
-      renderCell: (row: any) => (
+      renderCell: (row: Protocol) => (
         <Link
-          href={`/my-protocols/protocol-feasibility/${row.trial_id}`}
+          href={`/my-protocols/protocol-feasibility/${row.id}`}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
-          {row.trial_display_name
-            ? `${row.trial_display_name} (${row.trial_id})`
-            : row.trial_id}
+          {row.trial_id}
         </Link>
       ),
       sortable: true,
@@ -222,7 +221,8 @@ export default function MyProtocolsPage() {
   const fetchFilterValues = async () => {
     try {
       const responseData = await portalGeneralFilterValues({
-        module: "my_protocol_dashboard",
+        // module: "my_protocol_dashboard",
+        module: "my_trials_dashboard",
       });
 
       setFilters((prev) =>

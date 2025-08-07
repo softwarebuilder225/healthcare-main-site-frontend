@@ -14,6 +14,19 @@ export interface TrialInfoResponse {
   relevantTrials: string[];
 }
 
+export interface Protocol {
+  id: number;
+  org_id: number;
+  trial_id: string;
+  protocol_uq_id: string;
+  protocol_version_name: string;
+  status: string;
+  notes?: string;
+  tags: string[];
+  created_at: string;
+  updated_at: string;
+}
+
 export interface ScenarioOptionsResponse {
   type: "scenario_options";
   options: string[];
@@ -35,7 +48,13 @@ export interface SuggestionResponse {
   suggestions: string[];
 }
 
-export type ResponseItem = string | TrialInfoResponse | ScenarioOptionsResponse | LoadingResponse | DocumentResponse | SuggestionResponse;
+export type ResponseItem =
+  | string
+  | TrialInfoResponse
+  | ScenarioOptionsResponse
+  | LoadingResponse
+  | DocumentResponse
+  | SuggestionResponse;
 
 export interface ChatMessage {
   query: string;
