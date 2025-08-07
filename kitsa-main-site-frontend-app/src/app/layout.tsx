@@ -43,7 +43,7 @@ export default function RootLayout({
           <Header />
           {children}
           <ToastContainer
-            position="top-right"
+            position="bottom-right"
             hideProgressBar
             closeButton={false}
             newestOnTop
