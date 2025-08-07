@@ -20,6 +20,10 @@ const GetSiteSimplifiedDetailsSchema = Yup.object().shape({
   profile_id: Yup.string().required("Profile ID is required"),
 });
 
+const GetSiteProfileIdSchema = Yup.object().shape({
+  site_id: Yup.number().required("Site ID is required"),
+});
+
 export const getSiteDetails = async (data: GetSiteDetailsData) => {
   try {
     await GetSiteDetailsSchema.validate(data);
@@ -81,6 +85,30 @@ export const getSiteSimplifiedDetails = async (
     } else {
       throw new Error(
         "An unexpected error occurred while fetching site simplified details"
+      );
+    }
+  }
+};
+
+export const getSiteProfileId = async (site_id: number): Promise<any> => {
+  try {
+    await GetSiteProfileIdSchema.validate({ site_id });
+
+    const params: Record<string, number> = { site_id };
+
+    const response = await apiClient.get("/site/profile_id", { params });
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(response.data.message || "Failed to fetch site profile ID");
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching site profile ID"
       );
     }
   }

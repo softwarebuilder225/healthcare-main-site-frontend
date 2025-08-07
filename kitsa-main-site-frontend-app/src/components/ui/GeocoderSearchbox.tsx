@@ -120,6 +120,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
   const [error, setError] = useState<string | null>(null);
   const [preventSearch, setPreventSearch] = useState<boolean>(false);
+  const [hasSelectedResult, setHasSelectedResult] = useState<boolean>(false); // New state
 
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -232,14 +233,14 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
     };
   }, [isOpen]);
 
-  // Debounced search function
+  // Debounced search function - UPDATED
   useEffect(() => {
     if (debounceRef.current) {
       clearTimeout(debounceRef.current);
     }
 
-    // Don't search if we're preventing search (after selection) or query is too short
-    if (preventSearch || query.trim().length < 2) {
+    // Don't search if we have a selected result, are preventing search, or query is too short
+    if (hasSelectedResult || preventSearch || query.trim().length < 2) {
       if (preventSearch) {
         setPreventSearch(false); // Reset the flag
       }
@@ -259,7 +260,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
         clearTimeout(debounceRef.current);
       }
     };
-  }, [query, debounceMs, preventSearch]);
+  }, [query, debounceMs, preventSearch, hasSelectedResult]); // Added hasSelectedResult to dependencies
 
   const searchLocations = async (searchQuery: string): Promise<void> => {
     if (!accessToken) {
@@ -316,14 +317,23 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
     }
   };
 
+  // UPDATED handleInputChange
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>): void => {
-    setQuery(e.target.value);
+    const newValue = e.target.value;
+    setQuery(newValue);
+    
+    // If user is manually typing (clearing or changing the selected result), reset the selection state
+    if (hasSelectedResult) {
+      setHasSelectedResult(false);
+      setPreventSearch(false);
+    }
   };
 
-  // Updated handleResultSelect with comprehensive zipcode support
+  // UPDATED handleResultSelect
   const handleResultSelect = (result: GeocodingFeature): void => {
-    // Set the prevent search flag before updating query
+    // Set flags to prevent further searching and dropdown opening
     setPreventSearch(true);
+    setHasSelectedResult(true); // New flag to prevent search after selection
     setQuery(result.properties.full_address);
     setIsOpen(false);
     setSelectedIndex(-1);
@@ -389,6 +399,15 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
     }
   };
 
+  // NEW handleInputFocus function
+  const handleInputFocus = (): void => {
+    // Only open dropdown if no result has been selected and we have results
+    if (!hasSelectedResult && results.length > 0) {
+      setIsOpen(true);
+    }
+  };
+
+  // UPDATED clearSearch function
   const clearSearch = (): void => {
     setQuery("");
     setResults([]);
@@ -396,6 +415,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
     setSelectedIndex(-1);
     setError(null);
     setPreventSearch(false); // Reset prevent search flag
+    setHasSelectedResult(false); // Reset selection flag
     inputRef.current?.focus();
   };
 
@@ -448,6 +468,22 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
     );
   };
 
+  // OPTIONAL: Dynamic styling function
+  const getInputStyling = () => ({
+    height: "40px",
+    paddingLeft: "16px",
+    paddingRight: query ? "48px" : "48px", // Account for icons
+    border: "1px solid #DDDDDD",
+    fontFamily: "Inter",
+    fontWeight: 400,
+    fontSize: "14px",
+    lineHeight: "100%",
+    letterSpacing: "0%",
+    color: hasSelectedResult ? "#2563eb" : "#8FA0C1", // Blue color when selected
+    backgroundColor: hasSelectedResult ? "#eff6ff" : "white", // Light blue background when selected
+    ...style,
+  });
+
   return (
     <div
       ref={containerRef}
@@ -473,24 +509,10 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
           value={query}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
-          onFocus={() => {
-            if (results.length > 0) setIsOpen(true);
-          }}
+          onFocus={handleInputFocus} // UPDATED: Use new focus handler
           placeholder={placeholder}
           className="geocoder-input rounded-full focus:outline-none focus:border-transparent"
-          style={{
-            height: "40px",
-            paddingLeft: "16px",
-            paddingRight: query ? "48px" : "48px", // Account for icons
-            border: "1px solid #DDDDDD",
-            fontFamily: "Inter",
-            fontWeight: 400,
-            fontSize: "14px",
-            lineHeight: "100%",
-            letterSpacing: "0%",
-            color: "#8FA0C1",
-            ...style,
-          }}
+          style={getInputStyling()} // UPDATED: Use dynamic styling
         />
 
         {/* Icons */}
