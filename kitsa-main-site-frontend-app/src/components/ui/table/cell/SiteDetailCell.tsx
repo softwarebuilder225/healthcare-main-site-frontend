@@ -34,7 +34,7 @@ export default function SiteDetailCell({
       <div className="flex-grow pr-0 md:pr-4 flex flex-col justify-center mb-3 md:mb-0">
         {/* Title row */}
         <div className="mb-1">
-          <h2 className="text-[#262626] md:text-lg font-semibold md:pr-0 line-clamp-2">
+          <h2 className="text-[#262626] md:text-base font-semibold md:pr-0 line-clamp-2">
             {site.name || site.profile_id}
           </h2>
         </div>
@@ -60,7 +60,7 @@ export default function SiteDetailCell({
                 e.stopPropagation();
                 onViewDetails();
               }}
-              className="py-2 md:py-1 px-4 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 text-sm font-medium transition-colors whitespace-nowrap"
+              size="small"
             />
           </div>
         )}

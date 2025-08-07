@@ -20,7 +20,11 @@ import { updateSavedSite } from "@/app/api/user/saved-sites";
 import { getSiteList } from "@/app/api/site/list";
 import { Site } from "@/types/sites/list";
 import { LeftDrawer } from "./LeftDrawer";
-import { FILTERS_STORAGE_KEY, defaultFilters, DEFAULT_FILTER_STATE } from "@/constants/sites";
+import {
+  FILTERS_STORAGE_KEY,
+  defaultFilters,
+  DEFAULT_FILTER_STATE,
+} from "@/constants/sites";
 import { createSiteRegisterRequest } from "@/app/api/kitsa-admin/claim-request-site/register-site";
 import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
 
@@ -31,7 +35,7 @@ const ExpandedRow = ({ row }: { row: any }) => {
         {row.all_conditions && row.all_conditions.length > 0 && (
           <div className="flex flex-col gap-2 w-1/2">
             <h3 className="text-body-sm font-semibold text-secondary-900">
-              Conditions:
+              Conditions
             </h3>
             <ChipItems items={row.all_conditions} size="small" />
           </div>
@@ -39,9 +43,13 @@ const ExpandedRow = ({ row }: { row: any }) => {
         {row.all_sponsors && row.all_sponsors.length > 0 && (
           <div className="flex flex-col gap-2 w-1/3">
             <h3 className="text-body-sm font-semibold text-secondary-900">
-              Sponsors Worked for:
+              Sponsors
             </h3>
-            <ChipItems items={row.all_sponsors} size="small" chipColor="warning" />
+            <ChipItems
+              items={row.all_sponsors}
+              size="small"
+              chipColor="warning"
+            />
           </div>
         )}
         {row.email ||
@@ -83,44 +91,63 @@ export default function ListViewPage() {
   const { user, token } = useAuth();
 
   // Helper function to convert FilterField[] to FilterState (for reading from localStorage only)
-  const convertFiltersToState = useCallback((filters: FilterField[]): FilterState => {
-    const stateValue = filters.find((f) => f.key === "state")?.value || "";
-    const cityValue = filters.find((f) => f.key === "city")?.value || "";
-    const zipValue = filters.find((f) => f.key === "zip")?.value || "";
+  const convertFiltersToState = useCallback(
+    (filters: FilterField[]): FilterState => {
+      const stateValue = filters.find((f) => f.key === "state")?.value || "";
+      const cityValue = filters.find((f) => f.key === "city")?.value || "";
+      const zipValue = filters.find((f) => f.key === "zip")?.value || "";
 
-    return {
-      condition: filters.find((f) => f.key === "condition")?.value || "",
-      sponsor: filters.find((f) => f.key === "sponsor")?.value || "",
-      facilityName: filters.find((f) => f.key === "facility_name")?.value || "",
-      nctID: filters.find((f) => f.key === "nct_id")?.value || "",
-      locationType: stateValue ? "state" : cityValue ? "city" : zipValue ? "zip" : "state",
-      locationValue: stateValue || cityValue || zipValue || "",
-      searchQuery: "",
-    };
-  }, []);
+      return {
+        condition: filters.find((f) => f.key === "condition")?.value || "",
+        sponsor: filters.find((f) => f.key === "sponsor")?.value || "",
+        facilityName:
+          filters.find((f) => f.key === "facility_name")?.value || "",
+        nctID: filters.find((f) => f.key === "nct_id")?.value || "",
+        locationType: stateValue
+          ? "state"
+          : cityValue
+          ? "city"
+          : zipValue
+          ? "zip"
+          : "state",
+        locationValue: stateValue || cityValue || zipValue || "",
+        searchQuery: "",
+      };
+    },
+    []
+  );
 
   // Helper function to convert FilterState to FilterField[] (for backward compatibility with Table component)
-  const convertStateToFilters = useCallback((state: FilterState): FilterField[] => {
-    return defaultFilters.map((filter) => ({
-      ...filter,
-      value:
-        filter.key === "condition"
-          ? state.condition
-          : filter.key === "sponsor"
+  const convertStateToFilters = useCallback(
+    (state: FilterState): FilterField[] => {
+      return defaultFilters.map((filter) => ({
+        ...filter,
+        value:
+          filter.key === "condition"
+            ? state.condition
+            : filter.key === "sponsor"
             ? state.sponsor
             : filter.key === "facility_name"
-              ? state.facilityName
-              : filter.key === "nct_id"
-                ? state.nctID
-                : filter.key === "state"
-                  ? state.locationType === "state" ? state.locationValue : ""
-                  : filter.key === "city"
-                    ? state.locationType === "city" ? state.locationValue : ""
-                    : filter.key === "zip"
-                      ? state.locationType === "zip" ? state.locationValue : ""
-                      : "",
-    }));
-  }, []);
+            ? state.facilityName
+            : filter.key === "nct_id"
+            ? state.nctID
+            : filter.key === "state"
+            ? state.locationType === "state"
+              ? state.locationValue
+              : ""
+            : filter.key === "city"
+            ? state.locationType === "city"
+              ? state.locationValue
+              : ""
+            : filter.key === "zip"
+            ? state.locationType === "zip"
+              ? state.locationValue
+              : ""
+            : "",
+      }));
+    },
+    []
+  );
 
   // Primary state - using FilterState directly
   const [filterState, setFilterState] = useState<FilterState>(() => {
@@ -147,7 +174,11 @@ export default function ListViewPage() {
   // Listen for localStorage changes from other components/tabs
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === FILTERS_STORAGE_KEY && e.newValue && !isUpdatingFromStorage.current) {
+      if (
+        e.key === FILTERS_STORAGE_KEY &&
+        e.newValue &&
+        !isUpdatingFromStorage.current
+      ) {
         try {
           const filters = JSON.parse(e.newValue);
           const newState = convertFiltersToState(filters);
@@ -169,7 +200,11 @@ export default function ListViewPage() {
 
     // Listen for custom events from same page (other components)
     const handleCustomStorageChange = (e: any) => {
-      if (e.detail?.key === FILTERS_STORAGE_KEY && e.detail?.value && !isUpdatingFromStorage.current) {
+      if (
+        e.detail?.key === FILTERS_STORAGE_KEY &&
+        e.detail?.value &&
+        !isUpdatingFromStorage.current
+      ) {
         try {
           const filters = JSON.parse(e.detail.value);
           const newState = convertFiltersToState(filters);
@@ -190,33 +225,47 @@ export default function ListViewPage() {
 
     return () => {
       window.removeEventListener("storage", handleStorageChange);
-      window.removeEventListener("localStorageChange", handleCustomStorageChange);
+      window.removeEventListener(
+        "localStorageChange",
+        handleCustomStorageChange
+      );
     };
   }, [convertFiltersToState]);
 
   // Update FilterState and save to localStorage
-  const updateFilterState = useCallback((updates: Partial<FilterState>) => {
-    if (!isUpdatingFromStorage.current) {
-      setFilterState((prev) => {
-        const newState = { ...prev, ...updates };
+  const updateFilterState = useCallback(
+    (updates: Partial<FilterState>) => {
+      if (!isUpdatingFromStorage.current) {
+        setFilterState((prev) => {
+          const newState = { ...prev, ...updates };
 
-        // Convert to FilterField[] format for localStorage (backward compatibility)
-        const newFilters = convertStateToFilters(newState);
+          // Convert to FilterField[] format for localStorage (backward compatibility)
+          const newFilters = convertStateToFilters(newState);
 
-        // Save to localStorage and emit custom event for same-page synchronization
-        if (typeof window !== "undefined") {
-          localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
+          // Save to localStorage and emit custom event for same-page synchronization
+          if (typeof window !== "undefined") {
+            localStorage.setItem(
+              FILTERS_STORAGE_KEY,
+              JSON.stringify(newFilters)
+            );
 
-          // Emit custom event for same-page components
-          window.dispatchEvent(new CustomEvent("localStorageChange", {
-            detail: { key: FILTERS_STORAGE_KEY, value: JSON.stringify(newFilters) }
-          }));
-        }
+            // Emit custom event for same-page components
+            window.dispatchEvent(
+              new CustomEvent("localStorageChange", {
+                detail: {
+                  key: FILTERS_STORAGE_KEY,
+                  value: JSON.stringify(newFilters),
+                },
+              })
+            );
+          }
 
-        return newState;
-      });
-    }
-  }, [convertStateToFilters]);
+          return newState;
+        });
+      }
+    },
+    [convertStateToFilters]
+  );
 
   // Loading state for FilterMenu
   const [loadingState, setLoadingState] = useState<LoadingState>({
@@ -243,7 +292,9 @@ export default function ListViewPage() {
   });
   const [search, setSearch] = useState("");
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [selectedSiteId, setSelectedSiteId] = useState<string | number | null>(null);
+  const [selectedSiteId, setSelectedSiteId] = useState<string | number | null>(
+    null
+  );
   const [selectedSiteName, setSelectedSiteName] = useState<string>("");
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -291,7 +342,7 @@ export default function ListViewPage() {
       label: "Total Trials",
       accessor: "total_trials_count",
       renderCell: (row: any) => (
-        <div className="text-primary-900 text-body-sm font-semibold">
+        <div className="text-[#262626] text-sm font-semibold">
           {row?.total_trials_count || 0}
         </div>
       ),
@@ -301,7 +352,7 @@ export default function ListViewPage() {
       label: "Active Trials",
       accessor: "recruiting_trials_count",
       renderCell: (row: any) => (
-        <div className="text-primary-900 text-body-sm font-semibold">
+        <div className="text-[#262626] text-sm font-semibold">
           {row?.recruiting_trials_count || 0}
         </div>
       ),
@@ -347,7 +398,10 @@ export default function ListViewPage() {
         const cached = localStorage.getItem("client-favorites-cache") || "{}";
         const favorites = JSON.parse(cached);
         favorites[String(row.id)] = false;
-        localStorage.setItem("client-favorites-cache", JSON.stringify(favorites));
+        localStorage.setItem(
+          "client-favorites-cache",
+          JSON.stringify(favorites)
+        );
       } catch (e) {
         console.warn("Error updating favorites cache:", e);
       }
@@ -418,14 +472,23 @@ export default function ListViewPage() {
       const payload: PayloadType = isReset
         ? {}
         : {
-          conditions: filterState.condition || "",
-          sponsors: filterState.sponsor || "",
-          facility_name: filterState.facilityName || "",
-          nct_id: filterState.nctID || "",
-          state: filterState.locationType === "state" ? filterState.locationValue : "",
-          city: filterState.locationType === "city" ? filterState.locationValue : "",
-          zip: filterState.locationType === "zip" ? filterState.locationValue : "",
-        };
+            conditions: filterState.condition || "",
+            sponsors: filterState.sponsor || "",
+            facility_name: filterState.facilityName || "",
+            nct_id: filterState.nctID || "",
+            state:
+              filterState.locationType === "state"
+                ? filterState.locationValue
+                : "",
+            city:
+              filterState.locationType === "city"
+                ? filterState.locationValue
+                : "",
+            zip:
+              filterState.locationType === "zip"
+                ? filterState.locationValue
+                : "",
+          };
 
       // Get bounds from localStorage
       const storedBounds = localStorage.getItem("map-bounds");
@@ -479,9 +542,14 @@ export default function ListViewPage() {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
 
       // Emit custom event for same-page components
-      window.dispatchEvent(new CustomEvent("localStorageChange", {
-        detail: { key: FILTERS_STORAGE_KEY, value: JSON.stringify(defaultFilters) }
-      }));
+      window.dispatchEvent(
+        new CustomEvent("localStorageChange", {
+          detail: {
+            key: FILTERS_STORAGE_KEY,
+            value: JSON.stringify(defaultFilters),
+          },
+        })
+      );
     }
 
     updateLoadingState(true, "filter", "Resetting filters...");
@@ -588,9 +656,7 @@ export default function ListViewPage() {
             color: "#0E82FF",
           }}
           disabled={true}
-          title={
-            "Already in list view"
-          }
+          title={"Already in list view"}
         >
           List
         </button>
@@ -599,7 +665,7 @@ export default function ListViewPage() {
   );
 
   return (
-    <div className="flex-1 flex flex-row max-md:relative">
+    <div className="flex-1 flex flex-row max-md:relative font-roboto">
       <LeftDrawer
         loading={loading}
         open={drawerOpen}
@@ -611,7 +677,10 @@ export default function ListViewPage() {
         setShowSiteRegisterModal={setShowSiteRegisterModal}
       />
 
-      <div className="flex-1 flex-col w-full px-10 overflow-auto" style={{ height: "calc(100vh - 64px)" }}>
+      <div
+        className="flex-1 flex-col w-full px-10 overflow-auto"
+        style={{ height: "calc(100vh - 64px)" }}
+      >
         <FilterMenu
           filterState={filterState}
           updateFilterState={updateFilterState}

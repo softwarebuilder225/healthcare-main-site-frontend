@@ -12,7 +12,7 @@ export function showSuccessToast(message: string) {
     {
       className: "toast-success-custom",
       icon: false, // We'll use our own icon
-      autoClose: 3000,
+      autoClose: 30000,
       hideProgressBar: true,
       closeButton: false,
     }

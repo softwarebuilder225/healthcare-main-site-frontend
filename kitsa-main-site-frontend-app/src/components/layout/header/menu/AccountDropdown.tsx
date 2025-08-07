@@ -58,18 +58,12 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
 
   return (
     <div className="relative font-roboto" ref={accountMenuRef}>
-      <button
-        className="flex items-center gap-2 w-[82px] h-[40px] px-2 pl-2 rounded-lg border border-gray-300 bg-white shadow-sm hover:bg-secondary-50"
+      <div
+        className="h-8 w-8 overflow-hidden rounded-full bg-primary text-white flex items-center justify-center hover:cursor-pointer"
         onClick={() => setAccountNavbarOpen(!accountNavbarOpen)}
-        aria-label="Account menu"
-        aria-expanded={accountNavbarOpen}
-        aria-haspopup="true"
       >
-        <AlignJustify className="h-6 w-6 text-gray-600" />
-        <div className="h-8 w-8 overflow-hidden rounded-full bg-primary text-white flex items-center justify-center">
-          <UserAvatar isAuthenticated={isAuthenticated} user={user} />
-        </div>
-      </button>
+        <UserAvatar isAuthenticated={isAuthenticated} user={user} />
+      </div>
 
       {accountNavbarOpen && (
         <div

@@ -60,12 +60,8 @@ export default function SettingsLayout({
         border={true}
       >
         <div className="mb-2 md:mb-4">
-          <h1 className="text-xl md:text-2xl font-semibold text-[#262626]">
-            Pipelines
-          </h1>
-          <p className="text-sm md:text-base text-gray-500">
-            Manage your pipelines
-          </p>
+          <h1 className="text-xl font-medium text-[#262626]">Pipelines</h1>
+          <p className="text-sm text-gray-500">Manage your pipelines</p>
         </div>
 
         {/* Only show tabs when activeOrganization exists */}

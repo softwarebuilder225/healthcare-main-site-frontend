@@ -1,5 +1,3 @@
-import { Inter, Roboto } from "next/font/google";
-import "@fontsource/inter";
 import type { Viewport, Metadata } from "next";
 import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
 import { ToastContainer } from "react-toastify";
@@ -12,23 +10,6 @@ import Header from "@/components/layout/header";
 import FooterWrapper from "@/components/layout/footer/FooterWrapper";
 import ScrollToTop from "@/components/ui/ScrollToTop";
 import ClientProviders from "@/components/contexts/ClientProviders";
-
-// Load Inter font (default)
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  fallback: ["Helvetica", "sans-serif"],
-  display: "swap",
-});
-
-// Load Roboto font
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
-  variable: "--font-roboto",
-  fallback: ["Helvetica", "sans-serif"],
-  display: "swap",
-});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -50,14 +31,19 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${inter.variable} ${roboto.variable} ${inter.className}`}
-      >
+      <head>
+        <link rel="preconnect" href="https://fonts.gstatic.com" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap&family=Public+Sans:wght@400;500;600;700"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="font-roboto">
         <ClientProviders>
           <Header />
           {children}
           <ToastContainer
-            position="bottom-right"
+            position="top-right"
             hideProgressBar
             closeButton={false}
             newestOnTop

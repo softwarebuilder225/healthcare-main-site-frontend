@@ -42,8 +42,8 @@ const SELECT_STYLES = {
     backgroundColor: state.isSelected
       ? "#EFF6FF"
       : state.isFocused
-        ? "#F9FAFB"
-        : "white",
+      ? "#F9FAFB"
+      : "white",
     color: state.isSelected ? "#1E40AF" : "#4B5563",
     "&:active": {
       backgroundColor: "#EFF6FF",
@@ -103,8 +103,9 @@ const LayerButton = ({
 }) => (
   <button
     onClick={() => onToggle(layer)}
-    className={`flex items-center w-full text-left transition-colors duration-200 ${isLoading ? "opacity-60 cursor-wait" : ""
-      }`}
+    className={`flex items-center w-full text-left transition-colors duration-200 ${
+      isLoading ? "opacity-60 cursor-wait" : ""
+    }`}
     disabled={isLoading}
     style={{
       height: "auto",
@@ -115,14 +116,19 @@ const LayerButton = ({
   >
     <div className="flex items-start gap-2 w-full">
       <Icon
-        icon={isSelected ? "material-symbols:radio-button-checked-outline" : "akar-icons:radio"}
+        icon={
+          isSelected
+            ? "material-symbols:radio-button-checked-outline"
+            : "akar-icons:radio"
+        }
         color={isSelected ? "#1677ff" : "#3E3E3E"}
         width="16"
         height="16"
       />
       <span
-        className={`text-xs md:text-sm font-normal leading-[18px] ${isSelected ? "text-[#1677ff]" : "text-gray-700"
-          }`}
+        className={`text-xs md:text-sm font-normal leading-[18px] ${
+          isSelected ? "text-[#1677ff]" : "text-gray-700"
+        }`}
       >
         {layer.name}
       </span>
@@ -162,7 +168,7 @@ const FilterMenu = ({
   showSiteRegisterModal,
   setShowSiteRegisterModal,
   handleCreateSiteRegisterRequest,
-  loadingSiteRegister
+  loadingSiteRegister,
 }: FilterMenuProps) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -223,7 +229,9 @@ const FilterMenu = ({
 
   const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
   const filters = stored ? JSON.parse(stored) : null;
-  const facilityNameValue: string | undefined = filters?.find((item: { key: string; value: string }) => item.key === "facility_name")?.value;
+  const facilityNameValue: string | undefined = filters?.find(
+    (item: { key: string; value: string }) => item.key === "facility_name"
+  )?.value;
 
   // Memoized dropdown position calculation
   const dropdownPosition = useMemo(() => {
@@ -314,7 +322,9 @@ const FilterMenu = ({
 
   const [isFiltersLoading, setIsFiltersLoading] = useState(false);
   useEffect(() => {
-    setIsFiltersLoading(loadingState.isLoading && loadingState.type === "filter");
+    setIsFiltersLoading(
+      loadingState.isLoading && loadingState.type === "filter"
+    );
   }, [loadingState]);
 
   const toggleFilters = useCallback(() => {
@@ -345,7 +355,8 @@ const FilterMenu = ({
         }
       } catch (error) {
         console.warn(
-          `Error change cancer layer visibility: ${error instanceof Error ? error.message : "Unknown error"
+          `Error change cancer layer visibility: ${
+            error instanceof Error ? error.message : "Unknown error"
           }`
         );
       }
@@ -546,8 +557,11 @@ const FilterMenu = ({
   ]);
 
   return (
-    <div id="site-filter-menu" className={`relative w-full h-[72px] ${isMapView && "px-0 md:px-10"}`}>
-      <div className="w-full pl-2 pr-4 h-full">
+    <div
+      id="site-filter-menu"
+      className={`relative w-full h-[72px] ${isMapView && "px-2 md:px-10"}`}
+    >
+      <div className="w-full h-full">
         <div className="flex justify-between items-center h-full">
           {/* Left side - Filters and Map Layers */}
           <div className="flex items-center gap-2">
@@ -557,11 +571,13 @@ const FilterMenu = ({
                 <button
                   onClick={isFiltersLoading ? undefined : toggleFilters}
                   disabled={isFiltersLoading}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                    } ${activeFilters.hasActive
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
+                    isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                  } ${
+                    activeFilters.hasActive
                       ? "border-blue-500"
                       : "border-gray-300"
-                    }`}
+                  }`}
                   style={filterButtonStyles}
                   id="filters-toggle"
                   name="filtersToggle"
@@ -644,8 +660,9 @@ const FilterMenu = ({
             <button
               onClick={isFiltersLoading ? undefined : onApply}
               disabled={isFiltersLoading}
-              className={`hidden md:block py-3 px-2 rounded-full text-blue-600 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${isFiltersLoading ? "cursor-wait" : ""
-                }`}
+              className={`hidden md:block py-3 px-2 rounded-full text-blue-600 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${
+                isFiltersLoading ? "cursor-wait" : ""
+              }`}
               style={{
                 letterSpacing: 0,
                 height: window.innerWidth < 768 ? "32px" : "40px",
@@ -659,7 +676,7 @@ const FilterMenu = ({
               onClick={() => {
                 onReset?.();
               }}
-              className="hidden md:block py-3 px-2 rounded-full text-gray-700 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-gray-900 hover:font-semibold focus:outline-none"
+              className="hidden md:block py-3 pl-2 rounded-full text-gray-700 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-gray-900 hover:font-semibold focus:outline-none"
               style={{
                 letterSpacing: 0,
                 height: window.innerWidth < 768 ? "32px" : "40px",
@@ -674,51 +691,53 @@ const FilterMenu = ({
 
       <div className="absolute z-10 left-0 right-0">
         {/* Closable Notification Bar */}
-        {isMapView && loadingState?.message === "No Results found" && showNotification && (
-          <div
-            className="bg-[#FFF1F2] flex items-center justify-between"
-            style={{
-              padding: window.innerWidth < 768 ? "6px 8px" : "8px 16px", // Less padding on mobile
-            }}
-          >
-            <div className="flex items-center justify-center flex-1">
-              <span
-                className="text-gray-700"
-                style={{
-                  fontSize: window.innerWidth < 768 ? "12px" : "14px",
-                }}
-              >
-                No results found.
-              </span>
-              {facilityNameValue && (
-                <button
-                  onClick={() => setShowSiteRegisterModal(true)}
-                  className="text-blue-600 hover:text-blue-800 ml-1 font-medium transition-colors"
+        {isMapView &&
+          loadingState?.message === "No Results found" &&
+          showNotification && (
+            <div
+              className="bg-[#FFF1F2] flex items-center justify-between"
+              style={{
+                padding: window.innerWidth < 768 ? "6px 8px" : "8px 16px", // Less padding on mobile
+              }}
+            >
+              <div className="flex items-center justify-center flex-1">
+                <span
+                  className="text-gray-700"
                   style={{
                     fontSize: window.innerWidth < 768 ? "12px" : "14px",
                   }}
                 >
-                  Register New Site
-                </button>
-              )}
+                  No results found.
+                </span>
+                {facilityNameValue && (
+                  <button
+                    onClick={() => setShowSiteRegisterModal(true)}
+                    className="text-blue-600 hover:text-blue-800 ml-1 font-medium transition-colors"
+                    style={{
+                      fontSize: window.innerWidth < 768 ? "12px" : "14px",
+                    }}
+                  >
+                    Register New Site
+                  </button>
+                )}
+              </div>
+              <button
+                onClick={handleCloseNotification}
+                className="ml-2 text-gray-400 hover:text-gray-600 transition-colors focus:outline-none"
+                style={{
+                  padding: window.innerWidth < 768 ? "2px" : "4px",
+                }}
+                aria-label="Close notification"
+                type="button"
+              >
+                <Icon
+                  icon="mdi:close"
+                  width={window.innerWidth < 768 ? "14" : "16"}
+                  height={window.innerWidth < 768 ? "14" : "16"}
+                />
+              </button>
             </div>
-            <button
-              onClick={handleCloseNotification}
-              className="ml-2 text-gray-400 hover:text-gray-600 transition-colors focus:outline-none"
-              style={{
-                padding: window.innerWidth < 768 ? "2px" : "4px",
-              }}
-              aria-label="Close notification"
-              type="button"
-            >
-              <Icon
-                icon="mdi:close"
-                width={window.innerWidth < 768 ? "14" : "16"}
-                height={window.innerWidth < 768 ? "14" : "16"}
-              />
-            </button>
-          </div>
-        )}
+          )}
 
         {/* Map Layers Dropdown */}
         {isMapView && (
@@ -726,8 +745,9 @@ const FilterMenu = ({
             <div ref={dataLayersDropdownRef} className="relative">
               <button
                 onClick={toggleDataLayers}
-                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-                  } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
+                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
+                  !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+                } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
                 style={mapLayerButtonStyles}
                 disabled={!mapLoaded || isLayerLoading}
                 id="map-layers-toggle"
@@ -776,7 +796,9 @@ const FilterMenu = ({
                   }}
                   onClick={() => handleToggleView("map")}
                   disabled={isMapView}
-                  title={isMapView ? "Already in map view" : "Switch to map view"}
+                  title={
+                    isMapView ? "Already in map view" : "Switch to map view"
+                  }
                 >
                   Map
                 </button>

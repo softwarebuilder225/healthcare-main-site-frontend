@@ -4,10 +4,9 @@ import {
   MenuOutlined,
   MinusOutlined,
   PlusOutlined,
-  RightOutlined,
-  DownOutlined,
   CaretUpOutlined,
   CaretDownOutlined,
+  CaretRightOutlined,
 } from "@ant-design/icons";
 import { Range } from "react-range";
 
@@ -793,7 +792,7 @@ export default function Table<T extends object>({
         <div className="overflow-x-auto bg-white">
           <table className="min-w-full divide-y divide-gray-200">
             <thead>
-              <tr>
+              <tr className="bg-[#f5f5f5]">
                 {selectableRows && (
                   <th className="w-8 px-4 py-2">
                     <Checkbox
@@ -910,9 +909,13 @@ export default function Table<T extends object>({
                         <td className="pl-4 border-b border-[#E0E0E0]">
                           <button onClick={() => handleExpand(idx)}>
                             {expandedRows[idx] ? (
-                              <DownOutlined style={{ fontSize: 12 }} />
+                              <CaretDownOutlined
+                                style={{ fontSize: 12, color: "#0000008a" }}
+                              />
                             ) : (
-                              <RightOutlined style={{ fontSize: 12 }} />
+                              <CaretRightOutlined
+                                style={{ fontSize: 12, color: "#0000008a" }}
+                              />
                             )}
                           </button>
                         </td>
