@@ -21,6 +21,7 @@ import Logo from "./logo";
 import HeaderLink from "./navigation/HeaderLink";
 import { useAuth } from "@/components/contexts/AuthContext";
 import Button from "@/components/ui/Button";
+import { FILTERS_STORAGE_KEY } from "@/constants/sites";
 
 interface ModalMessage {
   message: string;
@@ -58,6 +59,10 @@ const Header: React.FC = () => {
 
   const pageDetection = usePageDetection(pathname);
   const modalState = useModalState();
+
+  if (!pageDetection.isSiteFinder) {
+    localStorage.removeItem(FILTERS_STORAGE_KEY);
+  }
 
   // Navigation state
   const [navbarOpen, setNavbarOpen] = useState(false);

@@ -1,7 +1,9 @@
 import React, { forwardRef } from "react";
 import { twMerge } from "tailwind-merge";
 import { default as ReactSelect } from "react-select";
+import Spin from "./Spin";
 
+// Update AutocompleteProps
 interface AutocompleteProps {
   className?: string;
   label?: string;
@@ -9,12 +11,23 @@ interface AutocompleteProps {
   helperText?: string;
   fullWidth?: boolean;
   isMulti?: boolean;
-  options: Array<{ value: string; label: string }>;
+  options: any[]; // changed to any[] for flexibility
   value?: any;
   onChange?: (value: any) => void;
   placeholder?: string;
   isDisabled?: boolean;
+  loading?: boolean;
+  getOptionLabel?: (option: any) => string;
+  onInputChange?: (query: string) => void;
+  onSelect?: (option: any) => void;
+  minLength?: number;
+  renderOption?: (option: any) => React.ReactNode;
 }
+
+// Simple spinner
+const Spinner = () => (
+  <Spin size={"small"} />
+);
 
 const Autocomplete = forwardRef<any, AutocompleteProps>(
   (
@@ -30,10 +43,68 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
       onChange,
       placeholder,
       isDisabled,
+      loading = false,
+      getOptionLabel = (option: any) => option.label ?? option.name ?? "",
+      onInputChange,
+      onSelect,
+      minLength,
+      renderOption,
       ...otherProps
     },
     ref
   ) => {
+    // Map options for react-select
+    const mappedOptions = options.map((option) => ({
+      ...option,
+      label: getOptionLabel(option),
+      value: option.id ?? option.value ?? option.name,
+    }));
+
+    // Handle select change
+    const handleChange = (selected: any) => {
+      // If it's a register option, don't set it as the value, just trigger onSelect
+      if (selected?.isRegister) {
+        if (onSelect) onSelect(selected);
+        return;
+      }
+      
+      if (onChange) onChange(selected);
+      if (onSelect) onSelect(selected);
+    };
+
+    // Filter out register options from the value to ensure they're never displayed as selected
+    const filteredValue = value && value.isRegister ? null : value;
+
+    // Handle input change
+    const handleInputChange = (inputValue: string) => {
+      if (onInputChange) onInputChange(inputValue);
+      return inputValue;
+    };
+
+    // Custom filter function - disable filtering since you handle it manually
+    const filterOption = () => true;
+
+    // Custom Option rendering
+    const Option = (props: any) => {
+      const { data, innerProps, isFocused, isSelected } = props;
+      return (
+        <div
+          {...innerProps}
+          className={twMerge(
+            "px-4 py-2 text-left cursor-pointer rounded-md transition-colors",
+            isFocused
+              ? "bg-blue-50 text-blue-700"
+              : isSelected
+              ? "bg-blue-100 text-blue-900 font-semibold"
+              : "bg-white text-gray-900",
+            "hover:bg-blue-100 hover:text-blue-900"
+          )}
+        >
+          {renderOption ? renderOption(data) : data.label}
+        </div>
+      );
+    };
+
     // Base styles for the Autocomplete component
     const baseStyles = {
       control: (provided: any, state: any) => ({
@@ -104,16 +175,18 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
       }),
       option: (provided: any, state: any) => ({
         ...provided,
+        textAlign: "left", // left align
         color: state.isSelected ? "#1677ff" : "#212121",
         backgroundColor: state.isSelected
           ? "#E0F2FE"
           : state.isFocused
-          ? "#F0F7FF"
-          : "#fff",
+            ? "#F0F7FF"
+            : "#fff",
         fontWeight: state.isSelected ? 600 : 500,
         borderRadius: "8px",
         padding: "8px 12px",
         cursor: "pointer",
+        transition: "background 0.2s, color 0.2s",
       }),
       menu: (provided: any) => ({
         ...provided,
@@ -132,6 +205,14 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
       }),
     };
 
+    // Custom LoadingIndicator for react-select
+    const LoadingIndicator = (props: any) =>
+      loading ? (
+        <div className="pr-2 flex items-center">
+          <Spinner />
+        </div>
+      ) : null;
+
     return (
       <div className={`${fullWidth ? "w-full" : ""}`}>
         {label && (
@@ -145,19 +226,25 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
           )}
           styles={baseStyles}
           isMulti={isMulti}
-          options={options}
-          value={value}
-          onChange={onChange}
+          options={mappedOptions}
+          value={filteredValue}
+          onChange={handleChange}
           placeholder={placeholder}
-          {...otherProps}
-          components={{ ClearIndicator: () => null }}
+          onInputChange={handleInputChange}
+          filterOption={filterOption} // Disable built-in filtering
+          components={{
+            ClearIndicator: () => null,
+            LoadingIndicator,
+            Option,
+          }}
+          isLoading={loading}
           isDisabled={isDisabled}
+          {...otherProps}
         />
         {helperText && (
           <p
-            className={`mt-1 text-sm ${
-              error ? "text-red-600" : "text-gray-500"
-            }`}
+            className={`mt-1 text-sm ${error ? "text-red-600" : "text-gray-500"
+              }`}
           >
             {helperText}
           </p>
