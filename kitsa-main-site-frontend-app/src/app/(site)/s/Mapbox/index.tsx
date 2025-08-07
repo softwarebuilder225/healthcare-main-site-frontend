@@ -368,7 +368,7 @@ const Mapbox = ({
     };
   }, [loadingState.isLoading]);
 
-  // Track source data loading/loaded events
+  // Track source data loading/loaded events - FIXED VERSION
   useEffect(() => {
     if (!mapRef.current) return;
 
@@ -400,7 +400,7 @@ const Mapbox = ({
 
             clearLoadingState();
 
-            // Restore search button if needed
+            // Restore search button if needed - FIXED: Added justSearchedArea check
             if (
               mapStateRef.current.mapMoved &&
               mapStateRef.current.initialLoadCompleted &&
@@ -415,6 +415,7 @@ const Mapbox = ({
 
     const handleError = () => {
       clearLoadingState();
+      // FIXED: Added justSearchedArea check here too
       if (
         mapStateRef.current.mapMoved &&
         mapStateRef.current.initialLoadCompleted &&
@@ -621,7 +622,7 @@ const Mapbox = ({
       />
 
       {/* Search this area button - Mobile Optimized */}
-      {showSearchAreaButton || (loadingState?.message !== "No Results found" && loadingState.type === "area") ? (
+      {showSearchAreaButton || (loadingState.isLoading && loadingState.type === "area") ? (
         <button
           onClick={loadingState.isLoading ? undefined : handleSearchArea}
           disabled={loadingState.isLoading}
