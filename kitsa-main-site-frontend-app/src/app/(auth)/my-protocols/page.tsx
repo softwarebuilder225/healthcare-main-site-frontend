@@ -221,8 +221,7 @@ export default function MyProtocolsPage() {
   const fetchFilterValues = async () => {
     try {
       const responseData = await portalGeneralFilterValues({
-        // module: "my_protocol_dashboard",
-        module: "my_trials_dashboard",
+        module: "my_protocol_dashboard",
       });
 
       setFilters((prev) =>

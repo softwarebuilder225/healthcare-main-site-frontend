@@ -71,6 +71,15 @@ const myProtocolsDashboardSchema = Yup.object().shape({
   sort_dir: Yup.string().optional(),
 });
 
+const filterProtocolSectionsSchema = Yup.object().shape({
+  page: Yup.number().required(),
+  limit: Yup.number().required(),
+  protocol_id: Yup.number().required(),
+  status: Yup.array().of(Yup.string()).optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+});
+
 const TrialFinderSmartSearchSchema = Yup.object().shape({
   all_keywords: Yup.array().default([]),
   gender: Yup.array().default([]),
@@ -336,6 +345,32 @@ export const myProtocolsDetail = async (data: any) => {
       throw new Error(
         "An unexpected error occurred while fetching protocol details"
       );
+    }
+  }
+};
+
+export const filterProtocolSections = async (data: any) => {
+  try {
+    await filterProtocolSectionsSchema.validate(data);
+    const { ...queryParams } = data;
+    const response = await portalClient.get(`/protocol/section/list`, {
+      params: {
+        ...queryParams,
+      },
+    });
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch protocols");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while fetching protocols");
     }
   }
 };
