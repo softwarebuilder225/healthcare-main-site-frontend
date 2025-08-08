@@ -72,6 +72,43 @@ export interface ProtocolSection {
   updated_at: string;
 }
 
+export interface Message {
+  id: number;
+  role: string;
+  content: string;
+  timestamp: string;
+}
+
+export interface Conversation {
+  conversation_id: number;
+  section_id: number;
+  status: string;
+  title?: string;
+  messages: Message[];
+  gathered_information: any;
+  missing_elements: any;
+  completeness_score: number;
+  ready_for_finalization: boolean;
+}
+
+export interface ConversationDetailWrapper {
+  conversation_id: number;
+  conversation: Conversation;
+  is_new: boolean;
+}
+
+export interface ConversationHistoryItem {
+  id: 6;
+  protocol_id: number;
+  section_id: number;
+  title?: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+  message_count: number;
+  total_tokens: number;
+}
+
 export interface ScenarioOptionsResponse {
   type: "scenario_options";
   options: string[];
