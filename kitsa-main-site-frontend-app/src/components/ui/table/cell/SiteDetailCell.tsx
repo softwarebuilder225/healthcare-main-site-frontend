@@ -54,7 +54,8 @@ export default function SiteDetailCell({
         {onViewDetails && (
           <div>
             <Button
-              variant="tertiary"
+              variant="quaternary"
+              size="small"
               title="Site Details"
               onClick={(e) => {
                 e.stopPropagation();

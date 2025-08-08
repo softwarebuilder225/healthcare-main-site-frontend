@@ -123,11 +123,11 @@ const initMap = (
           styleName: "Mapbox Streets",
           styleUrl: "mapbox://styles/mapbox/streets-v9",
         },
-        {
-          label: "Satellite",
-          styleName: "Satellite",
-          styleUrl: "mapbox://styles/mapbox/satellite-v9",
-        },
+        // {
+        //   label: "Satellite",
+        //   styleName: "Satellite",
+        //   styleUrl: "mapbox://styles/mapbox/satellite-v9",
+        // },
       ],
       compact: true,
     }),

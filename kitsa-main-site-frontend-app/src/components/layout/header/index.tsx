@@ -245,7 +245,7 @@ const Header: React.FC = () => {
                   title="Site Finder"
                   onClick={handleClickSiteFinder}
                   size="small"
-                  variant="primary"
+                  variant="quaternary"
                 />
               </div>
             )}
@@ -258,7 +258,7 @@ const Header: React.FC = () => {
                     title="Site Finder"
                     onClick={handleClickSiteFinder}
                     size="small"
-                    variant="primary"
+                    variant="quaternary"
                   />
                 </div>
               )}

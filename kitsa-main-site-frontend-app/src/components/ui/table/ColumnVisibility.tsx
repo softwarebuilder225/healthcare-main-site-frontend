@@ -48,11 +48,11 @@ export default function ColumnVisibility<T extends object>({
   return (
     <div className="relative" ref={ref}>
       <Button
-        variant="quaternary"
+        variant="tertiary"
         title="Show/Hide"
         onClick={() => setOpen((prev) => !prev)}
         startIcon={<SettingOutlined />}
-        className="px-[20px] font-normal border-[#DDDDDD]"
+        className="px-[20px] font-normal"
       />
 
       {open && (

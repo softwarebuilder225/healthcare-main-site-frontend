@@ -13,16 +13,6 @@ export function showSuccessToast(message: string, title: string = "Success") {
         style={{ color: "#10b981", fontSize: "18px", flexShrink: 0 }}
       />
       <div style={{ flex: 1 }}>
-        <div
-          style={{
-            fontSize: "14px",
-            fontWeight: "600",
-            color: "#374151",
-            marginBottom: "2px",
-          }}
-        >
-          {title}
-        </div>
         <div style={{ fontSize: "14px", color: "#6b7280" }}>{message}</div>
       </div>
     </div>,
@@ -46,16 +36,6 @@ export function showErrorToast(message: string, title: string = "Error") {
         style={{ color: "#ef4444", fontSize: "18px", flexShrink: 0 }}
       />
       <div style={{ flex: 1 }}>
-        <div
-          style={{
-            fontSize: "14px",
-            fontWeight: "600",
-            color: "#374151",
-            marginBottom: "2px",
-          }}
-        >
-          {title}
-        </div>
         <div style={{ fontSize: "14px", color: "#6b7280" }}>{message}</div>
       </div>
     </div>,
@@ -79,16 +59,6 @@ export function showInfoToast(message: string, title: string = "Info") {
         style={{ color: "#3b82f6", fontSize: "18px", flexShrink: 0 }}
       />
       <div style={{ flex: 1 }}>
-        <div
-          style={{
-            fontSize: "14px",
-            fontWeight: "600",
-            color: "#374151",
-            marginBottom: "2px",
-          }}
-        >
-          {title}
-        </div>
         <div style={{ fontSize: "14px", color: "#6b7280" }}>{message}</div>
       </div>
     </div>,
@@ -112,16 +82,6 @@ export function showWarningToast(message: string, title: string = "Warning") {
         style={{ color: "#f59e0b", fontSize: "18px", flexShrink: 0 }}
       />
       <div style={{ flex: 1 }}>
-        <div
-          style={{
-            fontSize: "14px",
-            fontWeight: "600",
-            color: "#374151",
-            marginBottom: "2px",
-          }}
-        >
-          {title}
-        </div>
         <div style={{ fontSize: "14px", color: "#6b7280" }}>{message}</div>
       </div>
     </div>,

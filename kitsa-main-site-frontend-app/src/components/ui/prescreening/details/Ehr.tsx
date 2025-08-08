@@ -445,7 +445,7 @@ const PatientInformationModal: React.FC<PatientInformationModalProps> = ({
                       return (
                         <Button
                           key={key}
-                          variant={isSelected ? "secondary" : "quaternary"}
+                          variant={isSelected ? "secondary" : "tertiary"}
                           title={
                             mappings[key as keyof typeof mappings]["label"]
                           }

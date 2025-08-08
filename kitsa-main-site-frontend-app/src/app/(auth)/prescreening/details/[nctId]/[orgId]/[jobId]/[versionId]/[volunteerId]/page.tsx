@@ -3789,7 +3789,7 @@ const SmartMatchDetailPage = () => {
                         {smartmatchDetailData?.volunteer_gender}
                       </span>
                       <Button
-                        variant="quaternary"
+                        variant="tertiary"
                         title="Profile"
                         className="ml-6"
                         onClick={handleProfileModalOpen}
@@ -3898,7 +3898,7 @@ const SmartMatchDetailPage = () => {
             <div className="col-span-12 lg:col-span-4 flex flex-col justify-center">
               <div className="flex space-x-2 justify-end w-full">
                 <Button
-                  variant="quaternary"
+                  variant="tertiary"
                   title="Save"
                   onClick={handleChangeSave}
                   disabled={isSaving || isSavingAndNexting}

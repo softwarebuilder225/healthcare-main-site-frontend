@@ -51,7 +51,8 @@ const Button: React.FC<ButtonProps> = ({
     secondary:
       "text-white bg-[#007BFF] hover:bg-[#1677ff] shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)]",
     tertiary: "border-[#DDDDDD] text-[#757575] bg-white hover:bg-[#75757514]",
-    quaternary: "border-[#757575] text-[#757575] bg-white hover:bg-[#75757514]",
+    quaternary:
+      "h-8 text-secondary-900 bg-white hover:bg-secondary-50 active:bg-secondary-100 border-[1px] border-gray-300 rounded-full shadow-[0px_3px_12px_0px_rgba(0,0,0,0.2)] transition-all duration-500 ease-in-out px-3.5 text-xs",
   };
 
   // Add disabled styles
