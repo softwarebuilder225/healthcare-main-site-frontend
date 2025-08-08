@@ -1,9 +1,10 @@
 import * as Yup from "yup";
-import apiClient, { portalClient } from "../client";
+import apiClient, { portalClient, apbApiClient } from "../client";
 
 const GeneralFilterValuesSchema = Yup.object().shape({
   module: Yup.string().required(),
   org_id: Yup.number().optional(),
+  protocol_id: Yup.number().optional(),
   selected_org_ids: Yup.array().of(Yup.string()).optional(),
   active_org_id: Yup.number().optional(),
   active_org_type: Yup.string().optional(),
@@ -20,6 +21,7 @@ const GeneralFilterValuesSchema = Yup.object().shape({
 interface GeneralFilterValuesData {
   module: string;
   org_id?: number;
+  protocol_id?: number;
   selected_org_ids?: string[];
   active_org_id?: number;
   active_org_type?: string;
@@ -58,6 +60,32 @@ export const portalGeneralFilterValues = async (
   try {
     await GeneralFilterValuesSchema.validate(data);
     const response = await portalClient.get("/general/filter_values", {
+      params: data,
+    });
+    const responseData = response.data;
+
+    if (responseData?.status === "FAILED") {
+      throw new Error("Failed to fetch filter values");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching filter values"
+      );
+    }
+  }
+};
+
+export const agenticPlatformGeneralFilterValues = async (
+  data: GeneralFilterValuesData
+) => {
+  try {
+    await GeneralFilterValuesSchema.validate(data);
+    const response = await apbApiClient.get("/general/filter_values", {
       params: data,
     });
     const responseData = response.data;
