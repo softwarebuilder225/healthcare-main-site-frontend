@@ -1,6 +1,5 @@
 import * as Yup from "yup";
-import apiClient, { apbApiClient } from "../client";
-import portalClient from "../portalClient";
+import apiClient, { apbApiClient, portalClient } from "../client";
 
 // Schema definitions
 const myProtocolsAddSchema = Yup.object().shape({
@@ -246,7 +245,7 @@ interface MyProtocolsEditData {
 export const myProtocolsAdd = async (data: any) => {
   try {
     await myProtocolsAddSchema.validate(data);
-    const response = await portalClient.post("/protocol/add", data);
+    const response = await apbApiClient.post("/protocol/add", data);
     const responseData = response.data;
 
     if (responseData?.status === "error") {
@@ -267,7 +266,7 @@ export const myProtocolsEdit = async (data: MyProtocolsEditData) => {
   try {
     await myProtocolsEditSchema.validate(data);
     const { protocol_uq_id, ...editData } = data;
-    const response = await portalClient.put(
+    const response = await apbApiClient.put(
       `/protocol/edit/${protocol_uq_id}`,
       editData
     );
