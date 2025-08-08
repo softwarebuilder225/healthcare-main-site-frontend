@@ -47,8 +47,9 @@ const myProtocolsEditSchema = Yup.object().shape({
 });
 
 const myProtocolsUpdateSchema = Yup.object().shape({
-  protocol_uq_id: Yup.string().required(),
+  protocol_id: Yup.string().required(),
   tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
   status: Yup.string().optional(),
 });
 
@@ -57,7 +58,7 @@ const myProtocolsDeleteSchema = Yup.object().shape({
 });
 
 const myProtocolsDetailSchema = Yup.object().shape({
-  protocol_uq_id: Yup.string().required(),
+  protocol_id: Yup.number().required(),
 });
 
 const myProtocolsDashboardSchema = Yup.object().shape({
@@ -276,10 +277,10 @@ export const myProtocolsEdit = async (data: MyProtocolsEditData) => {
 export const myProtocolsUpdate = async (data: any) => {
   try {
     await myProtocolsUpdateSchema.validate(data);
-    const { protocol_uq_id, ...updateData } = data;
+    const { protocol_id } = data;
     const response = await apbApiClient.put(
-      `/protocol/update/${protocol_uq_id}`,
-      updateData
+      `/protocol/update/${protocol_id}`,
+      data
     );
 
     const responseData = response.data;

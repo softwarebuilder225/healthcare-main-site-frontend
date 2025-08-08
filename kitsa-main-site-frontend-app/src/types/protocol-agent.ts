@@ -27,6 +27,36 @@ export interface Protocol {
   updated_at: string;
 }
 
+export interface StudyDesignSimple {
+  masking: string;
+  allocation: string;
+}
+
+export interface ProtocolDetails {
+  background_scientific: string;
+  conditions: string[];
+  created_at: string;
+  id: number;
+  intervention_model?: any;
+  notes?: string;
+  org_id: number;
+  primary_indication?: any;
+  primary_purpose?: any;
+  protocol_uq_id: string;
+  protocol_version_name: string;
+  status: string;
+  study_design: StudyDesignSimple;
+  study_phase: string;
+  study_type: string;
+  tags: string[];
+  target_demographic: any;
+  trial_constraints: string;
+  trial_id: string;
+  trial_rationale: string;
+  trial_title: string;
+  updated_at: string;
+}
+
 export interface ProtocolSection {
   id: number;
   protocol_id: number;

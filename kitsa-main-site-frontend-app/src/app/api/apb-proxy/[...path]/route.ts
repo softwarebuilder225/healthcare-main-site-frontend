@@ -74,7 +74,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     // Get the path from the URL
-    const path = request.nextUrl.pathname.replace("/api/abp-proxy/", "");
+    const path = request.nextUrl.pathname.replace("/api/apb-proxy/", "");
 
     // Get backend URL from environment variables
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_APB_API_URL;
@@ -150,7 +150,7 @@ export async function POST(request: NextRequest) {
 export async function PUT(request: NextRequest) {
   try {
     // Get the path from the URL
-    const path = request.nextUrl.pathname.replace("/api/abp-proxy/", "");
+    const path = request.nextUrl.pathname.replace("/api/apb-proxy/", "");
 
     // Get backend URL from environment variables
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_APB_API_URL;
@@ -226,7 +226,7 @@ export async function PUT(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   try {
     // Get the path from the URL
-    const path = request.nextUrl.pathname.replace("/api/abp-proxy/", "");
+    const path = request.nextUrl.pathname.replace("/api/apb-proxy/", "");
 
     // Get backend URL from environment variables
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_APB_API_URL;
