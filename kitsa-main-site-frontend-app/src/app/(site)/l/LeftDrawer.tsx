@@ -27,7 +27,7 @@ export function LeftDrawer({
   const handleLocationTypeChange = (locationType: "state" | "city" | "zip") => {
     updateFilterState({
       locationType,
-      locationValue: "" // Reset location value when type changes
+      locationValue: "", // Reset location value when type changes
     });
   };
 
@@ -79,6 +79,12 @@ export function LeftDrawer({
               placeholder="Filter Conditions"
               value={filterState.condition || ""}
               onChange={(e) => updateFilterState({ condition: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  onApply?.();
+                }
+              }}
               className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
             />
           </div>
@@ -98,6 +104,12 @@ export function LeftDrawer({
               placeholder="Filter Sponsors"
               value={filterState.sponsor || ""}
               onChange={(e) => updateFilterState({ sponsor: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  onApply?.();
+                }
+              }}
               className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
             />
           </div>
@@ -116,7 +128,15 @@ export function LeftDrawer({
               type="text"
               placeholder="Filter Facility Name"
               value={filterState.facilityName || ""}
-              onChange={(e) => updateFilterState({ facilityName: e.target.value })}
+              onChange={(e) =>
+                updateFilterState({ facilityName: e.target.value })
+              }
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  onApply?.();
+                }
+              }}
               className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
             />
           </div>
@@ -136,6 +156,12 @@ export function LeftDrawer({
               placeholder="Filter NCT ID"
               value={filterState.nctID || ""}
               onChange={(e) => updateFilterState({ nctID: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  onApply?.();
+                }
+              }}
               className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
             />
           </div>
@@ -222,8 +248,9 @@ export function LeftDrawer({
             <button
               onClick={onApply}
               disabled={loading}
-              className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-blue-600 text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 ${loading ? "opacity-80 cursor-wait" : ""
-                }`}
+              className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-blue-600 text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                loading ? "opacity-80 cursor-wait" : ""
+              }`}
               style={{
                 letterSpacing: 0,
               }}

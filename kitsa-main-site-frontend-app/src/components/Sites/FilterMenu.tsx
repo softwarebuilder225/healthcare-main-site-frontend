@@ -116,11 +116,7 @@ const LayerButton = ({
   >
     <div className="flex items-start gap-2 w-full">
       <Icon
-        icon={
-          isSelected
-            ? "material-symbols:radio-button-checked-outline"
-            : "akar-icons:radio"
-        }
+        icon={isSelected ? "mdi:checkbox-marked" : "mdi:checkbox-blank-outline"}
         color={isSelected ? "#1677ff" : "#3E3E3E"}
         width="16"
         height="16"
@@ -625,6 +621,12 @@ const FilterMenu = ({
               placeholder="Filter Conditions"
               value={filterState.condition}
               onChange={(e) => handleConditionChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  onApply?.();
+                }
+              }}
               className="hidden md:block px-4 py-1.5 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
               style={{
                 height: window.innerWidth < 768 ? "32px" : "40px",
@@ -638,6 +640,12 @@ const FilterMenu = ({
               placeholder="Filter Sponsors"
               value={filterState.sponsor}
               onChange={(e) => handleSponsorChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  onApply?.();
+                }
+              }}
               className="hidden md:block px-4 py-1.5 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
               style={{
                 height: window.innerWidth < 768 ? "32px" : "40px",
@@ -651,6 +659,12 @@ const FilterMenu = ({
               placeholder="Filter NCT ID"
               value={filterState.nctID}
               onChange={(e) => handleNctIDChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  onApply?.();
+                }
+              }}
               className="hidden md:block px-4 py-1.5 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-42 min-w-[100px]"
               style={{
                 height: window.innerWidth < 768 ? "32px" : "40px",

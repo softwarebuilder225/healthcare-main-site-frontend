@@ -128,6 +128,9 @@ const TextField = forwardRef<
       }
     };
 
+    // Apply default character limits: 255 for single-line, 512 for multi-line
+    const effectiveMaxLength = maxLength || (multiple ? 512 : 255);
+
     // Define variant-based styles
     const variantStyles = {
       primary:
@@ -140,7 +143,7 @@ const TextField = forwardRef<
 
     // Base input styles - adjusted padding for counter
     const baseStyles =
-      maxLength && showCounter
+      effectiveMaxLength && showCounter
         ? "block w-full px-3 py-2 pr-16 text-sm shadow-sm placeholder-gray-400 placeholder:text-sm focus:outline-none"
         : "block w-full px-3 py-2 text-sm shadow-sm placeholder-gray-400 placeholder:text-sm focus:outline-none";
 
@@ -163,8 +166,8 @@ const TextField = forwardRef<
 
     // Counter text color based on length
     const getCounterColor = () => {
-      if (!maxLength) return "text-gray-500";
-      const percentage = (currentLength / maxLength) * 100;
+      if (!effectiveMaxLength) return "text-gray-500";
+      const percentage = (currentLength / effectiveMaxLength) * 100;
       if (percentage >= 100) return "text-red-600";
       if (percentage >= 80) return "text-orange-500";
       return "text-gray-500";
@@ -188,7 +191,7 @@ const TextField = forwardRef<
               ref={combinedRef as React.Ref<HTMLTextAreaElement>}
               className={inputClasses}
               rows={rows}
-              maxLength={maxLength}
+              maxLength={effectiveMaxLength}
               value={value}
               defaultValue={defaultValue}
               onChange={handleChange}
@@ -198,18 +201,18 @@ const TextField = forwardRef<
             <input
               ref={combinedRef as React.Ref<HTMLInputElement>}
               className={inputClasses}
-              maxLength={maxLength}
+              maxLength={effectiveMaxLength}
               value={value}
               defaultValue={defaultValue}
               onChange={handleChange}
               {...(otherProps as React.InputHTMLAttributes<HTMLInputElement>)}
             />
           )}
-          {maxLength && showCounter && (
+          {effectiveMaxLength && showCounter && (
             <div
               className={`absolute right-3 top-1/2 transform -translate-y-1/2 text-xs ${getCounterColor()} pointer-events-none`}
             >
-              {currentLength}/{maxLength}
+              {currentLength}/{effectiveMaxLength}
             </div>
           )}
         </div>

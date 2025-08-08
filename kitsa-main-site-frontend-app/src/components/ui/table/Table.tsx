@@ -129,6 +129,12 @@ export function LeftDrawer({
                       newFilters[idx].value = e.target.value;
                       onChange(newFilters);
                     }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        onApply();
+                      }
+                    }}
                     placeholder={filter.placeholder || ""}
                   />
                 )}
