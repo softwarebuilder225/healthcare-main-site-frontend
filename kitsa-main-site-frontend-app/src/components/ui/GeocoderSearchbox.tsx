@@ -454,14 +454,10 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
         <div className="flex-1 min-w-0">
           <div className="font-medium text-gray-900 truncate flex items-center">
             {displayName}
-            {zipcode && (
-              <span className="ml-2 text-xs text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full">
-                {zipcode}
-              </span>
-            )}
           </div>
           <div className="text-xs text-gray-500 break-words leading-tight">
             {result.properties.full_address}
+            {zipcode && `, ${zipcode}`}
           </div>
         </div>
       </div>
@@ -518,7 +514,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
         {/* Icons */}
         <div className="absolute inset-y-0 right-0 flex items-center pr-2 z-10">
           {isLoading && (
-            <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2" />
+            <div className="animate-spin rounded-full h-4 w-4 border-2 border-[#4B679F] border-t-transparent mr-2" />
           )}
           {query && !isLoading && (
             <button
