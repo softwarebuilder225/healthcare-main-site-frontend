@@ -89,6 +89,11 @@ const filterProtocolSectionsSchema = Yup.object().shape({
   notes: Yup.string().optional(),
 });
 
+const filterChatHistorySchema = Yup.object().shape({
+  protocol_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+});
+
 const TrialFinderSmartSearchSchema = Yup.object().shape({
   all_keywords: Yup.array().default([]),
   gender: Yup.array().default([]),
@@ -405,6 +410,79 @@ export const updateProtocolSection = async (data: any) => {
       throw new Error(
         "An unexpected error occurred while updating protocol section"
       );
+    }
+  }
+};
+
+export const filterProtocolSectionChatHistory = async (data: any) => {
+  try {
+    await filterChatHistorySchema.validate(data);
+    const { protocol_id, section_id } = data;
+    const response = await apbApiClient.get(
+      `/protocol/chat/history/${protocol_id}/${section_id}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch chat history");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching chat history"
+      );
+    }
+  }
+};
+
+export const enterProtocolSectionChat = async (data: any) => {
+  try {
+    await filterChatHistorySchema.validate(data);
+
+    const { protocol_id, section_id } = data;
+    const response = await apbApiClient.get(
+      `/protocol/chat/enter/${protocol_id}/${section_id}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to enter chat");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while entering chat");
+    }
+  }
+};
+
+export const getProtocolSectionConverstion = async (conversationID: number) => {
+  try {
+    const response = await apbApiClient.get(
+      `/protocol/chat/detail/${conversationID}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch chat");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while fetching chat");
     }
   }
 };
