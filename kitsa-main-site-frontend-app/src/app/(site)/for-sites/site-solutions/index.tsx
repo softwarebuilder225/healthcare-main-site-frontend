@@ -1,18 +1,8 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { CheckCircle, List, Group, TextSearch } from "lucide-react";
 
 const SiteSolutions = () => {
-  const cardsRef = useRef<HTMLDivElement>(null);
-  const card1Ref = useRef<HTMLDivElement>(null);
-  const card2Ref = useRef<HTMLDivElement>(null);
-  const card3Ref = useRef<HTMLDivElement>(null);
-  const circlesRef = useRef<(HTMLDivElement | null)[]>([]);
-  const timelineRef = useRef<gsap.core.Timeline | null>(null);
 
   const solutions = [
     {
@@ -21,13 +11,11 @@ const SiteSolutions = () => {
       title: "Site Listing",
       subtitle: "Manage your Kitsa Listing",
       features: [
-        "Manage your Site data on Kitsa",
-        "Add Photos, Equipment, and study Preferences",
-        "Connect EHR for automated feasibility",
-        "Keep your profile up to date and visible to Pharma and CROs",
-        "Highlight your site's specialties, capabilities, and track record",
-        "Define your preferred therapeutic areas, study types, and enrollment targets",
-        "Seamless integration with your electronic health record system",
+        "Manage your site profile on Kitsa",
+        "Showcase your capabilities, specialties, team details, and track record",
+        "Set study preferences: therapeutic areas, trial types, enrollment goals",
+        "Add photos, equipment, trial experience, and site details to boost visibility",
+        "Stay up to date and discoverable by Pharma and CROs",
       ],
     },
     {
@@ -36,11 +24,10 @@ const SiteSolutions = () => {
       title: "Trial Recommendation",
       subtitle: "Trial Recommendation & Feasibility Analysis",
       features: [
-        "Receive personalized trial recommendations based on your capabilities and patient population",
-        "Automate protocol feasibility assessments based on real-time patient data",
-        "Accept or decline opportunities with a single click",
-        "View upcoming study opportunities and enrollment metrics",
-        "Share site availability, interest, and feasibility directly with Pharma",
+        "Get matched to relevant trials based on your capabilities and patients",
+        "Instantly assess protocol feasibility real-time using EHR data",
+        "Track upcoming studies and enrollment potential",
+        "Share availability and interest directly with sponsors",
         "Streamlined communication and document exchange",
       ],
     },
@@ -48,304 +35,159 @@ const SiteSolutions = () => {
       id: "patient-prescreening",
       icon: TextSearch,
       title: "Patient Pre-Screening",
-      subtitle: "K-Screener",
+      subtitle: "AI-Powered Patient EHR Matching",
       features: [
-        "AI-powered tools to identify eligible patients from your EHR",
-        "Smart assistant to guide staff through protocol review, pre-screening, and patient engagement workflows",
-        "Track pre-screening progress and recruitment readiness for each trial",
-        "Monitor recruitment performance and site activity across trials",
-        "Built-in compliance and documentation tracking",
+        "Automatically find eligible patients from your EHR",
+        "Smart assistant to guide staff through pre-screening and patient engagement",
+        "Track recruitment readiness and pre-screening progress for each trial",
+        "Monitor recruitment performance across all studies",
+        "Ensure compliance with built-in documentation tools",
       ],
     },
   ];
 
-  useEffect(() => {
-    // Only enable scroll animations on desktop/tablet, not mobile
-    const isMobile = window.innerWidth < 768;
-
-    if (!isMobile) {
-      // Register GSAP plugins
-      gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: cardsRef.current,
-          pin: true,
-          pinSpacing: true,
-          start: "top-=120px top",
-          end: "+=2000",
-          scrub: 1,
-        },
-      });
-
-      timelineRef.current = tl;
-
-      // Animation sequence
-      tl.addLabel("card1");
-      tl.to(card1Ref.current, {
-        yPercent: 0,
-        opacity: 1,
-      });
-
-      tl.from(card2Ref.current, {
-        yPercent: 75,
-        opacity: 0,
-      });
-      tl.addLabel("card2");
-      tl.add(
-        () =>
-          setActiveNav(
-            tl.scrollTrigger?.direction && tl.scrollTrigger.direction > 0
-              ? 1
-              : 0
-          ),
-        "-=0.15"
-      );
-      tl.to(
-        card1Ref.current,
-        {
-          scale: 0.95,
-          yPercent: -0.5,
-        },
-        "-=0.3"
-      );
-
-      tl.to(card2Ref.current, {
-        yPercent: 0,
-        opacity: 1,
-      });
-
-      tl.from(card3Ref.current, {
-        yPercent: 75,
-        opacity: 0,
-      });
-      tl.addLabel("card3");
-      tl.add(
-        () =>
-          setActiveNav(
-            tl.scrollTrigger?.direction && tl.scrollTrigger.direction > 0
-              ? 2
-              : 1
-          ),
-        "-=0.15"
-      );
-
-      tl.to(
-        card2Ref.current,
-        {
-          scale: 0.98,
-          yPercent: -0.4,
-        },
-        "-=0.3"
-      );
-
-      tl.to(card3Ref.current, {
-        yPercent: 0,
-        opacity: 1,
-      });
-
-      tl.to(card3Ref.current, {});
-    }
-
-    // Cleanup
-    return () => {
-      if (!isMobile) {
-        ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-      }
-    };
-  }, []);
-
-  /**
-   * Update the navigation indicator to show the active card
-   * @param index - The index of the card to mark as active
-   */
-  const setActiveNav = (index: number): void => {
-    circlesRef.current.forEach((circle: HTMLDivElement | null, i: number) => {
-      if (circle) {
-        if (i === index) {
-          circle.classList.add("bg-[#FAEBBB]", "text-[#213F29]");
-          circle.classList.remove("bg-transparent");
-        } else {
-          circle.classList.remove("bg-[#FAEBBB]", "text-[#213F29]");
-          circle.classList.add("bg-transparent");
-        }
-      }
-    });
-  };
+  const iconColors = [
+    { bg: "bg-blue-100", text: "text-blue-600" },
+    { bg: "bg-green-100", text: "text-green-600" },
+    { bg: "bg-purple-100", text: "text-purple-600" }
+  ];
 
   return (
     <section
-      className="relative bg-gray-100 min-h-screen py-8 md:py-16"
+      className="relative bg-gray-50 min-h-screen py-8 sm:py-12 md:py-20"
       id="site-solutions"
     >
-      <div className="container mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center mb-8 md:mb-16">
-          <h2 className="text-2xl md:text-4xl font-bold text-website-100">
+        <div className="text-center mb-8 sm:mb-12 md:mb-16">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-website-100 mb-2 sm:mb-4">
             Site Solutions
           </h2>
-          <p className="text-sm md:text-lg font-normal text-website-400 mt-2 md:mt-4">
+          <p className="text-sm sm:text-base md:text-lg font-normal text-website-400 mt-2 md:mt-4 px-4">
             From Trial Discovery to Patient Discovery
           </p>
         </div>
 
-        {/* Mobile Layout - Simple Stacked Cards */}
-        <div className="md:hidden space-y-6">
-          {solutions.map((solution, index) => (
-            <div
-              key={solution.id}
-              className="w-full bg-white p-6 rounded-2xl shadow-lg"
-            >
-              <div className="flex items-center mb-4 pb-4 border-b border-gray-200">
-                <div
-                  className={`flex items-center justify-center w-10 h-10 rounded-lg mr-3 ${
-                    index === 0
-                      ? "bg-blue-100"
-                      : index === 1
-                      ? "bg-green-100"
-                      : "bg-purple-100"
-                  }`}
-                >
-                  <solution.icon
-                    className={`w-5 h-5 ${
-                      index === 0
-                        ? "text-blue-600"
-                        : index === 1
-                        ? "text-green-600"
-                        : "text-purple-600"
-                    }`}
-                  />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-website-100">
-                    {solution.title}
-                  </h3>
-                  <p className="text-sm text-website-400">
-                    {solution.subtitle}
-                  </p>
-                </div>
-              </div>
+        {/* Solutions Grid - Mobile First Design */}
+        <div className="space-y-6 sm:space-y-8">
+          {solutions.map((solution, index) => {
+            const colors = iconColors[index];
+            const isEven = index % 2 === 0;
 
-              <div className="space-y-3">
-                {solution.features.map((feature, featureIndex) => (
-                  <div
-                    key={featureIndex}
-                    className="flex items-start space-x-3"
-                  >
-                    <CheckCircle className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-                    <p className="text-sm leading-relaxed text-website-400">
-                      {feature}
-                    </p>
+            return (
+              <div
+                key={solution.id}
+                className="bg-white rounded-2xl shadow-[0_2px_8px_-2px_rgba(0,0,0,0.1),0_4px_16px_-4px_rgba(0,0,0,0.1)] overflow-hidden"
+              >
+                {/* Mobile Layout - Always Stacked */}
+                <div className="block lg:hidden">
+                  {/* Header */}
+                  <div className="p-4 sm:p-6">
+                    <div className="flex items-start space-x-4 mb-4">
+                      <div className={`flex-shrink-0 ${colors.bg} p-2.5 sm:p-3 rounded-xl`}>
+                        <solution.icon className={`w-6 h-6 sm:w-8 sm:h-8 ${colors.text}`} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-lg sm:text-xl font-bold text-gray-900 mb-1 sm:mb-2 leading-tight">
+                          {solution.title}
+                        </h3>
+                        <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                          {solution.subtitle}
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                ))}
+
+                  {/* Features */}
+                  <div className="px-4 sm:px-6 pb-4 sm:pb-6">
+                    <div className="bg-gray-50 rounded-xl p-4 sm:p-5">
+                      <div className="space-y-2.5 sm:space-y-3">
+                        {(index === 1 ? solution.features : solution.features).map((feature, idx) => (
+                          <div key={idx} className="flex items-start space-x-3">
+                            <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-500 flex-shrink-0 mt-0.5" />
+                            <p className="text-xs sm:text-sm text-gray-700 leading-relaxed flex-1">
+                              {feature}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Desktop Layout - Side by Side */}
+                <div className="hidden lg:block">
+                  <div className={`grid grid-cols-12 items-center min-h-[280px]`}>
+                    {/* Content Order Based on Index */}
+                    {isEven ? (
+                      <>
+                        {/* Left: Header */}
+                        <div className="col-span-6 p-8">
+                          <div className="flex items-start space-x-4">
+                            <div className={`flex-shrink-0 ${colors.bg} p-3 rounded-xl`}>
+                              <solution.icon className={`w-8 h-8 ${colors.text}`} />
+                            </div>
+                            <div>
+                              <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                                {solution.title}
+                              </h3>
+                              <p className="text-lg text-gray-600">
+                                {solution.subtitle}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Right: Features */}
+                        <div className="col-span-6 p-8">
+                          <div className="space-y-3">
+                            {(index === 1 ? solution.features : solution.features).map((feature, idx) => (
+                              <div key={idx} className="flex items-start space-x-3">
+                                <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
+                                <p className="text-sm text-gray-700 leading-relaxed">{feature}</p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        {/* Left: Features */}
+                        <div className="col-span-6 p-8">
+                          <div className="space-y-3">
+                            {solution.features.map((feature, idx) => (
+                              <div key={idx} className="flex items-start space-x-3">
+                                <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
+                                <p className="text-sm text-gray-700 leading-relaxed">{feature}</p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Right: Header */}
+                        <div className="col-span-6 p-8">
+                          <div className="flex items-start space-x-4">
+                            <div className={`flex-shrink-0 ${colors.bg} p-3 rounded-xl`}>
+                              <solution.icon className={`w-8 h-8 ${colors.text}`} />
+                            </div>
+                            <div>
+                              <h3 className="text-2xl font-bold text-gray-900 mb-2">
+                                {solution.title}
+                              </h3>
+                              <p className="text-lg text-gray-600">
+                                {solution.subtitle}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
-
-        {/* Desktop Layout - Animated Cards */}
-        <div className="hidden md:block w-full">
-          <div
-            ref={cardsRef}
-            className="relative flex justify-center items-center h-[70vh] lg:h-[70vh] mb-[90px]"
-          >
-            {/* Card 1 */}
-            <div
-              ref={card1Ref}
-              className="absolute w-full max-w-4xl top-0 h-[70vh] bg-white mb-[50px] flex flex-col justify-start items-start p-8 rounded-[16px] shadow-[0_0_30px_0_rgba(0,0,0,0.2)] z-[2] overflow-y-auto"
-            >
-              <div className="flex items-center mb-4 pb-4 border-b w-full border-gray-200">
-                <div className="flex items-center justify-center w-12 h-12 bg-blue-100 rounded-lg mr-4">
-                  <List className="w-6 h-6 text-blue-600" />
-                </div>
-                <div>
-                  <h2 className="text-2xl font-bold text-website-100">
-                    {solutions[0].title}
-                  </h2>
-                  <p className="text-lg mt-1 text-website-400">
-                    {solutions[0].subtitle}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-4 w-full">
-                {solutions[0].features.map((feature, index) => (
-                  <div key={index} className="flex items-start space-x-3">
-                    <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
-                    <p className="leading-relaxed text-website-400">
-                      {feature}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Card 2 */}
-            <div
-              ref={card2Ref}
-              className="absolute w-full max-w-4xl top-[100px] h-[70vh] mb-[50px] bg-white flex flex-col justify-start items-start p-8 rounded-[16px] shadow-[0_0_30px_0_rgba(0,0,0,0.2)] z-[3] overflow-y-auto"
-            >
-              <div className="flex items-center mb-4 pb-4 border-b border-gray-200">
-                <div className="flex items-center justify-center w-12 h-12 bg-green-100 rounded-lg mr-4">
-                  <Group className="w-6 h-6 text-green-600" />
-                </div>
-                <div>
-                  <h2 className="text-2xl font-bold text-website-100">
-                    {solutions[1].title}
-                  </h2>
-                  <p className="text-lg mt-1 text-website-400">
-                    {solutions[1].subtitle}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-4 w-full">
-                {solutions[1].features.map((feature, index) => (
-                  <div key={index} className="flex items-start space-x-3">
-                    <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
-                    <p className="leading-relaxed text-website-400">
-                      {feature}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Card 3 */}
-            <div
-              ref={card3Ref}
-              className="absolute w-full max-w-4xl top-[200px] h-[60vh] bg-white mb-[50px] flex flex-col justify-start items-start p-8 rounded-[16px] shadow-[0_0_30px_0_rgba(0,0,0,0.2)] z-[4] overflow-y-auto"
-            >
-              <div className="flex items-center mb-4 pb-4 border-b border-gray-200">
-                <div className="flex items-center justify-center w-12 h-12 bg-purple-100 rounded-lg mr-4">
-                  <TextSearch className="w-6 h-6 text-purple-600" />
-                </div>
-                <div>
-                  <h2 className="text-2xl font-bold text-website-100">
-                    {solutions[2].title}
-                  </h2>
-                  <p className="text-lg mt-1 text-website-400">
-                    {solutions[2].subtitle}
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-4 w-full">
-                {solutions[2].features.map((feature, index) => (
-                  <div key={index} className="flex items-start space-x-3">
-                    <CheckCircle className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
-                    <p className="leading-relaxed text-website-400">
-                      {feature}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* End Block */}
-        <div className="w-full"></div>
       </div>
     </section>
   );
