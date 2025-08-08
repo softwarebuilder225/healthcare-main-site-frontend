@@ -323,14 +323,14 @@ export default function Table<T extends object>({
                     className="text-center py-8 text-gray-500 text-sm"
                   >
                     No results found.
-                    {facilityNameValue && setShowSiteRegisterModal && (
+                    {/* {facilityNameValue && setShowSiteRegisterModal && (
                       <button
                         onClick={() => setShowSiteRegisterModal(true)}
                         className="text-blue-600 hover:text-blue-800 text-sm ml-1 font-medium transition-colors"
                       >
                         Register New Site
                       </button>
-                    )}
+                    )} */}
                   </td>
                 </tr>
               ) : (

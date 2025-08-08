@@ -723,7 +723,7 @@ const FilterMenu = ({
                 >
                   No results found.
                 </span>
-                {facilityNameValue && (
+                {/* {facilityNameValue && (
                   <button
                     onClick={() => setShowSiteRegisterModal(true)}
                     className="text-blue-600 hover:text-blue-800 ml-1 font-medium transition-colors"
@@ -733,7 +733,7 @@ const FilterMenu = ({
                   >
                     Register New Site
                   </button>
-                )}
+                )} */}
               </div>
               <button
                 onClick={handleCloseNotification}
