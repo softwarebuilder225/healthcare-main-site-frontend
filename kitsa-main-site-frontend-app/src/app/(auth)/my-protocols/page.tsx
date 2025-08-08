@@ -14,7 +14,7 @@ import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { Protocol } from "@/types/protocol-agent";
-import { portalGeneralFilterValues } from "@/app/api/common";
+import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
   myProtocolsDashboard,
   myProtocolsDelete,
@@ -219,7 +219,7 @@ export default function MyProtocolsPage() {
 
   const fetchFilterValues = async () => {
     try {
-      const responseData = await portalGeneralFilterValues({
+      const responseData = await agenticPlatformGeneralFilterValues({
         module: "my_protocol_dashboard",
       });
 

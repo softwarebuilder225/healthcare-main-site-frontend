@@ -21,7 +21,7 @@ import Chip from "@/components/ui/Chip";
 import TextField from "@/components/ui/TextField";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { websiteGeneralFilterValues } from "@/app/api/common";
+import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
   myProtocolsUpdate,
   myProtocolsDelete,
@@ -281,8 +281,9 @@ export default function ProtocolFeasibilityPage() {
 
   const fetchFilterValues = async () => {
     try {
-      const responseData = await websiteGeneralFilterValues({
-        module: "scenario_dashboard",
+      const responseData = await agenticPlatformGeneralFilterValues({
+        module: "sections_dashboard",
+        protocol_id: parseInt(protocolId),
       });
 
       setFilters((prev) =>
