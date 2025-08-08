@@ -114,7 +114,7 @@ export default function MyProtocolsPage() {
           row={row}
           api={myProtocolsUpdate}
           buildPayload={(row, status) => ({
-            protocol_uq_id: row.protocol_uq_id,
+            protocol_id: row.id,
             status,
           })}
           availableStatus={
@@ -135,8 +135,7 @@ export default function MyProtocolsPage() {
           row={row}
           api={myProtocolsUpdate}
           buildPayload={(row: any, tags: any) => ({
-            org_id: row.org_id,
-            protocol_uq_id: row.protocol_uq_id,
+            protocol_id: row.id,
             tags: tags,
           })}
           tagOptions={[]}

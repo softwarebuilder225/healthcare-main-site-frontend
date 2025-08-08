@@ -29,7 +29,7 @@ import {
   myProtocolsDetail,
 } from "@/app/api/my-protocols";
 import { convertSingleOptions } from "@/utils";
-import { ProtocolSection } from "@/types/protocol-agent";
+import { ProtocolDetails, ProtocolSection } from "@/types/protocol-agent";
 
 export default function ProtocolFeasibilityPage() {
   const router = useRouter();
@@ -75,7 +75,8 @@ export default function ProtocolFeasibilityPage() {
     return defaultFilters;
   });
 
-  const [sponsorTrial, setSponsorTrial] = useState<any>({});
+  const [protocolDetails, setProtocolDetails] =
+    useState<ProtocolDetails | null>(null);
   const [notes, setNotes] = useState("");
   const [isNoteUpdating, setIsNoteUpdating] = useState(false);
   const [sections, setSections] = useState<ProtocolSection[]>([]);
@@ -259,7 +260,7 @@ export default function ProtocolFeasibilityPage() {
       const responseData = await myProtocolsDetail({
         protocol_id: protocolId,
       });
-      setSponsorTrial(responseData);
+      setProtocolDetails(responseData);
       setNotes(responseData?.notes || "");
     } catch (err: any) {
       showErrorToast(
@@ -384,7 +385,7 @@ export default function ProtocolFeasibilityPage() {
     setIsNoteUpdating(true);
     try {
       const responseData = await myProtocolsUpdate({
-        protocol_uq_id: protocolId,
+        protocol_id: protocolId,
         notes: notes,
       });
       showSuccessToast("Notes updated successfully");
@@ -483,16 +484,20 @@ export default function ProtocolFeasibilityPage() {
             <div className="space-y-2">
               <div>
                 <h1 className="text-2xl font-semibold text-gray-900">
-                  {protocolTitle}
+                  {protocolDetails?.trial_id || protocolTitle}
                 </h1>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
-                <Button
-                  variant="primary"
-                  title="Go to Trial Detail"
-                  onClick={() => handleGoTrialDetail(sponsorTrial?.trial_id)}
-                />
-                {sponsorTrial?.tags?.map((tag: string, index: number) => (
+                {protocolDetails?.trial_id && (
+                  <Button
+                    variant="primary"
+                    title="Go to Trial Detail"
+                    onClick={() =>
+                      handleGoTrialDetail(protocolDetails.trial_id)
+                    }
+                  />
+                )}
+                {protocolDetails?.tags?.map((tag: string, index: number) => (
                   <Chip
                     key={index}
                     label={tag}
@@ -524,8 +529,8 @@ export default function ProtocolFeasibilityPage() {
 
           {/* Conditions Section */}
           <div className="col-span-12 md:col-span-9 lg:col-span-9">
-            {sponsorTrial?.conditions &&
-              Array.isArray(sponsorTrial?.conditions) && (
+            {protocolDetails?.conditions &&
+              Array.isArray(protocolDetails?.conditions) && (
                 <div className="grid grid-cols-12 gap-2 items-center">
                   <div className="col-span-12 sm:col-span-2 lg:col-span-1.5">
                     <h6 className="text-sm font-medium text-gray-900">
@@ -534,7 +539,7 @@ export default function ProtocolFeasibilityPage() {
                   </div>
                   <div className="col-span-12 sm:col-span-10 lg:col-span-10.5">
                     <div className="flex flex-wrap gap-1">
-                      {sponsorTrial.conditions
+                      {protocolDetails.conditions
                         .slice(0, 15)
                         .map((condition: string, index: number) => (
                           <Chip
@@ -544,9 +549,9 @@ export default function ProtocolFeasibilityPage() {
                             className="text-xs"
                           />
                         ))}
-                      {sponsorTrial.conditions.length > 15 && (
+                      {protocolDetails.conditions.length > 15 && (
                         <span className="text-xs text-gray-500">
-                          +{sponsorTrial.conditions.length - 15} more
+                          +{protocolDetails.conditions.length - 15} more
                         </span>
                       )}
                     </div>
