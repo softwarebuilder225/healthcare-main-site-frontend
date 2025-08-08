@@ -861,14 +861,6 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                         className="text-[#A0A0A0]"
                       />
                     </button>
-                    <button className="flex items-center gap-1 px-2.5 py-1.5 text-sm bg-transparent border-none cursor-pointer transition-all duration-200">
-                      <Icon
-                        icon="tabler:dots"
-                        width="24"
-                        height="24"
-                        className="text-[#A0A0A0]"
-                      />
-                    </button>
                   </div>
                 </div>
               </div>
