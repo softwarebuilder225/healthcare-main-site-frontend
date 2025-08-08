@@ -24,17 +24,21 @@ const ExpandedRow = ({ row }: { row: any }) => {
         {statistics.conditions && statistics.conditions.length > 0 && (
           <div className="flex flex-col gap-2 w-1/2">
             <h3 className="text-body-sm font-semibold text-secondary-900">
-              Conditions:
+              Conditions
             </h3>
-            <ChipItems items={statistics.conditions} />
+            <ChipItems items={statistics.conditions} size="small" />
           </div>
         )}
         {statistics.sponsors && statistics.sponsors.length > 0 && (
           <div className="flex flex-col gap-2 w-1/3">
             <h3 className="text-body-sm font-semibold text-secondary-900">
-              Sponsors Worked for:
+              Sponsors
             </h3>
-            <ChipItems items={statistics.sponsors} chipColor="warning" />
+            <ChipItems
+              items={statistics.sponsors}
+              size="small"
+              chipColor="warning"
+            />
           </div>
         )}
         {site.email ||

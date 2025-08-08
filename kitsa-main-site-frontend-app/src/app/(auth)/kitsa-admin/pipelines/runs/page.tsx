@@ -333,10 +333,8 @@ export default function PipelineRunsPage() {
   return (
     <div className="flex-1 min-h-0">
       <div className="mb-4 sm:mb-6 flex-shrink-0">
-        <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
-          Pipeline Runs
-        </h2>
-        <p className="text-xs sm:text-sm text-gray-600 mt-1">
+        <h2 className="text-lg font-medium text-gray-800">Pipeline Runs</h2>
+        <p className="text-sm text-gray-600 mt-1">
           Monitor and manage all pipeline executions in the system.
         </p>
       </div>

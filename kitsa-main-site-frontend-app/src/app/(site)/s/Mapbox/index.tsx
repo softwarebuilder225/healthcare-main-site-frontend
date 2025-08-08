@@ -48,6 +48,7 @@ const Mapbox = ({
     currentTileUrl: null as string | null,
     activeRequests: 0,
     lastLoadTime: 0,
+    justSearchedArea: false, // New flag to prevent button reappearing immediately
   });
 
   // Local state
@@ -75,10 +76,11 @@ const Mapbox = ({
     onLoadingStateChange(false);
     mapStateRef.current.facilityDataLoaded = true;
 
-    // Show search button if map has moved
+    // Show search button if map has moved and we haven't just searched
     if (
       mapStateRef.current.mapMoved &&
-      mapStateRef.current.initialLoadCompleted
+      mapStateRef.current.initialLoadCompleted &&
+      !mapStateRef.current.justSearchedArea
     ) {
       setShowSearchAreaButton(true);
     }
@@ -176,9 +178,8 @@ const Mapbox = ({
 
       // Add query parameters to endpoint
       if (queryParams.length > 0) {
-        tileEndpoint = `${tileEndpoint}${
-          tileEndpoint.includes("?") ? "&" : "?"
-        }${queryParams.join("&")}`;
+        tileEndpoint = `${tileEndpoint}${tileEndpoint.includes("?") ? "&" : "?"
+          }${queryParams.join("&")}`;
       }
 
       // Only reload if different URL or forced refresh
@@ -197,8 +198,8 @@ const Mapbox = ({
       const message = searchQuery
         ? `Searching for "${searchQuery}"...`
         : loadingSource === "area"
-        ? "Searching this map area..."
-        : "Loading site data...";
+          ? "Searching this map area..."
+          : "Loading site data...";
 
       onLoadingStateChange(true, loadingType, message);
       mapStateRef.current.lastLoadTime = Date.now();
@@ -252,7 +253,7 @@ const Mapbox = ({
           } else if (status.exists && status.loaded && !status.hasFeatures) {
             onLoadingStateChange(false, loadingType, "No Results found");
           }
-        }, 3500);
+        }, 4000);
       } catch (error) {
         console.error("Error in loadFacilityData:", error);
         mapStateRef.current.facilityDataLoaded = true;
@@ -278,10 +279,16 @@ const Mapbox = ({
     mapStateRef.current.currentTileUrl = null;
     mapStateRef.current.mapMoved = false;
     mapStateRef.current.facilityDataLoaded = false;
+    mapStateRef.current.justSearchedArea = true; // Prevent immediate reappearance
 
     onLoadingStateChange(true, "area", "Searching this map area...");
     loadFacilityData(undefined, true, "area");
     saveMapBounds(mapRef);
+
+    // Allow button to appear again after 2 seconds
+    setTimeout(() => {
+      mapStateRef.current.justSearchedArea = false;
+    }, 2000);
   }, [loadFacilityData, onLoadingStateChange]);
 
   // Initialize map
@@ -361,7 +368,7 @@ const Mapbox = ({
     };
   }, [loadingState.isLoading]);
 
-  // Track source data loading/loaded events
+  // Track source data loading/loaded events - FIXED VERSION
   useEffect(() => {
     if (!mapRef.current) return;
 
@@ -393,10 +400,11 @@ const Mapbox = ({
 
             clearLoadingState();
 
-            // Restore search button if needed
+            // Restore search button if needed - FIXED: Added justSearchedArea check
             if (
               mapStateRef.current.mapMoved &&
-              mapStateRef.current.initialLoadCompleted
+              mapStateRef.current.initialLoadCompleted &&
+              !mapStateRef.current.justSearchedArea
             ) {
               setShowSearchAreaButton(true);
             }
@@ -407,9 +415,11 @@ const Mapbox = ({
 
     const handleError = () => {
       clearLoadingState();
+      // FIXED: Added justSearchedArea check here too
       if (
         mapStateRef.current.mapMoved &&
-        mapStateRef.current.initialLoadCompleted
+        mapStateRef.current.initialLoadCompleted &&
+        !mapStateRef.current.justSearchedArea
       ) {
         setShowSearchAreaButton(true);
       }
@@ -435,6 +445,7 @@ const Mapbox = ({
       if (type === "nlq") {
         mapStateRef.current.facilityDataLoaded = false;
         mapStateRef.current.lastLoadTime = Date.now();
+        mapStateRef.current.justSearchedArea = false; // Reset flag for new searches
         loadFacilityData(query, true, "search");
         mapStateRef.current.mapMoved = false;
         setShowSearchAreaButton(false);
@@ -442,6 +453,7 @@ const Mapbox = ({
         mapStateRef.current.facilityDataLoaded = false;
         mapStateRef.current.lastLoadTime = Date.now();
         mapStateRef.current.currentTileUrl = null;
+        mapStateRef.current.justSearchedArea = false; // Reset flag for new searches
         loadFacilityData(undefined, true, "filter");
         mapStateRef.current.mapMoved = false;
         setShowSearchAreaButton(false);
@@ -449,6 +461,7 @@ const Mapbox = ({
         mapStateRef.current.facilityDataLoaded = false;
         mapStateRef.current.lastLoadTime = Date.now();
         mapStateRef.current.currentTileUrl = null;
+        mapStateRef.current.justSearchedArea = false; // Reset flag for resets
         loadFacilityData(undefined, true, "filter");
         mapStateRef.current.mapMoved = false;
         setShowSearchAreaButton(false);
@@ -509,6 +522,7 @@ const Mapbox = ({
           .addTo(mapRef.current);
 
         mapStateRef.current.mapMoved = false;
+        mapStateRef.current.justSearchedArea = false; // Reset flag for location changes
         setShowSearchAreaButton(false);
         mapStateRef.current.facilityDataLoaded = false;
         mapStateRef.current.currentTileUrl = null;
@@ -591,6 +605,15 @@ const Mapbox = ({
     }
   }, [selectedCancerType]);
 
+  // Memoized mobile-responsive button styles
+  const searchButtonStyles = useMemo(() => {
+    const isMobileScreen = typeof window !== "undefined" && window.innerWidth < 768;
+    return {
+      top: isMobileScreen ? "16px" : "24px", // Less top spacing on mobile
+      padding: isMobileScreen ? "6px 12px" : "8px 16px", // Less padding on mobile
+    };
+  }, []);
+
   return (
     <div className="relative h-full">
       <div
@@ -598,21 +621,33 @@ const Mapbox = ({
         className="map-container absolute top-0 w-full"
       />
 
-      {/* Search this area button */}
-      {showSearchAreaButton || loadingState.type === "area" ? (
+      {/* Search this area button - Mobile Optimized */}
+      {showSearchAreaButton || (loadingState.isLoading && loadingState.type === "area") ? (
         <button
           onClick={loadingState.isLoading ? undefined : handleSearchArea}
           disabled={loadingState.isLoading}
-          className="absolute top-6 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
-            px-4 py-2 rounded-full shadow-lg z-10 flex items-center space-x-2
+          className="absolute left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
+            rounded-full shadow-lg z-10 flex items-center
             transition-all duration-400 ease-in-out opacity-100 scale-100"
+          style={searchButtonStyles}
         >
           {loadingState.isLoading && loadingState.type === "area" ? (
-            <LoaderCircle className="animate-spin h-4 w-4 text-blue-500" />
+            <LoaderCircle
+              className="animate-spin text-blue-500"
+              size={typeof window !== "undefined" && window.innerWidth < 768 ? 12 : 16}
+            />
           ) : (
-            <Search className="h-4 w-4 text-blue-500" />
+            <Search
+              className="text-blue-500"
+              size={typeof window !== "undefined" && window.innerWidth < 768 ? 12 : 16}
+            />
           )}
-          <span className="text-sm font-medium">
+          <span
+            className="font-medium ml-2"
+            style={{
+              fontSize: typeof window !== "undefined" && window.innerWidth < 768 ? "12px" : "14px"
+            }}
+          >
             {loadingState.isLoading && loadingState.type === "area"
               ? "Searching..."
               : "Search this area"}
@@ -622,12 +657,23 @@ const Mapbox = ({
         <>
           {loadingState.isLoading && (
             <div
-              className="absolute top-6 left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
-            px-4 py-2 rounded-full shadow-lg z-10 flex items-center space-x-2
-            transition-all duration-400 ease-in-out opacity-100 scale-100"
+              className="absolute left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
+              rounded-full shadow-lg z-10 flex items-center
+              transition-all duration-400 ease-in-out opacity-100 scale-100"
+              style={searchButtonStyles}
             >
-              <LoaderCircle className="animate-spin h-4 w-4 text-blue-500" />
-              <span className="text-sm font-medium">Loading...</span>
+              <LoaderCircle
+                className="animate-spin text-blue-500"
+                size={typeof window !== "undefined" && window.innerWidth < 768 ? 12 : 16}
+              />
+              <span
+                className="font-medium ml-2"
+                style={{
+                  fontSize: typeof window !== "undefined" && window.innerWidth < 768 ? "12px" : "14px"
+                }}
+              >
+                Loading...
+              </span>
             </div>
           )}
         </>

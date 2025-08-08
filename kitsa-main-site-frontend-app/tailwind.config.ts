@@ -10,9 +10,9 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        inter: ["var(--font-inter)", "Helvetica", "sans-serif"],
-        roboto: ["var(--font-roboto)", "Helvetica", "sans-serif"],
-        sans: ["var(--font-inter)", "Helvetica", "sans-serif"], // Default font
+        inter: ["Inter", "sans-serif"],
+        roboto: ["Roboto", "sans-serif"],
+        sans: ["Roboto", "sans-serif"], // Default font to Roboto
       },
       colors: {
         primary: {

@@ -23,18 +23,18 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ heading, links }) => {
                 {link.to ? (
                   <Link
                     href={link.to}
-                    className="text-[0.875rem] font-medium text-[#007BFF] hover:text-[#0056b3] transition-colors duration-200"
+                    className="text-[0.875rem] font-medium text-[#1677FF]"
                   >
                     {link.title}
                   </Link>
                 ) : (
-                  <h6 className="text-[0.875rem] font-medium text-[#757575]">
+                  <h6 className="text-[0.875rem] font-medium text-[#8C8C8C]">
                     {link.title}
                   </h6>
                 )}
               </li>
               {index < links.length - 1 && (
-                <li aria-hidden="true" className="text-[#757575]">
+                <li aria-hidden="true" className="text-[#8C8C8C]">
                   &gt;
                 </li>
               )}
