@@ -1,6 +1,5 @@
 import * as Yup from "yup";
-import apiClient from "../client";
-import portalClient from "../portalClient";
+import apiClient, { portalClient } from "../client";
 
 // Schema definitions
 const myProtocolsAddSchema = Yup.object().shape({

@@ -1,6 +1,5 @@
 import * as Yup from "yup";
-import apiClient from "../client";
-import portalClient from "../portalClient";
+import apiClient, { portalClient } from "../client";
 
 const GeneralFilterValuesSchema = Yup.object().shape({
   module: Yup.string().required(),
@@ -8,12 +7,14 @@ const GeneralFilterValuesSchema = Yup.object().shape({
   selected_org_ids: Yup.array().of(Yup.string()).optional(),
   active_org_id: Yup.number().optional(),
   active_org_type: Yup.string().optional(),
-  text_filter: Yup.string()
-    .when("module", {
-      is: "site_locations",
-      then: (schema) => schema.required("text_filter is required for site_locations").min(3, "Enter at least 3 characters"),
-      otherwise: (schema) => schema.optional(),
-    }),
+  text_filter: Yup.string().when("module", {
+    is: "site_locations",
+    then: (schema) =>
+      schema
+        .required("text_filter is required for site_locations")
+        .min(3, "Enter at least 3 characters"),
+    otherwise: (schema) => schema.optional(),
+  }),
 });
 
 interface GeneralFilterValuesData {
