@@ -1,5 +1,5 @@
 import * as Yup from "yup";
-import apiClient, { portalClient } from "../client";
+import apiClient, { apbApiClient, portalClient } from "../client";
 
 // Schema definitions
 const myProtocolsAddSchema = Yup.object().shape({
@@ -53,6 +53,14 @@ const myProtocolsUpdateSchema = Yup.object().shape({
   status: Yup.string().optional(),
 });
 
+const updateProtocolSectionSchema = Yup.object().shape({
+  protocol_id: Yup.string().required(),
+  section_id: Yup.string().required(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+  status: Yup.string().optional(),
+});
+
 const myProtocolsDeleteSchema = Yup.object().shape({
   protocol_uq_id: Yup.string().required(),
 });
@@ -78,6 +86,11 @@ const filterProtocolSectionsSchema = Yup.object().shape({
   status: Yup.array().of(Yup.string()).optional(),
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
+});
+
+const filterChatHistorySchema = Yup.object().shape({
+  protocol_id: Yup.number().required(),
+  section_id: Yup.number().required(),
 });
 
 const TrialFinderSmartSearchSchema = Yup.object().shape({
@@ -232,7 +245,7 @@ interface MyProtocolsEditData {
 export const myProtocolsAdd = async (data: any) => {
   try {
     await myProtocolsAddSchema.validate(data);
-    const response = await portalClient.post("/protocol/add", data);
+    const response = await apbApiClient.post("/protocol/add", data);
     const responseData = response.data;
 
     if (responseData?.status === "error") {
@@ -253,7 +266,7 @@ export const myProtocolsEdit = async (data: MyProtocolsEditData) => {
   try {
     await myProtocolsEditSchema.validate(data);
     const { protocol_uq_id, ...editData } = data;
-    const response = await portalClient.put(
+    const response = await apbApiClient.put(
       `/protocol/edit/${protocol_uq_id}`,
       editData
     );
@@ -326,10 +339,8 @@ export const myProtocolsDelete = async (data: any) => {
 export const myProtocolsDetail = async (data: any) => {
   try {
     await myProtocolsDetailSchema.validate(data);
-    const { protocol_uq_id } = data;
-    const response = await portalClient.get(
-      `/protocol/detail/${protocol_uq_id}`
-    );
+    const { protocol_id } = data;
+    const response = await apbApiClient.get(`/protocol/detail/${protocol_id}`);
 
     const responseData = response.data;
 
@@ -353,7 +364,7 @@ export const filterProtocolSections = async (data: any) => {
   try {
     await filterProtocolSectionsSchema.validate(data);
     const { ...queryParams } = data;
-    const response = await portalClient.get(`/protocol/section/list`, {
+    const response = await apbApiClient.get(`/protocol/section/list`, {
       params: {
         ...queryParams,
       },
@@ -375,11 +386,111 @@ export const filterProtocolSections = async (data: any) => {
   }
 };
 
+export const updateProtocolSection = async (data: any) => {
+  try {
+    await updateProtocolSectionSchema.validate(data);
+    const { protocol_id, section_id } = data;
+    const response = await apbApiClient.put(
+      `/protocol/update/${protocol_id}/${section_id}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to update protocol section");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating protocol section"
+      );
+    }
+  }
+};
+
+export const filterProtocolSectionChatHistory = async (data: any) => {
+  try {
+    await filterChatHistorySchema.validate(data);
+    const { protocol_id, section_id } = data;
+    const response = await apbApiClient.get(
+      `/protocol/chat/history/${protocol_id}/${section_id}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch chat history");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching chat history"
+      );
+    }
+  }
+};
+
+export const enterProtocolSectionChat = async (data: any) => {
+  try {
+    await filterChatHistorySchema.validate(data);
+
+    const { protocol_id, section_id } = data;
+    const response = await apbApiClient.get(
+      `/protocol/chat/enter/${protocol_id}/${section_id}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to enter chat");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while entering chat");
+    }
+  }
+};
+
+export const getProtocolSectionConverstion = async (conversationID: number) => {
+  try {
+    const response = await apbApiClient.get(
+      `/protocol/chat/detail/${conversationID}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch chat");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while fetching chat");
+    }
+  }
+};
+
 export const myProtocolsDashboard = async (data: any) => {
   try {
     await myProtocolsDashboardSchema.validate(data);
     const { ...queryParams } = data;
-    const response = await portalClient.get(`/protocol/list`, {
+    const response = await apbApiClient.get(`/protocol/list`, {
       params: {
         ...queryParams,
         sort_by: queryParams.sort_by || "updated_at",

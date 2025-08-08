@@ -8,6 +8,11 @@ import {
   SendOutlined,
 } from "@ant-design/icons";
 
+import {
+  enterProtocolSectionChat,
+  filterProtocolSectionChatHistory,
+} from "@/app/api/my-protocols";
+
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
@@ -17,7 +22,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
 
   const params = useParams();
 
-  const trialId = params?.id as string;
+  const protocolId = params?.id as string;
   const sectionId = params?.sectionId as string;
 
   const [loaded, setLoaded] = useState(false);
@@ -1599,10 +1604,16 @@ export default function ProtocolFeasibilityAnalysisPage() {
   useEffect(() => {
     const initializeData = async () => {
       setLoaded(false);
+
+      const responseData = await enterProtocolSectionChat({
+        protocol_id: protocolId,
+        section_id: sectionId,
+      });
+      console.log(responseData);
       setLoaded(true);
     };
     initializeData();
-  }, [trialId, sectionId]);
+  }, [protocolId, sectionId]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -1641,8 +1652,8 @@ export default function ProtocolFeasibilityAnalysisPage() {
   const breadcrumbLinks = [
     { title: "My Protocols", to: "/my-protocols" },
     {
-      title: `Generate Protocol (${trialId})`,
-      to: `/my-protocols/protocol-feasibility/${trialId}`,
+      title: `Generate Protocol (${protocolId})`,
+      to: `/my-protocols/protocol-feasibility/${protocolId}`,
     },
     { title: `${sectionName}` },
   ];
@@ -1654,7 +1665,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
         border={true}
       >
         <Breadcrumbs
-          heading={`${trialId}: ${sectionName}`}
+          heading={`${protocolId}: ${sectionName}`}
           links={breadcrumbLinks}
         />
 
