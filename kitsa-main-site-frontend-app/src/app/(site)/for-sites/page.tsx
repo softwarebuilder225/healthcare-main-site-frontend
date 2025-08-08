@@ -4,14 +4,9 @@ import ClinicalTrialSites from "./clinical-trial-sites";
 // import SiteManagementPlatform from "./SiteManagementPlatform";
 import SiteSolutions from "./site-solutions";
 
-// import PreScreeningMain from "./PreScreening/Main";
-// import PreScreeningPatientRecruitment from "./PreScreening/PatientRecruitment";
-// import PreScreeningDayZero from "./PreScreening/DayZero";
-
-// import ARKClinicalTrial from "./SiteStartup/Main";
-// import ARKPatientCare from "./SiteStartup/ARKHelp";
-// import ARKHelp from "./SiteStartup/IntegratePatientCare";
-// import ARKOurExpertise from "./SiteStartup/OurExpertise";
+// import PreScreeningMain from "./prescreening/Main";
+// import PreScreeningPatientRecruitment from "./prescreening/PatientRecruitment";
+// import PreScreeningDayZero from "./prescreening/DayZero";
 
 export const metadata: Metadata = {
   title: "Kitsa",

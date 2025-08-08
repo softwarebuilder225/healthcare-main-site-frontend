@@ -79,7 +79,7 @@ const ClinicalTrialSites = () => {
         setPreventSearch(false);
       }
       if (query.trim().length < 3) {
-        setResults([registerOption]);
+        setResults([]);
         setIsOpen(false);
       }
       return;
@@ -196,7 +196,7 @@ const ClinicalTrialSites = () => {
 
   const clearSearch = (): void => {
     setQuery("");
-    setResults([registerOption]);
+    setResults([]);
     setIsOpen(false);
     setSelectedIndex(-1);
     setError(null);
@@ -236,6 +236,11 @@ const ClinicalTrialSites = () => {
           <Plus size={14} className="text-blue-600 mr-2 flex-shrink-0" />
         )}
         <div className="flex-1 min-w-0">
+          {result.isRegister && (
+            <div className="text-xs text-gray-500 break-words leading-tight text-start flex">
+              Can't find your site?
+            </div>
+          )}
           <div className={`font-medium flex text-start ${result.isRegister ? "text-blue-600" : "text-gray-900"
             }`}>
             {result.name}
@@ -278,14 +283,11 @@ const ClinicalTrialSites = () => {
               Empowering Clinical Trial Sites
             </h3>
             <p className="text-body font-normal text-website-400 dark:text-gray/300 mt-4 hidden sm:block">
-              Kitsa enables healthcare providers of all sizes to seamlessly
-              integrate clinical trials into their standard of care. Through our
-              marketplace model, sites can easily share their capabilities and
-              preferences with Pharma, and get automatically matched to relevant
-              trials based on their experience. Our AI-powered patient discovery
-              tools connect to your EHR, pre-screen eligible patients, and help
-              you consistently meet or exceed recruitment targets — all with
-              minimal disruption to your workflow.
+            <span>Kitsa enables healthcare providers of all sizes to integrate clinical trials into their standard of care. Through our <span className="text-red-600">marketplace</span> model, sites can showcase their capabilities, get discovered by sponsors, and be automatically matched to relevant trials based on experience.
+            <br/>
+            <br/>
+            Our AI-powered tools connect to your EHR to pre-screen patients and help you consistently meet or exceed recruitment targets with minimal disruption to your workflow.
+            </span>
             </p>
             <p className="text-body-sm font-normal text-website-400 dark:text-gray/300 mt-4 block sm:hidden">
               Kitsa enables healthcare providers of all sizes to seamlessly
@@ -324,7 +326,7 @@ const ClinicalTrialSites = () => {
                       onChange={handleInputChange}
                       onKeyDown={handleKeyDown}
                       onFocus={handleInputFocus}
-                      placeholder="Search for your site..."
+                      placeholder="Enter your site name or address..."
                       className="site-search-input rounded-full focus:outline-none focus:border-transparent"
                       style={getInputStyling()}
                     />
@@ -373,8 +375,8 @@ const ClinicalTrialSites = () => {
                     !error && (
                       <>
                       <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg z-50">
-                        <span className="text-gray-400 font-normal">No sites found for "{query}". You can register a new site.</span>
-                        <div className="mt-1">
+                        <div className="text-gray-400 font-normal py-4">No results found</div>
+                        <div className="">
                           {results.map((result, index) => renderResultItem(result, index))}
                         </div>
                       </div>
