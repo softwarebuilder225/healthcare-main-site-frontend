@@ -222,7 +222,7 @@ export default function SavedSitesPage() {
 
   const toggleFavorite = async (row: any) => {
     if (!token || !user) {
-      showErrorToast("Please log in to manage favorites");
+      showErrorToast("Please log in to save favourites");
       return;
     }
 

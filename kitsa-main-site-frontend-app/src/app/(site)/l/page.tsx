@@ -387,7 +387,7 @@ export default function ListViewPage() {
 
   const toggleFavorite = async (row: any, isSaved: boolean) => {
     if (!token || !user) {
-      showErrorToast("Please log in to manage favorites");
+      showErrorToast("Please log in to save favourites");
       return;
     }
 
