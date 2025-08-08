@@ -27,6 +27,7 @@ import {
   myProtocolsDelete,
   filterProtocolSections,
   myProtocolsDetail,
+  updateProtocolSection,
 } from "@/app/api/my-protocols";
 import { convertSingleOptions } from "@/utils";
 import { ProtocolDetails, ProtocolSection } from "@/types/protocol-agent";
@@ -158,15 +159,19 @@ export default function ProtocolFeasibilityPage() {
       label: "Notes",
       accessor: "notes",
       editable: true,
-      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
+      renderCell: (
+        row: ProtocolSection,
+        value: any,
+        onEdit: (val: any) => void
+      ) => (
         <NoteCell
           row={row}
           value={value}
-          api={myProtocolsUpdate}
-          buildPayload={(row, notes) => ({
-            volunteer_id: row.volunteer_id,
+          api={updateProtocolSection}
+          buildPayload={(row: ProtocolSection, notes) => ({
+            protocol_id: row.protocol_id,
+            section_id: row.id,
             notes,
-            ...(row.org_id ? { org_id: row.org_id } : {}),
           })}
         />
       ),
@@ -177,17 +182,22 @@ export default function ProtocolFeasibilityPage() {
       label: "Tags",
       accessor: "tags",
       sortable: true,
-      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
+      renderCell: (
+        row: ProtocolSection,
+        value: any,
+        onEdit: (val: any) => void
+      ) => (
         <TagCell
           row={row}
-          api={myProtocolsUpdate}
-          buildPayload={(row: any, tags: any) => ({
-            trial_id: row.trial_id,
+          api={updateProtocolSection}
+          buildPayload={(row: ProtocolSection, tags: any) => ({
+            protocol_id: row.protocol_id,
+            section_id: row.id,
             tags: tags,
           })}
           tagOptions={[]}
           onSave={onEdit}
-          volunteerListNames={row.tags}
+          volunteerListNames={row.tags || []}
         />
       ),
       width: "300px",

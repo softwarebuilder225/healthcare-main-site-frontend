@@ -1,5 +1,5 @@
 import * as Yup from "yup";
-import apiClient from "../client";
+import apiClient, { apbApiClient } from "../client";
 import portalClient from "../portalClient";
 
 // Schema definitions
@@ -49,6 +49,14 @@ const myProtocolsEditSchema = Yup.object().shape({
 
 const myProtocolsUpdateSchema = Yup.object().shape({
   protocol_id: Yup.string().required(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+  status: Yup.string().optional(),
+});
+
+const updateProtocolSectionSchema = Yup.object().shape({
+  protocol_id: Yup.string().required(),
+  section_id: Yup.string().required(),
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
   status: Yup.string().optional(),
@@ -327,10 +335,8 @@ export const myProtocolsDelete = async (data: any) => {
 export const myProtocolsDetail = async (data: any) => {
   try {
     await myProtocolsDetailSchema.validate(data);
-    const { protocol_uq_id } = data;
-    const response = await portalClient.get(
-      `/protocol/detail/${protocol_uq_id}`
-    );
+    const { protocol_id } = data;
+    const response = await apbApiClient.get(`/protocol/detail/${protocol_id}`);
 
     const responseData = response.data;
 
@@ -354,7 +360,7 @@ export const filterProtocolSections = async (data: any) => {
   try {
     await filterProtocolSectionsSchema.validate(data);
     const { ...queryParams } = data;
-    const response = await portalClient.get(`/protocol/section/list`, {
+    const response = await apbApiClient.get(`/protocol/section/list`, {
       params: {
         ...queryParams,
       },
@@ -376,11 +382,38 @@ export const filterProtocolSections = async (data: any) => {
   }
 };
 
+export const updateProtocolSection = async (data: any) => {
+  try {
+    await updateProtocolSectionSchema.validate(data);
+    const { protocol_id, section_id } = data;
+    const response = await apbApiClient.put(
+      `/protocol/update/${protocol_id}/${section_id}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to update protocol section");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating protocol section"
+      );
+    }
+  }
+};
+
 export const myProtocolsDashboard = async (data: any) => {
   try {
     await myProtocolsDashboardSchema.validate(data);
     const { ...queryParams } = data;
-    const response = await portalClient.get(`/protocol/list`, {
+    const response = await apbApiClient.get(`/protocol/list`, {
       params: {
         ...queryParams,
         sort_by: queryParams.sort_by || "updated_at",
