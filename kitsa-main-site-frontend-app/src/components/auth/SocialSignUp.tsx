@@ -80,7 +80,7 @@ const SocialSignUp: React.FC<SocialSignUpProps> = ({ onMessage }) => {
 
       // Call your custom API for OAuth
       const response = await fetch(
-        `/api/auth/oauth/${provider}?redirect_uri=${encodeURIComponent(
+        `/api/website-proxy/auth/oauth/${provider}?redirect_uri=${encodeURIComponent(
           redirectUri
         )}&final_redirect=${encodeURIComponent(finalRedirect)}`,
         {

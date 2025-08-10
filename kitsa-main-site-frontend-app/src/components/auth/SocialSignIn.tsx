@@ -78,9 +78,9 @@ const SocialSignIn: React.FC<SocialSignInProps> = ({ onMessage }) => {
         localStorage.setItem("login-redirect", finalRedirect);
       }
 
-      // Call your custom API for OAuth
+      // Change this line to use the website proxy instead of custom route
       const response = await fetch(
-        `/api/auth/oauth/${provider}?redirect_uri=${encodeURIComponent(
+        `/api/website-proxy/auth/oauth/${provider}?redirect_uri=${encodeURIComponent(
           redirectUri
         )}&final_redirect=${encodeURIComponent(finalRedirect)}`,
         {
