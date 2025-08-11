@@ -12,6 +12,7 @@ import { getSiteSimplifiedDetails } from "@/app/api/site/detail";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { useAuth } from "@/components/contexts/AuthContext";
+import MainCard from "@/components/ui/MainCard";
 
 // Email validation function
 const validateEmail = (email: string): boolean => {
@@ -226,73 +227,73 @@ const ClaimSite = () => {
   }
 
   return (
-    <section className="relative pb-0 pt-4">
-      <div className="container mx-auto lg:max-w-screen-lg md:max-w-screen-md mt-0 sm:mt-4 mb-10 px-4">
-        <div className="flex justify-between items-center p-4">
-          <h2 className="text-md font-medium text-[#212121] dark:text-white mx-auto text-center px-20">
-            Please complete this form to claim your site and share additional
-            details. <br />A representative from Kitsa will contact you to
-            verify your claim and assist you in gaining access to manage your
-            Site profile.
-          </h2>
-        </div>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="grid grid-cols-12 gap-5 rounded-lg p-4">
-            <div className="col-span-12 flex flex-col justify-center">
+    <section className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <div className="flex flex-col gap-2 mb-6">
+        <h2 className="text-2xl font-semibold text-[#212121] dark:text-white">
+          Claim Site Profile Ownership
+        </h2>
+        <h2 className="text-base text-[#6B7280] dark:text-white">
+          Please complete this form to claim your site and share additional
+          details. A representative from Kitsa will contact you to verify your
+          claim and assist you in gaining access to manage your site profile.
+        </h2>
+      </div>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="grid grid-cols-12 gap-5 rounded-lg mt-4">
+          <div className="col-span-12 flex flex-col justify-center gap-6">
+            <MainCard className="p-6" border={true}>
               <div className="mb-4">
-                <h2 className="text-2xl font-bold text-[#212121] dark:text-white mx-auto">
+                <h2 className="text-lg font-bold text-[#212121] dark:text-white mx-auto">
                   Site Details
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-[22px]">
-                <TextField
-                  label="Site Name"
-                  id="site_name"
-                  placeholder="Site Name"
-                  type="text"
-                  value={siteDetails?.locations?.[0]?.name}
-                  disabled
-                  required
-                />
-                <TextField
-                  label="Kitsa Profile URL"
-                  id="kitsa_profile_url"
-                  placeholder="Kitsa Profile URL"
-                  type="text"
-                  value={`${window.location.origin}/s/${profileId}`}
-                  disabled
-                  required
-                />
+                <div>
+                  <label className="block text-sm text-[#595959] dark:text-white mb-2">
+                    Site Name
+                  </label>
+                  <div className="text-base font-medium text-[#212121]">
+                    {siteDetails?.locations?.[0]?.name || "N/A"}
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm text-[#595959] dark:text-white mb-2">
+                    Kitsa Profile URL
+                  </label>
+                  <div className="text-base font-medium text-[#212121]">
+                    {`${window.location.origin}/s/${profileId}`}
+                  </div>
+                </div>
               </div>
               <div className="mb-6">
-                <TextField
-                  label="Address"
-                  id="address"
-                  placeholder="Address"
-                  type="text"
-                  value={
-                    siteDetails?.locations?.[0]?.address ||
-                    "" +
-                      " " +
-                      [
-                        siteDetails?.locations?.[0]?.city,
-                        siteDetails?.locations?.[0]?.state,
-                        siteDetails?.locations?.[0]?.zip,
-                      ]
-                        .filter(Boolean)
-                        .join(", ") +
-                      " " +
-                      siteDetails?.locations?.[0]?.country ||
-                    ""
-                  }
-                  disabled
-                  required
-                />
+                <div>
+                  <label className="block text-sm text-[#595959] dark:text-white mb-2">
+                    Address
+                  </label>
+                  <div className="text-base font-medium text-[#212121]">
+                    {siteDetails?.locations?.[0]?.address ||
+                      "" +
+                        " " +
+                        [
+                          siteDetails?.locations?.[0]?.city,
+                          siteDetails?.locations?.[0]?.state,
+                          siteDetails?.locations?.[0]?.zip,
+                        ]
+                          .filter(Boolean)
+                          .join(", ") +
+                        " " +
+                        siteDetails?.locations?.[0]?.country ||
+                      "" ||
+                      "N/A"}
+                  </div>
+                </div>
               </div>
+            </MainCard>
 
+            <MainCard className="p-6" border={true}>
               <div className="mb-4">
-                <h2 className="text-2xl font-bold text-[#212121] dark:text-white mx-auto">
+                <h2 className="text-lg font-bold text-[#212121] dark:text-white mx-auto">
                   Contact Details
                 </h2>
               </div>
@@ -300,9 +301,9 @@ const ClaimSite = () => {
               {/* Name and Email - One line on desktop, separate on mobile */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-[22px]">
                 <TextField
-                  label="Name"
+                  label="Contact Name"
                   id="name"
-                  placeholder="Name"
+                  placeholder="Enter contact name"
                   required
                   error={!!errors.name}
                   helperText={errors.name?.message}
@@ -314,7 +315,7 @@ const ClaimSite = () => {
                 <TextField
                   label="Contact Email"
                   id="contact_email"
-                  placeholder="Contact Email"
+                  placeholder="Enter contact Email"
                   type="email"
                   required
                   error={!!errors.contact_email}
@@ -331,7 +332,7 @@ const ClaimSite = () => {
                 <TextField
                   label="Contact Phone"
                   id="contact_phone"
-                  placeholder="Contact Phone"
+                  placeholder="Enter contact Phone"
                   error={!!errors.contact_phone}
                   helperText={errors.contact_phone?.message}
                   {...register("contact_phone")}
@@ -342,7 +343,7 @@ const ClaimSite = () => {
                 <TextField
                   label="Role"
                   id="role"
-                  placeholder="Role"
+                  placeholder="Enter role"
                   error={!!errors.role}
                   helperText={errors.role?.message}
                   {...register("role")}
@@ -357,8 +358,8 @@ const ClaimSite = () => {
                 <TextField
                   label="Comment"
                   id="comment"
-                  placeholder="Please provide additional information about yourself that can help Kitsa validate your claim"
-                  rows={4}
+                  placeholder="Please provide additional information about yourself that can help Kitsa validate your claim..."
+                  rows={3}
                   multiple
                   required
                   error={!!errors.comment}
@@ -374,24 +375,23 @@ const ClaimSite = () => {
 
               {/* Simple CAPTCHA */}
               <div className="mb-6">
-                <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg border">
-                  <div className="flex items-center justify-between mb-3">
-                    <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Security Verification
-                    </label>
-                    <button
-                      type="button"
-                      onClick={refreshCaptcha}
-                      className="text-blue-600 hover:text-blue-800 text-sm"
-                    >
-                      ↻ New
-                    </button>
-                  </div>
+                <div className="mb-4 w-1/2">
+                  <h3 className="text-lg font-bold text-[#212121] dark:text-white mb-4">
+                    Security Verification
+                  </h3>
 
-                  <div className="bg-white dark:bg-gray-700 p-3 rounded border mb-3">
+                  <div className="flex items-center gap-2 mb-3">
                     <span className="text-lg font-mono font-bold text-gray-800 dark:text-gray-200">
                       {captchaData.question}
                     </span>
+                    <button
+                      type="button"
+                      onClick={refreshCaptcha}
+                      className="text-blue-600 hover:text-blue-800 text-sm flex items-center gap-1"
+                    >
+                      <span>↻</span>
+                      <span>New</span>
+                    </button>
                   </div>
 
                   <TextField
@@ -411,7 +411,32 @@ const ClaimSite = () => {
               </div>
 
               {/* Submit Button */}
-              <div className="flex justify-end">
+              <div className="flex justify-end gap-2">
+                <Button
+                  title="Reset"
+                  variant="tertiary"
+                  onClick={() => {
+                    // Reset form values
+                    reset({
+                      name: "",
+                      contact_email: "",
+                      contact_phone: "",
+                      role: "",
+                      comment: "",
+                      captcha: "",
+                    });
+
+                    // Clear all errors
+                    clearErrors();
+
+                    setTimeout(() => {
+                      clearErrors();
+                    }, 0);
+
+                    // Refresh CAPTCHA
+                    refreshCaptcha();
+                  }}
+                />
                 <Button
                   title="Send"
                   variant="secondary"
@@ -422,10 +447,10 @@ const ClaimSite = () => {
                   }
                 />
               </div>
-            </div>
+            </MainCard>
           </div>
-        </form>
-      </div>
+        </div>
+      </form>
     </section>
   );
 };
