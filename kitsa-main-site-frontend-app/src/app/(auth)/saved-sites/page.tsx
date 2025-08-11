@@ -154,6 +154,13 @@ export default function SavedSitesPage() {
       ),
       sortable: true,
       width: "50%",
+      searchable_columns: [
+        "site.name",
+        "site.profile_id",
+        "site.location.city",
+        "site.location.state",
+        "site.location.zip",
+      ],
     },
     {
       label: "Total Trials",

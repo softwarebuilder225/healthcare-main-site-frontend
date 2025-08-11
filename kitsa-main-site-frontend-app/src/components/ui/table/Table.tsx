@@ -36,6 +36,7 @@ type Column<T> = {
   ) => React.ReactNode;
   width?: string;
   hidden?: boolean;
+  searchable_columns?: string[];
 };
 
 type Pagination = {
@@ -584,11 +585,30 @@ export default function Table<T extends object>({
     if (searchValue && searchValue.trim() !== "") {
       const searchTerm = searchValue.toLowerCase().trim();
       filteredData = data.filter((row) => {
-        // Search across all string fields in the row
-        return Object.values(row).some((value) => {
-          if (value == null) return false;
-          return String(value).toLowerCase().includes(searchTerm);
-        });
+        // Check if any column has searchable_columns defined
+        const hasSearchableColumns = visibleColumns.some(
+          (col) => col.searchable_columns
+        );
+
+        if (hasSearchableColumns) {
+          // Use searchable_columns from visible columns
+          return visibleColumns.some((col) => {
+            if (!col.searchable_columns || col.searchable_columns.length === 0)
+              return false;
+
+            return col.searchable_columns.some((searchPath) => {
+              const value = getNestedValue(row, searchPath);
+              if (value == null) return false;
+              return String(value).toLowerCase().includes(searchTerm);
+            });
+          });
+        } else {
+          // Fallback to original search behavior - search across all string fields
+          return Object.values(row).some((value) => {
+            if (value == null) return false;
+            return String(value).toLowerCase().includes(searchTerm);
+          });
+        }
       });
     }
 
