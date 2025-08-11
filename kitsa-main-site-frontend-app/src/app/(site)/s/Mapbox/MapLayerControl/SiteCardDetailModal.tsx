@@ -35,9 +35,6 @@ import Button from "@/components/ui/Button";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 
-// Message types
-type MessageType = "success" | "error" | "info" | "warning" | "";
-
 // Constants
 const HEADER_TABS: HeaderItem[] = [
   {
@@ -49,7 +46,7 @@ const HEADER_TABS: HeaderItem[] = [
   { label: "Trials", href: "#trials", id: "trials", path: "#trials" },
 ];
 
-const PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
+const PAGE_SIZE_OPTIONS = [5, 10, 25, 50, 100];
 const DEFAULT_PAGE_SIZE = 5;
 
 const INITIAL_MODAL_STATE: ModalState = {
@@ -60,66 +57,6 @@ const INITIAL_MODAL_STATE: ModalState = {
   isFavorite: false,
   currentTrialPage: 0,
   trialPageSize: DEFAULT_PAGE_SIZE,
-};
-
-// Custom message manager
-const createMessageManager = () => {
-  const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<MessageType>("");
-
-  const showMessage = useCallback((type: MessageType, msg: string) => {
-    setMessage(msg);
-    setMessageType(type);
-
-    // Auto-clear message after 5 seconds
-    setTimeout(() => {
-      setMessage("");
-      setMessageType("");
-    }, 5000);
-  }, []);
-
-  const clearMessage = useCallback(() => {
-    setMessage("");
-    setMessageType("");
-  }, []);
-
-  const showSuccess = useCallback(
-    (msg: string) => {
-      showMessage("success", msg);
-    },
-    [showMessage]
-  );
-
-  const showError = useCallback(
-    (msg: string) => {
-      showMessage("error", msg);
-    },
-    [showMessage]
-  );
-
-  const showInfo = useCallback(
-    (msg: string) => {
-      showMessage("info", msg);
-    },
-    [showMessage]
-  );
-
-  const showWarning = useCallback(
-    (msg: string) => {
-      showMessage("warning", msg);
-    },
-    [showMessage]
-  );
-
-  return {
-    message,
-    messageType,
-    showSuccess,
-    showError,
-    showInfo,
-    showWarning,
-    clearMessage,
-  };
 };
 
 // Utility functions
@@ -185,10 +122,7 @@ const createDateFormatter = () => {
   return { formatDate };
 };
 
-const createUrlManager = (
-  showSuccess: (message: string) => void,
-  showError: (message: string) => void
-) => {
+const createUrlManager = () => {
   const createShareUrl = (facilityId: string | number) => {
     return `${window.location.origin}/s/${facilityId}`;
   };
@@ -310,25 +244,6 @@ const SiteLocationMap: React.FC<{
     </div>
   );
 };
-
-const PaginationButton: React.FC<{
-  onClick: () => void;
-  disabled: boolean;
-  children: React.ReactNode;
-  className?: string;
-}> = ({ onClick, disabled, children, className = "" }) => (
-  <button
-    onClick={onClick}
-    disabled={disabled}
-    className={`relative inline-flex items-center px-3 py-2 text-sm font-medium ${
-      disabled
-        ? "text-gray-300 cursor-not-allowed"
-        : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-    } ${className}`}
-  >
-    {children}
-  </button>
-);
 
 const StatisticsSection: React.FC<{ statistics: any }> = ({ statistics }) => {
   const statItems = [
@@ -476,91 +391,153 @@ const PaginationControls: React.FC<{
   onPageChange,
   onPageSizeChange,
 }) => {
-  const getVisiblePages = () => {
-    if (totalPages <= 3) {
-      return Array.from({ length: totalPages }, (_, i) => i);
-    }
+  const [goto, setGoto] = useState(currentPage + 1); // +1 because currentPage is 0-based but goto should be 1-based
 
-    if (currentPage < 2) return [0, 1, 2];
-    if (currentPage > totalPages - 2)
-      return [totalPages - 3, totalPages - 2, totalPages - 1];
-    return [currentPage - 1, currentPage, currentPage + 1];
-  };
+  const pageNumbers = getCustomPageNumbers(currentPage + 1, totalPages); // +1 for 1-based display
+
+  function handleGoto(e: React.FormEvent) {
+    e.preventDefault();
+    if (goto >= 1 && goto <= totalPages) {
+      onPageChange(goto - 1); // -1 because onPageChange expects 0-based index
+    }
+  }
 
   return (
-    <div className="flex flex-col items-center mt-4 mb-6">
-      <div className="flex items-center">
-        {total > 0 && (
-          <div className="flex items-center text-sm text-gray-600 mr-4">
-            <span>Show</span>
-            <select
-              value={pageSize}
-              onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="mx-2 p-1 border rounded"
-            >
-              {PAGE_SIZE_OPTIONS.map((size) => (
-                <option key={size} value={size}>
-                  {size}
-                </option>
-              ))}
-            </select>
-            <span>per page</span>
-          </div>
-        )}
-
-        <div className="inline-flex items-center rounded-md shadow-sm bg-white">
-          <PaginationButton
-            onClick={() => onPageChange(0)}
-            disabled={currentPage === 0}
-            className="rounded-l-md"
+    <div className="flex items-center justify-between mt-2 px-2 py-4">
+      {/* Left: Row per page and Go to */}
+      <div className="flex items-center gap-4">
+        <span className="text-sm text-black flex items-center h-[36px]">
+          Row per page
+        </span>
+        <div className="relative flex items-center h-[36px]">
+          <select
+            className="border border-gray-300 rounded-[48px] px-4 py-1 text-sm appearance-none pr-7 focus:outline-none h-[36px]"
+            value={pageSize}
+            onChange={(e) => onPageSizeChange(Number(e.target.value))}
+            style={{ textAlignLast: "center" }}
           >
-            <span className="sr-only">First</span>
-            <Icon icon="tabler:chevrons-left" width="20" height="20" />
-          </PaginationButton>
-
-          <PaginationButton
-            onClick={() => onPageChange(currentPage - 1)}
-            disabled={currentPage === 0}
-          >
-            <span className="sr-only">Previous</span>
-            <Icon icon="tabler:chevron-left" width="20" height="20" />
-          </PaginationButton>
-
-          {getVisiblePages().map((pageNum) => (
-            <button
-              key={pageNum}
-              onClick={() => onPageChange(pageNum)}
-              className={`relative inline-flex items-center px-4 py-2 text-sm font-medium ${
-                currentPage === pageNum
-                  ? "bg-brand text-white z-10"
-                  : "text-gray-700 hover:bg-gray-50 hover:text-blue-600"
-              }`}
-            >
-              {pageNum + 1}
-            </button>
-          ))}
-
-          <PaginationButton
-            onClick={() => onPageChange(currentPage + 1)}
-            disabled={currentPage === totalPages - 1}
-          >
-            <span className="sr-only">Next</span>
-            <Icon icon="tabler:chevron-right" width="20" height="20" />
-          </PaginationButton>
-
-          <PaginationButton
-            onClick={() => onPageChange(totalPages - 1)}
-            disabled={currentPage === totalPages - 1}
-            className="rounded-r-md"
-          >
-            <span className="sr-only">Last</span>
-            <Icon icon="tabler:chevrons-right" width="20" height="20" />
-          </PaginationButton>
+            {PAGE_SIZE_OPTIONS.map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>
+          <span className="pointer-events-none absolute right-[20px] top-1/2 -translate-y-1/2 flex items-center">
+            <Icon
+              icon="tabler:chevron-down"
+              style={{ fontSize: 10, color: "#212121" }}
+            />
+          </span>
         </div>
+        <form onSubmit={handleGoto} className="flex items-center gap-2">
+          <span className="text-sm text-black flex items-center h-[36px]">
+            Go to
+          </span>
+          <input
+            type="number"
+            min={1}
+            max={totalPages}
+            value={goto}
+            onChange={(e) => setGoto(Number(e.target.value))}
+            className="h-[36px] text-sm rounded-[48px] text-center no-spinner border border-gray-300 px-4 focus:outline-none"
+          />
+        </form>
+      </div>
+      {/* Right: Pagination */}
+      <div className="flex items-center gap-1">
+        <button
+          onClick={() => onPageChange(Math.max(0, currentPage - 1))}
+          disabled={currentPage === 0}
+          className={`px-[5px] h-[32px] border-none flex items-center justify-center ${
+            currentPage === 0
+              ? "text-[#A0A0A0] cursor-not-allowed"
+              : "text-[#212121] hover:bg-[#F0F2F5]"
+          }`}
+        >
+          <Icon icon="tabler:chevron-left" style={{ fontSize: 14 }} />
+        </button>
+        {pageNumbers.map((num, idx) =>
+          num === "..." ? (
+            <span
+              key={idx}
+              className="flex items-center justify-center text-center text-sm text-[#212121] min-w-[32px] min-h-[32px] rounded-[6px] select-none"
+            >
+              ...
+            </span>
+          ) : num === currentPage + 1 ? ( // +1 because currentPage is 0-based but num is 1-based
+            <span
+              key={idx}
+              className="flex items-center justify-center text-center text-sm text-[#212121] min-w-[32px] min-h-[32px] rounded-[6px] bg-[#E3E7F0] px-[5px]"
+            >
+              {num.toString()}
+            </span>
+          ) : (
+            <button
+              key={idx}
+              onClick={() => onPageChange((num as number) - 1)} // -1 because onPageChange expects 0-based index
+              className="flex items-center justify-center text-center text-sm text-[#212121] min-w-[32px] min-h-[32px] rounded-[6px] hover:bg-[#F0F2F5] transition-colors px-[5px]"
+              style={{ cursor: "pointer" }}
+            >
+              {num.toString()}
+            </button>
+          )
+        )}
+        <button
+          onClick={() =>
+            onPageChange(Math.min(totalPages - 1, currentPage + 1))
+          }
+          disabled={currentPage === totalPages - 1}
+          className={`px-[5px] h-[32px] border-none flex items-center justify-center ${
+            currentPage === totalPages - 1
+              ? "text-[#A0A0A0] cursor-not-allowed"
+              : "text-[#212121] hover:bg-[#F0F2F5]"
+          }`}
+        >
+          <Icon icon="tabler:chevron-right" style={{ fontSize: 14 }} />
+        </button>
       </div>
     </div>
   );
 };
+
+// Custom pagination logic for your requirements
+function getCustomPageNumbers(current: number, total: number) {
+  const pages: (number | string)[] = [];
+
+  // Always add first page
+  pages.push(1);
+
+  if (total <= 3) {
+    // If total pages is 3 or less, show all pages
+    for (let i = 2; i <= total; i++) {
+      pages.push(i);
+    }
+    return pages;
+  }
+
+  if (current === 1) {
+    // First page: 1, 2, ..., total
+    pages.push(2, "...", total);
+  } else if (current === 2) {
+    // Second page: 1, 2, 3, ..., total
+    pages.push(2, 3, "...", total);
+  } else if (current === 3) {
+    // Third page: 1, 2, 3, 4, ..., total
+    pages.push(2, 3, 4, "...", total);
+  } else if (current === total - 1) {
+    // Second to last page: 1, ..., total-2, total-1, total
+    pages.push("...", total - 2, total - 1, total);
+  } else if (current === total) {
+    // Last page: 1, ..., total-1, total
+    pages.push("...", total - 1, total);
+  } else {
+    // Middle pages: 1, ..., current-1, current, current+1, ..., total
+    pages.push("...", current - 1, current, current + 1, "...", total);
+  }
+
+  // Remove duplicates and return
+  return Array.from(new Set(pages));
+}
 
 // Main Component
 const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
@@ -568,23 +545,19 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   onClose,
   facilityId,
   facilityName,
+  onFavoriteToggle, // Add this new prop
 }) => {
   const router = useRouter();
 
   const [isVerified, setIsVerified] = useState(false);
 
   const { state, updateState, resetState } = createModalStateManager();
-  const { message, messageType, showSuccess, showError, clearMessage } =
-    createMessageManager();
 
   const [searchValue, setSearchValue] = useState("");
 
   const favoriteManager = useMemo(() => createFavoriteManager(), []);
   const { formatDate } = useMemo(() => createDateFormatter(), []);
-  const { handleShare } = useMemo(
-    () => createUrlManager(showSuccess, showError),
-    [showSuccess, showError]
-  );
+  const { handleShare } = useMemo(() => createUrlManager(), []);
 
   const contentContainerRef = useRef<HTMLDivElement>(null);
 
@@ -625,17 +598,13 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           currentTrialPage: response.data.clinical_trials_page ?? page,
         });
         setIsVerified(response.data?.is_verified || false);
-      } catch (err) {
-        console.error("Error fetching site details:", err);
-        const errorMessage =
-          err instanceof Error ? err.message : "An unknown error occurred";
-        updateState({ error: errorMessage });
-        showError("Failed to load site details. Please try again.");
+      } catch (error) {
+        showErrorToast(error instanceof Error ? error.message : String(error));
       } finally {
         updateState({ isLoading: false });
       }
     },
-    [updateState, showError]
+    [updateState]
   );
 
   // Event handlers
@@ -681,7 +650,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       const token = localStorage.getItem("auth-token");
 
       if (!token) {
-        showError("You need to be logged in to save sites");
+        showErrorToast("Please log in to save favourites");
         return;
       }
 
@@ -700,24 +669,25 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       updateState({ isFavorite: newFavoriteState });
       favoriteManager.updateFavoriteCache(state.siteId, newFavoriteState);
 
-      showSuccess(
+      // Call the callback to notify parent component about the favorite status change
+      if (onFavoriteToggle) {
+        onFavoriteToggle(state.siteId, newFavoriteState);
+      }
+
+      showSuccessToast(
         state.isFavorite
           ? "Site removed from saved sites"
-          : "Site added to saved sites"
+          : "Site saved successfully"
       );
     } catch (error) {
-      console.error("Error toggling favorite:", error);
-      showError(
-        String(error) || "An error occurred while updating saved sites"
-      );
+      showErrorToast(error instanceof Error ? error.message : String(error));
     }
   }, [
     state.siteId,
     state.isFavorite,
     updateState,
     favoriteManager,
-    showSuccess,
-    showError,
+    onFavoriteToggle,
   ]);
 
   const onHeaderItemClick = useCallback((id?: string) => {
@@ -738,14 +708,13 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   useEffect(() => {
     if (!isOpen) {
       resetState();
-      clearMessage();
       return;
     }
 
     if (facilityId) {
       fetchSiteDetails(facilityId, 0, DEFAULT_PAGE_SIZE);
     }
-  }, [isOpen, facilityId, fetchSiteDetails, resetState, clearMessage]);
+  }, [isOpen, facilityId, fetchSiteDetails, resetState]);
 
   useEffect(() => {
     if (state.siteId) {
@@ -845,7 +814,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                         }
                         width="24"
                         height="24"
-                        color={state.isFavorite ? "#0E82FF" : "#A0A0A0"}
+                        color={state.isFavorite ? "#ed8936" : "#A0A0A0"}
                       />
                     </button>
                     <button
@@ -1085,8 +1054,17 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                         {state.apiResponse.clinical_trials_total > 0 && (
                           <div className="text-sm text-[#3E3E3E] flex items-center">
                             Showing{" "}
-                            {state.apiResponse.clinical_trials?.length || 0} of{" "}
-                            {state.apiResponse.clinical_trials_total}
+                            {Math.min(
+                              state.currentTrialPage * state.trialPageSize + 1,
+                              state.apiResponse.clinical_trials_total
+                            )}{" "}
+                            -{" "}
+                            {Math.min(
+                              (state.currentTrialPage + 1) *
+                                state.trialPageSize,
+                              state.apiResponse.clinical_trials_total
+                            )}{" "}
+                            of {state.apiResponse.clinical_trials_total}
                           </div>
                         )}
                       </div>

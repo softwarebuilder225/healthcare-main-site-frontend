@@ -894,6 +894,7 @@ if (typeof window !== "undefined") {
 
       if (!token) throw new Error("Please log in to save favourites");
 
+      console.log("asdfasdfasdf");
       const response = await updateSavedSite({
         user_id: user ? parseInt(JSON.parse(user).id) || 0 : 0,
         site_id: parseInt(facilityId),
@@ -926,6 +927,12 @@ if (typeof window !== "undefined") {
           }
         }
       });
+
+      showSuccessToast(
+        newFavoriteState
+          ? "Site saved successfully"
+          : "Site removed from saved sites"
+      );
     } catch (error) {
       showErrorToast(error instanceof Error ? error.message : String(error));
     } finally {

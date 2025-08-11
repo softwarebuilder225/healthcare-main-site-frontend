@@ -163,7 +163,9 @@ export default function FilterChips({
             </button>
           </span>
         )}
-        {activeFilters.length > 0 && (
+        {(activeFilters.length > 0 ||
+          (showMapBounds && mapBoundsExist) ||
+          advancedFilterQuery) && (
           <>
             <button
               className="text-[#1677FF] font-medium text-[0.8125rem] px-2 py-1 rounded hover:text-[#0958d9] hover:bg-[#e6f4ff] transition-colors"

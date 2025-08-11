@@ -67,66 +67,6 @@ const INITIAL_MODAL_STATE: ModalState = {
   trialPageSize: DEFAULT_PAGE_SIZE,
 };
 
-// Custom message manager
-const createMessageManager = () => {
-  const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<MessageType>("");
-
-  const showMessage = useCallback((type: MessageType, msg: string) => {
-    setMessage(msg);
-    setMessageType(type);
-
-    // Auto-clear message after 5 seconds
-    setTimeout(() => {
-      setMessage("");
-      setMessageType("");
-    }, 5000);
-  }, []);
-
-  const clearMessage = useCallback(() => {
-    setMessage("");
-    setMessageType("");
-  }, []);
-
-  const showSuccess = useCallback(
-    (msg: string) => {
-      showMessage("success", msg);
-    },
-    [showMessage]
-  );
-
-  const showError = useCallback(
-    (msg: string) => {
-      showMessage("error", msg);
-    },
-    [showMessage]
-  );
-
-  const showInfo = useCallback(
-    (msg: string) => {
-      showMessage("info", msg);
-    },
-    [showMessage]
-  );
-
-  const showWarning = useCallback(
-    (msg: string) => {
-      showMessage("warning", msg);
-    },
-    [showMessage]
-  );
-
-  return {
-    message,
-    messageType,
-    showSuccess,
-    showError,
-    showInfo,
-    showWarning,
-    clearMessage,
-  };
-};
-
 // Utility functions
 const createModalStateManager = () => {
   const [state, setState] = useState<ModalState>(INITIAL_MODAL_STATE);
@@ -190,10 +130,7 @@ const createDateFormatter = () => {
   return { formatDate };
 };
 
-const createUrlManager = (
-  showSuccess: (message: string) => void,
-  showError: (message: string) => void
-) => {
+const createUrlManager = () => {
   const createShareUrl = (facilityId: string | number) => {
     return `${window.location.origin}/s/${facilityId}`;
   };
@@ -579,17 +516,11 @@ const ManagedSiteDetailModal: React.FC<ManagedSitedDetailModalProps> = ({
   const [isVerified, setIsVerified] = useState(false);
 
   const { state, updateState, resetState } = createModalStateManager();
-  const { message, messageType, showSuccess, showError, clearMessage } =
-    createMessageManager();
-
   const [searchValue, setSearchValue] = useState("");
 
   const favoriteManager = useMemo(() => createFavoriteManager(), []);
   const { formatDate } = useMemo(() => createDateFormatter(), []);
-  const { handleShare } = useMemo(
-    () => createUrlManager(showSuccess, showError),
-    [showSuccess, showError]
-  );
+  const { handleShare } = useMemo(() => createUrlManager(), []);
 
   const contentContainerRef = useRef<HTMLDivElement>(null);
 
@@ -630,17 +561,13 @@ const ManagedSiteDetailModal: React.FC<ManagedSitedDetailModalProps> = ({
           currentTrialPage: response.data.clinical_trials_page ?? page,
         });
         setIsVerified(response.data?.is_verified || false);
-      } catch (err) {
-        console.error("Error fetching site details:", err);
-        const errorMessage =
-          err instanceof Error ? err.message : "An unknown error occurred";
-        updateState({ error: errorMessage });
-        showError("Failed to load site details. Please try again.");
+      } catch (error) {
+        showErrorToast(error instanceof Error ? error.message : String(error));
       } finally {
         updateState({ isLoading: false });
       }
     },
-    [updateState, showError]
+    [updateState]
   );
 
   // Event handlers
@@ -686,7 +613,7 @@ const ManagedSiteDetailModal: React.FC<ManagedSitedDetailModalProps> = ({
       const token = localStorage.getItem("auth-token");
 
       if (!token) {
-        showError("You need to be logged in to save sites");
+        showErrorToast("Please log in to save favourites");
         return;
       }
 
@@ -705,25 +632,15 @@ const ManagedSiteDetailModal: React.FC<ManagedSitedDetailModalProps> = ({
       updateState({ isFavorite: newFavoriteState });
       favoriteManager.updateFavoriteCache(state.siteId, newFavoriteState);
 
-      showSuccess(
+      showSuccessToast(
         state.isFavorite
           ? "Site removed from saved sites"
-          : "Site added to saved sites"
+          : "Site saved successfully"
       );
     } catch (error) {
-      console.error("Error toggling favorite:", error);
-      showError(
-        String(error) || "An error occurred while updating saved sites"
-      );
+      showErrorToast(error instanceof Error ? error.message : String(error));
     }
-  }, [
-    state.siteId,
-    state.isFavorite,
-    updateState,
-    favoriteManager,
-    showSuccess,
-    showError,
-  ]);
+  }, [state.siteId, state.isFavorite, updateState, favoriteManager]);
 
   const onHeaderItemClick = useCallback((id?: string) => {
     setActiveHeaderItem(id);
@@ -743,14 +660,13 @@ const ManagedSiteDetailModal: React.FC<ManagedSitedDetailModalProps> = ({
   useEffect(() => {
     if (!isOpen) {
       resetState();
-      clearMessage();
       return;
     }
 
     if (facilityId) {
       fetchSiteDetails(facilityId, 0, DEFAULT_PAGE_SIZE);
     }
-  }, [isOpen, facilityId, fetchSiteDetails, resetState, clearMessage]);
+  }, [isOpen, facilityId, fetchSiteDetails, resetState]);
 
   useEffect(() => {
     if (state.siteId) {

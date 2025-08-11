@@ -417,9 +417,15 @@ export default function ListViewPage() {
         )
       );
 
-      showSuccessToast("Updated Successfully");
+      showSuccessToast(
+        isSaved ? "Site removed from saved sites" : "Site saved successfully"
+      );
     } catch (error) {
-      showErrorToast("Failed to update");
+      showErrorToast(
+        isSaved
+          ? "Failed to remove site from saved sites"
+          : "Failed to save site"
+      );
     } finally {
       setLoadingRowId(null);
     }

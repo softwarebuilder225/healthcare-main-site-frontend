@@ -15,12 +15,15 @@ interface ActionCellProps {
 }
 
 const ActionCell: React.FC<ActionCellProps> = ({ buttons }) => (
-  <div className="flex flex-row items-center gap-1">
+  <div className="flex flex-row items-center gap-1" data-no-expand>
     {buttons.map((btn, idx) => (
       <button
         key={idx}
         aria-label={btn.ariaLabel}
-        onClick={btn.onClick}
+        onClick={(e) => {
+          e.stopPropagation();
+          btn.onClick();
+        }}
         disabled={btn.disabled}
         title={btn?.title}
         className={`

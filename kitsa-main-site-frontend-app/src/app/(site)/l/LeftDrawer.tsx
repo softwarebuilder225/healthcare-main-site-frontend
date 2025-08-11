@@ -85,6 +85,7 @@ export function LeftDrawer({
                   onApply?.();
                 }
               }}
+              maxLength={255}
               className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
             />
           </div>
@@ -110,6 +111,7 @@ export function LeftDrawer({
                   onApply?.();
                 }
               }}
+              maxLength={255}
               className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
             />
           </div>
@@ -137,6 +139,7 @@ export function LeftDrawer({
                   onApply?.();
                 }
               }}
+              maxLength={255}
               className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
             />
           </div>
@@ -162,6 +165,7 @@ export function LeftDrawer({
                   onApply?.();
                 }
               }}
+              maxLength={255}
               className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
             />
           </div>
@@ -248,7 +252,7 @@ export function LeftDrawer({
             <button
               onClick={onApply}
               disabled={loading}
-              className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-blue-600 text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+              className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${
                 loading ? "opacity-80 cursor-wait" : ""
               }`}
               style={{
@@ -264,11 +268,11 @@ export function LeftDrawer({
               <div className="relative z-10">
                 {/* Content */}
                 <div className="mb-4">
-                  <h3 className="text-base font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-1">
+                  <h3 className="text-base text-center text-[#1677FF] font-bold bg-clip-text mb-1">
                     Register Site
                   </h3>
                   <p className="text-sm text-gray-600 leading-relaxed">
-                    Cannot find the Site you are looking for:
+                    Can't find the site you're looking for? Register it here
                   </p>
                 </div>
 

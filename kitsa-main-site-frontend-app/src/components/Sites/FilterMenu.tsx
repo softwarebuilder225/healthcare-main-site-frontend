@@ -627,6 +627,7 @@ const FilterMenu = ({
                   onApply?.();
                 }
               }}
+              maxLength={255}
               className="hidden md:block px-4 py-1.5 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
               style={{
                 height: window.innerWidth < 768 ? "32px" : "40px",
@@ -646,6 +647,7 @@ const FilterMenu = ({
                   onApply?.();
                 }
               }}
+              maxLength={255}
               className="hidden md:block px-4 py-1.5 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-48 min-w-[100px]"
               style={{
                 height: window.innerWidth < 768 ? "32px" : "40px",
@@ -665,6 +667,7 @@ const FilterMenu = ({
                   onApply?.();
                 }
               }}
+              maxLength={255}
               className="hidden md:block px-4 py-1.5 border border-[#DDDDDD] rounded-full bg-white text-gray-900 placeholder:text-sm placeholder-gray-400 focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF] w-28 lg:w-36 xl:w-42 min-w-[100px]"
               style={{
                 height: window.innerWidth < 768 ? "32px" : "40px",
@@ -674,7 +677,7 @@ const FilterMenu = ({
             <button
               onClick={isFiltersLoading ? undefined : onApply}
               disabled={isFiltersLoading}
-              className={`hidden md:block py-3 px-2 rounded-full text-blue-600 font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${
+              className={`hidden md:block py-3 px-2 rounded-full text-[#1677FF] font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${
                 isFiltersLoading ? "cursor-wait" : ""
               }`}
               style={{

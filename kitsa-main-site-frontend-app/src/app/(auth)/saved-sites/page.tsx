@@ -256,7 +256,7 @@ export default function SavedSitesPage() {
 
       showSuccessToast("Site removed from saved sites");
     } catch (error) {
-      showErrorToast("Failed to remove from saved sites");
+      showErrorToast("Failed to remove site from saved sites");
     } finally {
       setLoadingRowId(null);
     }
@@ -339,6 +339,26 @@ export default function SavedSitesPage() {
         total: responseData.data.pagination?.total_items || 0,
       }));
       setTotalCount(responseData.data.pagination?.total_items || 0);
+
+      // Update client-favorites-cache with all loaded saved sites
+      try {
+        const cached = localStorage.getItem("client-favorites-cache") || "{}";
+        const favorites = JSON.parse(cached);
+
+        // Set all loaded sites as favorites in the cache
+        savedSites.forEach((item: any) => {
+          if (item.site && item.site.id) {
+            favorites[String(item.site.id)] = true;
+          }
+        });
+
+        localStorage.setItem(
+          "client-favorites-cache",
+          JSON.stringify(favorites)
+        );
+      } catch (e) {
+        console.warn("Error updating favorites cache:", e);
+      }
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch saved sites.");
     }
@@ -413,6 +433,17 @@ export default function SavedSitesPage() {
         onClose={() => setIsModalOpen(false)}
         facilityId={selectedSiteId || undefined}
         facilityName={selectedSiteName}
+        onFavoriteToggle={(siteId, isFavorite) => {
+          // If the site was unfavorited in the modal, remove it from the table
+          if (!isFavorite) {
+            setData((prev) => prev.filter((item) => item.site.id !== siteId));
+            setPagination((p) => ({
+              ...p,
+              total: totalCount - 1,
+            }));
+            setTotalCount(totalCount - 1);
+          }
+        }}
       />
     </div>
   );
