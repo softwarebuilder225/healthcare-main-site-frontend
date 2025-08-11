@@ -267,22 +267,23 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
             </div>
 
             {/* Enhanced Register Site Section */}
-            <div className="mt-6 relative overflow-hidden border border-[#DDDDDD] rounded-[16px] shadow-xl">
-              <div className="relative bg-white rounded-2xl p-5 backdrop-blur-xl bg-opacity-95">
+            <div className="absolute flex bottom-4 overflow-hidden border border-[#DDDDDD] rounded-[16px] shadow-xl">
+              <div className="relative bg-[#F9FAFC] rounded-2xl p-5 backdrop-blur-xl bg-opacity-95">
                 <div className="relative z-10">
                   {/* Content */}
                   <div className="mb-4">
-                    <h3 className="text-base text-center text-[#1677FF] font-bold bg-clip-text mb-1">
+                    <h3 className="text-base text-start text-[#133882] font-bold bg-clip-text mb-1">
                       Register Site
                     </h3>
                     <p className="text-sm text-gray-600 leading-relaxed">
-                      Can't find the site you're looking for? Register it here
+                      Can't find the site you're looking for?
                     </p>
                   </div>
 
                   {/* Button */}
                   <Button
                     title="Register Site"
+                    variant="secondary"
                     onClick={() => router.push(`/register-site`)}
                     className="w-full"
                   />

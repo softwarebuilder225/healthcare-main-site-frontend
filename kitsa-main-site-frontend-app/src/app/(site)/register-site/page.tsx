@@ -511,7 +511,7 @@ const RegisterSite = () => {
             </MainCard>
 
             {/* Simple CAPTCHA */}
-            <MainCard className="p-6 w-full md:w-1/3 ml-auto" border={true}>
+            <MainCard className="p-6 w-full md:w-1/3 mr-auto" border={true}>
               <div className="mb-6">
                 <div className="mb-4">
                   <h3 className="text-lg font-bold text-[#212121] dark:text-white mb-4">
@@ -556,7 +556,7 @@ const RegisterSite = () => {
             {/* Submit Buttons */}
             <div className="flex justify-end gap-4">
               <Button
-                title="Reset Form"
+                title="Reset"
                 variant="tertiary"
                 type="button"
                 onClick={handleReset}
