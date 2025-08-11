@@ -11,53 +11,72 @@ import Select from "@/components/ui/Select";
 import FileUploader from "@/components/ui/FileUploader";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-import { myProtocolsAdd, myProtocolsDetail } from "@/app/api/my-protocols";
+import { ActiveOrgUser } from "@/types/user";
+import { getActiveOrgUsers } from "@/app/api/kitsa-admin/org";
+import {
+  createProtocolSection,
+  editProtocolSection,
+  retrieveProtocolSection,
+} from "@/app/api/my-protocols";
+import { AutocompleteOption } from "@/types/pipelines";
+import Autocomplete from "@/components/ui/Autocomplete";
 
 // Define proper types for the scenario data
-interface Scenario {
-  trial_id: string;
-  section_type: string;
-  scientific_rationale: string;
-  trial_documentation: any[];
+
+interface SectionInfo {
+  id: number;
+  info_content: string;
+  info_type: string;
 }
 
-interface SectionType {
-  id: number;
-  type: string;
+interface WorkflowInstance {
+  stage_name: string;
+  stage_type: string;
+  status: string;
+  member_ids: number[];
+}
+
+interface SectionDetailResponse {
+  additional_background: string;
+  notes?: string;
+  section_type: string;
+  status: string;
+  section_info: SectionInfo;
+  workflow_instances: WorkflowInstance[];
 }
 
 export default function SectionDetailsPage() {
   const router = useRouter();
   const params = useParams();
 
-  const trialId = params?.trialId as string;
-  const sectionId = params?.sectionId as string;
+  const { protocolId, sectionId } = params;
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [loadingUsers, setLoadingUsers] = useState(false);
   const [isAddMode, setIsAddMode] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [scenarioId, setScenarioId] = useState<string | null>(null);
-
-  const [scenario, setScenario] = useState<Scenario>({
-    trial_id: "",
-    section_type: "",
-    scientific_rationale: "",
-    trial_documentation: [],
-  });
+  const [members, setMembers] = useState<AutocompleteOption[]>([]);
+  const [editors, setEditors] = useState<AutocompleteOption[]>([]);
+  const [reviewers, setReviewers] = useState<AutocompleteOption[]>([]);
+  const [approvers, setApprovers] = useState<AutocompleteOption[]>([]);
+  const [sectionDetails, setSectionDetails] =
+    useState<SectionDetailResponse | null>(null);
 
   // Mockup For Demo
-  const sectionTypes: SectionType[] = [
-    { id: 1, type: "Objectives and Endpoints" },
-    { id: 2, type: "Study Design" },
-    { id: 3, type: "Eligibility Criteria" },
-    { id: 4, type: "Study Intervention" },
-    { id: 5, type: "Schedule of Activities" },
-    { id: 6, type: "Statistical Considerations" },
+  const sectionTypes: AutocompleteOption[] = [
+    { value: "objectives_endpoints", label: "Objectives and Endpoints" },
+    { value: "study_design", label: "Study Design" },
+    { value: "eligibility_criteria", label: "Eligibility Criteria" },
+    { value: "study_intervention", label: "Study Intervention" },
+    { value: "schedule_activities", label: "Schedule of Activities" },
+    {
+      value: "statistical_considerations",
+      label: "Statistical Considerations",
+    },
   ];
 
-  const [selectedSectionType, setSelectedSectionType] = useState(
-    "Objectives and Endpoints"
-  );
+  const [selectedSectionType, setSelectedSectionType] =
+    useState<AutocompleteOption | null>(null);
   const [additionalBackgroundInfo, setAdditionalBackgroundInfo] = useState("");
   const [docFiles, setDocFiles] = useState<
     Array<{ id: number; name?: string }>
@@ -66,22 +85,13 @@ export default function SectionDetailsPage() {
   useEffect(() => {
     setLoading(true);
     if (sectionId && sectionId !== "new") {
-      setScenarioId(sectionId);
       setIsAddMode(false);
-      myProtocolsDetail({ trial_id: trialId, scenario_id: sectionId })
-        .then((responseData) => {
-          setScenario({
-            ...responseData,
-            trial_id: trialId,
-            section_type:
-              responseData?.section_type || "Objectives and Endpoints",
-            scientific_rationale: responseData?.scientific_rationale || "",
-            trial_documentation: responseData?.trial_documentation || [],
-          });
-          setSelectedSectionType(
-            responseData?.section_type || "Objectives and Endpoints"
-          );
-          setAdditionalBackgroundInfo(responseData?.scientific_rationale || "");
+      retrieveProtocolSection(
+        parseInt(protocolId as string),
+        parseInt(sectionId as string)
+      )
+        .then((response) => {
+          setSectionDetails(response);
         })
         .catch((err: any) => {
           showErrorToast(err?.message || "Failed to fetch existing scenario");
@@ -91,28 +101,112 @@ export default function SectionDetailsPage() {
         });
     } else {
       setIsAddMode(true);
-      setScenario({
-        trial_id: trialId,
-        section_type: "Objectives and Endpoints",
-        scientific_rationale: "",
-        trial_documentation: [],
-      });
-      setLoading(false);
     }
-  }, [sectionId, trialId]);
+  }, [sectionId, protocolId]);
+
+  useEffect(() => {
+    setLoadingUsers(true);
+    getActiveOrgUsers()
+      .then(({ data }) => {
+        const users: ActiveOrgUser[] = data.users || [];
+        setMembers(
+          users.map((user) => ({
+            label: `${user.name}(${user.role})`,
+            value: user.member_id.toString(),
+          }))
+        );
+      })
+      .finally(() => {
+        setLoadingUsers(false);
+      });
+  }, []);
+
+  useEffect(() => {
+    if (!sectionDetails) return;
+
+    setSelectedSectionType(
+      sectionTypes.find(({ value }) => value === sectionDetails.section_type) ||
+        null
+    );
+    setAdditionalBackgroundInfo(sectionDetails.additional_background);
+
+    const [editStage, reviewStage, approveStage] =
+      sectionDetails.workflow_instances;
+
+    if (editStage) {
+      setEditors(
+        members.filter(
+          ({ value }) => editStage.member_ids.indexOf(parseInt(value)) > -1
+        )
+      );
+    }
+    if (reviewStage) {
+      setReviewers(
+        members.filter(
+          ({ value }) => reviewStage.member_ids.indexOf(parseInt(value)) > -1
+        )
+      );
+    }
+    if (approveStage) {
+      setApprovers(
+        members.filter(
+          ({ value }) => approveStage.member_ids.indexOf(parseInt(value)) > -1
+        )
+      );
+    }
+  }, [members, sectionDetails]);
 
   const handleSave = async () => {
+    if (!selectedSectionType) {
+      showErrorToast("Please choose the section type");
+      return;
+    }
+
+    if (
+      editors.length === 0 ||
+      reviewers.length === 0 ||
+      approvers.length === 0
+    ) {
+      showErrorToast("workflow assignment can not be empty.");
+      return;
+    }
+
+    const successMsg = isAddMode
+      ? "Successfully created a new section."
+      : "Successfully updated the section.";
+    const failureMsg = isAddMode
+      ? "Failed to creaet a new section."
+      : "Failed to update the section.";
+
     try {
       setIsSaving(true);
-      const scenarioData = {
-        ...scenario,
-        section_type: selectedSectionType,
-        scientific_rationale: additionalBackgroundInfo,
-      };
-      await myProtocolsAdd(scenarioData);
-      showSuccessToast("Successfully Saved");
+      if (isAddMode) {
+        await createProtocolSection({
+          protocol_id: protocolId,
+          section_type: selectedSectionType.value,
+          additional_background: additionalBackgroundInfo,
+          workflow_assignments: {
+            submit_member_ids: editors.map(({ value }) => parseInt(value)),
+            review_member_ids: reviewers.map(({ value }) => parseInt(value)),
+            approval_member_ids: approvers.map(({ value }) => parseInt(value)),
+          },
+        });
+      } else {
+        await editProtocolSection({
+          protocol_id: protocolId,
+          section_id: sectionId,
+          section_type: selectedSectionType.value,
+          additional_background: additionalBackgroundInfo,
+          workflow_assignments: {
+            submit_member_ids: editors.map(({ value }) => parseInt(value)),
+            review_member_ids: reviewers.map(({ value }) => parseInt(value)),
+            approval_member_ids: approvers.map(({ value }) => parseInt(value)),
+          },
+        });
+      }
+      showSuccessToast(successMsg);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to save scenario");
+      showErrorToast(err?.message || failureMsg);
     } finally {
       setIsSaving(false);
     }
@@ -123,13 +217,7 @@ export default function SectionDetailsPage() {
   };
 
   const handleSectionTypeChange = (newValue: unknown) => {
-    if (typeof newValue === "string") {
-      setSelectedSectionType(newValue);
-      setScenario((prev) => ({
-        ...prev,
-        section_type: newValue,
-      }));
-    }
+    setSelectedSectionType(newValue as AutocompleteOption);
   };
 
   const handleChangeDocFile = (newFile: File, id: number) => {
@@ -148,20 +236,20 @@ export default function SectionDetailsPage() {
   };
 
   const breadcrumbLinks =
-    trialId && trialId !== "add"
+    protocolId && protocolId !== "add"
       ? [
           { title: "My Protocols", to: "/my-protocols" },
           {
-            title: `Protocol Feasibility (${trialId})`,
-            to: `/my-protocols/protocol-feasibility/${trialId}`,
+            title: `Protocol Feasibility (${protocolId})`,
+            to: `/my-protocols/protocol-feasibility/${protocolId}`,
           },
           { title: "Edit Section" },
         ]
       : [
           { title: "My Protocols", to: "/my-protocols" },
           {
-            title: `Protocol Feasibility (${trialId})`,
-            to: `/my-protocols/protocol-feasibility/${trialId}`,
+            title: `Protocol Feasibility (${protocolId})`,
+            to: `/my-protocols/protocol-feasibility/${protocolId}`,
           },
           { title: "Add New Section" },
         ];
@@ -212,10 +300,7 @@ export default function SectionDetailsPage() {
                   <Select
                     value={selectedSectionType}
                     onChange={handleSectionTypeChange}
-                    options={sectionTypes.map((section) => ({
-                      label: section.type,
-                      value: section.type,
-                    }))}
+                    options={sectionTypes}
                     placeholder="Select section type"
                     className="w-[250px]"
                     styles={{
@@ -310,6 +395,52 @@ export default function SectionDetailsPage() {
                       onClick={handleAddFileUploader}
                     />
                   </div>
+                </div>
+
+                {/** Workflow assignments */}
+                <div className="col-span-3">
+                  <label className="block text-sm font-medium text-gray-900 mb-2">
+                    {`Content Editors`}
+                  </label>
+                </div>
+                <div className="col-span-9">
+                  <Autocomplete
+                    isMulti
+                    options={members}
+                    value={editors}
+                    onChange={setEditors}
+                    loading={loadingUsers}
+                  />
+                </div>
+
+                <div className="col-span-3">
+                  <label className="block text-sm font-medium text-gray-900 mb-2">
+                    {`Reviewers`}
+                  </label>
+                </div>
+                <div className="col-span-9">
+                  <Autocomplete
+                    isMulti
+                    options={members}
+                    value={reviewers}
+                    onChange={setReviewers}
+                    loading={loadingUsers}
+                  />
+                </div>
+
+                <div className="col-span-3">
+                  <label className="block text-sm font-medium text-gray-900 mb-2">
+                    {`Approvers`}
+                  </label>
+                </div>
+                <div className="col-span-9">
+                  <Autocomplete
+                    isMulti
+                    options={members}
+                    value={approvers}
+                    onChange={setApprovers}
+                    loading={loadingUsers}
+                  />
                 </div>
               </div>
             </div>

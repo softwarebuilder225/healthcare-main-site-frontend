@@ -33,7 +33,7 @@ export default function ProtocolFeasibilityTrialPage() {
   const router = useRouter();
 
   const params = useParams();
-  const protocolUqId = params?.trialId as string;
+  const { protocolId } = params;
 
   const [loading, setLoading] = useState(true);
   const [isAddMode, setIsAddMode] = useState(true);
@@ -59,10 +59,10 @@ export default function ProtocolFeasibilityTrialPage() {
 
   useEffect(() => {
     setLoading(true);
-    if (protocolUqId && protocolUqId !== "add") {
+    if (protocolId && protocolId !== "add") {
       setIsAddMode(false);
       myProtocolsDetail({
-        protocol_uq_id: protocolUqId,
+        protocol_id: protocolId,
       })
         .then((responseData: any) => {
           setSponsorTrial({
@@ -89,7 +89,7 @@ export default function ProtocolFeasibilityTrialPage() {
       setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [protocolUqId]);
+  }, [protocolId]);
 
   useEffect(() => {
     setTargetDemographicData(sponsorTrial.target_demographic || []);
@@ -104,7 +104,7 @@ export default function ProtocolFeasibilityTrialPage() {
         // target_demographic: sponsorTrial.target_demographic
         //   .map((item) => item.targetDemographic)
         //   .join(","),
-        protocol_uq_id: protocolUqId,
+        protocol_id: parseInt(protocolId as string),
         trial_id: sponsorTrial.trial_id,
         trial_title: sponsorTrial.trial_title,
         protocol_version_name: sponsorTrial.protocol_version_name,
@@ -195,18 +195,18 @@ export default function ProtocolFeasibilityTrialPage() {
   };
 
   const breadcrumbLinks =
-    protocolUqId && protocolUqId !== "add"
+    protocolId && protocolId !== "add"
       ? [
           { title: "My Protocols", to: "/my-protocols" },
           {
             title: `Protocol Feasibility (${sponsorTrial.trial_id})`,
             to: `/my-protocols/protocol-feasibility/${sponsorTrial.trial_id}`,
           },
-          { title: "Edit Trial" },
+          { title: "Edit Protocol" },
         ]
       : [
           { title: "My Protocols", to: "/my-protocols" },
-          { title: "Add New Trial" },
+          { title: "Add New Protocol" },
         ];
 
   return (
@@ -238,22 +238,22 @@ export default function ProtocolFeasibilityTrialPage() {
             {/* Page Title */}
             <div className="flex justify-between items-center mb-4">
               <h1 className="text-xl font-semibold text-gray-900">
-                {isAddMode ? "Add New Trial" : "Edit Trial"}
+                {isAddMode ? "Add New Protocol" : "Edit Protocol"}
               </h1>
             </div>
 
             {/* Form */}
             <div className="max-w-[83%] mx-auto">
               <div className="grid grid-cols-12 gap-6">
-                {/* Trial ID */}
+                {/* Protocol ID */}
                 <div className="col-span-3">
                   <label className="block text-sm font-medium text-gray-900 mb-2">
-                    Trial ID <span className="text-red-500">*</span>
+                    Protocol ID <span className="text-red-500">*</span>
                   </label>
                 </div>
                 <div className="col-span-9">
                   <TextField
-                    placeholder="Enter your Trial ID here"
+                    placeholder="Enter your Protocol ID here"
                     value={sponsorTrial.trial_id}
                     onChange={handleSponsorTrialChange("trial_id")}
                     disabled={!isAddMode}
@@ -261,15 +261,15 @@ export default function ProtocolFeasibilityTrialPage() {
                   />
                 </div>
 
-                {/* Trial Title */}
+                {/* Protocol Title */}
                 <div className="col-span-3">
                   <label className="block text-sm font-medium text-gray-900 mb-2">
-                    Trial Title
+                    Protocol Title
                   </label>
                 </div>
                 <div className="col-span-9">
                   <TextField
-                    placeholder="Enter your Trial Title here"
+                    placeholder="Enter your Protocol Title here"
                     value={sponsorTrial.trial_title}
                     onChange={handleSponsorTrialChange("trial_title")}
                     variant="primary"
