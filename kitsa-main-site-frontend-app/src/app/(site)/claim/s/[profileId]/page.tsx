@@ -372,10 +372,12 @@ const ClaimSite = () => {
                   showCounter
                 />
               </div>
+            </MainCard>
 
-              {/* Simple CAPTCHA */}
+            {/* Simple CAPTCHA */}
+            <MainCard className="p-6 w-1/4 ml-auto" border={true}>
               <div className="mb-6">
-                <div className="mb-4 w-1/2">
+                <div className="mb-4">
                   <h3 className="text-lg font-bold text-[#212121] dark:text-white mb-4">
                     Security Verification
                   </h3>
@@ -406,48 +408,50 @@ const ClaimSite = () => {
                     onChange={(e) => {
                       register("captcha").onChange(e);
                     }}
+                    maxLength={5}
+                    showCounter={false}
                   />
                 </div>
               </div>
-
-              {/* Submit Button */}
-              <div className="flex justify-end gap-2">
-                <Button
-                  title="Reset"
-                  variant="tertiary"
-                  onClick={() => {
-                    // Reset form values
-                    reset({
-                      name: "",
-                      contact_email: "",
-                      contact_phone: "",
-                      role: "",
-                      comment: "",
-                      captcha: "",
-                    });
-
-                    // Clear all errors
-                    clearErrors();
-
-                    setTimeout(() => {
-                      clearErrors();
-                    }, 0);
-
-                    // Refresh CAPTCHA
-                    refreshCaptcha();
-                  }}
-                />
-                <Button
-                  title="Send"
-                  variant="secondary"
-                  type="submit"
-                  disabled={isClaming}
-                  endIcon={
-                    isClaming ? <Spin size="small" color="white" /> : undefined
-                  }
-                />
-              </div>
             </MainCard>
+
+            {/* Submit Button */}
+            <div className="flex justify-end gap-2">
+              <Button
+                title="Reset"
+                variant="tertiary"
+                onClick={() => {
+                  // Reset form values
+                  reset({
+                    name: "",
+                    contact_email: "",
+                    contact_phone: "",
+                    role: "",
+                    comment: "",
+                    captcha: "",
+                  });
+
+                  // Clear all errors
+                  clearErrors();
+
+                  setTimeout(() => {
+                    clearErrors();
+                  }, 0);
+
+                  // Refresh CAPTCHA
+                  refreshCaptcha();
+                }}
+              />
+              <Button
+                title="Send"
+                variant="secondary"
+                type="submit"
+                disabled={isClaming}
+                endIcon={
+                  isClaming ? <Spin size="small" color="white" /> : undefined
+                }
+              />
+            </div>
           </div>
         </div>
       </form>
