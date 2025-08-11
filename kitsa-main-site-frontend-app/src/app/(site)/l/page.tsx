@@ -106,10 +106,10 @@ export default function ListViewPage() {
         locationType: stateValue
           ? "state"
           : cityValue
-          ? "city"
-          : zipValue
-          ? "zip"
-          : "state",
+            ? "city"
+            : zipValue
+              ? "zip"
+              : "state",
         locationValue: stateValue || cityValue || zipValue || "",
         searchQuery: "",
       };
@@ -126,24 +126,24 @@ export default function ListViewPage() {
           filter.key === "condition"
             ? state.condition
             : filter.key === "sponsor"
-            ? state.sponsor
-            : filter.key === "facility_name"
-            ? state.facilityName
-            : filter.key === "nct_id"
-            ? state.nctID
-            : filter.key === "state"
-            ? state.locationType === "state"
-              ? state.locationValue
-              : ""
-            : filter.key === "city"
-            ? state.locationType === "city"
-              ? state.locationValue
-              : ""
-            : filter.key === "zip"
-            ? state.locationType === "zip"
-              ? state.locationValue
-              : ""
-            : "",
+              ? state.sponsor
+              : filter.key === "facility_name"
+                ? state.facilityName
+                : filter.key === "nct_id"
+                  ? state.nctID
+                  : filter.key === "state"
+                    ? state.locationType === "state"
+                      ? state.locationValue
+                      : ""
+                    : filter.key === "city"
+                      ? state.locationType === "city"
+                        ? state.locationValue
+                        : ""
+                      : filter.key === "zip"
+                        ? state.locationType === "zip"
+                          ? state.locationValue
+                          : ""
+                        : "",
       }));
     },
     []
@@ -273,10 +273,6 @@ export default function ListViewPage() {
     type: "initial",
     message: "",
   });
-
-  // Site registration modal state
-  const [showSiteRegisterModal, setShowSiteRegisterModal] = useState(false);
-  const [loadingSiteRegister, setLoadingSiteRegister] = useState(false);
 
   const [data, setData] = useState<Site[]>([]);
   const [loadingRowId, setLoadingRowId] = useState<number | null>(null);
@@ -478,23 +474,23 @@ export default function ListViewPage() {
       const payload: PayloadType = isReset
         ? {}
         : {
-            conditions: filterState.condition || "",
-            sponsors: filterState.sponsor || "",
-            facility_name: filterState.facilityName || "",
-            nct_id: filterState.nctID || "",
-            state:
-              filterState.locationType === "state"
-                ? filterState.locationValue
-                : "",
-            city:
-              filterState.locationType === "city"
-                ? filterState.locationValue
-                : "",
-            zip:
-              filterState.locationType === "zip"
-                ? filterState.locationValue
-                : "",
-          };
+          conditions: filterState.condition || "",
+          sponsors: filterState.sponsor || "",
+          facility_name: filterState.facilityName || "",
+          nct_id: filterState.nctID || "",
+          state:
+            filterState.locationType === "state"
+              ? filterState.locationValue
+              : "",
+          city:
+            filterState.locationType === "city"
+              ? filterState.locationValue
+              : "",
+          zip:
+            filterState.locationType === "zip"
+              ? filterState.locationValue
+              : "",
+        };
 
       // Get bounds from localStorage
       const storedBounds = localStorage.getItem("map-bounds");
@@ -592,22 +588,6 @@ export default function ListViewPage() {
     updateFilterState(updates);
   };
 
-  const handleCreateSiteRegisterRequest = async (
-    data: RegisterSiteRequestForm
-  ) => {
-    setLoadingSiteRegister(true);
-    try {
-      const responseData = await createSiteRegisterRequest(data);
-      if (responseData) {
-        setShowSiteRegisterModal(false);
-      }
-    } catch (err: any) {
-      console.error(err?.message || "Failed to create site register request");
-    } finally {
-      setLoadingSiteRegister(false);
-    }
-  };
-
   const router = useRouter();
 
   const handleToggleView = useCallback(
@@ -680,7 +660,6 @@ export default function ListViewPage() {
         updateFilterState={updateFilterState}
         onApply={handleApplyFilters}
         onReset={handleResetFilters}
-        setShowSiteRegisterModal={setShowSiteRegisterModal}
       />
 
       <div
@@ -696,10 +675,6 @@ export default function ListViewPage() {
           isMapView={false}
           onReset={handleResetFilters}
           onApply={handleApplyFilters}
-          showSiteRegisterModal={showSiteRegisterModal}
-          setShowSiteRegisterModal={setShowSiteRegisterModal}
-          handleCreateSiteRegisterRequest={handleCreateSiteRegisterRequest}
-          loadingSiteRegister={loadingSiteRegister}
         />
 
         <MainCard
@@ -722,7 +697,6 @@ export default function ListViewPage() {
             renderExpandedRow={(row) => <ExpandedRow row={row} />}
             disableColumnVisability={true}
             toggleButton={toggleButton}
-            setShowSiteRegisterModal={setShowSiteRegisterModal}
           />
         </MainCard>
       </div>

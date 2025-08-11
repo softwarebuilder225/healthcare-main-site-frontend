@@ -220,7 +220,6 @@ export interface FilterSidebarProps {
   onReset?: () => void;
   onApply?: () => void;
   isFiltersLoading?: boolean;
-  setShowSiteRegisterModal: (open: boolean) => void;
 }
 
 /****
@@ -238,7 +237,7 @@ export interface FilterMenuProps {
   map?: any;
   layers?: Layer[];
   selectedLayer?: string | null;
-  onToggleLayer?: (layerId: string | null) => void;filterState: FilterState;
+  onToggleLayer?: (layerId: string | null) => void; filterState: FilterState;
   updateFilterState: (updates: Partial<FilterState>) => void;
   cancerTypes?: string[];
   selectedCancerType?: string;
@@ -252,10 +251,6 @@ export interface FilterMenuProps {
   isMapView?: boolean;
   onReset?: () => void;
   onApply?: () => void;
-  showSiteRegisterModal: boolean;
-  setShowSiteRegisterModal: (open: boolean) => void;
-  handleCreateSiteRegisterRequest: (data?: any) => Promise<void>;
-  loadingSiteRegister: boolean;
 }
 
 /****

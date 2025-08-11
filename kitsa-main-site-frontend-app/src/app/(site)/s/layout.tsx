@@ -24,8 +24,6 @@ import {
   DEFAULT_FILTER_STATE,
   FILTERS_STORAGE_KEY,
 } from "@/constants/sites";
-import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
-import { createSiteRegisterRequest } from "@/app/api/kitsa-admin/claim-request-site/register-site";
 
 // Use dynamic import for Mapbox
 const Mapbox = dynamic(() => import("./Mapbox"), {
@@ -521,27 +519,6 @@ export default function SiteFinderLayout({
     );
   }, []);
 
-  const [showSiteRegisterModal, setShowSiteRegisterModal] = useState(false);
-
-  const [loadingSiteRegister, setLoadingSiteRegister] = useState(false);
-
-
-  const handleCreateSiteRegisterRequest = async (
-    data: RegisterSiteRequestForm
-  ) => {
-    setLoadingSiteRegister(true);
-    try {
-      const responseData = await createSiteRegisterRequest(data);
-      if (responseData) {
-        setShowSiteRegisterModal(false);
-      }
-    } catch (err: any) {
-      console.error(err?.message || "Failed to create site register request");
-    } finally {
-      setLoadingSiteRegister(false);
-    }
-  };
-
   return (
     <FilterSidebar
       showFilter={openFilterSidebar}
@@ -554,7 +531,6 @@ export default function SiteFinderLayout({
       isFiltersLoading={
         loadingState.isLoading && loadingState.type === "filter"
       }
-      setShowSiteRegisterModal={setShowSiteRegisterModal}
     >
       {/* FilterMenu */}
       <div className="w-full" style={{ height: "72px" }}>
@@ -576,10 +552,6 @@ export default function SiteFinderLayout({
           isMapView={true}
           onReset={handleResetFilters}
           onApply={handleApplyFilters}
-          showSiteRegisterModal={showSiteRegisterModal}
-          setShowSiteRegisterModal={setShowSiteRegisterModal}
-          handleCreateSiteRegisterRequest={handleCreateSiteRegisterRequest}
-          loadingSiteRegister={loadingSiteRegister}
         />
       </div>
 

@@ -12,7 +12,6 @@ import {
   FilterMenuProps,
 } from "@/types/sites/site-finder";
 import { FILTERS_STORAGE_KEY } from "@/constants/sites";
-import NewSiteRegistrationModal from "@/app/(auth)/kitsa-admin/claim-request-site/register-site/NewRegisterSiteModal";
 
 // Constants moved outside component to prevent recreation
 const SELECT_STYLES = {
@@ -42,8 +41,8 @@ const SELECT_STYLES = {
     backgroundColor: state.isSelected
       ? "#EFF6FF"
       : state.isFocused
-      ? "#F9FAFB"
-      : "white",
+        ? "#F9FAFB"
+        : "white",
     color: state.isSelected ? "#1E40AF" : "#4B5563",
     "&:active": {
       backgroundColor: "#EFF6FF",
@@ -103,9 +102,8 @@ const LayerButton = ({
 }) => (
   <button
     onClick={() => onToggle(layer)}
-    className={`flex items-center w-full text-left transition-colors duration-200 ${
-      isLoading ? "opacity-60 cursor-wait" : ""
-    }`}
+    className={`flex items-center w-full text-left transition-colors duration-200 ${isLoading ? "opacity-60 cursor-wait" : ""
+      }`}
     disabled={isLoading}
     style={{
       height: "auto",
@@ -122,9 +120,8 @@ const LayerButton = ({
         height="16"
       />
       <span
-        className={`text-xs md:text-sm font-normal leading-[18px] ${
-          isSelected ? "text-[#1677ff]" : "text-gray-700"
-        }`}
+        className={`text-xs md:text-sm font-normal leading-[18px] ${isSelected ? "text-[#1677ff]" : "text-gray-700"
+          }`}
       >
         {layer.name}
       </span>
@@ -161,10 +158,6 @@ const FilterMenu = ({
   isMapView,
   onReset,
   onApply,
-  showSiteRegisterModal,
-  setShowSiteRegisterModal,
-  handleCreateSiteRegisterRequest,
-  loadingSiteRegister,
 }: FilterMenuProps) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -351,8 +344,7 @@ const FilterMenu = ({
         }
       } catch (error) {
         console.warn(
-          `Error change cancer layer visibility: ${
-            error instanceof Error ? error.message : "Unknown error"
+          `Error change cancer layer visibility: ${error instanceof Error ? error.message : "Unknown error"
           }`
         );
       }
@@ -567,13 +559,11 @@ const FilterMenu = ({
                 <button
                   onClick={isFiltersLoading ? undefined : toggleFilters}
                   disabled={isFiltersLoading}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
-                    isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                  } ${
-                    activeFilters.hasActive
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                    } ${activeFilters.hasActive
                       ? "border-blue-500"
                       : "border-gray-300"
-                  }`}
+                    }`}
                   style={filterButtonStyles}
                   id="filters-toggle"
                   name="filtersToggle"
@@ -677,9 +667,8 @@ const FilterMenu = ({
             <button
               onClick={isFiltersLoading ? undefined : onApply}
               disabled={isFiltersLoading}
-              className={`hidden md:block py-3 px-2 rounded-full text-[#1677FF] font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${
-                isFiltersLoading ? "cursor-wait" : ""
-              }`}
+              className={`hidden md:block py-3 px-2 rounded-full text-[#1677FF] font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${isFiltersLoading ? "cursor-wait" : ""
+                }`}
               style={{
                 letterSpacing: 0,
                 height: window.innerWidth < 768 ? "32px" : "40px",
@@ -726,17 +715,6 @@ const FilterMenu = ({
                 >
                   No results found.
                 </span>
-                {/* {facilityNameValue && (
-                  <button
-                    onClick={() => setShowSiteRegisterModal(true)}
-                    className="text-blue-600 hover:text-blue-800 ml-1 font-medium transition-colors"
-                    style={{
-                      fontSize: window.innerWidth < 768 ? "12px" : "14px",
-                    }}
-                  >
-                    Register New Site
-                  </button>
-                )} */}
               </div>
               <button
                 onClick={handleCloseNotification}
@@ -762,9 +740,8 @@ const FilterMenu = ({
             <div ref={dataLayersDropdownRef} className="relative">
               <button
                 onClick={toggleDataLayers}
-                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
-                  !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-                } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
+                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+                  } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
                 style={mapLayerButtonStyles}
                 disabled={!mapLoaded || isLayerLoading}
                 id="map-layers-toggle"
@@ -850,12 +827,6 @@ const FilterMenu = ({
 
       {/* Loading indicator */}
       {isLayerLoading && <LoadingIndicator />}
-      <NewSiteRegistrationModal
-        isOpen={showSiteRegisterModal}
-        onClose={() => setShowSiteRegisterModal(false)}
-        loading={loadingSiteRegister}
-        onSave={handleCreateSiteRegisterRequest}
-      />
     </div>
   );
 };

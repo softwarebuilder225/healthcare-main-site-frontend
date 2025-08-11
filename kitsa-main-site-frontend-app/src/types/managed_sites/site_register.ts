@@ -26,6 +26,7 @@ export type RegisterSiteRequestForm = {
   contact_email: string;
   contact_phone?: string | null;
   role?: string | null;
+  comment?: string | null;
   site_address: string;
   site_city: string;
   site_state: string;

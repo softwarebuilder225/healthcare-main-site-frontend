@@ -1,5 +1,6 @@
 import React from "react";
 import { X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 import { FilterState } from "@/types/sites/site-finder";
 
@@ -11,7 +12,6 @@ type LeftDrawerProps = {
   updateFilterState: (updates: Partial<FilterState>) => void;
   onApply: () => void;
   onReset: () => void;
-  setShowSiteRegisterModal: (open: boolean) => void;
 };
 
 export function LeftDrawer({
@@ -22,7 +22,6 @@ export function LeftDrawer({
   updateFilterState,
   onApply,
   onReset,
-  setShowSiteRegisterModal,
 }: LeftDrawerProps) {
   const handleLocationTypeChange = (locationType: "state" | "city" | "zip") => {
     updateFilterState({
@@ -31,6 +30,8 @@ export function LeftDrawer({
     });
   };
 
+  const router = useRouter();
+
   return (
     open && (
       <aside
@@ -38,7 +39,7 @@ export function LeftDrawer({
         style={{ height: "calc(100vh - 64px)" }}
       >
         <div className="flex items-center justify-between border-b border-gray-200 px-6 h-[72px]">
-          <h2 className="text-lg font-semibold text-gray-900 text-[#3E3E3E]">
+          <h2 className="text-lg font-semibol text-[#3E3E3E]">
             Filters
           </h2>
           <div className="flex items-center gap-4">
@@ -252,9 +253,8 @@ export function LeftDrawer({
             <button
               onClick={onApply}
               disabled={loading}
-              className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                loading ? "opacity-80 cursor-wait" : ""
-              }`}
+              className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${loading ? "opacity-80 cursor-wait" : ""
+                }`}
               style={{
                 letterSpacing: 0,
               }}
@@ -279,7 +279,7 @@ export function LeftDrawer({
                 {/* Button */}
                 <Button
                   title="Register Site"
-                  onClick={() => setShowSiteRegisterModal(true)}
+                  onClick={() => router.push("/register-site")}
                   className="w-full"
                 />
               </div>
