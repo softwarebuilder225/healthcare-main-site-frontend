@@ -248,45 +248,44 @@ const ClaimSite = () => {
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-[22px]">
-                <div>
-                  <label className="block text-sm text-[#595959] dark:text-white mb-2">
-                    Site Name
-                  </label>
-                  <div className="text-base font-medium text-[#212121]">
+              <div className="space-y-4 mb-6">
+                <div className="flex items-start">
+                  <span className="text-sm text-[#595959] dark:text-white min-w-[200px]">Site Name:</span>
+                  <span className="text-base font-medium text-[#212121] dark:text-white">
                     {siteDetails?.locations?.[0]?.name || "N/A"}
-                  </div>
+                  </span>
                 </div>
-                <div>
-                  <label className="block text-sm text-[#595959] dark:text-white mb-2">
-                    Kitsa Profile URL
-                  </label>
-                  <div className="text-base font-medium text-[#212121]">
-                    {`${window.location.origin}/s/${profileId}`}
-                  </div>
-                </div>
-              </div>
-              <div className="mb-6">
-                <div>
-                  <label className="block text-sm text-[#595959] dark:text-white mb-2">
-                    Address
-                  </label>
-                  <div className="text-base font-medium text-[#212121]">
+
+                <div className="flex items-start">
+                  <span className="text-sm text-[#595959] dark:text-white min-w-[200px]">Address:</span>
+                  <span className="text-base font-medium text-[#212121] dark:text-white">
                     {siteDetails?.locations?.[0]?.address ||
                       "" +
-                        " " +
-                        [
-                          siteDetails?.locations?.[0]?.city,
-                          siteDetails?.locations?.[0]?.state,
-                          siteDetails?.locations?.[0]?.zip,
-                        ]
-                          .filter(Boolean)
-                          .join(", ") +
-                        " " +
-                        siteDetails?.locations?.[0]?.country ||
+                      " " +
+                      [
+                        siteDetails?.locations?.[0]?.city,
+                        siteDetails?.locations?.[0]?.state,
+                        siteDetails?.locations?.[0]?.zip,
+                      ]
+                        .filter(Boolean)
+                        .join(", ") +
+                      " " +
+                      siteDetails?.locations?.[0]?.country ||
                       "" ||
                       "N/A"}
-                  </div>
+                  </span>
+                </div>
+
+                <div className="flex items-start">
+                  <span className="text-sm text-[#595959] dark:text-white min-w-[200px]">Kitsa Profile URL:</span>
+                  <a
+                    href={`${window.location.origin}/s/${profileId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-base font-medium text-blue-600 hover:text-blue-800 underline"
+                  >
+                    {`${window.location.origin}/s/${profileId}`}
+                  </a>
                 </div>
               </div>
             </MainCard>
@@ -375,7 +374,7 @@ const ClaimSite = () => {
             </MainCard>
 
             {/* Simple CAPTCHA */}
-            <MainCard className="p-6 w-1/4 ml-auto" border={true}>
+            <MainCard className="p-6 w-1/4 mr-auto" border={true}>
               <div className="mb-6">
                 <div className="mb-4">
                   <h3 className="text-lg font-bold text-[#212121] dark:text-white mb-4">
