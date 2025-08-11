@@ -1,13 +1,9 @@
 "use client";
 
-import Button from "@/components/ui/Button";
 import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect, KeyboardEvent, ChangeEvent } from "react";
 import { Search, X, Plus } from "lucide-react";
 import { websiteGeneralFilterValues } from "@/app/api/common";
-import NewSiteRegistrationModal from "@/app/(auth)/kitsa-admin/claim-request-site/register-site/NewRegisterSiteModal";
-import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
-import { createSiteRegisterRequest } from "@/app/api/kitsa-admin/claim-request-site/register-site";
 
 interface SiteOption {
   id: string;
@@ -35,10 +31,6 @@ const ClinicalTrialSites = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<NodeJS.Timeout | null>(null);
   const uniqueId = useRef(`site-search-${Math.random().toString(36).substr(2, 9)}`);
-
-  // Modal state
-  const [showSiteRegisterModal, setShowSiteRegisterModal] = useState(false);
-  const [loadingSiteRegister, setLoadingSiteRegister] = useState(false);
 
   const registerOption: SiteOption = {
     id: "__register__",
@@ -145,7 +137,7 @@ const ClinicalTrialSites = () => {
 
   const handleResultSelect = (result: SiteOption): void => {
     if (result.isRegister) {
-      setShowSiteRegisterModal(true);
+      router.push(`/register-site`);
       setIsOpen(false);
     } else {
       // Set flags to prevent further searching
@@ -228,8 +220,8 @@ const ClinicalTrialSites = () => {
         key={result.id}
         onClick={() => handleResultSelect(result)}
         className={`flex items-center px-3 py-2 cursor-pointer transition-colors ${index === selectedIndex
-            ? "bg-blue-50 border-l-4 border-blue-500"
-            : "hover:bg-gray-50"
+          ? "bg-blue-50 border-l-4 border-blue-500"
+          : "hover:bg-gray-50"
           }`}
       >
         {result.isRegister && (
@@ -255,22 +247,6 @@ const ClinicalTrialSites = () => {
     );
   };
 
-  const handleCreateSiteRegisterRequest = async (
-    data: RegisterSiteRequestForm
-  ) => {
-    setLoadingSiteRegister(true);
-    try {
-      const responseData = await createSiteRegisterRequest(data);
-      if (responseData) {
-        setShowSiteRegisterModal(false);
-      }
-    } catch (err: any) {
-      console.error(err?.message || "Failed to create site register request");
-    } finally {
-      setLoadingSiteRegister(false);
-    }
-  };
-
   return (
     <>
       <section className="main-section" id="site-management">
@@ -283,11 +259,11 @@ const ClinicalTrialSites = () => {
               Empowering Clinical Trial Sites
             </h3>
             <p className="text-body font-normal text-website-400 dark:text-gray/300 mt-4 hidden sm:block">
-            <span>Kitsa enables healthcare providers of all sizes to integrate clinical trials into their standard of care. Through our <span className="text-red-600">marketplace</span> model, sites can showcase their capabilities, get discovered by sponsors, and be automatically matched to relevant trials based on experience.
-            <br/>
-            <br/>
-            Our AI-powered tools connect to your EHR to pre-screen patients and help you consistently meet or exceed recruitment targets with minimal disruption to your workflow.
-            </span>
+              <span>Kitsa enables healthcare providers of all sizes to integrate clinical trials into their standard of care. Through our <span className="text-red-600">marketplace</span> model, sites can showcase their capabilities, get discovered by sponsors, and be automatically matched to relevant trials based on experience.
+                <br />
+                <br />
+                Our AI-powered tools connect to your EHR to pre-screen patients and help you consistently meet or exceed recruitment targets with minimal disruption to your workflow.
+              </span>
             </p>
             <p className="text-body-sm font-normal text-website-400 dark:text-gray/300 mt-4 block sm:hidden">
               Kitsa enables healthcare providers of all sizes to seamlessly
@@ -374,13 +350,13 @@ const ClinicalTrialSites = () => {
                     !isLoading &&
                     !error && (
                       <>
-                      <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg z-50">
-                        <div className="text-gray-400 font-normal py-4">No results found</div>
-                        <div className="">
-                          {results.map((result, index) => renderResultItem(result, index))}
+                        <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg z-50">
+                          <div className="text-gray-400 font-normal py-4">No results found</div>
+                          <div className="">
+                            {results.map((result, index) => renderResultItem(result, index))}
+                          </div>
                         </div>
-                      </div>
-                    </>
+                      </>
                     )}
                 </div>
               </div>
@@ -388,13 +364,6 @@ const ClinicalTrialSites = () => {
           </div>
         </div>
       </section>
-
-      <NewSiteRegistrationModal
-        isOpen={showSiteRegisterModal}
-        onClose={() => setShowSiteRegisterModal(false)}
-        loading={loadingSiteRegister}
-        onSave={handleCreateSiteRegisterRequest}
-      />
     </>
   );
 };

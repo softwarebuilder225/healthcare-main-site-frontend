@@ -1,5 +1,6 @@
 import * as Yup from "yup";
 import apiClient from "@/app/api/client";
+import { comment } from "postcss";
 
 const filterSiteRegisterRequestsSchema = Yup.object().shape({
   page: Yup.number().required(),
@@ -18,6 +19,7 @@ const createSiteRegisterRequestSchema = Yup.object().shape({
   contact_email: Yup.string().email().required(),
   contact_phone: Yup.string().optional().nullable(),
   role: Yup.string().optional().nullable(),
+  comment: Yup.string().optional().nullable(),
   site_name: Yup.string().required(),
   site_address: Yup.string().required(),
   site_city: Yup.string().required(),

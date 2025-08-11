@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { X, Plus, MapPin, Sparkles } from "lucide-react";
+import { X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { FilterSidebarProps, FilterState } from "@/types/sites/site-finder";
 import Button from "@/components/ui/Button";
 import { defaultFilters } from "@/constants/sites";
@@ -16,8 +17,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   onReset,
   onApply,
   isFiltersLoading,
-  setShowSiteRegisterModal,
 }) => {
+  const router = useRouter();
   const [isMobile, setIsMobile] = useState(false);
 
   // Detect mobile based on screen size
@@ -176,33 +177,30 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   </label>
                   <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
                     <button
-                      className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-                        filterState.locationType === "state"
-                          ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                          : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-                      }`}
+                      className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${filterState.locationType === "state"
+                        ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                        : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+                        }`}
                       onClick={() => handleLocationTypeChange("state")}
                       type="button"
                     >
                       State
                     </button>
                     <button
-                      className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-                        filterState.locationType === "city"
-                          ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                          : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-                      }`}
+                      className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${filterState.locationType === "city"
+                        ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                        : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+                        }`}
                       onClick={() => handleLocationTypeChange("city")}
                       type="button"
                     >
                       City
                     </button>
                     <button
-                      className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
-                        filterState.locationType === "zip"
-                          ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                          : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-                      }`}
+                      className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${filterState.locationType === "zip"
+                        ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                        : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+                        }`}
                       onClick={() => handleLocationTypeChange("zip")}
                       type="button"
                     >
@@ -219,8 +217,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                     {filterState.locationType === "city"
                       ? "Enter City"
                       : filterState.locationType === "state"
-                      ? "Enter State"
-                      : "Enter ZIP"}
+                        ? "Enter State"
+                        : "Enter ZIP"}
                   </label>
                   <input
                     id="location-input"
@@ -231,8 +229,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                       filterState.locationType === "city"
                         ? "e.g. San Francisco"
                         : filterState.locationType === "state"
-                        ? "e.g. California"
-                        : "e.g. 94103"
+                          ? "e.g. California"
+                          : "e.g. 94103"
                     }
                     className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
                   />
@@ -257,9 +255,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               <button
                 onClick={isFiltersLoading ? undefined : onApply}
                 disabled={isFiltersLoading}
-                className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                  isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                }`}
+                className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                  }`}
                 style={{
                   letterSpacing: 0,
                 }}
@@ -286,7 +283,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   {/* Button */}
                   <Button
                     title="Register Site"
-                    onClick={() => setShowSiteRegisterModal(true)}
+                    onClick={() => router.push(`/register-site`)}
                     className="w-full"
                   />
                 </div>

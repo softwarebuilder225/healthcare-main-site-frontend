@@ -65,7 +65,6 @@ type TableProps<T> = {
   loading?: boolean;
   toggleButton?: () => React.ReactNode; // Fixed: Changed to function that returns ReactNode
   disableColumnVisability?: boolean;
-  setShowSiteRegisterModal?: (open: boolean) => void;
 };
 
 // --- Table ---
@@ -90,7 +89,6 @@ export default function Table<T extends object>({
   loading,
   toggleButton,
   disableColumnVisability = false,
-  setShowSiteRegisterModal,
 }: TableProps<T>) {
   const [expandedRows, setExpandedRows] = useState<Record<number, boolean>>({});
   const [sortBy, setSortBy] = useState<string | null>(null);
@@ -117,7 +115,7 @@ export default function Table<T extends object>({
       if (stored) {
         try {
           return getFullVisibilityMap(JSON.parse(stored));
-        } catch {}
+        } catch { }
       }
     }
     return getFullVisibilityMap();
@@ -256,25 +254,24 @@ export default function Table<T extends object>({
                 {visibleColumns.map((col) => (
                   <th
                     key={col.accessor as string}
-                    className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${
-                      col.sortable ? "cursor-pointer group" : ""
-                    }`}
+                    className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${col.sortable ? "cursor-pointer group" : ""
+                      }`}
                     style={col.width ? { width: col.width } : undefined}
                     onClick={
                       col.sortable
                         ? () => {
-                            if (sortBy !== col.accessor) {
-                              setSortBy(col.accessor as string);
-                              setSortDirection("asc");
-                            } else if (sortDirection === "asc") {
-                              setSortDirection("desc");
-                            } else if (sortDirection === "desc") {
-                              setSortBy(null);
-                              setSortDirection(null);
-                            } else {
-                              setSortDirection("asc");
-                            }
+                          if (sortBy !== col.accessor) {
+                            setSortBy(col.accessor as string);
+                            setSortDirection("asc");
+                          } else if (sortDirection === "asc") {
+                            setSortDirection("desc");
+                          } else if (sortDirection === "desc") {
+                            setSortBy(null);
+                            setSortDirection(null);
+                          } else {
+                            setSortDirection("asc");
                           }
+                        }
                         : undefined
                     }
                   >
@@ -283,20 +280,18 @@ export default function Table<T extends object>({
                       {col.sortable && (
                         <span className="flex flex-col ml-1 gap-[2px]">
                           <CaretUpOutlined
-                            className={`text-xs ${
-                              sortBy === col.accessor && sortDirection === "asc"
+                            className={`text-xs ${sortBy === col.accessor && sortDirection === "asc"
                                 ? "text-[#D9D9D9] font-semibold"
                                 : "text-[#8C8C8C]"
-                            }`}
+                              }`}
                             style={{ fontSize: "10px" }}
                           />
                           <CaretDownOutlined
-                            className={`text-xs -mt-1 ${
-                              sortBy === col.accessor &&
-                              sortDirection === "desc"
+                            className={`text-xs -mt-1 ${sortBy === col.accessor &&
+                                sortDirection === "desc"
                                 ? "text-[#D9D9D9] font-semibold"
                                 : "text-[#8C8C8C]"
-                            }`}
+                              }`}
                             style={{ fontSize: "10px" }}
                           />
                         </span>
@@ -323,23 +318,14 @@ export default function Table<T extends object>({
                     className="text-center py-8 text-gray-500 text-sm"
                   >
                     No results found.
-                    {/* {facilityNameValue && setShowSiteRegisterModal && (
-                      <button
-                        onClick={() => setShowSiteRegisterModal(true)}
-                        className="text-blue-600 hover:text-blue-800 text-sm ml-1 font-medium transition-colors"
-                      >
-                        Register New Site
-                      </button>
-                    )} */}
                   </td>
                 </tr>
               ) : (
                 sortedData.map((row, idx) => (
                   <React.Fragment key={idx}>
                     <tr
-                      className={`hover:bg-gray-50 border-b border-[#E0E0E0] ${
-                        expandableRows ? "cursor-pointer" : ""
-                      }`}
+                      className={`hover:bg-gray-50 border-b border-[#E0E0E0] ${expandableRows ? "cursor-pointer" : ""
+                        }`}
                       onClick={
                         expandableRows ? () => handleExpand(idx) : undefined
                       }
@@ -388,7 +374,7 @@ export default function Table<T extends object>({
                             col.renderCell(
                               row,
                               row[col.accessor as keyof T],
-                              () => {}
+                              () => { }
                             )
                           ) : (
                             (row[col.accessor as keyof T] as any)
