@@ -554,7 +554,7 @@ const RegisterSite = () => {
             </MainCard>
 
             {/* Submit Buttons */}
-            <div className="flex justify-end gap-4">
+            <div className="flex justify-start gap-4">
               <Button
                 title="Reset"
                 variant="tertiary"
@@ -563,8 +563,8 @@ const RegisterSite = () => {
                 disabled={loading}
               />
               <Button
-                title={loading ? "Submitting..." : "Submit Registration"}
-                variant="primary"
+                title={loading ? "Submitting..." : "Submit"}
+                variant="secondary"
                 type="submit"
                 disabled={loading || !isDirty}
                 endIcon={
