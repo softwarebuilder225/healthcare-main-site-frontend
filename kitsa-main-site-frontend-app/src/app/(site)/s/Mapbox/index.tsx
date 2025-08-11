@@ -253,7 +253,7 @@ const Mapbox = ({
           } else if (status.exists && status.loaded && !status.hasFeatures) {
             onLoadingStateChange(false, loadingType, "No Results found");
           }
-        }, 9000);
+        }, 4000);
       } catch (error) {
         console.error("Error in loadFacilityData:", error);
         mapStateRef.current.facilityDataLoaded = true;
