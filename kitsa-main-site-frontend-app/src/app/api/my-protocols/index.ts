@@ -53,6 +53,32 @@ const myProtocolsUpdateSchema = Yup.object().shape({
   status: Yup.string().optional(),
 });
 
+const createProtocolSectionSchema = Yup.object().shape({
+  protocol_id: Yup.number().required(),
+  section_type: Yup.string().required(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+  additional_background: Yup.string().optional(),
+  workflow_assignments: Yup.object()
+    .shape({
+      submit_member_ids: Yup.array().of(Yup.number().required()).required(),
+      review_member_ids: Yup.array().of(Yup.number().required()).required(),
+      approval_member_ids: Yup.array().of(Yup.number().required()).required(),
+    })
+    .required(),
+});
+
+const editProtocolSectionSchema = Yup.object().shape({
+  protocol_id: Yup.string().required(),
+  section_id: Yup.string().required(),
+  section_type: Yup.string().optional(),
+  title: Yup.string().optional(),
+  additional_background: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+  status: Yup.string().optional(),
+});
+
 const updateProtocolSectionSchema = Yup.object().shape({
   protocol_id: Yup.string().required(),
   section_id: Yup.string().required(),
@@ -221,7 +247,7 @@ interface Coordinates {
 }
 
 interface MyProtocolsEditData {
-  protocol_uq_id: string;
+  protocol_id: number;
   trial_id?: string;
   protocol_version_name?: string;
   status?: string;
@@ -265,9 +291,9 @@ export const myProtocolsAdd = async (data: any) => {
 export const myProtocolsEdit = async (data: MyProtocolsEditData) => {
   try {
     await myProtocolsEditSchema.validate(data);
-    const { protocol_uq_id, ...editData } = data;
+    const { protocol_id, ...editData } = data;
     const response = await apbApiClient.put(
-      `/protocol/edit/${protocol_uq_id}`,
+      `/protocol/edit/${protocol_id}`,
       editData
     );
 
@@ -382,6 +408,83 @@ export const filterProtocolSections = async (data: any) => {
       throw error;
     } else {
       throw new Error("An unexpected error occurred while fetching protocols");
+    }
+  }
+};
+
+export const createProtocolSection = async (data: any) => {
+  try {
+    await createProtocolSectionSchema.validate(data);
+    const response = await apbApiClient.post(`/protocol/section/add`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to create protocol section");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while creating the new protocol section"
+      );
+    }
+  }
+};
+
+export const retrieveProtocolSection = async (
+  protocolId: number,
+  sectionId: number
+) => {
+  try {
+    const response = await apbApiClient.get(
+      `/protocol/detail/${protocolId}/${sectionId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch protocol section details");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching protocol section details"
+      );
+    }
+  }
+};
+
+export const editProtocolSection = async (data: any) => {
+  try {
+    await editProtocolSectionSchema.validate(data);
+    const { protocol_id, section_id } = data;
+    const response = await apbApiClient.put(
+      `/protocol/edit/${protocol_id}/${section_id}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to update protocol section");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating protocol section"
+      );
     }
   }
 };

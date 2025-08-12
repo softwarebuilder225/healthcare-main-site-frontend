@@ -25,9 +25,7 @@ interface AutocompleteProps {
 }
 
 // Simple spinner
-const Spinner = () => (
-  <Spin size={"small"} />
-);
+const Spinner = () => <Spin size={"small"} />;
 
 const Autocomplete = forwardRef<any, AutocompleteProps>(
   (
@@ -67,7 +65,7 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
         if (onSelect) onSelect(selected);
         return;
       }
-      
+
       if (onChange) onChange(selected);
       if (onSelect) onSelect(selected);
     };
@@ -80,9 +78,6 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
       if (onInputChange) onInputChange(inputValue);
       return inputValue;
     };
-
-    // Custom filter function - disable filtering since you handle it manually
-    const filterOption = () => true;
 
     // Custom Option rendering
     const Option = (props: any) => {
@@ -180,8 +175,8 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
         backgroundColor: state.isSelected
           ? "#E0F2FE"
           : state.isFocused
-            ? "#F0F7FF"
-            : "#fff",
+          ? "#F0F7FF"
+          : "#fff",
         fontWeight: state.isSelected ? 600 : 500,
         borderRadius: "8px",
         padding: "8px 12px",
@@ -231,7 +226,6 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
           onChange={handleChange}
           placeholder={placeholder}
           onInputChange={handleInputChange}
-          filterOption={filterOption} // Disable built-in filtering
           components={{
             ClearIndicator: () => null,
             LoadingIndicator,
@@ -243,8 +237,9 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
         />
         {helperText && (
           <p
-            className={`mt-1 text-sm ${error ? "text-red-600" : "text-gray-500"
-              }`}
+            className={`mt-1 text-sm ${
+              error ? "text-red-600" : "text-gray-500"
+            }`}
           >
             {helperText}
           </p>
