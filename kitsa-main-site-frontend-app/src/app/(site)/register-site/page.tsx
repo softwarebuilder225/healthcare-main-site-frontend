@@ -485,7 +485,7 @@ const RegisterSite = () => {
                           onSelect={handleGeocoderSelect}
                           closeOnSelect={true}
                         />
-                        <p className="text-xs text-center text-gray-500 mt-1">
+                        <p className="text-xs text-gray-500 mt-1">
                           Start typing your address to auto-fill the location
                           fields below
                         </p>
@@ -500,7 +500,7 @@ const RegisterSite = () => {
                           {/* Address Fields */}
                           <div>
                             <TextField
-                              label="Address"
+                              label="Street address (Line 1)"
                               id="site_address"
                               placeholder="Street address will be auto-filled from search above"
                               required
@@ -513,6 +513,9 @@ const RegisterSite = () => {
                                 register("site_address").onChange(e);
                               }}
                             />
+                            <p className="text-xs text-gray-500 mt-1">
+                              City/State/ZIP are set from the picker above.
+                            </p>
                           </div>
                           <div>
                             <div className="col-span-1">
