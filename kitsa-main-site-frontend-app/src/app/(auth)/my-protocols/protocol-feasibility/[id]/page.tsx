@@ -453,10 +453,7 @@ export default function ProtocolFeasibilityPage() {
         id: "add-new-section-button",
         label: "Add Section",
         buttonType: "secondary" as const,
-        onClick: () =>
-          router.push(
-            `/my-protocols/protocol-feasibility/trial/${protocolId}/section/new`
-          ),
+        onClick: () => router.push(`/my-protocols/${protocolId}/section/new`),
       },
       {
         id: "protocol-repository-button",

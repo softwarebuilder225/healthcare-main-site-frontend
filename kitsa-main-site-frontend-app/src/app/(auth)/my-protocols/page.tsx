@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import { DeleteOutlined, EditOutlined, TeamOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -157,6 +157,13 @@ export default function MyProtocolsPage() {
                 onClick: () => handleEditProtocol(row.id),
                 ariaLabel: "protocol-edit",
                 disabled: isDeleting,
+              },
+              {
+                icon: <TeamOutlined className="text-[#1890ff]" />,
+                onClick: () => {
+                  router.push(`/my-protocols/${row.id}/members`);
+                },
+                ariaLabel: "protocol-members",
               },
               {
                 icon: isDeleting ? (

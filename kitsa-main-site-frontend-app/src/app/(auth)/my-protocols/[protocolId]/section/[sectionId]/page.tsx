@@ -12,6 +12,7 @@ import FileUploader from "@/components/ui/FileUploader";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 import { ActiveOrgUser } from "@/types/user";
+// TODO: need to replace this API by the endpoint to list protocol members instead of org members.
 import { getActiveOrgUsers } from "@/app/api/kitsa-admin/org";
 import {
   createProtocolSection,
@@ -56,7 +57,7 @@ export default function SectionDetailsPage() {
   const [isAddMode, setIsAddMode] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [members, setMembers] = useState<AutocompleteOption[]>([]);
-  const [editors, setEditors] = useState<AutocompleteOption[]>([]);
+  const [authors, setAuthors] = useState<AutocompleteOption[]>([]);
   const [reviewers, setReviewers] = useState<AutocompleteOption[]>([]);
   const [approvers, setApprovers] = useState<AutocompleteOption[]>([]);
   const [sectionDetails, setSectionDetails] =
@@ -83,8 +84,8 @@ export default function SectionDetailsPage() {
   >([{ id: Date.now() }]);
 
   useEffect(() => {
-    setLoading(true);
     if (sectionId && sectionId !== "new") {
+      setLoading(true);
       setIsAddMode(false);
       retrieveProtocolSection(
         parseInt(protocolId as string),
@@ -134,7 +135,7 @@ export default function SectionDetailsPage() {
       sectionDetails.workflow_instances;
 
     if (editStage) {
-      setEditors(
+      setAuthors(
         members.filter(
           ({ value }) => editStage.member_ids.indexOf(parseInt(value)) > -1
         )
@@ -163,7 +164,7 @@ export default function SectionDetailsPage() {
     }
 
     if (
-      editors.length === 0 ||
+      authors.length === 0 ||
       reviewers.length === 0 ||
       approvers.length === 0
     ) {
@@ -186,7 +187,7 @@ export default function SectionDetailsPage() {
           section_type: selectedSectionType.value,
           additional_background: additionalBackgroundInfo,
           workflow_assignments: {
-            submit_member_ids: editors.map(({ value }) => parseInt(value)),
+            submit_member_ids: authors.map(({ value }) => parseInt(value)),
             review_member_ids: reviewers.map(({ value }) => parseInt(value)),
             approval_member_ids: approvers.map(({ value }) => parseInt(value)),
           },
@@ -198,7 +199,7 @@ export default function SectionDetailsPage() {
           section_type: selectedSectionType.value,
           additional_background: additionalBackgroundInfo,
           workflow_assignments: {
-            submit_member_ids: editors.map(({ value }) => parseInt(value)),
+            submit_member_ids: authors.map(({ value }) => parseInt(value)),
             review_member_ids: reviewers.map(({ value }) => parseInt(value)),
             approval_member_ids: approvers.map(({ value }) => parseInt(value)),
           },
@@ -235,24 +236,23 @@ export default function SectionDetailsPage() {
     setDocFiles(docFiles.filter((file) => file.id !== id));
   };
 
-  const breadcrumbLinks =
-    protocolId && protocolId !== "add"
-      ? [
-          { title: "My Protocols", to: "/my-protocols" },
-          {
-            title: `Protocol Feasibility (${protocolId})`,
-            to: `/my-protocols/protocol-feasibility/${protocolId}`,
-          },
-          { title: "Edit Section" },
-        ]
-      : [
-          { title: "My Protocols", to: "/my-protocols" },
-          {
-            title: `Protocol Feasibility (${protocolId})`,
-            to: `/my-protocols/protocol-feasibility/${protocolId}`,
-          },
-          { title: "Add New Section" },
-        ];
+  const breadcrumbLinks = !isAddMode
+    ? [
+        { title: "My Protocols", to: "/my-protocols" },
+        {
+          title: `Protocol Feasibility (${protocolId})`,
+          to: `/my-protocols/protocol-feasibility/${protocolId}`,
+        },
+        { title: "Edit Section" },
+      ]
+    : [
+        { title: "My Protocols", to: "/my-protocols" },
+        {
+          title: `Protocol Feasibility (${protocolId})`,
+          to: `/my-protocols/protocol-feasibility/${protocolId}`,
+        },
+        { title: "Add New Section" },
+      ];
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
@@ -400,15 +400,15 @@ export default function SectionDetailsPage() {
                 {/** Workflow assignments */}
                 <div className="col-span-3">
                   <label className="block text-sm font-medium text-gray-900 mb-2">
-                    {`Content Editors`}
+                    {`Authors`}
                   </label>
                 </div>
                 <div className="col-span-9">
                   <Autocomplete
                     isMulti
                     options={members}
-                    value={editors}
-                    onChange={setEditors}
+                    value={authors}
+                    onChange={setAuthors}
                     loading={loadingUsers}
                   />
                 </div>

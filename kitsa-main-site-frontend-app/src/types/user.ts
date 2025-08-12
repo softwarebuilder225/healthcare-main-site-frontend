@@ -13,6 +13,16 @@ export interface ActiveOrgUser {
   email: string;
   name: string;
   role: string;
+  hasAccess?: boolean;
+}
+
+export interface ProtocolMember {
+  id?: number;
+  member_id: number;
+  protocol_member_id?: number;
+  email?: string;
+  name?: string;
+  role?: string;
 }
 
 // Define interfaces for our state objects
