@@ -464,6 +464,7 @@ const SignUp = () => {
                   error={touched.password && errors.password?.error}
                   helperText={touched.password ? errors.password?.message : ""}
                   maxLength={128}
+                  showCounter={false}
                 />
                 <button
                   type="button"
@@ -472,7 +473,7 @@ const SignUp = () => {
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   tabIndex={-1}
                 >
-                  <div>
+                  <div className="pt-7">
                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </div>
                 </button>

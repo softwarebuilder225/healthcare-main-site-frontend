@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -18,6 +18,10 @@ import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
 import { getUserProfile } from "@/app/api/user/profile";
 import { createSiteRegisterRequest } from "@/app/api/kitsa-admin/claim-request-site/register-site";
 import { getCountryOptions, getCountryName } from "@/utils";
+
+// Map imports
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
 
 // Simple CAPTCHA generation
 const generateCaptcha = () => {
@@ -61,6 +65,80 @@ type RegisterSiteRequestFormValues = Yup.InferType<
   typeof registerSiteRequestSchema
 >;
 
+// Simple Map Component for Site Location
+const SiteLocationMap: React.FC<{
+  latitude?: number;
+  longitude?: number;
+  siteName?: string;
+}> = ({ latitude, longitude, siteName }) => {
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<mapboxgl.Map | null>(null);
+  const markerRef = useRef<mapboxgl.Marker | null>(null);
+
+  useEffect(() => {
+    if (!mapContainerRef.current || !latitude || !longitude) return;
+
+    // Set Mapbox access token
+    const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+    if (!accessToken) {
+      console.warn("Mapbox access token not found");
+      return;
+    }
+    mapboxgl.accessToken = accessToken;
+
+    // Create map instance
+    mapRef.current = new mapboxgl.Map({
+      container: mapContainerRef.current,
+      style: "mapbox://styles/mapbox/streets-v12",
+      center: [longitude, latitude],
+      zoom: 12,
+      attributionControl: false,
+    });
+
+    // Add navigation control
+    mapRef.current.addControl(new mapboxgl.NavigationControl(), "top-right");
+
+    // Add marker
+    markerRef.current = new mapboxgl.Marker({
+      color: "#0E82FF",
+      scale: 1.2,
+    })
+      .setLngLat([longitude, latitude])
+      .addTo(mapRef.current);
+
+    // Add popup if site name is provided
+    if (siteName) {
+      const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
+        `<h3 class="font-semibold text-sm">${siteName}</h3>`
+      );
+
+      markerRef.current.setPopup(popup);
+    }
+
+    // Cleanup function
+    return () => {
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+      }
+    };
+  }, [latitude, longitude, siteName]);
+
+  if (!latitude || !longitude) {
+    return (
+      <div className="w-full h-[250px] bg-gray-100 rounded-lg flex items-center justify-center">
+        <p className="text-gray-500 text-sm">Location not available</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full h-[250px] rounded-lg overflow-hidden border border-gray-200">
+      <div ref={mapContainerRef} className="w-full h-full" />
+    </div>
+  );
+};
+
 const RegisterSite = () => {
   const { user } = useAuth();
 
@@ -91,6 +169,7 @@ const RegisterSite = () => {
     setValue,
     formState: { errors, isDirty },
     clearErrors,
+    watch,
   } = useForm<RegisterSiteRequestFormValues>({
     resolver: yupResolver(registerSiteRequestSchema),
     defaultValues: {
@@ -133,14 +212,6 @@ const RegisterSite = () => {
       setValue("contact_name", profile.name || "");
       setValue("contact_email", profile.email || "");
       setValue("contact_phone", profile.phone_primary || "");
-      setValue("site_address", profile.address_line1 || "");
-      setValue("site_city", profile.city || "");
-      setValue("site_state", profile.state || "");
-      setValue("site_zip_code", profile.postal_code || "");
-      setValue(
-        "site_country",
-        getCountryName(profile.country, countryOptions) || ""
-      );
     }
   }, [profile, setValue]);
 
@@ -290,11 +361,11 @@ const RegisterSite = () => {
       role: "",
       comment: "",
       site_name: "",
-      site_address: profile?.address_line1 || "",
-      site_city: profile?.city || "",
-      site_state: profile?.state || "",
-      site_zip_code: profile?.postal_code || "",
-      site_country: profile?.country || "",
+      site_address: "",
+      site_city: "",
+      site_state: "",
+      site_zip_code: "",
+      site_country: "",
       site_latitude: 0,
       site_longitude: 0,
       captcha: "",
@@ -339,331 +410,376 @@ const RegisterSite = () => {
   }
 
   return (
-    <section className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      {/* Page Header */}
-      <div className="flex flex-col gap-2 mb-6">
-        <h2 className="text-2xl font-semibold text-[#212121] dark:text-white">
-          Register Your Clinical Trial Site
-        </h2>
-        <p className="text-base text-[#6B7280] dark:text-white">
-          Join the Kitsa marketplace and connect with pharmaceutical companies
-          looking for clinical trial sites. Complete the form below to register
-          your site and showcase your capabilities to potential sponsors.
-        </p>
-      </div>
+    <section className="relative pb-0 pt-4 font-roboto">
+      <div className="container mx-auto lg:max-w-screen-lg md:max-w-screen-md mt-0 sm:mt-4 mb-10 px-4">
+        {/* Page Header */}
+        <div className="flex flex-col gap-2 mb-6">
+          <h2 className="text-2xl text-center font-semibold text-[#212121] dark:text-white">
+            Register Your Clinical Trial Site
+          </h2>
+          <p className="text-base text-center text-[#6B7280] dark:text-white">
+            Join the Kitsa marketplace and connect with pharmaceutical companies
+            looking for clinical trial sites. Complete the form below to
+            register your site and showcase your capabilities to potential
+            sponsors.
+          </p>
+        </div>
 
-      {/* Display message */}
-      {renderMessage()}
+        {/* Display message */}
+        {renderMessage()}
 
-      <form
-        onSubmit={handleSubmit(onSubmit as any, onFormError)}
-        className="space-y-6"
-      >
-        <div className="grid grid-cols-12 gap-5 rounded-lg">
-          <div className="col-span-12 flex flex-col justify-center gap-6">
-            {/* Contact Information */}
-            <MainCard className="p-6" border={true}>
-              <div className="mb-6">
-                <h3 className="text-lg font-bold text-[#212121] dark:text-white">
-                  Contact Information
-                </h3>
-                <p className="text-sm text-[#6B7280] dark:text-gray-300 mt-1">
-                  Provide your contact details for communication regarding this
-                  registration.
-                </p>
+        <form
+          onSubmit={handleSubmit(onSubmit as any, onFormError)}
+          className="space-y-6"
+        >
+          <div className="grid grid-cols-12 gap-5 rounded-lg mt-4">
+            <div className="col-span-12 flex flex-col justify-center gap-6">
+              <div className="grid grid-cols-12 gap-6">
+                {/* Site Details */}
+                <div className="col-span-12 lg:col-span-5">
+                  <MainCard className="p-6 h-full" border={true}>
+                    <div className="mb-4">
+                      <h3 className="text-lg font-bold text-[#212121] dark:text-white">
+                        Site Details
+                      </h3>
+                      <p className="text-sm text-[#6B7280] dark:text-gray-300 mt-1">
+                        Provide details about your clinical trial site location
+                        and facilities.
+                      </p>
+                    </div>
+
+                    {/* Geocoder Search */}
+                    <div className="mb-4">
+                      <GeocoderSearchbox
+                        className="w-full"
+                        placeholder="Search by address, city, or Zip Code"
+                        style={{
+                          height: 40,
+                          borderRadius: 32,
+                          paddingRight: 12,
+                          paddingLeft: 24,
+                          gap: 12,
+                          fontSize: 14,
+                          position: "relative",
+                          zIndex: 10,
+                        }}
+                        onSelect={handleGeocoderSelect}
+                        closeOnSelect={true}
+                      />
+                      <p className="text-xs text-center text-gray-500 mt-1">
+                        Start typing your address to auto-fill the location
+                        fields below
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1">
+                      {/* Address Fields */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        {/* Site Name */}
+                        <div className="col-span-1">
+                          <TextField
+                            label="Site Name"
+                            id="site_name"
+                            placeholder="Enter your site/facility name"
+                            required
+                            error={!!errors.site_name}
+                            helperText={errors.site_name?.message}
+                            disabled={isRegistering}
+                            {...register("site_name")}
+                            onChange={(e) => {
+                              clearMessage();
+                              register("site_name").onChange(e);
+                            }}
+                          />
+                        </div>
+                        <div className="col-span-1">
+                          <TextField
+                            label="Address"
+                            id="site_address"
+                            placeholder="Street address will be auto-filled from search above"
+                            required
+                            error={!!errors.site_address}
+                            helperText={errors.site_address?.message}
+                            disabled={isRegistering}
+                            {...register("site_address")}
+                            onChange={(e) => {
+                              clearMessage();
+                              register("site_address").onChange(e);
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-span-1 md:col-span-2">
+                        <div className="col-span-1">
+                          {/* Address Display - Only show when city, state, zip are available */}
+                          {watch("site_city") &&
+                            watch("site_state") &&
+                            watch("site_zip_code") && (
+                              <div className="bg-green-50 p-3 rounded">
+                                <div className="flex flex-col gap-1">
+                                  <span className="text-sm font-medium text-green-800 dark:text-white">
+                                    Address:
+                                  </span>
+                                  <span className="text-xs text-green-700 dark:text-white">
+                                    {[
+                                      watch("site_address"),
+                                      watch("site_city"),
+                                      watch("site_state"),
+                                      watch("site_zip_code"),
+                                      watch("site_country"),
+                                    ]
+                                      .filter(Boolean)
+                                      .join(", ")}
+                                  </span>
+                                </div>
+                              </div>
+                            )}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div className="col-span-1 hidden">
+                          <TextField
+                            label="City"
+                            id="site_city"
+                            placeholder="Auto-filled from address search"
+                            required
+                            readOnly
+                            error={!!errors.site_city}
+                            helperText={errors.site_city?.message}
+                            disabled={true}
+                            {...register("site_city")}
+                            className="bg-gray-50"
+                          />
+                        </div>
+                        <div className="col-span-1 hidden">
+                          <TextField
+                            label="State"
+                            id="site_state"
+                            placeholder="Auto-filled from address search"
+                            required
+                            readOnly
+                            error={!!errors.site_state}
+                            helperText={errors.site_state?.message}
+                            disabled={true}
+                            {...register("site_state")}
+                            className="bg-gray-50"
+                          />
+                        </div>
+                        <div className="col-span-1 hidden">
+                          <TextField
+                            label="Zip Code"
+                            id="site_zip_code"
+                            placeholder="Auto-filled from address search"
+                            required
+                            readOnly
+                            error={!!errors.site_zip_code}
+                            helperText={errors.site_zip_code?.message}
+                            disabled={true}
+                            {...register("site_zip_code")}
+                            className="bg-gray-50"
+                          />
+                        </div>
+                        <div className="col-span-1 hidden">
+                          <TextField
+                            label="Country"
+                            id="site_country"
+                            placeholder="Auto-filled from address search"
+                            required
+                            readOnly
+                            error={!!errors.site_country}
+                            helperText={errors.site_country?.message}
+                            disabled={true}
+                            {...register("site_country")}
+                            className="bg-gray-50"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Site Location Map */}
+                      <div className="col-span-1 md:col-span-2">
+                        <SiteLocationMap
+                          latitude={watch("site_latitude")}
+                          longitude={watch("site_longitude")}
+                          siteName={watch("site_name")}
+                        />
+                      </div>
+                    </div>
+                  </MainCard>
+                </div>
+
+                <div className="col-span-12 lg:col-span-7 flex flex-col gap-2">
+                  {/* Contact Details */}
+
+                  <MainCard className="p-6" border={true}>
+                    <div className="mb-6">
+                      <h3 className="text-lg font-bold text-[#212121] dark:text-white">
+                        Contact Details
+                      </h3>
+                      <p className="text-sm text-[#6B7280] dark:text-gray-300 mt-1">
+                        Provide your contact details for communication regarding
+                        this registration.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="col-span-1">
+                        <TextField
+                          label="Contact Name"
+                          id="contact_name"
+                          placeholder="Enter contact name"
+                          required
+                          error={!!errors.contact_name}
+                          helperText={errors.contact_name?.message}
+                          disabled={isRegistering}
+                          {...register("contact_name")}
+                          onChange={(e) => {
+                            clearMessage();
+                            register("contact_name").onChange(e);
+                          }}
+                        />
+                      </div>
+                      <div className="col-span-1">
+                        <TextField
+                          label="Contact Email"
+                          id="contact_email"
+                          placeholder="Enter contact email"
+                          type="email"
+                          required
+                          error={!!errors.contact_email}
+                          helperText={errors.contact_email?.message}
+                          disabled={isRegistering}
+                          {...register("contact_email")}
+                          onChange={(e) => {
+                            clearMessage();
+                            register("contact_email").onChange(e);
+                          }}
+                        />
+                      </div>
+                      <div className="col-span-1">
+                        <TextField
+                          label="Contact Phone"
+                          id="contact_phone"
+                          placeholder="Enter contact phone"
+                          error={!!errors.contact_phone}
+                          helperText={errors.contact_phone?.message}
+                          disabled={isRegistering}
+                          {...register("contact_phone")}
+                          onChange={(e) => {
+                            clearMessage();
+                            register("contact_phone").onChange(e);
+                          }}
+                        />
+                      </div>
+                      <div className="col-span-1">
+                        <TextField
+                          label="Role"
+                          id="role"
+                          placeholder="Enter your role"
+                          error={!!errors.role}
+                          helperText={errors.role?.message}
+                          disabled={isRegistering}
+                          {...register("role")}
+                          onChange={(e) => {
+                            clearMessage();
+                            register("role").onChange(e);
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Comment Field - Full Width */}
+                    <div className="mt-6">
+                      <TextField
+                        label="Comment"
+                        id="comment"
+                        placeholder="Please provide additional information about your site that can help us validate your registration. Include details about your facilities, research experience, therapeutic areas of expertise, or any other relevant information..."
+                        rows={4}
+                        multiple
+                        required
+                        error={!!errors.comment}
+                        helperText={errors.comment?.message}
+                        disabled={isRegistering}
+                        {...register("comment")}
+                        onChange={(e) => {
+                          clearMessage();
+                          register("comment").onChange(e);
+                        }}
+                        maxLength={500}
+                        showCounter
+                      />
+                    </div>
+                  </MainCard>
+                  {/* Simple CAPTCHA */}
+                  <MainCard className="p-6 w-full mr-auto" border={true}>
+                    <div className="mb-6">
+                      <div className="mb-4">
+                        <h3 className="text-lg font-bold text-[#212121] dark:text-white mb-4">
+                          Security Verification
+                        </h3>
+
+                        <div className="flex items-center gap-2 mb-3">
+                          <span className="text-lg font-mono font-bold text-gray-800 dark:text-gray-200">
+                            {captchaData.question}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={refreshCaptcha}
+                            className="text-blue-600 hover:text-blue-800 text-sm flex items-center gap-1 transition-colors duration-200"
+                          >
+                            <span>↻</span>
+                            <span>New</span>
+                          </button>
+                        </div>
+
+                        <TextField
+                          label="Answer"
+                          id="captcha"
+                          placeholder="Enter answer"
+                          type="number"
+                          required
+                          error={!!errors.captcha}
+                          helperText={errors.captcha?.message}
+                          disabled={isRegistering}
+                          {...register("captcha")}
+                          onChange={(e) => {
+                            clearMessage();
+                            register("captcha").onChange(e);
+                          }}
+                          maxLength={5}
+                          showCounter={false}
+                        />
+                      </div>
+                    </div>
+                  </MainCard>
+                </div>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="col-span-1">
-                  <TextField
-                    label="Contact Name"
-                    id="contact_name"
-                    placeholder="Enter contact name"
-                    required
-                    error={!!errors.contact_name}
-                    helperText={errors.contact_name?.message}
-                    disabled={isRegistering}
-                    {...register("contact_name")}
-                    onChange={(e) => {
-                      clearMessage();
-                      register("contact_name").onChange(e);
-                    }}
-                  />
-                </div>
-                <div className="col-span-1">
-                  <TextField
-                    label="Contact Email"
-                    id="contact_email"
-                    placeholder="Enter contact email"
-                    type="email"
-                    required
-                    error={!!errors.contact_email}
-                    helperText={errors.contact_email?.message}
-                    disabled={isRegistering}
-                    {...register("contact_email")}
-                    onChange={(e) => {
-                      clearMessage();
-                      register("contact_email").onChange(e);
-                    }}
-                  />
-                </div>
-                <div className="col-span-1">
-                  <TextField
-                    label="Contact Phone"
-                    id="contact_phone"
-                    placeholder="Enter contact phone"
-                    error={!!errors.contact_phone}
-                    helperText={errors.contact_phone?.message}
-                    disabled={isRegistering}
-                    {...register("contact_phone")}
-                    onChange={(e) => {
-                      clearMessage();
-                      register("contact_phone").onChange(e);
-                    }}
-                  />
-                </div>
-                <div className="col-span-1">
-                  <TextField
-                    label="Role"
-                    id="role"
-                    placeholder="Enter your role (e.g., Principal Investigator, Site Coordinator)"
-                    error={!!errors.role}
-                    helperText={errors.role?.message}
-                    disabled={isRegistering}
-                    {...register("role")}
-                    onChange={(e) => {
-                      clearMessage();
-                      register("role").onChange(e);
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Comment Field - Full Width */}
-              <div className="mt-6">
-                <TextField
-                  label="Comment"
-                  id="comment"
-                  placeholder="Please provide additional information about your site that can help us validate your registration. Include details about your facilities, research experience, therapeutic areas of expertise, or any other relevant information..."
-                  rows={3}
-                  multiple
-                  required
-                  error={!!errors.comment}
-                  helperText={errors.comment?.message}
+            </div>
+            <div className="col-span-12 flex flex-col justify-center gap-6">
+              {/* Submit Buttons */}
+              <div className="flex justify-end gap-4">
+                <Button
+                  title="Reset"
+                  variant="tertiary"
+                  type="button"
+                  onClick={handleReset}
                   disabled={isRegistering}
-                  {...register("comment")}
-                  onChange={(e) => {
-                    clearMessage();
-                    register("comment").onChange(e);
-                  }}
-                  maxLength={500}
-                  showCounter
+                />
+                <Button
+                  title={isRegistering ? "Sending..." : "Send"}
+                  variant="secondary"
+                  type="submit"
+                  disabled={isRegistering}
+                  endIcon={
+                    isRegistering ? (
+                      <Spin size="small" color="white" />
+                    ) : undefined
+                  }
                 />
               </div>
-            </MainCard>
-
-            {/* Site Information */}
-            <MainCard className="p-6" border={true}>
-              <div className="mb-6">
-                <h3 className="text-lg font-bold text-[#212121] dark:text-white">
-                  Site Information
-                </h3>
-                <p className="text-sm text-[#6B7280] dark:text-gray-300 mt-1">
-                  Provide details about your clinical trial site location and
-                  facilities.
-                </p>
-              </div>
-
-              {/* Geocoder Search */}
-              <div className="mb-6">
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Address Search
-                </label>
-                <GeocoderSearchbox
-                  className="w-full"
-                  placeholder="Search by address, city, or Zip Code"
-                  style={{
-                    height: 58,
-                    borderRadius: 32,
-                    paddingRight: 12,
-                    paddingLeft: 24,
-                    gap: 12,
-                    fontSize: 16,
-                    position: "relative",
-                    zIndex: 10,
-                  }}
-                  onSelect={handleGeocoderSelect}
-                  closeOnSelect={true}
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                  Start typing your address to auto-fill the location fields
-                  below
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 gap-6">
-                {/* Address Fields */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Site Name */}
-                  <div className="col-span-1">
-                    <TextField
-                      label="Site Name"
-                      id="site_name"
-                      placeholder="Enter your site/facility name"
-                      required
-                      error={!!errors.site_name}
-                      helperText={errors.site_name?.message}
-                      disabled={isRegistering}
-                      {...register("site_name")}
-                      onChange={(e) => {
-                        clearMessage();
-                        register("site_name").onChange(e);
-                      }}
-                    />
-                  </div>
-                  <div className="col-span-1">
-                    <TextField
-                      label="Address"
-                      id="site_address"
-                      placeholder="Street address will be auto-filled from search above"
-                      required
-                      error={!!errors.site_address}
-                      helperText={errors.site_address?.message}
-                      disabled={isRegistering}
-                      {...register("site_address")}
-                      onChange={(e) => {
-                        clearMessage();
-                        register("site_address").onChange(e);
-                      }}
-                    />
-                  </div>
-                  <div className="col-span-1">
-                    <TextField
-                      label="City"
-                      id="site_city"
-                      placeholder="Auto-filled from address search"
-                      required
-                      readOnly
-                      error={!!errors.site_city}
-                      helperText={errors.site_city?.message}
-                      disabled={true}
-                      {...register("site_city")}
-                      className="bg-gray-50"
-                    />
-                  </div>
-                  <div className="col-span-1">
-                    <TextField
-                      label="State"
-                      id="site_state"
-                      placeholder="Auto-filled from address search"
-                      required
-                      readOnly
-                      error={!!errors.site_state}
-                      helperText={errors.site_state?.message}
-                      disabled={true}
-                      {...register("site_state")}
-                      className="bg-gray-50"
-                    />
-                  </div>
-                  <div className="col-span-1">
-                    <TextField
-                      label="Zip Code"
-                      id="site_zip_code"
-                      placeholder="Auto-filled from address search"
-                      required
-                      readOnly
-                      error={!!errors.site_zip_code}
-                      helperText={errors.site_zip_code?.message}
-                      disabled={true}
-                      {...register("site_zip_code")}
-                      className="bg-gray-50"
-                    />
-                  </div>
-                  <div className="col-span-1">
-                    <TextField
-                      label="Country"
-                      id="site_country"
-                      placeholder="Auto-filled from address search"
-                      required
-                      readOnly
-                      error={!!errors.site_country}
-                      helperText={errors.site_country?.message}
-                      disabled={true}
-                      {...register("site_country")}
-                      className="bg-gray-50"
-                    />
-                  </div>
-                </div>
-              </div>
-            </MainCard>
-
-            {/* Simple CAPTCHA */}
-            <MainCard className="p-6 w-full md:w-1/3 mr-auto" border={true}>
-              <div className="mb-6">
-                <div className="mb-4">
-                  <h3 className="text-lg font-bold text-[#212121] dark:text-white mb-4">
-                    Security Verification
-                  </h3>
-
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="text-lg font-mono font-bold text-gray-800 dark:text-gray-200">
-                      {captchaData.question}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={refreshCaptcha}
-                      className="text-blue-600 hover:text-blue-800 text-sm flex items-center gap-1 transition-colors duration-200"
-                    >
-                      <span>↻</span>
-                      <span>New</span>
-                    </button>
-                  </div>
-
-                  <TextField
-                    label="Answer"
-                    id="captcha"
-                    placeholder="Enter answer"
-                    type="number"
-                    required
-                    error={!!errors.captcha}
-                    helperText={errors.captcha?.message}
-                    disabled={isRegistering}
-                    {...register("captcha")}
-                    onChange={(e) => {
-                      clearMessage();
-                      register("captcha").onChange(e);
-                    }}
-                    maxLength={5}
-                    showCounter={false}
-                  />
-                </div>
-              </div>
-            </MainCard>
-
-            {/* Submit Buttons */}
-            <div className="flex justify-start gap-4">
-              <Button
-                title="Reset"
-                variant="tertiary"
-                type="button"
-                onClick={handleReset}
-                disabled={isRegistering}
-              />
-              <Button
-                title={isRegistering ? "Sending..." : "Send"}
-                variant="secondary"
-                type="submit"
-                disabled={isRegistering}
-                endIcon={
-                  isRegistering ? (
-                    <Spin size="small" color="white" />
-                  ) : undefined
-                }
-              />
             </div>
           </div>
-        </div>
-      </form>
+        </form>
+      </div>
     </section>
   );
 };

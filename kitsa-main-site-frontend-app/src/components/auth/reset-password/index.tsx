@@ -346,6 +346,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
               error={touched.newPassword && errors.newPassword.error}
               helperText={touched.newPassword ? errors.newPassword.message : ""}
               maxLength={128}
+              showCounter={false}
             />
             <button
               type="button"
@@ -354,7 +355,9 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
               aria-label={showNewPassword ? "Hide password" : "Show password"}
               tabIndex={-1}
             >
-              {showNewPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              <div className="pt-7">
+                {showNewPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </div>
             </button>
           </div>
 
@@ -443,6 +446,7 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
                 touched.confirmPassword ? errors.confirmPassword.message : ""
               }
               maxLength={128}
+              showCounter={false}
             />
             <button
               type="button"
@@ -453,7 +457,9 @@ const ResetPassword: React.FC<ResetPasswordProps> = ({ token, email }) => {
               }
               tabIndex={-1}
             >
-              {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              <div className="pt-7">
+                {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </div>
             </button>
           </div>
         </div>

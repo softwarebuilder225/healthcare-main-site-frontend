@@ -356,6 +356,7 @@ const Signin: React.FC<SigninProps> = ({
             onBlur={() => handleBlur("email")}
             error={touched.email && errors.email.error}
             helperText={touched.email ? errors.email.message : ""}
+            showCounter={false}
           />
         </div>
 
@@ -373,6 +374,7 @@ const Signin: React.FC<SigninProps> = ({
               onBlur={() => handleBlur("password")}
               error={touched.password && errors.password.error}
               helperText={touched.password ? errors.password.message : ""}
+              showCounter={false}
             />
             <button
               type="button"
@@ -381,7 +383,7 @@ const Signin: React.FC<SigninProps> = ({
               aria-label={showPassword ? "Hide password" : "Show password"}
               tabIndex={-1}
             >
-              <div>
+              <div className="pt-7">
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </div>
             </button>

@@ -48,7 +48,7 @@ const TextField = forwardRef<
       required = false,
       rows = 1,
       maxLength,
-      showCounter = true,
+      showCounter = false,
       value,
       defaultValue,
       onChange,

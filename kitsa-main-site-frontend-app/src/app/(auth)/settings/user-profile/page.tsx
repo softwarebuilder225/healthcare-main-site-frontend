@@ -1446,6 +1446,7 @@ export default function UserSettingsPage() {
                         onChange={(e) =>
                           handlePasswordInputChange("current", e.target.value)
                         }
+                        showCounter={false}
                       />
                       <button
                         type="button"
@@ -1475,6 +1476,7 @@ export default function UserSettingsPage() {
                       onChange={(e) =>
                         handlePasswordInputChange("new", e.target.value)
                       }
+                      showCounter={false}
                     />
                     <button
                       type="button"
@@ -1501,6 +1503,7 @@ export default function UserSettingsPage() {
                       onChange={(e) =>
                         handlePasswordInputChange("confirm", e.target.value)
                       }
+                      showCounter={false}
                     />
                     <button
                       type="button"
