@@ -1,15 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 import { CloseOutlined } from "@ant-design/icons";
 
-import countries from "i18n-iso-countries";
-import en from "i18n-iso-countries/langs/en.json";
-
+import { useAuth } from "@/components/contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
@@ -17,10 +15,9 @@ import Spin from "@/components/ui/Spin";
 import GeocoderSearchbox from "@/components/ui/GeocoderSearchbox";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
+import { getUserProfile } from "@/app/api/user/profile";
 import { createSiteRegisterRequest } from "@/app/api/kitsa-admin/claim-request-site/register-site";
-
-// Initialize the countries library
-countries.registerLocale(en);
+import { getCountryOptions, getCountryName } from "@/utils";
 
 // Simple CAPTCHA generation
 const generateCaptcha = () => {
@@ -35,7 +32,9 @@ const generateCaptcha = () => {
 // Validation schema
 const registerSiteRequestSchema = Yup.object({
   contact_name: Yup.string().required("Contact name is required"),
-  contact_email: Yup.string().required("Contact email is required").email("Must be a valid email address"),
+  contact_email: Yup.string()
+    .required("Contact email is required")
+    .email("Must be a valid email address"),
   contact_phone: Yup.string().default(""),
   role: Yup.string().default(""),
   comment: Yup.string()
@@ -58,15 +57,27 @@ const registerSiteRequestSchema = Yup.object({
     }),
 });
 
-type RegisterSiteRequestFormValues = Yup.InferType<typeof registerSiteRequestSchema>;
+type RegisterSiteRequestFormValues = Yup.InferType<
+  typeof registerSiteRequestSchema
+>;
 
 const RegisterSite = () => {
+  const { user } = useAuth();
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [profile, setProfile] = useState<any>({});
+
+  // Get country options for the getCountryName function
+  const countryOptions = getCountryOptions();
+
   const router = useRouter();
 
   // Loading and message state
-  const [loading, setLoading] = useState(false);
+  const [isRegistering, setIsRegistering] = useState(false);
   const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<"success" | "error" | "info" | "">("");
+  const [messageType, setMessageType] = useState<
+    "success" | "error" | "info" | ""
+  >("");
 
   // CAPTCHA state
   const [captchaData, setCaptchaData] = useState(generateCaptcha());
@@ -101,6 +112,50 @@ const RegisterSite = () => {
     mode: "onChange", // Validate on change for better UX
     context: { captchaAnswer: captchaData.answer },
   });
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (user?.id) {
+        setIsLoading(true);
+        await fetchUser();
+        setIsLoading(false);
+      } else if (!user?.id) {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [user?.id]);
+
+  // Pre-populate form fields when profile data loads
+  useEffect(() => {
+    if (profile && Object.keys(profile).length > 0) {
+      setValue("contact_name", profile.name || "");
+      setValue("contact_email", profile.email || "");
+      setValue("contact_phone", profile.phone_primary || "");
+      setValue("site_address", profile.address_line1 || "");
+      setValue("site_city", profile.city || "");
+      setValue("site_state", profile.state || "");
+      setValue("site_zip_code", profile.postal_code || "");
+      setValue(
+        "site_country",
+        getCountryName(profile.country, countryOptions) || ""
+      );
+    }
+  }, [profile, setValue]);
+
+  const fetchUser = async () => {
+    if (user?.id) {
+      try {
+        const responseData = await getUserProfile({ user_id: user?.id });
+        const updatedProfile = { ...user, ...responseData };
+        console.log("updatedProfile", updatedProfile);
+        setProfile(updatedProfile);
+      } catch (err: any) {
+        setProfile({});
+      }
+    }
+  };
 
   // Clear messages when user interacts with form
   const clearMessage = () => {
@@ -167,7 +222,7 @@ const RegisterSite = () => {
       return;
     }
 
-    setLoading(true);
+    setIsRegistering(true);
 
     try {
       // Convert form data to the expected format
@@ -190,7 +245,9 @@ const RegisterSite = () => {
       await createSiteRegisterRequest(formData);
 
       showSuccessToast("Site registration request submitted successfully!");
-      setMessage("Your site registration request has been submitted successfully. Our team will review your submission and contact you soon.");
+      setMessage(
+        "Your site registration request has been submitted successfully. Our team will review your submission and contact you soon."
+      );
       setMessageType("success");
 
       clearErrors();
@@ -201,18 +258,19 @@ const RegisterSite = () => {
       setTimeout(() => {
         router.push("/");
       }, 3000);
-
     } catch (error) {
       console.error(`Error: `, error);
 
-      let errorMessage = error instanceof Error && error.message || `Failed to register site request. Please try again.`;
+      let errorMessage =
+        (error instanceof Error && error.message) ||
+        `Failed to register site request. Please try again.`;
 
       setMessage(errorMessage);
       setMessageType("error");
       showErrorToast(errorMessage);
       refreshCaptcha(); // Reset CAPTCHA on error
     } finally {
-      setLoading(false);
+      setIsRegistering(false);
     }
   };
 
@@ -225,7 +283,22 @@ const RegisterSite = () => {
   const handleReset = () => {
     clearErrors();
     clearMessage();
-    reset();
+    reset({
+      contact_name: profile?.name || "",
+      contact_email: profile?.email || "",
+      contact_phone: profile?.phone_primary || "",
+      role: "",
+      comment: "",
+      site_name: "",
+      site_address: profile?.address_line1 || "",
+      site_city: profile?.city || "",
+      site_state: profile?.state || "",
+      site_zip_code: profile?.postal_code || "",
+      site_country: profile?.country || "",
+      site_latitude: 0,
+      site_longitude: 0,
+      captcha: "",
+    });
     refreshCaptcha(); // Reset CAPTCHA when form is reset
   };
 
@@ -257,6 +330,14 @@ const RegisterSite = () => {
     );
   };
 
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center min-h-[300px] w-full">
+        <Spin size="large" />
+      </div>
+    );
+  }
+
   return (
     <section className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       {/* Page Header */}
@@ -265,18 +346,21 @@ const RegisterSite = () => {
           Register Your Clinical Trial Site
         </h2>
         <p className="text-base text-[#6B7280] dark:text-white">
-          Join the Kitsa marketplace and connect with pharmaceutical companies looking for clinical trial sites.
-          Complete the form below to register your site and showcase your capabilities to potential sponsors.
+          Join the Kitsa marketplace and connect with pharmaceutical companies
+          looking for clinical trial sites. Complete the form below to register
+          your site and showcase your capabilities to potential sponsors.
         </p>
       </div>
 
       {/* Display message */}
       {renderMessage()}
 
-      <form onSubmit={handleSubmit(onSubmit as any, onFormError)} className="space-y-6">
+      <form
+        onSubmit={handleSubmit(onSubmit as any, onFormError)}
+        className="space-y-6"
+      >
         <div className="grid grid-cols-12 gap-5 rounded-lg">
           <div className="col-span-12 flex flex-col justify-center gap-6">
-
             {/* Contact Information */}
             <MainCard className="p-6" border={true}>
               <div className="mb-6">
@@ -284,7 +368,8 @@ const RegisterSite = () => {
                   Contact Information
                 </h3>
                 <p className="text-sm text-[#6B7280] dark:text-gray-300 mt-1">
-                  Provide your contact details for communication regarding this registration.
+                  Provide your contact details for communication regarding this
+                  registration.
                 </p>
               </div>
 
@@ -297,7 +382,7 @@ const RegisterSite = () => {
                     required
                     error={!!errors.contact_name}
                     helperText={errors.contact_name?.message}
-                    disabled={loading}
+                    disabled={isRegistering}
                     {...register("contact_name")}
                     onChange={(e) => {
                       clearMessage();
@@ -314,7 +399,7 @@ const RegisterSite = () => {
                     required
                     error={!!errors.contact_email}
                     helperText={errors.contact_email?.message}
-                    disabled={loading}
+                    disabled={isRegistering}
                     {...register("contact_email")}
                     onChange={(e) => {
                       clearMessage();
@@ -329,7 +414,7 @@ const RegisterSite = () => {
                     placeholder="Enter contact phone"
                     error={!!errors.contact_phone}
                     helperText={errors.contact_phone?.message}
-                    disabled={loading}
+                    disabled={isRegistering}
                     {...register("contact_phone")}
                     onChange={(e) => {
                       clearMessage();
@@ -344,7 +429,7 @@ const RegisterSite = () => {
                     placeholder="Enter your role (e.g., Principal Investigator, Site Coordinator)"
                     error={!!errors.role}
                     helperText={errors.role?.message}
-                    disabled={loading}
+                    disabled={isRegistering}
                     {...register("role")}
                     onChange={(e) => {
                       clearMessage();
@@ -365,7 +450,7 @@ const RegisterSite = () => {
                   required
                   error={!!errors.comment}
                   helperText={errors.comment?.message}
-                  disabled={loading}
+                  disabled={isRegistering}
                   {...register("comment")}
                   onChange={(e) => {
                     clearMessage();
@@ -384,7 +469,8 @@ const RegisterSite = () => {
                   Site Information
                 </h3>
                 <p className="text-sm text-[#6B7280] dark:text-gray-300 mt-1">
-                  Provide details about your clinical trial site location and facilities.
+                  Provide details about your clinical trial site location and
+                  facilities.
                 </p>
               </div>
 
@@ -410,7 +496,8 @@ const RegisterSite = () => {
                   closeOnSelect={true}
                 />
                 <p className="text-xs text-gray-500 mt-1">
-                  Start typing your address to auto-fill the location fields below
+                  Start typing your address to auto-fill the location fields
+                  below
                 </p>
               </div>
 
@@ -426,7 +513,7 @@ const RegisterSite = () => {
                       required
                       error={!!errors.site_name}
                       helperText={errors.site_name?.message}
-                      disabled={loading}
+                      disabled={isRegistering}
                       {...register("site_name")}
                       onChange={(e) => {
                         clearMessage();
@@ -442,7 +529,7 @@ const RegisterSite = () => {
                       required
                       error={!!errors.site_address}
                       helperText={errors.site_address?.message}
-                      disabled={loading}
+                      disabled={isRegistering}
                       {...register("site_address")}
                       onChange={(e) => {
                         clearMessage();
@@ -540,7 +627,7 @@ const RegisterSite = () => {
                     required
                     error={!!errors.captcha}
                     helperText={errors.captcha?.message}
-                    disabled={loading}
+                    disabled={isRegistering}
                     {...register("captcha")}
                     onChange={(e) => {
                       clearMessage();
@@ -560,15 +647,17 @@ const RegisterSite = () => {
                 variant="tertiary"
                 type="button"
                 onClick={handleReset}
-                disabled={loading}
+                disabled={isRegistering}
               />
               <Button
-                title={loading ? "Submitting..." : "Submit"}
+                title={isRegistering ? "Sending..." : "Send"}
                 variant="secondary"
                 type="submit"
-                disabled={loading || !isDirty}
+                disabled={isRegistering}
                 endIcon={
-                  loading ? <Spin size="small" color="white" /> : undefined
+                  isRegistering ? (
+                    <Spin size="small" color="white" />
+                  ) : undefined
                 }
               />
             </div>

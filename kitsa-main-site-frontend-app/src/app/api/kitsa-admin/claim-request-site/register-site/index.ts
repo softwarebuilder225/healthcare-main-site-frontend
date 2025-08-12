@@ -47,7 +47,7 @@ export const filterSiteRegisterRequests = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to add claim site");
+      throw new Error(responseData?.message || "Failed to add claim site");
     }
 
     return responseData?.data;
@@ -67,7 +67,9 @@ export const createSiteRegisterRequest = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to create claim site request");
+      throw new Error(
+        responseData?.message || "Failed to create site register request"
+      );
     }
 
     return responseData?.data;
@@ -76,7 +78,7 @@ export const createSiteRegisterRequest = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while creating claim site request"
+        "An unexpected error occurred while creating site register request"
       );
     }
   }
@@ -94,7 +96,9 @@ export const updatedSiteRegisterRequest = async (data: any) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to update claim site");
+      throw new Error(
+        responseData?.message || "Failed to update site register request"
+      );
     }
 
     return responseData?.data;
@@ -102,7 +106,9 @@ export const updatedSiteRegisterRequest = async (data: any) => {
     if (error instanceof Error) {
       throw error;
     } else {
-      throw new Error("An unexpected error occurred while updating claim site");
+      throw new Error(
+        "An unexpected error occurred while updating site register request"
+      );
     }
   }
 };
@@ -115,7 +121,9 @@ export const deleteSiteRegisterRequest = async (id: number) => {
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to delete claim site request");
+      throw new Error(
+        responseData?.message || "Failed to delete site register request"
+      );
     }
 
     return responseData?.data;
@@ -124,7 +132,7 @@ export const deleteSiteRegisterRequest = async (id: number) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while deleting claim site request"
+        "An unexpected error occurred while deleting site register request"
       );
     }
   }
@@ -175,7 +183,9 @@ export const approveSiteRegisterRequest = async (
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to approve claim site request");
+      throw new Error(
+        responseData?.message || "Failed to approve site register request"
+      );
     }
 
     return responseData?.data;
@@ -184,7 +194,7 @@ export const approveSiteRegisterRequest = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while approving claim site request"
+        "An unexpected error occurred while approving site register request"
       );
     }
   }
@@ -206,7 +216,9 @@ export const rejectSiteRegisterRequest = async (
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to reject claim site request");
+      throw new Error(
+        responseData?.message || "Failed to reject site register request"
+      );
     }
 
     return responseData?.data;
@@ -215,7 +227,7 @@ export const rejectSiteRegisterRequest = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while rejecting claim site request"
+        "An unexpected error occurred while rejecting site register request"
       );
     }
   }

@@ -5,14 +5,17 @@ import { useRouter, useParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
-import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
-import { claimSitesAdd } from "@/app/api/kitsa-admin/claim-request-site/claim-site";
-import { getSiteSimplifiedDetails } from "@/app/api/site/detail";
-import Spin from "@/components/ui/Spin";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+
 import { useAuth } from "@/components/contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
+import Button from "@/components/ui/Button";
+import TextField from "@/components/ui/TextField";
+import Spin from "@/components/ui/Spin";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+
+import { claimSitesAdd } from "@/app/api/kitsa-admin/claim-request-site/claim-site";
+import { getSiteSimplifiedDetails } from "@/app/api/site/detail";
+import { getUserProfile } from "@/app/api/user/profile";
 
 // Email validation function
 const validateEmail = (email: string): boolean => {
@@ -70,20 +73,21 @@ type ClaimSiteFormValues = {
 
 const ClaimSite = () => {
   const { profileId } = useParams();
+  const { user } = useAuth();
+
   const router = useRouter();
-  const { isAuthenticated } = useAuth();
   const [loaded, setLoaded] = useState(false);
+  const [profile, setProfile] = useState<any>({});
+
   const [isClaming, setIsClaming] = useState(false);
   const [captchaData, setCaptchaData] = useState(generateCaptcha());
-  const [pendingClaimData, setPendingClaimData] =
-    useState<ClaimSiteFormValues | null>(null);
 
   // react-hook-form setup
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
     watch,
     setValue,
     clearErrors,
@@ -118,6 +122,19 @@ const ClaimSite = () => {
     }
   };
 
+  const fetchUserProfile = async () => {
+    if (user?.id) {
+      try {
+        const responseData = await getUserProfile({ user_id: user?.id });
+        const updatedProfile = { ...user, ...responseData };
+        console.log("updatedProfile", updatedProfile);
+        setProfile(updatedProfile);
+      } catch (err: any) {
+        setProfile({});
+      }
+    }
+  };
+
   // Refresh CAPTCHA
   const refreshCaptcha = () => {
     const newCaptcha = generateCaptcha();
@@ -130,29 +147,21 @@ const ClaimSite = () => {
     const fetchData = async () => {
       setLoaded(false);
       await fetchSiteSimplifiedDetails();
+      await fetchUserProfile();
       setLoaded(true);
     };
 
     fetchData();
   }, [profileId]);
 
-  // Listen for successful login and submit pending claim
+  // Pre-populate form fields when profile data loads
   useEffect(() => {
-    const handleSuccessfulLogin = () => {
-      if (pendingClaimData && isAuthenticated) {
-        // Submit the pending claim
-        submitClaimRequest(pendingClaimData);
-        setPendingClaimData(null);
-      }
-    };
-
-    // Listen for login success event
-    window.addEventListener("loginSuccess", handleSuccessfulLogin);
-
-    return () => {
-      window.removeEventListener("loginSuccess", handleSuccessfulLogin);
-    };
-  }, [isAuthenticated, pendingClaimData]);
+    if (profile && Object.keys(profile).length > 0) {
+      setValue("name", profile.name || "");
+      setValue("contact_email", profile.email || "");
+      setValue("contact_phone", profile.phone_primary || "");
+    }
+  }, [profile, setValue]);
 
   // Submit claim request function
   const submitClaimRequest = async (data: ClaimSiteFormValues) => {
@@ -187,24 +196,6 @@ const ClaimSite = () => {
       return;
     }
 
-    // Check if user is authenticated
-    if (!isAuthenticated) {
-      // Store the form data for later submission
-      setPendingClaimData(data);
-
-      // Open sign-in modal with redirect parameter
-      const signInEvent = new CustomEvent("openSignInModal", {
-        detail: {
-          message: "Please sign in to submit your site claim request.",
-          messageType: "info",
-        },
-      });
-      window.dispatchEvent(signInEvent);
-
-      return;
-    }
-
-    // User is authenticated, submit the claim directly
     await submitClaimRequest(data);
   };
 
@@ -250,34 +241,40 @@ const ClaimSite = () => {
 
               <div className="space-y-4 mb-6">
                 <div className="flex items-start">
-                  <span className="text-sm text-[#595959] dark:text-white min-w-[200px]">Site Name:</span>
+                  <span className="text-sm text-[#595959] dark:text-white min-w-[200px]">
+                    Site Name:
+                  </span>
                   <span className="text-base font-medium text-[#212121] dark:text-white">
                     {siteDetails?.locations?.[0]?.name || "N/A"}
                   </span>
                 </div>
 
                 <div className="flex items-start">
-                  <span className="text-sm text-[#595959] dark:text-white min-w-[200px]">Address:</span>
+                  <span className="text-sm text-[#595959] dark:text-white min-w-[200px]">
+                    Address:
+                  </span>
                   <span className="text-base font-medium text-[#212121] dark:text-white">
                     {siteDetails?.locations?.[0]?.address ||
                       "" +
-                      " " +
-                      [
-                        siteDetails?.locations?.[0]?.city,
-                        siteDetails?.locations?.[0]?.state,
-                        siteDetails?.locations?.[0]?.zip,
-                      ]
-                        .filter(Boolean)
-                        .join(", ") +
-                      " " +
-                      siteDetails?.locations?.[0]?.country ||
+                        " " +
+                        [
+                          siteDetails?.locations?.[0]?.city,
+                          siteDetails?.locations?.[0]?.state,
+                          siteDetails?.locations?.[0]?.zip,
+                        ]
+                          .filter(Boolean)
+                          .join(", ") +
+                        " " +
+                        siteDetails?.locations?.[0]?.country ||
                       "" ||
                       "N/A"}
                   </span>
                 </div>
 
                 <div className="flex items-start">
-                  <span className="text-sm text-[#595959] dark:text-white min-w-[200px]">Kitsa Profile URL:</span>
+                  <span className="text-sm text-[#595959] dark:text-white min-w-[200px]">
+                    Kitsa Profile URL:
+                  </span>
                   <a
                     href={`${window.location.origin}/s/${profileId}`}
                     target="_blank"
@@ -420,11 +417,11 @@ const ClaimSite = () => {
                 title="Reset"
                 variant="tertiary"
                 onClick={() => {
-                  // Reset form values
+                  // Reset form values to profile data
                   reset({
-                    name: "",
-                    contact_email: "",
-                    contact_phone: "",
+                    name: profile?.name || "",
+                    contact_email: profile?.email || "",
+                    contact_phone: profile?.phone_primary || "",
                     role: "",
                     comment: "",
                     captcha: "",
@@ -442,7 +439,7 @@ const ClaimSite = () => {
                 }}
               />
               <Button
-                title="Send"
+                title={isClaming ? "Sending..." : "Send"}
                 variant="secondary"
                 type="submit"
                 disabled={isClaming}
