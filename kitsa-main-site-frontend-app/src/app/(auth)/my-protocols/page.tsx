@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import { DeleteOutlined, EditOutlined, TeamOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -60,8 +60,8 @@ export default function MyProtocolsPage() {
     return defaultFilters;
   });
 
-  const handleEditTrial = async (protocol_uq_id: string) => {
-    router.push(`/my-protocols/protocol-feasibility/trial/${protocol_uq_id}`);
+  const handleEditProtocol = async (protocolId: number) => {
+    router.push(`/my-protocols/${protocolId}`);
   };
 
   const handleDeleteTrial = async (protocol_uq_id: string) => {
@@ -154,9 +154,16 @@ export default function MyProtocolsPage() {
             buttons={[
               {
                 icon: <EditOutlined className="text-[#1890ff]" />,
-                onClick: () => handleEditTrial(row.protocol_uq_id),
-                ariaLabel: "trial-edit",
+                onClick: () => handleEditProtocol(row.id),
+                ariaLabel: "protocol-edit",
                 disabled: isDeleting,
+              },
+              {
+                icon: <TeamOutlined className="text-[#1890ff]" />,
+                onClick: () => {
+                  router.push(`/my-protocols/${row.id}/members`);
+                },
+                ariaLabel: "protocol-members",
               },
               {
                 icon: isDeleting ? (
@@ -165,7 +172,7 @@ export default function MyProtocolsPage() {
                   <DeleteOutlined className="text-[#EF4444]" />
                 ),
                 onClick: () => handleDeleteTrial(row.protocol_uq_id),
-                ariaLabel: "trial-delete",
+                ariaLabel: "protocol-delete",
                 disabled: isDeleting,
               },
             ]}
@@ -334,7 +341,7 @@ export default function MyProtocolsPage() {
   };
 
   const handleClickAddTrial = () => {
-    router.push("/my-protocols/protocol-feasibility/trial/add");
+    router.push("/my-protocols//add");
   };
 
   const handleClickKnowledgeBase = () => {
@@ -350,8 +357,8 @@ export default function MyProtocolsPage() {
     },
     {
       onClick: handleClickAddTrial,
-      ariaLabel: "add-trial",
-      title: "Add New Trial",
+      ariaLabel: "add-protocol",
+      title: "Add New Protocol",
       variant: "secondary" as const,
     },
   ];
