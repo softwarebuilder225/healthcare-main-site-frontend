@@ -891,7 +891,7 @@ export default function EditUserModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+        <div className="flex justify-end gap-3 p-4 border-t">
           <Button
             title="Cancel"
             variant="tertiary"

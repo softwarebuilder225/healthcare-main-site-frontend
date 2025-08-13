@@ -9,10 +9,9 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import { InlineMessage } from "@/components/ui/InlineMessage";
-import { AdminAddUserForm, OrganizationInfo } from "@/types/org";
+import { AdminAddUserForm } from "@/types/org";
 import { UserOrg } from "@/types/auth";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
-import { getFilterValues } from "@/app/api/kitsa-admin/org";
 
 // Email validation function
 const validateEmail = (email: string): boolean => {
@@ -76,9 +75,6 @@ export default function AddUserModal({
     mode: "onChange", // Validate on change for better UX
   });
 
-  const [fetchingOrgs, setFetchingOrgs] = useState(false);
-  const [orgs, setOrgs] = useState<OrganizationInfo[]>([]);
-  const selectedOrg = watch("organization");
   const [roles, setRoles] = useState<{ label: string; value: string }[]>([]);
 
   // Watch all form values for validation
@@ -97,68 +93,25 @@ export default function AddUserModal({
 
   useEffect(() => {
     if (activeOrganization?.org_uq_id === "kitsa") {
-      if (selectedOrg && selectedOrg === "kitsa") {
-        if (["admin", "superadmin"].includes(activeOrganization.role)) {
-          setRoles(
-            USER_ROLE_TYPES.filter((role) => role.value !== "superadmin")
-          );
-        } else {
-          setRoles([]);
-        }
+      if (["admin", "superadmin"].includes(activeOrganization.role)) {
+        setRoles(
+          USER_ROLE_TYPES.filter((role) => role.value !== "superadmin")
+        );
       } else {
-        if (["admin", "superadmin"].includes(activeOrganization.role)) {
-          setRoles(USER_ROLE_TYPES);
-        } else {
-          setRoles([]);
-        }
+        setRoles([]);
       }
     } else {
-      if (selectedOrg && selectedOrg === activeOrganization.org_uq_id) {
-        if (activeOrganization.role === "superadmin") {
-          setRoles(USER_ROLE_TYPES);
-        } else if (activeOrganization.role === "admin") {
-          setRoles(
-            USER_ROLE_TYPES.filter((role) => role.value !== "superadmin")
-          );
-        } else {
-          setRoles([]);
-        }
+      if (activeOrganization.role === "superadmin") {
+        setRoles(USER_ROLE_TYPES);
+      } else if (activeOrganization.role === "admin") {
+        setRoles(
+          USER_ROLE_TYPES.filter((role) => role.value !== "superadmin")
+        );
       } else {
-        // If a different organization is selected, reset roles
         setRoles([]);
       }
     }
-  }, [selectedOrg, activeOrganization]);
-
-  const fetchOrgData = async () => {
-    setFetchingOrgs(true);
-    try {
-      // Ensure all required parameters are valid
-      const apiParams = {
-        kitsa_admin:
-          activeOrganization?.org_uq_id === "kitsa" &&
-          ["admin", "superadmin"].includes(activeOrganization.role)
-            ? true
-            : false,
-        module: "user_management",
-      };
-      if (!activeOrganization?.org_uq_id) {
-        throw new Error("Active organization ID is required");
-      }
-      const response = await getFilterValues(apiParams);
-
-      // Set the organizations data from the correct response path
-      const orgsData: OrganizationInfo[] = response?.organizations || [];
-      setOrgs(orgsData);
-    } catch (err: any) {
-      setMessage(
-        err.message || "Failed to fetch organizations. Please try again."
-      );
-      setMessageType("error");
-    } finally {
-      setFetchingOrgs(false);
-    }
-  };
+  }, [activeOrganization]);
 
   // Clear messages when user interacts with forms
   const clearMessage = () => {
@@ -181,7 +134,6 @@ export default function AddUserModal({
         email: "",
         role: "",
       });
-      fetchOrgData();
       clearMessage();
       clearErrors();
     }
@@ -264,103 +216,64 @@ export default function AddUserModal({
             />
           )}
 
-          {fetchingOrgs ? (
-            <div className="flex justify-center items-center py-12">
-              <div className="text-center">
-                <Spin size="large" />
-                <p className="mt-4 text-gray-600">Loading ...</p>
-              </div>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <MainCard className="p-4" border={true}>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                      Organization <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${
-                        errors.organization
-                          ? "border-red-500"
-                          : "border-gray-300"
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <MainCard className="px-4 py-8" border={true}>
+              <div className="space-y-4">
+                <TextField
+                  label="Email Address"
+                  type="email"
+                  fullWidth
+                  placeholder="Enter user's email address"
+                  required
+                  disabled={loading}
+                  error={!!errors.email}
+                  helperText={errors.email?.message}
+                  {...register("email")}
+                  onChange={(e) => {
+                    handleInputChange();
+                    register("email").onChange(e);
+                  }}
+                />
+
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-gray-700">
+                    Role <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    className={`w-full px-3 py-2 rounded-[10px] border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.role ? "border-red-500" : "border-gray-300"
                       }`}
-                      disabled={loading}
-                      {...register("organization")}
-                      onChange={(e) => {
-                        handleInputChange();
-                        register("organization").onChange(e);
-                      }}
-                    >
-                      {orgs.map((org) => (
-                        <option key={org.id} value={org.org_uq_id}>
-                          {org.name}
-                        </option>
-                      ))}
-                    </select>
-                    {errors.organization && (
-                      <p className="mt-1 text-sm text-red-600">
-                        {errors.organization.message}
-                      </p>
-                    )}
-                  </div>
-                  <TextField
-                    label="Email Address"
-                    type="email"
-                    fullWidth
-                    placeholder="Enter user's email address"
-                    required
                     disabled={loading}
-                    error={!!errors.email}
-                    helperText={errors.email?.message}
-                    {...register("email")}
+                    {...register("role")}
                     onChange={(e) => {
                       handleInputChange();
-                      register("email").onChange(e);
+                      register("role").onChange(e);
                     }}
-                  />
-
-                  <div className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                      Role <span className="text-red-500">*</span>
-                    </label>
-                    <select
-                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${
-                        errors.role ? "border-red-500" : "border-gray-300"
-                      }`}
-                      disabled={loading}
-                      {...register("role")}
-                      onChange={(e) => {
-                        handleInputChange();
-                        register("role").onChange(e);
-                      }}
-                    >
-                      <option value="">Select a role</option>
-                      {roles.map((role) => (
-                        <option key={role.value} value={role.value}>
-                          {role.label}
-                        </option>
-                      ))}
-                    </select>
-                    {errors.role && (
-                      <p className="mt-1 text-sm text-red-600">
-                        {errors.role.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded-md">
-                    <strong>Note:</strong> Only superadmin or admin can add a
-                    user to an organization.
-                  </div>
+                  >
+                    <option value="">Select a role</option>
+                    {roles.map((role) => (
+                      <option key={role.value} value={role.value}>
+                        {role.label}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.role && (
+                    <p className="mt-1 text-sm text-red-600">
+                      {errors.role.message}
+                    </p>
+                  )}
                 </div>
-              </MainCard>
-            </form>
-          )}
+
+                <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded-[10px]">
+                  <strong>Note:</strong> Only superadmin or admin can add a
+                  user to an organization.
+                </div>
+              </div>
+            </MainCard>
+          </form>
         </div>
 
         {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+        <div className="flex justify-end gap-3 p-4 border-t z-0">
           <Button
             title="Cancel"
             variant="tertiary"

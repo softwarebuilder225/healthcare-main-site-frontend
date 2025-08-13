@@ -1,4 +1,4 @@
-// Updated UserManagementPage.tsx - Complete with inline message handling and edit permissions
+// Updated UserManagementPage.tsx - Fixed to work with the new getOrgUsers API
 "use client";
 import React, { useEffect, useState, useRef } from "react";
 import {
@@ -13,6 +13,7 @@ import {
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
+import TextField from "@/components/ui/TextField";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { useAuth } from "@/components/contexts/AuthContext";
 import AddUserModal from "./AddUserModal";
@@ -23,6 +24,7 @@ import {
   AdminAddUserForm,
   AdminUpdateUserForm,
   OrgUserData,
+  GetOrgUsersData
 } from "@/types/org";
 import {
   getOrgUsers,
@@ -83,7 +85,7 @@ export default function UserManagementPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -114,48 +116,26 @@ export default function UserManagementPage() {
 
   const [data, setData] = useState<OrgUserData[]>([]);
 
-  // Helper function to determine if editing should be disabled for a user
-  const isEditingDisabled = (row: OrgUserData) => {
+  // Helper function to determine if editing or deleting should be disabled for a user
+  const isEditDeleteDisabled = (row: OrgUserData) => {
     if (!activeOrganization) return true;
 
     if (activeOrganization.org_uq_id === "kitsa") {
-      if (row.org_uq_id === "kitsa" && row.role === "superadmin") {
+      if (row.role === "superadmin") {
         return true;
       } else {
         return !["admin", "superadmin"].includes(activeOrganization.role);
       }
     } else {
-      // For other organizations, user can only edit within their own organization
+      // For other organizations, user can only edit or delete within their own organization
       // and only if they are admin or superadmin
-      if (row.org_uq_id !== activeOrganization.org_uq_id) return true;
       if (activeOrganization.role === "superadmin") return false;
       if (activeOrganization.role === "admin") {
-        return row.role === "superadmin"; // Admins cannot edit superadmins
+        return row.role === "superadmin"; // Admins cannot edit or delete superadmins
       }
       return (
-        activeOrganization.role !== "admin" &&
-        activeOrganization.role !== "superadmin"
-      ); // Other roles cannot edit
-    }
-  };
-
-  const isRemovingDisabled = (row: OrgUserData) => {
-    if (!activeOrganization?.id) return true;
-    if (row.org_uq_id === "no_org_uq_id") return true;
-
-    if (activeOrganization.org_uq_id === "kitsa") {
-      if (row.org_uq_id === "kitsa" && row.role === "superadmin") {
-        return true;
-      } else {
-        return !["admin", "superadmin"].includes(activeOrganization.role);
-      }
-    } else {
-      // For other organizations, user can only edit within their own organization
-      // and only if they are admin or superadmin
-      return (
-        row.org_uq_id !== activeOrganization.org_uq_id ||
-        !["admin", "superadmin"].includes(activeOrganization.role)
-      );
+        !["admin", "superadmin"].includes(activeOrganization.role) // Other roles cannot edit or delete
+      ); 
     }
   };
 
@@ -420,7 +400,7 @@ export default function UserManagementPage() {
         const isEditing =
           editingRole?.targetUserId === row.user_id &&
           editingRole.org_uq_id === row.org_uq_id;
-        const disabled = isEditingDisabled(row);
+        const disabled = isEditDeleteDisabled(row);
         const availableRoles = getAvailableRoles(row);
 
         if (isEditing) {
@@ -488,21 +468,15 @@ export default function UserManagementPage() {
       },
     },
     {
-      label: "Organization",
-      accessor: "org_name",
-      sortable: true,
-    },
-    {
       label: "Email Verified",
       accessor: "is_email_verified",
       sortable: true,
       renderCell: (row: OrgUserData) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-            row.is_email_verified
-              ? "bg-green-100 text-green-800"
-              : "bg-red-100 text-red-800"
-          }`}
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.is_email_verified
+            ? "bg-green-100 text-green-800"
+            : "bg-red-100 text-red-800"
+            }`}
         >
           {row.is_email_verified ? "Verified" : "Not Verified"}
         </span>
@@ -512,7 +486,7 @@ export default function UserManagementPage() {
       label: "Actions",
       accessor: "action",
       renderCell: (row: OrgUserData) => {
-        const disabled = isEditingDisabled(row);
+        const disabled = isEditDeleteDisabled(row);
 
         return (
           <ActionCell
@@ -525,7 +499,7 @@ export default function UserManagementPage() {
                 ),
                 onClick: () => handleClickEditUserProfile(row.user_id),
                 ariaLabel: "edit-user-profile",
-                disabled: isEditingDisabled(row),
+                disabled: isEditDeleteDisabled(row),
               },
               {
                 icon: (
@@ -536,7 +510,7 @@ export default function UserManagementPage() {
                 onClick: () =>
                   handleDeleteUser(String(row.org_uq_id), String(row.user_id)),
                 ariaLabel: "user-delete",
-                disabled: isRemovingDisabled(row),
+                disabled: isEditDeleteDisabled(row),
               },
             ]}
           />
@@ -585,33 +559,18 @@ export default function UserManagementPage() {
     }
   }, [pagination.page, pagination.pageSize, filters]);
 
-  // Function to flatten organization data into user array
-  const flattenUserData = (organizations: any[]) => {
-    const users: OrgUserData[] = [];
-
-    organizations.forEach((org) => {
-      if (org.users && Array.isArray(org.users)) {
-        org.users.forEach((user: any) => {
-          users.push({
-            user_id: user.user_id,
-            name: user.name,
-            email: user.email,
-            role: user.role,
-            is_email_verified: user.is_email_verified,
-            org_name: org.name,
-            org_id: org.org_id,
-            org_uq_id: org.org_uq_id,
-          });
-        });
-      }
-    });
-
-    return users;
-  };
-
   const fetchUsers = async (isReset: boolean) => {
     setLoading(true);
     try {
+      // Ensure we have required parameters
+      if (!user?.id || !activeOrganization?.id) {
+        setPageMessage({
+          type: "error",
+          text: "Missing user or organization information",
+        });
+        return;
+      }
+
       const getFilterValue = (key: string, defaultValue: any = undefined) => {
         const filter = filters.find((f) => f.key === key);
         if (!filter?.value) return defaultValue;
@@ -625,40 +584,49 @@ export default function UserManagementPage() {
 
       const payload = isReset
         ? {
-            role: undefined,
-            email: undefined,
-            name: undefined,
-          }
+          user_id: user.id,
+          active_org_id: activeOrganization.id,
+          page: pagination.page - 1, // Convert to 0-based indexing
+          limit: pagination.pageSize,
+        }
         : {
-            role: getFilterValue("role"),
-            email: getFilterValue("email"),
-            name: getFilterValue("name"),
-          };
+          user_id: user.id,
+          active_org_id: activeOrganization.id,
+          role: getFilterValue("role"),
+          email: getFilterValue("email"),
+          name: getFilterValue("name"),
+          page: pagination.page - 1, // Convert to 0-based indexing
+          limit: pagination.pageSize,
+        };
 
+      // Remove undefined values to clean up the payload but ensure user_id is always included
       const cleanPayload = Object.fromEntries(
         Object.entries(payload).filter(
-          ([_, value]) => value !== undefined && value !== ""
+          ([key, value]) => (key === 'user_id' || (value !== undefined && value !== ""))
         )
       );
 
-      const responseData = await getOrgUsers({
-        page: pagination.page - 1,
-        limit: pagination.pageSize,
-        ...(activeOrganization?.role !== "admin" &&
-        activeOrganization?.role !== "superadmin"
-          ? { org_uq_id: activeOrganization?.org_uq_id }
-          : {}),
-        ...cleanPayload,
-      });
+      const responseData = await getOrgUsers(cleanPayload as GetOrgUsersData);
 
-      const flattenedUsers = flattenUserData(
-        responseData.data.organizations || []
-      );
-      setData(flattenedUsers);
+      const users = responseData?.data?.users || [];
+
+      // Transform users to match OrgUserData interface
+      const transformedUsers: OrgUserData[] = users.map((user: any) => ({
+        user_id: user.user_id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        is_email_verified: user.is_email_verified,
+        org_name: activeOrganization.name,
+        org_id: activeOrganization.id,
+        org_uq_id: activeOrganization.org_uq_id,
+      }));
+
+      setData(transformedUsers);
 
       setPagination((p) => ({
         ...p,
-        total: responseData.data.pagination.total_items,
+        total: responseData.pagination?.total_items || responseData.pagination?.total_count || 0,
       }));
     } catch (err: any) {
       console.error("Error fetching users:", err);
@@ -697,9 +665,9 @@ export default function UserManagementPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value: f.type === "select" ? "" : "",
-            }
+            ...f,
+            value: f.type === "select" ? "" : "",
+          }
           : f
       )
     );
@@ -713,33 +681,112 @@ export default function UserManagementPage() {
       ariaLabel: "add-user",
       title: "Add User",
       variant: "primary" as const,
-      disabled: !["admin", "superadmin"].includes(activeOrganization.role),
+      disabled: !["admin", "superadmin"].includes(activeOrganization?.role || ""),
     },
   ];
 
   return (
     <div className="flex-1 min-h-0">
+      {/* Page-level message banner */}
+      {pageMessage && (
+        <InlineMessage
+          type={pageMessage.type}
+          message={pageMessage.text}
+          onClose={() => setPageMessage(null)}
+        />
+      )}
+
+      <MainCard
+        className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px] mb-4"
+        border={true}
+      >
+        <div className="mb-4 sm:mb-6 flex-shrink-0">
+          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
+            Organization Management
+          </h2>
+          <p className="text-xs sm:text-sm text-gray-600 mt-1">
+            Browse and manage active organization.
+          </p>
+        </div>
+
+        {/* Active Organization Information */}
+
+        {activeOrganization && (
+          <div className="flex-1 min-h-0 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <TextField
+                label="Organization Name"
+                fullWidth
+                disabled={true}
+                value={activeOrganization.name || 'N/A'}
+              />
+
+              <TextField
+                label="Organization Type"
+                fullWidth
+                disabled={true}
+                value={activeOrganization.org_type ?
+                  activeOrganization.org_type.charAt(0).toUpperCase() + activeOrganization.org_type.slice(1) :
+                  'N/A'
+                }
+              />
+
+              <TextField
+                label="Your Role"
+                fullWidth
+                disabled={true}
+                value={activeOrganization.role ?
+                  activeOrganization.role.charAt(0).toUpperCase() + activeOrganization.role.slice(1) :
+                  'N/A'
+                }
+              />
+
+              <TextField
+                label="Organization ID"
+                fullWidth
+                disabled={true}
+                value={activeOrganization.id ? activeOrganization.id.toString() : 'N/A'}
+              />
+
+              {activeOrganization.description && (
+                <div className="col-span-2">
+                  <TextField
+                    label="Description"
+                    fullWidth
+                    disabled={true}
+                    value={activeOrganization.description}
+                  />
+                </div>
+              )}
+
+              {activeOrganization.website && (
+                <div className="col-span-2">
+                  <TextField
+                    label="Website"
+                    fullWidth
+                    disabled={true}
+                    value={activeOrganization.website}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+      </MainCard>
+
       <MainCard
         className="relative w-full h-full flex flex-col p-4 sm:p-6 lg:p-[20px]"
         border={true}
       >
         <div className="mb-4 sm:mb-6 flex-shrink-0">
           <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
-            User Management
+            Organization Users
           </h2>
           <p className="text-xs sm:text-sm text-gray-600 mt-1">
-            Browse and manage all users across organizations in the system.
+            Browse and manage users in your active organization.
           </p>
         </div>
-
-        {/* Page-level message banner */}
-        {pageMessage && (
-          <InlineMessage
-            type={pageMessage.type}
-            message={pageMessage.text}
-            onClose={() => setPageMessage(null)}
-          />
-        )}
 
         <div className="flex-1 min-h-0">
           <Table
