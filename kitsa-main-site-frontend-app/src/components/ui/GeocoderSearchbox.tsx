@@ -531,20 +531,21 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
         />
 
         {/* Icons */}
-        <div className="absolute inset-y-0 right-0 flex items-center pr-2 z-10">
+        <div className="absolute inset-y-0 right-0 flex items-center pr-2 z-10 top-[1px]">
           {isLoading && (
             <div className="animate-spin rounded-full h-4 w-4 border-2 border-[#4B679F] border-t-transparent mr-2" />
           )}
-          {query && !isLoading && (
+          {query && !isLoading ? (
             <button
               onClick={clearSearch}
-              className="mr-2 p-1 hover:bg-white hover:bg-opacity-20 rounded-full transition-colors"
+              className="p-1 hover:bg-white hover:bg-opacity-20 rounded-full transition-colors"
               type="button"
             >
               <X size={14} color="#4B679F" />
             </button>
+          ) : (
+            <Search size={20} color="#4B679F" />
           )}
-          <Search size={20} color="#4B679F" className="mr-4" />
         </div>
       </div>
 

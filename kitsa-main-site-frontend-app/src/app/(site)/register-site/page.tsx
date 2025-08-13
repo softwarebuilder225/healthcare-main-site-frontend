@@ -347,7 +347,11 @@ const RegisterSite = () => {
 
   const onFormError = (errors: any) => {
     console.log("Form validation errors:", errors);
-    setMessage("Please correct the errors below and try again.");
+    const errorMessages = Object.values(errors)
+      .map((error: any) => error.message)
+      .filter(Boolean)
+      .join(", ");
+    setMessage(errorMessages);
     setMessageType("error");
   };
 
@@ -475,8 +479,8 @@ const RegisterSite = () => {
                           style={{
                             height: 40,
                             borderRadius: 32,
-                            paddingRight: 12,
-                            paddingLeft: 24,
+                            paddingRight: 28,
+                            paddingLeft: 12,
                             gap: 12,
                             fontSize: 14,
                             position: "relative",
@@ -528,7 +532,7 @@ const RegisterSite = () => {
                                       <span className="text-sm font-medium text-green-800 dark:text-white">
                                         Address:
                                       </span>
-                                      <span className="text-xs text-green-700 dark:text-white">
+                                      <span className="text-sm text-green-700 dark:text-white">
                                         {[
                                           watch("site_address"),
                                           watch("site_city"),

@@ -326,7 +326,7 @@ const ClaimSite = () => {
                         <span className="text-sm font-medium text-green-800 dark:text-white">
                           Site Name:
                         </span>
-                        <span className="text-xs text-green-700 dark:text-white">
+                        <span className="text-sm text-green-700 dark:text-white">
                           {siteDetails?.locations?.[0]?.name || "N/A"}
                         </span>
                       </div>
@@ -335,7 +335,7 @@ const ClaimSite = () => {
                         <span className="text-sm font-medium text-green-800 dark:text-white">
                           Address:
                         </span>
-                        <span className="text-xs text-green-700 dark:text-white">
+                        <span className="text-sm text-green-700 dark:text-white">
                           {siteDetails?.locations?.[0]?.address ||
                             "" +
                               " " +
@@ -361,7 +361,7 @@ const ClaimSite = () => {
                           href={`${window.location.origin}/s/${profileId}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs text-green-700 dark:text-white underline"
+                          className="text-sm text-green-700 dark:text-white underline"
                         >
                           {`${window.location.origin}/s/${profileId}`}
                         </a>
