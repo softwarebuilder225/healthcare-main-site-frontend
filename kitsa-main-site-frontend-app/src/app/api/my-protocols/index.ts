@@ -25,7 +25,7 @@ const myProtocolsAddSchema = Yup.object().shape({
 
 // Schema definition
 const myProtocolsEditSchema = Yup.object().shape({
-  protocol_uq_id: Yup.string().required(),
+  protocol_id: Yup.number().required(),
   trial_id: Yup.string().optional(),
   protocol_version_name: Yup.string().optional(),
   status: Yup.string().optional(),

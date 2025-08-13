@@ -32,6 +32,19 @@ export interface StudyDesignSimple {
   allocation: string;
 }
 
+export interface NewProtocolMemberFormData {
+  user_id: number;
+  role: string;
+  can_edit: boolean;
+  can_manage_team: boolean;
+}
+
+export interface UpdateProtocolMemberFormData {
+  role: string;
+  can_edit: boolean;
+  can_manage_team: boolean;
+}
+
 export interface ProtocolDetails {
   background_scientific: string;
   conditions: string[];
