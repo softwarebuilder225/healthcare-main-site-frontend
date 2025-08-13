@@ -323,19 +323,19 @@ const ClaimSite = () => {
 
                     <div className="bg-green-50 p-3 rounded space-y-4 mb-6">
                       <div className="flex flex-col gap-1">
-                        <span className="text-sm font-medium text-green-800 dark:text-white">
+                        <span className="text-sm text-green-800 dark:text-white">
                           Site Name:
                         </span>
-                        <span className="text-sm text-green-700 dark:text-white">
+                        <span className="text-base font-medium text-green-700 dark:text-white">
                           {siteDetails?.locations?.[0]?.name || "N/A"}
                         </span>
                       </div>
 
                       <div className="flex flex-col gap-1">
-                        <span className="text-sm font-medium text-green-800 dark:text-white">
+                        <span className="text-sm text-green-800 dark:text-white">
                           Address:
                         </span>
-                        <span className="text-sm text-green-700 dark:text-white">
+                        <span className="text-base font-medium text-green-700 dark:text-white">
                           {siteDetails?.locations?.[0]?.address ||
                             "" +
                               " " +
@@ -354,14 +354,14 @@ const ClaimSite = () => {
                       </div>
 
                       <div className="flex flex-col gap-1">
-                        <span className="text-sm font-medium text-green-800 dark:text-white">
+                        <span className="text-sm text-green-800 dark:text-white">
                           Kitsa Profile URL:
                         </span>
                         <a
                           href={`${window.location.origin}/s/${profileId}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-sm text-green-700 dark:text-white underline"
+                          className="text-base font-medium text-green-700 dark:text-white underline"
                         >
                           {`${window.location.origin}/s/${profileId}`}
                         </a>
