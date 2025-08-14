@@ -113,7 +113,7 @@ export default function SectionDetailsPage() {
         setMembers(
           users.map((user) => ({
             label: `${user.name}(${user.role})`,
-            value: user.member_id.toString(),
+            value: user.user_id.toString(),
           }))
         );
       })
