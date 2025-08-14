@@ -6,12 +6,11 @@ import * as Yup from "yup";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
-import { AutocompleteOption } from "@/types/pipelines";
 import {
   UpdateProtocolMemberFormData,
   ProtocolTeamMember,
 } from "@/types/protocol-agent";
-import Autocomplete from "@/components/ui/Autocomplete";
+import TextField from "@/components/ui/TextField";
 
 // Validation schema
 const protocolMemberSchema = Yup.object({
@@ -21,13 +20,6 @@ const protocolMemberSchema = Yup.object({
 });
 
 type ProtocolMemberFormValues = Yup.InferType<typeof protocolMemberSchema>;
-
-// Role options
-const roleOptions: AutocompleteOption[] = [
-  { label: "Viewer", value: "viewer" },
-  { label: "Editor", value: "editor" },
-  { label: "Admin", value: "admin" },
-];
 
 // Add Protocol Member Modal Component
 export default function EditProtocolMemberModal({
@@ -42,9 +34,6 @@ export default function EditProtocolMemberModal({
   onSave: (data: UpdateProtocolMemberFormData) => Promise<void>;
 }) {
   const [loading, setLoading] = useState(false);
-  const [selectedRole, setSelectedRole] = useState<
-    AutocompleteOption | undefined
-  >(roleOptions.find((role) => role.value === protocolMember.role));
 
   // Message state
   const [message, setMessage] = useState<string>("");
@@ -95,16 +84,13 @@ export default function EditProtocolMemberModal({
   }, [isOpen, protocolMember, reset, clearErrors]);
 
   const onSubmit = async (data: ProtocolMemberFormValues) => {
-    if (!selectedRole) {
-      return;
-    }
     setLoading(true);
     clearMessage(); // Clear any existing messages
 
     try {
       // Convert form data to the expected format
       const formData: UpdateProtocolMemberFormData = {
-        role: selectedRole.value,
+        role: data.role,
         can_edit: data.can_edit,
         can_manage_team: data.can_manage_team,
       };
@@ -232,16 +218,21 @@ export default function EditProtocolMemberModal({
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Role <span className="text-red-500">*</span>
                   </label>
-                  <Autocomplete
-                    options={roleOptions}
-                    onChange={setSelectedRole}
-                    value={selectedRole}
+                  <Controller
+                    name="role"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        id="role"
+                        type="text"
+                        value={field.value}
+                        required
+                        error={!!errors.role}
+                        {...register("role")}
+                      />
+                    )}
+                    disabled={loading}
                   />
-                  {errors.role && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.role.message}
-                    </p>
-                  )}
                 </div>
 
                 {/* Permissions */}

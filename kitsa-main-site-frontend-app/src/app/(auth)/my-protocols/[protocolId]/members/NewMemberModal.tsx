@@ -6,6 +6,7 @@ import * as Yup from "yup";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
+import TextField from "@/components/ui/TextField";
 import { ActiveOrgUser } from "@/types/user";
 import { AutocompleteOption } from "@/types/pipelines";
 import { NewProtocolMemberFormData } from "@/types/protocol-agent";
@@ -21,13 +22,6 @@ const protocolMemberSchema = Yup.object({
 
 type ProtocolMemberFormValues = Yup.InferType<typeof protocolMemberSchema>;
 
-// Role options
-const roleOptions: AutocompleteOption[] = [
-  { label: "Viewer", value: "viewer" },
-  { label: "Editor", value: "editor" },
-  { label: "Admin", value: "admin" },
-];
-
 // Add Protocol Member Modal Component
 export default function NewProtocolMemberModal({
   isOpen,
@@ -42,9 +36,6 @@ export default function NewProtocolMemberModal({
 }) {
   const [loading, setLoading] = useState(false);
   const [selectedUser, setSelectedUser] = useState<AutocompleteOption | null>(
-    null
-  );
-  const [selectedRole, setSelectedRole] = useState<AutocompleteOption | null>(
     null
   );
 
@@ -99,7 +90,7 @@ export default function NewProtocolMemberModal({
   }, [isOpen, orgUsers, reset, clearErrors]);
 
   const onSubmit = async (data: ProtocolMemberFormValues) => {
-    if (!selectedUser || !selectedRole) {
+    if (!selectedUser) {
       return;
     }
     setLoading(true);
@@ -109,7 +100,7 @@ export default function NewProtocolMemberModal({
       // Convert form data to the expected format
       const formData: NewProtocolMemberFormData = {
         user_id: parseInt(selectedUser.value),
-        role: selectedRole.value,
+        role: data.role,
         can_edit: data.can_edit,
         can_manage_team: data.can_manage_team,
       };
@@ -262,16 +253,21 @@ export default function NewProtocolMemberModal({
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Role <span className="text-red-500">*</span>
                   </label>
-                  <Autocomplete
-                    options={roleOptions}
-                    onChange={setSelectedRole}
-                    value={selectedRole}
+                  <Controller
+                    name="role"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        id="role"
+                        type="text"
+                        value={field.value}
+                        required
+                        error={!!errors.role}
+                        {...register("role")}
+                      />
+                    )}
+                    disabled={loading}
                   />
-                  {errors.role && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.role.message}
-                    </p>
-                  )}
                 </div>
 
                 {/* Permissions */}
@@ -353,7 +349,7 @@ export default function NewProtocolMemberModal({
             variant="secondary"
             size="large"
             onClick={handleSubmit(onSubmit, onFormError)}
-            disabled={loading || !selectedUser || !selectedRole}
+            disabled={loading || !selectedUser}
           />
         </div>
       </div>
