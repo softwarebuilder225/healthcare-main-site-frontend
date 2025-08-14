@@ -16,6 +16,9 @@ import Autocomplete from "@/components/ui/Autocomplete";
 const protocolSchema = Yup.object({
   org_id: Yup.number().required("org_id is required").min(1),
   admin_user_id: Yup.number().required("User selection is required").min(1),
+  role: Yup.string().required().default("admin"),
+  can_edit: Yup.bool().default(true).required(),
+  can_manage_team: Yup.bool().required().default(true),
   trial_id: Yup.string().required(),
   protocol_version_name: Yup.string().required(),
   workflow_definition_id: Yup.number().required().min(1),
@@ -70,6 +73,9 @@ export default function NewProtocolModal({
     resolver: yupResolver(protocolSchema),
     defaultValues: {
       admin_user_id: 0,
+      role: "admin",
+      can_edit: true,
+      can_manage_team: true,
       org_id: 0,
       trial_id: "",
       protocol_version_name: "",
@@ -93,6 +99,9 @@ export default function NewProtocolModal({
       setSelectedOrg(null);
       reset({
         admin_user_id: 0,
+        role: "admin",
+        can_edit: true,
+        can_manage_team: true,
         org_id: 0,
         trial_id: "",
         protocol_version_name: "",
@@ -146,6 +155,9 @@ export default function NewProtocolModal({
       // Convert form data to the expected format
       const formData: ProtocolFormData = {
         admin_user_id: data.admin_user_id,
+        role: data.role,
+        can_edit: data.can_edit,
+        can_manage_team: data.can_manage_team,
         org_id: data.org_id,
         workflow_definition_id: data.workflow_definition_id,
         trial_id: data.trial_id,
@@ -158,6 +170,9 @@ export default function NewProtocolModal({
       // Clear form and close modal
       reset({
         admin_user_id: 0,
+        role: "admin",
+        can_edit: true,
+        can_manage_team: true,
         org_id: 0,
         trial_id: "",
         protocol_version_name: "",
@@ -200,6 +215,9 @@ export default function NewProtocolModal({
     // Reset form when closing
     reset({
       admin_user_id: 0,
+      role: "admin",
+      can_edit: true,
+      can_manage_team: true,
       org_id: 0,
       trial_id: "",
       protocol_version_name: "",
@@ -322,6 +340,89 @@ export default function NewProtocolModal({
                       {errors.admin_user_id.message}
                     </p>
                   )}
+                </div>
+
+                {/* Role Selection */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Role <span className="text-red-500">*</span>
+                  </label>
+                  <Controller
+                    name="role"
+                    control={control}
+                    render={({ field }) => (
+                      <TextField
+                        id="role"
+                        type="text"
+                        value={field.value}
+                        required
+                        error={!!errors.role}
+                        {...register("role")}
+                      />
+                    )}
+                    disabled={loading}
+                  />
+                </div>
+
+                {/* Permissions */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-3">
+                    Permissions
+                  </label>
+                  <div className="space-y-3">
+                    {/* Can Edit Checkbox */}
+                    <div className="flex items-center">
+                      <Controller
+                        name="can_edit"
+                        control={control}
+                        render={({ field }) => (
+                          <input
+                            type="checkbox"
+                            id="can_edit"
+                            checked={field.value}
+                            onChange={(e) => {
+                              field.onChange(e.target.checked);
+                              clearMessage();
+                            }}
+                            className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 disabled:opacity-50"
+                          />
+                        )}
+                      />
+                      <label
+                        htmlFor="can_edit"
+                        className="ml-2 text-sm text-gray-700"
+                      >
+                        Can Edit Protocol Content
+                      </label>
+                    </div>
+
+                    {/* Can Manage Team Checkbox */}
+                    <div className="flex items-center">
+                      <Controller
+                        name="can_manage_team"
+                        control={control}
+                        render={({ field }) => (
+                          <input
+                            type="checkbox"
+                            id="can_manage_team"
+                            checked={field.value}
+                            onChange={(e) => {
+                              field.onChange(e.target.checked);
+                              clearMessage();
+                            }}
+                            disabled={loading}
+                            className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 disabled:opacity-50"
+                          />
+                        )}
+                      />
+                      <label
+                        htmlFor="can_manage_team"
+                        className="ml-2 text-sm text-gray-700"
+                      >
+                        Can Manage Team Members
+                      </label>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Others */}

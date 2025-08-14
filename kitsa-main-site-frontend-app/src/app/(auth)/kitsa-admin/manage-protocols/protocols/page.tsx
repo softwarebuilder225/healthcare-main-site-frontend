@@ -2,10 +2,13 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { DeleteOutlined, EditOutlined, TeamOutlined } from "@ant-design/icons";
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PlusOutlined,
+  BarChartOutlined,
+} from "@ant-design/icons";
 
-import MainCard from "@/components/ui/MainCard";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
@@ -23,6 +26,7 @@ import {
 } from "@/app/api/kitsa-admin/manage/protocols";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
 import { getOrgUsers } from "@/app/api/kitsa-admin/org";
+import { createProtocolMember } from "@/app/api/my-protocols";
 import { AdminOrganization } from "@/types/user";
 import NewProtocolModal from "./NewProtocolModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -440,52 +444,70 @@ export default function MyProtocolsPage() {
 
   const createProtocolHandler = async (data: ProtocolFormData) => {
     setSaving(true);
-    adminCreateProtocol(data)
-      .then((response) => {
-        setLoading(true);
-        fetchProtocols(false).finally(() => {
-          setLoading(false);
-        });
-        setShowNewModal(false);
-        showSuccessToast("Successfully created.");
-      })
-      .catch((err) => {
-        showErrorToast("Failed to create new protocol.");
-      })
-      .finally(() => {
-        setSaving(false);
+    try {
+      const { id: protocolId } = await adminCreateProtocol(data);
+      showSuccessToast(
+        "Created protocol and adding the admin to the protocol..."
+      );
+      console.log(protocolId);
+
+      const memberResponse = await createProtocolMember({
+        protocol_id: protocolId,
+        team_members: [
+          {
+            user_id: data.admin_user_id,
+            role: data.role,
+            can_edit: data.can_edit,
+            can_manage_team: data.can_manage_team,
+          },
+        ],
       });
+
+      showSuccessToast(`Added the member(${data.admin_user_id}) successfully.`);
+
+      setSaving(false);
+      setShowNewModal(false);
+      setLoading(true);
+      await fetchProtocols(false);
+      setLoading(false);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to create new protocol");
+      setSaving(false);
+      setShowNewModal(false);
+      return;
+    }
   };
 
   const buttons = [
     {
+      icon: <BarChartOutlined />,
       onClick: handleClickKnowledgeBase,
       ariaLabel: "knowledge-base",
       title: "Knowledge Base",
       variant: "primary" as const,
     },
     {
+      icon: <PlusOutlined />,
       onClick: () => {
         setShowNewModal(true);
       },
       ariaLabel: "add-protocol",
       title: "Add New Protocol",
-      variant: "secondary" as const,
+      variant: "primary" as const,
     },
   ];
 
-  const breadcrumbLinks = [
-    { title: "My Protocols", to: "/my-protocols" },
-    { title: "Dashboard" },
-  ];
-
   return (
-    <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
-      <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto"
-        border={true}
-      >
-        <Breadcrumbs links={breadcrumbLinks} />
+    <div className="flex-1 min-h-0">
+      <div className="mb-4 sm:mb-6 flex-shrink-0">
+        <h2 className="text-lg font-medium text-gray-800">
+          Protocol Management
+        </h2>
+        <p className="text-sm text-gray-600 mt-1">
+          Browse and manage all protocols in the system.
+        </p>
+      </div>
+      <div className="flex-1 min-h-0">
         <Table
           id={"my-protocols-table"}
           columns={columns}
@@ -501,7 +523,7 @@ export default function MyProtocolsPage() {
           onResetFilters={handleResetFilters}
           onRemoveFilter={handleRemoveFilter}
         />
-      </MainCard>
+      </div>
       <NewProtocolModal
         isOpen={showNewModal}
         onClose={() => setShowNewModal(false)}
@@ -516,6 +538,7 @@ export default function MyProtocolsPage() {
         <ConfirmModal
           isOpen={showDelteModal}
           onClose={() => setShowDeleteModal(false)}
+          loading={deletingRows.has(selectedProtocol.protocol_uq_id)}
           title="Confirmation!"
           description={`Are you sure to delete the protocol - ${selectedProtocol.trial_id}(${selectedProtocol.protocol_version_name})?`}
           onConfirm={() => handleDeleteProtocol(selectedProtocol.id)}
