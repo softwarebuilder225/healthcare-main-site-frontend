@@ -21,7 +21,7 @@ const protocolMemberSchema = Yup.object({
 
 type ProtocolMemberFormValues = Yup.InferType<typeof protocolMemberSchema>;
 
-// Add Protocol Member Modal Component
+// Edit Protocol Member Modal Component
 export default function EditProtocolMemberModal({
   isOpen,
   onClose,
@@ -70,7 +70,6 @@ export default function EditProtocolMemberModal({
   // Populate form when modal opens
   useEffect(() => {
     if (isOpen) {
-      // Reset form for add mode
       reset({
         role: protocolMember.role,
         can_edit: protocolMember.can_edit,
@@ -107,9 +106,9 @@ export default function EditProtocolMemberModal({
       clearErrors();
       onClose();
     } catch (error) {
-      console.error("Error adding new member:", error);
+      console.error("Error updating member:", error);
 
-      let errorMessage = "Failed to add new member. Please try again.";
+      let errorMessage = "Failed to update member. Please try again.";
 
       if (error instanceof Error) {
         if (error.message.toLowerCase().includes("network")) {
@@ -180,15 +179,15 @@ export default function EditProtocolMemberModal({
 
   if (!isOpen) return null;
 
-  const submitButtonText = "Add Protocol Member";
-  const loadingText = "Adding Member...";
+  const submitButtonText = "Update";
+  const loadingText = "Updating...";
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg max-w-2xl w-full overflow-hidden">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Add New Protocol Member</h2>
+          <h2 className="text-xl font-semibold">Edit Protocol Member</h2>
           <button
             onClick={handleClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"

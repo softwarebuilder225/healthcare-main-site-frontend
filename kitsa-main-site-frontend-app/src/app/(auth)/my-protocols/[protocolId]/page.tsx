@@ -11,11 +11,7 @@ import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import FileUploader from "@/components/ui/FileUploader";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-import {
-  myProtocolsAdd,
-  myProtocolsDetail,
-  myProtocolsEdit,
-} from "@/app/api/my-protocols";
+import { myProtocolsDetail, myProtocolsEdit } from "@/app/api/my-protocols";
 
 interface SponsorTrial {
   trial_id: string;
@@ -116,8 +112,7 @@ export default function ProtocolFeasibilityTrialPage() {
       };
 
       if (isAddMode) {
-        await myProtocolsAdd(payload);
-        showSuccessToast("Successfully saved");
+        showErrorToast("Can't create protocol.");
       } else {
         await myProtocolsEdit(payload);
         showSuccessToast("Successfully updated");

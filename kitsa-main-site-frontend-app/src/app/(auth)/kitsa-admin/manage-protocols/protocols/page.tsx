@@ -13,20 +13,40 @@ import ActionCell from "@/components/ui/table/cell/ActionCell";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { Protocol } from "@/types/protocol-agent";
+import { Protocol, ProtocolFormData } from "@/types/protocol-agent";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
+import { myProtocolsUpdate } from "@/app/api/my-protocols";
 import {
-  myProtocolsDashboard,
-  myProtocolsDelete,
-  myProtocolsUpdate,
-} from "@/app/api/my-protocols";
+  adminFilterProtocols,
+  adminCreateProtocol,
+  adminDeleteProtocol,
+} from "@/app/api/kitsa-admin/manage/protocols";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
+import { getOrgUsers } from "@/app/api/kitsa-admin/org";
+import { AdminOrganization } from "@/types/user";
+import NewProtocolModal from "./NewProtocolModal";
+import ConfirmModal from "@/components/ui/ConfirmModal";
 
 export default function MyProtocolsPage() {
   const router = useRouter();
-  const FILTERS_STORAGE_KEY = "my-protocols-table-filters";
+  const FILTERS_STORAGE_KEY = "manage-protocols-table-filters";
 
   const defaultFilters: FilterField[] = [
+    {
+      key: "org_id",
+      label: "Organization",
+      chipLabel: "org",
+      type: "select" as const,
+      value: "",
+      options: [],
+    },
+    {
+      key: "trial_id",
+      label: "Trial",
+      chipLabel: "trial",
+      type: "text" as const,
+      value: "",
+    },
     {
       key: "status",
       label: "Status",
@@ -47,6 +67,24 @@ export default function MyProtocolsPage() {
 
   const [availableTags, setAvailableTags] = useState<any[]>([]);
   const [statusOptions, setStatusOptions] = useState<any[]>([]);
+  const [organizations, setOrganizations] = useState<AdminOrganization[]>([]);
+  const [showNewModal, setShowNewModal] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: 25,
+    total: 0,
+    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
+    onPageSizeChange: (pageSize: number) =>
+      setPagination((p) => ({ ...p, pageSize })),
+  });
+  const [search, setSearch] = useState("");
+  const [selectedProtocol, setSelectedProtocol] = useState<Protocol | null>(
+    null
+  );
+  const [showDelteModal, setShowDeleteModal] = useState(false);
 
   const [filters, setFilters] = useState<FilterField[]>(() => {
     if (typeof window !== "undefined") {
@@ -64,21 +102,25 @@ export default function MyProtocolsPage() {
     router.push(`/my-protocols/${protocolId}`);
   };
 
-  const handleDeleteTrial = async (protocol_uq_id: string) => {
-    const payload = { protocol_uq_id };
+  const handleDeleteProtocol = async (protocolId: number) => {
+    if (!selectedProtocol) return;
+
     try {
-      setDeletingRows((prev) => new Set(prev).add(protocol_uq_id));
-      const responseData = await myProtocolsDelete(payload);
-      setData((prevData) =>
-        prevData.filter((item: any) => item.protocol_uq_id !== protocol_uq_id)
+      setDeletingRows((prev) =>
+        new Set(prev).add(selectedProtocol.protocol_uq_id)
       );
-      showSuccessToast(responseData?.message);
+      const responseData = await adminDeleteProtocol(protocolId);
+      setData((prevData) =>
+        prevData.filter((item: Protocol) => item.id !== protocolId)
+      );
+      showSuccessToast(responseData?.message || "Deleted successfully");
+      setShowDeleteModal(false);
     } catch (err: any) {
       showErrorToast(err.message);
     } finally {
       setDeletingRows((prev) => {
         const newSet = new Set(prev);
-        newSet.delete(protocol_uq_id);
+        newSet.delete(selectedProtocol.protocol_uq_id);
         return newSet;
       });
     }
@@ -87,6 +129,15 @@ export default function MyProtocolsPage() {
   const [data, setData] = useState<Protocol[]>([]);
   const [deletingRows, setDeletingRows] = useState<Set<string>>(new Set());
   const columns = [
+    {
+      label: "ORG",
+      accessor: "org_id",
+      renderCell: (row: Protocol) => {
+        const org = organizations.find((item) => item.org_id === row.org_id);
+
+        return !!org ? org.name : row.org_id;
+      },
+    },
     {
       label: "Trial ID",
       accessor: "trial_id",
@@ -103,8 +154,9 @@ export default function MyProtocolsPage() {
     },
     {
       label: "Trial Title",
-      accessor: "brief_title",
+      accessor: "trial_info",
       sortable: true,
+      renderCell: (row: Protocol) => row.trial_info?.trial_title,
     },
     {
       label: "Status",
@@ -147,31 +199,27 @@ export default function MyProtocolsPage() {
     {
       label: "Action",
       accessor: "action",
-      renderCell: (row: any) => {
+      renderCell: (row: Protocol) => {
         const isDeleting = deletingRows.has(row.protocol_uq_id);
         return (
           <ActionCell
             buttons={[
-              {
-                icon: <EditOutlined className="text-[#1890ff]" />,
-                onClick: () => handleEditProtocol(row.id),
-                ariaLabel: "protocol-edit",
-                disabled: isDeleting,
-              },
-              {
-                icon: <TeamOutlined className="text-[#1890ff]" />,
-                onClick: () => {
-                  router.push(`/my-protocols/${row.id}/members`);
-                },
-                ariaLabel: "protocol-members",
-              },
+              // {
+              //   icon: <EditOutlined className="text-[#1890ff]" />,
+              //   onClick: () => handleEditProtocol(row.id),
+              //   ariaLabel: "protocol-edit",
+              //   disabled: isDeleting,
+              // },
               {
                 icon: isDeleting ? (
                   <Spin size="small" />
                 ) : (
                   <DeleteOutlined className="text-[#EF4444]" />
                 ),
-                onClick: () => handleDeleteTrial(row.protocol_uq_id),
+                onClick: () => {
+                  setSelectedProtocol(row);
+                  setShowDeleteModal(true);
+                },
                 ariaLabel: "protocol-delete",
                 disabled: isDeleting,
               },
@@ -181,25 +229,17 @@ export default function MyProtocolsPage() {
       },
     },
   ];
-  const [loading, setLoading] = useState(false);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
-  const [pagination, setPagination] = useState({
-    page: 1,
-    pageSize: 25,
-    total: 0,
-    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
-    onPageSizeChange: (pageSize: number) =>
-      setPagination((p) => ({ ...p, pageSize })),
-  });
-  const [search, setSearch] = useState("");
 
   // Initialize data
   useEffect(() => {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchFilterValues(), fetchMyTrialsDashboard(false)]);
-        // await Promise.all([fetchMyTrialsDashboard(false)]);
+        await Promise.all([
+          fetchFilterValues(),
+          fetchProtocols(false),
+          fetchOrganizations(),
+        ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -217,12 +257,31 @@ export default function MyProtocolsPage() {
 
     const fetchData = async () => {
       setLoading(true);
-      await fetchMyTrialsDashboard(false);
+      await fetchProtocols(false);
       setLoading(false);
     };
 
     fetchData();
   }, [pagination.page, pagination.pageSize]);
+
+  useEffect(() => {
+    setFilters((prev) =>
+      prev.map((f) => {
+        switch (f.key) {
+          case "org_id":
+            return {
+              ...f,
+              options: organizations.map((org) => ({
+                label: org.name,
+                value: org.org_id,
+              })),
+            };
+          default:
+            return f;
+        }
+      })
+    );
+  }, [organizations]);
 
   const fetchFilterValues = async () => {
     try {
@@ -255,14 +314,40 @@ export default function MyProtocolsPage() {
     }
   };
 
-  const fetchMyTrialsDashboard = async (isReset: boolean) => {
+  const fetchOrganizations = async () => {
+    return getOrgUsers({
+      page: 0,
+      limit: 100,
+      kitsa_admin: true,
+    })
+      .then(({ data }) => {
+        const { organizations = [] } = data;
+        setOrganizations(organizations);
+      })
+      .catch((err) => {
+        console.error(err);
+        showErrorToast(err?.message || "Failed to fetch organizations");
+      });
+  };
+
+  const fetchProtocols = async (isReset: boolean) => {
     try {
       const payload = isReset
         ? {
+            org_id: null,
+            trial_id: "",
             status: [],
             tags: [],
           }
         : {
+            org_id:
+              filters
+                .filter((f) => f.key === "org_id")
+                .map((f) => f.value)[0] || null,
+            trial_id:
+              filters
+                .filter((f) => f.key === "trial_id")
+                .map((f) => f.value)[0] || "",
             status:
               filters
                 .filter((f) => f.key === "status")
@@ -275,7 +360,7 @@ export default function MyProtocolsPage() {
                 ?.map((v: any) => v.value) || [],
           };
 
-      const responseData = await myProtocolsDashboard({
+      const responseData = await adminFilterProtocols({
         page: pagination.page - 1,
         limit: pagination.pageSize,
         ...payload,
@@ -293,7 +378,6 @@ export default function MyProtocolsPage() {
   };
 
   const handleFilterChange = (newFilters: FilterField[]) => {
-    console.log("newFilters", newFilters);
     setFilters(newFilters);
     if (typeof window !== "undefined") {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
@@ -302,7 +386,7 @@ export default function MyProtocolsPage() {
 
   const handleApplyFilters = async () => {
     setLoading(true);
-    await fetchMyTrialsDashboard(false);
+    await fetchProtocols(false);
     setLoading(false);
   };
 
@@ -310,15 +394,25 @@ export default function MyProtocolsPage() {
     setFilters(
       defaultFilters.map((f) => ({
         ...f,
-        value: [],
-        options: f.key === "status" ? statusOptions : availableTags,
+        value: f.key === "status" || f.key === "tags" ? [] : null,
+        options:
+          f.key === "status"
+            ? statusOptions
+            : f.key === "tags"
+            ? availableTags
+            : f.key === "org_id"
+            ? organizations.map((org) => ({
+                label: org.name,
+                value: org.org_id,
+              }))
+            : [],
       }))
     );
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
     setLoading(true);
-    await fetchMyTrialsDashboard(true);
+    await fetchProtocols(true);
     setLoading(false);
   };
 
@@ -340,12 +434,27 @@ export default function MyProtocolsPage() {
     );
   };
 
-  const handleClickAddTrial = () => {
-    router.push("/my-protocols//add");
-  };
-
   const handleClickKnowledgeBase = () => {
     router.push("/protocol-repository/dashboard");
+  };
+
+  const createProtocolHandler = async (data: ProtocolFormData) => {
+    setSaving(true);
+    adminCreateProtocol(data)
+      .then((response) => {
+        setLoading(true);
+        fetchProtocols(false).finally(() => {
+          setLoading(false);
+        });
+        setShowNewModal(false);
+        showSuccessToast("Successfully created.");
+      })
+      .catch((err) => {
+        showErrorToast("Failed to create new protocol.");
+      })
+      .finally(() => {
+        setSaving(false);
+      });
   };
 
   const buttons = [
@@ -356,7 +465,9 @@ export default function MyProtocolsPage() {
       variant: "primary" as const,
     },
     {
-      onClick: handleClickAddTrial,
+      onClick: () => {
+        setShowNewModal(true);
+      },
       ariaLabel: "add-protocol",
       title: "Add New Protocol",
       variant: "secondary" as const,
@@ -391,6 +502,25 @@ export default function MyProtocolsPage() {
           onRemoveFilter={handleRemoveFilter}
         />
       </MainCard>
+      <NewProtocolModal
+        isOpen={showNewModal}
+        onClose={() => setShowNewModal(false)}
+        organizations={organizations}
+        workflow_definitions={[
+          { label: "Fake workflow definition", value: "1" },
+        ]}
+        loading={saving}
+        onSave={createProtocolHandler}
+      />
+      {selectedProtocol && (
+        <ConfirmModal
+          isOpen={showDelteModal}
+          onClose={() => setShowDeleteModal(false)}
+          title="Confirmation!"
+          description={`Are you sure to delete the protocol - ${selectedProtocol.trial_id}(${selectedProtocol.protocol_version_name})?`}
+          onConfirm={() => handleDeleteProtocol(selectedProtocol.id)}
+        />
+      )}
     </div>
   );
 }

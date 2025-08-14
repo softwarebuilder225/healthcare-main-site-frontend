@@ -24,7 +24,6 @@ import { FilterField } from "@/types";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
   myProtocolsUpdate,
-  myProtocolsDelete,
   filterProtocolSections,
   myProtocolsDetail,
   updateProtocolSection,
@@ -412,16 +411,7 @@ export default function ProtocolFeasibilityPage() {
   };
 
   const handleDeleteTrial = async (trialId: string) => {
-    const payload = { trial_id: trialId };
-    try {
-      const responseData = await myProtocolsDelete(payload);
-      // setData((prevData) =>
-      //   prevData.filter((item: any) => item.trial_id !== trialId)
-      // );
-      showSuccessToast(responseData.message);
-    } catch (err: any) {
-      showErrorToast(err.message || "Failed to delete trial");
-    }
+    alert("Not implemented yet");
   };
 
   const downloadProtocolFile = async () => {

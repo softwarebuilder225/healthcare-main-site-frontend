@@ -14,10 +14,31 @@ export interface TrialInfoResponse {
   relevantTrials: string[];
 }
 
+export interface StudyDesignSimple {
+  masking: string;
+  allocation: string;
+}
+
+export interface TrialInfo {
+  trial_title: string;
+  conditions: string[];
+  background_scientific: string;
+  trial_rationale: string;
+  trial_constraints: string;
+  target_demographic: object;
+  primary_indication?: string;
+  study_phase: string;
+  study_type: string;
+  intervention_model?: string;
+  primary_purpose?: string;
+  study_design: StudyDesignSimple;
+}
+
 export interface Protocol {
   id: number;
   org_id: number;
   trial_id: string;
+  trial_info?: TrialInfo;
   protocol_uq_id: string;
   protocol_version_name: string;
   status: string;
@@ -25,11 +46,6 @@ export interface Protocol {
   tags: string[];
   created_at: string;
   updated_at: string;
-}
-
-export interface StudyDesignSimple {
-  masking: string;
-  allocation: string;
 }
 
 export interface NewProtocolMemberFormData {
@@ -166,6 +182,30 @@ export interface ChatMessage {
   isUser: boolean;
   timestamp: Date;
   showTyping?: boolean;
+}
+
+export interface ProtocolFormData {
+  org_id: number;
+  trial_id: string;
+  admin_user_id: number;
+  protocol_version_name: string;
+  workflow_definition_id: number;
+
+  tags?: string[] | null;
+  notes?: string | null | undefined;
+
+  trial_title?: string | null | undefined;
+  conditions?: string[] | null;
+  background_scientific?: string | null | undefined;
+  trial_rationale?: string | null | undefined;
+  trial_constraints?: string | null | undefined;
+  target_demographic?: object | null | undefined;
+  primary_indication?: string | null | undefined;
+  study_phase?: string | null | undefined;
+  study_type?: string | null | undefined;
+  intervention_model?: string | null | undefined;
+  primary_purpose?: string | null | undefined;
+  study_design?: object;
 }
 
 export type ConversationStep =
