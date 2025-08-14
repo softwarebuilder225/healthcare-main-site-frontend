@@ -12,8 +12,9 @@ import FileUploader from "@/components/ui/FileUploader";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 import { ActiveOrgUser } from "@/types/user";
+import { UserOrg } from "@/types/auth";
 // TODO: need to replace this API by the endpoint to list protocol members instead of org members.
-import { getActiveOrgUsers } from "@/app/api/kitsa-admin/org";
+import { getOrgUsers } from "@/app/api/kitsa-admin/org";
 import {
   createProtocolSection,
   editProtocolSection,
@@ -106,10 +107,33 @@ export default function SectionDetailsPage() {
   }, [sectionId, protocolId]);
 
   useEffect(() => {
+    const activeOrganization: UserOrg | null = localStorage.getItem(
+      "active-org"
+    )
+      ? JSON.parse(localStorage.getItem("active-org") || "{}")
+      : null;
     setLoadingUsers(true);
-    getActiveOrgUsers()
+    getOrgUsers({
+      page: 0,
+      limit: 100,
+      org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
+      kitsa_admin: true,
+    })
       .then(({ data }) => {
-        const users: ActiveOrgUser[] = data.users || [];
+        const { organizations = [], pagination } = data;
+
+        if (organizations.length === 0) {
+          showErrorToast(
+            `Invalid organization: ${
+              activeOrganization ? activeOrganization.name : ""
+            }`
+          );
+          return;
+        }
+
+        const [curOrg] = organizations;
+        const users: ActiveOrgUser[] = curOrg?.users || [];
+
         setMembers(
           users.map((user) => ({
             label: `${user.name}(${user.role})`,
