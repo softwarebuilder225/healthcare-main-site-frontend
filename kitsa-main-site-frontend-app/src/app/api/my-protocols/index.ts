@@ -433,6 +433,32 @@ export const createProtocolMember = async (data: any) => {
   }
 };
 
+export const updateProtocolMember = async (data: any) => {
+  try {
+    await protocolTeamMemberSchema.validate(data);
+    const { protocol_id: protocolId } = data;
+    const response = await apbApiClient.put(
+      `/protocol/team/${protocolId}/update`,
+      data
+    );
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to update member from protocol");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating member from protocol"
+      );
+    }
+  }
+};
+
 export const deleteProtocolMember = async (data: any) => {
   try {
     await deleteProtocolTeamMemberSchema.validate(data);
