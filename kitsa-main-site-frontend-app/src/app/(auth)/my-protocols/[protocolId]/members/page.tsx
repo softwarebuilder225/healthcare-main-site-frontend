@@ -26,6 +26,7 @@ import {
 import {
   createProtocolMember,
   deleteProtocolMember,
+  updateProtocolMember,
   myProtocolsDetail,
 } from "@/app/api/my-protocols";
 import { getOrgUsers } from "@/app/api/kitsa-admin/org";
@@ -388,6 +389,42 @@ export default function ProtocolMembersPage() {
       });
   };
 
+  const updateProtocolMemberHandler = async (
+    data: UpdateProtocolMemberFormData
+  ) => {
+    if (!curMember) return;
+
+    setIsSaving(true);
+
+    updateProtocolMember({
+      protocol_id: protocolId,
+      team_members: [{ user_id: curMember.user_id, ...data }],
+    })
+      .then((response) => {
+        const { updated_members: updatedMembers } = response;
+
+        setProtocolMembers(
+          protocolMembers.map((member) =>
+            updatedMembers
+              .map((item: any) => item?.user_id)
+              .includes(member.user_id)
+              ? updatedMembers.find(
+                  (item: any) => item?.user_id === member.user_id
+                )
+              : member
+          )
+        );
+        showSuccessToast("Successfully updated.");
+      })
+      .catch((err) => {
+        showErrorToast(err?.message || "Failed to update protocol member.");
+      })
+      .finally(() => {
+        setIsSaving(false);
+        setShowEditModal(false);
+      });
+  };
+
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <MainCard
@@ -426,16 +463,7 @@ export default function ProtocolMembersPage() {
             isOpen={showEditModal}
             onClose={() => setShowEditModal(false)}
             protocolMember={curMember}
-            onSave={async (data: UpdateProtocolMemberFormData) => {
-              setProtocolMembers(
-                protocolMembers.map((member) =>
-                  member.user_id === curMember.user_id
-                    ? { ...member, ...data }
-                    : member
-                )
-              );
-              setShowEditModal(false);
-            }}
+            onSave={updateProtocolMemberHandler}
           />
         </>
       )}
