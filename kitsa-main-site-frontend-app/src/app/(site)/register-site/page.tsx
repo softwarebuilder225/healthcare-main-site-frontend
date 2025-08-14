@@ -257,7 +257,7 @@ const RegisterSite = () => {
           region: { name: site_state = "" } = {},
           postcode: { name: post_code = "" } = {},
         } = {},
-        name: site_address = "",
+        // name: site_address = "",
         zipcode: zip_code = "",
       } = {},
     } = result;
@@ -269,13 +269,23 @@ const RegisterSite = () => {
         setValue("site_latitude", coordinates[1]);
       }
 
+      //setValue("site_address", site_address);
       setValue("site_city", site_city);
       setValue("site_state", site_state);
       setValue("site_zip_code", zip_code || post_code);
       setValue("site_country", site_country);
-      setValue("site_address", site_address);
 
+      // Clear any existing error messages and form errors
       clearMessage();
+      clearErrors([
+        // "site_address",
+        "site_city",
+        "site_state",
+        "site_zip_code",
+        "site_country",
+        "site_latitude",
+        "site_longitude",
+      ]);
     } catch (error) {
       console.error("Error parsing geocoder result:", error);
       setMessage("Error parsing address. Please fill in the fields manually.");
@@ -335,9 +345,6 @@ const RegisterSite = () => {
       let errorMessage =
         (error instanceof Error && error.message) ||
         `Failed to register site request. Please try again.`;
-
-      setMessage(errorMessage);
-      setMessageType("error");
       showErrorToast(errorMessage);
       refreshCaptcha(); // Reset CAPTCHA on error
     } finally {
@@ -347,8 +354,6 @@ const RegisterSite = () => {
 
   const onFormError = (errors: any) => {
     console.log("Form validation errors:", errors);
-    setMessage("Please correct the errors below and try again.");
-    setMessageType("error");
   };
 
   const handleReset = () => {
@@ -469,14 +474,25 @@ const RegisterSite = () => {
                     {/* Geocoder Search - Only show after site name is entered */}
                     {watch("site_name") && (
                       <div className="mb-4">
+                        <div className="flex items-center mb-1 h-6">
+                          <label className="block text-sm text-link-100">
+                            Site Address
+                          </label>
+                          <span
+                            className="text-red-600 ml-1"
+                            aria-label="required"
+                          >
+                            *
+                          </span>
+                        </div>
                         <GeocoderSearchbox
                           className="w-full"
                           placeholder="Search by address, city, or Zip Code"
                           style={{
                             height: 40,
                             borderRadius: 32,
-                            paddingRight: 12,
-                            paddingLeft: 24,
+                            paddingRight: 28,
+                            paddingLeft: 12,
                             gap: 12,
                             fontSize: 14,
                             position: "relative",
@@ -489,6 +505,15 @@ const RegisterSite = () => {
                           Start typing your address to auto-fill the location
                           fields below
                         </p>
+                        {/* Only show error when there are validation errors */}
+                        {(!watch("site_city") ||
+                          !watch("site_state") ||
+                          !watch("site_zip_code")) &&
+                          errors.site_address && (
+                            <p className="mt-1 text-sm text-red-600">
+                              {errors.site_address.message}
+                            </p>
+                          )}
                       </div>
                     )}
 
@@ -502,7 +527,7 @@ const RegisterSite = () => {
                             <TextField
                               label="Street address (Line 1)"
                               id="site_address"
-                              placeholder="Street address will be auto-filled from search above"
+                              placeholder="Enter your street address"
                               required
                               error={!!errors.site_address}
                               helperText={errors.site_address?.message}
@@ -525,10 +550,10 @@ const RegisterSite = () => {
                                 watch("site_zip_code") && (
                                   <div className="bg-green-50 p-3 rounded">
                                     <div className="flex flex-col gap-1">
-                                      <span className="text-sm font-medium text-green-800 dark:text-white">
-                                        Address:
+                                      <span className="text-sm text-green-800 dark:text-white">
+                                        Please Verify Complete Address:
                                       </span>
-                                      <span className="text-xs text-green-700 dark:text-white">
+                                      <span className="text-base font-medium text-green-700 dark:text-white">
                                         {[
                                           watch("site_address"),
                                           watch("site_city"),
