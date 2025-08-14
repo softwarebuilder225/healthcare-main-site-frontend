@@ -106,10 +106,10 @@ export default function ListViewPage() {
         locationType: stateValue
           ? "state"
           : cityValue
-            ? "city"
-            : zipValue
-              ? "zip"
-              : "state",
+          ? "city"
+          : zipValue
+          ? "zip"
+          : "state",
         locationValue: stateValue || cityValue || zipValue || "",
         searchQuery: "",
       };
@@ -126,24 +126,24 @@ export default function ListViewPage() {
           filter.key === "condition"
             ? state.condition
             : filter.key === "sponsor"
-              ? state.sponsor
-              : filter.key === "facility_name"
-                ? state.facilityName
-                : filter.key === "nct_id"
-                  ? state.nctID
-                  : filter.key === "state"
-                    ? state.locationType === "state"
-                      ? state.locationValue
-                      : ""
-                    : filter.key === "city"
-                      ? state.locationType === "city"
-                        ? state.locationValue
-                        : ""
-                      : filter.key === "zip"
-                        ? state.locationType === "zip"
-                          ? state.locationValue
-                          : ""
-                        : "",
+            ? state.sponsor
+            : filter.key === "facility_name"
+            ? state.facilityName
+            : filter.key === "nct_id"
+            ? state.nctID
+            : filter.key === "state"
+            ? state.locationType === "state"
+              ? state.locationValue
+              : ""
+            : filter.key === "city"
+            ? state.locationType === "city"
+              ? state.locationValue
+              : ""
+            : filter.key === "zip"
+            ? state.locationType === "zip"
+              ? state.locationValue
+              : ""
+            : "",
       }));
     },
     []
@@ -333,6 +333,7 @@ export default function ListViewPage() {
       ),
       sortable: true,
       width: "50%",
+      searchable_columns: ["name", "profile_id", "city", "state", "zip"],
     },
     {
       label: "Total Trials",
@@ -474,23 +475,23 @@ export default function ListViewPage() {
       const payload: PayloadType = isReset
         ? {}
         : {
-          conditions: filterState.condition || "",
-          sponsors: filterState.sponsor || "",
-          facility_name: filterState.facilityName || "",
-          nct_id: filterState.nctID || "",
-          state:
-            filterState.locationType === "state"
-              ? filterState.locationValue
-              : "",
-          city:
-            filterState.locationType === "city"
-              ? filterState.locationValue
-              : "",
-          zip:
-            filterState.locationType === "zip"
-              ? filterState.locationValue
-              : "",
-        };
+            conditions: filterState.condition || "",
+            sponsors: filterState.sponsor || "",
+            facility_name: filterState.facilityName || "",
+            nct_id: filterState.nctID || "",
+            state:
+              filterState.locationType === "state"
+                ? filterState.locationValue
+                : "",
+            city:
+              filterState.locationType === "city"
+                ? filterState.locationValue
+                : "",
+            zip:
+              filterState.locationType === "zip"
+                ? filterState.locationValue
+                : "",
+          };
 
       // Get bounds from localStorage
       const storedBounds = localStorage.getItem("map-bounds");

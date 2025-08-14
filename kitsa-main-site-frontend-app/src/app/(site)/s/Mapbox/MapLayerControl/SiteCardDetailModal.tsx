@@ -759,8 +759,53 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     );
   }, [state.apiResponse?.all_sponsors]);
 
+  // Add filtered trials logic
+  const filteredTrials = useMemo(() => {
+    if (!searchValue.trim() || !state.apiResponse?.clinical_trials) {
+      return state.apiResponse?.clinical_trials || [];
+    }
+
+    const searchTerm = searchValue.toLowerCase().trim();
+
+    return state.apiResponse.clinical_trials.filter((trial: any) => {
+      // Search by NCT ID
+      if (trial.nct_id?.toLowerCase().includes(searchTerm)) {
+        return true;
+      }
+
+      // Search by conditions
+      if (
+        trial.conditions?.some((condition: any) =>
+          typeof condition === "string"
+            ? condition.toLowerCase().includes(searchTerm)
+            : condition.name?.toLowerCase().includes(searchTerm)
+        )
+      ) {
+        return true;
+      }
+
+      // Search by sponsors
+      if (
+        trial.sponsors?.some((sponsor: any) =>
+          typeof sponsor === "string"
+            ? sponsor.toLowerCase().includes(searchTerm)
+            : sponsor.name?.toLowerCase().includes(searchTerm)
+        )
+      ) {
+        return true;
+      }
+
+      // Search by brief title as a bonus
+      if (trial.brief_title?.toLowerCase().includes(searchTerm)) {
+        return true;
+      }
+
+      return false;
+    });
+  }, [searchValue, state.apiResponse?.clinical_trials]);
+
   const handleSearch = (value: string) => {
-    console.log(value);
+    setSearchValue(value);
   };
 
   if (!isOpen) return null;
@@ -1048,41 +1093,69 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                         <DebouncedInput
                           value={searchValue || ""}
                           onChange={(value) => handleSearch(value)}
-                          placeholder={"Search"}
+                          placeholder={
+                            "Search trials by NCT ID, conditions, or sponsors"
+                          }
                           className="h-[40px] rounded-[48px]"
                         />
-                        {state.apiResponse.clinical_trials_total > 0 && (
+                        {filteredTrials.length > 0 && (
                           <div className="text-sm text-[#3E3E3E] flex items-center">
-                            Showing{" "}
-                            {Math.min(
-                              state.currentTrialPage * state.trialPageSize + 1,
-                              state.apiResponse.clinical_trials_total
-                            )}{" "}
-                            -{" "}
-                            {Math.min(
-                              (state.currentTrialPage + 1) *
-                                state.trialPageSize,
-                              state.apiResponse.clinical_trials_total
-                            )}{" "}
-                            of {state.apiResponse.clinical_trials_total}
+                            {searchValue.trim() ? (
+                              <>
+                                Found {filteredTrials.length} of{" "}
+                                {state.apiResponse.clinical_trials_total}
+                              </>
+                            ) : (
+                              <>
+                                Showing{" "}
+                                {Math.min(
+                                  state.currentTrialPage * state.trialPageSize +
+                                    1,
+                                  state.apiResponse.clinical_trials_total
+                                )}{" "}
+                                -{" "}
+                                {Math.min(
+                                  (state.currentTrialPage + 1) *
+                                    state.trialPageSize,
+                                  state.apiResponse.clinical_trials_total
+                                )}{" "}
+                                of {state.apiResponse.clinical_trials_total}
+                              </>
+                            )}
                           </div>
                         )}
                       </div>
                     </div>
 
                     <div className="flex flex-col gap-4 px-2.5">
-                      {state.apiResponse.clinical_trials.map(
-                        (trial: any, index: number) => (
+                      {filteredTrials.length > 0 ? (
+                        filteredTrials.map((trial: any, index: number) => (
                           <TrialCard
                             key={index}
                             trial={trial}
                             formatDate={formatDate}
                           />
-                        )
+                        ))
+                      ) : (
+                        <div className="text-center py-8 text-gray-500">
+                          {searchValue.trim() ? (
+                            <div>
+                              <p className="text-lg font-medium mb-2">
+                                No trials found
+                              </p>
+                              <p className="text-sm">
+                                Try adjusting your search terms for NCT ID,
+                                conditions, or sponsors
+                              </p>
+                            </div>
+                          ) : (
+                            <p>No trials available for this site</p>
+                          )}
+                        </div>
                       )}
                     </div>
 
-                    {/* Pagination */}
+                    {/* Only show pagination when not searching */}
                     {state.apiResponse.clinical_trials_pages > 0 && (
                       <PaginationControls
                         currentPage={state.currentTrialPage}

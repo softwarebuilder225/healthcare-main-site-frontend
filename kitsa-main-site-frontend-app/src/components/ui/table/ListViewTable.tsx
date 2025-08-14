@@ -26,6 +26,8 @@ type Column<T> = {
     onEdit: (val: any) => void
   ) => React.ReactNode;
   width?: string;
+  hidden?: boolean;
+  searchable_columns?: string[];
 };
 
 type Pagination = {
@@ -99,10 +101,12 @@ export default function Table<T extends object>({
   // Helper to get the full visibility map
   function getFullVisibilityMap(base: Record<string, boolean> = {}) {
     const map: Record<string, boolean> = {};
-    columns.forEach((col) => {
-      const key = String(col.accessor);
-      map[key] = base.hasOwnProperty(key) ? base[key] : true;
-    });
+    columns
+      .filter((col) => !col?.hidden)
+      .forEach((col) => {
+        const key = String(col.accessor);
+        map[key] = base.hasOwnProperty(key) ? base[key] : true;
+      });
     return map;
   }
 
@@ -115,7 +119,7 @@ export default function Table<T extends object>({
       if (stored) {
         try {
           return getFullVisibilityMap(JSON.parse(stored));
-        } catch { }
+        } catch {}
       }
     }
     return getFullVisibilityMap();
@@ -146,37 +150,105 @@ export default function Table<T extends object>({
   // Column visibility
   const visibleColumns = useMemo(
     () =>
-      columns.filter(
-        (col) => columnVisibility?.[String(col.accessor)] !== false
+      columns.filter((col) =>
+        columnVisibility?.[String(col.accessor)] !== undefined
+          ? columnVisibility?.[String(col.accessor)]
+          : !col.hidden
       ),
     [columns, columnVisibility]
   );
 
-  // Sorting logic (client-side)
-  const sortedData = useMemo(() => {
-    if (!sortBy || !sortDirection) return data;
+  // Search and sorting logic (client-side)
+  const searchedAndSortedData = useMemo(() => {
+    let filteredData = data;
+
+    // Helper function to get nested object values
+    const getNestedValue = (obj: any, path: string) => {
+      const result = path.split(".").reduce((current, key) => {
+        return current && current.hasOwnProperty(key) ? current[key] : null;
+      }, obj);
+      console.log(
+        `getNestedValue for path "${path}":`,
+        result,
+        "from obj:",
+        obj
+      );
+      return result;
+    };
+
+    // Apply search filter first
+    if (searchValue && searchValue.trim() !== "") {
+      const searchTerm = searchValue.toLowerCase().trim();
+      filteredData = data.filter((row) => {
+        // Check if any column has searchable_columns defined
+        const hasSearchableColumns = visibleColumns.some(
+          (col) => col.searchable_columns
+        );
+
+        if (hasSearchableColumns) {
+          // Use searchable_columns from visible columns
+          return visibleColumns.some((col) => {
+            if (!col.searchable_columns || col.searchable_columns.length === 0)
+              return false;
+
+            return col.searchable_columns.some((searchPath) => {
+              const value = getNestedValue(row, searchPath);
+              if (value == null) return false;
+              return String(value).toLowerCase().includes(searchTerm);
+            });
+          });
+        } else {
+          // Fallback to original search behavior - search across all string fields
+          return Object.values(row).some((value) => {
+            if (value == null) return false;
+            return String(value).toLowerCase().includes(searchTerm);
+          });
+        }
+      });
+    }
+
+    // Apply sorting
+    if (!sortBy || !sortDirection) return filteredData;
     const col = columns.find((c) => c.accessor === sortBy);
-    if (!col) return data;
-    return [...data].sort((a, b) => {
-      const aValue = a[sortBy as keyof T];
-      const bValue = b[sortBy as keyof T];
+    if (!col) return filteredData;
+
+    console.log("Sorting by:", sortBy, "direction:", sortDirection);
+    console.log("Sample data before sorting:", filteredData.slice(0, 2));
+
+    return [...filteredData].sort((a, b) => {
+      const aValue = getNestedValue(a, sortBy);
+      const bValue = getNestedValue(b, sortBy);
+
+      console.log("Comparing:", {
+        aValue,
+        bValue,
+        aValueType: typeof aValue,
+        bValueType: typeof bValue,
+      });
+
       if (aValue == null && bValue == null) return 0;
       if (aValue == null) return 1;
       if (bValue == null) return -1;
       if (typeof aValue === "number" && typeof bValue === "number") {
-        return sortDirection === "asc" ? aValue - bValue : bValue - aValue;
+        const result =
+          sortDirection === "asc" ? aValue - bValue : bValue - aValue;
+        console.log("Numeric comparison result:", result);
+        return result;
       }
-      return sortDirection === "asc"
-        ? String(aValue).localeCompare(String(bValue))
-        : String(bValue).localeCompare(String(aValue));
+      const result =
+        sortDirection === "asc"
+          ? String(aValue).localeCompare(String(bValue))
+          : String(bValue).localeCompare(String(aValue));
+      console.log("String comparison result:", result);
+      return result;
     });
-  }, [data, sortBy, sortDirection, columns]);
+  }, [data, searchValue, sortBy, sortDirection, columns]);
 
   // Row expansion
   const handleExpand = (idx: number) => {
     setExpandedRows((prev) => {
       const next = { ...prev, [idx]: !prev[idx] };
-      onRowExpand?.(data[idx], next[idx]);
+      onRowExpand?.(searchedAndSortedData[idx], next[idx]);
       return next;
     });
   };
@@ -254,24 +326,25 @@ export default function Table<T extends object>({
                 {visibleColumns.map((col) => (
                   <th
                     key={col.accessor as string}
-                    className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${col.sortable ? "cursor-pointer group" : ""
-                      }`}
+                    className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${
+                      col.sortable ? "cursor-pointer group" : ""
+                    }`}
                     style={col.width ? { width: col.width } : undefined}
                     onClick={
                       col.sortable
                         ? () => {
-                          if (sortBy !== col.accessor) {
-                            setSortBy(col.accessor as string);
-                            setSortDirection("asc");
-                          } else if (sortDirection === "asc") {
-                            setSortDirection("desc");
-                          } else if (sortDirection === "desc") {
-                            setSortBy(null);
-                            setSortDirection(null);
-                          } else {
-                            setSortDirection("asc");
+                            if (sortBy !== col.accessor) {
+                              setSortBy(col.accessor as string);
+                              setSortDirection("asc");
+                            } else if (sortDirection === "asc") {
+                              setSortDirection("desc");
+                            } else if (sortDirection === "desc") {
+                              setSortBy(null);
+                              setSortDirection(null);
+                            } else {
+                              setSortDirection("asc");
+                            }
                           }
-                        }
                         : undefined
                     }
                   >
@@ -280,18 +353,20 @@ export default function Table<T extends object>({
                       {col.sortable && (
                         <span className="flex flex-col ml-1 gap-[2px]">
                           <CaretUpOutlined
-                            className={`text-xs ${sortBy === col.accessor && sortDirection === "asc"
+                            className={`text-xs ${
+                              sortBy === col.accessor && sortDirection === "asc"
                                 ? "text-[#D9D9D9] font-semibold"
                                 : "text-[#8C8C8C]"
-                              }`}
+                            }`}
                             style={{ fontSize: "10px" }}
                           />
                           <CaretDownOutlined
-                            className={`text-xs -mt-1 ${sortBy === col.accessor &&
-                                sortDirection === "desc"
+                            className={`text-xs -mt-1 ${
+                              sortBy === col.accessor &&
+                              sortDirection === "desc"
                                 ? "text-[#D9D9D9] font-semibold"
                                 : "text-[#8C8C8C]"
-                              }`}
+                            }`}
                             style={{ fontSize: "10px" }}
                           />
                         </span>
@@ -321,11 +396,12 @@ export default function Table<T extends object>({
                   </td>
                 </tr>
               ) : (
-                sortedData.map((row, idx) => (
+                searchedAndSortedData.map((row, idx) => (
                   <React.Fragment key={idx}>
                     <tr
-                      className={`hover:bg-gray-50 border-b border-[#E0E0E0] ${expandableRows ? "cursor-pointer" : ""
-                        }`}
+                      className={`hover:bg-gray-50 border-b border-[#E0E0E0] ${
+                        expandableRows ? "cursor-pointer" : ""
+                      }`}
                       onClick={
                         expandableRows ? () => handleExpand(idx) : undefined
                       }
@@ -374,7 +450,7 @@ export default function Table<T extends object>({
                             col.renderCell(
                               row,
                               row[col.accessor as keyof T],
-                              () => { }
+                              () => {}
                             )
                           ) : (
                             (row[col.accessor as keyof T] as any)
