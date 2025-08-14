@@ -778,6 +778,7 @@ const RegisterSite = () => {
                           }}
                           maxLength={5}
                           showCounter={false}
+                          showArrow={false}
                         />
                       </div>
                     </div>

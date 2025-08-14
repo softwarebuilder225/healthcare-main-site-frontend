@@ -39,9 +39,7 @@ export function LeftDrawer({
         style={{ height: "calc(100vh - 64px)" }}
       >
         <div className="flex items-center justify-between border-b border-gray-200 px-6 h-[72px]">
-          <h2 className="text-lg font-semibol text-[#3E3E3E]">
-            Filters
-          </h2>
+          <h2 className="text-lg font-semibold text-[#3E3E3E]">Filters</h2>
           <div className="flex items-center gap-4">
             <button
               onClick={onReset}
@@ -253,8 +251,9 @@ export function LeftDrawer({
             <button
               onClick={onApply}
               disabled={loading}
-              className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${loading ? "opacity-80 cursor-wait" : ""
-                }`}
+              className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                loading ? "opacity-80 cursor-wait" : ""
+              }`}
               style={{
                 letterSpacing: 0,
               }}
@@ -263,23 +262,24 @@ export function LeftDrawer({
               {loading ? "Applying..." : "Apply"}
             </button>
           </div>
-          <div className="mt-6 relative overflow-hidden border border-[#DDDDDD] rounded-[16px] shadow-xl">
-            <div className="relative bg-white rounded-2xl p-5 backdrop-blur-xl bg-opacity-95">
+          <div className="absolute flex bottom-4 overflow-hidden border border-[#DDDDDD] rounded-[16px] shadow-xl">
+            <div className="relative bg-[#F9FAFC] rounded-2xl p-5 backdrop-blur-xl bg-opacity-95">
               <div className="relative z-10">
                 {/* Content */}
                 <div className="mb-4">
-                  <h3 className="text-base text-center text-[#1677FF] font-bold bg-clip-text mb-1">
+                  <h3 className="text-base text-start text-[#133882] font-bold bg-clip-text mb-1">
                     Register Site
                   </h3>
                   <p className="text-sm text-gray-600 leading-relaxed">
-                    Can't find the site you're looking for? Register it here
+                    Can't find the site you're looking for?
                   </p>
                 </div>
 
                 {/* Button */}
                 <Button
                   title="Register Site"
-                  onClick={() => router.push("/register-site")}
+                  variant="secondary"
+                  onClick={() => router.push(`/register-site`)}
                   className="w-full"
                 />
               </div>

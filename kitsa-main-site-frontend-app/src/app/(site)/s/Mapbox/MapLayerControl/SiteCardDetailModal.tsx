@@ -565,6 +565,12 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     "site-details"
   );
 
+  // Create a wrapper function that clears search before closing
+  const handleClose = useCallback(() => {
+    setSearchValue("");
+    onClose();
+  }, [onClose]);
+
   // Data fetching
   const fetchSiteDetails = useCallback(
     async (profileId: string | number, page: number, pageSize: number) => {
@@ -708,6 +714,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   useEffect(() => {
     if (!isOpen) {
       resetState();
+      setSearchValue(""); // Also clear search when modal closes
       return;
     }
 
@@ -728,7 +735,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   useEffect(() => {
     const handleEscKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && isOpen) {
-        onClose();
+        handleClose();
       }
     };
 
@@ -739,7 +746,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       window.removeEventListener("keydown", handleEscKey);
       document.body.style.overflow = "";
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, handleClose]);
 
   // Memoized data
   const formattedConditions = useMemo(() => {
@@ -759,8 +766,53 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     );
   }, [state.apiResponse?.all_sponsors]);
 
+  // Add filtered trials logic
+  const filteredTrials = useMemo(() => {
+    if (!searchValue.trim() || !state.apiResponse?.clinical_trials) {
+      return state.apiResponse?.clinical_trials || [];
+    }
+
+    const searchTerm = searchValue.toLowerCase().trim();
+
+    return state.apiResponse.clinical_trials.filter((trial: any) => {
+      // Search by NCT ID
+      if (trial.nct_id?.toLowerCase().includes(searchTerm)) {
+        return true;
+      }
+
+      // Search by conditions
+      if (
+        trial.conditions?.some((condition: any) =>
+          typeof condition === "string"
+            ? condition.toLowerCase().includes(searchTerm)
+            : condition.name?.toLowerCase().includes(searchTerm)
+        )
+      ) {
+        return true;
+      }
+
+      // Search by sponsors
+      if (
+        trial.sponsors?.some((sponsor: any) =>
+          typeof sponsor === "string"
+            ? sponsor.toLowerCase().includes(searchTerm)
+            : sponsor.name?.toLowerCase().includes(searchTerm)
+        )
+      ) {
+        return true;
+      }
+
+      // Search by brief title as a bonus
+      if (trial.brief_title?.toLowerCase().includes(searchTerm)) {
+        return true;
+      }
+
+      return false;
+    });
+  }, [searchValue, state.apiResponse?.clinical_trials]);
+
   const handleSearch = (value: string) => {
-    console.log(value);
+    setSearchValue(value);
   };
 
   if (!isOpen) return null;
@@ -769,14 +821,14 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center w-full h-full overflow-hidden bg-black bg-opacity-40 animate-fadeIn"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) handleClose();
       }}
     >
       <div className="relative flex flex-col w-11/12 max-w-6xl h-full min-h-[90vh] overflow-hidden bg-white rounded-[16px] shadow-lg animate-slideIn">
         {state.isLoading ? (
           <LoadingSpinner />
         ) : state.error ? (
-          <ErrorDisplay onClose={onClose} />
+          <ErrorDisplay onClose={handleClose} />
         ) : (
           <>
             {/* Modal Header */}
@@ -785,7 +837,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                 <div className="flex-none min-w-12 md:min-w-16">
                   <button
                     className="flex gap-1 md:gap-2 px-3 py-2 text-sm border-none cursor-pointer"
-                    onClick={onClose}
+                    onClick={handleClose}
                   >
                     <Icon
                       icon="tabler:arrow-left"
@@ -1048,41 +1100,70 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                         <DebouncedInput
                           value={searchValue || ""}
                           onChange={(value) => handleSearch(value)}
-                          placeholder={"Search"}
-                          className="h-[40px] rounded-[48px]"
+                          placeholder={
+                            "Search trials by NCT ID, conditions, or sponsors"
+                          }
+                          maxWidth="350px"
+                          className="h-[40px] rounded-[48px] w-[350px]"
                         />
-                        {state.apiResponse.clinical_trials_total > 0 && (
+                        {filteredTrials.length > 0 && (
                           <div className="text-sm text-[#3E3E3E] flex items-center">
-                            Showing{" "}
-                            {Math.min(
-                              state.currentTrialPage * state.trialPageSize + 1,
-                              state.apiResponse.clinical_trials_total
-                            )}{" "}
-                            -{" "}
-                            {Math.min(
-                              (state.currentTrialPage + 1) *
-                                state.trialPageSize,
-                              state.apiResponse.clinical_trials_total
-                            )}{" "}
-                            of {state.apiResponse.clinical_trials_total}
+                            {searchValue.trim() ? (
+                              <>
+                                Found {filteredTrials.length} of{" "}
+                                {state.apiResponse.clinical_trials_total}
+                              </>
+                            ) : (
+                              <>
+                                Showing{" "}
+                                {Math.min(
+                                  state.currentTrialPage * state.trialPageSize +
+                                    1,
+                                  state.apiResponse.clinical_trials_total
+                                )}{" "}
+                                -{" "}
+                                {Math.min(
+                                  (state.currentTrialPage + 1) *
+                                    state.trialPageSize,
+                                  state.apiResponse.clinical_trials_total
+                                )}{" "}
+                                of {state.apiResponse.clinical_trials_total}
+                              </>
+                            )}
                           </div>
                         )}
                       </div>
                     </div>
 
                     <div className="flex flex-col gap-4 px-2.5">
-                      {state.apiResponse.clinical_trials.map(
-                        (trial: any, index: number) => (
+                      {filteredTrials.length > 0 ? (
+                        filteredTrials.map((trial: any, index: number) => (
                           <TrialCard
                             key={index}
                             trial={trial}
                             formatDate={formatDate}
                           />
-                        )
+                        ))
+                      ) : (
+                        <div className="text-center py-8 text-gray-500">
+                          {searchValue.trim() ? (
+                            <div>
+                              <p className="text-lg font-medium mb-2">
+                                No trials found
+                              </p>
+                              <p className="text-sm">
+                                Try adjusting your search terms for NCT ID,
+                                conditions, or sponsors
+                              </p>
+                            </div>
+                          ) : (
+                            <p>No trials available for this site</p>
+                          )}
+                        </div>
                       )}
                     </div>
 
-                    {/* Pagination */}
+                    {/* Only show pagination when not searching */}
                     {state.apiResponse.clinical_trials_pages > 0 && (
                       <PaginationControls
                         currentPage={state.currentTrialPage}

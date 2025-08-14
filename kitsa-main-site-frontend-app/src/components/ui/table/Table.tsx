@@ -85,6 +85,7 @@ type TableProps<T> = {
 
 type LeftDrawerProps = {
   open: boolean;
+  loading: boolean;
   filters: FilterField[];
   onChange: (filters: FilterField[]) => void;
   onApply: () => void;
@@ -93,6 +94,7 @@ type LeftDrawerProps = {
 
 // --- LeftDrawer ---
 export function LeftDrawer({
+  loading,
   open,
   filters,
   onChange,
@@ -107,8 +109,12 @@ export function LeftDrawer({
       )}
       border={true}
     >
+      {/* <div className="flex items-center justify-between border-b border-gray-200 px-6 h-[72px]">
+        <h2 className="text-lg font-semibold text-[#3E3E3E]">Filters</h2>
+      </div> */}
+
       {filters.length > 0 && (
-        <div className="p-[24px] space-y-4 overflow-y-auto h-[calc(100%-64px)] text-sm">
+        <div className="p-6 space-y-4 overflow-y-auto h-[calc(100%-64px)] text-sm">
           {filters.map((filter, idx) => (
             <div
               key={filter.key}
@@ -118,7 +124,12 @@ export function LeftDrawer({
             >
               <div className={`${filter.showNot ? "flex-1" : ""}`}>
                 {filter.type !== "range" && (
-                  <label className="font-medium">{filter.label}</label>
+                  <label
+                    className="font-medium text-[#3E3E3E] mb-2 block"
+                    htmlFor={filter.key}
+                  >
+                    {filter.label}
+                  </label>
                 )}
                 {filter.type === "text" && (
                   <TextField
@@ -411,12 +422,35 @@ export function LeftDrawer({
               )}
             </div>
           ))}
-          <div className="flex gap-2 mt-4 justify-between">
-            <Button title="Reset" variant="tertiary" onClick={onReset} />
-            <Button title="Apply" variant="primary" onClick={onApply} />
-          </div>
         </div>
       )}
+      <div className="flex gap-4 px-6 py-4 text-sm">
+        <button
+          onClick={() => {
+            onReset?.();
+          }}
+          className="w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-white text-gray-700 font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-200"
+          style={{
+            letterSpacing: 0,
+          }}
+          type="button"
+        >
+          Reset
+        </button>
+        <button
+          onClick={onApply}
+          disabled={loading}
+          className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+            loading ? "opacity-80 cursor-wait" : ""
+          }`}
+          style={{
+            letterSpacing: 0,
+          }}
+          type="button"
+        >
+          {loading ? "Applying..." : "Apply"}
+        </button>
+      </div>
     </MainCard>
   );
 }
@@ -709,6 +743,7 @@ export default function Table<T extends object>({
       {/* LeftDrawer */}
       {filters.length > 0 && (
         <LeftDrawer
+          loading={loading || false}
           open={drawerOpen}
           filters={filters}
           onChange={onFilterChange}
