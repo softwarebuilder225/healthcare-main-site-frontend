@@ -565,6 +565,12 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     "site-details"
   );
 
+  // Create a wrapper function that clears search before closing
+  const handleClose = useCallback(() => {
+    setSearchValue("");
+    onClose();
+  }, [onClose]);
+
   // Data fetching
   const fetchSiteDetails = useCallback(
     async (profileId: string | number, page: number, pageSize: number) => {
@@ -708,6 +714,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   useEffect(() => {
     if (!isOpen) {
       resetState();
+      setSearchValue(""); // Also clear search when modal closes
       return;
     }
 
@@ -728,7 +735,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   useEffect(() => {
     const handleEscKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && isOpen) {
-        onClose();
+        handleClose();
       }
     };
 
@@ -739,7 +746,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       window.removeEventListener("keydown", handleEscKey);
       document.body.style.overflow = "";
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, handleClose]);
 
   // Memoized data
   const formattedConditions = useMemo(() => {
@@ -814,14 +821,14 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center w-full h-full overflow-hidden bg-black bg-opacity-40 animate-fadeIn"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) handleClose();
       }}
     >
       <div className="relative flex flex-col w-11/12 max-w-6xl h-full min-h-[90vh] overflow-hidden bg-white rounded-[16px] shadow-lg animate-slideIn">
         {state.isLoading ? (
           <LoadingSpinner />
         ) : state.error ? (
-          <ErrorDisplay onClose={onClose} />
+          <ErrorDisplay onClose={handleClose} />
         ) : (
           <>
             {/* Modal Header */}
@@ -830,7 +837,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                 <div className="flex-none min-w-12 md:min-w-16">
                   <button
                     className="flex gap-1 md:gap-2 px-3 py-2 text-sm border-none cursor-pointer"
-                    onClick={onClose}
+                    onClick={handleClose}
                   >
                     <Icon
                       icon="tabler:arrow-left"
@@ -1096,7 +1103,8 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                           placeholder={
                             "Search trials by NCT ID, conditions, or sponsors"
                           }
-                          className="h-[40px] rounded-[48px]"
+                          maxWidth="350px"
+                          className="h-[40px] rounded-[48px] w-[350px]"
                         />
                         {filteredTrials.length > 0 && (
                           <div className="text-sm text-[#3E3E3E] flex items-center">
