@@ -32,6 +32,27 @@ export interface StudyDesignSimple {
   allocation: string;
 }
 
+export interface NewProtocolMemberFormData {
+  user_id: number;
+  role: string;
+  can_edit: boolean;
+  can_manage_team: boolean;
+}
+
+export interface UpdateProtocolMemberFormData {
+  role: string;
+  can_edit: boolean;
+  can_manage_team: boolean;
+}
+
+export interface ProtocolTeamMember {
+  user_id: number;
+  role: string;
+  can_edit: boolean;
+  can_manage_team: boolean;
+  created_at?: string | null;
+}
+
 export interface ProtocolDetails {
   background_scientific: string;
   conditions: string[];
@@ -54,6 +75,7 @@ export interface ProtocolDetails {
   trial_id: string;
   trial_rationale: string;
   trial_title: string;
+  team_members: ProtocolTeamMember[];
   updated_at: string;
 }
 
