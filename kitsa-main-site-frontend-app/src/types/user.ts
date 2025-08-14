@@ -15,6 +15,13 @@ export interface ActiveOrgUser {
   is_email_verified: boolean;
 }
 
+export interface AdminOrganization {
+  name: string;
+  org_id: number;
+  org_uq_id: string;
+  users: ActiveOrgUser[];
+}
+
 // Define interfaces for our state objects
 export interface PersonalInfo {
   user_id: string;

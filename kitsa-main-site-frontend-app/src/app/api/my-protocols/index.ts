@@ -1,28 +1,6 @@
 import * as Yup from "yup";
 import apiClient, { apbApiClient, portalClient } from "../client";
 
-// Schema definitions
-const myProtocolsAddSchema = Yup.object().shape({
-  trial_id: Yup.string().required(),
-  protocol_version_name: Yup.string().required(),
-  role: Yup.string().optional().default("owner"),
-  tags: Yup.array().of(Yup.string()).optional(),
-  notes: Yup.string().optional(),
-  // Trial information fields
-  trial_title: Yup.string().optional(),
-  conditions: Yup.array().of(Yup.string()).optional(),
-  background_scientific: Yup.string().optional(),
-  trial_rationale: Yup.string().optional(),
-  trial_constraints: Yup.string().optional(),
-  target_demographic: Yup.object().optional(),
-  primary_indication: Yup.string().optional(),
-  study_phase: Yup.string().optional(),
-  study_type: Yup.string().optional(),
-  intervention_model: Yup.string().optional(),
-  primary_purpose: Yup.string().optional(),
-  study_design: Yup.object().optional(),
-});
-
 // Schema definition
 const myProtocolsEditSchema = Yup.object().shape({
   protocol_id: Yup.number().required(),
@@ -106,10 +84,6 @@ const updateProtocolSectionSchema = Yup.object().shape({
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
   status: Yup.string().optional(),
-});
-
-const myProtocolsDeleteSchema = Yup.object().shape({
-  protocol_uq_id: Yup.string().required(),
 });
 
 const myProtocolsDetailSchema = Yup.object().shape({
@@ -289,26 +263,6 @@ interface MyProtocolsEditData {
 }
 
 // API functions
-export const myProtocolsAdd = async (data: any) => {
-  try {
-    await myProtocolsAddSchema.validate(data);
-    const response = await apbApiClient.post("/protocol/add", data);
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to add protocol");
-    }
-
-    return responseData?.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while adding protocol");
-    }
-  }
-};
-
 export const myProtocolsEdit = async (data: MyProtocolsEditData) => {
   try {
     await myProtocolsEditSchema.validate(data);
@@ -355,30 +309,6 @@ export const myProtocolsUpdate = async (data: any) => {
       throw error;
     } else {
       throw new Error("An unexpected error occurred while updating protocol");
-    }
-  }
-};
-
-export const myProtocolsDelete = async (data: any) => {
-  try {
-    await myProtocolsDeleteSchema.validate(data);
-    const { protocol_uq_id } = data;
-    const response = await portalClient.delete(
-      `/protocol/delete/${protocol_uq_id}`
-    );
-
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error("Failed to delete protocol");
-    }
-
-    return responseData?.data;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error("An unexpected error occurred while deleting protocol");
     }
   }
 };
