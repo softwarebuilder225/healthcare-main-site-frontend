@@ -6,9 +6,11 @@ import * as Yup from "yup";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
-import { ActiveOrgUser, ProtocolMember } from "@/types/user";
 import { AutocompleteOption } from "@/types/pipelines";
-import { UpdateProtocolMemberFormData } from "@/types/protocol-agent";
+import {
+  UpdateProtocolMemberFormData,
+  ProtocolTeamMember,
+} from "@/types/protocol-agent";
 import Autocomplete from "@/components/ui/Autocomplete";
 
 // Validation schema
@@ -36,7 +38,7 @@ export default function EditProtocolMemberModal({
 }: {
   isOpen: boolean;
   onClose: () => void;
-  protocolMember: ProtocolMember;
+  protocolMember: ProtocolTeamMember;
   onSave: (data: UpdateProtocolMemberFormData) => Promise<void>;
 }) {
   const [loading, setLoading] = useState(false);
@@ -221,7 +223,7 @@ export default function EditProtocolMemberModal({
           >
             <MainCard className="p-6" border={true}>
               <div className="text-lg font-semibold mb-6">
-                {`${protocolMember.name}(${protocolMember.email})`}
+                {`${protocolMember.role}(${protocolMember.user_id})`}
               </div>
 
               <div className="space-y-6">

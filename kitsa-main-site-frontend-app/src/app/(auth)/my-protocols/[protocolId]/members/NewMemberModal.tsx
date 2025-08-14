@@ -66,7 +66,7 @@ export default function NewProtocolMemberModal({
   } = useForm<ProtocolMemberFormValues>({
     resolver: yupResolver(protocolMemberSchema),
     defaultValues: {
-      user_id: orgUsers.length > 0 ? orgUsers[0].id : 0,
+      user_id: orgUsers.length > 0 ? orgUsers[0].user_id : 0,
       role: "viewer",
       can_edit: false,
       can_manage_team: false,
@@ -86,7 +86,7 @@ export default function NewProtocolMemberModal({
     if (isOpen) {
       // Reset form for add mode
       reset({
-        user_id: orgUsers.length > 0 ? orgUsers[0].id : 0,
+        user_id: orgUsers.length > 0 ? orgUsers[0].user_id : 0,
         role: "viewer",
         can_edit: false,
         can_manage_team: false,
@@ -119,7 +119,7 @@ export default function NewProtocolMemberModal({
       // Success will be handled by parent component
       // Clear form and close modal
       reset({
-        user_id: orgUsers.length > 0 ? orgUsers[0].id : 0,
+        user_id: orgUsers.length > 0 ? orgUsers[0].user_id : 0,
         role: "viewer",
         can_edit: false,
         can_manage_team: false,
@@ -161,7 +161,7 @@ export default function NewProtocolMemberModal({
   const handleClose = () => {
     // Reset form when closing
     reset({
-      user_id: orgUsers.length > 0 ? orgUsers[0].id : 0,
+      user_id: orgUsers.length > 0 ? orgUsers[0].user_id : 0,
       role: "viewer",
       can_edit: false,
       can_manage_team: false,
@@ -174,7 +174,7 @@ export default function NewProtocolMemberModal({
   // Create user options for dropdown
   const userOptions = orgUsers.map((user) => ({
     label: `${user.name} (${user.email})`,
-    value: user.id,
+    value: user.user_id,
   }));
 
   // Render message

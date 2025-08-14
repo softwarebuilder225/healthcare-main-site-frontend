@@ -53,6 +53,27 @@ const myProtocolsUpdateSchema = Yup.object().shape({
   status: Yup.string().optional(),
 });
 
+const protocolTeamMemberSchema = Yup.object().shape({
+  protocol_id: Yup.number().required(),
+  team_members: Yup.array()
+    .of(
+      Yup.object()
+        .shape({
+          user_id: Yup.number().required(),
+          role: Yup.string().required(),
+          can_edit: Yup.bool().required(),
+          can_manage_team: Yup.bool().required(),
+        })
+        .required()
+    )
+    .required(),
+});
+
+const deleteProtocolTeamMemberSchema = Yup.object().shape({
+  protocol_id: Yup.number().required(),
+  user_ids: Yup.array().of(Yup.string().required()).required(),
+});
+
 const createProtocolSectionSchema = Yup.object().shape({
   protocol_id: Yup.number().required(),
   section_type: Yup.string().required(),
@@ -381,6 +402,58 @@ export const myProtocolsDetail = async (data: any) => {
     } else {
       throw new Error(
         "An unexpected error occurred while fetching protocol details"
+      );
+    }
+  }
+};
+
+export const createProtocolMember = async (data: any) => {
+  try {
+    await protocolTeamMemberSchema.validate(data);
+    const { protocol_id: protocolId } = data;
+    const response = await apbApiClient.post(
+      `/protocol/team/${protocolId}/add`,
+      data
+    );
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to add member to protocol");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while adding member to protocol"
+      );
+    }
+  }
+};
+
+export const deleteProtocolMember = async (data: any) => {
+  try {
+    await deleteProtocolTeamMemberSchema.validate(data);
+    const { protocol_id: protocolId } = data;
+    const response = await apbApiClient.put(
+      `/protocol/team/${protocolId}/delete`,
+      data
+    );
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to delete member from protocol");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while deleting member from protocol"
       );
     }
   }

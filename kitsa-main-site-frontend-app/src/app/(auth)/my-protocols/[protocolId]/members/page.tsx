@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   DeleteOutlined,
@@ -15,17 +15,23 @@ import Table from "@/components/ui/table/Table";
 import { FilterField } from "@/types";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-import { ActiveOrgUser, ProtocolMember } from "@/types/user";
+import { ActiveOrgUser } from "@/types/user";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import {
   NewProtocolMemberFormData,
   ProtocolDetails,
+  ProtocolTeamMember,
   UpdateProtocolMemberFormData,
 } from "@/types/protocol-agent";
-import { myProtocolsDetail } from "@/app/api/my-protocols";
-import { getActiveOrgUsers } from "@/app/api/kitsa-admin/org";
+import {
+  createProtocolMember,
+  deleteProtocolMember,
+  myProtocolsDetail,
+} from "@/app/api/my-protocols";
+import { getOrgUsers } from "@/app/api/kitsa-admin/org";
 import NewProtocolMemberModal from "./NewMemberModal";
 import EditProtocolMemberModal from "./EditMemberModal";
+import { UserOrg } from "@/types/auth";
 
 export default function ProtocolMembersPage() {
   const params = useParams();
@@ -34,6 +40,7 @@ export default function ProtocolMembersPage() {
 
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const [protocolInfo, setProtocolInfo] = useState<ProtocolDetails | null>(
     null
@@ -54,86 +61,12 @@ export default function ProtocolMembersPage() {
       setPagination((p) => ({ ...p, pageSize })),
   });
 
-  // Mock protocol members data
-  const mockProtocolMembers: ProtocolMember[] = [
-    {
-      user_id: 2,
-      protcol_id: 2,
-      email: "ajay@nyamati.org",
-      name: "Ajay Nyamati",
-      role: "viewer",
-      can_edit: true,
-      can_manage_team: false,
-    },
-    {
-      user_id: 3,
-      protcol_id: 2,
-      email: "tejal@kitsa.com",
-      name: "Tejal Patel",
-      role: "viewer",
-      can_edit: true,
-      can_manage_team: false,
-    },
-    {
-      user_id: 8,
-      protcol_id: 2,
-      email: "datnoor@gmail.com",
-      name: "D A",
-      role: "viewer",
-      can_edit: true,
-      can_manage_team: false,
-    },
-    {
-      user_id: 4,
-      protcol_id: 2,
-      email: "general.taru928@gmail.com",
-      name: "Wen",
-      role: "admin",
-      can_edit: true,
-      can_manage_team: false,
-    },
-    {
-      user_id: 13,
-      protcol_id: 2,
-      email: "kitsa@phillyresearch.com",
-      name: "Kitsa Kitsa",
-      role: "admin",
-      can_edit: true,
-      can_manage_team: false,
-    },
-    {
-      user_id: 1,
-      protcol_id: 2,
-      email: "rohit.banga@gmail.com",
-      name: "Rohit Banga Update",
-      role: "superad",
-      can_edit: true,
-      can_manage_team: true,
-    },
-    {
-      user_id: 43,
-      protcol_id: 2,
-      email: "fulai+44@kitsa.ai",
-      name: "fulai+44@kitsa.ai",
-      role: "viewer",
-      can_edit: true,
-      can_manage_team: false,
-    },
-    {
-      user_id: 34,
-      protcol_id: 2,
-      email: "ming@kitsa.ai",
-      name: "Ming Li",
-      role: "admin",
-      can_edit: true,
-      can_manage_team: false,
-    },
-  ];
-
-  const [protocolMembers, setProtocolMembers] = useState<ProtocolMember[]>([]);
-  const [curMember, setCurMember] = useState<ProtocolMember | null>(null);
+  const [protocolMembers, setProtocolMembers] = useState<ProtocolTeamMember[]>(
+    []
+  );
+  const [curMember, setCurMember] = useState<ProtocolTeamMember | null>(null);
   const [filteredProtocolMembers, setFilteredProtocolMembers] = useState<
-    ProtocolMember[]
+    ProtocolTeamMember[]
   >([]);
 
   const defaultFilters: FilterField[] = [
@@ -174,10 +107,10 @@ export default function ProtocolMembersPage() {
       keywordFilter && !!keywordFilter.value
         ? protocolMembers.filter(
             (member) =>
-              member.name
+              member.role
                 .toLowerCase()
                 .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
-              member.email
+              (member.created_at || "")
                 .toLowerCase()
                 .indexOf(keywordFilter.value.toLowerCase()) >= 0
           )
@@ -240,14 +173,31 @@ export default function ProtocolMembersPage() {
   const deleteMemberHandler = async () => {
     if (!curMember) return;
 
-    setProtocolMembers(
-      protocolMembers.filter((member) => member.user_id !== curMember.user_id)
-    );
-    setShowDeleteModal(false);
-    showSuccessToast(
-      `${curMember.name}(${curMember.email}) hidden but not deleted yet.`
-    );
-    setCurMember(null);
+    setIsDeleting(true);
+    deleteProtocolMember({
+      protocol_id: protocolId,
+      user_ids: [curMember.user_id],
+    })
+      .then(({ deleted_members: deletedMembers }) => {
+        setProtocolMembers(
+          protocolMembers.filter(
+            (member) =>
+              !deletedMembers
+                .map((item: any) => item?.user_id)
+                .includes(member.user_id)
+          )
+        );
+        showSuccessToast(
+          `${curMember.user_id}(${curMember.role}) was deleted successfully.`
+        );
+      })
+      .catch((err) => {
+        showErrorToast(err?.message || "Failed to delete user.");
+      })
+      .finally(() => {
+        setShowDeleteModal(false);
+        setIsDeleting(false);
+      });
   };
 
   const edditMemberHandler = async () => {
@@ -278,24 +228,50 @@ export default function ProtocolMembersPage() {
   ];
 
   useEffect(() => {
-    getActiveOrgUsers().then(({ data }) => {
-      const users: ActiveOrgUser[] = data.users || [];
+    const activeOrganization: UserOrg | null = localStorage.getItem(
+      "active-org"
+    )
+      ? JSON.parse(localStorage.getItem("active-org") || "{}")
+      : null;
+
+    getOrgUsers({
+      page: pagination.page - 1,
+      limit: pagination.pageSize,
+      org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
+      kitsa_admin: true,
+    }).then(({ data }) => {
+      const { organizations = [], pagination } = data;
+      setPagination((p) => ({
+        ...p,
+        total: pagination.total_items,
+      }));
+
+      if (organizations.length === 0) {
+        showErrorToast(
+          `Invalid organization: ${
+            activeOrganization ? activeOrganization.name : ""
+          }`
+        );
+        return;
+      }
+
+      const [curOrg] = organizations;
+      const users: ActiveOrgUser[] = curOrg?.users || [];
 
       setOrgMembers(users);
     });
-
-    setProtocolMembers(mockProtocolMembers);
   }, []);
 
   useEffect(() => {
     setFilteredProtocolMembers(protocolMembers);
   }, [protocolMembers]);
 
-  useEffect(() => {
+  const retrieveProtocolDetails = useCallback(() => {
     setLoading(true);
     myProtocolsDetail({ protocol_id: protocolId })
       .then((response) => {
         setProtocolInfo(response);
+        setProtocolMembers(response?.team_members || []);
       })
       .catch((err) => {
         console.error(err);
@@ -304,6 +280,10 @@ export default function ProtocolMembersPage() {
       .finally(() => {
         setLoading(false);
       });
+  }, [protocolId]);
+
+  useEffect(() => {
+    retrieveProtocolDetails();
   }, [protocolId]);
 
   const breadcrumbLinks = [
@@ -316,15 +296,18 @@ export default function ProtocolMembersPage() {
 
   const columns = [
     {
-      label: "Name",
-      accessor: "name",
+      label: "ID",
+      accessor: "user_id",
       sortable: true,
       width: "150px",
     },
     {
-      label: "Email",
-      accessor: "email",
+      label: "Name/Email",
+      accessor: "id",
       sortable: true,
+      renderCell: (row: ProtocolTeamMember) => {
+        return `${row.user_id}`;
+      },
     },
     {
       label: "Role",
@@ -334,7 +317,7 @@ export default function ProtocolMembersPage() {
     {
       label: "Can edit",
       accessor: "can_edit",
-      renderCell: (row: ProtocolMember) => {
+      renderCell: (row: ProtocolTeamMember) => {
         if (row.can_edit) {
           return <CheckCircleOutlined className="text-[#1890ff]" />;
         } else {
@@ -345,7 +328,7 @@ export default function ProtocolMembersPage() {
     {
       label: "Can manage team",
       accessor: "can_manage_team",
-      renderCell: (row: ProtocolMember) => {
+      renderCell: (row: ProtocolTeamMember) => {
         if (row.can_manage_team) {
           return <CheckCircleOutlined className="text-[#1890ff]" />;
         } else {
@@ -356,7 +339,7 @@ export default function ProtocolMembersPage() {
     {
       label: "Action",
       accessor: "action",
-      renderCell: (row: ProtocolMember) => {
+      renderCell: (row: ProtocolTeamMember) => {
         return (
           <ActionCell
             buttons={[
@@ -389,6 +372,22 @@ export default function ProtocolMembersPage() {
     },
   ];
 
+  const createProtocolMemberHandler = async (
+    data: NewProtocolMemberFormData
+  ) => {
+    setIsSaving(true);
+    createProtocolMember({ protocol_id: protocolId, team_members: [data] })
+      .then(({ added_members: newMembers }) => {
+        setProtocolMembers((prev) => [...prev, ...newMembers]);
+      })
+      .catch((err) => {
+        showErrorToast(err?.message || "Failed to create protocol Member");
+      })
+      .finally(() => {
+        setIsSaving(false);
+      });
+  };
+
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <MainCard
@@ -419,7 +418,8 @@ export default function ProtocolMembersPage() {
             isOpen={showDeleteModal}
             onClose={() => setShowDeleteModal(false)}
             title="Confirm to delete the member"
-            description={`Are you sure to delete ${curMember.name}(${curMember.email})?`}
+            description={`Are you sure to delete ${curMember.user_id}(${curMember.role})?`}
+            loading={isDeleting}
             onConfirm={deleteMemberHandler}
           />
           <EditProtocolMemberModal
@@ -446,28 +446,11 @@ export default function ProtocolMembersPage() {
         }}
         orgUsers={orgMembers.filter(
           (member) =>
-            !protocolMembers.map((item) => item.user_id).includes(member.id)
+            !protocolMembers
+              .map((item) => item.user_id)
+              .includes(member.user_id)
         )}
-        onSave={async (data: NewProtocolMemberFormData) => {
-          const selectedUser = orgMembers.find(
-            (member) => member.id === data.user_id
-          );
-          if (!selectedUser) {
-            showErrorToast(`User not found with user_id = ${data.user_id}`);
-            return;
-          }
-          setIsSaving(true);
-          setProtocolMembers([
-            ...protocolMembers,
-            {
-              ...data,
-              protcol_id: parseInt(protocolId as string),
-              name: selectedUser.name,
-              email: selectedUser.email,
-            },
-          ]);
-          setIsSaving(false);
-        }}
+        onSave={createProtocolMemberHandler}
       />
     </div>
   );

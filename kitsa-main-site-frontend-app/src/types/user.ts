@@ -8,22 +8,11 @@ export interface User {
 }
 
 export interface ActiveOrgUser {
-  id: number;
-  member_id: number;
-  email: string;
-  name: string;
-  role: string;
-  hasAccess?: boolean;
-}
-
-export interface ProtocolMember {
   user_id: number;
-  protcol_id: number;
-  email: string;
   name: string;
+  email: string;
   role: string;
-  can_edit: boolean;
-  can_manage_team: boolean;
+  is_email_verified: boolean;
 }
 
 // Define interfaces for our state objects
