@@ -63,6 +63,10 @@ export const mobileAuthMenu: HeaderItem[] = [
         href: "/kitsa-admin/claim-request-site/claim-site",
       },
       {
+        label: "Manage Protocols",
+        href: "/kitsa-admin/manage-protocols/protocols",
+      },
+      {
         label: "Manage Orgs",
         href: "/kitsa-admin/manage-orgs-users/manage-orgs",
       },
@@ -139,6 +143,10 @@ export const desktopMenu: HeaderItem[] = [
       {
         label: "Manage Site Requests",
         href: "/kitsa-admin/claim-request-site/claim-site",
+      },
+      {
+        label: "Manage Protocols",
+        href: "/kitsa-admin/manage-protocols/protocols",
       },
       {
         label: "Manage Orgs",
