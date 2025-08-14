@@ -545,6 +545,33 @@ export const updateProtocolSection = async (data: any) => {
   }
 };
 
+export const deleteProtocolSection = async (
+  protocolId: number,
+  sectionId: number
+) => {
+  try {
+    const response = await apbApiClient.delete(
+      `/protocol/delete/${protocolId}/${sectionId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to delete protocol section");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while deleting protocol section"
+      );
+    }
+  }
+};
+
 export const filterProtocolSectionChatHistory = async (data: any) => {
   try {
     await filterChatHistorySchema.validate(data);

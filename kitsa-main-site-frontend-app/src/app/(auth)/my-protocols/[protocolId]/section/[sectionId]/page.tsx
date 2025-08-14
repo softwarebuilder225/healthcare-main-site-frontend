@@ -234,6 +234,7 @@ export default function SectionDetailsPage() {
       showErrorToast(err?.message || failureMsg);
     } finally {
       setIsSaving(false);
+      router.push(`/my-protocols/protocol-feasibility/${protocolId}`);
     }
   };
 
