@@ -145,16 +145,8 @@ export default function MyProtocolsPage() {
     {
       label: "Trial ID",
       accessor: "trial_id",
-      renderCell: (row: Protocol) => (
-        <Link
-          href={`/my-protocols/protocol-feasibility/${row.id}`}
-          className="text-[#1677FF] hover:underline cursor-pointer font-normal"
-        >
-          {row.trial_id}
-        </Link>
-      ),
       sortable: true,
-      width: "150px",
+      // width: "150px",
     },
     {
       label: "Trial Title",
@@ -168,11 +160,7 @@ export default function MyProtocolsPage() {
       renderCell: (row: any) => (
         <StatusCell
           row={row}
-          api={myProtocolsUpdate}
-          buildPayload={(row, status) => ({
-            protocol_id: row.id,
-            status,
-          })}
+          readonly
           availableStatus={
             filters
               .filter((f) => f.key === "status")
@@ -187,17 +175,7 @@ export default function MyProtocolsPage() {
       accessor: "tags",
       sortable: true,
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
-        <TagCell
-          row={row}
-          api={myProtocolsUpdate}
-          buildPayload={(row: any, tags: any) => ({
-            protocol_id: row.id,
-            tags: tags,
-          })}
-          tagOptions={[]}
-          onSave={onEdit}
-          volunteerListNames={row.tags}
-        />
+        <TagCell readonly row={row} value={row.tags} />
       ),
     },
     {
@@ -479,13 +457,6 @@ export default function MyProtocolsPage() {
   };
 
   const buttons = [
-    {
-      icon: <BarChartOutlined />,
-      onClick: handleClickKnowledgeBase,
-      ariaLabel: "knowledge-base",
-      title: "Knowledge Base",
-      variant: "primary" as const,
-    },
     {
       icon: <PlusOutlined />,
       onClick: () => {

@@ -9,29 +9,46 @@ import ChipItems from "@/components/ui/ChipItems";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
-const TagCell = ({
+interface EditableTagCellProps {
+  readonly?: false;
+  row: any;
+  api: (payload: any) => Promise<any>;
+  buildPayload: (row: any, tags: string[]) => any;
+  tagOptions?: string[];
+  onSave?: (tags: string[]) => void;
+  value: string[];
+}
+
+interface ReadOnlyTagCellProps {
+  readonly: true;
+  row: any;
+  api?: (payload: any) => Promise<any>;
+  buildPayload?: (row: any, tags: string[]) => any;
+  tagOptions?: string[];
+  onSave?: (tags: string[]) => void;
+  value: string[];
+}
+
+type TagCellProps = EditableTagCellProps | ReadOnlyTagCellProps;
+
+const TagCell: React.FC<TagCellProps> = ({
   row,
   api,
   buildPayload,
   tagOptions = [],
   onSave,
-  volunteerListNames,
-}: {
-  row: any;
-  api: any;
-  buildPayload: any;
-  tagOptions?: string[];
-  onSave?: (tags: string[]) => void;
-  volunteerListNames: string[];
+  value,
+  readonly = false,
 }) => {
   const initialTags = useMemo(
     () =>
-      (volunteerListNames || []).map((t: any) => ({
+      value.map((t: any) => ({
         label: t,
         value: t,
       })),
-    [volunteerListNames]
+    [value]
   );
+
   const [edit, setEdit] = useState(false);
   const [tags, setTags] = useState(initialTags);
   const [saving, setSaving] = useState(false);
@@ -42,14 +59,15 @@ const TagCell = ({
   }, [initialTags]);
 
   const handleSave = async () => {
+    if (readonly || !api || !buildPayload) return;
+
     setSaving(true);
     try {
-      await api(
-        buildPayload(
-          row,
-          tags.map((t: any) => t.value)
-        )
+      const payload = buildPayload(
+        row,
+        tags.map((t: any) => t.value)
       );
+      await api(payload);
       setEdit(false);
       onSave && onSave(tags.map((t: any) => t.value));
       showSuccessToast("Successfully saved tags");
@@ -67,7 +85,7 @@ const TagCell = ({
 
   return (
     <div className="flex items-center gap-2">
-      {edit ? (
+      {!readonly && edit ? (
         <>
           <CreatableAutocomplete
             isMulti
@@ -107,16 +125,15 @@ const TagCell = ({
             chipColor="tag"
             size="small"
           />
-          <button
-            onClick={() => setEdit(true)}
-            className={`
-          p-1 rounded-full hover:bg-gray-100 transition
-          focus:outline-none
-        `}
-            type="button"
-          >
-            <EditOutlined style={{ color: "#1890ff" }} />
-          </button>
+          {!readonly && (
+            <button
+              onClick={() => setEdit(true)}
+              className="p-1 rounded-full hover:bg-gray-100 transition focus:outline-none"
+              type="button"
+            >
+              <EditOutlined style={{ color: "#1890ff" }} />
+            </button>
+          )}
         </>
       )}
     </div>

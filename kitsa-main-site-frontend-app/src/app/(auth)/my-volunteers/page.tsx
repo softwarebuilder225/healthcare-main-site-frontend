@@ -209,7 +209,7 @@ export default function MyVolunteersPage() {
           })}
           tagOptions={[]}
           onSave={onEdit}
-          volunteerListNames={row.volunteer_list_names}
+          value={row.volunteer_list_names}
         />
       ),
       sortable: true,

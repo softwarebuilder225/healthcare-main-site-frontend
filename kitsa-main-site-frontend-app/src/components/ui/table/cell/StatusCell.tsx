@@ -8,28 +8,42 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 type StatusOption = { value: string; label: string };
 
-interface StatusCellProps {
+interface EditableStatusCellProps {
+  readonly?: false;
   row: any;
+  valueKey?: string;
   api: (payload: any) => Promise<any>;
   buildPayload: (row: any, status: string) => any;
   availableStatus: StatusOption[];
 }
+
+interface ReadOnlyStatusCellProps {
+  readonly: true;
+  row: any;
+  valueKey?: string;
+  api?: (payload: any) => Promise<any>;
+  buildPayload?: (row: any, status: string) => any;
+  availableStatus: StatusOption[];
+}
+
+type StatusCellProps = EditableStatusCellProps | ReadOnlyStatusCellProps;
 
 const StatusCell: React.FC<StatusCellProps> = ({
   row,
   api,
   buildPayload,
   availableStatus,
+  readonly = false,
+  valueKey = "status",
 }) => {
-  const initialStatus = row.status || "";
+  const initialStatus = row[valueKey] || "";
   const [status, setStatus] = useState(initialStatus);
   const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Memoize the current status label
   const currentStatus = useMemo(
-    () => availableStatus.find((s) => s.value === status),
+    () => (availableStatus || []).find((s) => s.value === status),
     [status, availableStatus]
   );
 
@@ -54,10 +68,13 @@ const StatusCell: React.FC<StatusCellProps> = ({
   }, [open]);
 
   const handleSelect = async (newValue: string) => {
+    if (readonly || !api || !buildPayload) return;
+
     if (newValue === status) {
       setOpen(false);
       return;
     }
+
     setSaving(true);
     try {
       await api(buildPayload(row, newValue));
@@ -88,22 +105,27 @@ const StatusCell: React.FC<StatusCellProps> = ({
         className={`w-full flex items-center justify-between px-2 py-1 rounded-lg bg-white focus:ring-2 focus:ring-blue-400 focus:outline-none transition min-h-[38px] ${
           open ? "ring-2 ring-blue-400" : ""
         }`}
-        onClick={() => !saving && setOpen((v) => !v)}
-        disabled={saving}
+        onClick={() => {
+          if (!saving && !readonly) setOpen((v) => !v);
+        }}
+        disabled={saving || readonly}
         tabIndex={0}
       >
         <span>{displayChip}</span>
         <span className="ml-2 flex items-center">
           {saving ? (
             <Spin size="small" />
-          ) : (
+          ) : !readonly ? (
             <CaretDownOutlined
               className={`transition-transform ${open ? "rotate-180" : ""}`}
             />
+          ) : (
+            <></>
           )}
         </span>
       </button>
-      {open && !saving && (
+
+      {open && !saving && !readonly && availableStatus && (
         <div className="absolute z-50 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-2 max-h-60 overflow-auto animate-fade-in">
           {availableStatus.map((s) => (
             <button

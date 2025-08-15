@@ -195,7 +195,7 @@ export default function KitsaAdminRegisterSitePage() {
           })}
           tagOptions={[]}
           onSave={onEdit}
-          volunteerListNames={row.tags}
+          value={row.tags}
         />
       ),
       width: "300px",
