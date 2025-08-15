@@ -6,7 +6,7 @@ import {
   DeleteOutlined,
   EditOutlined,
   PlusOutlined,
-  BarChartOutlined,
+  TeamOutlined,
 } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
@@ -186,12 +186,19 @@ export default function MyProtocolsPage() {
         return (
           <ActionCell
             buttons={[
-              // {
-              //   icon: <EditOutlined className="text-[#1890ff]" />,
-              //   onClick: () => handleEditProtocol(row.id),
-              //   ariaLabel: "protocol-edit",
-              //   disabled: isDeleting,
-              // },
+              {
+                icon: <EditOutlined className="text-[#1890ff]" />,
+                onClick: () => handleEditProtocol(row.id),
+                ariaLabel: "protocol-edit",
+                disabled: isDeleting,
+              },
+              {
+                icon: <TeamOutlined className="text-[#1890ff]" />,
+                onClick: () => {
+                  router.push(`/my-protocols/${row.id}/members`);
+                },
+                ariaLabel: "protocol-members",
+              },
               {
                 icon: isDeleting ? (
                   <Spin size="small" />
@@ -423,26 +430,8 @@ export default function MyProtocolsPage() {
   const createProtocolHandler = async (data: ProtocolFormData) => {
     setSaving(true);
     try {
-      const { id: protocolId } = await adminCreateProtocol(data);
-      showSuccessToast(
-        "Created protocol and adding the admin to the protocol..."
-      );
-      console.log(protocolId);
-
-      const memberResponse = await createProtocolMember({
-        protocol_id: protocolId,
-        team_members: [
-          {
-            user_id: data.admin_user_id,
-            role: data.role,
-            can_edit: data.can_edit,
-            can_manage_team: data.can_manage_team,
-          },
-        ],
-      });
-
-      showSuccessToast(`Added the member(${data.admin_user_id}) successfully.`);
-
+      await adminCreateProtocol(data);
+      showSuccessToast("Created new protocol successfully");
       setSaving(false);
       setShowNewModal(false);
       setLoading(true);
@@ -500,7 +489,7 @@ export default function MyProtocolsPage() {
         onClose={() => setShowNewModal(false)}
         organizations={organizations}
         workflow_definitions={[
-          { label: "Fake workflow definition", value: "1" },
+          { label: "Default workflow definition", value: "1" },
         ]}
         loading={saving}
         onSave={createProtocolHandler}

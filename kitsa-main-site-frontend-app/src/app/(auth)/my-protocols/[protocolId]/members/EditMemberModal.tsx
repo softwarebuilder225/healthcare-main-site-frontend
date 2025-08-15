@@ -99,7 +99,7 @@ export default function EditProtocolMemberModal({
       // Success will be handled by parent component
       // Clear form and close modal
       reset({
-        role: "viewer",
+        role: "",
         can_edit: false,
         can_manage_team: false,
       });
@@ -140,7 +140,7 @@ export default function EditProtocolMemberModal({
   const handleClose = () => {
     // Reset form when closing
     reset({
-      role: "viewer",
+      role: "",
       can_edit: false,
       can_manage_team: false,
     });
