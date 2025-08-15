@@ -69,7 +69,7 @@ export interface ChangePasswordResponse {
 
 
 export interface GetUserData {
-  user_id: string;
+  user_id: string | number;
 }
 
 export interface UpdateUserActiveOrgData {

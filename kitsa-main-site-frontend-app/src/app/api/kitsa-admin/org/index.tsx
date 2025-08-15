@@ -316,13 +316,13 @@ export const getAvailableRoles = async (org_uq_id?: string) => {
   }
 };
 
-export const updateOrg = async (org_uq_id: string, data: OrganizationFormData) => {
+export const updateOrg = async (data: OrganizationFormData) => {
   try {
     // Validate the organization data (excluding org_uq_id since it's in the URL)
     await OrganizationUpdateFormDataSchema.validate(data);
 
     // Make PUT request with org_uq_id in the path and data in the body
-    const response = await apiClient.put(`/organization/update_org/${org_uq_id}`, data);
+    const response = await apiClient.put(`/organization/update_org`, data);
 
     if (response.status === 200) {
       return response.data;
@@ -402,13 +402,13 @@ export const updateOrgUserProfile = async (target_user_id: string | number, data
 };
 
 
-export const updateOrgUserRole = async (org_uq_id: string, target_user_id: string | number, data: OrgUserRoleData) => {
+export const updateOrgUserRole = async (target_user_id: string | number, data: OrgUserRoleData) => {
   try {
     // Validate the organization data (excluding org_uq_id since it's in the URL)
     await OrganizationUserRoleFormDataSchema.validate(data);
 
     // Make PUT request with target_user_id in the path and data in the body
-    const response = await apiClient.put(`/organization/update_user_role/${org_uq_id}/${target_user_id}`, data);
+    const response = await apiClient.put(`/organization/update_user_role/${target_user_id}`, data);
 
     if (response.status === 200) {
       return response.data;
@@ -424,10 +424,10 @@ export const updateOrgUserRole = async (org_uq_id: string, target_user_id: strin
   }
 };
 
-export const deleteOrgUser = async (org_uq_id: string, target_user_id: string | number) => {
+export const deleteOrgUser = async (target_user_id: string | number) => {
   try {
     // Make DELETE request with target_user_id in the path
-    const response = await apiClient.delete(`/organization/remove_user/${org_uq_id}/${target_user_id}`);
+    const response = await apiClient.delete(`/organization/remove_user/${target_user_id}`);
 
     if (response.status === 200) {
       return response.data;

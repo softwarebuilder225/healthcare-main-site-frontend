@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { UserOutlined, TeamOutlined, SettingOutlined, SolutionOutlined } from "@ant-design/icons";
+import { UserOutlined, SolutionOutlined } from "@ant-design/icons";
 
 const tabs = [
   {
@@ -11,16 +11,10 @@ const tabs = [
     href: "/settings/user-profile",
     icon: <UserOutlined />,
     shortName: "User",
-  },{
-    name: "New Organization Management",
-    href: "/settings/new-organization-management",
-    icon: <SolutionOutlined />,
-    shortName: "Organizations",
-  },
-  {
+  }, {
     name: "Organization Management",
     href: "/settings/organization-management",
-    icon: <SettingOutlined />,
+    icon: <SolutionOutlined />,
     shortName: "Organizations",
   },
 ];

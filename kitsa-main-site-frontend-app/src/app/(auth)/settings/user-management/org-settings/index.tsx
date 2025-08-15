@@ -1,0 +1,275 @@
+// Updated OrganizationManagementPage.tsx - Complete with inline message handling
+"use client";
+import React, { useEffect, useState, useRef } from "react";
+import { EditOutlined } from "@ant-design/icons";
+
+import Table from "@/components/ui/table/Table";
+import ActionCell from "@/components/ui/table/cell/ActionCell";
+import EditOrganizationModal from "./EditOrgModal";
+import { OrganizationData, OrganizationFormData } from "@/types/org";
+import { updateOrg } from "@/app/api/kitsa-admin/org";
+import { getUserActiveOrg } from "@/app/api/user/orgs";
+
+export default function OrganizationManagementSection({
+  activeOrganization,
+  setPageNotification,
+}: {
+  activeOrganization: any;
+  setPageNotification: React.Dispatch<
+    React.SetStateAction<
+      { type: "success" | "error" | "info"; text: string } | null
+    >
+  >;
+}) {
+
+  // Modal state
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedOrganization, setSelectedOrganization] =
+    useState<OrganizationData | null>(null);
+
+  const handleEditOrganization = (orgId: number) => {
+    const organization = data.find((org) => org.id === orgId);
+    if (organization) {
+      setSelectedOrganization(organization);
+      setIsEditModalOpen(true);
+    }
+  };
+
+  const handleSaveOrganization = async (formData: OrganizationFormData) => {
+    try {
+      const response = await updateOrg(formData);
+      setData([response.data]);
+
+      setPageNotification({
+        type: "success",
+        text: "Organization updated successfully!",
+      });
+
+      // Refresh the data
+      await fetchOrganizationData(activeOrganization?.user_id);
+      setIsEditModalOpen(false);
+    } catch (error: any) {
+      setPageNotification({
+        type: "error",
+        text: error?.message || "Failed to update organization",
+      });
+      throw error;
+    }
+  };
+
+  const [data, setData] = useState<OrganizationData[]>([]);
+
+  // Helper function to determine if editing should be disabled for an org
+  const isEditingDisabled = (row: OrganizationData) => {
+    if (!activeOrganization?.id) return true;
+
+    if (activeOrganization.org_uq_id === "kitsa") {
+      return !["admin", "superadmin"].includes(activeOrganization.role);
+    } else {
+      // For other organizations, user can only edit within their own organization
+      // and only if they are admin or superadmin
+      return (
+        row.org_uq_id !== activeOrganization.org_uq_id ||
+        !["admin", "superadmin"].includes(activeOrganization.role)
+      );
+    }
+  };
+
+  // Updated columns to match the organization data structure
+  const columns = [
+    {
+      label: "Organization Name",
+      accessor: "name",
+      sortable: true,
+    },
+    {
+      label: "Type",
+      accessor: "org_type",
+      sortable: true,
+      renderCell: (row: OrganizationData) => (
+        <span
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.org_type === "kitsa"
+            ? "bg-orange-100 text-orange-800"
+            : row.org_type === "company"
+              ? "bg-blue-100 text-blue-800"
+              : "bg-green-100 text-green-800"
+            }`}
+        >
+          {row.org_type}
+        </span>
+      ),
+    },
+    {
+      label: "Website",
+      accessor: "website",
+      sortable: true,
+      renderCell: (row: OrganizationData) =>
+        row.website ? (
+          <a
+            href={
+              row.website.startsWith("http")
+                ? row.website
+                : `https://${row.website}`
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-blue-600 hover:text-blue-800 underline"
+          >
+            {row.website}
+          </a>
+        ) : (
+          <span className="text-gray-400">No website</span>
+        ),
+    },
+    {
+      label: "Contact Email",
+      accessor: "contact_email",
+      sortable: false,
+      renderCell: (row: OrganizationData) =>
+        row.contact?.email ? (
+          <a
+            href={`mailto:${row.contact.email}`}
+            className="text-blue-600 hover:text-blue-800 underline"
+          >
+            {row.contact.email}
+          </a>
+        ) : (
+          <span className="text-gray-400">No email</span>
+        ),
+    },
+    {
+      label: "Contact Phone",
+      accessor: "contact_phone",
+      sortable: false,
+      renderCell: (row: OrganizationData) =>
+        row.contact?.phone ? (
+          <span>{row.contact.phone}</span>
+        ) : (
+          <span className="text-gray-400">No phone</span>
+        ),
+    },
+    {
+      label: "Location",
+      accessor: "address",
+      sortable: false,
+      renderCell: (row: OrganizationData) => {
+        const { address1, address2, city, state, country, postal_code } =
+          row.address || {};
+        const location = [address1, address2, city, state, country, postal_code]
+          .filter(Boolean)
+          .join(", ");
+        return location || <span className="text-gray-400">No location</span>;
+      },
+    },
+    {
+      label: "Description",
+      accessor: "description",
+      sortable: false,
+      renderCell: (row: OrganizationData) =>
+        row.description ? (
+          <span className="text-sm" title={row.description}>
+            {row.description.length > 50
+              ? `${row.description.substring(0, 50)}...`
+              : row.description}
+          </span>
+        ) : (
+          <span className="text-gray-400">No description</span>
+        ),
+    },
+    {
+      label: "Actions",
+      accessor: "action",
+      renderCell: (row: OrganizationData) => (
+        <ActionCell
+          buttons={[
+            {
+              icon: <EditOutlined className="text-blue-500" />,
+              onClick: () => handleEditOrganization(row.id),
+              ariaLabel: "edit-organization",
+              disabled: isEditingDisabled(row),
+            },
+          ]}
+        />
+      ),
+    },
+  ];
+
+  const [loading, setLoading] = useState(false);
+
+  // Use refs to track the previous values to prevent unnecessary API calls
+  const isInitialLoadRef = useRef(true);
+
+  // Single useEffect to handle both initial load and pagination changes
+  useEffect(() => {
+
+    // Check if this is initial load or if page/pageSize actually changed
+    const shouldFetch =
+      isInitialLoadRef.current;
+
+    if (shouldFetch) {
+      if (activeOrganization?.user_id) {
+        // Fetch organization data only if user_id is available
+        fetchOrganizationData(Number(activeOrganization?.user_id));
+      }
+
+      // Mark initial load as complete
+      if (isInitialLoadRef.current) {
+        isInitialLoadRef.current = false;
+      }
+    }
+  }, []);
+
+  const fetchOrganizationData = async (userId: number) => {
+    setLoading(true);
+    try {
+      const responseData = await getUserActiveOrg({ user_id: userId });
+
+      setData([responseData?.active_org]);
+
+    } catch (err: any) {
+      console.error("Error fetching organizations:", err);
+      setPageNotification({
+        type: "error",
+        text: err?.message || "Failed to fetch organizations",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex-1 min-h-0">
+      <div>
+        <div className="mb-4 sm:mb-6 flex-shrink-0">
+          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
+            Organization Settings
+          </h2>
+        </div>
+
+        <div className="flex-1 min-h-0">
+          <Table
+            id={"organization-management-table"}
+            columns={columns}
+            data={data}
+            loading={loading}
+            filters={[]}
+            onFilterChange={() => { }}
+            onApplyFilters={() => { }}
+            onResetFilters={() => { }}
+            onRemoveFilter={() => { }}
+            searchPlaceholder="Search organizations..."
+            isBasicTable={true}
+          />
+        </div>
+      </div>
+
+      {/* Edit Modal */}
+      <EditOrganizationModal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        organization={selectedOrganization}
+        onSave={handleSaveOrganization}
+      />
+    </div>
+  );
+}
