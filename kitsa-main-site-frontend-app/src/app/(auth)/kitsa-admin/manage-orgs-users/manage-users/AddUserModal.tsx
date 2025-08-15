@@ -12,7 +12,7 @@ import { InlineMessage } from "@/components/ui/InlineMessage";
 import { AdminAddUserForm, OrganizationInfo } from "@/types/org";
 import { UserOrg } from "@/types/auth";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
-import { getFilterValues } from "@/app/api/kitsa-admin/org";
+import { websiteGeneralFilterValues } from "@/app/api/common";
 
 // Email validation function
 const validateEmail = (email: string): boolean => {
@@ -119,7 +119,7 @@ export default function AddUserModal({
         kitsa_admin: ["admin", "superadmin"].includes(activeOrganization.role),
         module: "user_management",
       };
-      const response = await getFilterValues(apiParams);
+      const response = await websiteGeneralFilterValues(apiParams);
 
       // Set the organizations data from the correct response path
       const orgsData: OrganizationInfo[] = response?.organizations || [];

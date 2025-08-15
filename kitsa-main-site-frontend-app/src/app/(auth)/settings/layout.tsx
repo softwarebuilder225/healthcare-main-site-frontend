@@ -12,10 +12,10 @@ const tabs = [
     icon: <UserOutlined />,
     shortName: "User",
   }, {
-    name: "Organization Management",
-    href: "/settings/organization-management",
+    name: "User Management",
+    href: "/settings/user-management",
     icon: <SolutionOutlined />,
-    shortName: "Organizations",
+    shortName: "Users",
   },
 ];
 
@@ -34,7 +34,7 @@ export default function SettingsLayout({
   // Redirect if user doesn't have active organization but is on organization pages
   useEffect(() => {
     if (!activeOrganization?.id) {
-      const organizationPaths = ["/settings/organization-management"];
+      const organizationPaths = ["/settings/user-management"];
       if (organizationPaths.includes(pathname)) {
         router.push("/settings/user-profile");
       }

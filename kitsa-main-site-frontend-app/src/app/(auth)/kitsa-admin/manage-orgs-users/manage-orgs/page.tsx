@@ -59,7 +59,7 @@ export default function OrganizationManagementPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -238,13 +238,12 @@ export default function OrganizationManagementPage() {
       sortable: true,
       renderCell: (row: OrganizationData) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-            row.org_type === "kitsa"
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.org_type === "kitsa"
               ? "bg-orange-100 text-orange-800"
               : row.org_type === "company"
-              ? "bg-blue-100 text-blue-800"
-              : "bg-green-100 text-green-800"
-          }`}
+                ? "bg-blue-100 text-blue-800"
+                : "bg-green-100 text-green-800"
+            }`}
         >
           {row.org_type}
         </span>
@@ -421,15 +420,15 @@ export default function OrganizationManagementPage() {
 
       const payload = isReset
         ? {
-            org_type: undefined,
-            name: undefined,
-            website: undefined,
-          }
+          org_type: undefined,
+          name: undefined,
+          website: undefined,
+        }
         : {
-            org_type: getFilterValue("org_type", undefined),
-            name: getFilterValue("name", undefined),
-            website: getFilterValue("website", undefined),
-          };
+          org_type: getFilterValue("org_type", undefined),
+          name: getFilterValue("name", undefined),
+          website: getFilterValue("website", undefined),
+        };
 
       // Remove undefined values from payload
       const cleanPayload = Object.fromEntries(
@@ -504,9 +503,9 @@ export default function OrganizationManagementPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value: f.type === "select" ? "" : "",
-            }
+            ...f,
+            value: f.type === "select" ? "" : "",
+          }
           : f
       )
     );

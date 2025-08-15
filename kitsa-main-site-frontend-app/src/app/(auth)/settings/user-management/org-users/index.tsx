@@ -18,7 +18,7 @@ import { DeleteConfirmModal } from "./DeleteUserModal";
 import { FilterField } from "@/types";
 import { UserOrg } from "@/types/auth";
 import {
-  AdminAddUserForm,
+  AddUserForm,
   AdminUpdateUserForm,
   OrgUserData,
   GetOrgUsersData
@@ -29,7 +29,7 @@ import {
   deleteOrgUser,
   updateOrgUserRole,
   updateOrgUserProfile,
-} from "@/app/api/kitsa-admin/org";
+} from "@/app/api/settings/users";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
 
 export default function UserManagementSection({
@@ -201,7 +201,7 @@ export default function UserManagementSection({
     }
   };
 
-  const handleAddUser = async (formData: AdminAddUserForm) => {
+  const handleAddUser = async (formData: AddUserForm) => {
     try {
       setLoading(true);
 

@@ -7,7 +7,7 @@ import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import EditOrganizationModal from "./EditOrgModal";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
-import { updateOrg } from "@/app/api/kitsa-admin/org";
+import { updateOrg } from "@/app/api/settings/orgs";
 import { getUserActiveOrg } from "@/app/api/user/orgs";
 
 export default function OrganizationManagementSection({

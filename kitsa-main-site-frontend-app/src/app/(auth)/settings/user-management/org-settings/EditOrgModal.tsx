@@ -11,7 +11,6 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
-import { useAuth } from "@/components/contexts/AuthContext";
 import { CountrySelect } from "@/components/ui/CountrySelect";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
@@ -37,8 +36,6 @@ export default function EditOrganizationModal({
   organization: OrganizationData | null;
   onSave: (data: OrganizationFormData) => Promise<void>;
 }) {
-  const { user } = useAuth();
-
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
   const [messageType, setMessageType] = useState<
@@ -68,8 +65,6 @@ export default function EditOrganizationModal({
       postal_code: "",
       country: "",
       org_type: "",
-      user_id: "",
-      org_uq_id: "",
     },
   });
 
@@ -97,12 +92,10 @@ export default function EditOrganizationModal({
         postal_code: organization.address?.postal_code || "",
         country: organization.address?.country || "",
         org_type: organization.org_type || "",
-        org_uq_id: organization.org_uq_id || "",
-        user_id: user?.id || "",
       });
       clearMessage(); // Clear any previous messages
     }
-  }, [organization, user?.id, reset]);
+  }, [organization, reset]);
 
   const onSubmit = async (data: OrganizationFormValues) => {
     // Clear any existing messages
@@ -125,8 +118,6 @@ export default function EditOrganizationModal({
         postal_code: data.postal_code || "",
         country: data.country || "",
         org_type: data.org_type,
-        user_id: data.user_id,
-        org_uq_id: data.org_uq_id,
       };
 
       await onSave(formData);

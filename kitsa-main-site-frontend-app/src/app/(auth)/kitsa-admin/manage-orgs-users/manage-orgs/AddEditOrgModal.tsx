@@ -639,8 +639,7 @@ export default function OrganizationModal({
 
       let errorMessage =
         error.message ||
-        `Failed to ${
-          isAddMode ? "create" : "update"
+        `Failed to ${isAddMode ? "create" : "update"
         } organization. Please try again.`;
 
       setMessage(errorMessage);
@@ -749,11 +748,10 @@ export default function OrganizationModal({
                     Organization Type <span className="text-red-500">*</span>
                   </label>
                   <select
-                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${
-                      touched.org_type && errors.org_type.error
+                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${touched.org_type && errors.org_type.error
                         ? "border-red-500"
                         : "border-gray-300"
-                    }`}
+                      }`}
                     required
                     disabled={isAddMode ? loading : true}
                     value={formData.org_type}

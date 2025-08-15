@@ -9,7 +9,7 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import { InlineMessage } from "@/components/ui/InlineMessage";
-import { AdminAddUserForm } from "@/types/org";
+import { AddUserForm } from "@/types/org";
 import { UserOrg } from "@/types/auth";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
 
@@ -48,7 +48,7 @@ export default function AddUserModal({
   isOpen: boolean;
   onClose: () => void;
   activeOrganization: UserOrg;
-  onSave: (data: AdminAddUserForm) => Promise<void>;
+  onSave: (data: AddUserForm) => Promise<void>;
 }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
@@ -143,7 +143,7 @@ export default function AddUserModal({
 
     try {
       // Convert form data to the expected format
-      const formData: AdminAddUserForm = {
+      const formData: AddUserForm = {
         email: data.email.trim(),
         role: data.role,
       };
