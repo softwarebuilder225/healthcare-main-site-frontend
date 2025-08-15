@@ -29,7 +29,7 @@ import {
   updateProtocolMember,
   myProtocolsDetail,
 } from "@/app/api/my-protocols";
-import { getOrgUsers } from "@/app/api/kitsa-admin/org";
+import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import NewProtocolMemberModal from "./NewMemberModal";
 import EditProtocolMemberModal from "./EditMemberModal";
 import { UserOrg } from "@/types/auth";

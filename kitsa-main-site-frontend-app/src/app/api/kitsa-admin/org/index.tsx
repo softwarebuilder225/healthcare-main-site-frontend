@@ -10,7 +10,7 @@ import {
 const GetOrgsDataSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
-  org_uq_id: Yup.string().optional(),
+  org_id: Yup.string().optional(),
   name: Yup.string().optional(),
   org_type: Yup.string().optional(),
   module: Yup.string()
