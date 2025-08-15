@@ -82,8 +82,10 @@ export default function MyProtocolsPage() {
     },
     {
       label: "Trial Title",
-      accessor: "brief_title",
+      accessor: "trial_info",
       sortable: true,
+      renderCell: (row: Protocol) =>
+        row.trial_info?.trial_title || "No trial found",
     },
     {
       label: "Status",
