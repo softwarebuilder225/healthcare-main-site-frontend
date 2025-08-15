@@ -16,7 +16,6 @@ const filterProtocolsSchema = Yup.object().shape({
 // Schema definitions
 const createProtocolSchema = Yup.object().shape({
   org_id: Yup.number().required(),
-  admin_user_id: Yup.number().required(),
   workflow_definition_id: Yup.number().required(),
   trial_id: Yup.string().required(),
   protocol_version_name: Yup.string().required(),

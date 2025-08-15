@@ -265,7 +265,7 @@ export default function PrescreeningDetailsPage() {
             tags: tags,
           })}
           tagOptions={[]} // This should be populated from filter values
-          volunteerListNames={row.tags || []}
+          value={row.tags || []}
           onSave={(tags: string[]) => {
             // Update local data if needed
             setTableData((prev) =>

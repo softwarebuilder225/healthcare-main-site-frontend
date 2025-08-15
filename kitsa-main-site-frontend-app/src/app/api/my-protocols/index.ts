@@ -49,7 +49,7 @@ const protocolTeamMemberSchema = Yup.object().shape({
 
 const deleteProtocolTeamMemberSchema = Yup.object().shape({
   protocol_id: Yup.number().required(),
-  user_ids: Yup.array().of(Yup.string().required()).required(),
+  user_ids: Yup.array().of(Yup.string().required()),
 });
 
 const createProtocolSectionSchema = Yup.object().shape({
@@ -58,13 +58,11 @@ const createProtocolSectionSchema = Yup.object().shape({
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
   additional_background: Yup.string().optional(),
-  workflow_assignments: Yup.object()
-    .shape({
-      submit_member_ids: Yup.array().of(Yup.number().required()).required(),
-      review_member_ids: Yup.array().of(Yup.number().required()).required(),
-      approval_member_ids: Yup.array().of(Yup.number().required()).required(),
-    })
-    .required(),
+  workflow_assignments: Yup.object().shape({
+    submit_member_ids: Yup.array().of(Yup.number()),
+    review_member_ids: Yup.array().of(Yup.number()),
+    approval_member_ids: Yup.array().of(Yup.number()),
+  }),
 });
 
 const editProtocolSectionSchema = Yup.object().shape({

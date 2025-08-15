@@ -82,22 +82,8 @@ export default function ProtocolMembersPage() {
       key: "role",
       label: "Role",
       chipLabel: "Role",
-      type: "autocomplete" as const,
-      value: [],
-      options: [
-        {
-          label: "Admin",
-          value: "admin",
-        },
-        {
-          label: "Editor",
-          value: "editor",
-        },
-        {
-          label: "Viewer",
-          value: "viewer",
-        },
-      ],
+      type: "text" as const,
+      value: "",
     },
   ];
 
@@ -118,7 +104,9 @@ export default function ProtocolMembersPage() {
         : protocolMembers;
     if (roleFilter && !!roleFilter.value.length) {
       setFilteredProtocolMembers(
-        keywordFilterResult.filter((member) => member.role === roleFilter.value)
+        keywordFilterResult.filter(
+          (member) => member.role.indexOf(roleFilter.value) >= 0
+        )
       );
     } else {
       setFilteredProtocolMembers(keywordFilterResult);
@@ -142,7 +130,7 @@ export default function ProtocolMembersPage() {
     setFilters(
       defaultFilters.map((f) => ({
         ...f,
-        value: f.key === "keyword" ? "" : [],
+        value: f.type === "text" ? "" : [],
       }))
     );
     if (typeof window !== "undefined") {
@@ -241,23 +229,11 @@ export default function ProtocolMembersPage() {
       org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
       kitsa_admin: true,
     }).then(({ data }) => {
-      const { organizations = [], pagination } = data;
+      const { users = [], pagination } = data;
       setPagination((p) => ({
         ...p,
         total: pagination.total_items,
       }));
-
-      if (organizations.length === 0) {
-        showErrorToast(
-          `Invalid organization: ${
-            activeOrganization ? activeOrganization.name : ""
-          }`
-        );
-        return;
-      }
-
-      const [curOrg] = organizations;
-      const users: ActiveOrgUser[] = curOrg?.users || [];
 
       setOrgMembers(users);
     });
@@ -380,6 +356,7 @@ export default function ProtocolMembersPage() {
     createProtocolMember({ protocol_id: protocolId, team_members: [data] })
       .then(({ added_members: newMembers }) => {
         setProtocolMembers((prev) => [...prev, ...newMembers]);
+        setShowNewModal(false);
       })
       .catch((err) => {
         showErrorToast(err?.message || "Failed to create protocol Member");
@@ -472,6 +449,7 @@ export default function ProtocolMembersPage() {
         onClose={() => {
           setShowNewModal(false);
         }}
+        loading={isSaving}
         orgUsers={orgMembers.filter(
           (member) =>
             !protocolMembers

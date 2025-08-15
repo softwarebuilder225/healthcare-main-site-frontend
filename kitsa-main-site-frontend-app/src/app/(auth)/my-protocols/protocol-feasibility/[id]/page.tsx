@@ -6,6 +6,7 @@ import {
   DeleteOutlined,
   SaveOutlined,
   LoadingOutlined,
+  EditOutlined,
 } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
@@ -103,34 +104,16 @@ export default function ProtocolFeasibilityPage() {
 
   const columns = [
     {
-      label: "ID",
-      accessor: "id",
-      renderCell: (row: any) => (
-        <Link
-          href={`/my-protocols/${protocolId}/section/${row.id}`}
-          className="text-[#1677FF] hover:underline cursor-pointer font-normal"
-        >
-          {row.id}
-        </Link>
-      ),
-      sortable: true,
-      width: "150px",
-    },
-    {
       label: "Section",
       accessor: "title",
-      sortable: true,
-    },
-    {
-      label: "Section Analysis",
-      accessor: "eligibility_criteria_insights",
       renderCell: (row: any) => {
         const sectionName = row.scenario_name;
 
         return (
           <Button
-            variant="primary"
-            title={"Analysis"}
+            variant="quaternary"
+            size="small"
+            title={row.title}
             onClick={() => {
               localStorage.setItem(
                 "protocol-feasibility-section-name",
@@ -215,7 +198,7 @@ export default function ProtocolFeasibilityPage() {
           })}
           tagOptions={[]}
           onSave={onEdit}
-          volunteerListNames={row.tags || []}
+          value={row.tags || []}
         />
       ),
       width: "300px",
@@ -227,12 +210,19 @@ export default function ProtocolFeasibilityPage() {
         <ActionCell
           buttons={[
             {
+              icon: <EditOutlined className="text-[#1890ff]" />,
+              onClick: () => {
+                router.push(`/my-protocols/${protocolId}/section/${row.id}`);
+              },
+              ariaLabel: "section-edit",
+            },
+            {
               icon: <DeleteOutlined className="text-[#EF4444]" />,
               onClick: () => {
                 setSelectedSection(row);
                 setShowDeleteModal(true);
               },
-              ariaLabel: "trial-delete",
+              ariaLabel: "section-delete",
             },
           ]}
         />
@@ -343,7 +333,7 @@ export default function ProtocolFeasibilityPage() {
         ...payload,
       });
 
-      setProtocolTitle(responseData?.protocol_title || "");
+      setProtocolTitle(responseData?.protocol_title || "No title");
       setSections(responseData?.sections || []);
       setPagination((p) => ({
         ...p,
@@ -477,17 +467,10 @@ export default function ProtocolFeasibilityPage() {
         onClick: () => router.push(`/my-protocols/${protocolId}/section/new`),
       },
       {
-        id: "protocol-repository-button",
-        label: "Knowledge Base",
-        buttonType: "primary" as const,
-        onClick: () => router.push("/protocol-repository/dashboard"),
-      },
-      {
         id: "edit-trial-button",
-        label: "Protocol Versions",
+        label: "Edit Trial",
         buttonType: "primary" as const,
-        onClick: () =>
-          router.push(`/my-protocols/protocol-feasibility/trial/${protocolId}`),
+        onClick: () => router.push(`/my-protocols/${protocolId}`),
       },
     ],
     [protocolId, router]
@@ -495,7 +478,11 @@ export default function ProtocolFeasibilityPage() {
 
   const breadcrumbLinks = [
     { title: "My Protocols", to: "/my-protocols" },
-    { title: `Generate Protocol (${protocolId})` },
+    {
+      title: protocolDetails
+        ? `Section Dashboard (${protocolDetails.trial_id})`
+        : "Section Dashboard",
+    },
   ];
 
   return (
@@ -513,14 +500,17 @@ export default function ProtocolFeasibilityPage() {
             <div className="space-y-2">
               <div>
                 <h1 className="text-2xl font-semibold text-gray-900">
-                  {protocolDetails?.trial_id || protocolTitle}
+                  {protocolDetails
+                    ? protocolDetails.trial_title || "Untitled"
+                    : "loading..."}
                 </h1>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 {protocolDetails?.trial_id && (
                   <Button
-                    variant="primary"
-                    title="Go to Trial Detail"
+                    variant="quaternary"
+                    size="small"
+                    title="Generate Protocol"
                     onClick={() =>
                       handleGoTrialDetail(protocolDetails.trial_id)
                     }
@@ -542,8 +532,10 @@ export default function ProtocolFeasibilityPage() {
           <div className="col-span-12 md:col-span-4 lg:col-span-4 flex justify-end items-center gap-2">
             <Button
               variant="primary"
-              title="Generate Protocol"
-              onClick={downloadProtocolFile}
+              title="Knowledge Base"
+              onClick={() => {
+                router.push("/protocol-repository/dashboard");
+              }}
             />
             <ActionButtons
               menuItems={menuItems}
@@ -560,13 +552,15 @@ export default function ProtocolFeasibilityPage() {
           <div className="col-span-12 md:col-span-9 lg:col-span-9">
             {protocolDetails?.conditions &&
               Array.isArray(protocolDetails?.conditions) && (
-                <div className="grid grid-cols-12 gap-2 items-center">
-                  <div className="col-span-12 sm:col-span-2 lg:col-span-1.5">
+                <div className="grid grid-cols-12 items-center">
+                  <div className="col-span-12 sm:col-span-2 lg:col-span-1 pr-1">
+                    {" "}
+                    {/* Add right padding */}
                     <h6 className="text-sm font-medium text-gray-900">
                       Conditions:
                     </h6>
                   </div>
-                  <div className="col-span-12 sm:col-span-10 lg:col-span-10.5">
+                  <div className="col-span-12 sm:col-span-10 lg:col-span-11">
                     <div className="flex flex-wrap gap-1">
                       {protocolDetails.conditions
                         .slice(0, 15)

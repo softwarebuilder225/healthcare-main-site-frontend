@@ -1,12 +1,12 @@
 "use client";
+
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   DeleteOutlined,
   EditOutlined,
   PlusOutlined,
-  BarChartOutlined,
+  TeamOutlined,
 } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
@@ -18,7 +18,6 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { Protocol, ProtocolFormData } from "@/types/protocol-agent";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
-import { myProtocolsUpdate } from "@/app/api/my-protocols";
 import {
   adminFilterProtocols,
   adminCreateProtocol,
@@ -26,7 +25,6 @@ import {
 } from "@/app/api/kitsa-admin/manage/protocols";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
 import { getOrgUsers } from "@/app/api/kitsa-admin/org";
-import { createProtocolMember } from "@/app/api/my-protocols";
 import { AdminOrganization } from "@/types/user";
 import NewProtocolModal from "./NewProtocolModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -145,16 +143,8 @@ export default function MyProtocolsPage() {
     {
       label: "Trial ID",
       accessor: "trial_id",
-      renderCell: (row: Protocol) => (
-        <Link
-          href={`/my-protocols/protocol-feasibility/${row.id}`}
-          className="text-[#1677FF] hover:underline cursor-pointer font-normal"
-        >
-          {row.trial_id}
-        </Link>
-      ),
       sortable: true,
-      width: "150px",
+      // width: "150px",
     },
     {
       label: "Trial Title",
@@ -168,11 +158,7 @@ export default function MyProtocolsPage() {
       renderCell: (row: any) => (
         <StatusCell
           row={row}
-          api={myProtocolsUpdate}
-          buildPayload={(row, status) => ({
-            protocol_id: row.id,
-            status,
-          })}
+          readonly
           availableStatus={
             filters
               .filter((f) => f.key === "status")
@@ -187,17 +173,7 @@ export default function MyProtocolsPage() {
       accessor: "tags",
       sortable: true,
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
-        <TagCell
-          row={row}
-          api={myProtocolsUpdate}
-          buildPayload={(row: any, tags: any) => ({
-            protocol_id: row.id,
-            tags: tags,
-          })}
-          tagOptions={[]}
-          onSave={onEdit}
-          volunteerListNames={row.tags}
-        />
+        <TagCell readonly row={row} value={row.tags} />
       ),
     },
     {
@@ -208,12 +184,19 @@ export default function MyProtocolsPage() {
         return (
           <ActionCell
             buttons={[
-              // {
-              //   icon: <EditOutlined className="text-[#1890ff]" />,
-              //   onClick: () => handleEditProtocol(row.id),
-              //   ariaLabel: "protocol-edit",
-              //   disabled: isDeleting,
-              // },
+              {
+                icon: <EditOutlined className="text-[#1890ff]" />,
+                onClick: () => handleEditProtocol(row.id),
+                ariaLabel: "protocol-edit",
+                disabled: isDeleting,
+              },
+              {
+                icon: <TeamOutlined className="text-[#1890ff]" />,
+                onClick: () => {
+                  router.push(`/my-protocols/${row.id}/members`);
+                },
+                ariaLabel: "protocol-members",
+              },
               {
                 icon: isDeleting ? (
                   <Spin size="small" />
@@ -445,26 +428,8 @@ export default function MyProtocolsPage() {
   const createProtocolHandler = async (data: ProtocolFormData) => {
     setSaving(true);
     try {
-      const { id: protocolId } = await adminCreateProtocol(data);
-      showSuccessToast(
-        "Created protocol and adding the admin to the protocol..."
-      );
-      console.log(protocolId);
-
-      const memberResponse = await createProtocolMember({
-        protocol_id: protocolId,
-        team_members: [
-          {
-            user_id: data.admin_user_id,
-            role: data.role,
-            can_edit: data.can_edit,
-            can_manage_team: data.can_manage_team,
-          },
-        ],
-      });
-
-      showSuccessToast(`Added the member(${data.admin_user_id}) successfully.`);
-
+      await adminCreateProtocol(data);
+      showSuccessToast("Created new protocol successfully");
       setSaving(false);
       setShowNewModal(false);
       setLoading(true);
@@ -479,13 +444,6 @@ export default function MyProtocolsPage() {
   };
 
   const buttons = [
-    {
-      icon: <BarChartOutlined />,
-      onClick: handleClickKnowledgeBase,
-      ariaLabel: "knowledge-base",
-      title: "Knowledge Base",
-      variant: "primary" as const,
-    },
     {
       icon: <PlusOutlined />,
       onClick: () => {
@@ -529,7 +487,7 @@ export default function MyProtocolsPage() {
         onClose={() => setShowNewModal(false)}
         organizations={organizations}
         workflow_definitions={[
-          { label: "Fake workflow definition", value: "1" },
+          { label: "Default workflow definition", value: "1" },
         ]}
         loading={saving}
         onSave={createProtocolHandler}

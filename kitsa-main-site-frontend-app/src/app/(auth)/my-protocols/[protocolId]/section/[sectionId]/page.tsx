@@ -11,7 +11,6 @@ import Select from "@/components/ui/Select";
 import FileUploader from "@/components/ui/FileUploader";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-import { ActiveOrgUser } from "@/types/user";
 import { UserOrg } from "@/types/auth";
 // TODO: need to replace this API by the endpoint to list protocol members instead of org members.
 import { getOrgUsers } from "@/app/api/kitsa-admin/org";
@@ -120,22 +119,10 @@ export default function SectionDetailsPage() {
       kitsa_admin: true,
     })
       .then(({ data }) => {
-        const { organizations = [], pagination } = data;
-
-        if (organizations.length === 0) {
-          showErrorToast(
-            `Invalid organization: ${
-              activeOrganization ? activeOrganization.name : ""
-            }`
-          );
-          return;
-        }
-
-        const [curOrg] = organizations;
-        const users: ActiveOrgUser[] = curOrg?.users || [];
+        const { users = [] } = data;
 
         setMembers(
-          users.map((user) => ({
+          users.map((user: any) => ({
             label: `${user.name}(${user.role})`,
             value: user.user_id.toString(),
           }))
@@ -184,15 +171,6 @@ export default function SectionDetailsPage() {
   const handleSave = async () => {
     if (!selectedSectionType) {
       showErrorToast("Please choose the section type");
-      return;
-    }
-
-    if (
-      authors.length === 0 ||
-      reviewers.length === 0 ||
-      approvers.length === 0
-    ) {
-      showErrorToast("workflow assignment can not be empty.");
       return;
     }
 
@@ -316,47 +294,52 @@ export default function SectionDetailsPage() {
             <div className="max-w-[83%] mx-auto">
               <div className="grid grid-cols-12 gap-6">
                 {/* Section Type */}
-                <div className="col-span-3">
-                  <label className="block text-sm font-medium text-gray-900 mb-2">
-                    Section Type
-                  </label>
-                </div>
-                <div className="col-span-9">
-                  <Select
-                    value={selectedSectionType}
-                    onChange={handleSectionTypeChange}
-                    options={sectionTypes}
-                    placeholder="Select section type"
-                    className="w-[250px]"
-                    styles={{
-                      control: (provided: any) => ({
-                        ...provided,
-                        backgroundColor: "#faf4e6",
-                        borderRadius: "26px",
-                        border: "none",
-                        boxShadow: "none",
-                        minHeight: "48px",
-                      }),
-                      singleValue: (provided: any) => ({
-                        ...provided,
-                        color: "#8b7355",
-                        fontSize: "14px",
-                      }),
-                      placeholder: (provided: any) => ({
-                        ...provided,
-                        color: "#8b7355",
-                        fontSize: "14px",
-                      }),
-                      indicatorSeparator: () => ({
-                        display: "none",
-                      }),
-                      dropdownIndicator: (provided: any) => ({
-                        ...provided,
-                        color: "#8b7355",
-                      }),
-                    }}
-                  />
-                </div>
+                {isAddMode && (
+                  <>
+                    <div className="col-span-3">
+                      <label className="block text-sm font-medium text-gray-900 mb-2">
+                        Section Type
+                      </label>
+                    </div>
+                    <div className="col-span-9">
+                      <Select
+                        value={selectedSectionType}
+                        onChange={handleSectionTypeChange}
+                        options={sectionTypes}
+                        placeholder="Select section type"
+                        className="w-[250px]"
+                        isDisabled={!isAddMode}
+                        styles={{
+                          control: (provided: any) => ({
+                            ...provided,
+                            backgroundColor: "#faf4e6",
+                            borderRadius: "26px",
+                            border: "none",
+                            boxShadow: "none",
+                            minHeight: "48px",
+                          }),
+                          singleValue: (provided: any) => ({
+                            ...provided,
+                            color: "#8b7355",
+                            fontSize: "14px",
+                          }),
+                          placeholder: (provided: any) => ({
+                            ...provided,
+                            color: "#8b7355",
+                            fontSize: "14px",
+                          }),
+                          indicatorSeparator: () => ({
+                            display: "none",
+                          }),
+                          dropdownIndicator: (provided: any) => ({
+                            ...provided,
+                            color: "#8b7355",
+                          }),
+                        }}
+                      />
+                    </div>
+                  </>
+                )}
 
                 {/* Additional Background Information */}
                 <div className="col-span-3">
