@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { UserOutlined, TeamOutlined, SettingOutlined } from "@ant-design/icons";
+import { UserOutlined, SolutionOutlined } from "@ant-design/icons";
 
 const tabs = [
   {
@@ -11,17 +11,10 @@ const tabs = [
     href: "/settings/user-profile",
     icon: <UserOutlined />,
     shortName: "User",
-  },
-  {
-    name: "Organization Management",
-    href: "/settings/organization-management",
-    icon: <SettingOutlined />,
-    shortName: "Organizations",
-  },
-  {
-    name: "Users Management",
-    href: "/settings/users-management",
-    icon: <TeamOutlined />,
+  }, {
+    name: "User Management",
+    href: "/settings/user-management",
+    icon: <SolutionOutlined />,
     shortName: "Users",
   },
 ];
@@ -41,7 +34,7 @@ export default function SettingsLayout({
   // Redirect if user doesn't have active organization but is on organization pages
   useEffect(() => {
     if (!activeOrganization?.id) {
-      const organizationPaths = ["/settings/organization-management", "/settings/users-management"];
+      const organizationPaths = ["/settings/user-management"];
       if (organizationPaths.includes(pathname)) {
         router.push("/settings/user-profile");
       }

@@ -1,13 +1,9 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 
-import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
-import NoteCell from "@/components/ui/table/cell/NoteCell";
-import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 import { FilterField } from "@/types";
@@ -17,7 +13,8 @@ import {
   claimSitesDelete,
   claimSitesUpdate,
 } from "@/app/api/kitsa-admin/claim-request-site/claim-site";
-import { addOrg, getFilterValues } from "@/app/api/kitsa-admin/org";
+import { addOrg } from "@/app/api/kitsa-admin/org";
+import { websiteGeneralFilterValues } from "@/app/api/common";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { EyeOutlined } from "@ant-design/icons";
 import RequestDetailsModal from "../modal/RequestDetailsModal";
@@ -253,7 +250,7 @@ export default function KitsaAdminClaimSitePage() {
         kitsa_admin: ["admin", "superadmin"].includes(activeOrganization.role),
         module: "user_management",
       };
-      const response = await getFilterValues(apiParams);
+      const response = await websiteGeneralFilterValues(apiParams);
 
       // Set the organizations data from the correct response path
       const orgsData: OrganizationInfo[] = response?.organizations || [];

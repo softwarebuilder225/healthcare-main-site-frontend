@@ -13,7 +13,7 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 import { UserOrg } from "@/types/auth";
 // TODO: need to replace this API by the endpoint to list protocol members instead of org members.
-import { getOrgUsers } from "@/app/api/kitsa-admin/org";
+import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import {
   createProtocolSection,
   editProtocolSection,

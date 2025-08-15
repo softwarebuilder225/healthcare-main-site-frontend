@@ -1,0 +1,206 @@
+import * as Yup from "yup";
+import apiClient from "../../client";
+import { AxiosError } from "axios";
+import { validateEmail } from "@/utils/validateEmail";
+import {
+  GetOrgsData,
+  OrganizationFormData,
+} from "@/types/org";
+
+const GetOrgsDataSchema = Yup.object().shape({
+  page: Yup.number().required(),
+  limit: Yup.number().required(),
+  org_uq_id: Yup.string().optional(),
+  name: Yup.string().optional(),
+  org_type: Yup.string().optional(),
+  module: Yup.string()
+    .required("Module is required")
+    .oneOf(["organization_management", "add_user"], "Invalid module specified"),
+});
+
+export const OrganizationUpdateFormDataSchema = Yup.object({
+  name: Yup.string()
+    .required("Organization name is required")
+    .min(2, "Name must be at least 2 characters")
+    .max(100, "Name must not exceed 100 characters")
+    .trim(),
+  website: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  phone: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .test(
+      "phone-format",
+      "Phone must start with optional + and contain 1-17 digits",
+      function (value) {
+        if (!value) return true; // Allow null/undefined since it's optional
+        return /^(\+)?\d{1,17}$/.test(value);
+      }
+    )
+    .optional()
+    .default(null),
+  email: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .test("email-format", "Must be a valid email address", function (value) {
+      if (!value) return true; // Allow null/undefined since it's optional
+      return validateEmail(value);
+    })
+    .optional()
+    .default(null),
+  description: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .max(500, "Description must not exceed 500 characters")
+    .optional()
+    .default(null),
+  address1: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  address2: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  city: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  state: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  postal_code: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional()
+    .default(null),
+  country: Yup.string()
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .test(
+      "country-format",
+      "Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)",
+      function (value) {
+        if (!value) return true; // Allow null/undefined since it's optional
+        return /^[A-Z]{3}$/.test(value.toUpperCase());
+      }
+    )
+    .transform((val) => (val ? val.toUpperCase() : val))
+    .optional()
+    .default(null),
+  org_type: Yup.string().required("Organization type is required"),
+  user_id: Yup.string().required(),
+  org_uq_id: Yup.string().required(),
+});
+
+const OrganizationAddFormDataSchema = Yup.object().shape({
+  name: Yup.string().required("Organization name is required"),
+  org_type: Yup.string().required("Organization type is required"),
+  website: Yup.string().nullable(),
+  phone: Yup.string().nullable(),
+  email: Yup.string().email("Invalid email format").nullable(),
+  description: Yup.string().nullable(),
+  address1: Yup.string().nullable(),
+  address2: Yup.string().nullable(),
+  city: Yup.string().nullable(),
+  state: Yup.string().nullable(),
+  postal_code: Yup.string().nullable(),
+  country: Yup.string().nullable(),
+});
+
+export const addOrg = async (data: OrganizationFormData) => {
+  try {
+    await OrganizationAddFormDataSchema.validate(data);
+
+    const response = await apiClient.post(`/organization/make_org`, data);
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(response.data.exception || "Failed to add organization");
+    }
+  } catch (error) {
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(
+        error.response?.data?.details.detail ||
+        "Invalid request data for adding organization"
+      );
+    } else {
+      throw new Error(
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred while adding organization"
+      );
+    }
+  }
+};
+
+export const getOrgs = async (data: GetOrgsData) => {
+  try {
+    await GetOrgsDataSchema.validate(data);
+    const response = await apiClient.get("/organization/get_orgs", {
+      params: data,
+    });
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(response.data.exception || "Failed to fetch user orgs");
+    }
+  } catch (error) {
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(
+        error.response?.data?.details.detail ||
+        "Invalid request data for fetching user orgs"
+      );
+    } else {
+      throw new Error(
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred while fetching user orgs"
+      );
+    }
+  }
+};
+
+export const updateOrg = async (
+  data: OrganizationFormData
+) => {
+  try {
+    await OrganizationUpdateFormDataSchema.validate(data);
+
+    const response = await apiClient.put(
+      `/organization/update_org`,
+      data
+    );
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(
+        response.data.exception || "Failed to update organization"
+      );
+    }
+  } catch (error) {
+    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
+      throw new Error(
+        error.response?.data?.details.detail ||
+        "Invalid request data for updating organization"
+      );
+    } else {
+      throw new Error(
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred while updating organization"
+      );
+    }
+  }
+};

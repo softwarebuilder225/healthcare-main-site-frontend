@@ -11,7 +11,7 @@ import Spin from "@/components/ui/Spin";
 import { CountrySelect } from "@/components/ui/CountrySelect";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { UpdateOrgUserData, AdminUpdateUserForm } from "@/types/org";
-import { getOrgUserProfile } from "@/app/api/kitsa-admin/org";
+import { getOrgUserProfile } from "@/app/api/settings/users";
 
 // Initialize the countries library
 countries.registerLocale(en);
@@ -732,7 +732,7 @@ export default function EditUserModal({
                       touched.date_of_birth ? errors.date_of_birth.message : ""
                     }
                     min={minDate}
-                    // max={maxDate}
+                  // max={maxDate}
                   />
 
                   <TextField
@@ -891,7 +891,7 @@ export default function EditUserModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
+        <div className="flex justify-end gap-3 p-4 border-t">
           <Button
             title="Cancel"
             variant="tertiary"

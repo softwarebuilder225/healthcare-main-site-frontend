@@ -156,9 +156,8 @@ export const DeleteConfirmModal = ({
             onClick={handleConfirm}
             disabled={loading}
             aria-label={`Delete organization ${organizationName}`}
-            className={`bg-red-600 hover:bg-red-700 text-white transition-colors ${
-              loading ? "opacity-50 cursor-not-allowed" : ""
-            }`}
+            className={`bg-red-600 hover:bg-red-700 text-white transition-colors ${loading ? "opacity-50 cursor-not-allowed" : ""
+              }`}
           />
         </div>
       </div>

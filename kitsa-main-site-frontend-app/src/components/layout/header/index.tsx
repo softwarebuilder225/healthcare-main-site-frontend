@@ -113,14 +113,7 @@ const Header: React.FC = () => {
         // Update local state with the result
         localStorage.setItem(
           "active-org",
-          JSON.stringify({
-            user_id: response.user_id,
-            org_uq_id: response.org_uq_id,
-            id: response.org_id,
-            name: response.org_name,
-            org_type: response.org_type,
-            role: response.role,
-          })
+          JSON.stringify(response)
         );
         localStorage.setItem("auth-token", response.access_token);
 

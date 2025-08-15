@@ -2,7 +2,7 @@ import * as Yup from "yup";
 import apiClient, { portalClient, apbApiClient } from "../client";
 
 const GeneralFilterValuesSchema = Yup.object().shape({
-  module: Yup.string().required(),
+  module: Yup.string().required("Module is required"),
   org_id: Yup.number().optional(),
   protocol_id: Yup.number().optional(),
   selected_org_ids: Yup.array().of(Yup.string()).optional(),
@@ -16,6 +16,7 @@ const GeneralFilterValuesSchema = Yup.object().shape({
         .min(3, "Enter at least 3 characters"),
     otherwise: (schema) => schema.optional(),
   }),
+  kitsa_admin: Yup.boolean().optional().default(false),
 });
 
 interface GeneralFilterValuesData {
@@ -26,6 +27,7 @@ interface GeneralFilterValuesData {
   active_org_id?: number;
   active_org_type?: string;
   text_filter?: string;
+  kitsa_admin?: boolean;
 }
 
 export const websiteGeneralFilterValues = async (

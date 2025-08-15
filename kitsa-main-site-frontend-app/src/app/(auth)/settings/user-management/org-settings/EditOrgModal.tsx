@@ -11,7 +11,6 @@ import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
-import { useAuth } from "@/components/contexts/AuthContext";
 import { CountrySelect } from "@/components/ui/CountrySelect";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { OrganizationData, OrganizationFormData } from "@/types/org";
@@ -37,8 +36,6 @@ export default function EditOrganizationModal({
   organization: OrganizationData | null;
   onSave: (data: OrganizationFormData) => Promise<void>;
 }) {
-  const { user } = useAuth();
-
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string>("");
   const [messageType, setMessageType] = useState<
@@ -68,8 +65,6 @@ export default function EditOrganizationModal({
       postal_code: "",
       country: "",
       org_type: "",
-      user_id: "",
-      org_uq_id: "",
     },
   });
 
@@ -97,12 +92,10 @@ export default function EditOrganizationModal({
         postal_code: organization.address?.postal_code || "",
         country: organization.address?.country || "",
         org_type: organization.org_type || "",
-        org_uq_id: organization.org_uq_id || "",
-        user_id: user?.id || "",
       });
       clearMessage(); // Clear any previous messages
     }
-  }, [organization, user?.id, reset]);
+  }, [organization, reset]);
 
   const onSubmit = async (data: OrganizationFormValues) => {
     // Clear any existing messages
@@ -125,8 +118,6 @@ export default function EditOrganizationModal({
         postal_code: data.postal_code || "",
         country: data.country || "",
         org_type: data.org_type,
-        user_id: data.user_id,
-        org_uq_id: data.org_uq_id,
       };
 
       await onSave(formData);
@@ -250,13 +241,12 @@ export default function EditOrganizationModal({
                 />
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-normal text-[#595959] mb-[6px]">
                     Organization Type <span className="text-red-500">*</span>
                   </label>
                   <select
-                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${
-                      errors.org_type ? "border-red-500" : "border-gray-300"
-                    }`}
+                    className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.org_type ? "border-red-500" : "border-[#d1d5db]"
+                      }`}
                     required={true}
                     disabled={true}
                     {...register("org_type")}
@@ -264,6 +254,7 @@ export default function EditOrganizationModal({
                       handleInputChange();
                       register("org_type").onChange(e);
                     }}
+                    style={{ boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)' }}
                   >
                     <option value="">Select Type</option>
                     {ORGANIZATION_TYPES.map((type) => (

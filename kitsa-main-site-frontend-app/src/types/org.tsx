@@ -53,8 +53,8 @@ export type OrganizationFormData = {
   postal_code: string;
   country: string;
   org_type: string;
-  user_id?: string;
-  org_uq_id: string;
+  user_id?: string | number;
+  org_uq_id?: string;
 };
 
 export type OrgUserData = {
@@ -94,7 +94,25 @@ export type AdminAddUserForm = {
   role: string;
 };
 
+export type AddUserForm = {
+  email: string;
+  role: string;
+};
+
 export type AdminUpdateUserForm = {
+  name?: string | null;
+  date_of_birth?: string | null;
+  company_name?: string | null;
+  phone_primary?: string | null;
+  address_line1?: string | null;
+  address_line2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postal_code?: string | null;
+  country?: string | null;
+};
+
+export type UpdateUserForm = {
   name?: string | null;
   date_of_birth?: string | null;
   company_name?: string | null;

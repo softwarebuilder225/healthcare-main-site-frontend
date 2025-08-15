@@ -12,7 +12,7 @@ import { InlineMessage } from "@/components/ui/InlineMessage";
 import { AdminAddUserForm, OrganizationInfo } from "@/types/org";
 import { UserOrg } from "@/types/auth";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
-import { getFilterValues } from "@/app/api/kitsa-admin/org";
+import { websiteGeneralFilterValues } from "@/app/api/common";
 
 // Email validation function
 const validateEmail = (email: string): boolean => {
@@ -119,7 +119,7 @@ export default function AddUserModal({
         kitsa_admin: ["admin", "superadmin"].includes(activeOrganization.role),
         module: "user_management",
       };
-      const response = await getFilterValues(apiParams);
+      const response = await websiteGeneralFilterValues(apiParams);
 
       // Set the organizations data from the correct response path
       const orgsData: OrganizationInfo[] = response?.organizations || [];
@@ -250,22 +250,23 @@ export default function AddUserModal({
               <MainCard className="p-4" border={true}>
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label className="block text-sm font-normal text-[#595959]">
                       Organization <span className="text-red-500">*</span>
                     </label>
                     <select
-                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${
-                        errors.organization
+                      className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.organization
                           ? "border-red-500"
-                          : "border-gray-300"
-                      }`}
+                          : "border-[#d1d5db]"
+                        }`}
                       disabled={loading}
                       {...register("organization")}
                       onChange={(e) => {
                         handleInputChange();
                         register("organization").onChange(e);
                       }}
+                      style={{ boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)' }}
                     >
+                      <option value="" disabled>Select an organization</option>
                       {orgs.map((org) => (
                         <option key={org.id} value={org.org_uq_id}>
                           {org.name}
@@ -295,21 +296,21 @@ export default function AddUserModal({
                   />
 
                   <div className="space-y-2">
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label className="block text-sm font-normal text-[#595959]">
                       Role <span className="text-red-500">*</span>
                     </label>
                     <select
-                      className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${
-                        errors.role ? "border-red-500" : "border-gray-300"
-                      }`}
+                      className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.role ? "border-red-500" : "border-[#d1d5db]"
+                        }`}
                       disabled={loading}
                       {...register("role")}
                       onChange={(e) => {
                         handleInputChange();
                         register("role").onChange(e);
                       }}
+                      style={{ boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)' }}
                     >
-                      <option value="">Select a role</option>
+                      <option value="" disabled>Select a role</option>
                       {roles.map((role) => (
                         <option key={role.value} value={role.value}>
                           {role.label}
@@ -323,7 +324,7 @@ export default function AddUserModal({
                     )}
                   </div>
 
-                  <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded-md">
+                  <div className="text-sm text-gray-600 bg-blue-50 p-3 rounded-[10px]">
                     <strong>Note:</strong> Only superadmin or admin can add a
                     user to an organization.
                   </div>
