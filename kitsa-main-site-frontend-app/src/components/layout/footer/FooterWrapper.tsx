@@ -16,7 +16,8 @@ export default function FooterWrapper() {
     pathname.startsWith("/temrs-and-conditions") ||
     pathname.startsWith("/privacy-policy") ||
     pathname.startsWith("/claim") ||
-    pathname.startsWith("/blogs");
+    pathname.startsWith("/blogs") ||
+    pathname.startsWith("/register-site");
 
   return isPublicPage ? <Footer /> : null;
 }

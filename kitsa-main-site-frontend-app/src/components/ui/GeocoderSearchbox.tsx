@@ -15,9 +15,9 @@ import {
 
 // Extended type to include our custom properties
 interface GeocodingFeature extends BaseGeocodingFeature {
-  properties: BaseGeocodingFeature['properties'] & {
+  properties: BaseGeocodingFeature["properties"] & {
     zipcode?: string | null;
-  }
+  };
 }
 import { usePathname, useRouter } from "next/navigation";
 
@@ -144,7 +144,11 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
   };
 
   // Reverse geocoding to get zipcode at specific coordinates
-  const getZipcodeAtLocation = async (lng: number, lat: number, token: string): Promise<string | null> => {
+  const getZipcodeAtLocation = async (
+    lng: number,
+    lat: number,
+    token: string
+  ): Promise<string | null> => {
     try {
       const reverseParams = new URLSearchParams({
         longitude: lng.toString(),
@@ -168,13 +172,16 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
       // Extract zipcode from reverse geocoding result
       return getZipcodeFromFeature(firstResult);
     } catch (error) {
-      console.error('Error getting zipcode at location:', error);
+      console.error("Error getting zipcode at location:", error);
       return null;
     }
   };
 
   // Enhanced function to add zipcode data to all results
-  const enhanceResultsWithZipcodes = async (features: GeocodingFeature[], token: string): Promise<GeocodingFeature[]> => {
+  const enhanceResultsWithZipcodes = async (
+    features: GeocodingFeature[],
+    token: string
+  ): Promise<GeocodingFeature[]> => {
     const enhancedFeatures = await Promise.all(
       features.map(async (feature) => {
         // If result already has zipcode, return as-is
@@ -193,7 +200,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
             ...feature.properties,
             // Add custom zipcode field
             zipcode: zipcode,
-          }
+          },
         };
       })
     );
@@ -302,7 +309,10 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
       const features = data.features || [];
 
       // ✅ ENHANCE RESULTS: Add zipcode data to results that don't have it
-      const enhancedFeatures = await enhanceResultsWithZipcodes(features, accessToken);
+      const enhancedFeatures = await enhanceResultsWithZipcodes(
+        features,
+        accessToken
+      );
 
       setResults(enhancedFeatures);
       setIsOpen(true);
@@ -321,7 +331,7 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>): void => {
     const newValue = e.target.value;
     setQuery(newValue);
-    
+
     // If user is manually typing (clearing or changing the selected result), reset the selection state
     if (hasSelectedResult) {
       setHasSelectedResult(false);
@@ -340,11 +350,11 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
 
     // Extract zipcode (now available for all results!)
     const zipcode = getZipcode(result);
-    console.log('Result selected:', {
+    console.log("Result selected:", {
       name: result.properties.name,
       type: result.properties.feature_type,
-      zipcode: zipcode || 'Not found',
-      coordinates: result.geometry.coordinates
+      zipcode: zipcode || "Not found",
+      coordinates: result.geometry.coordinates,
     });
 
     // Dispatch map location event
@@ -357,9 +367,12 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
           zoom: 8,
           zipcode,
           locationName: result.properties.name,
-          featureType: result.properties.feature_type
+          featureType: result.properties.feature_type,
         };
-        localStorage.setItem("pending-map-location", JSON.stringify(storedCoords));
+        localStorage.setItem(
+          "pending-map-location",
+          JSON.stringify(storedCoords)
+        );
         router.push(`/s`);
         return;
       } else {
@@ -438,18 +451,23 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
   // Enhanced result rendering with zipcode badges
   const renderResultItem = (result: GeocodingFeature, index: number) => {
     const zipcode = getZipcode(result);
-    const displayName = result.properties.feature_type === "postcode"
-      ? extractCityFromFullAddress(result.properties.full_address, result.properties.name)
-      : result.properties.name;
+    const displayName =
+      result.properties.feature_type === "postcode"
+        ? extractCityFromFullAddress(
+            result.properties.full_address,
+            result.properties.name
+          )
+        : result.properties.name;
 
     return (
       <div
         key={result.id}
         onClick={() => handleResultSelect(result)}
-        className={`flex items-center px-3 py-2 cursor-pointer transition-colors ${index === selectedIndex
+        className={`flex items-center px-3 py-2 cursor-pointer transition-colors ${
+          index === selectedIndex
             ? "bg-blue-50 border-l-4 border-blue-500"
             : "hover:bg-gray-50"
-          }`}
+        }`}
       >
         <div className="flex-1 min-w-0">
           <div className="font-medium text-gray-900 truncate flex items-center">
@@ -483,8 +501,9 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`relative geocoder-container ${className ? ` ${className}` : "w-[300px]"
-        }`}
+      className={`relative geocoder-container ${
+        className ? ` ${className}` : "w-[300px]"
+      }`}
     >
       <style jsx>{`
         .geocoder-input {
@@ -512,20 +531,21 @@ const GeocoderSearchbox: React.FC<GeocoderSearchboxProps> = ({
         />
 
         {/* Icons */}
-        <div className="absolute inset-y-0 right-0 flex items-center pr-2 z-10">
+        <div className="absolute inset-y-0 right-0 flex items-center pr-2 z-10 top-[1px]">
           {isLoading && (
             <div className="animate-spin rounded-full h-4 w-4 border-2 border-[#4B679F] border-t-transparent mr-2" />
           )}
-          {query && !isLoading && (
+          {query && !isLoading ? (
             <button
               onClick={clearSearch}
-              className="mr-2 p-1 hover:bg-white hover:bg-opacity-20 rounded-full transition-colors"
+              className="p-1 hover:bg-white hover:bg-opacity-20 rounded-full transition-colors"
               type="button"
             >
               <X size={14} color="#4B679F" />
             </button>
+          ) : (
+            <Search size={20} color="#4B679F" />
           )}
-          <Search size={20} color="#4B679F" className="mr-4" />
         </div>
       </div>
 

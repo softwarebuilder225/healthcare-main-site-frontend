@@ -109,9 +109,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
           style={{ height: `calc(100dvh - ${isMobile ? "44px" : "64px"})` }}
         >
           <div className="flex items-center justify-between border-b border-gray-200 px-6 h-[72px]">
-            <h2 className="text-lg font-semibold text-gray-900 text-[#3E3E3E]">
-              Filters
-            </h2>
+            <h2 className="text-lg font-semibold text-[#3E3E3E]">Filters</h2>
             <div className="flex items-center gap-4">
               <button
                 onClick={onReset}
@@ -177,30 +175,33 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                   </label>
                   <div className="flex bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
                     <button
-                      className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${filterState.locationType === "state"
-                        ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                        : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-                        }`}
+                      className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
+                        filterState.locationType === "state"
+                          ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                          : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+                      }`}
                       onClick={() => handleLocationTypeChange("state")}
                       type="button"
                     >
                       State
                     </button>
                     <button
-                      className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${filterState.locationType === "city"
-                        ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                        : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-                        }`}
+                      className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
+                        filterState.locationType === "city"
+                          ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                          : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+                      }`}
                       onClick={() => handleLocationTypeChange("city")}
                       type="button"
                     >
                       City
                     </button>
                     <button
-                      className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${filterState.locationType === "zip"
-                        ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
-                        : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
-                        }`}
+                      className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-md transition-colors ${
+                        filterState.locationType === "zip"
+                          ? "bg-white dark:bg-gray-600 shadow-sm text-blue-600 dark:text-blue-400"
+                          : "text-gray-600 dark:text-gray-300 hover:text-gray-800 dark:hover:text-white"
+                      }`}
                       onClick={() => handleLocationTypeChange("zip")}
                       type="button"
                     >
@@ -217,8 +218,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                     {filterState.locationType === "city"
                       ? "Enter City"
                       : filterState.locationType === "state"
-                        ? "Enter State"
-                        : "Enter ZIP"}
+                      ? "Enter State"
+                      : "Enter ZIP"}
                   </label>
                   <input
                     id="location-input"
@@ -229,8 +230,8 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                       filterState.locationType === "city"
                         ? "e.g. San Francisco"
                         : filterState.locationType === "state"
-                          ? "e.g. California"
-                          : "e.g. 94103"
+                        ? "e.g. California"
+                        : "e.g. 94103"
                     }
                     className="w-full px-3 py-2 border border-[#DDDDDD] rounded-[12px] bg-white text-gray-900 placeholder-gray-400 placeholder:text-sm focus:outline-none focus:ring-[#9CA3AF] focus:border-[#9CA3AF]"
                   />
@@ -255,8 +256,9 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
               <button
                 onClick={isFiltersLoading ? undefined : onApply}
                 disabled={isFiltersLoading}
-                className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                  }`}
+                className={`w-[119px] h-10 py-3 px-4 rounded-full border border-[#DDDDDD] shadow-[0px_6.51px_14.32px_0px_#0000001A,0px_1.3px_1.3px_0px_#0000001A] bg-[#1677FF] text-white font-inter font-normal text-[14px] leading-[1] text-center transition-colors hover:bg-[#1677FF] focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                  isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                }`}
                 style={{
                   letterSpacing: 0,
                 }}

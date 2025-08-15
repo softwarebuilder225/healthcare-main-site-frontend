@@ -75,6 +75,7 @@ export default function SavedSitesPage() {
       key: "condition",
       label: "Condition",
       chipLabel: "Condition",
+      placeholder: "Filter Conditions",
       type: "text" as const,
       value: "",
     },
@@ -82,6 +83,7 @@ export default function SavedSitesPage() {
       key: "sponsor",
       label: "Sponsor",
       chipLabel: "Sponsor",
+      placeholder: "Filter Sponsors",
       type: "text" as const,
       value: "",
     },
@@ -89,6 +91,7 @@ export default function SavedSitesPage() {
       key: "facility_name",
       label: "Facility Name",
       chipLabel: "Facility Name",
+      placeholder: "Filter Facility Name",
       type: "text" as const,
       value: "",
     },
@@ -96,27 +99,7 @@ export default function SavedSitesPage() {
       key: "nct_id",
       label: "NCT ID",
       chipLabel: "NCT ID",
-      type: "text" as const,
-      value: "",
-    },
-    {
-      key: "state",
-      label: "State",
-      chipLabel: "State",
-      type: "text" as const,
-      value: "",
-    },
-    {
-      key: "city",
-      label: "City",
-      chipLabel: "City",
-      type: "text" as const,
-      value: "",
-    },
-    {
-      key: "zip",
-      label: "Zip",
-      chipLabel: "Zip",
+      placeholder: "Filter NCT ID",
       type: "text" as const,
       value: "",
     },
@@ -321,15 +304,6 @@ export default function SavedSitesPage() {
               filters
                 .filter((f) => f.key === "nct_id")
                 .map((f) => f.value)[0] || "",
-            state:
-              filters.filter((f) => f.key === "state").map((f) => f.value)[0] ||
-              "",
-            city:
-              filters.filter((f) => f.key === "city").map((f) => f.value)[0] ||
-              "",
-            zip:
-              filters.filter((f) => f.key === "zip").map((f) => f.value)[0] ||
-              "",
           };
 
       const responseData = await getSavedSites({

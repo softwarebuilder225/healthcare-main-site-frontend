@@ -1,0 +1,477 @@
+"use client";
+import React, { useState, useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { DeleteOutlined, LoadingOutlined } from "@ant-design/icons";
+
+import MainCard from "@/components/ui/MainCard";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Button from "@/components/ui/Button";
+import TextField from "@/components/ui/TextField";
+import Select from "@/components/ui/Select";
+import FileUploader from "@/components/ui/FileUploader";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import Spin from "@/components/ui/Spin";
+import { ActiveOrgUser } from "@/types/user";
+import { UserOrg } from "@/types/auth";
+// TODO: need to replace this API by the endpoint to list protocol members instead of org members.
+import { getOrgUsers } from "@/app/api/kitsa-admin/org";
+import {
+  createProtocolSection,
+  editProtocolSection,
+  retrieveProtocolSection,
+} from "@/app/api/my-protocols";
+import { AutocompleteOption } from "@/types/pipelines";
+import Autocomplete from "@/components/ui/Autocomplete";
+
+// Define proper types for the scenario data
+
+interface SectionInfo {
+  id: number;
+  info_content: string;
+  info_type: string;
+}
+
+interface WorkflowInstance {
+  stage_name: string;
+  stage_type: string;
+  status: string;
+  member_ids: number[];
+}
+
+interface SectionDetailResponse {
+  additional_background: string;
+  notes?: string;
+  section_type: string;
+  status: string;
+  section_info: SectionInfo;
+  workflow_instances: WorkflowInstance[];
+}
+
+export default function SectionDetailsPage() {
+  const router = useRouter();
+  const params = useParams();
+
+  const { protocolId, sectionId } = params;
+
+  const [loading, setLoading] = useState(false);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+  const [isAddMode, setIsAddMode] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [members, setMembers] = useState<AutocompleteOption[]>([]);
+  const [authors, setAuthors] = useState<AutocompleteOption[]>([]);
+  const [reviewers, setReviewers] = useState<AutocompleteOption[]>([]);
+  const [approvers, setApprovers] = useState<AutocompleteOption[]>([]);
+  const [sectionDetails, setSectionDetails] =
+    useState<SectionDetailResponse | null>(null);
+
+  // Mockup For Demo
+  const sectionTypes: AutocompleteOption[] = [
+    { value: "objectives_endpoints", label: "Objectives and Endpoints" },
+    { value: "study_design", label: "Study Design" },
+    { value: "eligibility_criteria", label: "Eligibility Criteria" },
+    { value: "study_intervention", label: "Study Intervention" },
+    { value: "schedule_activities", label: "Schedule of Activities" },
+    {
+      value: "statistical_considerations",
+      label: "Statistical Considerations",
+    },
+  ];
+
+  const [selectedSectionType, setSelectedSectionType] =
+    useState<AutocompleteOption | null>(null);
+  const [additionalBackgroundInfo, setAdditionalBackgroundInfo] = useState("");
+  const [docFiles, setDocFiles] = useState<
+    Array<{ id: number; name?: string }>
+  >([{ id: Date.now() }]);
+
+  useEffect(() => {
+    if (sectionId && sectionId !== "new") {
+      setLoading(true);
+      setIsAddMode(false);
+      retrieveProtocolSection(
+        parseInt(protocolId as string),
+        parseInt(sectionId as string)
+      )
+        .then((response) => {
+          setSectionDetails(response);
+        })
+        .catch((err: any) => {
+          showErrorToast(err?.message || "Failed to fetch existing scenario");
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    } else {
+      setIsAddMode(true);
+    }
+  }, [sectionId, protocolId]);
+
+  useEffect(() => {
+    const activeOrganization: UserOrg | null = localStorage.getItem(
+      "active-org"
+    )
+      ? JSON.parse(localStorage.getItem("active-org") || "{}")
+      : null;
+    setLoadingUsers(true);
+    getOrgUsers({
+      page: 0,
+      limit: 100,
+      org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
+      kitsa_admin: true,
+    })
+      .then(({ data }) => {
+        const { organizations = [], pagination } = data;
+
+        if (organizations.length === 0) {
+          showErrorToast(
+            `Invalid organization: ${
+              activeOrganization ? activeOrganization.name : ""
+            }`
+          );
+          return;
+        }
+
+        const [curOrg] = organizations;
+        const users: ActiveOrgUser[] = curOrg?.users || [];
+
+        setMembers(
+          users.map((user) => ({
+            label: `${user.name}(${user.role})`,
+            value: user.user_id.toString(),
+          }))
+        );
+      })
+      .finally(() => {
+        setLoadingUsers(false);
+      });
+  }, []);
+
+  useEffect(() => {
+    if (!sectionDetails) return;
+
+    setSelectedSectionType(
+      sectionTypes.find(({ value }) => value === sectionDetails.section_type) ||
+        null
+    );
+    setAdditionalBackgroundInfo(sectionDetails.additional_background);
+
+    const [editStage, reviewStage, approveStage] =
+      sectionDetails.workflow_instances;
+
+    if (editStage) {
+      setAuthors(
+        members.filter(
+          ({ value }) => editStage.member_ids.indexOf(parseInt(value)) > -1
+        )
+      );
+    }
+    if (reviewStage) {
+      setReviewers(
+        members.filter(
+          ({ value }) => reviewStage.member_ids.indexOf(parseInt(value)) > -1
+        )
+      );
+    }
+    if (approveStage) {
+      setApprovers(
+        members.filter(
+          ({ value }) => approveStage.member_ids.indexOf(parseInt(value)) > -1
+        )
+      );
+    }
+  }, [members, sectionDetails]);
+
+  const handleSave = async () => {
+    if (!selectedSectionType) {
+      showErrorToast("Please choose the section type");
+      return;
+    }
+
+    if (
+      authors.length === 0 ||
+      reviewers.length === 0 ||
+      approvers.length === 0
+    ) {
+      showErrorToast("workflow assignment can not be empty.");
+      return;
+    }
+
+    const successMsg = isAddMode
+      ? "Successfully created a new section."
+      : "Successfully updated the section.";
+    const failureMsg = isAddMode
+      ? "Failed to creaet a new section."
+      : "Failed to update the section.";
+
+    try {
+      setIsSaving(true);
+      if (isAddMode) {
+        await createProtocolSection({
+          protocol_id: protocolId,
+          section_type: selectedSectionType.value,
+          additional_background: additionalBackgroundInfo,
+          workflow_assignments: {
+            submit_member_ids: authors.map(({ value }) => parseInt(value)),
+            review_member_ids: reviewers.map(({ value }) => parseInt(value)),
+            approval_member_ids: approvers.map(({ value }) => parseInt(value)),
+          },
+        });
+      } else {
+        await editProtocolSection({
+          protocol_id: protocolId,
+          section_id: sectionId,
+          section_type: selectedSectionType.value,
+          additional_background: additionalBackgroundInfo,
+          workflow_assignments: {
+            submit_member_ids: authors.map(({ value }) => parseInt(value)),
+            review_member_ids: reviewers.map(({ value }) => parseInt(value)),
+            approval_member_ids: approvers.map(({ value }) => parseInt(value)),
+          },
+        });
+      }
+      showSuccessToast(successMsg);
+    } catch (err: any) {
+      showErrorToast(err?.message || failureMsg);
+    } finally {
+      setIsSaving(false);
+      router.push(`/my-protocols/protocol-feasibility/${protocolId}`);
+    }
+  };
+
+  const handleBack = () => {
+    router.back();
+  };
+
+  const handleSectionTypeChange = (newValue: unknown) => {
+    setSelectedSectionType(newValue as AutocompleteOption);
+  };
+
+  const handleChangeDocFile = (newFile: File, id: number) => {
+    const updatedFiles = docFiles.map((file) =>
+      file.id === id ? { ...file, name: newFile.name } : file
+    );
+    setDocFiles(updatedFiles);
+  };
+
+  const handleAddFileUploader = () => {
+    setDocFiles([...docFiles, { id: Date.now() }]);
+  };
+
+  const handleRemoveFileUploader = (id: number) => {
+    setDocFiles(docFiles.filter((file) => file.id !== id));
+  };
+
+  const breadcrumbLinks = !isAddMode
+    ? [
+        { title: "My Protocols", to: "/my-protocols" },
+        {
+          title: `Protocol Feasibility (${protocolId})`,
+          to: `/my-protocols/protocol-feasibility/${protocolId}`,
+        },
+        { title: "Edit Section" },
+      ]
+    : [
+        { title: "My Protocols", to: "/my-protocols" },
+        {
+          title: `Protocol Feasibility (${protocolId})`,
+          to: `/my-protocols/protocol-feasibility/${protocolId}`,
+        },
+        { title: "Add New Section" },
+      ];
+
+  return (
+    <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
+      <MainCard
+        className="relative w-full p-[20px] flex-1 overflow-x-auto"
+        border={true}
+      >
+        <Breadcrumbs links={breadcrumbLinks} />
+
+        {loading ? (
+          <Spin size="large" />
+        ) : (
+          <>
+            {/* Header Actions */}
+            <div className="flex justify-between items-center mb-4">
+              <Button variant="tertiary" title="Back" onClick={handleBack} />
+              <div className="flex gap-2">
+                <Button
+                  variant="secondary"
+                  title={isAddMode ? "Save" : "Update"}
+                  onClick={handleSave}
+                  disabled={isSaving}
+                  endIcon={isSaving ? <LoadingOutlined /> : null}
+                />
+              </div>
+            </div>
+
+            {/* Page Title */}
+            <div className="flex justify-between items-center mb-4">
+              <h1 className="text-xl font-semibold text-gray-900">
+                {isAddMode ? "Add New Section" : "Edit Section"}
+              </h1>
+            </div>
+
+            {/* Form */}
+            <div className="max-w-[83%] mx-auto">
+              <div className="grid grid-cols-12 gap-6">
+                {/* Section Type */}
+                <div className="col-span-3">
+                  <label className="block text-sm font-medium text-gray-900 mb-2">
+                    Section Type
+                  </label>
+                </div>
+                <div className="col-span-9">
+                  <Select
+                    value={selectedSectionType}
+                    onChange={handleSectionTypeChange}
+                    options={sectionTypes}
+                    placeholder="Select section type"
+                    className="w-[250px]"
+                    styles={{
+                      control: (provided: any) => ({
+                        ...provided,
+                        backgroundColor: "#faf4e6",
+                        borderRadius: "26px",
+                        border: "none",
+                        boxShadow: "none",
+                        minHeight: "48px",
+                      }),
+                      singleValue: (provided: any) => ({
+                        ...provided,
+                        color: "#8b7355",
+                        fontSize: "14px",
+                      }),
+                      placeholder: (provided: any) => ({
+                        ...provided,
+                        color: "#8b7355",
+                        fontSize: "14px",
+                      }),
+                      indicatorSeparator: () => ({
+                        display: "none",
+                      }),
+                      dropdownIndicator: (provided: any) => ({
+                        ...provided,
+                        color: "#8b7355",
+                      }),
+                    }}
+                  />
+                </div>
+
+                {/* Additional Background Information */}
+                <div className="col-span-3">
+                  <label className="block text-sm font-medium text-gray-900 mb-2">
+                    Additional Background Information
+                  </label>
+                </div>
+                <div className="col-span-9">
+                  <TextField
+                    multiple
+                    rows={7}
+                    placeholder="Please provide any additional background information about the section that you would like to consider."
+                    value={additionalBackgroundInfo}
+                    onChange={(e) =>
+                      setAdditionalBackgroundInfo(e.target.value)
+                    }
+                    variant="primary"
+                    className="w-full"
+                  />
+                </div>
+
+                {/* Additional Relevant Documents */}
+                <div className="col-span-3">
+                  <label className="block text-sm font-medium text-gray-900 mb-2">
+                    Additional Relevant Documents
+                  </label>
+                </div>
+                <div className="col-span-9">
+                  <div className="space-y-2">
+                    {docFiles.map((file) => (
+                      <div key={file.id} className="flex gap-2 items-center">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <FileUploader
+                              handleChange={(newFile) =>
+                                handleChangeDocFile(newFile, file.id)
+                              }
+                              name={`file-${file.id}`}
+                              types={["PDF", "DOC", "DOCX"]}
+                              className="flex-1"
+                            />
+                            <span className="text-sm text-gray-600 whitespace-nowrap">
+                              {file.name
+                                ? `File name: ${file.name}`
+                                : "no files uploaded yet"}
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => handleRemoveFileUploader(file.id)}
+                          className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg"
+                        >
+                          <DeleteOutlined />
+                        </button>
+                      </div>
+                    ))}
+                    <Button
+                      variant="primary"
+                      title="Add Another File"
+                      size="small"
+                      onClick={handleAddFileUploader}
+                    />
+                  </div>
+                </div>
+
+                {/** Workflow assignments */}
+                <div className="col-span-3">
+                  <label className="block text-sm font-medium text-gray-900 mb-2">
+                    {`Authors`}
+                  </label>
+                </div>
+                <div className="col-span-9">
+                  <Autocomplete
+                    isMulti
+                    options={members}
+                    value={authors}
+                    onChange={setAuthors}
+                    loading={loadingUsers}
+                  />
+                </div>
+
+                <div className="col-span-3">
+                  <label className="block text-sm font-medium text-gray-900 mb-2">
+                    {`Reviewers`}
+                  </label>
+                </div>
+                <div className="col-span-9">
+                  <Autocomplete
+                    isMulti
+                    options={members}
+                    value={reviewers}
+                    onChange={setReviewers}
+                    loading={loadingUsers}
+                  />
+                </div>
+
+                <div className="col-span-3">
+                  <label className="block text-sm font-medium text-gray-900 mb-2">
+                    {`Approvers`}
+                  </label>
+                </div>
+                <div className="col-span-9">
+                  <Autocomplete
+                    isMulti
+                    options={members}
+                    value={approvers}
+                    onChange={setApprovers}
+                    loading={loadingUsers}
+                  />
+                </div>
+              </div>
+            </div>
+          </>
+        )}
+      </MainCard>
+    </div>
+  );
+}

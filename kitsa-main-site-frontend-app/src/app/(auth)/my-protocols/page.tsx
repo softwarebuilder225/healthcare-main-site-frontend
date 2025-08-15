@@ -1,8 +1,9 @@
 "use client";
+
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
+import { EditOutlined, TeamOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -10,14 +11,12 @@ import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { Protocol } from "@/types/protocol-agent";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
   myProtocolsDashboard,
-  myProtocolsDelete,
   myProtocolsUpdate,
 } from "@/app/api/my-protocols";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
@@ -60,28 +59,8 @@ export default function MyProtocolsPage() {
     return defaultFilters;
   });
 
-  const handleEditTrial = async (protocol_uq_id: string) => {
-    router.push(`/my-protocols/protocol-feasibility/trial/${protocol_uq_id}`);
-  };
-
-  const handleDeleteTrial = async (protocol_uq_id: string) => {
-    const payload = { protocol_uq_id };
-    try {
-      setDeletingRows((prev) => new Set(prev).add(protocol_uq_id));
-      const responseData = await myProtocolsDelete(payload);
-      setData((prevData) =>
-        prevData.filter((item: any) => item.protocol_uq_id !== protocol_uq_id)
-      );
-      showSuccessToast(responseData?.message);
-    } catch (err: any) {
-      showErrorToast(err.message);
-    } finally {
-      setDeletingRows((prev) => {
-        const newSet = new Set(prev);
-        newSet.delete(protocol_uq_id);
-        return newSet;
-      });
-    }
+  const handleEditProtocol = async (protocolId: number) => {
+    router.push(`/my-protocols/${protocolId}`);
   };
 
   const [data, setData] = useState<Protocol[]>([]);
@@ -154,19 +133,16 @@ export default function MyProtocolsPage() {
             buttons={[
               {
                 icon: <EditOutlined className="text-[#1890ff]" />,
-                onClick: () => handleEditTrial(row.protocol_uq_id),
-                ariaLabel: "trial-edit",
+                onClick: () => handleEditProtocol(row.id),
+                ariaLabel: "protocol-edit",
                 disabled: isDeleting,
               },
               {
-                icon: isDeleting ? (
-                  <Spin size="small" />
-                ) : (
-                  <DeleteOutlined className="text-[#EF4444]" />
-                ),
-                onClick: () => handleDeleteTrial(row.protocol_uq_id),
-                ariaLabel: "trial-delete",
-                disabled: isDeleting,
+                icon: <TeamOutlined className="text-[#1890ff]" />,
+                onClick: () => {
+                  router.push(`/my-protocols/${row.id}/members`);
+                },
+                ariaLabel: "protocol-members",
               },
             ]}
           />
@@ -333,28 +309,9 @@ export default function MyProtocolsPage() {
     );
   };
 
-  const handleClickAddTrial = () => {
-    router.push("/my-protocols/protocol-feasibility/trial/add");
-  };
-
   const handleClickKnowledgeBase = () => {
     router.push("/protocol-repository/dashboard");
   };
-
-  const buttons = [
-    {
-      onClick: handleClickKnowledgeBase,
-      ariaLabel: "knowledge-base",
-      title: "Knowledge Base",
-      variant: "primary" as const,
-    },
-    {
-      onClick: handleClickAddTrial,
-      ariaLabel: "add-trial",
-      title: "Add New Trial",
-      variant: "secondary" as const,
-    },
-  ];
 
   const breadcrumbLinks = [
     { title: "My Protocols", to: "/my-protocols" },
@@ -377,7 +334,6 @@ export default function MyProtocolsPage() {
           onSearch={setSearch}
           pagination={pagination}
           filters={filters}
-          buttons={buttons}
           onFilterChange={handleFilterChange}
           onApplyFilters={handleApplyFilters}
           onResetFilters={handleResetFilters}

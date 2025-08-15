@@ -13,10 +13,6 @@ import {
   EyeInvisibleOutlined,
 } from "@ant-design/icons";
 
-import countryList from "react-select-country-list";
-import countries from "i18n-iso-countries";
-import en from "i18n-iso-countries/langs/en.json";
-
 import { useAuth } from "@/components/contexts/AuthContext";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
@@ -27,9 +23,7 @@ import { CountrySelect } from "@/components/ui/CountrySelect";
 import { getUserProfile, updateUserProfile } from "@/app/api/user/profile";
 import { changePassword, setPassword } from "@/app/api/user/password";
 import { PersonalInfoFormData } from "@/types/user";
-
-// Initialize the countries library
-countries.registerLocale(en);
+import { getCountryOptions, getCountryName } from "@/utils";
 
 type FormValidationErrors = {
   [K in keyof PersonalInfoFormData]: { error: boolean; message: string };
@@ -145,22 +139,14 @@ export default function UserSettingsPage() {
 
   // Get country options and conversion functions
   const countryOptions = useMemo(() => {
-    return countryList()
-      .getData()
-      .map((country) => ({
-        value: countries.alpha2ToAlpha3(country.value), // Convert to 3-letter code
-        label: country.label,
-        alpha2: country.value,
-      }));
+    return getCountryOptions();
   }, []);
 
   // Helper function to get country name from 3-letter code
-  const getCountryName = (countryCode: string | null | undefined): string => {
-    if (!countryCode) return "";
-    const country = countryOptions.find(
-      (option) => option.value === countryCode
-    );
-    return country ? country.label : countryCode;
+  const getCountryNameFromCode = (
+    countryCode: string | null | undefined
+  ): string => {
+    return getCountryName(countryCode, countryOptions);
   };
 
   // Clear messages when user interacts with forms
@@ -1025,7 +1011,7 @@ export default function UserSettingsPage() {
             Country
           </span>
           <span className="block text-sm sm:text-md font-medium text-link-300">
-            {getCountryName(profile.country) || "_"}
+            {getCountryNameFromCode(profile.country) || "_"}
           </span>
         </div>
       </div>
@@ -1133,7 +1119,7 @@ export default function UserSettingsPage() {
                   </span>
                   <span className="text-xs sm:text-sm font-medium text-link-300">
                     {profile.city}, {profile.state},{" "}
-                    {getCountryName(profile.country)}
+                    {getCountryNameFromCode(profile.country)}
                   </span>
                 </div>
               </div>
@@ -1460,6 +1446,7 @@ export default function UserSettingsPage() {
                         onChange={(e) =>
                           handlePasswordInputChange("current", e.target.value)
                         }
+                        showCounter={false}
                       />
                       <button
                         type="button"
@@ -1489,6 +1476,7 @@ export default function UserSettingsPage() {
                       onChange={(e) =>
                         handlePasswordInputChange("new", e.target.value)
                       }
+                      showCounter={false}
                     />
                     <button
                       type="button"
@@ -1515,6 +1503,7 @@ export default function UserSettingsPage() {
                       onChange={(e) =>
                         handlePasswordInputChange("confirm", e.target.value)
                       }
+                      showCounter={false}
                     />
                     <button
                       type="button"

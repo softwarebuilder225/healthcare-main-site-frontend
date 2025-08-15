@@ -7,6 +7,21 @@ export interface User {
   company_name?: string; // Optional
 }
 
+export interface ActiveOrgUser {
+  user_id: number;
+  name: string;
+  email: string;
+  role: string;
+  is_email_verified: boolean;
+}
+
+export interface AdminOrganization {
+  name: string;
+  org_id: number;
+  org_uq_id: string;
+  users: ActiveOrgUser[];
+}
+
 // Define interfaces for our state objects
 export interface PersonalInfo {
   user_id: string;
@@ -67,7 +82,6 @@ export interface ChangePasswordResponse {
   [key: string]: any; // Allow for other response properties
 }
 
-
 export interface GetUserData {
   user_id: string | number;
 }
@@ -92,7 +106,6 @@ export interface UpdateUserData {
   country: string;
 }
 
-
 // Types for form data and validation
 export type PersonalInfoFormData = {
   name: string;
@@ -107,4 +120,3 @@ export type PersonalInfoFormData = {
   postal_code: string;
   country: string;
 };
-

@@ -24,13 +24,14 @@ import { FilterField } from "@/types";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
   myProtocolsUpdate,
-  myProtocolsDelete,
   filterProtocolSections,
   myProtocolsDetail,
   updateProtocolSection,
+  deleteProtocolSection,
 } from "@/app/api/my-protocols";
 import { convertSingleOptions } from "@/utils";
 import { ProtocolDetails, ProtocolSection } from "@/types/protocol-agent";
+import ConfirmModal from "@/components/ui/ConfirmModal";
 
 export default function ProtocolFeasibilityPage() {
   const router = useRouter();
@@ -81,15 +82,32 @@ export default function ProtocolFeasibilityPage() {
   const [notes, setNotes] = useState("");
   const [isNoteUpdating, setIsNoteUpdating] = useState(false);
   const [sections, setSections] = useState<ProtocolSection[]>([]);
+  const [selectedSection, setSelectedSection] =
+    useState<ProtocolSection | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const [protocolTitle, setProtocolTitle] = useState("");
+
+  const [loading, setLoading] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: 25,
+    total: 0,
+    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
+    onPageSizeChange: (pageSize: number) =>
+      setPagination((p) => ({ ...p, pageSize })),
+  });
+  const [search, setSearch] = useState("");
+
   const columns = [
     {
       label: "ID",
       accessor: "id",
       renderCell: (row: any) => (
         <Link
-          href={`/my-protocols/protocol-feasibility/trial/${protocolId}/section/${row.id}`}
+          href={`/my-protocols/${protocolId}/section/${row.id}`}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
           {row.id}
@@ -205,12 +223,15 @@ export default function ProtocolFeasibilityPage() {
     {
       label: "Action",
       accessor: "action",
-      renderCell: (row: any) => (
+      renderCell: (row: ProtocolSection) => (
         <ActionCell
           buttons={[
             {
               icon: <DeleteOutlined className="text-[#EF4444]" />,
-              onClick: () => handleDeleteTrial(row.trial_id),
+              onClick: () => {
+                setSelectedSection(row);
+                setShowDeleteModal(true);
+              },
               ariaLabel: "trial-delete",
             },
           ]}
@@ -218,18 +239,6 @@ export default function ProtocolFeasibilityPage() {
       ),
     },
   ];
-
-  const [loading, setLoading] = useState(false);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
-  const [pagination, setPagination] = useState({
-    page: 1,
-    pageSize: 25,
-    total: 0,
-    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
-    onPageSizeChange: (pageSize: number) =>
-      setPagination((p) => ({ ...p, pageSize })),
-  });
-  const [search, setSearch] = useState("");
 
   // Initialize data
   useEffect(() => {
@@ -411,17 +420,29 @@ export default function ProtocolFeasibilityPage() {
     router.push(`/trial-finder/details/${trialId}`);
   };
 
-  const handleDeleteTrial = async (trialId: string) => {
-    const payload = { trial_id: trialId };
-    try {
-      const responseData = await myProtocolsDelete(payload);
-      // setData((prevData) =>
-      //   prevData.filter((item: any) => item.trial_id !== trialId)
-      // );
-      showSuccessToast(responseData.message);
-    } catch (err: any) {
-      showErrorToast(err.message || "Failed to delete trial");
-    }
+  const handleDeleteSection = async () => {
+    if (!selectedSection) return;
+
+    setIsDeleting(true);
+    deleteProtocolSection(parseInt(protocolId), selectedSection.id)
+      .then(
+        ({
+          deleted_section_id: sectionId,
+          deleted_section_title: sectionTitle,
+        }) => {
+          setSections((prev) =>
+            prev.filter((section: ProtocolSection) => section.id === sectionId)
+          );
+          showSuccessToast(`Successfully deleted the ${sectionTitle} section.`);
+        }
+      )
+      .catch((error) => {
+        showErrorToast(error?.message || "Failed to delete section.");
+      })
+      .finally(() => {
+        setIsDeleting(false);
+        setShowDeleteModal(false);
+      });
   };
 
   const downloadProtocolFile = async () => {
@@ -453,10 +474,7 @@ export default function ProtocolFeasibilityPage() {
         id: "add-new-section-button",
         label: "Add Section",
         buttonType: "secondary" as const,
-        onClick: () =>
-          router.push(
-            `/my-protocols/protocol-feasibility/trial/${protocolId}/section/new`
-          ),
+        onClick: () => router.push(`/my-protocols/${protocolId}/section/new`),
       },
       {
         id: "protocol-repository-button",
@@ -612,6 +630,16 @@ export default function ProtocolFeasibilityPage() {
           onRemoveFilter={handleRemoveFilter}
         />
       </MainCard>
+      {selectedSection && (
+        <ConfirmModal
+          isOpen={showDeleteModal}
+          onClose={() => setShowDeleteModal(false)}
+          title="Confirm to delete"
+          description={`Are you sure to delete the ${selectedSection.title} section?`}
+          loading={isDeleting}
+          onConfirm={handleDeleteSection}
+        />
+      )}
     </div>
   );
 }

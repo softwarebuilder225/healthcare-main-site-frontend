@@ -13,6 +13,8 @@ export interface GetOrgsData {
   name?: string;
   org_type?: string;
   admin_only?: boolean;
+  module: string;
+  kitsa_admin?: boolean;
 }
 
 export type OrganizationData = {
@@ -87,10 +89,9 @@ export type UpdateOrgUserData = {
 };
 
 export type AdminAddUserForm = {
-  org_uq_id: string;
   email: string;
   role: string;
-}
+};
 
 export type AdminUpdateUserForm = {
   name?: string | null;

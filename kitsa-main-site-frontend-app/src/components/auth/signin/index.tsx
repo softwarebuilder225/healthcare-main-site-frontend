@@ -356,36 +356,27 @@ const Signin: React.FC<SigninProps> = ({
             onBlur={() => handleBlur("email")}
             error={touched.email && errors.email.error}
             helperText={touched.email ? errors.email.message : ""}
+            showCounter={false}
           />
         </div>
 
         {/* Password Field with Eye Toggle */}
         <div className="mb-[22px]">
-          <div className="relative">
-            <TextField
-              label="Password"
-              fullWidth
-              type={showPassword ? "text" : "password"}
-              required
-              placeholder="Enter your password"
-              value={formData.password}
-              onChange={(e) => handleChange("password", e.target.value)}
-              onBlur={() => handleBlur("password")}
-              error={touched.password && errors.password.error}
-              helperText={touched.password ? errors.password.message : ""}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none focus:text-gray-700 transition-colors"
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              tabIndex={-1}
-            >
-              <div>
-                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-              </div>
-            </button>
-          </div>
+          <TextField
+            label="Password"
+            fullWidth
+            type={showPassword ? "text" : "password"}
+            required
+            placeholder="Enter your password"
+            value={formData.password}
+            onChange={(e) => handleChange("password", e.target.value)}
+            onBlur={() => handleBlur("password")}
+            error={touched.password && errors.password.error}
+            helperText={touched.password ? errors.password.message : ""}
+            showCounter={false}
+            icon={showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            onIconClick={() => setShowPassword(!showPassword)}
+          />
         </div>
 
         {/* Submit Button */}

@@ -330,6 +330,7 @@ export default function VerifyEmailPage() {
                           touched.password ? errors.password?.message : ""
                         }
                         maxLength={128}
+                        showCounter={false}
                       />
                       <button
                         type="button"
@@ -340,7 +341,7 @@ export default function VerifyEmailPage() {
                         }
                         tabIndex={-1}
                       >
-                        <div>
+                        <div className="pt-7">
                           {showPassword ? (
                             <EyeOff size={20} />
                           ) : (

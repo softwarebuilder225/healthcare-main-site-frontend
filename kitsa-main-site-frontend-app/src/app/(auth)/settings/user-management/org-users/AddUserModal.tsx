@@ -22,7 +22,6 @@ const validateEmail = (email: string): boolean => {
 
 // Validation schema
 const addUserSchema = Yup.object({
-  organization: Yup.string().required("Organization is required"),
   email: Yup.string()
     .required("Email address is required")
     .test("email-format", "Must be a valid email address", function (value) {
@@ -68,7 +67,6 @@ export default function AddUserModal({
   } = useForm<AddUserFormValues>({
     resolver: yupResolver(addUserSchema),
     defaultValues: {
-      organization: "",
       email: "",
       role: "",
     },
@@ -84,7 +82,6 @@ export default function AddUserModal({
   const isFormValid = () => {
     return (
       formValues.email?.trim() &&
-      formValues.organization &&
       formValues.role &&
       validateEmail(formValues.email.trim()) &&
       Object.keys(errors).length === 0
@@ -130,7 +127,6 @@ export default function AddUserModal({
   useEffect(() => {
     if (isOpen) {
       reset({
-        organization: "",
         email: "",
         role: "",
       });
@@ -148,7 +144,6 @@ export default function AddUserModal({
     try {
       // Convert form data to the expected format
       const formData: AdminAddUserForm = {
-        org_uq_id: data.organization,
         email: data.email.trim(),
         role: data.role,
       };
@@ -179,7 +174,6 @@ export default function AddUserModal({
 
   const handleClose = () => {
     reset({
-      organization: "",
       email: "",
       role: "",
     });
