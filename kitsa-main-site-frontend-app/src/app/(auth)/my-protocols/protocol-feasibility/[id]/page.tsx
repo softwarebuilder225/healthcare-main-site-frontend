@@ -215,7 +215,7 @@ export default function ProtocolFeasibilityPage() {
           })}
           tagOptions={[]}
           onSave={onEdit}
-          volunteerListNames={row.tags || []}
+          value={row.tags || []}
         />
       ),
       width: "300px",

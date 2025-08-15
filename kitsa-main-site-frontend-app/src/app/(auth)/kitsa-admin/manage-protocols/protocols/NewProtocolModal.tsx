@@ -15,10 +15,6 @@ import Autocomplete from "@/components/ui/Autocomplete";
 // Validation schema
 const protocolSchema = Yup.object({
   org_id: Yup.number().required("org_id is required").min(1),
-  admin_user_id: Yup.number().required("User selection is required").min(1),
-  role: Yup.string().required().default("admin"),
-  can_edit: Yup.bool().default(true).required(),
-  can_manage_team: Yup.bool().required().default(true),
   trial_id: Yup.string().required(),
   protocol_version_name: Yup.string().required(),
   workflow_definition_id: Yup.number().required().min(1),
@@ -42,10 +38,6 @@ export default function NewProtocolModal({
   loading: boolean;
   onSave: (data: ProtocolFormData) => Promise<void>;
 }) {
-  const [selectedUser, setSelectedUser] = useState<AutocompleteOption | null>(
-    null
-  );
-  const [userOptions, setUserOptions] = useState<AutocompleteOption[]>([]);
   const [selectedOrg, setSelectedOrg] = useState<AutocompleteOption | null>(
     null
   );
@@ -72,10 +64,6 @@ export default function NewProtocolModal({
   } = useForm<ProtocolFormValues>({
     resolver: yupResolver(protocolSchema),
     defaultValues: {
-      admin_user_id: 0,
-      role: "admin",
-      can_edit: true,
-      can_manage_team: true,
       org_id: 0,
       trial_id: "",
       protocol_version_name: "",
@@ -98,10 +86,6 @@ export default function NewProtocolModal({
       setSelectedWorkflow(null);
       setSelectedOrg(null);
       reset({
-        admin_user_id: 0,
-        role: "admin",
-        can_edit: true,
-        can_manage_team: true,
         org_id: 0,
         trial_id: "",
         protocol_version_name: "",
@@ -123,21 +107,7 @@ export default function NewProtocolModal({
     if (!curOrgObject) return;
 
     setValue("org_id", curOrgObject.org_id);
-
-    setUserOptions(
-      curOrgObject.users.map((user) => ({
-        label: `${user.name}(${user.email})`,
-        value: user.user_id.toString(),
-      }))
-    );
-    setSelectedUser(null);
   }, [selectedOrg]);
-
-  useEffect(() => {
-    if (!selectedUser) return;
-
-    setValue("admin_user_id", parseInt(selectedUser.value));
-  }, [selectedUser]);
 
   useEffect(() => {
     if (!selectedWorkflow) return;
@@ -146,7 +116,7 @@ export default function NewProtocolModal({
   }, [selectedWorkflow]);
 
   const onSubmit = async (data: ProtocolFormValues) => {
-    if (!selectedUser || !selectedOrg || !selectedWorkflow) {
+    if (!selectedOrg || !selectedWorkflow) {
       return;
     }
     clearMessage(); // Clear any existing messages
@@ -154,10 +124,6 @@ export default function NewProtocolModal({
     try {
       // Convert form data to the expected format
       const formData: ProtocolFormData = {
-        admin_user_id: data.admin_user_id,
-        role: data.role,
-        can_edit: data.can_edit,
-        can_manage_team: data.can_manage_team,
         org_id: data.org_id,
         workflow_definition_id: data.workflow_definition_id,
         trial_id: data.trial_id,
@@ -169,10 +135,6 @@ export default function NewProtocolModal({
       // Success will be handled by parent component
       // Clear form and close modal
       reset({
-        admin_user_id: 0,
-        role: "admin",
-        can_edit: true,
-        can_manage_team: true,
         org_id: 0,
         trial_id: "",
         protocol_version_name: "",
@@ -214,10 +176,6 @@ export default function NewProtocolModal({
   const handleClose = () => {
     // Reset form when closing
     reset({
-      admin_user_id: 0,
-      role: "admin",
-      can_edit: true,
-      can_manage_team: true,
       org_id: 0,
       trial_id: "",
       protocol_version_name: "",
@@ -325,106 +283,6 @@ export default function NewProtocolModal({
                   )}
                 </div>
 
-                {/* Admin Selection */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Select Admin <span className="text-red-500">*</span>
-                  </label>
-                  <Autocomplete
-                    options={userOptions}
-                    value={selectedUser}
-                    onChange={setSelectedUser}
-                  />
-                  {errors.admin_user_id && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.admin_user_id.message}
-                    </p>
-                  )}
-                </div>
-
-                {/* Role Selection */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Role <span className="text-red-500">*</span>
-                  </label>
-                  <Controller
-                    name="role"
-                    control={control}
-                    render={({ field }) => (
-                      <TextField
-                        id="role"
-                        type="text"
-                        value={field.value}
-                        required
-                        error={!!errors.role}
-                        {...register("role")}
-                      />
-                    )}
-                    disabled={loading}
-                  />
-                </div>
-
-                {/* Permissions */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">
-                    Permissions
-                  </label>
-                  <div className="space-y-3">
-                    {/* Can Edit Checkbox */}
-                    <div className="flex items-center">
-                      <Controller
-                        name="can_edit"
-                        control={control}
-                        render={({ field }) => (
-                          <input
-                            type="checkbox"
-                            id="can_edit"
-                            checked={field.value}
-                            onChange={(e) => {
-                              field.onChange(e.target.checked);
-                              clearMessage();
-                            }}
-                            className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 disabled:opacity-50"
-                          />
-                        )}
-                      />
-                      <label
-                        htmlFor="can_edit"
-                        className="ml-2 text-sm text-gray-700"
-                      >
-                        Can Edit Protocol Content
-                      </label>
-                    </div>
-
-                    {/* Can Manage Team Checkbox */}
-                    <div className="flex items-center">
-                      <Controller
-                        name="can_manage_team"
-                        control={control}
-                        render={({ field }) => (
-                          <input
-                            type="checkbox"
-                            id="can_manage_team"
-                            checked={field.value}
-                            onChange={(e) => {
-                              field.onChange(e.target.checked);
-                              clearMessage();
-                            }}
-                            disabled={loading}
-                            className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 disabled:opacity-50"
-                          />
-                        )}
-                      />
-                      <label
-                        htmlFor="can_manage_team"
-                        className="ml-2 text-sm text-gray-700"
-                      >
-                        Can Manage Team Members
-                      </label>
-                    </div>
-                  </div>
-                </div>
-
                 {/* Others */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -487,9 +345,7 @@ export default function NewProtocolModal({
             variant="secondary"
             size="large"
             onClick={handleSubmit(onSubmit, onFormError)}
-            disabled={
-              loading || !selectedUser || !selectedWorkflow || !selectedOrg
-            }
+            disabled={loading || !selectedWorkflow || !selectedOrg}
           />
         </div>
       </div>

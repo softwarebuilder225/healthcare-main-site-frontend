@@ -119,7 +119,7 @@ export default function MyProtocolsPage() {
           })}
           tagOptions={[]}
           onSave={onEdit}
-          volunteerListNames={row.tags}
+          value={row.tags}
         />
       ),
     },

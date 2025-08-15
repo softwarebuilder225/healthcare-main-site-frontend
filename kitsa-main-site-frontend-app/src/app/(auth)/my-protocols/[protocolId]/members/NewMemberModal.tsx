@@ -25,16 +25,17 @@ type ProtocolMemberFormValues = Yup.InferType<typeof protocolMemberSchema>;
 // Add Protocol Member Modal Component
 export default function NewProtocolMemberModal({
   isOpen,
+  loading,
   onClose,
   orgUsers,
   onSave,
 }: {
   isOpen: boolean;
+  loading: boolean;
   onClose: () => void;
   orgUsers: ActiveOrgUser[];
   onSave: (data: NewProtocolMemberFormData) => Promise<void>;
 }) {
-  const [loading, setLoading] = useState(false);
   const [selectedUser, setSelectedUser] = useState<AutocompleteOption | null>(
     null
   );
@@ -58,7 +59,7 @@ export default function NewProtocolMemberModal({
     resolver: yupResolver(protocolMemberSchema),
     defaultValues: {
       user_id: orgUsers.length > 0 ? orgUsers[0].user_id : 0,
-      role: "viewer",
+      role: "",
       can_edit: false,
       can_manage_team: false,
     },
@@ -78,7 +79,7 @@ export default function NewProtocolMemberModal({
       // Reset form for add mode
       reset({
         user_id: orgUsers.length > 0 ? orgUsers[0].user_id : 0,
-        role: "viewer",
+        role: "",
         can_edit: false,
         can_manage_team: false,
       });
@@ -93,7 +94,6 @@ export default function NewProtocolMemberModal({
     if (!selectedUser) {
       return;
     }
-    setLoading(true);
     clearMessage(); // Clear any existing messages
 
     try {
@@ -111,12 +111,11 @@ export default function NewProtocolMemberModal({
       // Clear form and close modal
       reset({
         user_id: orgUsers.length > 0 ? orgUsers[0].user_id : 0,
-        role: "viewer",
+        role: "",
         can_edit: false,
         can_manage_team: false,
       });
       clearErrors();
-      onClose();
     } catch (error) {
       console.error("Error adding new member:", error);
 
@@ -139,8 +138,6 @@ export default function NewProtocolMemberModal({
 
       setMessage(errorMessage);
       setMessageType("error");
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -153,7 +150,7 @@ export default function NewProtocolMemberModal({
     // Reset form when closing
     reset({
       user_id: orgUsers.length > 0 ? orgUsers[0].user_id : 0,
-      role: "viewer",
+      role: "",
       can_edit: false,
       can_manage_team: false,
     });

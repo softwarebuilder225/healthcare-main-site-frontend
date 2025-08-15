@@ -187,10 +187,6 @@ export interface ChatMessage {
 export interface ProtocolFormData {
   org_id: number;
   trial_id: string;
-  admin_user_id: number;
-  role: string;
-  can_edit: boolean;
-  can_manage_team: boolean;
   protocol_version_name: string;
   workflow_definition_id: number;
 
