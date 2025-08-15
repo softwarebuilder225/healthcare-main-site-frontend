@@ -229,23 +229,11 @@ export default function ProtocolMembersPage() {
       org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
       kitsa_admin: true,
     }).then(({ data }) => {
-      const { organizations = [], pagination } = data;
+      const { users = [], pagination } = data;
       setPagination((p) => ({
         ...p,
         total: pagination.total_items,
       }));
-
-      if (organizations.length === 0) {
-        showErrorToast(
-          `Invalid organization: ${
-            activeOrganization ? activeOrganization.name : ""
-          }`
-        );
-        return;
-      }
-
-      const [curOrg] = organizations;
-      const users: ActiveOrgUser[] = curOrg?.users || [];
 
       setOrgMembers(users);
     });
