@@ -250,7 +250,7 @@ interface MyProtocolsEditData {
   conditions?: string[];
   background_scientific?: string;
   trial_rationale?: string;
-  trial_constraints?: string;
+  trial_constraints?: string | null | undefined;
   target_demographic?: Record<string, any>;
   primary_indication?: string;
   study_phase?: string;

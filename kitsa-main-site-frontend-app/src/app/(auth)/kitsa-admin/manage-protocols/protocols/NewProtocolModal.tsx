@@ -7,7 +7,7 @@ import * as Yup from "yup";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
-import { ActiveOrgUser, AdminOrganization } from "@/types/user";
+import { AdminOrganization } from "@/types/user";
 import { AutocompleteOption } from "@/types/pipelines";
 import { ProtocolFormData } from "@/types/protocol-agent";
 import Autocomplete from "@/components/ui/Autocomplete";

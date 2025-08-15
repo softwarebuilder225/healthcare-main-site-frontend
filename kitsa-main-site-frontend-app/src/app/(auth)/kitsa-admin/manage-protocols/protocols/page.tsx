@@ -24,7 +24,7 @@ import {
   adminDeleteProtocol,
 } from "@/app/api/kitsa-admin/manage/protocols";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
-import { getOrgUsers } from "@/app/api/kitsa-admin/org";
+import { adminGetOrgUsers } from "@/app/api/kitsa-admin/org";
 import { AdminOrganization } from "@/types/user";
 import NewProtocolModal from "./NewProtocolModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -224,8 +224,8 @@ export default function MyProtocolsPage() {
       try {
         await Promise.all([
           fetchFilterValues(),
+          fetchAllOrganizations(),
           fetchProtocols(false),
-          fetchOrganizations(),
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
@@ -301,20 +301,20 @@ export default function MyProtocolsPage() {
     }
   };
 
-  const fetchOrganizations = async () => {
-    return getOrgUsers({
-      page: 0,
-      limit: 100,
-      kitsa_admin: true,
-    })
-      .then(({ data }) => {
-        const { organizations = [] } = data;
-        setOrganizations(organizations);
-      })
-      .catch((err) => {
-        console.error(err);
-        showErrorToast(err?.message || "Failed to fetch organizations");
+  const fetchAllOrganizations = async () => {
+    try {
+      const { data } = await adminGetOrgUsers({
+        page: 0,
+        limit: 100,
       });
+
+      const { organizations = [] } = data;
+      console.log(data);
+
+      setOrganizations(organizations);
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to fetch filter values");
+    }
   };
 
   const fetchProtocols = async (isReset: boolean) => {
