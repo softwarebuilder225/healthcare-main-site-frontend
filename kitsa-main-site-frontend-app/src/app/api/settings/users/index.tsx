@@ -238,12 +238,12 @@ export const updateOrgUserProfile = async (
 };
 
 export const updateOrgUserRole = async (
-  target_user_id: string | number,
   data: OrgUserRoleData
 ) => {
   try {
     // Validate the organization data (excluding org_uq_id since it's in the URL)
     await OrganizationUserRoleFormDataSchema.validate(data);
+    const target_user_id = data.target_user_id;
 
     // Make PUT request with target_user_id in the path and data in the body
     const response = await apiClient.put(

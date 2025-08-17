@@ -312,17 +312,21 @@ export default function UserManagementPage() {
 
   const handleSaveRole = async (
     targetUserId: string | number,
-    orgId: string
+    orgUqId: string
   ) => {
     try {
       const payload = {
         role: tempRole,
+        org_id: activeOrganization?.id,
+        org_uq_id: orgUqId,
+        target_user_id: Number(targetUserId),
+        user_id: user?.id, // Include current user's ID if needed
       };
       setIsEditingRole(true);
-      await updateOrgUserRole(orgId, targetUserId, payload);
+      await updateOrgUserRole(payload);
       setData((prevData) =>
         prevData.map((user) =>
-          user.user_id === Number(targetUserId) && user.org_uq_id === orgId
+          user.user_id === Number(targetUserId) && user.org_uq_id === orgUqId
             ? { ...user, role: tempRole }
             : user
         )
