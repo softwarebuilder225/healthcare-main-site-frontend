@@ -10,7 +10,7 @@ import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import { CountrySelect } from "@/components/ui/CountrySelect";
 import { InlineMessage } from "@/components/ui/InlineMessage";
-import { UpdateOrgUserData, UpdateUserForm } from "@/types/org";
+import { UpdateOrgUserData, UpdateUserForm, UpdateUserAPIForm } from "@/types/org";
 import { getOrgUserProfile } from "@/app/api/settings/users";
 
 // Initialize the countries library
@@ -72,7 +72,7 @@ export default function EditUserModal({
   isOpen: boolean;
   onClose: () => void;
   user: UpdateOrgUserData | null;
-  onSave: (data: UpdateUserForm, targetUserId: number) => Promise<void>;
+  onSave: (data: UpdateUserAPIForm, targetUserId: number) => Promise<void>;
 }) {
   const [fetchLoading, setFetchLoading] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -126,7 +126,7 @@ export default function EditUserModal({
 
   // Validate country format
   const validateCountry = (country: string): boolean => {
-    if (!country) return false; // Required field
+    if (!country.trim()) return true
     return /^[A-Z]{3}$/.test(country.toUpperCase());
   };
 
@@ -168,12 +168,10 @@ export default function EditUserModal({
 
       case "date_of_birth":
         if (!value.trim()) {
+          // Date of Birth is optional, so no error if empty
           setErrors((prev) => ({
             ...prev,
-            date_of_birth: {
-              error: true,
-              message: "Date of Birth is required",
-            },
+            date_of_birth: { error: false, message: "" },
           }));
         } else {
           // Parse the date value (YYYY-MM-DD format from date input)
@@ -190,13 +188,12 @@ export default function EditUserModal({
           }
 
           const year = parseInt(dateParts[0]);
-          const month = parseInt(dateParts[1]) - 1; // Month is 0-indexed in Date constructor
+          const month = parseInt(dateParts[1]) - 1;
           const day = parseInt(dateParts[2]);
 
           const selectedDate = new Date(year, month, day);
           const today = new Date();
 
-          // Check if date is in the future
           if (selectedDate > today) {
             setErrors((prev) => ({
               ...prev,
@@ -206,31 +203,15 @@ export default function EditUserModal({
               },
             }));
           } else {
-            // Calculate age more precisely
             let age = today.getFullYear() - selectedDate.getFullYear();
             const monthDifference = today.getMonth() - selectedDate.getMonth();
-
-            // Adjust age if birthday hasn't occurred this year
             if (
               monthDifference < 0 ||
-              (monthDifference === 0 &&
-                today.getDate() < selectedDate.getDate())
+              (monthDifference === 0 && today.getDate() < selectedDate.getDate())
             ) {
               age--;
             }
-
-            // Check if user is at least 18 years old
-            if (age < 18) {
-              setErrors((prev) => ({
-                ...prev,
-                date_of_birth: {
-                  error: true,
-                  message: "User must be at least 18 years old",
-                },
-              }));
-            }
-            // Check if age is reasonable (not older than 120)
-            else if (age > 120) {
+            if (age > 120) {
               setErrors((prev) => ({
                 ...prev,
                 date_of_birth: {
@@ -250,9 +231,10 @@ export default function EditUserModal({
 
       case "country":
         if (!value.trim()) {
+          // Country is optional, so no error if empty
           setErrors((prev) => ({
             ...prev,
-            country: { error: true, message: "Country is required" },
+            country: { error: false, message: "" },
           }));
         } else if (!validateCountry(value)) {
           setErrors((prev) => ({
@@ -317,44 +299,33 @@ export default function EditUserModal({
       /^[a-zA-Z\s'-]+$/.test(formData.name);
 
     const dateOfBirthValid =
-      Boolean(formData.date_of_birth.trim()) &&
+      !formData.date_of_birth.trim() ||
       (() => {
-        // Parse the date value (YYYY-MM-DD format from date input)
         const dateParts = formData.date_of_birth.split("-");
         if (dateParts.length !== 3) {
           return false;
         }
-
         const year = parseInt(dateParts[0]);
-        const month = parseInt(dateParts[1]) - 1; // Month is 0-indexed in Date constructor
+        const month = parseInt(dateParts[1]) - 1;
         const day = parseInt(dateParts[2]);
-
         const selectedDate = new Date(year, month, day);
         const today = new Date();
-
-        // Check if date is in the future
         if (selectedDate > today) {
           return false;
         }
-
-        // Calculate age
         let age = today.getFullYear() - selectedDate.getFullYear();
         const monthDifference = today.getMonth() - selectedDate.getMonth();
-
-        // Adjust age if birthday hasn't occurred this year
         if (
           monthDifference < 0 ||
           (monthDifference === 0 && today.getDate() < selectedDate.getDate())
         ) {
           age--;
         }
-
-        // Check age constraints (18-120)
-        return age >= 18 && age <= 120;
+        return age <= 120;
       })();
 
     const countryValid =
-      Boolean(formData.country.trim()) && validateCountry(formData.country);
+      !formData.country.trim() || validateCountry(formData.country);
 
     const phoneValid =
       !formData.phone_primary || validatePhone(formData.phone_primary);
@@ -385,7 +356,7 @@ export default function EditUserModal({
     clearMessage();
 
     // For required fields, validate immediately to provide instant feedback
-    const requiredFields = ["name", "date_of_birth", "country"];
+    const requiredFields = ["name"];
     if (requiredFields.includes(field) || touched[field]) {
       validateField(field as keyof FormValidationErrors, transformedValue);
     }
@@ -473,7 +444,11 @@ export default function EditUserModal({
     setLoading(true);
 
     try {
-      await onSave(formData, user.user_id);
+      await onSave({
+        ...formData,
+        date_of_birth: formData.date_of_birth.trim() === "" ? null : formData.date_of_birth,
+        country: formData.country.trim() === "" ? null : formData.country,
+      }, user.user_id);
 
       setMessage("User profile updated successfully!");
       setMessageType("success");
@@ -577,7 +552,6 @@ export default function EditUserModal({
                     label="Date of Birth"
                     type="date"
                     fullWidth
-                    required
                     disabled={loading}
                     value={formData.date_of_birth}
                     onChange={(e) =>
@@ -737,7 +711,6 @@ export default function EditUserModal({
                   <div style={{ position: "relative", zIndex: 2 }}>
                     <CountrySelect
                       label="Country"
-                      required
                       openDirection="top"
                       value={formData.country || ""}
                       onChange={(selectedValue) =>

@@ -19,7 +19,7 @@ import { FilterField } from "@/types";
 import { UserOrg } from "@/types/auth";
 import {
   AddUserForm,
-  UpdateUserForm,
+  UpdateUserAPIForm,
   OrgUserData,
   GetOrgUsersData
 } from "@/types/org";
@@ -222,7 +222,7 @@ export default function UserManagementSection({
   };
 
   const handleUpdateUser = async (
-    formData: UpdateUserForm,
+    formData: UpdateUserAPIForm,
     targetUserId?: number
   ) => {
     if (targetUserId) {
