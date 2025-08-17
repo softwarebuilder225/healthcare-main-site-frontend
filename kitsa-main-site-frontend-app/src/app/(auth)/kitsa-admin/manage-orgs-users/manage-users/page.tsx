@@ -10,7 +10,6 @@ import {
   PlusOutlined,
 } from "@ant-design/icons";
 
-import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { InlineMessage } from "@/components/ui/InlineMessage";
@@ -21,7 +20,7 @@ import { DeleteConfirmModal } from "./DeleteUserModal";
 import { FilterField } from "@/types";
 import {
   AdminAddUserForm,
-  AdminUpdateUserForm,
+  UpdateUserForm,
   OrgUserData,
 } from "@/types/org";
 import {
@@ -201,8 +200,6 @@ export default function UserManagementPage() {
 
   const handleAddUser = async (formData: AdminAddUserForm) => {
     try {
-      setLoading(true);
-
       const response = await addOrgUser(formData);
 
       if (response.status === "success") {
@@ -222,13 +219,11 @@ export default function UserManagementPage() {
       }
     } catch (error: any) {
       throw new Error(error?.message || "Failed to add user to organization");
-    } finally {
-      setLoading(false);
     }
   };
 
   const handleUpdateUser = async (
-    formData: AdminUpdateUserForm,
+    formData: UpdateUserForm,
     targetUserId?: number
   ) => {
     if (targetUserId) {
@@ -465,8 +460,8 @@ export default function UserManagementPage() {
       renderCell: (row: OrgUserData) => (
         <span
           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.is_email_verified
-              ? "bg-green-100 text-green-800"
-              : "bg-red-100 text-red-800"
+            ? "bg-green-100 text-green-800"
+            : "bg-red-100 text-red-800"
             }`}
         >
           {row.is_email_verified ? "Verified" : "Not Verified"}

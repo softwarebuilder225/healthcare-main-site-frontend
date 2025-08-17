@@ -37,7 +37,7 @@ export default function OrganizationManagementSection({
 
   const handleSaveOrganization = async (formData: OrganizationFormData) => {
     try {
-      const response = await updateOrg(formData);
+      const response = await updateOrg({ ...formData, org_id: selectedOrganization?.id, user_id: activeOrganization?.user_id });
       setData([response.data]);
 
       setPageNotification({
@@ -257,7 +257,6 @@ export default function OrganizationManagementSection({
             onApplyFilters={() => { }}
             onResetFilters={() => { }}
             onRemoveFilter={() => { }}
-            searchPlaceholder="Search organizations..."
             isBasicTable={true}
           />
         </div>
