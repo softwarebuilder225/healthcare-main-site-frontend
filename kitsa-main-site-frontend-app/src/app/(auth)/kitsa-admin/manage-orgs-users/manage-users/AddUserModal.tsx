@@ -97,7 +97,7 @@ export default function AddUserModal({
 
   useEffect(() => {
     if (["admin", "superadmin"].includes(activeOrganization.role)) {
-      if (selectedOrg === "kitsa") {
+      if (selectedOrg === "1") {
         setRoles(USER_ROLE_TYPES.filter((role) => role.value !== "superadmin"));
       } else {
         setRoles(USER_ROLE_TYPES);
@@ -170,7 +170,7 @@ export default function AddUserModal({
     try {
       // Convert form data to the expected format
       const formData: AdminAddUserForm = {
-        org_uq_id: data.organization,
+        org_id: data.organization,
         email: data.email.trim(),
         role: data.role,
       };
@@ -255,8 +255,8 @@ export default function AddUserModal({
                     </label>
                     <select
                       className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.organization
-                          ? "border-red-500"
-                          : "border-[#d1d5db]"
+                        ? "border-red-500"
+                        : "border-[#d1d5db]"
                         }`}
                       disabled={loading}
                       {...register("organization")}
@@ -268,7 +268,7 @@ export default function AddUserModal({
                     >
                       <option value="" disabled>Select an organization</option>
                       {orgs.map((org) => (
-                        <option key={org.id} value={org.org_uq_id}>
+                        <option key={org.id} value={org.id}>
                           {org.name}
                         </option>
                       ))}
@@ -283,6 +283,8 @@ export default function AddUserModal({
                     label="Email Address"
                     type="email"
                     fullWidth
+                    showCounter={true}
+                    maxLength={250}
                     placeholder="Enter user's email address"
                     required
                     disabled={loading}

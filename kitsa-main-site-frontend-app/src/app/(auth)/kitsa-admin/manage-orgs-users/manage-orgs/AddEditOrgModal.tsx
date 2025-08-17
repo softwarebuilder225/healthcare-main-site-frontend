@@ -11,39 +11,21 @@ import Spin from "@/components/ui/Spin";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { CountrySelect } from "@/components/ui/CountrySelect";
 import { InlineMessage } from "@/components/ui/InlineMessage";
-import { OrganizationData, OrganizationFormData } from "@/types/org";
+import { OrganizationData, AdminOrganizationFormData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
 
 // Initialize the countries library
 countries.registerLocale(en);
 
-// Define form data structure
-type OrgFormData = {
-  name: string;
-  website: string;
-  phone: string;
-  email: string;
-  description: string;
-  address1: string;
-  address2: string;
-  city: string;
-  state: string;
-  postal_code: string;
-  country: string;
-  org_type: string;
-  user_id: string;
-  org_uq_id: string;
-};
-
 type FormValidationErrors = {
-  [K in keyof OrgFormData]: { error: boolean; message: string };
+  [K in keyof AdminOrganizationFormData]: { error: boolean; message: string };
 };
 
 type FormTouchedFields = {
-  [K in keyof OrgFormData]: boolean;
+  [K in keyof AdminOrganizationFormData]: boolean;
 };
 
-const initialFormData: OrgFormData = {
+const initialFormData: AdminOrganizationFormData = {
   name: "",
   website: "",
   phone: "",
@@ -57,7 +39,6 @@ const initialFormData: OrgFormData = {
   country: "",
   org_type: "",
   user_id: "",
-  org_uq_id: "",
 };
 
 const initialErrors: FormValidationErrors = {
@@ -74,7 +55,6 @@ const initialErrors: FormValidationErrors = {
   country: { error: false, message: "" },
   org_type: { error: false, message: "" },
   user_id: { error: false, message: "" },
-  org_uq_id: { error: false, message: "" },
 };
 
 const initialTouched: FormTouchedFields = {
@@ -91,7 +71,6 @@ const initialTouched: FormTouchedFields = {
   country: false,
   org_type: false,
   user_id: false,
-  org_uq_id: false,
 };
 
 // Add/Edit Organization Modal Component
@@ -105,7 +84,7 @@ export default function OrganizationModal({
   isOpen: boolean;
   onClose: () => void;
   organization?: OrganizationData | null;
-  onSave: (data: OrganizationFormData) => Promise<void>;
+  onSave: (data: AdminOrganizationFormData) => Promise<void>;
   mode?: "add" | "edit";
 }) {
   const { user } = useAuth();
@@ -117,7 +96,7 @@ export default function OrganizationModal({
   >("");
 
   // Form data and validation states
-  const [formData, setFormData] = useState<OrgFormData>(initialFormData);
+  const [formData, setFormData] = useState<AdminOrganizationFormData>(initialFormData);
   const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
   const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
   const [isFormValid, setIsFormValid] = useState<boolean>(false);
@@ -161,7 +140,6 @@ export default function OrganizationModal({
     return /^[A-Z]{3}$/.test(country.toUpperCase());
   };
 
-  // Validate single field
   const validateField = (
     field: keyof FormValidationErrors,
     value: string
@@ -179,14 +157,6 @@ export default function OrganizationModal({
             name: {
               error: true,
               message: "Name must be at least 2 characters",
-            },
-          }));
-        } else if (value.trim().length > 100) {
-          setErrors((prev) => ({
-            ...prev,
-            name: {
-              error: true,
-              message: "Name must not exceed 100 characters",
             },
           }));
         } else {
@@ -211,23 +181,6 @@ export default function OrganizationModal({
         }
         break;
 
-      case "website":
-        if (value && !validateWebsite(value)) {
-          setErrors((prev) => ({
-            ...prev,
-            website: {
-              error: true,
-              message: "Please enter a valid website URL",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            website: { error: false, message: "" },
-          }));
-        }
-        break;
-
       case "email":
         if (value && !validateEmail(value)) {
           setErrors((prev) => ({
@@ -241,6 +194,23 @@ export default function OrganizationModal({
           setErrors((prev) => ({
             ...prev,
             email: { error: false, message: "" },
+          }));
+        }
+        break;
+
+      case "website":
+        if (value && !validateWebsite(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            website: {
+              error: true,
+              message: "Must be a valid website URL",
+            },
+          }));
+        } else {
+          setErrors((prev) => ({
+            ...prev,
+            website: { error: false, message: "" },
           }));
         }
         break;
@@ -281,110 +251,8 @@ export default function OrganizationModal({
         }
         break;
 
-      case "description":
-        if (value && value.trim().length > 500) {
-          setErrors((prev) => ({
-            ...prev,
-            description: {
-              error: true,
-              message: "Description must not exceed 500 characters",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            description: { error: false, message: "" },
-          }));
-        }
-        break;
-
-      case "address1":
-        if (value && value.trim().length > 150) {
-          setErrors((prev) => ({
-            ...prev,
-            address1: {
-              error: true,
-              message: "Address line 1 must not exceed 150 characters",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            address1: { error: false, message: "" },
-          }));
-        }
-        break;
-
-      case "address2":
-        if (value && value.trim().length > 150) {
-          setErrors((prev) => ({
-            ...prev,
-            address2: {
-              error: true,
-              message: "Address line 2 must not exceed 150 characters",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            address2: { error: false, message: "" },
-          }));
-        }
-        break;
-
-      case "city":
-        if (value && value.trim().length > 50) {
-          setErrors((prev) => ({
-            ...prev,
-            city: {
-              error: true,
-              message: "City must not exceed 50 characters",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            city: { error: false, message: "" },
-          }));
-        }
-        break;
-
-      case "state":
-        if (value && value.trim().length > 50) {
-          setErrors((prev) => ({
-            ...prev,
-            state: {
-              error: true,
-              message: "State must not exceed 50 characters",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            state: { error: false, message: "" },
-          }));
-        }
-        break;
-
-      case "postal_code":
-        if (value && value.trim().length > 50) {
-          setErrors((prev) => ({
-            ...prev,
-            postal_code: {
-              error: true,
-              message: "Postal code must not exceed 50 characters",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            postal_code: { error: false, message: "" },
-          }));
-        }
-        break;
-
       default:
-        // For any other fields without specific validation
+        // For fields without specific validation (description, address fields)
         setErrors((prev) => ({
           ...prev,
           [field]: { error: false, message: "" },
@@ -393,7 +261,7 @@ export default function OrganizationModal({
     }
   };
 
-  // Run validation on all fields and return if form is valid
+  // Simplified validateFields function
   const validateFields = (): boolean => {
     // Validate each field
     const fieldsToValidate = Object.keys(
@@ -406,9 +274,7 @@ export default function OrganizationModal({
 
     // Check if form is valid based on current values
     const nameValid =
-      Boolean(formData.name.trim()) &&
-      formData.name.trim().length >= 2 &&
-      formData.name.trim().length <= 100;
+      Boolean(formData.name.trim()) && formData.name.trim().length >= 2;
 
     const orgTypeValid = Boolean(formData.org_type.trim());
 
@@ -417,33 +283,39 @@ export default function OrganizationModal({
     const phoneValid = !formData.phone || validatePhone(formData.phone);
     const countryValid = !formData.country || validateCountry(formData.country);
 
-    // Additional validations for optional fields with length limits
-    const descriptionValid =
-      !formData.description || formData.description.trim().length <= 500;
-    const address1Valid =
-      !formData.address1 || formData.address1.trim().length <= 150;
-    const address2Valid =
-      !formData.address2 || formData.address2.trim().length <= 150;
-    const cityValid = !formData.city || formData.city.trim().length <= 50;
-    const stateValid = !formData.state || formData.state.trim().length <= 50;
-    const postalCodeValid =
-      !formData.postal_code || formData.postal_code.trim().length <= 50;
-
     return (
       nameValid &&
       orgTypeValid &&
       websiteValid &&
       emailValid &&
       phoneValid &&
-      countryValid &&
-      descriptionValid &&
-      address1Valid &&
-      address2Valid &&
-      cityValid &&
-      stateValid &&
-      postalCodeValid
+      countryValid
     );
   };
+
+  // Simplified useEffect for form validity (remove length checks)
+  useEffect(() => {
+    // Check if form is valid based on current values
+    const nameValid =
+      Boolean(formData.name.trim()) && formData.name.trim().length >= 2;
+
+    const orgTypeValid = Boolean(formData.org_type.trim());
+
+    const websiteValid = !formData.website || validateWebsite(formData.website);
+    const emailValid = !formData.email || validateEmail(formData.email);
+    const phoneValid = !formData.phone || validatePhone(formData.phone);
+    const countryValid = !formData.country || validateCountry(formData.country);
+
+    const isValid =
+      nameValid &&
+      orgTypeValid &&
+      websiteValid &&
+      emailValid &&
+      phoneValid &&
+      countryValid;
+
+    setIsFormValid(isValid);
+  }, [formData]);
 
   // Handle input blur
   const handleBlur = (field: keyof FormTouchedFields): void => {
@@ -452,7 +324,7 @@ export default function OrganizationModal({
   };
 
   // Handle input change
-  const handleChange = (field: keyof OrgFormData, value: string): void => {
+  const handleChange = (field: keyof AdminOrganizationFormData, value: string): void => {
     // Transform country to uppercase if it's the country field
     const transformedValue =
       field === "country" && value ? value.toUpperCase() : value;
@@ -538,7 +410,7 @@ export default function OrganizationModal({
   // Populate form when organization changes or mode changes
   useEffect(() => {
     if (isEditMode && organization) {
-      const orgData: OrgFormData = {
+      const orgData: AdminOrganizationFormData = {
         name: organization.name || "",
         website: organization.website || "",
         phone: organization.contact?.phone || "",
@@ -551,7 +423,6 @@ export default function OrganizationModal({
         postal_code: organization.address?.postal_code || "",
         country: organization.address?.country || "",
         org_type: organization.org_type || "",
-        org_uq_id: organization.org_uq_id || "",
         user_id: user?.id || "",
       };
       setFormData(orgData);
@@ -602,7 +473,7 @@ export default function OrganizationModal({
 
     try {
       // Convert form data to the expected format
-      const organizationFormData: OrganizationFormData = {
+      const AdminOrganizationFormData: AdminOrganizationFormData = {
         name: formData.name,
         website: formData.website || "",
         phone: formData.phone || "",
@@ -616,10 +487,9 @@ export default function OrganizationModal({
         country: formData.country || "",
         org_type: formData.org_type,
         user_id: formData.user_id,
-        org_uq_id: formData.org_uq_id,
       };
 
-      await onSave(organizationFormData);
+      await onSave(AdminOrganizationFormData);
 
       setMessage(
         `Organization ${isAddMode ? "created" : "updated"} successfully!`
@@ -667,7 +537,7 @@ export default function OrganizationModal({
   if (!isOpen) return null;
 
   const modalTitle = isAddMode ? "Add Organization" : "Edit Organization";
-  const submitButtonText = isAddMode ? "Create Organization" : "Save Changes";
+  const submitButtonText = isAddMode ? "Create" : "Save";
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -719,6 +589,7 @@ export default function OrganizationModal({
                     label="Organization Name"
                     fullWidth
                     required
+                    showCounter={true}
                     maxLength={150}
                     placeholder="Enter organization name"
                     disabled={loading}
@@ -733,6 +604,7 @@ export default function OrganizationModal({
                 <TextField
                   label="Website"
                   fullWidth
+                  showCounter={true}
                   maxLength={250}
                   placeholder="https://example.com"
                   disabled={loading}
@@ -749,8 +621,8 @@ export default function OrganizationModal({
                   </label>
                   <select
                     className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${touched.org_type && errors.org_type.error
-                        ? "border-red-500"
-                        : "border-[#d1d5db]"
+                      ? "border-red-500"
+                      : "border-[#d1d5db]"
                       }`}
                     required
                     disabled={isAddMode ? loading : true}
@@ -780,6 +652,7 @@ export default function OrganizationModal({
                   label="Phone"
                   fullWidth
                   type="tel"
+                  showCounter={true}
                   maxLength={17}
                   placeholder="Enter phone number"
                   disabled={loading}
@@ -794,6 +667,7 @@ export default function OrganizationModal({
                   label="Email"
                   fullWidth
                   type="email"
+                  showCounter={true}
                   maxLength={250}
                   placeholder="contact@organization.com"
                   disabled={loading}
@@ -808,6 +682,7 @@ export default function OrganizationModal({
                   <TextField
                     label="Description"
                     fullWidth
+                    showCounter={true}
                     maxLength={300}
                     placeholder="Brief description of the organization"
                     disabled={loading}
@@ -836,6 +711,7 @@ export default function OrganizationModal({
                   <TextField
                     label="Address Line 1"
                     fullWidth
+                    showCounter={true}
                     maxLength={150}
                     placeholder="Street address, P.O. box, company name"
                     disabled={loading}
@@ -851,6 +727,7 @@ export default function OrganizationModal({
                   <TextField
                     label="Address Line 2"
                     fullWidth
+                    showCounter={true}
                     maxLength={150}
                     placeholder="Apartment, suite, unit, building, floor, etc."
                     disabled={loading}
@@ -865,6 +742,7 @@ export default function OrganizationModal({
                 <TextField
                   label="City"
                   fullWidth
+                  showCounter={true}
                   maxLength={50}
                   placeholder="City"
                   disabled={loading}
@@ -878,6 +756,7 @@ export default function OrganizationModal({
                 <TextField
                   label="State"
                   fullWidth
+                  showCounter={true}
                   maxLength={50}
                   placeholder="State or Province"
                   disabled={loading}
@@ -891,6 +770,7 @@ export default function OrganizationModal({
                 <TextField
                   label="Postal Code"
                   fullWidth
+                  showCounter={true}
                   maxLength={50}
                   placeholder="ZIP or Postal Code"
                   disabled={loading}

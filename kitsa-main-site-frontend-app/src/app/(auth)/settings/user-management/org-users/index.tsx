@@ -19,7 +19,7 @@ import { FilterField } from "@/types";
 import { UserOrg } from "@/types/auth";
 import {
   AddUserForm,
-  AdminUpdateUserForm,
+  UpdateUserForm,
   OrgUserData,
   GetOrgUsersData
 } from "@/types/org";
@@ -44,7 +44,7 @@ export default function UserManagementSection({
     } | null>
   >;
 }) {
-  const { user, fetchUserOrgData } = useAuth();
+  const { user } = useAuth();
 
   const FILTERS_STORAGE_KEY = "user-management-table-filters";
   const defaultFilters: FilterField[] = [
@@ -203,9 +203,7 @@ export default function UserManagementSection({
 
   const handleAddUser = async (formData: AddUserForm) => {
     try {
-      setLoading(true);
-
-      const response = await addOrgUser(formData);
+      const response = await addOrgUser({ ...formData, org_id: activeOrganization?.id, user_id: activeOrganization?.user_id });
 
       if (response.status === "success") {
         await fetchUsers(false);
@@ -220,13 +218,11 @@ export default function UserManagementSection({
       }
     } catch (error: any) {
       throw new Error(error?.message || "Failed to add user to organization");
-    } finally {
-      setLoading(false);
     }
   };
 
   const handleUpdateUser = async (
-    formData: AdminUpdateUserForm,
+    formData: UpdateUserForm,
     targetUserId?: number
   ) => {
     if (targetUserId) {
@@ -603,7 +599,7 @@ export default function UserManagementSection({
 
       setPagination((p) => ({
         ...p,
-        total: responseData.pagination?.total_items || responseData.pagination?.total_count || 0,
+        total: responseData?.data?.pagination?.total_items || responseData?.data?.pagination?.total_count || 0,
       }));
     } catch (err: any) {
       console.error("Error fetching users:", err);

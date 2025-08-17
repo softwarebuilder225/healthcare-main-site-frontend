@@ -40,6 +40,39 @@ export type OrganizationData = {
 };
 
 // Form data type for the modal
+export type AdminOrganizationFormData = {
+  name: string;
+  website: string;
+  phone: string;
+  email: string;
+  description: string;
+  address1: string;
+  address2: string;
+  city: string;
+  state: string;
+  postal_code: string;
+  country: string;
+  org_type: string;
+  user_id: string;
+};
+
+export type OrganizationAPIData = {
+  name: string;
+  website: string;
+  phone: string;
+  email: string;
+  description: string;
+  address1: string;
+  address2: string;
+  city: string;
+  state: string;
+  postal_code: string;
+  country: string;
+  org_type: string;
+  user_id: number | undefined;
+  org_id: number | undefined;
+};
+
 export type OrganizationFormData = {
   name: string;
   website: string;
@@ -53,8 +86,6 @@ export type OrganizationFormData = {
   postal_code: string;
   country: string;
   org_type: string;
-  user_id?: string | number;
-  org_uq_id?: string;
 };
 
 export type OrgUserData = {
@@ -89,7 +120,7 @@ export type UpdateOrgUserData = {
 };
 
 export type AdminAddUserForm = {
-  org_uq_id: string;
+  org_id: string | number;
   email: string;
   role: string;
 };
@@ -97,6 +128,8 @@ export type AdminAddUserForm = {
 export type AddUserForm = {
   email: string;
   role: string;
+  user_id?: number;
+  org_id?: string | number;
 };
 
 export type AdminUpdateUserForm = {
@@ -113,16 +146,16 @@ export type AdminUpdateUserForm = {
 };
 
 export type UpdateUserForm = {
-  name?: string | null;
-  date_of_birth?: string | null;
-  company_name?: string | null;
-  phone_primary?: string | null;
-  address_line1?: string | null;
-  address_line2?: string | null;
-  city?: string | null;
-  state?: string | null;
-  postal_code?: string | null;
-  country?: string | null;
+  name: string;
+  date_of_birth: string;
+  company_name: string;
+  phone_primary: string;
+  address_line1: string;
+  address_line2: string;
+  city: string;
+  state: string;
+  postal_code: string;
+  country: string;
 };
 
 export type OrgUserRoleData = {

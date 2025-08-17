@@ -4,7 +4,7 @@ import { AxiosError } from "axios";
 import { validateEmail } from "@/utils/validateEmail";
 import {
   GetOrgsData,
-  OrganizationFormData,
+  OrganizationAPIData,
 } from "@/types/org";
 
 const GetOrgsDataSchema = Yup.object().shape({
@@ -98,50 +98,8 @@ export const OrganizationUpdateFormDataSchema = Yup.object({
     .default(null),
   org_type: Yup.string().required("Organization type is required"),
   user_id: Yup.string().required(),
-  org_uq_id: Yup.string().required(),
+  org_id: Yup.string().required(),
 });
-
-const OrganizationAddFormDataSchema = Yup.object().shape({
-  name: Yup.string().required("Organization name is required"),
-  org_type: Yup.string().required("Organization type is required"),
-  website: Yup.string().nullable(),
-  phone: Yup.string().nullable(),
-  email: Yup.string().email("Invalid email format").nullable(),
-  description: Yup.string().nullable(),
-  address1: Yup.string().nullable(),
-  address2: Yup.string().nullable(),
-  city: Yup.string().nullable(),
-  state: Yup.string().nullable(),
-  postal_code: Yup.string().nullable(),
-  country: Yup.string().nullable(),
-});
-
-export const addOrg = async (data: OrganizationFormData) => {
-  try {
-    await OrganizationAddFormDataSchema.validate(data);
-
-    const response = await apiClient.post(`/organization/make_org`, data);
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.exception || "Failed to add organization");
-    }
-  } catch (error) {
-    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(
-        error.response?.data?.details.detail ||
-        "Invalid request data for adding organization"
-      );
-    } else {
-      throw new Error(
-        error instanceof Error
-          ? error.message
-          : "An unexpected error occurred while adding organization"
-      );
-    }
-  }
-};
 
 export const getOrgs = async (data: GetOrgsData) => {
   try {
@@ -172,7 +130,7 @@ export const getOrgs = async (data: GetOrgsData) => {
 };
 
 export const updateOrg = async (
-  data: OrganizationFormData
+  data: OrganizationAPIData
 ) => {
   try {
     await OrganizationUpdateFormDataSchema.validate(data);

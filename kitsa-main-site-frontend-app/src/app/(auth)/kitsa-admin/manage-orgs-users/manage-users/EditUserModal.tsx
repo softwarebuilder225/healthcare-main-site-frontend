@@ -10,35 +10,21 @@ import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import { CountrySelect } from "@/components/ui/CountrySelect";
 import { InlineMessage } from "@/components/ui/InlineMessage";
-import { UpdateOrgUserData, AdminUpdateUserForm } from "@/types/org";
+import { UpdateOrgUserData, UpdateUserForm } from "@/types/org";
 import { getOrgUserProfile } from "@/app/api/kitsa-admin/users";
 
 // Initialize the countries library
 countries.registerLocale(en);
 
-// Define form data structure
-type UserFormData = {
-  name: string;
-  date_of_birth: string;
-  company_name: string;
-  phone_primary: string;
-  address_line1: string;
-  address_line2: string;
-  city: string;
-  state: string;
-  postal_code: string;
-  country: string;
-};
-
 type FormValidationErrors = {
-  [K in keyof UserFormData]: { error: boolean; message: string };
+  [K in keyof UpdateUserForm]: { error: boolean; message: string };
 };
 
 type FormTouchedFields = {
-  [K in keyof UserFormData]: boolean;
+  [K in keyof UpdateUserForm]: boolean;
 };
 
-const initialFormData: UserFormData = {
+const initialFormData: UpdateUserForm = {
   name: "",
   date_of_birth: "",
   company_name: "",
@@ -86,7 +72,7 @@ export default function EditUserModal({
   isOpen: boolean;
   onClose: () => void;
   user: UpdateOrgUserData | null;
-  onSave: (data: AdminUpdateUserForm, targetUserId: number) => Promise<void>;
+  onSave: (data: UpdateUserForm, targetUserId: number) => Promise<void>;
 }) {
   const [fetchLoading, setFetchLoading] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -96,7 +82,7 @@ export default function EditUserModal({
   >("");
 
   // Form data and validation states
-  const [formData, setFormData] = useState<UserFormData>(initialFormData);
+  const [formData, setFormData] = useState<UpdateUserForm>(initialFormData);
   const [errors, setErrors] = useState<FormValidationErrors>(initialErrors);
   const [touched, setTouched] = useState<FormTouchedFields>(initialTouched);
 
@@ -144,7 +130,6 @@ export default function EditUserModal({
     return /^[A-Z]{3}$/.test(country.toUpperCase());
   };
 
-  // Validate single field
   const validateField = (
     field: keyof FormValidationErrors,
     value: string
@@ -162,14 +147,6 @@ export default function EditUserModal({
             name: {
               error: true,
               message: "Name must be at least 2 characters",
-            },
-          }));
-        } else if (value.trim().length > 50) {
-          setErrors((prev) => ({
-            ...prev,
-            name: {
-              error: true,
-              message: "Name must not exceed 50 characters",
             },
           }));
         } else if (!/^[a-zA-Z\s'-]+$/.test(value)) {
@@ -312,110 +289,8 @@ export default function EditUserModal({
         }
         break;
 
-      case "company_name":
-        if (value && value.trim().length > 150) {
-          setErrors((prev) => ({
-            ...prev,
-            company_name: {
-              error: true,
-              message: "Company name must not exceed 150 characters",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            company_name: { error: false, message: "" },
-          }));
-        }
-        break;
-
-      case "address_line1":
-        if (value && value.trim().length > 150) {
-          setErrors((prev) => ({
-            ...prev,
-            address_line1: {
-              error: true,
-              message: "Address line 1 must not exceed 150 characters",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            address_line1: { error: false, message: "" },
-          }));
-        }
-        break;
-
-      case "address_line2":
-        if (value && value.trim().length > 150) {
-          setErrors((prev) => ({
-            ...prev,
-            address_line2: {
-              error: true,
-              message: "Address line 2 must not exceed 150 characters",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            address_line2: { error: false, message: "" },
-          }));
-        }
-        break;
-
-      case "city":
-        if (value && value.trim().length > 50) {
-          setErrors((prev) => ({
-            ...prev,
-            city: {
-              error: true,
-              message: "City must not exceed 50 characters",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            city: { error: false, message: "" },
-          }));
-        }
-        break;
-
-      case "state":
-        if (value && value.trim().length > 50) {
-          setErrors((prev) => ({
-            ...prev,
-            state: {
-              error: true,
-              message: "State must not exceed 50 characters",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            state: { error: false, message: "" },
-          }));
-        }
-        break;
-
-      case "postal_code":
-        if (value && value.trim().length > 50) {
-          setErrors((prev) => ({
-            ...prev,
-            postal_code: {
-              error: true,
-              message: "Postal code must not exceed 50 characters",
-            },
-          }));
-        } else {
-          setErrors((prev) => ({
-            ...prev,
-            postal_code: { error: false, message: "" },
-          }));
-        }
-        break;
-
       default:
-        // For any other fields without specific validation
+        // For fields without specific validation (company_name, address fields)
         setErrors((prev) => ({
           ...prev,
           [field]: { error: false, message: "" },
@@ -424,7 +299,6 @@ export default function EditUserModal({
     }
   };
 
-  // Run validation on all fields and return if form is valid
   const validateFields = (): boolean => {
     // Validate each field
     const fieldsToValidate = Object.keys(
@@ -439,7 +313,6 @@ export default function EditUserModal({
     const nameValid =
       Boolean(formData.name.trim()) &&
       formData.name.trim().length >= 2 &&
-      formData.name.trim().length <= 50 &&
       /^[a-zA-Z\s'-]+$/.test(formData.name);
 
     const dateOfBirthValid =
@@ -485,29 +358,11 @@ export default function EditUserModal({
     const phoneValid =
       !formData.phone_primary || validatePhone(formData.phone_primary);
 
-    // Additional validations for optional fields with length limits
-    const companyNameValid =
-      !formData.company_name || formData.company_name.trim().length <= 150;
-    const addressLine1Valid =
-      !formData.address_line1 || formData.address_line1.trim().length <= 150;
-    const addressLine2Valid =
-      !formData.address_line2 || formData.address_line2.trim().length <= 150;
-    const cityValid = !formData.city || formData.city.trim().length <= 50;
-    const stateValid = !formData.state || formData.state.trim().length <= 50;
-    const postalCodeValid =
-      !formData.postal_code || formData.postal_code.trim().length <= 50;
-
     return (
       nameValid &&
       dateOfBirthValid &&
       countryValid &&
-      phoneValid &&
-      companyNameValid &&
-      addressLine1Valid &&
-      addressLine2Valid &&
-      cityValid &&
-      stateValid &&
-      postalCodeValid
+      phoneValid
     );
   };
 
@@ -518,7 +373,7 @@ export default function EditUserModal({
   };
 
   // Handle input change
-  const handleChange = (field: keyof UserFormData, value: string): void => {
+  const handleChange = (field: keyof UpdateUserForm, value: string): void => {
     // Transform country to uppercase if it's the country field
     const transformedValue =
       field === "country" && value ? value.toUpperCase() : value;
@@ -538,7 +393,7 @@ export default function EditUserModal({
   // Check if form has changes (comparing with initial state from API)
   const hasFormChanges = (): boolean => {
     return Object.keys(formData).some((key) => {
-      const field = key as keyof UserFormData;
+      const field = key as keyof UpdateUserForm;
       return formData[field] !== initialFormData[field];
     });
   };
@@ -553,7 +408,7 @@ export default function EditUserModal({
         setTouched(initialTouched);
         try {
           const responseData = await getOrgUserProfile(user.user_id.toString());
-          const userData: UserFormData = {
+          const userData: UpdateUserForm = {
             name: responseData.name || "",
             date_of_birth: responseData.date_of_birth || "",
             company_name: responseData.company_name || "",
@@ -705,6 +560,7 @@ export default function EditUserModal({
                     label="Full Name"
                     fullWidth
                     required
+                    showCounter={true}
                     minLength={2}
                     maxLength={50}
                     placeholder="Enter user's full name"
@@ -732,12 +588,13 @@ export default function EditUserModal({
                       touched.date_of_birth ? errors.date_of_birth.message : ""
                     }
                     min={minDate}
-                  // max={maxDate}
+                    max={maxDate}
                   />
 
                   <TextField
                     label="Company Name"
                     fullWidth
+                    showCounter={true}
                     maxLength={150}
                     placeholder="User's company or organization"
                     disabled={loading}
@@ -756,6 +613,7 @@ export default function EditUserModal({
                     label="Primary Phone"
                     type="tel"
                     fullWidth
+                    showCounter={true}
                     maxLength={17}
                     placeholder="Primary contact phone number"
                     disabled={loading}
@@ -783,6 +641,7 @@ export default function EditUserModal({
                     <TextField
                       label="Address Line 1"
                       fullWidth
+                      showCounter={true}
                       maxLength={150}
                       placeholder="Street address, P.O. box, company name"
                       disabled={loading}
@@ -806,6 +665,7 @@ export default function EditUserModal({
                     <TextField
                       label="Address Line 2"
                       fullWidth
+                      showCounter={true}
                       maxLength={150}
                       placeholder="Apartment, suite, unit, building, floor, etc."
                       disabled={loading}
@@ -828,6 +688,7 @@ export default function EditUserModal({
                   <TextField
                     label="City"
                     fullWidth
+                    showCounter={true}
                     maxLength={50}
                     placeholder="City"
                     disabled={loading}
@@ -841,6 +702,7 @@ export default function EditUserModal({
                   <TextField
                     label="State/Province"
                     fullWidth
+                    showCounter={true}
                     maxLength={50}
                     placeholder="State or Province"
                     disabled={loading}
@@ -854,6 +716,7 @@ export default function EditUserModal({
                   <TextField
                     label="Postal Code"
                     fullWidth
+                    showCounter={true}
                     maxLength={50}
                     placeholder="ZIP or Postal Code"
                     disabled={loading}

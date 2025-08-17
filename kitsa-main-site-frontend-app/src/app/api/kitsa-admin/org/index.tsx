@@ -98,7 +98,6 @@ export const OrganizationUpdateFormDataSchema = Yup.object({
     .default(null),
   org_type: Yup.string().required("Organization type is required"),
   user_id: Yup.string().required(),
-  org_uq_id: Yup.string().required(),
 });
 
 const OrganizationAddFormDataSchema = Yup.object().shape({

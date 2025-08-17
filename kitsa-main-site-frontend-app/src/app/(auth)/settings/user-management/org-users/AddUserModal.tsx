@@ -216,6 +216,8 @@ export default function AddUserModal({
                 <TextField
                   label="Email Address"
                   type="email"
+                  showCounter={true}
+                  maxLength={250}
                   fullWidth
                   placeholder="Enter user's email address"
                   required

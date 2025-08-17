@@ -19,6 +19,8 @@ const AddUserFormDataSchema = Yup.object().shape({
     .email("Invalid email format")
     .required("Email is required"),
   role: Yup.string().required("Role is required"),
+  user_id: Yup.number().required("User ID is required"),
+  org_id: Yup.string().required("Organization ID is required"),
 });
 
 const GetAvailableRolesDataSchema = Yup.object().shape({

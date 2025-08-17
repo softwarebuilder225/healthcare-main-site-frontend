@@ -18,6 +18,21 @@ export interface UserOrg {
   is_active?: boolean;
   logo_url?: string | null;
   role: string;
+  user_id: number;
+  description?: string | null;
+  website?: string | null;
+  address?: {
+    address1: string | null;
+    address2: string | null;
+    city: string | null;
+    state: string | null;
+    postal_code: string | null;
+    country: string | null;
+  };
+  contact?: {
+    phone: string | null;
+    email: string | null;
+  };
 }
 
 
