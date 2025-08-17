@@ -4,7 +4,7 @@ import { AxiosError } from "axios";
 import {
   GetOrgUsersData,
   AddUserForm,
-  UpdateUserForm,
+  UpdateUserAPIForm,
   OrgUserRoleData,
 } from "@/types/org";
 
@@ -202,7 +202,7 @@ export const getOrgUserProfile = async (target_user_id: string | number) => {
 
 export const updateOrgUserProfile = async (
   target_user_id: string | number,
-  data: UpdateUserForm
+  data: UpdateUserAPIForm
 ) => {
   try {
     // Validate the organization data (excluding org_uq_id since it's in the URL)

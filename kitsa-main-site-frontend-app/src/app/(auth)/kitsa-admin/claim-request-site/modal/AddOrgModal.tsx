@@ -4,12 +4,11 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 import { CloseOutlined } from "@ant-design/icons";
 
-import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import Select from "@/components/ui/Select";
-import { OrganizationFormData } from "@/types/org";
+import { OrganizationAPIData } from "@/types/org";
 import { ORGANIZATION_TYPES } from "@/constants/orgs";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
@@ -71,7 +70,7 @@ export default function AddOrgModal({
 }: {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (data: OrganizationFormData) => Promise<void>;
+  onSave: (data: OrganizationAPIData) => Promise<void>;
   prefilledData?: any;
 }) {
   const [loading, setLoading] = useState(false);
@@ -112,7 +111,7 @@ export default function AddOrgModal({
 
     try {
       // Convert form data to the expected format
-      const organizationFormData: OrganizationFormData = {
+      const organizationFormData: OrganizationAPIData = {
         name: data.name.trim(),
         website: "",
         phone: (data.phone || "").trim(),
@@ -125,8 +124,8 @@ export default function AddOrgModal({
         postal_code: "",
         country: "",
         org_type: data.org_type.trim(),
-        user_id: "",
-        org_uq_id: "",
+        user_id: undefined,
+        org_id: undefined,
       };
 
       await onSave(organizationFormData);
