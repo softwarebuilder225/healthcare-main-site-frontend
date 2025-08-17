@@ -2,7 +2,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { EditOutlined, PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 
-import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { InlineMessage } from "@/components/ui/InlineMessage";

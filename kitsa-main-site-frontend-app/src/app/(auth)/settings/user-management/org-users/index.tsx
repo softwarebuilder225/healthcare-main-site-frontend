@@ -304,17 +304,19 @@ export default function UserManagementSection({
 
   const handleSaveRole = async (
     targetUserId: string | number,
-    orgId: string
   ) => {
     try {
       const payload = {
         role: tempRole,
+        org_id: activeOrganization?.id,
+        target_user_id: Number(targetUserId),
+        user_id: user?.id, // Include current user's ID if needed
       };
       setIsEditingRole(true);
-      await updateOrgUserRole(targetUserId, payload);
+      await updateOrgUserRole(payload);
       setData((prevData) =>
         prevData.map((user) =>
-          user.user_id === Number(targetUserId) && user.org_uq_id === orgId
+          user.user_id === Number(targetUserId)
             ? { ...user, role: tempRole }
             : user
         )
@@ -394,7 +396,7 @@ export default function UserManagementSection({
               </select>
               <button
                 onClick={() =>
-                  handleSaveRole(String(row.user_id), String(row.org_uq_id))
+                  handleSaveRole(String(row.user_id))
                 }
                 className="text-green-600 hover:text-green-800 p-1 disabled:text-gray-400 disabled:cursor-not-allowed"
                 title="Save"

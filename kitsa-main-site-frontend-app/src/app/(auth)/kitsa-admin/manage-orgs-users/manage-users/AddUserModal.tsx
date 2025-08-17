@@ -97,7 +97,7 @@ export default function AddUserModal({
 
   useEffect(() => {
     if (["admin", "superadmin"].includes(activeOrganization.role)) {
-      if (selectedOrg === "1") {
+      if (selectedOrg === "kitsa") {
         setRoles(USER_ROLE_TYPES.filter((role) => role.value !== "superadmin"));
       } else {
         setRoles(USER_ROLE_TYPES);
@@ -170,7 +170,7 @@ export default function AddUserModal({
     try {
       // Convert form data to the expected format
       const formData: AdminAddUserForm = {
-        org_id: data.organization,
+        org_uq_id: data.organization,
         email: data.email.trim(),
         role: data.role,
       };
@@ -268,7 +268,7 @@ export default function AddUserModal({
                     >
                       <option value="" disabled>Select an organization</option>
                       {orgs.map((org) => (
-                        <option key={org.id} value={org.id}>
+                        <option key={org.id} value={org.org_uq_id}>
                           {org.name}
                         </option>
                       ))}

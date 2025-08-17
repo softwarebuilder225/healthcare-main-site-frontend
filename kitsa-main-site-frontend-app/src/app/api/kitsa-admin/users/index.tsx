@@ -40,6 +40,9 @@ const OrganizationUserProfileFormDataSchema = Yup.object().shape({
 
 const OrganizationUserRoleFormDataSchema = Yup.object().shape({
   role: Yup.string().required("User role is required"),
+  org_id: Yup.string().required("Organization ID is required"),
+  target_user_id: Yup.string().required("Target user ID is required"),
+  user_id: Yup.string().optional(), // Optional if not needed in the request
 });
 
 export const getAvailableRoles = async (org_uq_id?: string) => {
@@ -169,7 +172,6 @@ export const getActiveOrgUsers = async () => {
   }
 };
 
-
 export const getOrgUserProfile = async (target_user_id: string | number) => {
   try {
     const response = await apiClient.get(
@@ -239,13 +241,19 @@ export const updateOrgUserProfile = async (
 };
 
 export const updateOrgUserRole = async (
-  org_uq_id: string,
-  target_user_id: string | number,
   data: OrgUserRoleData
 ) => {
   try {
     // Validate the organization data (excluding org_uq_id since it's in the URL)
     await OrganizationUserRoleFormDataSchema.validate(data);
+
+    // Extract org_uq_id and target_user_id from data
+    const org_uq_id = data.org_id;
+    const target_user_id = data.target_user_id;
+
+    if (!org_uq_id || !target_user_id) {
+      throw new Error("Organization ID and Target User ID are required");
+    }
 
     // Make PUT request with target_user_id in the path and data in the body
     const response = await apiClient.put(
