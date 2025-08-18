@@ -17,6 +17,8 @@ import {
   getProtocolSectionConverstion,
   myProtocolsDetail,
   retrieveProtocolSection,
+  sendMessage,
+  startNewChat,
 } from "@/app/api/my-protocols";
 
 import MainCard from "@/components/ui/MainCard";
@@ -28,6 +30,7 @@ import {
   Message,
   ConversationHistoryItem,
 } from "@/types/protocol-agent";
+import { showErrorToast } from "@/components/ui/Toast";
 
 export default function ProtocolFeasibilityAnalysisPage() {
   const router = useRouter();
@@ -388,6 +391,8 @@ export default function ProtocolFeasibilityAnalysisPage() {
   };
 
   useEffect(() => {
+    if (!currentConversation) return;
+
     scrollToBottom();
   }, [currentConversation]);
 
@@ -432,16 +437,22 @@ export default function ProtocolFeasibilityAnalysisPage() {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!query.trim()) return;
+    if (!query.trim() || !currentConversation) return;
 
-    const userMessage = {
-      query: query,
-      response: [],
-      isUser: true,
-      timestamp: new Date(),
-    };
-
-    setQuery("");
+    sendMessage({
+      protocol_id: protocolId,
+      conversation_id: currentConversation.conversation_id,
+      user_id: 0,
+      message: query,
+    })
+      .then((response) => {
+        console.log(response);
+        setQuery("");
+      })
+      .catch((err) => {
+        showErrorToast(err?.message || "Failed to send message");
+      })
+      .finally(() => {});
   };
 
   const handleHistoryClick = (conversation: ConversationHistoryItem) => {
