@@ -479,9 +479,7 @@ export default function ProtocolFeasibilityPage() {
   const breadcrumbLinks = [
     { title: "My Protocols", to: "/my-protocols" },
     {
-      title: protocolDetails
-        ? `Section Dashboard (${protocolDetails.trial_id})`
-        : "Section Dashboard",
+      title: "Section Dashboard",
     },
   ];
 
@@ -500,9 +498,11 @@ export default function ProtocolFeasibilityPage() {
             <div className="space-y-2">
               <div>
                 <h1 className="text-2xl font-semibold text-gray-900">
-                  {protocolDetails
-                    ? protocolDetails.trial_title || "Untitled"
-                    : "loading..."}
+                  {!protocolDetails
+                    ? "Loading..."
+                    : protocolDetails.trial_title
+                    ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
+                    : protocolDetails.trial_id}
                 </h1>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
