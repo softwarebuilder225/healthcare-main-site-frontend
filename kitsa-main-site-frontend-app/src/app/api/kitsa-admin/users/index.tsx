@@ -77,7 +77,7 @@ export const getAvailableRoles = async (org_uq_id?: string) => {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
         error.response?.data?.details.detail ||
-        "Invalid request data for fetching available roles"
+          "Invalid request data for fetching available roles"
       );
     } else {
       throw new Error(
@@ -112,7 +112,7 @@ export const addOrgUser = async (data: AdminAddUserForm) => {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
         error.response?.data?.details.detail ||
-        "Invalid request data for adding user to organization"
+          "Invalid request data for adding user to organization"
       );
     } else {
       throw new Error(
@@ -140,7 +140,7 @@ export const getOrgUsers = async (data: GetOrgUsersData) => {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
         error.response?.data?.details.detail ||
-        "Invalid request data for fetching org users"
+          "Invalid request data for fetching org users"
       );
     } else {
       throw new Error(
@@ -165,7 +165,7 @@ export const getActiveOrgUsers = async () => {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
         error.response?.data?.details.detail ||
-        "Invalid request data for fetching org users"
+          "Invalid request data for fetching org users"
       );
     } else {
       throw new Error(
@@ -196,7 +196,7 @@ export const getOrgUserProfile = async (target_user_id: string | number) => {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
         error.response?.data?.details.detail ||
-        "Invalid request data for fetching user profile"
+          "Invalid request data for fetching user profile"
       );
     } else {
       throw new Error(
@@ -233,7 +233,7 @@ export const updateOrgUserProfile = async (
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
         error.response?.data?.details.detail ||
-        "Invalid request data for updating user profile"
+          "Invalid request data for updating user profile"
       );
     } else {
       throw new Error(
@@ -275,7 +275,7 @@ export const updateOrgUserRole = async (
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
         error.response?.data?.details.detail ||
-        "Invalid request data for updating user role"
+          "Invalid request data for updating user role"
       );
     } else {
       throw new Error(
@@ -306,7 +306,7 @@ export const deleteOrgUser = async (
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
         error.response?.data?.details.detail ||
-        "Invalid request data for deleting user"
+          "Invalid request data for deleting user"
       );
     } else {
       throw new Error(

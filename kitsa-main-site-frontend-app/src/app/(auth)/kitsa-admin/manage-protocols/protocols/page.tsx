@@ -101,7 +101,7 @@ export default function MyProtocolsPage() {
   });
 
   const handleEditProtocol = async (protocolId: number) => {
-    router.push(`/my-protocols/${protocolId}`);
+    router.push(`/kitsa-admin/manage-protocols/protocols/${protocolId}`);
   };
 
   const handleDeleteProtocol = async (protocolId: number) => {
@@ -193,7 +193,9 @@ export default function MyProtocolsPage() {
               {
                 icon: <TeamOutlined className="text-[#1890ff]" />,
                 onClick: () => {
-                  router.push(`/my-protocols/${row.id}/members`);
+                  router.push(
+                    `/kitsa-admin/manage-protocols/protocols/${row.id}/members`
+                  );
                 },
                 ariaLabel: "protocol-members",
               },
@@ -224,8 +226,8 @@ export default function MyProtocolsPage() {
       try {
         await Promise.all([
           fetchFilterValues(),
+          fetchAllOrganizations(),
           fetchProtocols(false),
-          fetchOrganizations(),
         ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
@@ -301,20 +303,20 @@ export default function MyProtocolsPage() {
     }
   };
 
-  const fetchOrganizations = async () => {
-    return getOrgUsers({
-      page: 0,
-      limit: 100,
-      kitsa_admin: true,
-    })
-      .then(({ data }) => {
-        const { organizations = [] } = data;
-        setOrganizations(organizations);
-      })
-      .catch((err) => {
-        console.error(err);
-        showErrorToast(err?.message || "Failed to fetch organizations");
+  const fetchAllOrganizations = async () => {
+    try {
+      const { data } = await getOrgUsers({
+        page: 0,
+        limit: 100,
       });
+
+      const { organizations = [] } = data;
+      console.log(data);
+
+      setOrganizations(organizations);
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to fetch filter values");
+    }
   };
 
   const fetchProtocols = async (isReset: boolean) => {

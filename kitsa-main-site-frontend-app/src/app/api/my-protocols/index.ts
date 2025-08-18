@@ -4,24 +4,24 @@ import apiClient, { apbApiClient, portalClient } from "../client";
 // Schema definition
 const myProtocolsEditSchema = Yup.object().shape({
   protocol_id: Yup.number().required(),
-  trial_id: Yup.string().optional(),
-  protocol_version_name: Yup.string().optional(),
-  status: Yup.string().optional(),
-  tags: Yup.array().of(Yup.string()).optional(),
-  notes: Yup.string().optional(),
+  trial_id: Yup.string().nullable(),
+  protocol_version_name: Yup.string().nullable(),
+  status: Yup.string().nullable(),
+  tags: Yup.array().of(Yup.string()).nullable(),
+  notes: Yup.string().nullable(),
   // Trial information fields
-  trial_title: Yup.string().optional(),
-  conditions: Yup.array().of(Yup.string()).optional(),
-  background_scientific: Yup.string().optional(),
-  trial_rationale: Yup.string().optional(),
-  trial_constraints: Yup.string().optional(),
-  target_demographic: Yup.object().optional(),
-  primary_indication: Yup.string().optional(),
-  study_phase: Yup.string().optional(),
-  study_type: Yup.string().optional(),
-  intervention_model: Yup.string().optional(),
-  primary_purpose: Yup.string().optional(),
-  study_design: Yup.object().optional(),
+  trial_title: Yup.string().nullable(),
+  conditions: Yup.array().of(Yup.string()).nullable(),
+  background_scientific: Yup.string().nullable(),
+  trial_rationale: Yup.string().nullable(),
+  trial_constraints: Yup.string().nullable(),
+  target_demographic: Yup.object().nullable(),
+  primary_indication: Yup.string().nullable(),
+  study_phase: Yup.string().nullable(),
+  study_type: Yup.string().nullable(),
+  intervention_model: Yup.string().nullable(),
+  primary_purpose: Yup.string().nullable(),
+  study_design: Yup.object().nullable(),
 });
 
 const myProtocolsUpdateSchema = Yup.object().shape({
@@ -68,7 +68,7 @@ const createProtocolSectionSchema = Yup.object().shape({
 const editProtocolSectionSchema = Yup.object().shape({
   protocol_id: Yup.string().required(),
   section_id: Yup.string().required(),
-  section_type: Yup.string().optional(),
+  // section_type: Yup.string().optional(),
   title: Yup.string().optional(),
   additional_background: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
@@ -250,7 +250,7 @@ interface MyProtocolsEditData {
   conditions?: string[];
   background_scientific?: string;
   trial_rationale?: string;
-  trial_constraints?: string;
+  trial_constraints?: string | null | undefined;
   target_demographic?: Record<string, any>;
   primary_indication?: string;
   study_phase?: string;
@@ -621,10 +621,13 @@ export const enterProtocolSectionChat = async (data: any) => {
   }
 };
 
-export const getProtocolSectionConverstion = async (conversationID: number) => {
+export const getProtocolSectionConverstion = async (
+  protocolId: number,
+  conversationID: number
+) => {
   try {
     const response = await apbApiClient.get(
-      `/protocol/chat/detail/${conversationID}`
+      `/protocol/chat/detail/${protocolId}/${conversationID}`
     );
 
     const responseData = response.data;

@@ -19,7 +19,7 @@ export interface AdminOrganization {
   name: string;
   org_id: number;
   org_uq_id: string;
-  users: ActiveOrgUser[];
+  org_type: string;
 }
 
 // Define interfaces for our state objects

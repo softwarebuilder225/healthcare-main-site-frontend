@@ -2,10 +2,7 @@ import * as Yup from "yup";
 import apiClient from "../../client";
 import { AxiosError } from "axios";
 import { validateEmail } from "@/utils/validateEmail";
-import {
-  GetOrgsData,
-  OrganizationFormData,
-} from "@/types/org";
+import { GetOrgsData, OrganizationFormData } from "@/types/org";
 
 const GetOrgsDataSchema = Yup.object().shape({
   page: Yup.number().required(),
@@ -132,7 +129,7 @@ export const addOrg = async (data: OrganizationFormData) => {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
         error.response?.data?.details.detail ||
-        "Invalid request data for adding organization"
+          "Invalid request data for adding organization"
       );
     } else {
       throw new Error(
@@ -160,7 +157,7 @@ export const getOrgs = async (data: GetOrgsData) => {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
         error.response?.data?.details.detail ||
-        "Invalid request data for fetching user orgs"
+          "Invalid request data for fetching user orgs"
       );
     } else {
       throw new Error(
@@ -197,7 +194,7 @@ export const updateOrg = async (
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
         error.response?.data?.details.detail ||
-        "Invalid request data for updating organization"
+          "Invalid request data for updating organization"
       );
     } else {
       throw new Error(
@@ -212,9 +209,7 @@ export const updateOrg = async (
 export const deleteOrg = async (org_uq_id: string) => {
   try {
     // Make DELETE request with org_uq_id in the path
-    const response = await apiClient.delete(
-      `/manage/delete_org/${org_uq_id}`
-    );
+    const response = await apiClient.delete(`/manage/delete_org/${org_uq_id}`);
 
     if (response.status === 200) {
       return response.data;
@@ -227,7 +222,7 @@ export const deleteOrg = async (org_uq_id: string) => {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
         error.response?.data?.details.detail ||
-        "Invalid request data for deleting organization"
+          "Invalid request data for deleting organization"
       );
     } else {
       throw new Error(

@@ -15,7 +15,6 @@ import Button from "@/components/ui/Button";
 import ActionButtons from "@/components/ui/ActionButtons";
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
-import StatusCell from "@/components/ui/table/cell/StatusCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import Chip from "@/components/ui/Chip";
@@ -37,7 +36,7 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 export default function ProtocolFeasibilityPage() {
   const router = useRouter();
   const params = useParams();
-  const protocolId = params.id as string;
+  const protocolId = params.protocolId as string;
 
   const FILTERS_STORAGE_KEY = "protocol-feasibility-table-filters";
 
@@ -120,7 +119,7 @@ export default function ProtocolFeasibilityPage() {
                 sectionName
               );
               router.push(
-                `/my-protocols/protocol-feasibility/${protocolId}/eligibility-criteria/${row.id}`
+                `/my-protocols/${protocolId}/section/${row.id}/analysis`
               );
             }}
           />
@@ -421,7 +420,7 @@ export default function ProtocolFeasibilityPage() {
           deleted_section_title: sectionTitle,
         }) => {
           setSections((prev) =>
-            prev.filter((section: ProtocolSection) => section.id === sectionId)
+            prev.filter((section: ProtocolSection) => section.id !== sectionId)
           );
           showSuccessToast(`Successfully deleted the ${sectionTitle} section.`);
         }
@@ -473,15 +472,13 @@ export default function ProtocolFeasibilityPage() {
         onClick: () => router.push(`/my-protocols/${protocolId}`),
       },
     ],
-    [protocolId, router]
+    [protocolId, protocolDetails, router]
   );
 
   const breadcrumbLinks = [
     { title: "My Protocols", to: "/my-protocols" },
     {
-      title: protocolDetails
-        ? `Section Dashboard (${protocolDetails.trial_id})`
-        : "Section Dashboard",
+      title: "Section Dashboard",
     },
   ];
 
@@ -500,9 +497,11 @@ export default function ProtocolFeasibilityPage() {
             <div className="space-y-2">
               <div>
                 <h1 className="text-2xl font-semibold text-gray-900">
-                  {protocolDetails
-                    ? protocolDetails.trial_title || "Untitled"
-                    : "loading..."}
+                  {!protocolDetails
+                    ? "Loading..."
+                    : protocolDetails.trial_title
+                    ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
+                    : protocolDetails.trial_id}
                 </h1>
               </div>
               <div className="flex items-center gap-2 flex-wrap">

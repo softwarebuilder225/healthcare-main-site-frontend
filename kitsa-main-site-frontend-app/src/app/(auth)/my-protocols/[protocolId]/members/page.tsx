@@ -224,15 +224,25 @@ export default function ProtocolMembersPage() {
       : null;
 
     getOrgUsers({
-      page: pagination.page - 1,
-      limit: pagination.pageSize,
+      page: 0,
+      limit: 100,
       org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
       kitsa_admin: true,
     }).then(({ data }) => {
-      const { users = [], pagination } = data;
+      const { organizations = [] } = data;
+      const curOrg = organizations.find(
+        (org: any) => org?.org_id === activeOrganization?.id
+      );
+
+      if (!curOrg) {
+        showErrorToast("Invalid organization.");
+        return;
+      }
+
+      const users = curOrg.users || [];
       setPagination((p) => ({
         ...p,
-        total: pagination.total_items,
+        total: users.length,
       }));
 
       setOrgMembers(users);
