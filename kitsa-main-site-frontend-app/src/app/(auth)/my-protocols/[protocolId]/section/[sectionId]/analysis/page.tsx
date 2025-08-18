@@ -391,16 +391,16 @@ export default function ProtocolFeasibilityAnalysisPage() {
     scrollToBottom();
   }, [currentConversation]);
 
-  const fetchConveration = useCallback(async (conversationId: number) => {
+  const fetchConveration = async (conversationId: number) => {
     setLoaded(false);
-    return getProtocolSectionConverstion(conversationId)
+    return getProtocolSectionConverstion(parseInt(protocolId), conversationId)
       .then((conversation) => {
         setCurrentConversation(conversation);
       })
       .finally(() => {
         setLoaded(true);
       });
-  }, []);
+  };
 
   useEffect(() => {
     const initializeData = async () => {
@@ -420,12 +420,10 @@ export default function ProtocolFeasibilityAnalysisPage() {
       setHistory(response);
     });
     myProtocolsDetail({ protocol_id: protocolId }).then((response) => {
-      console.log(response);
       setProtocol(response);
     });
     retrieveProtocolSection(parseInt(protocolId), parseInt(sectionId)).then(
       (response) => {
-        console.log(response);
         setSection(response);
       }
     );
@@ -447,7 +445,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
   };
 
   const handleHistoryClick = (conversation: ConversationHistoryItem) => {
-    fetchConveration(conversation.id).then(() => {
+    fetchConveration(conversation.conversation_id).then(() => {
       setSidebarOpen(false);
     });
   };
@@ -563,11 +561,11 @@ export default function ProtocolFeasibilityAnalysisPage() {
                     history.map((conversation, index) => {
                       const isActive =
                         currentConversation?.conversation_id ===
-                        conversation.id;
+                        conversation.conversation_id;
 
                       return (
                         <div
-                          key={conversation.id || index}
+                          key={conversation.conversation_id || index}
                           onClick={() => handleHistoryClick(conversation)}
                           className={`p-3 rounded-lg cursor-pointer border transition-colors duration-200 ${
                             isActive

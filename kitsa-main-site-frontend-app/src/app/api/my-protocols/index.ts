@@ -621,10 +621,13 @@ export const enterProtocolSectionChat = async (data: any) => {
   }
 };
 
-export const getProtocolSectionConverstion = async (conversationID: number) => {
+export const getProtocolSectionConverstion = async (
+  protocolId: number,
+  conversationID: number
+) => {
   try {
     const response = await apbApiClient.get(
-      `/protocol/chat/detail/${conversationID}`
+      `/protocol/chat/detail/${protocolId}/${conversationID}`
     );
 
     const responseData = response.data;
