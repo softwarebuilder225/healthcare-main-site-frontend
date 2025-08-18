@@ -405,7 +405,7 @@ export default function ProtocolFeasibilityTrialPage() {
                       </div>
                     ))} */}
                     <Button
-                      variant="primary"
+                      variant="quaternary"
                       title="Add New Row"
                       size="small"
                       onClick={handleAddTargetDemographicForm}
@@ -449,7 +449,7 @@ export default function ProtocolFeasibilityTrialPage() {
                       </div>
                     ))}
                     <Button
-                      variant="primary"
+                      variant="quaternary"
                       title="Add New Row"
                       size="small"
                       onClick={handleAddFileUploader}

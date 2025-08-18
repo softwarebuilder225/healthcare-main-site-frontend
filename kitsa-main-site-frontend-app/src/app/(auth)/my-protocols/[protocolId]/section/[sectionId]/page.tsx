@@ -352,7 +352,7 @@ export default function SectionDetailsPage() {
                     multiple
                     rows={7}
                     placeholder="Please provide any additional background information about the section that you would like to consider."
-                    value={additionalBackgroundInfo}
+                    value={additionalBackgroundInfo || ""}
                     onChange={(e) =>
                       setAdditionalBackgroundInfo(e.target.value)
                     }
