@@ -32,7 +32,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
 
   const params = useParams();
 
-  const protocolId = params?.id as string;
+  const protocolId = params?.protocolId as string;
   const sectionId = params?.sectionId as string;
 
   const [loaded, setLoaded] = useState(false);

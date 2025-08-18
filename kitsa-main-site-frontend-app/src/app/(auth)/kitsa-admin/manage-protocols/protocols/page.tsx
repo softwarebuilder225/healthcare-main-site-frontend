@@ -24,7 +24,7 @@ import {
   adminDeleteProtocol,
 } from "@/app/api/kitsa-admin/manage/protocols";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
-import { adminGetOrgUsers } from "@/app/api/kitsa-admin/users";
+import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import { AdminOrganization } from "@/types/user";
 import NewProtocolModal from "./NewProtocolModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -303,7 +303,7 @@ export default function MyProtocolsPage() {
 
   const fetchAllOrganizations = async () => {
     try {
-      const { data } = await adminGetOrgUsers({
+      const { data } = await getOrgUsers({
         page: 0,
         limit: 100,
       });

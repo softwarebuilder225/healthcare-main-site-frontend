@@ -144,34 +144,6 @@ export const getOrgUsers = async (data: GetOrgUsersData) => {
   }
 };
 
-export const adminGetOrgUsers = async (data: GetOrgUsersData) => {
-  try {
-    await GetOrgUsersDataSchema.validate(data);
-    const response = await apiClient.get("/manage/get_org_users", {
-      params: data,
-    });
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.exception || "Failed to fetch org users");
-    }
-  } catch (error) {
-    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(
-        error.response?.data?.details.detail ||
-          "Invalid request data for fetching org users"
-      );
-    } else {
-      throw new Error(
-        error instanceof Error
-          ? error.message
-          : "An unexpected error occurred while fetching org users"
-      );
-    }
-  }
-};
-
 export const getActiveOrgUsers = async () => {
   try {
     const response = await apiClient.get("/manage/get_users", {});
