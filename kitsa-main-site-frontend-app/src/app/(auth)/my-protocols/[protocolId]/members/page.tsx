@@ -29,7 +29,7 @@ import {
   updateProtocolMember,
   myProtocolsDetail,
 } from "@/app/api/my-protocols";
-import { getOrgUsers } from "@/app/api/kitsa-admin/org";
+import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import NewProtocolMemberModal from "./NewMemberModal";
 import EditProtocolMemberModal from "./EditMemberModal";
 import { UserOrg } from "@/types/auth";
@@ -229,10 +229,20 @@ export default function ProtocolMembersPage() {
       org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
       kitsa_admin: true,
     }).then(({ data }) => {
-      const { users = [], pagination } = data;
+      const { organizations = [] } = data;
+      const curOrg = organizations.find(
+        (org: any) => org?.org_id === activeOrganization?.id
+      );
+
+      if (!curOrg) {
+        showErrorToast("Invalid organization.");
+        return;
+      }
+
+      const users = curOrg.users || [];
       setPagination((p) => ({
         ...p,
-        total: pagination.total_items,
+        total: users.length,
       }));
 
       setOrgMembers(users);

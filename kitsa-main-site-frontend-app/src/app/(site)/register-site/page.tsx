@@ -220,7 +220,6 @@ const RegisterSite = () => {
       try {
         const responseData = await getUserProfile({ user_id: user?.id });
         const updatedProfile = { ...user, ...responseData };
-        console.log("updatedProfile", updatedProfile);
         setProfile(updatedProfile);
       } catch (err: any) {
         setProfile({});

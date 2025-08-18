@@ -30,7 +30,7 @@ import {
   deleteOrgUser,
   updateOrgUserRole,
   updateOrgUserProfile,
-} from "@/app/api/kitsa-admin/org";
+} from "@/app/api/kitsa-admin/users";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
 
 export default function UserManagementPage() {
@@ -83,7 +83,7 @@ export default function UserManagementPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -464,11 +464,10 @@ export default function UserManagementPage() {
       sortable: true,
       renderCell: (row: OrgUserData) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-            row.is_email_verified
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.is_email_verified
               ? "bg-green-100 text-green-800"
               : "bg-red-100 text-red-800"
-          }`}
+            }`}
         >
           {row.is_email_verified ? "Verified" : "Not Verified"}
         </span>
@@ -591,15 +590,15 @@ export default function UserManagementPage() {
 
       const payload = isReset
         ? {
-            role: undefined,
-            email: undefined,
-            name: undefined,
-          }
+          role: undefined,
+          email: undefined,
+          name: undefined,
+        }
         : {
-            role: getFilterValue("role"),
-            email: getFilterValue("email"),
-            name: getFilterValue("name"),
-          };
+          role: getFilterValue("role"),
+          email: getFilterValue("email"),
+          name: getFilterValue("name"),
+        };
 
       const cleanPayload = Object.fromEntries(
         Object.entries(payload).filter(
@@ -660,9 +659,9 @@ export default function UserManagementPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value: f.type === "select" ? "" : "",
-            }
+            ...f,
+            value: f.type === "select" ? "" : "",
+          }
           : f
       )
     );

@@ -61,7 +61,7 @@ export const CountrySelect = ({
   return (
     <div className="flex flex-col w-full">
       {label && (
-        <div className="flex mb-1">
+        <div className="flex mb-[6px]">
           <label className="block text-sm text-link-100">{label}</label>
           {required && (
             <span className="text-red-600 ml-1" aria-label="required">
@@ -90,7 +90,7 @@ export const CountrySelect = ({
               : state.isFocused
               ? "#3b82f6"
               : "#d1d5db",
-            borderRadius: "8px",
+            borderRadius: "10px",
             borderWidth: "1px",
             boxShadow: state.isFocused
               ? `0 0 0 1px ${error ? "#ef4444" : "#3b82f6"}`
@@ -106,7 +106,7 @@ export const CountrySelect = ({
           }),
           valueContainer: (base) => ({
             ...base,
-            padding: "8px 12px",
+            padding: "6px 12px",
           }),
           input: (base) => ({
             ...base,
@@ -117,7 +117,7 @@ export const CountrySelect = ({
           placeholder: (base) => ({
             ...base,
             color: "#9ca3af",
-            fontSize: "16px",
+            fontSize: "14px",
           }),
           singleValue: (base) => ({
             ...base,

@@ -81,6 +81,7 @@ type TableProps<T> = {
   loading?: boolean;
   clearAdvancedFilterQuery?: () => void;
   advancedFilterQuery?: string;
+  isBasicTable?: boolean;
 };
 
 type LeftDrawerProps = {
@@ -118,9 +119,8 @@ export function LeftDrawer({
           {filters.map((filter, idx) => (
             <div
               key={filter.key}
-              className={`flex ${
-                filter.showNot ? "flex-row gap-1 justify-between" : "flex-col"
-              }`}
+              className={`flex ${filter.showNot ? "flex-row gap-1 justify-between" : "flex-col"
+                }`}
             >
               <div className={`${filter.showNot ? "flex-1" : ""}`}>
                 {filter.type !== "range" && (
@@ -226,8 +226,8 @@ export function LeftDrawer({
                     const newFilters = [...filters];
                     newFilters[idx].value =
                       typeof selected === "object" &&
-                      selected !== null &&
-                      "value" in selected
+                        selected !== null &&
+                        "value" in selected
                         ? selected.value
                         : "";
                     onChange(newFilters);
@@ -246,12 +246,12 @@ export function LeftDrawer({
                         <label className="block font-medium text-sm mb-1">
                           {filter.label} (
                           {Array.isArray(filter.value) &&
-                          filter.value[0] !== null
+                            filter.value[0] !== null
                             ? filter.value[0]
                             : MIN}{" "}
                           -{" "}
                           {Array.isArray(filter.value) &&
-                          filter.value[1] !== null
+                            filter.value[1] !== null
                             ? filter.value[1]
                             : MAX}
                           )
@@ -259,8 +259,8 @@ export function LeftDrawer({
                         <Range
                           values={
                             Array.isArray(filter.value) &&
-                            filter.value[0] !== null &&
-                            filter.value[1] !== null
+                              filter.value[0] !== null &&
+                              filter.value[1] !== null
                               ? filter.value
                               : [MIN, MAX]
                           }
@@ -276,7 +276,7 @@ export function LeftDrawer({
                             // Calculate left and width for the colored track
                             const left =
                               (((Array.isArray(filter.value) &&
-                              filter.value[0] !== null
+                                filter.value[0] !== null
                                 ? filter.value[0]
                                 : MIN) -
                                 MIN) /
@@ -284,7 +284,7 @@ export function LeftDrawer({
                               100;
                             const right =
                               (((Array.isArray(filter.value) &&
-                              filter.value[1] !== null
+                                filter.value[1] !== null
                                 ? filter.value[1]
                                 : MAX) -
                                 MIN) /
@@ -369,11 +369,10 @@ export function LeftDrawer({
                 Array.isArray(filter.options) &&
                 filter.options.length > 0 && (
                   <div
-                    className={`flex ${
-                      filter.horizontal
+                    className={`flex ${filter.horizontal
                         ? "flex-wrap justify-between flex-row gap-4"
                         : "flex-col gap-2"
-                    } mt-1`}
+                      } mt-1`}
                   >
                     {filter.options.map((opt, optIdx) => (
                       <label
@@ -482,6 +481,7 @@ export default function Table<T extends object>({
   loading,
   clearAdvancedFilterQuery,
   advancedFilterQuery,
+  isBasicTable = false,
 }: TableProps<T>) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expandedRows, setExpandedRows] = useState<Record<number, boolean>>({});
@@ -564,7 +564,7 @@ export default function Table<T extends object>({
       if (stored) {
         try {
           return getFullVisibilityMap(JSON.parse(stored));
-        } catch {}
+        } catch { }
       }
     }
     return getFullVisibilityMap();
@@ -755,98 +755,102 @@ export default function Table<T extends object>({
       {/* Main Content */}
       <div className="flex-1">
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div className="flex items-center gap-4">
-            {filters.length > 0 && (
-              <Button
-                variant="tertiary"
-                title={"Filters"}
-                onClick={() => setDrawerOpen((prev) => !prev)}
-                className="h-[40px] rounded-[48px] px-[20px] font-normal"
-                startIcon={
-                  drawerOpen ? (
-                    <MenuOutlined
-                      style={{
-                        color: "#FF5722",
-                        width: "10px",
-                        height: "15px",
-                      }}
-                    />
-                  ) : (
-                    <MenuOutlined style={{ width: "10px", height: "15px" }} />
-                  )
-                }
-              />
-            )}
-
-            {onSearch && (
-              <DebouncedInput
-                value={searchValue || ""}
-                onChange={onSearch}
-                placeholder={searchPlaceholder || "Search"}
-                className="h-[40px] rounded-[48px]"
-              />
-            )}
-
-            {advancedFilter}
-
-            {/* Updated pagination display with search-aware counts */}
-            {pagination && pagination.total > 0 && (
-              <span className="text-sm text-gray-700 whitespace-nowrap">
-                {searchValue && searchValue.trim() !== "" ? (
-                  <>
-                    Found{" "}
-                    <span className="font-bold">
-                      {searchedAndSortedData.length}
-                    </span>
-                    {" of "}
-                    <span className="font-bold">{pagination.total}</span>
-                    {" results"}
-                  </>
-                ) : (
-                  <>
-                    Showing <span className="font-semibold">{start}</span>
-                    {" - "}
-                    <span className="font-semibold">{end}</span>
-                    {" of "}
-                    <span className="font-semibold">{pagination.total}</span>
-                  </>
-                )}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            {headerActions}
-
-            <ColumnVisibility
-              columns={columns}
-              columnVisibility={columnVisibility}
-              onColumnVisibilityChange={(colKey, visible) => {
-                setColumnVisibility((prev) => {
-                  // Build a new visibility map for all columns
-                  const newVisibility = { ...prev, [colKey]: visible };
-                  columns.forEach((col) => {
-                    const key = String(col.accessor);
-                    if (!(key in newVisibility)) {
-                      newVisibility[key] = visible;
+        {!isBasicTable && (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-4">
+                {filters.length > 0 && (
+                  <Button
+                    variant="tertiary"
+                    title={"Filters"}
+                    onClick={() => setDrawerOpen((prev) => !prev)}
+                    className="h-[40px] rounded-[48px] px-[20px] font-normal"
+                    startIcon={
+                      drawerOpen ? (
+                        <MenuOutlined
+                          style={{
+                            color: "#FF5722",
+                            width: "10px",
+                            height: "15px",
+                          }}
+                        />
+                      ) : (
+                        <MenuOutlined style={{ width: "10px", height: "15px" }} />
+                      )
                     }
-                  });
-                  return newVisibility;
-                });
-              }}
-            />
-          </div>
-        </div>
-        {filters.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <FilterChips
-              filters={filters}
-              buttons={buttons}
-              onApply={onApplyFilters}
-              onReset={onResetFilters}
-              onRemoveFilter={onRemoveFilter}
-            />
-          </div>
+                  />
+                )}
+
+                {onSearch && (
+                  <DebouncedInput
+                    value={searchValue || ""}
+                    onChange={onSearch}
+                    placeholder={searchPlaceholder || "Search"}
+                    className="h-[40px] rounded-[48px]"
+                  />
+                )}
+
+                {advancedFilter}
+
+                {/* Updated pagination display with search-aware counts */}
+                {pagination && pagination.total > 0 && (
+                  <span className="text-sm text-gray-700 whitespace-nowrap">
+                    {searchValue && searchValue.trim() !== "" ? (
+                      <>
+                        Found{" "}
+                        <span className="font-bold">
+                          {searchedAndSortedData.length}
+                        </span>
+                        {" of "}
+                        <span className="font-bold">{pagination.total}</span>
+                        {" results"}
+                      </>
+                    ) : (
+                      <>
+                        Showing <span className="font-semibold">{start}</span>
+                        {" - "}
+                        <span className="font-semibold">{end}</span>
+                        {" of "}
+                        <span className="font-semibold">{pagination.total}</span>
+                      </>
+                    )}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                {headerActions}
+
+                <ColumnVisibility
+                  columns={columns}
+                  columnVisibility={columnVisibility}
+                  onColumnVisibilityChange={(colKey, visible) => {
+                    setColumnVisibility((prev) => {
+                      // Build a new visibility map for all columns
+                      const newVisibility = { ...prev, [colKey]: visible };
+                      columns.forEach((col) => {
+                        const key = String(col.accessor);
+                        if (!(key in newVisibility)) {
+                          newVisibility[key] = visible;
+                        }
+                      });
+                      return newVisibility;
+                    });
+                  }}
+                />
+              </div>
+            </div>
+            {filters.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <FilterChips
+                  filters={filters}
+                  buttons={buttons}
+                  onApply={onApplyFilters}
+                  onReset={onResetFilters}
+                  onRemoveFilter={onRemoveFilter}
+                />
+              </div>
+            )}
+          </>
         )}
 
         {/* Table */}
@@ -867,33 +871,32 @@ export default function Table<T extends object>({
                 {visibleColumns.map((col) => (
                   <th
                     key={col.accessor as string}
-                    className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${
-                      col.sortable ? "cursor-pointer group" : ""
-                    }`}
+                    className={`px-4 py-2 text-left text-sm text-[#262626] font-bold select-none ${col.sortable ? "cursor-pointer group" : ""
+                      }`}
                     style={col.width ? { width: col.width } : undefined}
                     onClick={
                       col.sortable
                         ? () => {
-                            console.log(
-                              "Column clicked:",
-                              col.accessor,
-                              "current sortBy:",
-                              sortBy,
-                              "current direction:",
-                              sortDirection
-                            );
-                            if (sortBy !== col.accessor) {
-                              setSortBy(col.accessor as string);
-                              setSortDirection("asc");
-                            } else if (sortDirection === "asc") {
-                              setSortDirection("desc");
-                            } else if (sortDirection === "desc") {
-                              setSortBy(null);
-                              setSortDirection(null);
-                            } else {
-                              setSortDirection("asc");
-                            }
+                          console.log(
+                            "Column clicked:",
+                            col.accessor,
+                            "current sortBy:",
+                            sortBy,
+                            "current direction:",
+                            sortDirection
+                          );
+                          if (sortBy !== col.accessor) {
+                            setSortBy(col.accessor as string);
+                            setSortDirection("asc");
+                          } else if (sortDirection === "asc") {
+                            setSortDirection("desc");
+                          } else if (sortDirection === "desc") {
+                            setSortBy(null);
+                            setSortDirection(null);
+                          } else {
+                            setSortDirection("asc");
                           }
+                        }
                         : undefined
                     }
                   >
@@ -902,20 +905,18 @@ export default function Table<T extends object>({
                       {col.sortable && (
                         <span className="flex flex-col ml-1 gap-[2px]">
                           <CaretUpOutlined
-                            className={`text-xs ${
-                              sortBy === col.accessor && sortDirection === "asc"
+                            className={`text-xs ${sortBy === col.accessor && sortDirection === "asc"
                                 ? "text-[#D9D9D9] font-semibold"
                                 : "text-[#8C8C8C]"
-                            }`}
+                              }`}
                             style={{ fontSize: "10px" }}
                           />
                           <CaretDownOutlined
-                            className={`text-xs -mt-1 ${
-                              sortBy === col.accessor &&
-                              sortDirection === "desc"
+                            className={`text-xs -mt-1 ${sortBy === col.accessor &&
+                                sortDirection === "desc"
                                 ? "text-[#D9D9D9] font-semibold"
                                 : "text-[#8C8C8C]"
-                            }`}
+                              }`}
                             style={{ fontSize: "10px" }}
                           />
                         </span>
@@ -956,9 +957,8 @@ export default function Table<T extends object>({
                 searchedAndSortedData?.map((row, idx) => (
                   <React.Fragment key={idx}>
                     <tr
-                      className={`hover:bg-gray-50 border-b border-[#E0E0E0] ${
-                        expandableRows ? "cursor-pointer" : ""
-                      }`}
+                      className={`hover:bg-gray-50 border-b border-[#E0E0E0] ${expandableRows ? "cursor-pointer" : ""
+                        }`}
                       onClick={
                         expandableRows ? () => handleExpand(idx) : undefined
                       }
@@ -1022,7 +1022,7 @@ export default function Table<T extends object>({
                             col.renderCell(
                               row,
                               row[col.accessor as keyof T],
-                              () => {}
+                              () => { }
                             )
                           ) : (
                             (row[col.accessor as keyof T] as any)
@@ -1054,7 +1054,7 @@ export default function Table<T extends object>({
         </div>
 
         {/* Pagination */}
-        {pagination && (
+        {!isBasicTable && pagination && (
           <div className="mt-4">
             <TableFooter
               page={pagination.page}

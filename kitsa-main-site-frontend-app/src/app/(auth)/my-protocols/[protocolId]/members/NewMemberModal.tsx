@@ -58,7 +58,7 @@ export default function NewProtocolMemberModal({
   } = useForm<ProtocolMemberFormValues>({
     resolver: yupResolver(protocolMemberSchema),
     defaultValues: {
-      user_id: orgUsers.length > 0 ? orgUsers[0].user_id : 0,
+      user_id: 0,
       role: "",
       can_edit: false,
       can_manage_team: false,
@@ -76,9 +76,10 @@ export default function NewProtocolMemberModal({
   // Populate form when modal opens
   useEffect(() => {
     if (isOpen) {
+      setSelectedUser(null);
       // Reset form for add mode
       reset({
-        user_id: orgUsers.length > 0 ? orgUsers[0].user_id : 0,
+        user_id: 0,
         role: "",
         can_edit: false,
         can_manage_team: false,
@@ -110,7 +111,7 @@ export default function NewProtocolMemberModal({
       // Success will be handled by parent component
       // Clear form and close modal
       reset({
-        user_id: orgUsers.length > 0 ? orgUsers[0].user_id : 0,
+        user_id: 0,
         role: "",
         can_edit: false,
         can_manage_team: false,
@@ -149,7 +150,7 @@ export default function NewProtocolMemberModal({
   const handleClose = () => {
     // Reset form when closing
     reset({
-      user_id: orgUsers.length > 0 ? orgUsers[0].user_id : 0,
+      user_id: 0,
       role: "",
       can_edit: false,
       can_manage_team: false,

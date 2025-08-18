@@ -639,8 +639,7 @@ export default function OrganizationModal({
 
       let errorMessage =
         error.message ||
-        `Failed to ${
-          isAddMode ? "create" : "update"
+        `Failed to ${isAddMode ? "create" : "update"
         } organization. Please try again.`;
 
       setMessage(errorMessage);
@@ -745,22 +744,22 @@ export default function OrganizationModal({
                 />
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-normal text-[#595959] mb-[6px]">
                     Organization Type <span className="text-red-500">*</span>
                   </label>
                   <select
-                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed ${
-                      touched.org_type && errors.org_type.error
+                    className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${touched.org_type && errors.org_type.error
                         ? "border-red-500"
-                        : "border-gray-300"
-                    }`}
+                        : "border-[#d1d5db]"
+                      }`}
                     required
                     disabled={isAddMode ? loading : true}
                     value={formData.org_type}
                     onChange={(e) => handleChange("org_type", e.target.value)}
                     onBlur={() => handleBlur("org_type")}
+                    style={{ boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)' }}
                   >
-                    <option value="">Select Type</option>
+                    <option value="" disabled>Select Org Type</option>
                     {ORGANIZATION_TYPES.filter(
                       (type) => type.value !== "kitsa"
                     ).map((type) => (
@@ -769,6 +768,7 @@ export default function OrganizationModal({
                       </option>
                     ))}
                   </select>
+
                   {touched.org_type && errors.org_type.error && (
                     <p className="mt-1 text-sm text-red-600">
                       {errors.org_type.message}

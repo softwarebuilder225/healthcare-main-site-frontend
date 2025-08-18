@@ -24,7 +24,7 @@ import {
   adminDeleteProtocol,
 } from "@/app/api/kitsa-admin/manage/protocols";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
-import { adminGetOrgUsers } from "@/app/api/kitsa-admin/org";
+import { adminGetOrgUsers } from "@/app/api/kitsa-admin/users";
 import { AdminOrganization } from "@/types/user";
 import NewProtocolModal from "./NewProtocolModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
