@@ -121,11 +121,13 @@ export type UpdateOrgUserData = {
 
 export type AdminAddUserForm = {
   org_uq_id: string;
+  name: string;
   email: string;
   role: string;
 };
 
 export type AddUserForm = {
+  name: string;
   email: string;
   role: string;
   user_id?: number;

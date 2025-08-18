@@ -244,12 +244,10 @@ export default function UserSettingsPage() {
 
       case "date_of_birth":
         if (!value.trim()) {
+          // Date of Birth is optional, so no error if empty
           setErrors((prev) => ({
             ...prev,
-            date_of_birth: {
-              error: true,
-              message: "Date of Birth is required",
-            },
+            date_of_birth: { error: false, message: "" },
           }));
         } else {
           // Parse the date value (YYYY-MM-DD format from date input)
@@ -295,18 +293,8 @@ export default function UserSettingsPage() {
               age--;
             }
 
-            // Check if user is at least 18 years old
-            if (age < 18) {
-              setErrors((prev) => ({
-                ...prev,
-                date_of_birth: {
-                  error: true,
-                  message: "User must be at least 18 years old",
-                },
-              }));
-            }
             // Check if age is reasonable (not older than 120)
-            else if (age > 120) {
+            if (age > 120) {
               setErrors((prev) => ({
                 ...prev,
                 date_of_birth: {
@@ -326,9 +314,10 @@ export default function UserSettingsPage() {
 
       case "country":
         if (!value.trim()) {
+          // Country is optional, so no error if empty
           setErrors((prev) => ({
             ...prev,
-            country: { error: true, message: "Country is required" },
+            country: { error: false, message: "" },
           }));
         } else if (!validateCountry(value)) {
           setErrors((prev) => ({
@@ -499,44 +488,33 @@ export default function UserSettingsPage() {
       Boolean(formData.email.trim()) && validateEmail(formData.email);
 
     const dateOfBirthValid =
-      Boolean(formData.date_of_birth.trim()) &&
+      !formData.date_of_birth.trim() ||
       (() => {
-        // Parse the date value (YYYY-MM-DD format from date input)
         const dateParts = formData.date_of_birth.split("-");
         if (dateParts.length !== 3) {
           return false;
         }
-
         const year = parseInt(dateParts[0]);
-        const month = parseInt(dateParts[1]) - 1; // Month is 0-indexed in Date constructor
+        const month = parseInt(dateParts[1]) - 1;
         const day = parseInt(dateParts[2]);
-
         const selectedDate = new Date(year, month, day);
         const today = new Date();
-
-        // Check if date is in the future
         if (selectedDate > today) {
           return false;
         }
-
-        // Calculate age
         let age = today.getFullYear() - selectedDate.getFullYear();
         const monthDifference = today.getMonth() - selectedDate.getMonth();
-
-        // Adjust age if birthday hasn't occurred this year
         if (
           monthDifference < 0 ||
           (monthDifference === 0 && today.getDate() < selectedDate.getDate())
         ) {
           age--;
         }
-
-        // Check age constraints (18-120)
-        return age >= 18 && age <= 120;
+        return age <= 120;
       })();
 
     const countryValid =
-      Boolean(formData.country.trim()) && validateCountry(formData.country);
+      !formData.country.trim() || validateCountry(formData.country);
 
     const phoneValid =
       !formData.phone_primary || validatePhone(formData.phone_primary);
@@ -589,7 +567,7 @@ export default function UserSettingsPage() {
     clearMessage();
 
     // For required fields, validate immediately to provide instant feedback
-    const requiredFields = ["name", "email", "date_of_birth", "country"];
+    const requiredFields = ["name", "email"];
     if (requiredFields.includes(field) || touched[field]) {
       // Mark the field as touched so error messages can display
       if (requiredFields.includes(field)) {
@@ -764,14 +742,14 @@ export default function UserSettingsPage() {
           name: formData.name,
           email: formData.email,
           company_name: formData.company_name || "",
-          date_of_birth: formData.date_of_birth || "",
+          date_of_birth: formData.date_of_birth || null,
           phone_primary: formData.phone_primary || "",
           address_line1: formData.address_line1 || "",
           address_line2: formData.address_line2 || "",
           city: formData.city || "",
           state: formData.state || "",
           postal_code: formData.postal_code || "",
-          country: formData.country || "",
+          country: formData.country || null,
         });
 
         setProfile((prev) => ({
@@ -907,6 +885,8 @@ export default function UserSettingsPage() {
         <TextField
           label="Address Line 1"
           fullWidth
+          showCounter={true}
+          maxLength={150}
           value={formData.address_line1}
           onChange={(e) => handleChange("address_line1", e.target.value)}
           onBlur={() => handleBlur("address_line1")}
@@ -916,6 +896,8 @@ export default function UserSettingsPage() {
         <TextField
           label="Address Line 2"
           fullWidth
+          showCounter={true}
+          maxLength={150}
           value={formData.address_line2}
           onChange={(e) => handleChange("address_line2", e.target.value)}
           onBlur={() => handleBlur("address_line2")}
@@ -927,6 +909,8 @@ export default function UserSettingsPage() {
         <TextField
           label="City"
           fullWidth
+          showCounter={true}
+          maxLength={50}
           value={formData.city}
           onChange={(e) => handleChange("city", e.target.value)}
           onBlur={() => handleBlur("city")}
@@ -936,6 +920,8 @@ export default function UserSettingsPage() {
         <TextField
           label="State"
           fullWidth
+          showCounter={true}
+          maxLength={50}
           value={formData.state}
           onChange={(e) => handleChange("state", e.target.value)}
           onBlur={() => handleBlur("state")}
@@ -945,6 +931,8 @@ export default function UserSettingsPage() {
         <TextField
           label="Postal Code"
           fullWidth
+          showCounter={true}
+          maxLength={50}
           value={formData.postal_code}
           onChange={(e) => handleChange("postal_code", e.target.value)}
           onBlur={() => handleBlur("postal_code")}
@@ -1028,18 +1016,18 @@ export default function UserSettingsPage() {
   // For set password, we don't need current password validation
   const allRequirementsMet = shouldShowSetPassword
     ? passwordLength &&
-      hasLowercase &&
-      hasUppercase &&
-      hasNumber &&
-      hasSpecial &&
-      passwordsMatch
+    hasLowercase &&
+    hasUppercase &&
+    hasNumber &&
+    hasSpecial &&
+    passwordsMatch
     : passwordLength &&
-      hasLowercase &&
-      hasUppercase &&
-      hasNumber &&
-      hasSpecial &&
-      passwordsMatch &&
-      currentPassword !== "";
+    hasLowercase &&
+    hasUppercase &&
+    hasNumber &&
+    hasSpecial &&
+    passwordsMatch &&
+    currentPassword !== "";
 
   if (loading) {
     return (
@@ -1151,6 +1139,7 @@ export default function UserSettingsPage() {
                         id="full name"
                         fullWidth
                         required
+                        showCounter={true}
                         value={formData.name}
                         onChange={(e) => handleChange("name", e.target.value)}
                         onBlur={() => handleBlur("name")}
@@ -1163,7 +1152,6 @@ export default function UserSettingsPage() {
                     <TextField
                       label="Date of Birth"
                       id="data of birth"
-                      required
                       type="date"
                       fullWidth
                       value={formData.date_of_birth}
@@ -1180,11 +1168,12 @@ export default function UserSettingsPage() {
                           : ""
                       }
                       min={minDate}
-                      // max={maxDate}
+                      max={maxDate}
                     />
                     <TextField
                       label="Company Name"
                       fullWidth
+                      showCounter={true}
                       maxLength={150}
                       value={formData.company_name}
                       onChange={(e) =>
@@ -1200,6 +1189,7 @@ export default function UserSettingsPage() {
                       label="Phone"
                       fullWidth
                       type="tel"
+                      showCounter={true}
                       maxLength={17}
                       value={formData.phone_primary}
                       onChange={(e) =>
@@ -1220,6 +1210,8 @@ export default function UserSettingsPage() {
                       id="email"
                       fullWidth
                       required
+                      showCounter={true}
+                      maxLength={150}
                       value={formData.email}
                       onChange={(e) => handleChange("email", e.target.value)}
                       onBlur={() => handleBlur("email")}
@@ -1233,6 +1225,7 @@ export default function UserSettingsPage() {
                       <TextField
                         label="Address Line 1"
                         fullWidth
+                        showCounter={true}
                         maxLength={150}
                         value={formData.address_line1}
                         onChange={(e) =>
@@ -1251,6 +1244,7 @@ export default function UserSettingsPage() {
                       <TextField
                         label="Address Line 2"
                         fullWidth
+                        showCounter={true}
                         maxLength={150}
                         value={formData.address_line2}
                         onChange={(e) =>
@@ -1271,6 +1265,7 @@ export default function UserSettingsPage() {
                       <TextField
                         label="City"
                         fullWidth
+                        showCounter={true}
                         maxLength={50}
                         value={formData.city}
                         onChange={(e) => handleChange("city", e.target.value)}
@@ -1281,6 +1276,7 @@ export default function UserSettingsPage() {
                       <TextField
                         label="State"
                         fullWidth
+                        showCounter={true}
                         maxLength={50}
                         value={formData.state}
                         onChange={(e) => handleChange("state", e.target.value)}
@@ -1291,6 +1287,7 @@ export default function UserSettingsPage() {
                       <TextField
                         label="Postal Code"
                         fullWidth
+                        showCounter={true}
                         maxLength={50}
                         value={formData.postal_code}
                         onChange={(e) =>
@@ -1305,7 +1302,6 @@ export default function UserSettingsPage() {
                       <CountrySelect
                         label="Country"
                         id="country"
-                        required
                         value={formData.country || ""}
                         onChange={(selectedValue) =>
                           handleChange("country", selectedValue)

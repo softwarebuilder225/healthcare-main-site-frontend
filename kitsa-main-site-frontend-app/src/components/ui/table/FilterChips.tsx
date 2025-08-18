@@ -92,10 +92,10 @@ export default function FilterChips({
             {f.showNot && f.not && f.value && typeof f.value === "string"
               ? " (NOT)"
               : ""}
-            {/*********************************************** for string type ************************************************/}
-            {f.value && typeof f.value === "string" ? `: ${f.value}` : ""}
+
             {/*********************************************** for select type ************************************************/}
             {f.value && f.type === "select" ? `: ${f.value}` : ""}
+
             {/*********************************************** for autocomplete type ************************************************/}
             {f.value &&
             f.type === "autocomplete" &&
@@ -103,6 +103,7 @@ export default function FilterChips({
             f.value.length > 0
               ? `: ${f.value.map((v) => v.label).join(", ")}`
               : ""}
+
             {/*********************************************** for range type ************************************************/}
             {f.value &&
             f.type === "range" &&
@@ -112,6 +113,7 @@ export default function FilterChips({
             f.value[1] !== null
               ? `: (${f.value[0]} - ${f.value[1]})`
               : ""}
+
             {/*********************************************** for checkbox type ************************************************/}
             {f.value &&
             f.type === "checkbox" &&
@@ -122,8 +124,12 @@ export default function FilterChips({
                   .map((o) => o.label)
                   .join(", ")}`
               : ""}
+
             {/*********************************************** for number type ************************************************/}
             {f.type === "number" && f.value > 0 ? `: ${f.value}` : ""}
+
+            {/*********************************************** for string type ************************************************/}
+            {f.type === "text" && f.value && typeof f.value === "string" ? `: ${f.value}` : ""}
 
             <button
               className="ml-2 text-gray-400 hover:text-red-500 focus:outline-none"
