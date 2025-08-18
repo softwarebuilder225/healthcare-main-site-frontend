@@ -101,7 +101,7 @@ export default function MyProtocolsPage() {
   });
 
   const handleEditProtocol = async (protocolId: number) => {
-    router.push(`/my-protocols/${protocolId}`);
+    router.push(`/kitsa-admin/manage-protocols/protocols/${protocolId}`);
   };
 
   const handleDeleteProtocol = async (protocolId: number) => {
@@ -193,7 +193,9 @@ export default function MyProtocolsPage() {
               {
                 icon: <TeamOutlined className="text-[#1890ff]" />,
                 onClick: () => {
-                  router.push(`/my-protocols/${row.id}/members`);
+                  router.push(
+                    `/kitsa-admin/manage-protocols/protocols/${row.id}/members`
+                  );
                 },
                 ariaLabel: "protocol-members",
               },
