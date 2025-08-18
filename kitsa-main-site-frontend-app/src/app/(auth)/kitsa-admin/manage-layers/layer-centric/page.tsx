@@ -1,16 +1,19 @@
 "use client";
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
+import { EditOutlined } from "@ant-design/icons";
 
-import MainCard from "@/components/ui/MainCard";
+import ActionCell from "@/components/ui/table/cell/ActionCell";
 import Table from "@/components/ui/table/Table";
 import ChipItems from "@/components/ui/ChipItems";
-import { InlineMessage } from "@/components/ui/InlineMessage";
 import { FilterField } from "@/types";
+import { OrganizationInfo } from "@/types/org";
 import {
   getAdminLayersList,
   LayerWithOrgsResponse,
-  AdminLayersListResponse,
 } from "@/app/api/kitsa-admin/layer";
+import { websiteGeneralFilterValues } from "@/app/api/common";
+import LayerOrgsModal from "./LayerOrgsModal";
+import { convertOrgFilterOptions, convertSingleOptions } from "@/utils";
 
 export default function LayerCentricManagementPage() {
   const activeOrganization = localStorage.getItem("active-org")
@@ -22,26 +25,27 @@ export default function LayerCentricManagementPage() {
     {
       key: "is_public",
       label: "Layer Type",
-      chipLabel: "Type",
+      chipLabel: "Layer Type",
       type: "select" as const,
       value: "",
       options: [
         {
           label: "Public Layers",
-          value: "true",
+          value: "public",
         },
         {
           label: "Private Layers",
-          value: "false",
+          value: "private",
         },
       ],
     },
     {
-      key: "org_id",
+      key: "org_ids",
       label: "Organization ID",
-      chipLabel: "Org ID",
-      type: "text" as const,
-      value: "",
+      chipLabel: "Org IDs",
+      type: "autocomplete" as const,
+      value: [],
+      options: [],
     },
     {
       key: "layer_id",
@@ -64,21 +68,8 @@ export default function LayerCentricManagementPage() {
     return defaultFilters;
   });
 
-  // Message state
-  const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<
-    "success" | "error" | "info" | ""
-  >("");
-
-  // Clear messages when user interacts with components
-  const clearMessage = () => {
-    if (message) {
-      setMessage("");
-      setMessageType("");
-    }
-  };
-
   const [data, setData] = useState<LayerWithOrgsResponse[]>([]);
+  const [allOrgs, setAllOrgs] = useState<any[]>([]);
 
   // Updated columns to match the layer data structure
   const columns = [
@@ -166,9 +157,29 @@ export default function LayerCentricManagementPage() {
         </div>
       ),
     },
+    {
+      label: "Actions",
+      accessor: "actions",
+      sortable: false,
+      renderCell: (row: LayerWithOrgsResponse) => (
+        <ActionCell
+          buttons={[
+            {
+              icon: <EditOutlined className="text-[#1890ff]" />,
+              onClick: () => {
+                setSelectedLayer(row);
+                setIsLayerOrgsModalOpen(true);
+              },
+              ariaLabel: "layer-edit",
+            },
+          ]}
+        />
+      ),
+    },
   ];
 
   const [loading, setLoading] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [pagination, setPagination] = useState({
     page: 1,
     pageSize: 25,
@@ -179,58 +190,80 @@ export default function LayerCentricManagementPage() {
   });
   const [search, setSearch] = useState("");
 
-  // Use refs to track the previous values to prevent unnecessary API calls
-  const prevPaginationRef = useRef({ page: 1, pageSize: 25 });
-  const isInitialLoadRef = useRef(true);
+  const [isLayerOrgsModalOpen, setIsLayerOrgsModalOpen] = useState(false);
+  const [selectedLayer, setSelectedLayer] = useState<any>({
+    id: 1,
+    name: "Layer 1",
+    is_active: true,
+  });
 
-  // Single useEffect to handle both initial load and pagination changes
+  // Initialize data
   useEffect(() => {
-    const currentPage = pagination.page;
-    const currentPageSize = pagination.pageSize;
-    const prevPage = prevPaginationRef.current.page;
-    const prevPageSize = prevPaginationRef.current.pageSize;
-
-    // Check if this is initial load or if page/pageSize actually changed
-    const shouldFetch =
-      isInitialLoadRef.current ||
-      currentPage !== prevPage ||
-      currentPageSize !== prevPageSize;
-
-    if (shouldFetch) {
-      fetchLayerCentricData(false);
-
-      // Update the ref with current values
-      prevPaginationRef.current = {
-        page: currentPage,
-        pageSize: currentPageSize,
-      };
-
-      // Mark initial load as complete
-      if (isInitialLoadRef.current) {
-        isInitialLoadRef.current = false;
+    const initializeData = async () => {
+      setLoading(true);
+      try {
+        await Promise.all([fetchLayerCentricData(false), fetchOrgData()]);
+      } catch (error) {
+        console.log("Error initializing data: " + error);
+      } finally {
+        setLoading(false);
+        setIsInitialLoad(false);
       }
+    };
+
+    initializeData();
+  }, []);
+
+  // Handle pagination changes
+  useEffect(() => {
+    if (isInitialLoad) return;
+
+    const fetchData = async () => {
+      setLoading(true);
+      await fetchLayerCentricData(false);
+      setLoading(false);
+    };
+
+    fetchData();
+  }, [pagination.page, pagination.pageSize]);
+
+  const fetchOrgData = async () => {
+    try {
+      // Ensure all required parameters are valid
+      if (!activeOrganization?.org_uq_id) {
+        throw new Error("Active organization ID is required");
+      }
+
+      const apiParams = {
+        kitsa_admin: ["admin", "superadmin"].includes(activeOrganization.role),
+        module: "user_management",
+      };
+      const response = await websiteGeneralFilterValues(apiParams);
+
+      const orgsData: OrganizationInfo[] = response?.organizations || [];
+
+      setFilters((prev) =>
+        prev.map((f) => {
+          switch (f.key) {
+            case "org_ids":
+              return {
+                ...f,
+                options: convertOrgFilterOptions(orgsData),
+              };
+            default:
+              return f;
+          }
+        })
+      );
+      setAllOrgs(convertOrgFilterOptions(orgsData));
+    } catch (err: any) {
+      console.log(err?.message || "Failed to fetch organizations.");
     }
-  }, [pagination.page, pagination.pageSize, filters]);
+  };
 
   const fetchLayerCentricData = async (isReset: boolean) => {
-    setLoading(true);
-    clearMessage(); // Clear any existing messages when fetching data
-
     try {
-      // Helper function to extract filter values properly
-      const getFilterValue = (key: string, defaultValue: any = "") => {
-        const filter = filters.find((f) => f.key === key);
-        if (!filter) return defaultValue;
-
-        // Handle select filters - return the selected value
-        if (filter.type === "select") {
-          return filter.value || defaultValue;
-        }
-
-        // Handle text filters - return string value
-        return filter.value || defaultValue;
-      };
-
+      console.log(filters);
       const payload = isReset
         ? {
             is_public: undefined,
@@ -239,79 +272,43 @@ export default function LayerCentricManagementPage() {
           }
         : {
             is_public:
-              getFilterValue("is_public") === "true"
-                ? true
-                : getFilterValue("is_public") === "false"
-                ? false
+              filters.filter((f) => f.key === "is_public").length > 0 &&
+              filters
+                .filter((f) => f.key === "is_public")
+                .map((f) => f.value)[0] !== ""
+                ? filters
+                    .filter((f) => f.key === "is_public")
+                    .map((f) => f.value)[0] === "public"
+                  ? true
+                  : false
                 : undefined,
-            org_id: getFilterValue("org_id")
-              ? parseInt(getFilterValue("org_id"))
-              : undefined,
-            layer_id: getFilterValue("layer_id", undefined),
+            org_id:
+              filters
+                .filter((f) => f.key === "org_id")
+                .map((f) => f.value)[0] || undefined,
+            layer_id:
+              filters
+                .filter((f) => f.key === "layer_id")
+                .map((f) => f.value)[0] || undefined,
           };
 
-      // Remove undefined values from payload
-      const cleanPayload = Object.fromEntries(
-        Object.entries(payload).filter(
-          ([_, value]) => value !== undefined && value !== ""
-        )
-      );
+      const responseData = await getAdminLayersList({
+        page: pagination.page - 1,
+        limit: pagination.pageSize,
+        ...payload,
+      });
 
-      // Ensure all required parameters are valid
-      const apiParams = {
-        page: Math.max(0, pagination.page - 1 || 0),
-        limit: Math.max(1, pagination.pageSize || 25),
-        sort_by: "name",
-        sort_dir: "asc",
-        ...cleanPayload,
-      };
-
-      console.log("Fetching layers with params:", apiParams);
-      const responseData: AdminLayersListResponse = await getAdminLayersList(
-        apiParams
-      );
-
-      // Set the layers data from the response
-      const layersData: LayerWithOrgsResponse[] = responseData?.layers || [];
-      setData(layersData);
-
-      // Update pagination
+      setData(responseData?.layers || []);
       setPagination((p) => ({
         ...p,
-        total: responseData?.pagination?.total_items || layersData.length,
+        total: responseData?.pagination?.total_items || 0,
       }));
-
-      if (layersData.length === 0) {
-        setMessage("No layers found matching the current filters.");
-        setMessageType("info");
-      }
     } catch (err: any) {
-      console.error("Error fetching layers:", err);
-
-      let errorMessage =
-        err.message || "Failed to load layers. Please try again.";
-
-      // Handle specific error cases
-      if (errorMessage.includes("permission") || errorMessage.includes("403")) {
-        errorMessage =
-          "You don't have permission to view layer data. Admin access required.";
-      } else if (
-        errorMessage.includes("network") ||
-        errorMessage.includes("fetch")
-      ) {
-        errorMessage =
-          "Network error. Please check your connection and try again.";
-      }
-
-      setMessage(errorMessage);
-      setMessageType("error");
-    } finally {
-      setLoading(false);
+      console.log(err?.message || "Failed to fetch layer centric data");
     }
   };
 
   const handleFilterChange = (newFilters: FilterField[]) => {
-    clearMessage(); // Clear messages when filters change
     setFilters(newFilters);
     if (typeof window !== "undefined") {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
@@ -319,43 +316,51 @@ export default function LayerCentricManagementPage() {
   };
 
   const handleApplyFilters = async () => {
-    clearMessage(); // Clear messages when applying filters
-    // Reset to page 1 when applying filters
-    setPagination((p) => ({ ...p, page: 1 }));
+    setLoading(true);
     await fetchLayerCentricData(false);
+    setLoading(false);
   };
 
   const handleResetFilters = async () => {
-    clearMessage(); // Clear messages when resetting filters
-    setFilters(defaultFilters);
+    setFilters(
+      defaultFilters.map((f) => ({
+        ...f,
+        options: f.key === "org_ids" ? allOrgs : f.options,
+      }))
+    );
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
-    // Reset to page 1 when resetting filters
-    setPagination((p) => ({ ...p, page: 1 }));
+    setLoading(true);
     await fetchLayerCentricData(true);
+    setLoading(false);
   };
 
   const handleRemoveFilter = (key: string) => {
-    clearMessage(); // Clear messages when removing filters
     setFilters((prev) =>
       prev.map((f) =>
         f.key === key
           ? {
               ...f,
-              value: f.type === "select" ? "" : "",
+              value:
+                f.type === "checkbox" ||
+                f.type === "select" ||
+                f.type === "autocomplete"
+                  ? []
+                  : "",
             }
           : f
       )
     );
   };
 
-  // Handle search changes
   const handleSearch = (searchValue: string) => {
-    clearMessage(); // Clear messages when searching
     setSearch(searchValue);
-    // Note: The backend doesn't have a search parameter, so this would need to be implemented
-    // as a client-side filter or the backend API would need to be extended
+  };
+
+  const closeLayerOrgsModal = () => {
+    setIsLayerOrgsModalOpen(false);
+    setSelectedLayer(null);
   };
 
   return (
@@ -371,14 +376,6 @@ export default function LayerCentricManagementPage() {
           access to each layer.
         </p>
       </div>
-      {/* Display message */}
-      {message && messageType && (
-        <InlineMessage
-          type={messageType}
-          message={message}
-          onClose={clearMessage}
-        />
-      )}
       <div className="flex-1 min-h-0">
         <Table
           id={"management-layers-table"}
@@ -396,6 +393,11 @@ export default function LayerCentricManagementPage() {
           searchPlaceholder="Search layers..."
         />
       </div>
+      <LayerOrgsModal
+        isOpen={isLayerOrgsModalOpen}
+        onClose={closeLayerOrgsModal}
+        layer={selectedLayer}
+      />
     </div>
   );
 }

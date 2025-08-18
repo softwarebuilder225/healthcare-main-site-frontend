@@ -33,11 +33,11 @@ export const convertSingleOptions = (data: string[]) => {
 };
 
 export const convertOrgFilterOptions = (
-  data: { org_id: string; org_name: string }[]
+  data: { name: string; org_uq_id: string }[]
 ) => {
   return data.map((item) => ({
-    label: item.org_name,
-    value: item.org_id,
+    label: item.name,
+    value: item.org_uq_id,
   }));
 };
 
