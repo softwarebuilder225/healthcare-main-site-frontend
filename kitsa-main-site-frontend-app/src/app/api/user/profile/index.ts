@@ -12,7 +12,7 @@ const UpdateUserDataSchema = Yup.object().shape({
   email: Yup.string().required(),
   name: Yup.string().required("Name is required"),
   company_name: Yup.string().optional(),
-  date_of_birth: Yup.string()
+  date_of_birth: Yup.string().nullable()
     .optional(),
   phone_primary: Yup.string().optional(),
   address_line1: Yup.string().optional(),
@@ -20,7 +20,7 @@ const UpdateUserDataSchema = Yup.object().shape({
   city: Yup.string().optional(),
   state: Yup.string().optional(),
   postal_code: Yup.string().optional(),
-  country: Yup.string().required("Country must be a valid 3-letter ISO code (e.g., USA, GBR, FRA)"),
+  country: Yup.string().nullable().optional(),
 });
 
 export const getUserProfile = async (data: GetUserData) => {

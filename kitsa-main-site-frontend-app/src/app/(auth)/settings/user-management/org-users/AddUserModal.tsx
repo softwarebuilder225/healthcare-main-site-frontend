@@ -22,6 +22,11 @@ const validateEmail = (email: string): boolean => {
 
 // Validation schema
 const addUserSchema = Yup.object({
+  name: Yup.string()
+    .required("Full name is required")
+    .min(2, "Full name must be at least 2 characters")
+    .max(50, "Full name cannot exceed 50 characters")
+    .trim(),
   email: Yup.string()
     .required("Email address is required")
     .test("email-format", "Must be a valid email address", function (value) {
@@ -67,6 +72,7 @@ export default function AddUserModal({
   } = useForm<AddUserFormValues>({
     resolver: yupResolver(addUserSchema),
     defaultValues: {
+      name: "",
       email: "",
       role: "",
     },
@@ -127,6 +133,7 @@ export default function AddUserModal({
   useEffect(() => {
     if (isOpen) {
       reset({
+        name: "",
         email: "",
         role: "",
       });
@@ -144,6 +151,7 @@ export default function AddUserModal({
     try {
       // Convert form data to the expected format
       const formData: AddUserForm = {
+        name: data.name.trim(),
         email: data.email.trim(),
         role: data.role,
       };
@@ -174,6 +182,7 @@ export default function AddUserModal({
 
   const handleClose = () => {
     reset({
+      name: "",
       email: "",
       role: "",
     });
@@ -213,6 +222,24 @@ export default function AddUserModal({
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <MainCard className="px-4 py-8" border={true}>
               <div className="space-y-4">
+                <TextField
+                  label="Full Name"
+                  fullWidth
+                  required
+                  showCounter={true}
+                  minLength={2}
+                  maxLength={50}
+                  placeholder="Enter user's full name"
+                  disabled={loading}
+                  error={!!errors.name}
+                  helperText={errors.name?.message}
+                  {...register("name")}
+                  onChange={(e) => {
+                    handleInputChange();
+                    register("name").onChange(e);
+                  }}
+                />
+
                 <TextField
                   label="Email Address"
                   type="email"
