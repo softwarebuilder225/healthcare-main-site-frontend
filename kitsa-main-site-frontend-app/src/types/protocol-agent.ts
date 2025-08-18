@@ -136,15 +136,10 @@ export interface ConversationDetailWrapper {
 }
 
 export interface ConversationHistoryItem {
-  id: 6;
-  protocol_id: number;
-  section_id: number;
-  title?: string;
-  status: string;
-  created_at: string;
-  updated_at: string;
+  conversation_id: 6;
+  title: string;
+  last_updated: string;
   message_count: number;
-  total_tokens: number;
 }
 
 export interface ScenarioOptionsResponse {

@@ -15,6 +15,11 @@ const GetOrgUsersDataSchema = Yup.object().shape({
 });
 
 const AdminAddUserFormDataSchema = Yup.object().shape({
+  name: Yup.string()
+    .required("Full name is required")
+    .min(2, "Full name must be at least 2 characters")
+    .max(50, "Full name cannot exceed 50 characters")
+    .trim(),
   email: Yup.string()
     .email("Invalid email format")
     .required("Email is required"),
@@ -120,34 +125,6 @@ export const addOrgUser = async (data: AdminAddUserForm) => {
 };
 
 export const getOrgUsers = async (data: GetOrgUsersData) => {
-  try {
-    await GetOrgUsersDataSchema.validate(data);
-    const response = await apiClient.get("/manage/get_org_users", {
-      params: data,
-    });
-
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      throw new Error(response.data.exception || "Failed to fetch org users");
-    }
-  } catch (error) {
-    if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(
-        error.response?.data?.details.detail ||
-          "Invalid request data for fetching org users"
-      );
-    } else {
-      throw new Error(
-        error instanceof Error
-          ? error.message
-          : "An unexpected error occurred while fetching org users"
-      );
-    }
-  }
-};
-
-export const adminGetOrgUsers = async (data: GetOrgUsersData) => {
   try {
     await GetOrgUsersDataSchema.validate(data);
     const response = await apiClient.get("/manage/get_org_users", {

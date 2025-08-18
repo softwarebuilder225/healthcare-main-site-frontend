@@ -11,16 +11,18 @@ import Select from "@/components/ui/Select";
 import FileUploader from "@/components/ui/FileUploader";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-import { UserOrg } from "@/types/auth";
+// import { UserOrg } from "@/types/auth";
 // TODO: need to replace this API by the endpoint to list protocol members instead of org members.
-import { getOrgUsers } from "@/app/api/kitsa-admin/users";
+// import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import {
   createProtocolSection,
   editProtocolSection,
+  myProtocolsDetail,
   retrieveProtocolSection,
 } from "@/app/api/my-protocols";
+import { ProtocolDetails } from "@/types/protocol-agent";
 import { AutocompleteOption } from "@/types/pipelines";
-import Autocomplete from "@/components/ui/Autocomplete";
+// import Autocomplete from "@/components/ui/Autocomplete";
 
 // Define proper types for the scenario data
 
@@ -53,13 +55,13 @@ export default function SectionDetailsPage() {
   const { protocolId, sectionId } = params;
 
   const [loading, setLoading] = useState(false);
-  const [loadingUsers, setLoadingUsers] = useState(false);
+  // const [loadingUsers, setLoadingUsers] = useState(false);
   const [isAddMode, setIsAddMode] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [members, setMembers] = useState<AutocompleteOption[]>([]);
-  const [authors, setAuthors] = useState<AutocompleteOption[]>([]);
-  const [reviewers, setReviewers] = useState<AutocompleteOption[]>([]);
-  const [approvers, setApprovers] = useState<AutocompleteOption[]>([]);
+  // const [members, setMembers] = useState<AutocompleteOption[]>([]);
+  // const [authors, setAuthors] = useState<AutocompleteOption[]>([]);
+  // const [reviewers, setReviewers] = useState<AutocompleteOption[]>([]);
+  // const [approvers, setApprovers] = useState<AutocompleteOption[]>([]);
   const [sectionDetails, setSectionDetails] =
     useState<SectionDetailResponse | null>(null);
 
@@ -82,8 +84,11 @@ export default function SectionDetailsPage() {
   const [docFiles, setDocFiles] = useState<
     Array<{ id: number; name?: string }>
   >([{ id: Date.now() }]);
+  const [protocolDetails, setProtocolDetails] =
+    useState<ProtocolDetails | null>(null);
 
   useEffect(() => {
+    fetchProtocolDetail();
     if (sectionId && sectionId !== "new") {
       setLoading(true);
       setIsAddMode(false);
@@ -105,75 +110,70 @@ export default function SectionDetailsPage() {
     }
   }, [sectionId, protocolId]);
 
-  useEffect(() => {
-    const activeOrganization: UserOrg | null = localStorage.getItem(
-      "active-org"
-    )
-      ? JSON.parse(localStorage.getItem("active-org") || "{}")
-      : null;
-    setLoadingUsers(true);
-    getOrgUsers({
-      page: 0,
-      limit: 100,
-      org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
-      kitsa_admin: true,
-    })
-      .then(({ data }) => {
-        const { users = [] } = data;
+  // useEffect(() => {
+  //   const activeOrganization: UserOrg | null = localStorage.getItem(
+  //     "active-org"
+  //   )
+  //     ? JSON.parse(localStorage.getItem("active-org") || "{}")
+  //     : null;
+  //   setLoadingUsers(true);
+  //   getOrgUsers({
+  //     page: 0,
+  //     limit: 100,
+  //     org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
+  //     kitsa_admin: true,
+  //   })
+  //     .then(({ data }) => {
+  //       const { users = [] } = data;
 
-        setMembers(
-          users.map((user: any) => ({
-            label: `${user.name}(${user.role})`,
-            value: user.user_id.toString(),
-          }))
-        );
-      })
-      .finally(() => {
-        setLoadingUsers(false);
-      });
-  }, []);
+  //       setMembers(
+  //         users.map((user: any) => ({
+  //           label: `${user.name}(${user.role})`,
+  //           value: user.user_id.toString(),
+  //         }))
+  //       );
+  //     })
+  //     .finally(() => {
+  //       setLoadingUsers(false);
+  //     });
+  // }, []);
 
-  useEffect(() => {
-    if (!sectionDetails) return;
+  // useEffect(() => {
+  //   if (!sectionDetails) return;
 
-    setSelectedSectionType(
-      sectionTypes.find(({ value }) => value === sectionDetails.section_type) ||
-        null
-    );
-    setAdditionalBackgroundInfo(sectionDetails.additional_background);
+  //   setSelectedSectionType(
+  //     sectionTypes.find(({ value }) => value === sectionDetails.section_type) ||
+  //       null
+  //   );
+  //   setAdditionalBackgroundInfo(sectionDetails.additional_background);
 
-    const [editStage, reviewStage, approveStage] =
-      sectionDetails.workflow_instances;
+  //   const [editStage, reviewStage, approveStage] =
+  //     sectionDetails.workflow_instances;
 
-    if (editStage) {
-      setAuthors(
-        members.filter(
-          ({ value }) => editStage.member_ids.indexOf(parseInt(value)) > -1
-        )
-      );
-    }
-    if (reviewStage) {
-      setReviewers(
-        members.filter(
-          ({ value }) => reviewStage.member_ids.indexOf(parseInt(value)) > -1
-        )
-      );
-    }
-    if (approveStage) {
-      setApprovers(
-        members.filter(
-          ({ value }) => approveStage.member_ids.indexOf(parseInt(value)) > -1
-        )
-      );
-    }
-  }, [members, sectionDetails]);
+  //   if (editStage) {
+  //     setAuthors(
+  //       members.filter(
+  //         ({ value }) => editStage.member_ids.indexOf(parseInt(value)) > -1
+  //       )
+  //     );
+  //   }
+  //   if (reviewStage) {
+  //     setReviewers(
+  //       members.filter(
+  //         ({ value }) => reviewStage.member_ids.indexOf(parseInt(value)) > -1
+  //       )
+  //     );
+  //   }
+  //   if (approveStage) {
+  //     setApprovers(
+  //       members.filter(
+  //         ({ value }) => approveStage.member_ids.indexOf(parseInt(value)) > -1
+  //       )
+  //     );
+  //   }
+  // }, [members, sectionDetails]);
 
   const handleSave = async () => {
-    if (!selectedSectionType) {
-      showErrorToast("Please choose the section type");
-      return;
-    }
-
     const successMsg = isAddMode
       ? "Successfully created a new section."
       : "Successfully updated the section.";
@@ -184,27 +184,32 @@ export default function SectionDetailsPage() {
     try {
       setIsSaving(true);
       if (isAddMode) {
+        if (!selectedSectionType) {
+          showErrorToast("Please choose the section type");
+          return;
+        }
+
         await createProtocolSection({
           protocol_id: protocolId,
           section_type: selectedSectionType.value,
           additional_background: additionalBackgroundInfo,
-          workflow_assignments: {
-            submit_member_ids: authors.map(({ value }) => parseInt(value)),
-            review_member_ids: reviewers.map(({ value }) => parseInt(value)),
-            approval_member_ids: approvers.map(({ value }) => parseInt(value)),
-          },
+          // workflow_assignments: {
+          //   submit_member_ids: authors.map(({ value }) => parseInt(value)),
+          //   review_member_ids: reviewers.map(({ value }) => parseInt(value)),
+          //   approval_member_ids: approvers.map(({ value }) => parseInt(value)),
+          // },
         });
       } else {
         await editProtocolSection({
           protocol_id: protocolId,
           section_id: sectionId,
-          section_type: selectedSectionType.value,
+          // section_type: selectedSectionType.value,
           additional_background: additionalBackgroundInfo,
-          workflow_assignments: {
-            submit_member_ids: authors.map(({ value }) => parseInt(value)),
-            review_member_ids: reviewers.map(({ value }) => parseInt(value)),
-            approval_member_ids: approvers.map(({ value }) => parseInt(value)),
-          },
+          // workflow_assignments: {
+          //   submit_member_ids: authors.map(({ value }) => parseInt(value)),
+          //   review_member_ids: reviewers.map(({ value }) => parseInt(value)),
+          //   approval_member_ids: approvers.map(({ value }) => parseInt(value)),
+          // },
         });
       }
       showSuccessToast(successMsg);
@@ -212,7 +217,20 @@ export default function SectionDetailsPage() {
       showErrorToast(err?.message || failureMsg);
     } finally {
       setIsSaving(false);
-      router.push(`/my-protocols/protocol-feasibility/${protocolId}`);
+      router.push(`/my-protocols/${protocolId}/section`);
+    }
+  };
+
+  const fetchProtocolDetail = async () => {
+    try {
+      const responseData = await myProtocolsDetail({
+        protocol_id: protocolId,
+      });
+      setProtocolDetails(responseData);
+    } catch (err: any) {
+      showErrorToast(
+        err?.message || "Failed to fetch protocol sponsor trial detail"
+      );
     }
   };
 
@@ -243,16 +261,20 @@ export default function SectionDetailsPage() {
     ? [
         { title: "My Protocols", to: "/my-protocols" },
         {
-          title: `Protocol Feasibility (${protocolId})`,
-          to: `/my-protocols/protocol-feasibility/${protocolId}`,
+          title: `Section Dashboard (${
+            protocolDetails ? protocolDetails.trial_id : protocolId
+          })`,
+          to: `/my-protocols/${protocolId}/section`,
         },
         { title: "Edit Section" },
       ]
     : [
         { title: "My Protocols", to: "/my-protocols" },
         {
-          title: `Protocol Feasibility (${protocolId})`,
-          to: `/my-protocols/protocol-feasibility/${protocolId}`,
+          title: `Section Dashboard (${
+            protocolDetails ? protocolDetails.trial_id : protocolId
+          })`,
+          to: `/my-protocols/${protocolId}/section`,
         },
         { title: "Add New Section" },
       ];
@@ -406,7 +428,7 @@ export default function SectionDetailsPage() {
                 </div>
 
                 {/** Workflow assignments */}
-                <div className="col-span-3">
+                {/* <div className="col-span-3">
                   <label className="block text-sm font-medium text-gray-900 mb-2">
                     {`Authors`}
                   </label>
@@ -449,7 +471,7 @@ export default function SectionDetailsPage() {
                     onChange={setApprovers}
                     loading={loadingUsers}
                   />
-                </div>
+                </div> */}
               </div>
             </div>
           </>

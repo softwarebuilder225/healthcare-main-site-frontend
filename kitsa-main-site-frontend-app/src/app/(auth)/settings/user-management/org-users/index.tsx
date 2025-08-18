@@ -117,25 +117,15 @@ export default function UserManagementSection({
   // Helper function to determine if editing or deleting should be disabled for a user
   const isEditDeleteDisabled = (row: OrgUserData) => {
     if (!activeOrganization) return true;
+    if (user?.id && row.user_id === Number(user?.id)) return true; // Cannot edit/delete self
 
-    if (activeOrganization.org_uq_id === "kitsa") {
-      if (row.role === "superadmin") {
-        return true;
-      } else {
-        return !["admin", "superadmin"].includes(activeOrganization.role);
-      }
-    } else {
-      // For other organizations, user can only edit or delete within their own organization
-      // and only if they are admin or superadmin
-      if (activeOrganization.role === "superadmin") return false;
-      if (activeOrganization.role === "admin") {
-        return row.role === "superadmin"; // Admins cannot edit or delete superadmins
-      }
-      return (
-        !["admin", "superadmin"].includes(activeOrganization.role) // Other roles cannot edit or delete
-      );
+    if (row.role === "superadmin") {
+      return true;
+    } else if (row.role === "admin") {
+      return activeOrganization.role !== "superadmin"; // Admins can only edit/delete superadmins
     }
-  };
+    return !["admin", "superadmin"].includes(activeOrganization.role);
+  }
 
   // Helper function to get available roles for a user
   const getAvailableRoles = (row: OrgUserData) => {
@@ -232,6 +222,7 @@ export default function UserManagementSection({
           type: "success",
           text: "User profile updated successfully!",
         });
+        await fetchUsers(false);
       } catch (error) {
         throw error;
       }
@@ -649,16 +640,19 @@ export default function UserManagementSection({
   };
 
   // Define the buttons for the table
-  const tableButtons = [
-    {
-      icon: <PlusOutlined />,
-      onClick: handleClickAddUser,
-      ariaLabel: "add-user",
-      title: "Add User",
-      variant: "primary" as const,
-      disabled: !["admin", "superadmin"].includes(activeOrganization?.role || ""),
-    },
-  ];
+  let tableButtons: any[] = [];
+  if (activeOrganization && ["admin", "superadmin"].includes(activeOrganization.role)) {
+    tableButtons = [
+      {
+        icon: <PlusOutlined />,
+        onClick: handleClickAddUser,
+        ariaLabel: "add-user",
+        title: "Add User",
+        variant: "primary" as const,
+        disabled: !["admin", "superadmin"].includes(activeOrganization?.role || ""),
+      },
+    ];
+  }
 
   return (
     <div className="flex-1 min-h-0">

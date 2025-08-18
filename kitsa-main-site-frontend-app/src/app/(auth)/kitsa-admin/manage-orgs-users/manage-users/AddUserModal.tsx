@@ -24,6 +24,7 @@ const validateEmail = (email: string): boolean => {
 // Validation schema
 const addUserSchema = Yup.object({
   organization: Yup.string().required("Organization is required"),
+  name: Yup.string().trim().required("Full name is required"),
   email: Yup.string()
     .required("Email address is required")
     .test("email-format", "Must be a valid email address", function (value) {
@@ -70,6 +71,7 @@ export default function AddUserModal({
     resolver: yupResolver(addUserSchema),
     defaultValues: {
       organization: "",
+      name: "",
       email: "",
       role: "",
     },
@@ -152,6 +154,7 @@ export default function AddUserModal({
     if (isOpen) {
       reset({
         organization: "",
+        name: "",
         email: "",
         role: "",
       });
@@ -171,6 +174,7 @@ export default function AddUserModal({
       // Convert form data to the expected format
       const formData: AdminAddUserForm = {
         org_uq_id: data.organization,
+        name: data.name.trim(),
         email: data.email.trim(),
         role: data.role,
       };
@@ -202,6 +206,7 @@ export default function AddUserModal({
   const handleClose = () => {
     reset({
       organization: "",
+      name: "",
       email: "",
       role: "",
     });
@@ -279,6 +284,25 @@ export default function AddUserModal({
                       </p>
                     )}
                   </div>
+                  <TextField
+                    label="Full Name"
+                    type="text"
+                    fullWidth
+                    showCounter={true}
+                    minLength={2}
+                    maxLength={50}
+                    placeholder="Enter user's full name"
+                    required
+                    disabled={loading}
+                    error={!!errors.name}
+                    helperText={errors.name?.message}
+                    {...register("name")}
+                    onChange={(e) => {
+                      handleInputChange();
+                      register("name").onChange(e);
+                    }}
+                  />
+
                   <TextField
                     label="Email Address"
                     type="email"

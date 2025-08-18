@@ -24,7 +24,7 @@ import {
   adminDeleteProtocol,
 } from "@/app/api/kitsa-admin/manage/protocols";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
-import { adminGetOrgUsers } from "@/app/api/kitsa-admin/users";
+import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import { AdminOrganization } from "@/types/user";
 import NewProtocolModal from "./NewProtocolModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -101,7 +101,7 @@ export default function MyProtocolsPage() {
   });
 
   const handleEditProtocol = async (protocolId: number) => {
-    router.push(`/my-protocols/${protocolId}`);
+    router.push(`/kitsa-admin/manage-protocols/protocols/${protocolId}`);
   };
 
   const handleDeleteProtocol = async (protocolId: number) => {
@@ -193,7 +193,9 @@ export default function MyProtocolsPage() {
               {
                 icon: <TeamOutlined className="text-[#1890ff]" />,
                 onClick: () => {
-                  router.push(`/my-protocols/${row.id}/members`);
+                  router.push(
+                    `/kitsa-admin/manage-protocols/protocols/${row.id}/members`
+                  );
                 },
                 ariaLabel: "protocol-members",
               },
@@ -303,7 +305,7 @@ export default function MyProtocolsPage() {
 
   const fetchAllOrganizations = async () => {
     try {
-      const { data } = await adminGetOrgUsers({
+      const { data } = await getOrgUsers({
         page: 0,
         limit: 100,
       });

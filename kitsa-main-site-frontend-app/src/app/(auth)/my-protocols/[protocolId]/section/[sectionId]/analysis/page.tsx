@@ -15,6 +15,8 @@ import {
   enterProtocolSectionChat,
   filterProtocolSectionChatHistory,
   getProtocolSectionConverstion,
+  myProtocolsDetail,
+  retrieveProtocolSection,
 } from "@/app/api/my-protocols";
 
 import MainCard from "@/components/ui/MainCard";
@@ -32,7 +34,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
 
   const params = useParams();
 
-  const protocolId = params?.id as string;
+  const protocolId = params?.protocolId as string;
   const sectionId = params?.sectionId as string;
 
   const [loaded, setLoaded] = useState(false);
@@ -42,6 +44,9 @@ export default function ProtocolFeasibilityAnalysisPage() {
   const [history, setHistory] = useState<ConversationHistoryItem[]>([]);
   const [currentConversation, setCurrentConversation] =
     useState<Conversation | null>(null);
+
+  const [protocol, setProtocol] = useState<any | null>(null);
+  const [section, setSection] = useState<any | null>(null);
 
   const sectionName =
     localStorage.getItem("protocol-feasibility-section-name") || "";
@@ -386,16 +391,16 @@ export default function ProtocolFeasibilityAnalysisPage() {
     scrollToBottom();
   }, [currentConversation]);
 
-  const fetchConveration = useCallback(async (conversationId: number) => {
+  const fetchConveration = async (conversationId: number) => {
     setLoaded(false);
-    return getProtocolSectionConverstion(conversationId)
+    return getProtocolSectionConverstion(parseInt(protocolId), conversationId)
       .then((conversation) => {
         setCurrentConversation(conversation);
       })
       .finally(() => {
         setLoaded(true);
       });
-  }, []);
+  };
 
   useEffect(() => {
     const initializeData = async () => {
@@ -414,6 +419,14 @@ export default function ProtocolFeasibilityAnalysisPage() {
     }).then((response) => {
       setHistory(response);
     });
+    myProtocolsDetail({ protocol_id: protocolId }).then((response) => {
+      setProtocol(response);
+    });
+    retrieveProtocolSection(parseInt(protocolId), parseInt(sectionId)).then(
+      (response) => {
+        setSection(response);
+      }
+    );
     initializeData();
   }, [protocolId, sectionId]);
 
@@ -432,7 +445,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
   };
 
   const handleHistoryClick = (conversation: ConversationHistoryItem) => {
-    fetchConveration(conversation.id).then(() => {
+    fetchConveration(conversation.conversation_id).then(() => {
       setSidebarOpen(false);
     });
   };
@@ -477,10 +490,13 @@ export default function ProtocolFeasibilityAnalysisPage() {
   const breadcrumbLinks = [
     { title: "My Protocols", to: "/my-protocols" },
     {
-      title: `Generate Protocol (${protocolId})`,
-      to: `/my-protocols/protocol-feasibility/${protocolId}`,
+      title:
+        protocol && protocol?.id
+          ? `Generate Protocol (${protocol.trial_id})`
+          : `Generate Protocol (${protocolId})`,
+      to: `/my-protocols/${protocolId}`,
     },
-    { title: `${sectionName}` },
+    { title: section && section?.title ? section.title : "" },
   ];
 
   return (
@@ -490,7 +506,11 @@ export default function ProtocolFeasibilityAnalysisPage() {
         border={true}
       >
         <Breadcrumbs
-          heading={`${protocolId}: ${sectionName}`}
+          heading={
+            protocol && protocol.trial_id && section && section.title
+              ? `${protocol.trial_id}: ${section.title}`
+              : ""
+          }
           links={breadcrumbLinks}
         />
 
@@ -541,11 +561,11 @@ export default function ProtocolFeasibilityAnalysisPage() {
                     history.map((conversation, index) => {
                       const isActive =
                         currentConversation?.conversation_id ===
-                        conversation.id;
+                        conversation.conversation_id;
 
                       return (
                         <div
-                          key={conversation.id || index}
+                          key={conversation.conversation_id || index}
                           onClick={() => handleHistoryClick(conversation)}
                           className={`p-3 rounded-lg cursor-pointer border transition-colors duration-200 ${
                             isActive
@@ -606,7 +626,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
                   <MenuOutlined className="text-xl" />
                 </button>
                 <h2 className="text-lg font-semibold text-gray-900">
-                  {sectionName}
+                  {section && section.title ? section.title : ""}
                 </h2>
                 <div className="w-10" /> {/* Spacer for balance */}
               </div>
@@ -627,7 +647,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
                         <MenuOutlined className="text-xl" />
                       </button>
                       <h2 className="text-lg font-semibold text-gray-900">
-                        {sectionName}
+                        {section && section.title ? section.title : ""}
                       </h2>
                       <div className="w-10" /> {/* Spacer for balance */}
                     </div>

@@ -116,9 +116,11 @@ export default function UserManagementPage() {
   // Helper function to determine if editing should be disabled for a user
   const isEditingDisabled = (row: OrgUserData) => {
     if (!activeOrganization?.id) return true;
+    if (user?.id && row.user_id === Number(user?.id)) return true; // Cannot edit self
 
     if (row.org_uq_id === "kitsa") {
       if (row.role === "superadmin") return true;
+      if (row.role === "admin") return activeOrganization.role !== "superadmin"; // Only allow editing if the current user is not an admin or superadmin
       return !["admin", "superadmin"].includes(activeOrganization.role);
     } else {
       return !["admin", "superadmin"].includes(activeOrganization.role);
@@ -128,6 +130,7 @@ export default function UserManagementPage() {
   const isRoleAndRemoveDisabled = (row: OrgUserData) => {
     if (!activeOrganization?.id) return true;
     if (row.org_uq_id === "no_org_uq_id") return true;
+    if (user?.id && row.user_id === Number(user?.id)) return true; // Cannot edit/delete self
 
     if (row.org_uq_id === "kitsa") {
       if (row.role === "superadmin") return true;

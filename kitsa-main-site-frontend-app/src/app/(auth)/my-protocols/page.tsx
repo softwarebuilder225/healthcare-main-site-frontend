@@ -71,7 +71,7 @@ export default function MyProtocolsPage() {
       accessor: "trial_id",
       renderCell: (row: Protocol) => (
         <Link
-          href={`/my-protocols/protocol-feasibility/${row.id}`}
+          href={`/my-protocols/${row.id}/section`}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
           {row.trial_id}

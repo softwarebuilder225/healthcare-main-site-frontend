@@ -96,14 +96,14 @@ export interface UpdateUserData {
   email: string;
   name: string;
   company_name?: string;
-  date_of_birth?: string;
+  date_of_birth?: string | null;
   phone_primary: string;
   address_line1: string;
   address_line2: string;
   city: string;
   state: string;
   postal_code: string;
-  country: string;
+  country: string | null;
 }
 
 // Types for form data and validation
