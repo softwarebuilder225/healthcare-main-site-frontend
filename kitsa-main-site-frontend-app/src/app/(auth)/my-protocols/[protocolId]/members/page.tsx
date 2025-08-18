@@ -224,8 +224,8 @@ export default function ProtocolMembersPage() {
       : null;
 
     getOrgUsers({
-      page: pagination.page - 1,
-      limit: pagination.pageSize,
+      page: 0,
+      limit: 100,
       org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
       kitsa_admin: true,
     }).then(({ data }) => {
