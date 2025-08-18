@@ -104,7 +104,6 @@ export default function EditProtocolMemberModal({
         can_manage_team: false,
       });
       clearErrors();
-      onClose();
     } catch (error) {
       console.error("Error updating member:", error);
 

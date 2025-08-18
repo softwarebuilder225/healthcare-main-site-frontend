@@ -20,7 +20,7 @@ interface SponsorTrial {
   conditions: string[];
   background_scientific: string;
   trial_rationale: string;
-  trial_constraints: string;
+  trial_constraints?: string | null | undefined;
   target_demographic: object;
   trial_documentation: any[];
 }
@@ -125,7 +125,7 @@ export default function ProtocolFeasibilityTrialPage() {
     }
   };
   const handleBack = () => {
-    router.push(`/my-protocols`);
+    router.back();
   };
 
   const handleSponsorTrialChange =
@@ -243,7 +243,7 @@ export default function ProtocolFeasibilityTrialPage() {
                 {/* Protocol ID */}
                 <div className="col-span-3">
                   <label className="block text-sm font-medium text-gray-900 mb-2">
-                    Protocol ID <span className="text-red-500">*</span>
+                    Trial ID <span className="text-red-500">*</span>
                   </label>
                 </div>
                 <div className="col-span-9">
@@ -265,7 +265,7 @@ export default function ProtocolFeasibilityTrialPage() {
                 <div className="col-span-9">
                   <TextField
                     placeholder="Enter your Protocol Title here"
-                    value={sponsorTrial.trial_title}
+                    value={sponsorTrial.trial_title || ""}
                     onChange={handleSponsorTrialChange("trial_title")}
                     variant="primary"
                     className="w-full"
