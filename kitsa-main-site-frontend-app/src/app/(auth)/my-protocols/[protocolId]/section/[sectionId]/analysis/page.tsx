@@ -2,8 +2,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
-  CheckCircleOutlined,
-  MoreOutlined,
   PlusOutlined,
   SendOutlined,
   MenuOutlined,
@@ -35,9 +33,10 @@ import {
   ConversationHistoryItem,
 } from "@/types/protocol-agent";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import NewChatModal from "./NewChatModal";
-import LatestApproveContent from "./LatestApprovalContent";
-import AuditTrails from "./AuditTrails";
+import NewChatModal from "../../../../../../../components/ui/protocols/chat/NewChatModal";
+import LatestApproveContent from "../../../../../../../components/ui/protocols/chat/LatestApprovalContent";
+import AuditTrails from "../../../../../../../components/ui/protocols/chat/AuditTrails";
+import ChatHistoryModal from "../../../../../../../components/ui/protocols/chat/ChatHistoryModal";
 
 export default function ProtocolFeasibilityAnalysisPage() {
   const router = useRouter();
@@ -52,6 +51,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
   const [showStartModal, setShowStartModal] = useState(false);
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
 
   // Sidebar states
   const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(true);
@@ -130,6 +130,15 @@ export default function ProtocolFeasibilityAnalysisPage() {
     if (!currentConversation) return;
 
     setSending(true);
+    setMessages([
+      ...messages,
+      {
+        id: 0,
+        role: "user",
+        content: query,
+        timestamp: new Date().toISOString(),
+      },
+    ]);
     sendMessage({
       protocol_id: protocolId,
       conversation_id: currentConversation.conversation_id,
@@ -141,19 +150,12 @@ export default function ProtocolFeasibilityAnalysisPage() {
           ...messages,
           {
             id: 0,
-            role: "user",
-            content: query,
-            timestamp: new Date().toISOString(),
-          },
-          {
-            id: 0,
             role: "agent",
             content: message || "",
             timestamp: new Date().toISOString(),
           },
         ]);
         setQuery("");
-        scrollToBottom();
       })
       .catch((err) => {
         showErrorToast(err?.message || "Failed to send message");
@@ -176,13 +178,12 @@ export default function ProtocolFeasibilityAnalysisPage() {
     });
   };
 
-  const handleNewChat = (title: string) => {
+  const handleNewChat = () => {
     setSaving(true);
     startNewChat({
       protocol_id: parseInt(protocolId),
       section_id: parseInt(sectionId),
       force_new: true,
-      title: title,
       message_limit: 50,
     })
       .then(({ conversation }) => {
@@ -208,6 +209,10 @@ export default function ProtocolFeasibilityAnalysisPage() {
       });
   };
 
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
   const formatTimestamp = (date: Date) => {
     const hours = date.getHours();
     const minutes = date.getMinutes().toString().padStart(2, "0");
@@ -220,10 +225,10 @@ export default function ProtocolFeasibilityAnalysisPage() {
     { title: "My Protocols", to: "/my-protocols" },
     {
       title:
-        protocol && protocol?.id
-          ? `Generate Protocol (${protocol.trial_id})`
-          : `Generate Protocol (${protocolId})`,
-      to: `/my-protocols/${protocolId}`,
+        protocol && protocol?.trial_id
+          ? `Section Dashboard (${protocol.trial_id})`
+          : `Section Dashboard`,
+      to: `/my-protocols/${protocolId}/section`,
     },
     { title: section && section?.title ? section.title : "" },
   ];
@@ -234,14 +239,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
         className="relative w-full p-[20px] flex-1 overflow-x-auto"
         border={true}
       >
-        <Breadcrumbs
-          heading={
-            protocol && protocol.trial_id && section && section.title
-              ? `${protocol.trial_id}: ${section.title}`
-              : ""
-          }
-          links={breadcrumbLinks}
-        />
+        <Breadcrumbs links={breadcrumbLinks} />
 
         {!loaded ? (
           <div className="flex items-center justify-center h-64">
@@ -300,10 +298,10 @@ export default function ProtocolFeasibilityAnalysisPage() {
                   <div className="hidden lg:flex flex-col items-center p-4 space-y-4">
                     <button
                       onClick={() => setShowStartModal(true)}
-                      className="p-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                      className="p-1 pl-2 pr-2 bg-blue-500 text-white rounded-lg hover:bg-blue-700 transition-colors"
                       title="New Chat"
                     >
-                      <PlusOutlined className="text-lg" />
+                      <PlusOutlined className="text-sm" />
                     </button>
                     <div className="flex flex-col space-y-2">
                       {history.slice(0, 3).map((conversation, index) => {
@@ -394,7 +392,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
             {/* Main Content */}
             <div className="flex-1 flex flex-col">
               {/* Mobile Header */}
-              <div className="lg:hidden flex items-center justify-between p-4 border-b border-gray-200 bg-white">
+              <div className="lg:hidden flex items-center justify-between p-4 bg-white">
                 <button
                   onClick={() => setMobileMenuOpen(true)}
                   className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
@@ -410,7 +408,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
               {/* Chat Interface */}
               <div className="flex-1 p-4">
                 <MainCard
-                  className="shadow-none border border-gray-200 rounded-2xl overflow-hidden p-5 h-full"
+                  className="shadow-none overflow-hidden p-5 h-full"
                   border={false}
                 >
                   <div className="flex flex-col h-[calc(100vh-300px)] min-h-[600px] overflow-hidden bg-white">
@@ -493,20 +491,6 @@ export default function ProtocolFeasibilityAnalysisPage() {
                                 }
                               }}
                             />
-                            <div className="flex items-center gap-1">
-                              <button
-                                className="p-1 text-gray-500 hover:bg-gray-100 rounded-full transition-colors duration-200"
-                                type="button"
-                              >
-                                <PlusOutlined className="text-xl" />
-                              </button>
-                              <button
-                                className="p-1 text-gray-500 hover:bg-gray-100 rounded-full transition-colors duration-200"
-                                type="button"
-                              >
-                                <MoreOutlined className="text-xl" />
-                              </button>
-                            </div>
                           </div>
                           <button
                             type="submit"
@@ -592,6 +576,12 @@ export default function ProtocolFeasibilityAnalysisPage() {
         loading={saving}
         onClose={() => setShowStartModal(false)}
         onCreate={handleNewChat}
+      />
+      <ChatHistoryModal
+        isOpen={showHistoryModal}
+        onClose={() => setShowHistoryModal(false)}
+        onSelect={(item: ConversationHistoryItem) => {}}
+        conversations={history}
       />
     </div>
   );
