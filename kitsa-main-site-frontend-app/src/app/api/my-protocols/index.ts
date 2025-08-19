@@ -112,6 +112,22 @@ const filterChatHistorySchema = Yup.object().shape({
   section_id: Yup.number().required(),
 });
 
+const messageSchema = Yup.object().shape({
+  protocol_id: Yup.number().required(),
+  conversation_id: Yup.number().required(),
+  user_id: Yup.number().default(0),
+  message: Yup.string().required(),
+  additional_metadata: Yup.object().optional(),
+});
+
+const startChatSchema = Yup.object().shape({
+  protocol_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+  force_new: Yup.boolean().required().default(true),
+  title: Yup.string().optional(),
+  message_limit: Yup.number().optional(),
+});
+
 const TrialFinderSmartSearchSchema = Yup.object().shape({
   all_keywords: Yup.array().default([]),
   gender: Yup.array().default([]),
@@ -642,6 +658,90 @@ export const getProtocolSectionConverstion = async (
       throw error;
     } else {
       throw new Error("An unexpected error occurred while fetching chat");
+    }
+  }
+};
+
+export const streamConversation = async (data: any) => {
+  try {
+    await messageSchema.validate(data);
+
+    const { conversation_id: conversationId } = data;
+    const response = await apbApiClient.post(
+      `/protocol/chat/stream/${conversationId}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to start conversation streaming");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while starting chat streaming."
+      );
+    }
+  }
+};
+
+export const startNewChat = async (data: any) => {
+  try {
+    await startChatSchema.validate(data);
+
+    const { protocol_id, section_id } = data;
+    const response = await apbApiClient.post(
+      `/protocol/chat/start/${protocol_id}/${section_id}?force_new=${
+        data.force_new
+      }&title=${data?.title || ""}&message_limit=${data.message_limit}`,
+      {}
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to start conversation streaming");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while starting chat streaming."
+      );
+    }
+  }
+};
+
+export const sendMessage = async (data: any) => {
+  try {
+    await messageSchema.validate(data);
+
+    const { conversation_id: conversationId } = data;
+    const response = await apbApiClient.post(
+      `/protocol/chat/send/${conversationId}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to send message");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while sending message.");
     }
   }
 };
