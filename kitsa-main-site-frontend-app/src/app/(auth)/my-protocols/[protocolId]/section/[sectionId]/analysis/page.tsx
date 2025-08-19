@@ -27,6 +27,7 @@ import {
   Message,
   ConversationHistoryItem,
 } from "@/types/protocol-agent";
+import { useAuth } from "@/components/contexts/AuthContext";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
 import LatestApproveContent from "@/components/ui/protocols/chat/LatestApprovalContent";
@@ -38,7 +39,7 @@ import MessageItem from "@/components/ui/protocols/chat/MessageItem";
 import WritingAnimation from "@/components/ui/protocols/chat/WritingAnimation";
 
 export default function ProtocolFeasibilityAnalysisPage() {
-  const router = useRouter();
+  const { isAuthenticated, user } = useAuth();
   const params = useParams();
 
   const protocolId = params?.protocolId as string;
@@ -254,6 +255,8 @@ export default function ProtocolFeasibilityAnalysisPage() {
             setMobileMenuOpen={setMobileMenuOpen}
             setShowStartModal={setShowStartModal}
             setShowHistoryModal={setShowHistoryModal}
+            conversations={history}
+            onSelectConversation={handleHistoryClick}
           />
 
           {/* Main Content */}
@@ -282,7 +285,12 @@ export default function ProtocolFeasibilityAnalysisPage() {
                   {/* Messages Container */}
                   <div className="flex-grow overflow-auto p-4 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-thumb]:rounded">
                     {messages.map((msg: Message, index) => (
-                      <MessageItem key={index} message={msg} />
+                      <MessageItem
+                        key={index}
+                        message={msg}
+                        isAuthenticated={isAuthenticated}
+                        user={user}
+                      />
                     ))}
                     {sending && (
                       <div
