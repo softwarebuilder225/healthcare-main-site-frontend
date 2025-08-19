@@ -120,7 +120,7 @@ export type UpdateOrgUserData = {
 };
 
 export type AdminAddUserForm = {
-  org_uq_id: string;
+  org_id: number;
   name: string;
   email: string;
   role: string;
@@ -175,8 +175,8 @@ export type UpdateUserAPIForm = {
 
 export type OrgUserRoleData = {
   role: string;
-  user_id: number | string | undefined; // Optional if not needed in the request
-  org_id: number | string | undefined; // Optional if not needed in the request
+  user_id: number; // Optional if not needed in the request
+  org_id: number; // Optional if not needed in the request
   target_user_id: number;
 };
 

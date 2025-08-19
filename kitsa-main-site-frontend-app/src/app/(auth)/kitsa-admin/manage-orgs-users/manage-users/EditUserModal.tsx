@@ -10,7 +10,11 @@ import TextField from "@/components/ui/TextField";
 import Spin from "@/components/ui/Spin";
 import { CountrySelect } from "@/components/ui/CountrySelect";
 import { InlineMessage } from "@/components/ui/InlineMessage";
-import { UpdateOrgUserData, UpdateUserForm } from "@/types/org";
+import {
+  UpdateOrgUserData,
+  UpdateUserForm,
+  AdminUpdateUserForm,
+} from "@/types/org";
 import { getOrgUserProfile } from "@/app/api/kitsa-admin/users";
 
 // Initialize the countries library
@@ -72,7 +76,7 @@ export default function EditUserModal({
   isOpen: boolean;
   onClose: () => void;
   user: UpdateOrgUserData | null;
-  onSave: (data: UpdateUserForm, targetUserId: number) => Promise<void>;
+  onSave: (data: AdminUpdateUserForm, targetUserId: number) => Promise<void>;
 }) {
   const [fetchLoading, setFetchLoading] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -126,7 +130,7 @@ export default function EditUserModal({
 
   // Validate country format
   const validateCountry = (country: string): boolean => {
-    if (!country) return false; // Required field
+    if (!country) return true; // Now optional field
     return /^[A-Z]{3}$/.test(country.toUpperCase());
   };
 
@@ -167,13 +171,11 @@ export default function EditUserModal({
         break;
 
       case "date_of_birth":
+        // Date of birth is now optional
         if (!value.trim()) {
           setErrors((prev) => ({
             ...prev,
-            date_of_birth: {
-              error: true,
-              message: "Date of Birth is required",
-            },
+            date_of_birth: { error: false, message: "" },
           }));
         } else {
           // Parse the date value (YYYY-MM-DD format from date input)
@@ -249,10 +251,11 @@ export default function EditUserModal({
         break;
 
       case "country":
+        // Country is now optional
         if (!value.trim()) {
           setErrors((prev) => ({
             ...prev,
-            country: { error: true, message: "Country is required" },
+            country: { error: false, message: "" },
           }));
         } else if (!validateCountry(value)) {
           setErrors((prev) => ({
@@ -315,8 +318,9 @@ export default function EditUserModal({
       formData.name.trim().length >= 2 &&
       /^[a-zA-Z\s'-]+$/.test(formData.name);
 
+    // Date of birth is now optional - only validate if provided
     const dateOfBirthValid =
-      Boolean(formData.date_of_birth.trim()) &&
+      !formData.date_of_birth.trim() || // Empty is valid (optional)
       (() => {
         // Parse the date value (YYYY-MM-DD format from date input)
         const dateParts = formData.date_of_birth.split("-");
@@ -352,18 +356,15 @@ export default function EditUserModal({
         return age >= 18 && age <= 120;
       })();
 
+    // Country is now optional - only validate if provided
     const countryValid =
-      Boolean(formData.country.trim()) && validateCountry(formData.country);
+      !formData.country.trim() || // Empty is valid (optional)
+      validateCountry(formData.country);
 
     const phoneValid =
       !formData.phone_primary || validatePhone(formData.phone_primary);
 
-    return (
-      nameValid &&
-      dateOfBirthValid &&
-      countryValid &&
-      phoneValid
-    );
+    return nameValid && dateOfBirthValid && countryValid && phoneValid;
   };
 
   // Handle input blur
@@ -384,7 +385,7 @@ export default function EditUserModal({
     clearMessage();
 
     // For required fields, validate immediately to provide instant feedback
-    const requiredFields = ["name", "date_of_birth", "country"];
+    const requiredFields = ["name"];
     if (requiredFields.includes(field) || touched[field]) {
       validateField(field as keyof FormValidationErrors, transformedValue);
     }
@@ -472,7 +473,21 @@ export default function EditUserModal({
     setLoading(true);
 
     try {
-      await onSave(formData, user.user_id);
+      // Prepare form data with null values for empty optional fields
+      const submissionData: AdminUpdateUserForm = {
+        name: formData.name.trim(),
+        date_of_birth: formData.date_of_birth.trim() || null,
+        company_name: formData.company_name.trim() || null,
+        phone_primary: formData.phone_primary.trim() || null,
+        address_line1: formData.address_line1.trim() || null,
+        address_line2: formData.address_line2.trim() || null,
+        city: formData.city.trim() || null,
+        state: formData.state.trim() || null,
+        postal_code: formData.postal_code.trim() || null,
+        country: formData.country.trim() || null,
+      };
+
+      await onSave(submissionData, user.user_id);
 
       setMessage("User profile updated successfully!");
       setMessageType("success");
@@ -576,7 +591,6 @@ export default function EditUserModal({
                     label="Date of Birth"
                     type="date"
                     fullWidth
-                    required
                     disabled={loading}
                     value={formData.date_of_birth}
                     onChange={(e) =>
@@ -735,7 +749,6 @@ export default function EditUserModal({
                   <div style={{ position: "relative", zIndex: 2 }}>
                     <CountrySelect
                       label="Country"
-                      required
                       openDirection="top"
                       value={formData.country || ""}
                       onChange={(selectedValue) =>

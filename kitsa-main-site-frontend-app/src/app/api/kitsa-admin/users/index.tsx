@@ -45,9 +45,9 @@ const OrganizationUserProfileFormDataSchema = Yup.object().shape({
 
 const OrganizationUserRoleFormDataSchema = Yup.object().shape({
   role: Yup.string().required("User role is required"),
-  org_id: Yup.string().required("Organization ID is required"),
-  target_user_id: Yup.string().required("Target user ID is required"),
-  user_id: Yup.string().optional(), // Optional if not needed in the request
+  org_id: Yup.number().required("Organization ID is required"),
+  target_user_id: Yup.number().required("Target user ID is required"),
+  user_id: Yup.number().optional(), // Optional if not needed in the request
 });
 
 export const getAvailableRoles = async (org_uq_id?: string) => {
@@ -93,13 +93,10 @@ export const addOrgUser = async (data: AdminAddUserForm) => {
   try {
     // Validate the user data
     await AdminAddUserFormDataSchema.validate(data);
-    const org_uq_id = data.org_uq_id;
+    const org_id = data.org_id;
 
-    // Make POST request with org_uq_id in the path and data in the body
-    const response = await apiClient.post(
-      `/manage/add_user/${org_uq_id}`,
-      data
-    );
+    // Make POST request with org_id in the path and data in the body
+    const response = await apiClient.post(`/manage/add_user/${org_id}`, data);
 
     if (response.status === 200) {
       return response.data;
@@ -245,9 +242,7 @@ export const updateOrgUserProfile = async (
   }
 };
 
-export const updateOrgUserRole = async (
-  data: OrgUserRoleData
-) => {
+export const updateOrgUserRole = async (data: any) => {
   try {
     // Validate the organization data (excluding org_uq_id since it's in the URL)
     await OrganizationUserRoleFormDataSchema.validate(data);
@@ -287,14 +282,11 @@ export const updateOrgUserRole = async (
   }
 };
 
-export const deleteOrgUser = async (
-  org_uq_id: string,
-  target_user_id: string | number
-) => {
+export const deleteOrgUser = async (org_id: number, target_user_id: number) => {
   try {
     // Make DELETE request with target_user_id in the path
     const response = await apiClient.delete(
-      `/manage/remove_user/${org_uq_id}/${target_user_id}`
+      `/manage/remove_user/${org_id}/${target_user_id}`
     );
 
     if (response.status === 200) {
