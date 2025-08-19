@@ -39,8 +39,8 @@ const protocolTeamMemberSchema = Yup.object().shape({
         .shape({
           user_id: Yup.number().required(),
           role: Yup.string().required(),
-          can_edit: Yup.bool().required(),
-          can_manage_team: Yup.bool().required(),
+          can_edit: Yup.boolean().required(),
+          can_manage_team: Yup.boolean().required(),
         })
         .required()
     )
