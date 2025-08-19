@@ -23,7 +23,7 @@ const validateEmail = (email: string): boolean => {
 
 // Validation schema
 const addUserSchema = Yup.object({
-  organization: Yup.string().required("Organization is required"),
+  organization: Yup.number().required("Organization is required"),
   name: Yup.string().trim().required("Full name is required"),
   email: Yup.string()
     .required("Email address is required")
@@ -70,7 +70,7 @@ export default function AddUserModal({
   } = useForm<AddUserFormValues>({
     resolver: yupResolver(addUserSchema),
     defaultValues: {
-      organization: "",
+      organization: 0,
       name: "",
       email: "",
       role: "",
@@ -99,7 +99,7 @@ export default function AddUserModal({
 
   useEffect(() => {
     if (["admin", "superadmin"].includes(activeOrganization.role)) {
-      if (selectedOrg === "kitsa") {
+      if (Number(selectedOrg) === 1) {
         setRoles(USER_ROLE_TYPES.filter((role) => role.value !== "superadmin"));
       } else {
         setRoles(USER_ROLE_TYPES);
@@ -113,7 +113,7 @@ export default function AddUserModal({
     setFetchingOrgs(true);
     try {
       // Ensure all required parameters are valid
-      if (!activeOrganization?.org_uq_id) {
+      if (!activeOrganization?.id) {
         throw new Error("Active organization ID is required");
       }
 
@@ -153,7 +153,7 @@ export default function AddUserModal({
   useEffect(() => {
     if (isOpen) {
       reset({
-        organization: "",
+        organization: 0,
         name: "",
         email: "",
         role: "",
@@ -173,7 +173,7 @@ export default function AddUserModal({
     try {
       // Convert form data to the expected format
       const formData: AdminAddUserForm = {
-        org_uq_id: data.organization,
+        org_id: data.organization,
         name: data.name.trim(),
         email: data.email.trim(),
         role: data.role,
@@ -205,7 +205,7 @@ export default function AddUserModal({
 
   const handleClose = () => {
     reset({
-      organization: "",
+      organization: 0,
       name: "",
       email: "",
       role: "",
@@ -259,21 +259,24 @@ export default function AddUserModal({
                       Organization <span className="text-red-500">*</span>
                     </label>
                     <select
-                      className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.organization
-                        ? "border-red-500"
-                        : "border-[#d1d5db]"
-                        }`}
+                      className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${
+                        errors.organization
+                          ? "border-red-500"
+                          : "border-[#d1d5db]"
+                      }`}
                       disabled={loading}
                       {...register("organization")}
                       onChange={(e) => {
                         handleInputChange();
                         register("organization").onChange(e);
                       }}
-                      style={{ boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)' }}
+                      style={{ boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)" }}
                     >
-                      <option value="" disabled>Select an organization</option>
+                      <option value={0} disabled>
+                        Select an organization
+                      </option>
                       {orgs.map((org) => (
-                        <option key={org.id} value={org.org_uq_id}>
+                        <option key={org.id} value={org.id}>
                           {org.name}
                         </option>
                       ))}
@@ -326,17 +329,20 @@ export default function AddUserModal({
                       Role <span className="text-red-500">*</span>
                     </label>
                     <select
-                      className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${errors.role ? "border-red-500" : "border-[#d1d5db]"
-                        }`}
+                      className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${
+                        errors.role ? "border-red-500" : "border-[#d1d5db]"
+                      }`}
                       disabled={loading}
                       {...register("role")}
                       onChange={(e) => {
                         handleInputChange();
                         register("role").onChange(e);
                       }}
-                      style={{ boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)' }}
+                      style={{ boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)" }}
                     >
-                      <option value="" disabled>Select a role</option>
+                      <option value="" disabled>
+                        Select a role
+                      </option>
                       {roles.map((role) => (
                         <option key={role.value} value={role.value}>
                           {role.label}
