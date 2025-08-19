@@ -32,7 +32,7 @@ export default function SettingsLayout({
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto"
+        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
         <div className="mb-2 md:mb-4">

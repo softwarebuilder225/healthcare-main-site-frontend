@@ -115,7 +115,7 @@ export function LeftDrawer({
       </div> */}
 
       {filters.length > 0 && (
-        <div className="p-6 space-y-4 overflow-y-auto h-[calc(100%-64px)] text-sm">
+        <div className="p-6 space-y-4 h-[calc(100%-64px)] text-sm">
           {filters.map((filter, idx) => (
             <div
               key={filter.key}
@@ -860,7 +860,7 @@ export default function Table<T extends object>({
         )}
 
         {/* Table */}
-        <div className="overflow-x-auto bg-white">
+        <div className="bg-white">
           <table className="min-w-full divide-y divide-gray-200">
             <thead>
               <tr className="bg-[#f5f5f5]">

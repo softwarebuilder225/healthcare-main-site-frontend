@@ -6,7 +6,6 @@ import UserManagementSection from "./org-users";
 import OrganizationManagementSection from "./org-settings";
 
 export default function UserManagementPage() {
-
   const activeOrganization = localStorage.getItem("active-org")
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
     : null;
@@ -37,12 +36,18 @@ export default function UserManagementPage() {
         />
       )}
       <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto"
+        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <OrganizationManagementSection activeOrganization={activeOrganization} setPageNotification={setPageNotification} />
+        <OrganizationManagementSection
+          activeOrganization={activeOrganization}
+          setPageNotification={setPageNotification}
+        />
         <div className="my-6" />
-        <UserManagementSection activeOrganization={activeOrganization} setPageNotification={setPageNotification} />
+        <UserManagementSection
+          activeOrganization={activeOrganization}
+          setPageNotification={setPageNotification}
+        />
       </MainCard>
     </div>
   );
