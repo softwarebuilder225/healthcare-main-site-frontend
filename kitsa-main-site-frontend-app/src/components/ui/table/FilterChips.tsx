@@ -93,9 +93,9 @@ export default function FilterChips({
               ? " (NOT)"
               : ""}
             {/*********************************************** for string type ************************************************/}
-            {f.value && typeof f.value === "string" && f.type === "text"
+            {/* {f.value && typeof f.value === "string" && f.type === "text"
               ? `: ${f.value}`
-              : ""}
+              : ""} */}
             {/*********************************************** for select type ************************************************/}
             {f.value && f.type === "select" ? `: ${f.value}` : ""}
 
