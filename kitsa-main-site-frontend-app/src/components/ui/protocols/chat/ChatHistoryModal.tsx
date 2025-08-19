@@ -32,7 +32,19 @@ export default function ChatHistoryModal({
             <CloseOutlined className="text-lg" />
           </button>
         </div>
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]"></div>
+        <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+          <ul>
+            {conversations.map((item, idx) => (
+              <li
+                className="p-4 m-2 border border-gray-200 rounded-2xl space-y-3 text-gray-400 hover:text-gray-600 transition-colors shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05),0_8px_16px_-2px_rgba(0,0,0,0.3)] cursor-pointer hover:shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1),0_8px_16px_-2px_rgba(0,0,0,0.4)] transition-shadow"
+                key={idx}
+                onClick={() => onSelect(item)}
+              >
+                {item.title}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   );
