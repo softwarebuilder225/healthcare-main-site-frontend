@@ -12,6 +12,7 @@ import {
   LeftOutlined,
   RightOutlined,
   FileTextOutlined,
+  LoadingOutlined,
 } from "@ant-design/icons";
 
 import {
@@ -35,6 +36,8 @@ import {
 } from "@/types/protocol-agent";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import NewChatModal from "./NewChatModal";
+import LatestApproveContent from "./LatestApprovalContent";
+import AuditTrails from "./AuditTrails";
 
 export default function ProtocolFeasibilityAnalysisPage() {
   const router = useRouter();
@@ -47,6 +50,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
   const [query, setQuery] = useState("");
 
   const [saving, setSaving] = useState(false);
+  const [sending, setSending] = useState(false);
   const [showStartModal, setShowStartModal] = useState(false);
 
   // Sidebar states
@@ -57,333 +61,9 @@ export default function ProtocolFeasibilityAnalysisPage() {
   const [history, setHistory] = useState<ConversationHistoryItem[]>([]);
   const [currentConversation, setCurrentConversation] =
     useState<Conversation | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [protocol, setProtocol] = useState<any | null>(null);
   const [section, setSection] = useState<any | null>(null);
-
-  // Mock data for Schedule of Activities table
-  const tableData = [
-    {
-      section: "Visit Window",
-      procedures: [
-        {
-          name: "Visit Window",
-          values: [
-            "-42 to -14d",
-            "-14 to 0d",
-            "Day 0",
-            "±3d",
-            "±3d",
-            "±7d",
-            "±7d",
-            "±7d",
-            "±7d",
-            "±7d",
-            "±7d",
-            "-",
-            "±14d",
-          ],
-        },
-      ],
-    },
-    {
-      section: "INFORMED CONSENT",
-      procedures: [
-        {
-          name: "Informed Consent",
-          values: ["X", "", "", "", "", "", "", "", "", "", "", "", ""],
-        },
-        {
-          name: "Eligibility Review",
-          values: ["X", "X", "X", "", "", "", "", "", "", "", "", "", ""],
-        },
-      ],
-    },
-    {
-      section: "DEMOGRAPHICS/MEDICAL HISTORY",
-      procedures: [
-        {
-          name: "Demographics",
-          values: ["X", "", "", "", "", "", "", "", "", "", "", "", ""],
-        },
-        {
-          name: "Medical History",
-          values: ["X", "", "", "", "", "", "", "", "", "", "", "", ""],
-        },
-        {
-          name: "AD History",
-          values: ["X", "", "", "", "", "", "", "", "", "", "", "", ""],
-        },
-        {
-          name: "Concomitant Meds",
-          values: [
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-          ],
-        },
-      ],
-    },
-    {
-      section: "EFFICACY ASSESSMENTS",
-      procedures: [
-        {
-          name: "CDR-SB²",
-          values: ["X", "", "X", "", "", "X", "", "X", "", "", "X", "X", "X"],
-        },
-        {
-          name: "ADAS-Cog14²",
-          values: ["", "", "X", "", "", "X", "", "X", "", "", "X", "X", "X"],
-        },
-        {
-          name: "ADCS-ADL",
-          values: ["", "", "X", "", "", "X", "", "X", "", "", "X", "X", "X"],
-        },
-        {
-          name: "NPI",
-          values: ["", "", "X", "", "", "X", "", "X", "", "", "X", "X", "X"],
-        },
-        {
-          name: "MMSE",
-          values: ["X", "", "X", "", "", "", "", "X", "", "", "X", "X", ""],
-        },
-        {
-          name: "MoCA",
-          values: ["", "", "X", "", "", "", "", "X", "", "", "X", "X", "X"],
-        },
-        {
-          name: "Zarit Burden Interview",
-          values: ["", "", "X", "", "", "", "", "X", "", "", "X", "X", "X"],
-        },
-      ],
-    },
-    {
-      section: "SAFETY ASSESSMENTS",
-      procedures: [
-        {
-          name: "Physical Exam",
-          values: ["X", "", "X", "", "", "", "", "X", "", "", "X", "X", ""],
-        },
-        {
-          name: "Neurological Exam",
-          values: ["X", "", "X", "", "", "", "", "X", "", "", "X", "X", ""],
-        },
-        {
-          name: "Vital Signs²",
-          values: [
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-          ],
-        },
-        {
-          name: "Weight/BMI",
-          values: [
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-          ],
-        },
-        {
-          name: "Injection Site",
-          values: [
-            "",
-            "",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-          ],
-        },
-        {
-          name: "Adverse Events",
-          values: [
-            "",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-          ],
-        },
-      ],
-    },
-    {
-      section: "LABORATORY TESTS",
-      procedures: [
-        {
-          name: "Hematology²",
-          values: ["X", "", "", "", "", "X", "", "X", "", "", "X", "X", ""],
-        },
-        {
-          name: "Chemistry²",
-          values: ["X", "", "", "X", "", "X", "", "X", "", "", "X", "X", "X"],
-        },
-        {
-          name: "Lipid Panel",
-          values: ["X", "", "", "", "", "", "", "X", "", "", "X", "", ""],
-        },
-        {
-          name: "HbA1c",
-          values: ["X", "", "", "", "", "X", "", "X", "", "", "X", "", "X"],
-        },
-        {
-          name: "Thyroid Function²",
-          values: ["X", "", "", "", "", "", "", "X", "", "", "X", "", ""],
-        },
-        {
-          name: "Calcitonin",
-          values: ["X", "", "", "", "", "", "", "", "", "", "X", "", ""],
-        },
-        {
-          name: "Urinalysis",
-          values: ["X", "", "", "", "", "", "", "", "", "", "X", "", ""],
-        },
-        {
-          name: "Pregnancy Test²",
-          values: ["X", "", "X", "", "", "", "", "", "", "", "", "", ""],
-        },
-      ],
-    },
-    {
-      section: "BIOMARKERS",
-      procedures: [
-        {
-          name: "Plasma NfL",
-          values: ["", "", "X", "", "", "X", "", "X", "", "", "X", "X", "X"],
-        },
-        {
-          name: "APOE Genotype²",
-          values: ["X", "", "", "", "", "", "", "", "", "", "", "", ""],
-        },
-      ],
-    },
-    {
-      section: "IMAGING",
-      procedures: [
-        {
-          name: "Brain MRI²",
-          values: ["X", "", "", "", "", "", "", "", "", "", "X", "", ""],
-        },
-        {
-          name: "FDG-PET²",
-          values: ["", "", "X", "", "", "", "", "X", "", "", "X", "", ""],
-        },
-      ],
-    },
-    {
-      section: "OTHER ASSESSMENTS",
-      procedures: [
-        {
-          name: "ECG",
-          values: ["X", "", "", "", "", "", "", "", "", "", "X", "", ""],
-        },
-        {
-          name: "Columbia Suicide Scale",
-          values: ["X", "", "X", "", "", "X", "", "X", "", "", "X", "X", ""],
-        },
-      ],
-    },
-    {
-      section: "STUDY DRUG",
-      procedures: [
-        {
-          name: "Randomization",
-          values: ["", "", "X", "", "", "", "", "", "", "", "", "", ""],
-        },
-        {
-          name: "Drug Dispensing",
-          values: ["", "", "X", "X", "X", "X", "X", "X", "X", "X", "", "", "X"],
-        },
-        {
-          name: "Drug Accountability",
-          values: ["", "", "", "X", "X", "X", "X", "X", "X", "X", "X", "X", ""],
-        },
-        {
-          name: "Compliance Assessment",
-          values: [
-            "X",
-            "",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-            "X",
-          ],
-        },
-        {
-          name: "Injection Training",
-          values: ["", "", "X", "X", "", "", "", "", "", "", "", "", ""],
-        },
-      ],
-    },
-  ];
-
-  const headers = [
-    "Procedure",
-    "Screen",
-    "Run in",
-    "Baseline",
-    "Month 1",
-    "Month 2",
-    "Month 3",
-    "Month 4",
-    "Month 6",
-    "Month 8",
-    "Month 10",
-    "Month 12",
-    "ET",
-    "Extension",
-  ];
 
   const messagesEndRef = useRef(null);
 
@@ -399,6 +79,8 @@ export default function ProtocolFeasibilityAnalysisPage() {
 
   useEffect(() => {
     if (!currentConversation) return;
+
+    setMessages(currentConversation.messages);
     scrollToBottom();
   }, [currentConversation]);
 
@@ -444,23 +126,48 @@ export default function ProtocolFeasibilityAnalysisPage() {
     initializeData();
   }, [protocolId, sectionId]);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!query.trim() || !currentConversation) return;
+  const handlerSendMessage = () => {
+    if (!currentConversation) return;
 
+    setSending(true);
     sendMessage({
       protocol_id: protocolId,
       conversation_id: currentConversation.conversation_id,
       user_id: 0,
       message: query,
     })
-      .then((response) => {
-        console.log(response);
+      .then(({ message }) => {
+        setMessages([
+          ...messages,
+          {
+            id: 0,
+            role: "user",
+            content: query,
+            timestamp: new Date().toISOString(),
+          },
+          {
+            id: 0,
+            role: "agent",
+            content: message || "",
+            timestamp: new Date().toISOString(),
+          },
+        ]);
         setQuery("");
+        scrollToBottom();
       })
       .catch((err) => {
         showErrorToast(err?.message || "Failed to send message");
+      })
+      .finally(() => {
+        setSending(false);
       });
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!query.trim()) return;
+
+    handlerSendMessage();
   };
 
   const handleHistoryClick = (conversation: ConversationHistoryItem) => {
@@ -708,70 +415,64 @@ export default function ProtocolFeasibilityAnalysisPage() {
                 >
                   <div className="flex flex-col h-[calc(100vh-300px)] min-h-[600px] overflow-hidden bg-white">
                     {/* Messages Container */}
-                    {currentConversation && (
-                      <div className="flex-grow overflow-auto p-4 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-thumb]:rounded">
-                        {currentConversation?.messages.map(
-                          (msg: Message, index) => (
+                    <div className="flex-grow overflow-auto p-4 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-thumb]:rounded">
+                      {messages.map((msg: Message, index) => (
+                        <div
+                          key={index}
+                          className={`flex items-start gap-3 mb-6 ${
+                            msg.role === "user"
+                              ? "justify-end"
+                              : "justify-start"
+                          }`}
+                        >
+                          {msg.role !== "user" && (
+                            <div className="w-8 h-8 rounded bg-[#BFBFBF] flex items-center justify-center text-white text-sm font-medium">
+                              A
+                            </div>
+                          )}
+                          <div className="flex-1 max-w-[80%]">
                             <div
-                              key={index}
-                              className={`flex items-start gap-3 mb-6 ${
+                              className={`flex ${
                                 msg.role === "user"
                                   ? "justify-end"
                                   : "justify-start"
                               }`}
                             >
-                              {msg.role !== "user" && (
-                                <div className="w-8 h-8 rounded bg-[#BFBFBF] flex items-center justify-center text-white text-sm font-medium">
-                                  A
-                                </div>
-                              )}
-                              <div className="flex-1 max-w-[80%]">
-                                <div
-                                  className={`flex ${
-                                    msg.role === "user"
-                                      ? "justify-end"
-                                      : "justify-start"
-                                  }`}
-                                >
+                              <div
+                                className={`px-3 py-2 max-w-full w-fit rounded-2xl shadow-none border-none ${
+                                  msg.role === "user"
+                                    ? "bg-blue-500 text-white rounded-br-sm"
+                                    : "bg-gray-100 text-gray-800 rounded-bl-sm"
+                                }`}
+                              >
+                                <div className="whitespace-pre-line leading-relaxed text-sm">
                                   <div
-                                    className={`px-3 py-2 max-w-full w-fit rounded-2xl shadow-none border-none ${
-                                      msg.role === "user"
-                                        ? "bg-blue-500 text-white rounded-br-sm"
-                                        : "bg-gray-100 text-gray-800 rounded-bl-sm"
-                                    }`}
+                                    className={
+                                      msg.role === "user" ? "" : "mb-2"
+                                    }
                                   >
-                                    <div className="whitespace-pre-line leading-relaxed text-sm">
-                                      <div
-                                        className={
-                                          msg.role === "user" ? "" : "mb-2"
-                                        }
-                                      >
-                                        {msg.content}
-                                      </div>
-                                    </div>
+                                    {msg.content}
                                   </div>
                                 </div>
-                                <div
-                                  className={`text-xs text-gray-500 mt-1 ${
-                                    msg.role === "user"
-                                      ? "text-right"
-                                      : "text-left"
-                                  }`}
-                                >
-                                  {formatTimestamp(new Date(msg.timestamp))}
-                                </div>
                               </div>
-                              {msg.role === "user" && (
-                                <div className="w-8 h-8 rounded rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-medium">
-                                  U
-                                </div>
-                              )}
                             </div>
-                          )
-                        )}
-                        <div ref={messagesEndRef} />
-                      </div>
-                    )}
+                            <div
+                              className={`text-xs text-gray-500 mt-1 ${
+                                msg.role === "user" ? "text-right" : "text-left"
+                              }`}
+                            >
+                              {formatTimestamp(new Date(msg.timestamp))}
+                            </div>
+                          </div>
+                          {msg.role === "user" && (
+                            <div className="w-8 h-8 rounded rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-medium">
+                              U
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                      <div ref={messagesEndRef} />
+                    </div>
 
                     {/* Input Container */}
                     <div className="border border-gray-200 rounded-2xl bg-white px-4 py-2 pt-2">
@@ -781,9 +482,16 @@ export default function ProtocolFeasibilityAnalysisPage() {
                             <textarea
                               value={query}
                               onChange={(e) => setQuery(e.target.value)}
+                              disabled={sending}
                               placeholder="Type your message..."
                               className="w-full text-sm px-3.5 py-2 rounded-3xl bg-white border-none outline-none focus:ring-0 focus:border-none resize-none"
                               rows={1}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" && !e.shiftKey) {
+                                  e.preventDefault();
+                                  handlerSendMessage();
+                                }
+                              }}
                             />
                             <div className="flex items-center gap-1">
                               <button
@@ -802,10 +510,14 @@ export default function ProtocolFeasibilityAnalysisPage() {
                           </div>
                           <button
                             type="submit"
-                            disabled={!query.trim()}
+                            disabled={!query.trim() || sending}
                             className="bg-black text-white w-7 h-7 rounded flex items-center justify-center hover:bg-gray-800 transition-colors duration-200 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed"
                           >
-                            <SendOutlined className="text-sm" />
+                            {sending ? (
+                              <LoadingOutlined className="text-sm" />
+                            ) : (
+                              <SendOutlined className="text-sm" />
+                            )}
                           </button>
                         </div>
                       </form>
@@ -865,259 +577,9 @@ export default function ProtocolFeasibilityAnalysisPage() {
                       />
                     </div>
 
-                    {/* Latest Approved Content */}
-                    <div className="bg-transparent border border-gray-200 rounded-2xl p-6 mb-6">
-                      <div className="space-y-2 mb-2">
-                        <h4 className="font-semibold text-gray-900 text-sm">
-                          Latest Approved Content
-                        </h4>
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="bg-gray-200 text-gray-500 rounded-2xl px-2 py-0.5 text-xs font-medium">
-                            Version 2.1
-                          </span>
-                          <span className="bg-green-200 text-green-800 rounded-2xl px-2 py-0.5 text-xs font-medium">
-                            Approved
-                          </span>
-                        </div>
-                      </div>
-                      <p className="text-gray-500 text-xs mb-4">
-                        June 18, 2025
-                      </p>
+                    <LatestApproveContent />
 
-                      <div className="space-y-4 text-sm leading-relaxed">
-                        <div>
-                          <strong className="text-gray-900">
-                            INCLUSION CRITERIA:
-                          </strong>
-                        </div>
-                        <p className="text-gray-900 mb-2">
-                          Participants are eligible to be included in the study
-                          only if all of the following criteria apply:
-                        </p>
-                        <ul className="list-disc list-inside space-y-1 text-gray-900">
-                          <li>
-                            Male or female participants aged 55 to 85 years,
-                            inclusive, at the time of signing the informed
-                            consent form.
-                          </li>
-                          <li>
-                            Capable of providing written informed consent, which
-                            includes compliance with the requirements and
-                            restrictions listed in the informed consent form and
-                            protocol.
-                          </li>
-                          <li>
-                            Clinical Dementia Rating (CDR) Global Score of 0.5
-                            (mild cognitive impairment) or 1.0 (mild dementia)
-                            at screening.
-                          </li>
-                          <li>
-                            Mini-Mental State Examination (MMSE) score between
-                            20 and 26, inclusive, at screening.
-                          </li>
-                          <li>
-                            Cognitive impairment consistent with
-                            Alzheimer&apos;s disease pathophysiology, as
-                            determined by the investigator.
-                          </li>
-                          <li>
-                            Availability of a reliable and capable study partner
-                            who has frequent contact with the participant
-                            (defined as at least 10 hours per week), can
-                            accompany the participant to all clinic visits, can
-                            provide accurate information about the
-                            participant&apos;s cognitive and functional
-                            abilities, and is willing to participate in the
-                            study and provide written informed consent.
-                          </li>
-                          <li>
-                            Medically stable based on clinical judgment of the
-                            investigator, with no clinically significant
-                            abnormalities in medical history, physical
-                            examination, vital signs, or laboratory tests at
-                            screening that would interfere with study
-                            participation.
-                          </li>
-                          <li>
-                            Stable doses of all chronic medications for at least
-                            90 days prior to screening, with no anticipated
-                            changes during the study period.
-                          </li>
-                          <li>
-                            Willing and able to comply with scheduled visits,
-                            treatment plan, laboratory tests, and other study
-                            procedures.
-                          </li>
-                          <li>
-                            Able to self-inject study medication or have a
-                            caregiver who can reliably administer subcutaneous
-                            injections.
-                          </li>
-                        </ul>
-
-                        <div>
-                          <strong className="text-gray-900">
-                            EXCLUSION CRITERIA:
-                          </strong>
-                        </div>
-                        <p className="text-gray-900 mb-2">
-                          Participants are excluded from the study if any of the
-                          following criteria apply:
-                        </p>
-                        <ul className="list-disc list-inside space-y-1 text-gray-900">
-                          <li>
-                            Body Mass Index (BMI) less than 20 kg/m² or greater
-                            than 40 kg/m² at screening.
-                          </li>
-                          <li>
-                            Unintentional weight loss of greater than 10% of
-                            body weight within 6 months prior to screening.
-                          </li>
-                          <li>
-                            Type 1 diabetes mellitus or use of insulin for
-                            treatment of diabetes within 90 days prior to
-                            screening.
-                          </li>
-                          <li>
-                            Use of GLP-1 receptor agonists (e.g., exenatide,
-                            dulaglutide, semaglutide) or DPP-4 inhibitors within
-                            90 days prior to screening.
-                          </li>
-                          <li>
-                            History of diabetic ketoacidosis, acute or chronic
-                            pancreatitis, or gastroparesis.
-                          </li>
-                          <li>
-                            Known severe gastroesophageal reflux disease (GERD)
-                            requiring daily prescription therapy.
-                          </li>
-                          <li>
-                            History of inflammatory bowel disease or other
-                            severe gastrointestinal disease that may affect drug
-                            absorption.
-                          </li>
-                          <li>
-                            Personal or family history of medullary thyroid
-                            carcinoma (MTC) or personal history of Multiple
-                            Endocrine Neoplasia syndrome type 2 (MEN 2).
-                          </li>
-                          <li>
-                            Calcitonin level greater than or equal to 50 ng/L at
-                            screening.
-                          </li>
-                          <li>
-                            Estimated glomerular filtration rate (eGFR) less
-                            than 30 mL/min/1.73m² at screening, calculated using
-                            the CKD-EPI equation.
-                          </li>
-                          <li>
-                            Myocardial infarction, unstable angina, stroke, or
-                            transient ischemic attack within 6 months prior to
-                            screening.
-                          </li>
-                          <li>
-                            New York Heart Association (NYHA) Class III or IV
-                            heart failure.
-                          </li>
-                          <li>
-                            Uncontrolled hypertension defined as systolic blood
-                            pressure greater than 180 mmHg or diastolic blood
-                            pressure greater than 105 mmHg at screening.
-                          </li>
-                          <li>
-                            Diagnosis of significant neurological disease other
-                            than Alzheimer&apos;s disease that may affect
-                            cognition, including but not limited to
-                            Parkinson&apos;s disease, vascular dementia, normal
-                            pressure hydrocephalus, progressive supranuclear
-                            palsy, or Huntington&apos;s disease.
-                          </li>
-                          <li>
-                            Current diagnosis of major depressive disorder with
-                            a Geriatric Depression Scale (GDS) score greater
-                            than 10 at screening.
-                          </li>
-                          <li>
-                            History of suicide attempt within 2 years prior to
-                            screening or current suicidal ideation with intent.
-                          </li>
-                          <li>
-                            Treatment with anti-amyloid antibodies (e.g.,
-                            aducanumab, lecanemab) within 6 months prior to
-                            screening.
-                          </li>
-                          <li>
-                            Participation in another interventional clinical
-                            trial within 90 days prior to screening.
-                          </li>
-                          <li>
-                            Prior treatment with liraglutide for any indication.
-                          </li>
-                          <li>Hemoglobin less than 10 g/dL at screening.</li>
-                          <li>
-                            ALT or AST greater than 3 times the upper limit of
-                            normal at screening.
-                          </li>
-                          <li>
-                            Total bilirubin greater than 2 times the upper limit
-                            of normal at screening, unless Gilbert&apos;s
-                            syndrome is documented.
-                          </li>
-                          <li>
-                            Women of childbearing potential who are pregnant,
-                            breastfeeding, or planning to become pregnant during
-                            the study period.
-                          </li>
-                          <li>
-                            Known hypersensitivity to liraglutide or any of its
-                            components.
-                          </li>
-                          <li>
-                            Active malignancy or history of malignancy within 5
-                            years prior to screening, except adequately treated
-                            basal cell or squamous cell skin cancer or in situ
-                            cervical cancer.
-                          </li>
-                          <li>
-                            Any condition that, in the opinion of the
-                            investigator, would interfere with study
-                            participation or pose an unacceptable risk to the
-                            participant.
-                          </li>
-                        </ul>
-                      </div>
-                    </div>
-
-                    {/* Audit Trail */}
-                    <div className="bg-transparent border border-gray-200 rounded-2xl p-6">
-                      <h4 className="font-semibold text-gray-900 mb-4 text-sm">
-                        Audit Trail
-                      </h4>
-                      <div className="pl-2">
-                        <p className="text-gray-500 text-xs font-medium mb-2">
-                          Today
-                        </p>
-                        <div className="space-y-1 mb-4">
-                          <div className="flex items-center gap-1">
-                            <div className="mt-1">
-                              <div className="bg-blue-50 rounded-lg p-2 aspect-square">
-                                <CheckCircleOutlined className="text-blue-500 text-base" />
-                              </div>
-                            </div>
-                            <div>
-                              <p className="text-gray-900 font-medium text-xs">
-                                Mike Chen marked `Approved`
-                                <Button
-                                  variant="secondary"
-                                  title="Version 2.1"
-                                  className="ml-2 border-transparent bg-gray-100 text-gray-500 rounded-2xl text-xs font-medium px-3 py-1 hover:bg-gray-200 hover:text-[#0958D9]"
-                                />
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                    <AuditTrails />
                   </div>
                 )}
               </div>
