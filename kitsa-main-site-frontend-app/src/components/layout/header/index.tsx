@@ -111,10 +111,7 @@ const Header: React.FC = () => {
         setUpdatingActiveOrg(false);
 
         // Update local state with the result
-        localStorage.setItem(
-          "active-org",
-          JSON.stringify(response)
-        );
+        localStorage.setItem("active-org", JSON.stringify(response));
         localStorage.setItem("auth-token", response.access_token);
 
         setShowOrgSwitcher(false); // Go back to main view after selection

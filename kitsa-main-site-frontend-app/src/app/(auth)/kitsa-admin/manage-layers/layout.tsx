@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+
 import { Layers, Layers2 } from "lucide-react";
 
 import MainCard from "@/components/ui/MainCard";
@@ -28,24 +28,6 @@ export default function SettingsLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
-
-  const activeOrganization = localStorage.getItem("active-org")
-    ? JSON.parse(localStorage.getItem("active-org") || "{}")
-    : null;
-
-  // Redirect if user doesn't have active organization but is on organization pages
-  useEffect(() => {
-    if (!activeOrganization?.id || activeOrganization.org_uq_id !== "kitsa") {
-      const organizationPaths = [
-        "/kitsa-admin/manage-layers/layer-centric",
-        "/kitsa-admin/manage-layers/org-centric",
-      ];
-      if (organizationPaths.includes(pathname)) {
-        router.push("/settings/user-profile");
-      }
-    }
-  }, [activeOrganization, pathname, router]);
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
