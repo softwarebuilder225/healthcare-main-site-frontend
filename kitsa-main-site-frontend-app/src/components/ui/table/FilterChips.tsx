@@ -92,7 +92,10 @@ export default function FilterChips({
             {f.showNot && f.not && f.value && typeof f.value === "string"
               ? " (NOT)"
               : ""}
-
+            {/*********************************************** for string type ************************************************/}
+            {/* {f.value && typeof f.value === "string" && f.type === "text"
+              ? `: ${f.value}`
+              : ""} */}
             {/*********************************************** for select type ************************************************/}
             {f.value && f.type === "select" ? `: ${f.value}` : ""}
 
@@ -129,7 +132,9 @@ export default function FilterChips({
             {f.type === "number" && f.value > 0 ? `: ${f.value}` : ""}
 
             {/*********************************************** for string type ************************************************/}
-            {f.type === "text" && f.value && typeof f.value === "string" ? `: ${f.value}` : ""}
+            {f.type === "text" && f.value && typeof f.value === "string"
+              ? `: ${f.value}`
+              : ""}
 
             <button
               className="ml-2 text-gray-400 hover:text-red-500 focus:outline-none"

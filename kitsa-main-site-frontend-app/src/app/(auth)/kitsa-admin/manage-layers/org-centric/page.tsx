@@ -1,485 +1,18 @@
 "use client";
 import React, { useEffect, useState, useRef } from "react";
-import { EyeOutlined } from "@ant-design/icons";
+import { EditOutlined, EyeOutlined } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
 import ChipItems from "@/components/ui/ChipItems";
-import { InlineMessage } from "@/components/ui/InlineMessage";
-import Button from "@/components/ui/Button";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { FilterField } from "@/types";
 import {
   getAdminOrgsList,
+  LayerWithOrgsResponse,
   OrganizationWithLayersResponse,
-  AdminOrgLayersListResponse,
 } from "@/app/api/kitsa-admin/layer";
-
-// Layer Details Modal Component (for individual layer details)
-interface LayerDetailsModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  layer: any;
-  organizationName: string;
-}
-
-const LayerDetailsModal: React.FC<LayerDetailsModalProps> = ({
-  isOpen,
-  onClose,
-  layer,
-  organizationName,
-}) => {
-  if (!isOpen || !layer) return null;
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black bg-opacity-50 transition-opacity"
-        onClick={onClose}
-      />
-
-      {/* Modal */}
-      <div className="relative bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] flex flex-col">
-        {/* Sticky Header */}
-        <div className="sticky top-0 z-10 bg-white rounded-t-lg border-b border-gray-200 flex items-center justify-between p-6">
-          <h3 className="text-lg font-semibold text-gray-900">Layer Details</h3>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
-        </div>
-
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-4">
-          {/* Organization Info */}
-          <div className="bg-blue-50 p-4 rounded-lg">
-            <h4 className="font-medium text-blue-900 mb-2">Organization</h4>
-            <p className="text-blue-800">{organizationName}</p>
-          </div>
-
-          {/* Layer Basic Info */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Layer ID
-              </label>
-              <p className="text-gray-900 bg-gray-50 p-2 rounded">{layer.id}</p>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Layer Name
-              </label>
-              <p className="text-gray-900 bg-gray-50 p-2 rounded">
-                {layer.name || "N/A"}
-              </p>
-            </div>
-          </div>
-
-          {/* Layer Status */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Status
-              </label>
-              <span
-                className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                  layer.is_active
-                    ? "bg-green-100 text-green-800"
-                    : "bg-red-100 text-red-800"
-                }`}
-              >
-                {layer.is_active ? "Active" : "Inactive"}
-              </span>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Visibility
-              </label>
-              <span
-                className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                  layer.is_public
-                    ? "bg-blue-100 text-blue-800"
-                    : "bg-orange-100 text-orange-800"
-                }`}
-              >
-                {layer.is_public ? "Public" : "Private"}
-              </span>
-            </div>
-          </div>
-
-          {/* L1 Information */}
-          {(layer.l1_name || layer.l1_v_label) && (
-            <div>
-              <h4 className="font-medium text-gray-900 mb-2">L1 Information</h4>
-              <div className="bg-blue-50 p-4 rounded-lg">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {layer.l1_name && (
-                    <div>
-                      <label className="block text-sm font-medium text-blue-900 mb-1">
-                        L1 Name
-                      </label>
-                      <p className="text-blue-800">{layer.l1_name}</p>
-                    </div>
-                  )}
-                  {layer.l1_id && (
-                    <div>
-                      <label className="block text-sm font-medium text-blue-900 mb-1">
-                        L1 ID
-                      </label>
-                      <p className="text-blue-800">{layer.l1_id}</p>
-                    </div>
-                  )}
-                  {layer.l1_v_value && (
-                    <div>
-                      <label className="block text-sm font-medium text-blue-900 mb-1">
-                        L1 Value
-                      </label>
-                      <p className="text-blue-800">{layer.l1_v_value}</p>
-                    </div>
-                  )}
-                  {layer.l1_v_label && (
-                    <div>
-                      <label className="block text-sm font-medium text-blue-900 mb-1">
-                        L1 Version Label
-                      </label>
-                      <p className="text-blue-800">{layer.l1_v_label}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* L2 Information */}
-          {(layer.l2_name || layer.l2_v_label) && (
-            <div>
-              <h4 className="font-medium text-gray-900 mb-2">L2 Information</h4>
-              <div className="bg-green-50 p-4 rounded-lg">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {layer.l2_name && (
-                    <div>
-                      <label className="block text-sm font-medium text-green-900 mb-1">
-                        L2 Name
-                      </label>
-                      <p className="text-green-800">{layer.l2_name}</p>
-                    </div>
-                  )}
-                  {layer.l2_id && (
-                    <div>
-                      <label className="block text-sm font-medium text-green-900 mb-1">
-                        L2 ID
-                      </label>
-                      <p className="text-green-800">{layer.l2_id}</p>
-                    </div>
-                  )}
-                  {layer.l2_v_value && (
-                    <div>
-                      <label className="block text-sm font-medium text-green-900 mb-1">
-                        L2 Value
-                      </label>
-                      <p className="text-green-800">{layer.l2_v_value}</p>
-                    </div>
-                  )}
-                  {layer.l2_v_label && (
-                    <div>
-                      <label className="block text-sm font-medium text-green-900 mb-1">
-                        L2 Version Label
-                      </label>
-                      <p className="text-green-800">{layer.l2_v_label}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* L3 Information */}
-          {(layer.l3_name || layer.l3_v_label) && (
-            <div>
-              <h4 className="font-medium text-gray-900 mb-2">L3 Information</h4>
-              <div className="bg-purple-50 p-4 rounded-lg">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {layer.l3_name && (
-                    <div>
-                      <label className="block text-sm font-medium text-purple-900 mb-1">
-                        L3 Name
-                      </label>
-                      <p className="text-purple-800">{layer.l3_name}</p>
-                    </div>
-                  )}
-                  {layer.l3_id && (
-                    <div>
-                      <label className="block text-sm font-medium text-purple-900 mb-1">
-                        L3 ID
-                      </label>
-                      <p className="text-purple-800">{layer.l3_id}</p>
-                    </div>
-                  )}
-                  {layer.l3_v_value && (
-                    <div>
-                      <label className="block text-sm font-medium text-purple-900 mb-1">
-                        L3 Value
-                      </label>
-                      <p className="text-purple-800">{layer.l3_v_value}</p>
-                    </div>
-                  )}
-                  {layer.l3_v_label && (
-                    <div>
-                      <label className="block text-sm font-medium text-purple-900 mb-1">
-                        L3 Version Label
-                      </label>
-                      <p className="text-purple-800">{layer.l3_v_label}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Additional Properties */}
-          <div>
-            <h4 className="font-medium text-gray-900 mb-2">Raw Layer Data</h4>
-            <div className="bg-gray-50 p-4 rounded-lg">
-              <pre className="text-sm text-gray-700 whitespace-pre-wrap">
-                {JSON.stringify(layer, null, 2)}
-              </pre>
-            </div>
-          </div>
-        </div>
-
-        {/* Sticky Footer */}
-        <div className="sticky bottom-0 z-10 bg-gray-50 rounded-b-lg border-t border-gray-200 px-6 py-4 flex justify-end">
-          <Button title="Close" onClick={onClose} />
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// Organization Layers Modal Component (for all organization layers)
-interface OrganizationLayersModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  organization: OrganizationWithLayersResponse | null;
-}
-
-const OrganizationLayersModal: React.FC<OrganizationLayersModalProps> = ({
-  isOpen,
-  onClose,
-  organization,
-}) => {
-  if (!isOpen || !organization) return null;
-
-  const renderLayerCard = (layer: any, index: number) => (
-    <div
-      key={layer.id}
-      className="border border-gray-200 rounded-lg p-4 space-y-3"
-    >
-      {/* Layer Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <h5 className="font-medium text-gray-900">{layer.name}</h5>
-          <p className="text-sm text-gray-500">
-            ID: {layer.id} • Layer ID: {layer.layer_id}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <span
-            className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-              layer.is_active
-                ? "bg-green-100 text-green-800"
-                : "bg-red-100 text-red-800"
-            }`}
-          >
-            {layer.is_active ? "Active" : "Inactive"}
-          </span>
-          <span
-            className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-              layer.is_public
-                ? "bg-blue-100 text-blue-800"
-                : "bg-orange-100 text-orange-800"
-            }`}
-          >
-            {layer.is_public ? "Public" : "Private"}
-          </span>
-        </div>
-      </div>
-
-      {/* Layer Details Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* L1 Information */}
-        {layer.l1_name && (
-          <div className="bg-blue-50 p-3 rounded">
-            <h6 className="font-medium text-blue-900 text-sm mb-2">
-              L1 - {layer.l1_name}
-            </h6>
-            <p className="text-xs text-blue-700">ID: {layer.l1_id}</p>
-            <p className="text-xs text-blue-700">Value: {layer.l1_v_value}</p>
-            <p className="text-sm text-blue-800 font-medium mt-1">
-              {layer.l1_v_label}
-            </p>
-          </div>
-        )}
-
-        {/* L2 Information */}
-        {layer.l2_name && (
-          <div className="bg-green-50 p-3 rounded">
-            <h6 className="font-medium text-green-900 text-sm mb-2">
-              L2 - {layer.l2_name}
-            </h6>
-            <p className="text-xs text-green-700">ID: {layer.l2_id}</p>
-            <p className="text-xs text-green-700">Value: {layer.l2_v_value}</p>
-            <p className="text-sm text-green-800 font-medium mt-1">
-              {layer.l2_v_label}
-            </p>
-          </div>
-        )}
-
-        {/* L3 Information */}
-        {layer.l3_name && (
-          <div className="bg-purple-50 p-3 rounded">
-            <h6 className="font-medium text-purple-900 text-sm mb-2">
-              L3 - {layer.l3_name}
-            </h6>
-            <p className="text-xs text-purple-700">ID: {layer.l3_id}</p>
-            <p className="text-xs text-purple-700">Value: {layer.l3_v_value}</p>
-            <p className="text-sm text-purple-800 font-medium mt-1">
-              {layer.l3_v_label}
-            </p>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black bg-opacity-50 transition-opacity"
-        onClick={onClose}
-      />
-
-      {/* Modal */}
-      <div className="relative bg-white rounded-lg shadow-xl max-w-6xl w-full mx-4 max-h-[90vh] flex flex-col">
-        {/* Sticky Header */}
-        <div className="sticky top-0 z-10 bg-white rounded-t-lg border-b border-gray-200 flex items-center justify-between p-6">
-          <div>
-            <h3 className="text-lg font-semibold text-gray-900">
-              Organization Layer Details
-            </h3>
-            <p className="text-sm text-gray-600 mt-1">
-              {organization.org_name || `Organization ${organization.org_id}`} •{" "}
-              {organization.layer_count} layers
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <svg
-              className="w-6 h-6"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
-        </div>
-
-        {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-6">
-          {/* Organization Summary */}
-          <div className="bg-blue-50 p-4 rounded-lg mb-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-blue-900 mb-1">
-                  Organization Name
-                </label>
-                <p className="text-blue-800">
-                  {organization.org_name || "N/A"}
-                </p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-blue-900 mb-1">
-                  Organization ID
-                </label>
-                <p className="text-blue-800">{organization.org_id}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-blue-900 mb-1">
-                  Unique ID
-                </label>
-                <p className="text-blue-800">
-                  {organization.org_uq_id || "N/A"}
-                </p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-blue-900 mb-1">
-                  Type
-                </label>
-                <span
-                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                    organization.org_type === "kitsa"
-                      ? "bg-orange-100 text-orange-800"
-                      : organization.org_type === "company"
-                      ? "bg-blue-100 text-blue-800"
-                      : "bg-green-100 text-green-800"
-                  }`}
-                >
-                  {organization.org_type || "Unknown"}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Layers Section */}
-          <div>
-            <h4 className="font-medium text-gray-900 mb-4">
-              Accessible Layers ({organization.layer_count})
-            </h4>
-            {organization.layers && organization.layers.length > 0 ? (
-              <div className="space-y-4">
-                {organization.layers.map((layer, index) =>
-                  renderLayerCard(layer, index)
-                )}
-              </div>
-            ) : (
-              <div className="text-center py-8 text-gray-500">
-                <p>No layers found for this organization.</p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Sticky Footer */}
-        <div className="sticky bottom-0 z-10 bg-gray-50 rounded-b-lg border-t border-gray-200 px-6 py-4 flex justify-end">
-          <Button title="Close" onClick={onClose} />
-        </div>
-      </div>
-    </div>
-  );
-};
+import LayerDetailsModal from "./LayerDetailsModal";
+import OrganizationLayersModal from "./OrganizationLayersModal";
 
 export default function OrgCentricManagementPage() {
   const activeOrganization = localStorage.getItem("active-org")
@@ -497,11 +30,11 @@ export default function OrgCentricManagementPage() {
       options: [
         {
           label: "Public Layers",
-          value: "true",
+          value: "public",
         },
         {
           label: "Private Layers",
-          value: "false",
+          value: "private",
         },
       ],
     },
@@ -533,12 +66,6 @@ export default function OrgCentricManagementPage() {
     return defaultFilters;
   });
 
-  // Message state
-  const [message, setMessage] = useState<string>("");
-  const [messageType, setMessageType] = useState<
-    "success" | "error" | "info" | ""
-  >("");
-
   // Modal states
   const [selectedOrganization, setSelectedOrganization] =
     useState<OrganizationWithLayersResponse | null>(null);
@@ -547,14 +74,6 @@ export default function OrgCentricManagementPage() {
   const [selectedLayer, setSelectedLayer] = useState<any>(null);
   const [selectedOrgName, setSelectedOrgName] = useState<string>("");
   const [isLayerModalOpen, setIsLayerModalOpen] = useState(false);
-
-  // Clear messages when user interacts with components
-  const clearMessage = () => {
-    if (message) {
-      setMessage("");
-      setMessageType("");
-    }
-  };
 
   const [data, setData] = useState<OrganizationWithLayersResponse[]>([]);
 
@@ -682,6 +201,14 @@ export default function OrgCentricManagementPage() {
               ariaLabel: "view-org-details",
               icon: <EyeOutlined className="text-blue-500" />,
             },
+            // {
+            //   icon: <EditOutlined className="text-[#1890ff]" />,
+            //   onClick: () => {
+            //     setSelectedOrg(row);
+            //     setIsLayerOrgsModalOpen(true);
+            //   },
+            //   ariaLabel: "layer-edit",
+            // },
           ]}
         />
       ),
@@ -689,6 +216,7 @@ export default function OrgCentricManagementPage() {
   ];
 
   const [loading, setLoading] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [pagination, setPagination] = useState({
     page: 1,
     pageSize: 25,
@@ -699,58 +227,38 @@ export default function OrgCentricManagementPage() {
   });
   const [search, setSearch] = useState("");
 
-  // Use refs to track the previous values to prevent unnecessary API calls
-  const prevPaginationRef = useRef({ page: 1, pageSize: 25 });
-  const isInitialLoadRef = useRef(true);
-
-  // Single useEffect to handle both initial load and pagination changes
+  // Initialize data
   useEffect(() => {
-    const currentPage = pagination.page;
-    const currentPageSize = pagination.pageSize;
-    const prevPage = prevPaginationRef.current.page;
-    const prevPageSize = prevPaginationRef.current.pageSize;
-
-    // Check if this is initial load or if page/pageSize actually changed
-    const shouldFetch =
-      isInitialLoadRef.current ||
-      currentPage !== prevPage ||
-      currentPageSize !== prevPageSize;
-
-    if (shouldFetch) {
-      fetchOrgCentricData(false);
-
-      // Update the ref with current values
-      prevPaginationRef.current = {
-        page: currentPage,
-        pageSize: currentPageSize,
-      };
-
-      // Mark initial load as complete
-      if (isInitialLoadRef.current) {
-        isInitialLoadRef.current = false;
+    const initializeData = async () => {
+      setLoading(true);
+      try {
+        await Promise.all([fetchOrgCentricData(false)]);
+      } catch (error) {
+        console.log("Error initializing data: " + error);
+      } finally {
+        setLoading(false);
+        setIsInitialLoad(false);
       }
-    }
-  }, [pagination.page, pagination.pageSize, filters]);
+    };
+
+    initializeData();
+  }, []);
+
+  // Handle pagination changes
+  useEffect(() => {
+    if (isInitialLoad) return;
+
+    const fetchData = async () => {
+      setLoading(true);
+      await fetchOrgCentricData(false);
+      setLoading(false);
+    };
+
+    fetchData();
+  }, [pagination.page, pagination.pageSize]);
 
   const fetchOrgCentricData = async (isReset: boolean) => {
-    setLoading(true);
-    clearMessage(); // Clear any existing messages when fetching data
-
     try {
-      // Helper function to extract filter values properly
-      const getFilterValue = (key: string, defaultValue: any = "") => {
-        const filter = filters.find((f) => f.key === key);
-        if (!filter) return defaultValue;
-
-        // Handle select filters - return the selected value
-        if (filter.type === "select") {
-          return filter.value || defaultValue;
-        }
-
-        // Handle text filters - return string value
-        return filter.value || defaultValue;
-      };
-
       const payload = isReset
         ? {
             is_public: undefined,
@@ -759,80 +267,43 @@ export default function OrgCentricManagementPage() {
           }
         : {
             is_public:
-              getFilterValue("is_public") === "true"
-                ? true
-                : getFilterValue("is_public") === "false"
-                ? false
+              filters.filter((f) => f.key === "is_public").length > 0 &&
+              filters
+                .filter((f) => f.key === "is_public")
+                .map((f) => f.value)[0] !== ""
+                ? filters
+                    .filter((f) => f.key === "is_public")
+                    .map((f) => f.value)[0] === "public"
+                  ? true
+                  : false
                 : undefined,
-            org_id: getFilterValue("org_id")
-              ? parseInt(getFilterValue("org_id"))
-              : undefined,
-            layer_id: getFilterValue("layer_id", undefined),
+            org_id:
+              filters
+                .filter((f) => f.key === "org_id")
+                .map((f) => f.value)[0] || undefined,
+            layer_id:
+              filters
+                .filter((f) => f.key === "layer_id")
+                .map((f) => f.value)[0] || undefined,
           };
 
-      // Remove undefined values from payload
-      const cleanPayload = Object.fromEntries(
-        Object.entries(payload).filter(
-          ([_, value]) => value !== undefined && value !== ""
-        )
-      );
+      const responseData = await getAdminOrgsList({
+        page: pagination.page - 1,
+        limit: pagination.pageSize,
+        ...payload,
+      });
 
-      // Ensure all required parameters are valid
-      const apiParams = {
-        page: Math.max(0, pagination.page - 1 || 0),
-        limit: Math.max(1, pagination.pageSize || 25),
-        sort_by: "name",
-        sort_dir: "asc",
-        ...cleanPayload,
-      };
-
-      console.log("Fetching organizations with params:", apiParams);
-      const responseData: AdminOrgLayersListResponse = await getAdminOrgsList(
-        apiParams
-      );
-
-      // Set the organizations data from the response
-      const orgsData: OrganizationWithLayersResponse[] =
-        responseData?.orgs || [];
-      setData(orgsData);
-
-      // Update pagination
+      setData(responseData?.orgs || []);
       setPagination((p) => ({
         ...p,
-        total: responseData?.pagination?.total_items || orgsData.length,
+        total: responseData?.pagination?.total_items || 0,
       }));
-
-      if (orgsData.length === 0) {
-        setMessage("No organizations found matching the current filters.");
-        setMessageType("info");
-      }
     } catch (err: any) {
-      console.error("Error fetching organizations:", err);
-
-      let errorMessage =
-        err.message || "Failed to load organizations. Please try again.";
-
-      // Handle specific error cases
-      if (errorMessage.includes("permission") || errorMessage.includes("403")) {
-        errorMessage =
-          "You don't have permission to view organization data. Admin access required.";
-      } else if (
-        errorMessage.includes("network") ||
-        errorMessage.includes("fetch")
-      ) {
-        errorMessage =
-          "Network error. Please check your connection and try again.";
-      }
-
-      setMessage(errorMessage);
-      setMessageType("error");
-    } finally {
-      setLoading(false);
+      console.log(err?.message || "Failed to fetch layer centric data");
     }
   };
 
   const handleFilterChange = (newFilters: FilterField[]) => {
-    clearMessage(); // Clear messages when filters change
     setFilters(newFilters);
     if (typeof window !== "undefined") {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
@@ -840,43 +311,41 @@ export default function OrgCentricManagementPage() {
   };
 
   const handleApplyFilters = async () => {
-    clearMessage(); // Clear messages when applying filters
-    // Reset to page 1 when applying filters
-    setPagination((p) => ({ ...p, page: 1 }));
+    setLoading(true);
     await fetchOrgCentricData(false);
+    setLoading(false);
   };
 
   const handleResetFilters = async () => {
-    clearMessage(); // Clear messages when resetting filters
     setFilters(defaultFilters);
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
-    // Reset to page 1 when resetting filters
-    setPagination((p) => ({ ...p, page: 1 }));
+    setLoading(true);
     await fetchOrgCentricData(true);
+    setLoading(false);
   };
 
   const handleRemoveFilter = (key: string) => {
-    clearMessage(); // Clear messages when removing filters
     setFilters((prev) =>
       prev.map((f) =>
         f.key === key
           ? {
               ...f,
-              value: f.type === "select" ? "" : "",
+              value:
+                f.type === "checkbox" ||
+                f.type === "select" ||
+                f.type === "autocomplete"
+                  ? []
+                  : "",
             }
           : f
       )
     );
   };
 
-  // Handle search changes
   const handleSearch = (searchValue: string) => {
-    clearMessage(); // Clear messages when searching
     setSearch(searchValue);
-    // Note: The backend doesn't have a search parameter, so this would need to be implemented
-    // as a client-side filter or the backend API would need to be extended
   };
 
   return (
@@ -892,14 +361,6 @@ export default function OrgCentricManagementPage() {
           organization has access to.
         </p>
       </div>
-      {/* Display message */}
-      {message && messageType && (
-        <InlineMessage
-          type={messageType}
-          message={message}
-          onClose={clearMessage}
-        />
-      )}
       <div className="flex-1 min-h-0">
         <Table
           id={"management-orgs-table"}
