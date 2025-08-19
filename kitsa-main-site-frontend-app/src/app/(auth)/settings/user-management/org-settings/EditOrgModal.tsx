@@ -499,7 +499,7 @@ export default function EditOrganizationModal({
                     className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${touched.org_type && errors.org_type.error ? "border-red-500" : "border-[#d1d5db]"
                       }`}
                     required={true}
-                    disabled={loading}
+                    disabled={true}
                     value={formData.org_type}
                     onChange={(e) => handleChange("org_type", e.target.value)}
                     onBlur={() => handleBlur("org_type")}
