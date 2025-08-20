@@ -1,18 +1,22 @@
 "use client";
-import React, { useEffect, useState, useRef } from "react";
-import { EditOutlined, EyeOutlined } from "@ant-design/icons";
+import React, { useEffect, useState } from "react";
+import { EditOutlined } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
 import ChipItems from "@/components/ui/ChipItems";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import { FilterField } from "@/types";
+import { showSuccessToast } from "@/components/ui/Toast";
 import {
-  getAdminOrgsList,
-  LayerWithOrgsResponse,
-  OrganizationWithLayersResponse,
+  getOrgCentricLayers,
+  OrgWithLayersResponse,
+  updateOrgLayerAccess,
 } from "@/app/api/kitsa-admin/layer";
-import LayerDetailsModal from "./LayerDetailsModal";
-import OrganizationLayersModal from "./OrganizationLayersModal";
+import { websiteGeneralFilterValues } from "@/app/api/common";
+import LayerDetailModal from "./LayerDetailModal";
+import OrgLayersAccessModal from "./OrgLayersAccessModal";
+import { FilterField } from "@/types";
+import { OrganizationInfo } from "@/types/org";
+import { convertOrgFilterOptions } from "@/utils";
 
 export default function OrgCentricManagementPage() {
   const activeOrganization = localStorage.getItem("active-org")
@@ -39,11 +43,12 @@ export default function OrgCentricManagementPage() {
       ],
     },
     {
-      key: "org_id",
+      key: "org_ids",
       label: "Organization ID",
-      chipLabel: "Org ID",
-      type: "text" as const,
-      value: "",
+      chipLabel: "Org IDs",
+      type: "autocomplete" as const,
+      value: [],
+      options: [],
     },
     {
       key: "layer_id",
@@ -67,50 +72,17 @@ export default function OrgCentricManagementPage() {
   });
 
   // Modal states
-  const [selectedOrganization, setSelectedOrganization] =
-    useState<OrganizationWithLayersResponse | null>(null);
-  const [isOrgModalOpen, setIsOrgModalOpen] = useState(false);
+  const [selectedOrganization, setSelectedOrganization] = useState<any>(null);
 
   const [selectedLayer, setSelectedLayer] = useState<any>(null);
   const [selectedOrgName, setSelectedOrgName] = useState<string>("");
-  const [isLayerModalOpen, setIsLayerModalOpen] = useState(false);
+  const [isLayerDetailModalOpen, setIsLayerDetailModalOpen] = useState(false);
 
-  const [data, setData] = useState<OrganizationWithLayersResponse[]>([]);
+  const [isOrgLayersModalOpen, setIsOrgLayersModalOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
-  // Handle organization details click (eye icon)
-  const handleShowOrganizationDetails = (
-    organization: OrganizationWithLayersResponse
-  ) => {
-    setSelectedOrganization(organization);
-    setIsOrgModalOpen(true);
-  };
-
-  // Handle layer chip click (for individual layer details)
-  const handleLayerChipClick = (
-    item: string,
-    index: number,
-    layers: any[],
-    orgName: string
-  ) => {
-    const layer = layers[index];
-    if (layer) {
-      setSelectedLayer(layer);
-      setSelectedOrgName(orgName);
-      setIsLayerModalOpen(true);
-    }
-  };
-
-  // Close modals
-  const closeOrgModal = () => {
-    setIsOrgModalOpen(false);
-    setSelectedOrganization(null);
-  };
-
-  const closeLayerModal = () => {
-    setIsLayerModalOpen(false);
-    setSelectedLayer(null);
-    setSelectedOrgName("");
-  };
+  const [data, setData] = useState<OrgWithLayersResponse[]>([]);
+  const [allOrgs, setAllOrgs] = useState<any[]>([]);
 
   // Updated columns to match the organization data structure
   const columns = [
@@ -118,7 +90,7 @@ export default function OrgCentricManagementPage() {
       label: "Organization",
       accessor: "org_name",
       sortable: true,
-      renderCell: (row: OrganizationWithLayersResponse) => (
+      renderCell: (row: OrgWithLayersResponse) => (
         <div className="flex flex-col">
           <span className="font-medium text-gray-900">
             {row.org_name || `Organization ${row.org_id}`}
@@ -134,7 +106,7 @@ export default function OrgCentricManagementPage() {
       label: "Organization Type",
       accessor: "org_type",
       sortable: true,
-      renderCell: (row: OrganizationWithLayersResponse) => (
+      renderCell: (row: OrgWithLayersResponse) => (
         <span
           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
             row.org_type === "kitsa"
@@ -152,7 +124,7 @@ export default function OrgCentricManagementPage() {
       label: "Accessible Layers",
       accessor: "layer_count",
       sortable: true,
-      renderCell: (row: OrganizationWithLayersResponse) => (
+      renderCell: (row: OrgWithLayersResponse) => (
         <div className="flex flex-col">
           <span className="font-medium text-gray-900">
             {row.layer_count} {row.layer_count === 1 ? "Layer" : "Layers"}
@@ -192,23 +164,17 @@ export default function OrgCentricManagementPage() {
       label: "Actions",
       accessor: "actions",
       sortable: false,
-      renderCell: (row: OrganizationWithLayersResponse) => (
+      renderCell: (row: OrgWithLayersResponse) => (
         <ActionCell
           buttons={[
             {
-              disabled: false,
-              onClick: () => handleShowOrganizationDetails(row),
-              ariaLabel: "view-org-details",
-              icon: <EyeOutlined className="text-blue-500" />,
+              icon: <EditOutlined className="text-[#1890ff]" />,
+              onClick: () => {
+                setSelectedOrganization(row);
+                setIsOrgLayersModalOpen(true);
+              },
+              ariaLabel: "layer-edit",
             },
-            // {
-            //   icon: <EditOutlined className="text-[#1890ff]" />,
-            //   onClick: () => {
-            //     setSelectedOrg(row);
-            //     setIsLayerOrgsModalOpen(true);
-            //   },
-            //   ariaLabel: "layer-edit",
-            // },
           ]}
         />
       ),
@@ -232,7 +198,7 @@ export default function OrgCentricManagementPage() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchOrgCentricData(false)]);
+        await Promise.all([fetchOrgCentricData(false), fetchAllOrgs()]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -256,6 +222,35 @@ export default function OrgCentricManagementPage() {
 
     fetchData();
   }, [pagination.page, pagination.pageSize]);
+
+  const fetchAllOrgs = async () => {
+    try {
+      const apiParams = {
+        kitsa_admin: ["admin", "superadmin"].includes(activeOrganization.role),
+        module: "user_management",
+      };
+      const response = await websiteGeneralFilterValues(apiParams);
+
+      const orgsData: OrganizationInfo[] = response?.organizations || [];
+
+      setFilters((prev) =>
+        prev.map((f) => {
+          switch (f.key) {
+            case "org_ids":
+              return {
+                ...f,
+                options: convertOrgFilterOptions(orgsData),
+              };
+            default:
+              return f;
+          }
+        })
+      );
+      setAllOrgs(orgsData);
+    } catch (err: any) {
+      console.log(err?.message || "Failed to fetch organizations.");
+    }
+  };
 
   const fetchOrgCentricData = async (isReset: boolean) => {
     try {
@@ -287,7 +282,7 @@ export default function OrgCentricManagementPage() {
                 .map((f) => f.value)[0] || undefined,
           };
 
-      const responseData = await getAdminOrgsList({
+      const responseData = await getOrgCentricLayers({
         page: pagination.page - 1,
         limit: pagination.pageSize,
         ...payload,
@@ -317,7 +312,13 @@ export default function OrgCentricManagementPage() {
   };
 
   const handleResetFilters = async () => {
-    setFilters(defaultFilters);
+    setFilters(
+      defaultFilters.map((f) => ({
+        ...f,
+        options:
+          f.key === "org_ids" ? convertOrgFilterOptions(allOrgs) : f.options,
+      }))
+    );
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
@@ -346,6 +347,62 @@ export default function OrgCentricManagementPage() {
 
   const handleSearch = (searchValue: string) => {
     setSearch(searchValue);
+  };
+
+  // Handle layer chip click (for individual layer details)
+  const handleLayerChipClick = (
+    item: string,
+    index: number,
+    layers: any[],
+    orgName: string
+  ) => {
+    const layer = layers[index];
+    if (layer) {
+      setSelectedLayer(layer);
+      setSelectedOrgName(orgName);
+      setIsLayerDetailModalOpen(true);
+    }
+  };
+
+  const closeLayerModal = () => {
+    setIsLayerDetailModalOpen(false);
+    setSelectedLayer(null);
+    setSelectedOrgName("");
+  };
+
+  const closeOrgLayersModal = () => {
+    setIsOrgLayersModalOpen(false);
+    setSelectedOrganization(null);
+  };
+
+  const handleUpdateOrgLayersAccess = async (selectedLayers: any[]) => {
+    console.log("selectedLayers......................", selectedLayers);
+    setIsSaving(true);
+    try {
+      const responseData = await updateOrgLayerAccess({
+        target_layer_ids: selectedLayers.map((layer) => layer.id),
+        target_org_id: selectedOrganization.org_id,
+      });
+      if (responseData?.status === "success") {
+        showSuccessToast(responseData?.message);
+        // setData((prevData) =>
+        //   prevData.map((layer) =>
+        //     layer.id === selectedLayer.id
+        //       ? {
+        //           ...layer,
+        //           organizations: selectedOrgs,
+        //           organization_count: selectedOrgs?.length || 0,
+        //         }
+        //       : layer
+        //   )
+        // );
+        closeOrgLayersModal();
+      }
+    } catch (err: any) {
+      console.log(err?.message || "Failed to update layer organization access");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -378,18 +435,19 @@ export default function OrgCentricManagementPage() {
           searchPlaceholder="Search organizations..."
         />
       </div>
-      {/* Organization Layers Modal (Eye icon click) */}
-      <OrganizationLayersModal
-        isOpen={isOrgModalOpen}
-        onClose={closeOrgModal}
-        organization={selectedOrganization}
-      />
       {/* Layer Details Modal (Chip click) */}
-      <LayerDetailsModal
-        isOpen={isLayerModalOpen}
+      <LayerDetailModal
+        isOpen={isLayerDetailModalOpen}
         onClose={closeLayerModal}
         layer={selectedLayer}
         organizationName={selectedOrgName}
+      />
+      <OrgLayersAccessModal
+        isOpen={isOrgLayersModalOpen}
+        onClose={closeOrgLayersModal}
+        onSave={handleUpdateOrgLayersAccess}
+        organization={selectedOrganization}
+        isSaving={isSaving}
       />
     </div>
   );

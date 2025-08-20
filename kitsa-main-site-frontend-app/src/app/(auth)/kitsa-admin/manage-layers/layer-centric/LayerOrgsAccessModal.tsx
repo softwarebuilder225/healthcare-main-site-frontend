@@ -1,6 +1,8 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Button from "@/components/ui/Button";
+import Spin from "@/components/ui/Spin";
+
 import {
   DoubleLeftOutlined,
   DoubleRightOutlined,
@@ -10,23 +12,27 @@ import {
 
 interface Organization {
   id: number;
+  org_uq_id: string;
   name: string;
-  type: string;
-  is_active: boolean;
+  org_type: string;
 }
 
-interface LayerOrgsModalProps {
+interface LayerOrgsAccessModalProps {
   isOpen: boolean;
   onClose: () => void;
   layer: any;
   onSave?: (selectedOrgs: Organization[]) => void;
+  isSaving?: boolean;
+  allOrgs: Organization[];
 }
 
-const LayerOrgsModal: React.FC<LayerOrgsModalProps> = ({
+const LayerOrgsAccessModal: React.FC<LayerOrgsAccessModalProps> = ({
   isOpen,
   onClose,
   layer,
   onSave,
+  isSaving,
+  allOrgs,
 }) => {
   const [availableOrgs, setAvailableOrgs] = useState<Organization[]>([]);
   const [selectedOrgs, setSelectedOrgs] = useState<Organization[]>([]);
@@ -35,37 +41,20 @@ const LayerOrgsModal: React.FC<LayerOrgsModalProps> = ({
   const [selectedSelectedIndex, setSelectedSelectedIndex] =
     useState<number>(-1);
 
-  // Mock data - replace with actual API call
   useEffect(() => {
-    if (isOpen) {
-      // Simulate available organizations
-      const mockAvailable = [
-        { id: 1, name: "KITSA", type: "kitsa", is_active: true },
-        {
-          id: 2,
-          name: "Sponsor",
-          type: "company",
-          is_active: true,
-        },
-        { id: 3, name: "IHM", type: "company", is_active: true },
-        { id: 4, name: "Site", type: "company", is_active: true },
-        { id: 5, name: "Any pharma", type: "company", is_active: true },
-      ];
+    if (isOpen && layer && allOrgs) {
+      const currentSelectedOrgs = layer.organizations || [];
+      const currentAvailableOrgs = allOrgs.filter(
+        (org) =>
+          !currentSelectedOrgs.find(
+            (selected: Organization) => selected.id === org.id
+          )
+      );
 
-      // Simulate already selected organizations
-      const mockSelected = [
-        {
-          id: 6,
-          name: "Care United",
-          type: "company",
-          is_active: true,
-        },
-      ];
-
-      setAvailableOrgs(mockAvailable);
-      setSelectedOrgs(mockSelected);
+      setSelectedOrgs(currentSelectedOrgs);
+      setAvailableOrgs(currentAvailableOrgs);
     }
-  }, [isOpen]);
+  }, [isOpen, layer, allOrgs]);
 
   const moveToSelected = (orgs: Organization[]) => {
     setSelectedOrgs((prev) => [...prev, ...orgs]);
@@ -119,7 +108,6 @@ const LayerOrgsModal: React.FC<LayerOrgsModalProps> = ({
     if (onSave) {
       onSave(selectedOrgs);
     }
-    onClose();
   };
 
   if (!isOpen || !layer) return null;
@@ -133,17 +121,13 @@ const LayerOrgsModal: React.FC<LayerOrgsModalProps> = ({
       />
 
       {/* Modal */}
-      <div className="relative bg-white rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col">
+      <div className="relative bg-white rounded-lg shadow-xl max-w-6xl w-full mx-4 max-h-[90vh] flex flex-col">
         {/* Sticky Header */}
         <div className="sticky top-0 z-10 bg-white rounded-t-lg border-b border-gray-200 flex items-center justify-between p-6">
           <div>
             <h3 className="text-lg font-semibold text-gray-900">
               Manage Layer Organizations
             </h3>
-            <p className="text-sm text-gray-600 mt-1">
-              {layer.name || `Layer ${layer.id}`} • Select organizations to
-              grant access
-            </p>
           </div>
           <button
             onClick={onClose}
@@ -203,7 +187,9 @@ const LayerOrgsModal: React.FC<LayerOrgsModalProps> = ({
           <div className="flex gap-6">
             {/* Available Organizations */}
             <div className="flex-1">
-              <h4 className="font-medium text-gray-900 mb-3">Available</h4>
+              <h4 className="font-medium text-gray-900 mb-3">
+                Available ({availableOrgs.length})
+              </h4>
               <div className="border border-gray-200 rounded-lg bg-white min-h-[300px] max-h-[400px] overflow-y-auto">
                 {availableOrgs.length === 0 ? (
                   <div className="p-4 text-center text-gray-500">
@@ -229,21 +215,12 @@ const LayerOrgsModal: React.FC<LayerOrgsModalProps> = ({
                         <div className="flex items-center gap-2">
                           <span
                             className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                              org.is_active
-                                ? "bg-green-100 text-green-800"
-                                : "bg-red-100 text-red-800"
-                            }`}
-                          >
-                            {org.is_active ? "Active" : "Inactive"}
-                          </span>
-                          <span
-                            className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                              org.type === "kitsa"
+                              org.org_type === "kitsa"
                                 ? "bg-orange-100 text-orange-800"
                                 : "bg-blue-100 text-blue-800"
                             }`}
                           >
-                            {org.type}
+                            {org.org_type}
                           </span>
                         </div>
                       </div>
@@ -296,7 +273,9 @@ const LayerOrgsModal: React.FC<LayerOrgsModalProps> = ({
 
             {/* Selected Organizations */}
             <div className="flex-1">
-              <h4 className="font-medium text-gray-900 mb-3">Selected</h4>
+              <h4 className="font-medium text-gray-900 mb-3">
+                Selected ({selectedOrgs.length})
+              </h4>
               <div className="border border-gray-200 rounded-lg bg-white min-h-[300px] max-h-[400px] overflow-y-auto">
                 {selectedOrgs.length === 0 ? (
                   <div className="p-4 text-center text-gray-500">
@@ -322,21 +301,12 @@ const LayerOrgsModal: React.FC<LayerOrgsModalProps> = ({
                         <div className="flex items-center gap-2">
                           <span
                             className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                              org.is_active
-                                ? "bg-green-100 text-green-800"
-                                : "bg-red-100 text-red-800"
-                            }`}
-                          >
-                            {org.is_active ? "Active" : "Inactive"}
-                          </span>
-                          <span
-                            className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                              org.type === "kitsa"
+                              org.org_type === "kitsa"
                                 ? "bg-orange-100 text-orange-800"
                                 : "bg-blue-100 text-blue-800"
                             }`}
                           >
-                            {org.type}
+                            {org.org_type}
                           </span>
                         </div>
                       </div>
@@ -355,6 +325,8 @@ const LayerOrgsModal: React.FC<LayerOrgsModalProps> = ({
             title="Save Changes"
             onClick={handleSave}
             variant="secondary"
+            disabled={isSaving}
+            endIcon={isSaving ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
       </div>
@@ -362,4 +334,4 @@ const LayerOrgsModal: React.FC<LayerOrgsModalProps> = ({
   );
 };
 
-export default LayerOrgsModal;
+export default LayerOrgsAccessModal;

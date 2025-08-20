@@ -5,15 +5,17 @@ import { EditOutlined } from "@ant-design/icons";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import Table from "@/components/ui/table/Table";
 import ChipItems from "@/components/ui/ChipItems";
+import { showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { OrganizationInfo } from "@/types/org";
 import {
-  getAdminLayersList,
+  getLayerCentricLayers,
+  updateLayerOrgAccess,
   LayerWithOrgsResponse,
 } from "@/app/api/kitsa-admin/layer";
 import { websiteGeneralFilterValues } from "@/app/api/common";
-import LayerOrgsModal from "./LayerOrgsModal";
-import { convertOrgFilterOptions, convertSingleOptions } from "@/utils";
+import LayerOrgsAccessModal from "./LayerOrgsAccessModal";
+import { convertOrgFilterOptions } from "@/utils";
 
 export default function LayerCentricManagementPage() {
   const activeOrganization = localStorage.getItem("active-org")
@@ -150,7 +152,7 @@ export default function LayerCentricManagementPage() {
             <ChipItems
               size="small"
               items={row.organizations
-                .map((org) => org.org_name)
+                .map((org) => org.name)
                 .filter((name): name is string => name !== undefined)}
             />
           )}
@@ -191,18 +193,15 @@ export default function LayerCentricManagementPage() {
   const [search, setSearch] = useState("");
 
   const [isLayerOrgsModalOpen, setIsLayerOrgsModalOpen] = useState(false);
-  const [selectedLayer, setSelectedLayer] = useState<any>({
-    id: 1,
-    name: "Layer 1",
-    is_active: true,
-  });
+  const [selectedLayer, setSelectedLayer] = useState<any>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Initialize data
   useEffect(() => {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchLayerCentricData(false), fetchOrgData()]);
+        await Promise.all([fetchLayerCentricData(false), fetchAllOrgs()]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -227,7 +226,7 @@ export default function LayerCentricManagementPage() {
     fetchData();
   }, [pagination.page, pagination.pageSize]);
 
-  const fetchOrgData = async () => {
+  const fetchAllOrgs = async () => {
     try {
       // Ensure all required parameters are valid
       if (!activeOrganization?.org_uq_id) {
@@ -255,7 +254,7 @@ export default function LayerCentricManagementPage() {
           }
         })
       );
-      setAllOrgs(convertOrgFilterOptions(orgsData));
+      setAllOrgs(orgsData);
     } catch (err: any) {
       console.log(err?.message || "Failed to fetch organizations.");
     }
@@ -263,7 +262,6 @@ export default function LayerCentricManagementPage() {
 
   const fetchLayerCentricData = async (isReset: boolean) => {
     try {
-      console.log(filters);
       const payload = isReset
         ? {
             is_public: undefined,
@@ -292,7 +290,7 @@ export default function LayerCentricManagementPage() {
                 .map((f) => f.value)[0] || undefined,
           };
 
-      const responseData = await getAdminLayersList({
+      const responseData = await getLayerCentricLayers({
         page: pagination.page - 1,
         limit: pagination.pageSize,
         ...payload,
@@ -325,7 +323,8 @@ export default function LayerCentricManagementPage() {
     setFilters(
       defaultFilters.map((f) => ({
         ...f,
-        options: f.key === "org_ids" ? allOrgs : f.options,
+        options:
+          f.key === "org_ids" ? convertOrgFilterOptions(allOrgs) : f.options,
       }))
     );
     if (typeof window !== "undefined") {
@@ -363,6 +362,35 @@ export default function LayerCentricManagementPage() {
     setSelectedLayer(null);
   };
 
+  const handleUpdateLayerOrgAccess = async (selectedOrgs: any[]) => {
+    setIsSaving(true);
+    try {
+      const responseData = await updateLayerOrgAccess({
+        target_layer_id: selectedLayer.id,
+        target_org_ids: selectedOrgs.map((org) => org.id),
+      });
+      if (responseData?.status === "success") {
+        showSuccessToast(responseData?.message);
+        setData((prevData) =>
+          prevData.map((layer) =>
+            layer.id === selectedLayer.id
+              ? {
+                  ...layer,
+                  organizations: selectedOrgs,
+                  organization_count: selectedOrgs?.length || 0,
+                }
+              : layer
+          )
+        );
+        closeLayerOrgsModal();
+      }
+    } catch (err: any) {
+      console.log(err?.message || "Failed to update layer organization access");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   return (
     <div className="flex-1 min-h-0">
       {" "}
@@ -393,10 +421,13 @@ export default function LayerCentricManagementPage() {
           searchPlaceholder="Search layers..."
         />
       </div>
-      <LayerOrgsModal
+      <LayerOrgsAccessModal
         isOpen={isLayerOrgsModalOpen}
         onClose={closeLayerOrgsModal}
+        onSave={handleUpdateLayerOrgAccess}
         layer={selectedLayer}
+        allOrgs={allOrgs}
+        isSaving={isSaving}
       />
     </div>
   );

@@ -1,9 +1,9 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
-import { AxiosError } from "axios";
+import { OrganizationInfo } from "@/types/org";
 
 // Type definitions for requests and responses
-export interface LayerListRequest {
+export interface ListLayerCentricRequest {
   page?: number;
   limit?: number;
   sort_by?: string;
@@ -13,7 +13,7 @@ export interface LayerListRequest {
   layer_id?: string;
 }
 
-export interface OrgListRequest {
+export interface ListOrgCentricRequest {
   page?: number;
   limit?: number;
   sort_by?: string;
@@ -23,19 +23,12 @@ export interface OrgListRequest {
   layer_id?: string;
 }
 
-export interface OrgLayersRequest {
+export interface GetAllPrivateLayersRequest {
   org_id: number;
   page?: number;
   limit?: number;
   sort_by?: string;
   sort_dir?: string;
-}
-
-export interface OrganizationInfo {
-  org_id: number;
-  org_uq_id?: string;
-  org_name?: string;
-  org_type?: string;
 }
 
 export interface LayerInfo {
@@ -81,7 +74,7 @@ export interface LayerWithOrgsResponse {
   organization_count: number;
 }
 
-export interface OrganizationWithLayersResponse {
+export interface OrgWithLayersResponse {
   org_id: number;
   org_uq_id?: string;
   org_name?: string;
@@ -90,7 +83,7 @@ export interface OrganizationWithLayersResponse {
   layer_count: number;
 }
 
-export interface AdminLayersListResponse {
+export interface GetLayerCentricLayersResponse {
   layers: LayerWithOrgsResponse[];
   pagination: {
     total_items: number;
@@ -103,8 +96,8 @@ export interface AdminLayersListResponse {
   filters?: Record<string, any>;
 }
 
-export interface AdminOrgLayersListResponse {
-  orgs: OrganizationWithLayersResponse[];
+export interface GetOrgCentricLayersResponse {
+  orgs: OrgWithLayersResponse[];
   pagination: {
     total_items: number;
     total_pages: number;
@@ -116,7 +109,7 @@ export interface AdminOrgLayersListResponse {
   filters?: Record<string, any>;
 }
 
-export interface AdminOrgSpecificLayersResponse {
+export interface GetAllPrivateLayersResponse {
   layers: LayerInfo[];
   layer_count: number;
   pagination: {
@@ -129,8 +122,35 @@ export interface AdminOrgSpecificLayersResponse {
   };
 }
 
+export interface UpdateOrgLayerAccessRequest {
+  target_org_id: number;
+  target_layer_ids: number[];
+}
+
+export interface UpdateLayerOrgAccessRequest {
+  target_layer_id: number;
+  target_org_ids: number[];
+}
+
+export interface AccessUpdateResponse {
+  org_id?: number;
+  layer_id?: number;
+  created_layer_ids?: number[];
+  existing_layer_ids?: number[];
+  public_layer_ids?: number[];
+  invalid_layer_ids?: number[];
+  deleted_layer_ids?: number[];
+  created_org_ids?: number[];
+  existing_org_ids?: number[];
+  public_org_ids?: number[];
+  invalid_org_ids?: number[];
+  deleted_org_ids?: number[];
+  status: string;
+  message: string;
+}
+
 // Validation schemas
-const LayerListRequestSchema = Yup.object().shape({
+const ListLayerCentricSchema = Yup.object().shape({
   page: Yup.number().min(0, "Page must be 0 or greater").optional().default(0),
   limit: Yup.number()
     .min(1, "Limit must be at least 1")
@@ -150,7 +170,7 @@ const LayerListRequestSchema = Yup.object().shape({
   layer_id: Yup.string().optional(),
 });
 
-const OrgListRequestSchema = Yup.object().shape({
+const ListOrgCentricSchema = Yup.object().shape({
   page: Yup.number().min(0, "Page must be 0 or greater").optional().default(0),
   limit: Yup.number()
     .min(1, "Limit must be at least 1")
@@ -170,7 +190,7 @@ const OrgListRequestSchema = Yup.object().shape({
   layer_id: Yup.string().optional(),
 });
 
-const OrgLayersRequestSchema = Yup.object().shape({
+const GetAllPrivateLayersRequestSchema = Yup.object().shape({
   org_id: Yup.number()
     .min(1, "Organization ID must be positive")
     .required("Organization ID is required"),
@@ -190,16 +210,26 @@ const OrgLayersRequestSchema = Yup.object().shape({
     .default("asc"),
 });
 
+const UpdateOrgLayerAccessRequestSchema = Yup.object().shape({
+  target_org_id: Yup.number().required("Organization ID is required"),
+  target_layer_ids: Yup.array().required("Layer IDs are required"),
+});
+
+const UpdateLayerOrgAccessRequestSchema = Yup.object().shape({
+  target_layer_id: Yup.number().required("Layer ID is required"),
+  target_org_ids: Yup.array().required("Organization IDs are required"),
+});
+
 /**
  * Get all layers with their associated organizations (layer-centric view)
  * Requires Kitsa admin or superadmin permissions
  */
-export const getAdminLayersList = async (
-  data: LayerListRequest = {}
-): Promise<AdminLayersListResponse> => {
+export const getLayerCentricLayers = async (
+  data: ListLayerCentricRequest = {}
+): Promise<GetLayerCentricLayersResponse> => {
   try {
     // Validate the request data
-    const validatedData = await LayerListRequestSchema.validate(data);
+    const validatedData = await ListLayerCentricSchema.validate(data);
 
     // Build query parameters, filtering out undefined values
     const params: Record<string, any> = {};
@@ -220,18 +250,21 @@ export const getAdminLayersList = async (
     const response = await apiClient.get("/manage/layers/list_layer_centric", {
       params,
     });
+    const responseData = response.data;
 
-    if (response.status === 200) {
-      return response.data.data; // Assuming the response follows StandardResponse format
-    } else {
-      throw new Error(response.data.exception || "Failed to fetch layers list");
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to fetch layer centric layers"
+      );
     }
+
+    return responseData?.data;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching layers list"
+        "An unexpected error occurred while fetching layer centric layers"
       );
     }
   }
@@ -241,12 +274,12 @@ export const getAdminLayersList = async (
  * Get all organizations with their accessible layers (org-centric view)
  * Requires Kitsa admin or superadmin permissions
  */
-export const getAdminOrgsList = async (
-  data: OrgListRequest = {}
-): Promise<AdminOrgLayersListResponse> => {
+export const getOrgCentricLayers = async (
+  data: ListOrgCentricRequest = {}
+): Promise<GetOrgCentricLayersResponse> => {
   try {
     // Validate the request data
-    const validatedData = await OrgListRequestSchema.validate(data);
+    const validatedData = await ListOrgCentricSchema.validate(data);
 
     // Build query parameters, filtering out undefined values
     const params: Record<string, any> = {};
@@ -267,20 +300,21 @@ export const getAdminOrgsList = async (
     const response = await apiClient.get("/manage/layers/list_org_centric", {
       params,
     });
+    const responseData = response.data;
 
-    if (response.status === 200) {
-      return response.data.data; // Assuming the response follows StandardResponse format
-    } else {
+    if (responseData?.status === "error") {
       throw new Error(
-        response.data.exception || "Failed to fetch organizations list"
+        responseData?.message || "Failed to fetch org centric layers"
       );
     }
+
+    return responseData?.data;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching organizations list"
+        "An unexpected error occurred while fetching org centric layers"
       );
     }
   }
@@ -290,12 +324,12 @@ export const getAdminOrgsList = async (
  * Get all private layers with access status for a specific organization
  * Requires Kitsa admin or superadmin permissions
  */
-export const getAdminOrgLayers = async (
-  data: OrgLayersRequest
-): Promise<AdminOrgSpecificLayersResponse> => {
+export const getAllPrivateLayers = async (
+  data: GetAllPrivateLayersRequest
+): Promise<GetAllPrivateLayersResponse> => {
   try {
     // Validate the request data
-    const validatedData = await OrgLayersRequestSchema.validate(data);
+    const validatedData = await GetAllPrivateLayersRequestSchema.validate(data);
 
     // Build query parameters, filtering out undefined values
     const params: Record<string, any> = {};
@@ -308,25 +342,110 @@ export const getAdminOrgLayers = async (
       params.sort_dir = validatedData.sort_dir;
 
     const response = await apiClient.get(
-      `/layers/admin/get_org_layers/${validatedData.org_id}`,
+      `/manage/layers/get_org_layers/${validatedData.org_id}`,
       {
         params,
       }
     );
+    const responseData = response.data;
 
-    if (response.status === 200) {
-      return response.data.data; // Assuming the response follows StandardResponse format
-    } else {
+    if (responseData?.status === "error") {
       throw new Error(
-        response.data.exception || "Failed to fetch organization layers"
+        responseData?.message || "Failed to fetch organization layers"
       );
     }
+
+    return responseData?.data;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
     } else {
       throw new Error(
         "An unexpected error occurred while fetching organization layers"
+      );
+    }
+  }
+};
+
+/**
+ * Update organization access to multiple layers (org-centric access management)
+ * Requires Kitsa admin or superadmin permissions
+ *
+ * This function will:
+ * - Grant access to private layers that don't already have access
+ * - Remove access to layers not in the target list
+ * - Skip public layers (no access needed)
+ * - Validate all layer IDs exist in the system
+ */
+export const updateOrgLayerAccess = async (
+  data: UpdateOrgLayerAccessRequest
+): Promise<AccessUpdateResponse> => {
+  try {
+    // Validate the request data
+    const validatedData = await UpdateOrgLayerAccessRequestSchema.validate(
+      data
+    );
+
+    const response = await apiClient.post("/manage/layers/access_org_centric", {
+      target_org_id: validatedData.target_org_id,
+      target_layer_ids: validatedData.target_layer_ids,
+    });
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to update organization layer access"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating organization layer access"
+      );
+    }
+  }
+};
+
+/**
+ * Update layer access for multiple organizations (layer-centric access management)
+ * Requires Kitsa admin or superadmin permissions
+ *
+ * This function will:
+ * - Grant access to organizations that don't already have access
+ * - Remove access for organizations not in the target list
+ * - Synchronize access to match exactly the target organization list
+ * - Validate the layer and all organization IDs exist in the system
+ */
+export const updateLayerOrgAccess = async (
+  data: UpdateLayerOrgAccessRequest
+): Promise<AccessUpdateResponse> => {
+  try {
+    // Validate the request data
+    await UpdateLayerOrgAccessRequestSchema.validate(data);
+
+    const response = await apiClient.post(
+      "/manage/layers/access_layer_centric",
+      data
+    );
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to update layer organization access"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating layer organization access"
       );
     }
   }
