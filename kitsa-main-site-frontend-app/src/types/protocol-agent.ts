@@ -95,6 +95,15 @@ export interface ProtocolDetails {
   updated_at: string;
 }
 
+export interface SectionInfo {
+  id: number;
+  info_type: string;
+  info_content: string;
+  info_metadata?: object;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface ProtocolSection {
   id: number;
   protocol_id: number;
@@ -105,6 +114,7 @@ export interface ProtocolSection {
   notes?: string;
   has_additional_info: boolean;
   status: string;
+  section_info: SectionInfo[];
   tags?: string[];
   created_at: string;
   updated_at: string;
@@ -140,6 +150,15 @@ export interface ConversationHistoryItem {
   title: string;
   last_updated: string;
   message_count: number;
+}
+
+export interface Comment {
+  id: number;
+  user: string;
+  time: string;
+  avatar: string;
+  content: string;
+  replies: Comment[];
 }
 
 export interface ScenarioOptionsResponse {
