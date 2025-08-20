@@ -110,6 +110,12 @@ export default function SectionDetailsPage() {
     }
   }, [sectionId, protocolId]);
 
+  useEffect(() => {
+    if (!sectionDetails) return;
+
+    setAdditionalBackgroundInfo(sectionDetails.additional_background || "");
+  }, [sectionDetails]);
+
   // useEffect(() => {
   //   const activeOrganization: UserOrg | null = localStorage.getItem(
   //     "active-org"
