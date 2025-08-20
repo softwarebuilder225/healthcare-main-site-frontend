@@ -8,13 +8,19 @@ import { InlineMessage } from "@/components/ui/InlineMessage";
 import OrganizationModal from "./AddEditOrgModal";
 import { DeleteConfirmModal } from "./DeleteOrgModal";
 import { FilterField } from "@/types";
-import { OrganizationData, OrganizationFormData } from "@/types/org";
+import {
+  OrganizationData,
+  OrganizationFormData,
+  OrganizationInfo,
+} from "@/types/org";
 import {
   getOrgs,
   addOrg,
   updateOrg,
   deleteOrg,
 } from "@/app/api/kitsa-admin/org";
+import { websiteGeneralFilterValues } from "@/app/api/common";
+import { convertSingleOptions } from "@/utils";
 
 export default function OrganizationManagementPage() {
   const activeOrganization = localStorage.getItem("active-org")
@@ -29,12 +35,7 @@ export default function OrganizationManagementPage() {
       chipLabel: "Type",
       type: "select" as const,
       value: "",
-      options: [
-        {
-          label: "Kitsa",
-          value: "kitsa",
-        },
-      ],
+      options: [],
     },
     {
       key: "name",
@@ -58,7 +59,7 @@ export default function OrganizationManagementPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -218,6 +219,8 @@ export default function OrganizationManagementPage() {
   };
 
   const [data, setData] = useState<OrganizationData[]>([]);
+  const [allOrgs, setAllOrgs] = useState<any[]>([]);
+
   // Helper function to determine if editing should be disabled for an org
   const isEditingDisabled = (row: OrganizationData) => {
     if (!activeOrganization?.id) return true;
@@ -237,12 +240,11 @@ export default function OrganizationManagementPage() {
       sortable: true,
       renderCell: (row: OrganizationData) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.org_type === "kitsa"
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+            row.org_type === "kitsa"
               ? "bg-orange-100 text-orange-800"
-              : row.org_type === "company"
-                ? "bg-blue-100 text-blue-800"
-                : "bg-green-100 text-green-800"
-            }`}
+              : "bg-blue-100 text-blue-800"
+          }`}
         >
           {row.org_type}
         </span>
@@ -355,6 +357,7 @@ export default function OrganizationManagementPage() {
   ];
 
   const [loading, setLoading] = useState(false);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [pagination, setPagination] = useState({
     page: 1,
     pageSize: 25,
@@ -398,6 +401,77 @@ export default function OrganizationManagementPage() {
     }
   }, [pagination.page, pagination.pageSize, filters]);
 
+  // Initialize data
+  useEffect(() => {
+    const initializeData = async () => {
+      setLoading(true);
+      try {
+        await Promise.all([fetchOrganizationData(false), fetchAllOrgs()]);
+      } catch (error) {
+        console.log("Error initializing data: " + error);
+      } finally {
+        setLoading(false);
+        setIsInitialLoad(false);
+      }
+    };
+
+    initializeData();
+  }, []);
+
+  // Handle pagination changes
+  useEffect(() => {
+    if (isInitialLoad) return;
+
+    const fetchData = async () => {
+      setLoading(true);
+      await fetchOrganizationData(false);
+      setLoading(false);
+    };
+
+    fetchData();
+  }, [pagination.page, pagination.pageSize]);
+
+  const fetchAllOrgs = async () => {
+    try {
+      // Ensure all required parameters are valid
+      if (!activeOrganization?.org_uq_id) {
+        throw new Error("Active organization ID is required");
+      }
+
+      const apiParams = {
+        kitsa_admin: ["admin", "superadmin"].includes(activeOrganization.role),
+        module: "user_management",
+      };
+      const response = await websiteGeneralFilterValues(apiParams);
+
+      const uniqueOrgTypes = Array.from(
+        new Set((response?.organizations || []).map((org: any) => org.org_type))
+      );
+
+      const orgTypeOptions = uniqueOrgTypes.map((orgType: any) => ({
+        label: orgType.charAt(0).toUpperCase() + orgType.slice(1), // Capitalize first letter
+        value: orgType,
+      }));
+
+      setFilters((prev) =>
+        prev.map((f) => {
+          switch (f.key) {
+            case "org_type":
+              return {
+                ...f,
+                options: orgTypeOptions,
+              };
+            default:
+              return f;
+          }
+        })
+      );
+      setAllOrgs(orgTypeOptions);
+    } catch (err: any) {
+      console.log(err?.message || "Failed to fetch organizations.");
+    }
+  };
+
   const fetchOrganizationData = async (isReset: boolean) => {
     setLoading(true);
     clearMessage(); // Clear any existing messages when fetching data
@@ -419,15 +493,15 @@ export default function OrganizationManagementPage() {
 
       const payload = isReset
         ? {
-          org_type: undefined,
-          name: undefined,
-          website: undefined,
-        }
+            org_type: undefined,
+            name: undefined,
+            website: undefined,
+          }
         : {
-          org_type: getFilterValue("org_type", undefined),
-          name: getFilterValue("name", undefined),
-          website: getFilterValue("website", undefined),
-        };
+            org_type: getFilterValue("org_type", undefined),
+            name: getFilterValue("name", undefined),
+            website: getFilterValue("website", undefined),
+          };
 
       // Remove undefined values from payload
       const cleanPayload = Object.fromEntries(
@@ -487,7 +561,12 @@ export default function OrganizationManagementPage() {
 
   const handleResetFilters = async () => {
     clearMessage(); // Clear messages when resetting filters
-    setFilters(defaultFilters);
+    setFilters(
+      defaultFilters.map((f) => ({
+        ...f,
+        options: f.key === "org_type" ? allOrgs : f.options,
+      }))
+    );
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
@@ -502,9 +581,9 @@ export default function OrganizationManagementPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value: f.type === "select" ? "" : "",
-          }
+              ...f,
+              value: f.type === "select" ? "" : "",
+            }
           : f
       )
     );

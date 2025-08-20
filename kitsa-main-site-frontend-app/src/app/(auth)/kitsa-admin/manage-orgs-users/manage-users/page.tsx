@@ -114,7 +114,7 @@ export default function UserManagementPage() {
   const [data, setData] = useState<OrgUserData[]>([]);
 
   // Helper function to determine if editing should be disabled for a user
-  const isEditingDisabled = (row: OrgUserData) => {
+  const isEditDeleteDisabled = (row: OrgUserData) => {
     if (!activeOrganization?.id) return true;
     if (user?.id && row.user_id === Number(user?.id)) return true; // Cannot edit self
 
@@ -127,18 +127,19 @@ export default function UserManagementPage() {
     }
   };
 
-  const isRoleAndRemoveDisabled = (row: OrgUserData) => {
-    if (!activeOrganization?.id) return true;
-    if (row.org_uq_id === "no_org_uq_id") return true;
-    if (user?.id && row.user_id === Number(user?.id)) return true; // Cannot edit/delete self
+  // const isRoleAndRemoveDisabled = (row: OrgUserData) => {
+  //   if (!activeOrganization?.id) return true;
+  //   if (row.org_uq_id === "no_org_uq_id") return true;
+  //   if (user?.id && row.user_id === Number(user?.id)) return true; // Cannot edit/delete self
 
-    if (row.org_uq_id === "kitsa") {
-      if (row.role === "superadmin") return true;
-      return !["admin", "superadmin"].includes(activeOrganization.role);
-    } else {
-      return !["admin", "superadmin"].includes(activeOrganization.role);
-    }
-  };
+  //   if (row.org_uq_id === "kitsa") {
+  //     if (row.role === "superadmin") return true;
+  //     if (row.role === "admin") return activeOrganization.role !== "superadmin";
+  //     return !["admin", "superadmin"].includes(activeOrganization.role);
+  //   } else {
+  //     return !["admin", "superadmin"].includes(activeOrganization.role);
+  //   }
+  // };
 
   // Helper function to get available roles for a user
   const getAvailableRoles = (row: OrgUserData) => {
@@ -390,7 +391,7 @@ export default function UserManagementPage() {
         const isEditing =
           editingRole?.targetUserId === row.user_id &&
           editingRole.org_uq_id === row.org_uq_id;
-        const disabled = isRoleAndRemoveDisabled(row);
+        const disabled = isEditDeleteDisabled(row);
         const availableRoles = getAvailableRoles(row);
 
         if (isEditing) {
@@ -486,7 +487,7 @@ export default function UserManagementPage() {
       label: "Actions",
       accessor: "action",
       renderCell: (row: OrgUserData) => {
-        const disabled = isEditingDisabled(row);
+        const disabled = isEditDeleteDisabled(row);
 
         return (
           <ActionCell
@@ -499,7 +500,7 @@ export default function UserManagementPage() {
                 ),
                 onClick: () => handleClickEditUserProfile(row.user_id),
                 ariaLabel: "edit-user-profile",
-                disabled: isEditingDisabled(row),
+                disabled: isEditDeleteDisabled(row),
               },
               {
                 icon: (
@@ -510,7 +511,7 @@ export default function UserManagementPage() {
                 onClick: () =>
                   handleDeleteUser(Number(row.org_id), Number(row.user_id)),
                 ariaLabel: "user-delete",
-                disabled: isRoleAndRemoveDisabled(row),
+                disabled: isEditDeleteDisabled(row),
               },
             ]}
           />
