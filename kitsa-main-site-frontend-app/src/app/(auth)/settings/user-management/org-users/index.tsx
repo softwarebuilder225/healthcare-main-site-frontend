@@ -21,7 +21,7 @@ import {
   AddUserForm,
   UpdateUserAPIForm,
   OrgUserData,
-  GetOrgUsersData
+  GetOrgUsersData,
 } from "@/types/org";
 import {
   getOrgUsers,
@@ -83,7 +83,7 @@ export default function UserManagementSection({
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -125,7 +125,7 @@ export default function UserManagementSection({
       return activeOrganization.role !== "superadmin"; // Admins can only edit/delete superadmins
     }
     return !["admin", "superadmin"].includes(activeOrganization.role);
-  }
+  };
 
   // Helper function to get available roles for a user
   const getAvailableRoles = (row: OrgUserData) => {
@@ -193,7 +193,11 @@ export default function UserManagementSection({
 
   const handleAddUser = async (formData: AddUserForm) => {
     try {
-      const response = await addOrgUser({ ...formData, org_id: activeOrganization?.id, user_id: activeOrganization?.user_id });
+      const response = await addOrgUser({
+        ...formData,
+        org_id: activeOrganization?.id,
+        user_id: activeOrganization?.user_id,
+      });
 
       if (response.status === "success") {
         await fetchUsers(false);
@@ -246,9 +250,7 @@ export default function UserManagementSection({
 
     setDeleteLoading(true);
     try {
-      const response = await deleteOrgUser(
-        userToDelete.targetUserId
-      );
+      const response = await deleteOrgUser(userToDelete.targetUserId);
 
       if (response.status === "success") {
         await fetchUsers(false);
@@ -293,15 +295,14 @@ export default function UserManagementSection({
     setTempRole(currentRole);
   };
 
-  const handleSaveRole = async (
-    targetUserId: string | number,
-  ) => {
+  const handleSaveRole = async (targetUserId: string | number) => {
+    if (!user?.id) return;
     try {
       const payload = {
         role: tempRole,
-        org_id: activeOrganization?.id,
+        org_id: parseInt(activeOrganization?.id),
         target_user_id: Number(targetUserId),
-        user_id: user?.id, // Include current user's ID if needed
+        user_id: parseInt(user.id), // Include current user's ID if needed
       };
       setIsEditingRole(true);
       await updateOrgUserRole(payload);
@@ -386,9 +387,7 @@ export default function UserManagementSection({
                 ))}
               </select>
               <button
-                onClick={() =>
-                  handleSaveRole(String(row.user_id))
-                }
+                onClick={() => handleSaveRole(String(row.user_id))}
                 className="text-green-600 hover:text-green-800 p-1 disabled:text-gray-400 disabled:cursor-not-allowed"
                 title="Save"
                 disabled={isEditingRole || disabled}
@@ -439,10 +438,11 @@ export default function UserManagementSection({
       sortable: true,
       renderCell: (row: OrgUserData) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.is_email_verified
-            ? "bg-green-100 text-green-800"
-            : "bg-red-100 text-red-800"
-            }`}
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+            row.is_email_verified
+              ? "bg-green-100 text-green-800"
+              : "bg-red-100 text-red-800"
+          }`}
         >
           {row.is_email_verified ? "Verified" : "Not Verified"}
         </span>
@@ -550,25 +550,26 @@ export default function UserManagementSection({
 
       const payload = isReset
         ? {
-          user_id: user.id,
-          active_org_id: activeOrganization.id,
-          page: pagination.page - 1, // Convert to 0-based indexing
-          limit: pagination.pageSize,
-        }
+            user_id: user.id,
+            active_org_id: activeOrganization.id,
+            page: pagination.page - 1, // Convert to 0-based indexing
+            limit: pagination.pageSize,
+          }
         : {
-          user_id: user.id,
-          active_org_id: activeOrganization.id,
-          role: getFilterValue("role"),
-          email: getFilterValue("email"),
-          name: getFilterValue("name"),
-          page: pagination.page - 1, // Convert to 0-based indexing
-          limit: pagination.pageSize,
-        };
+            user_id: user.id,
+            active_org_id: activeOrganization.id,
+            role: getFilterValue("role"),
+            email: getFilterValue("email"),
+            name: getFilterValue("name"),
+            page: pagination.page - 1, // Convert to 0-based indexing
+            limit: pagination.pageSize,
+          };
 
       // Remove undefined values to clean up the payload but ensure user_id is always included
       const cleanPayload = Object.fromEntries(
         Object.entries(payload).filter(
-          ([key, value]) => (key === 'user_id' || (value !== undefined && value !== ""))
+          ([key, value]) =>
+            key === "user_id" || (value !== undefined && value !== "")
         )
       );
 
@@ -592,7 +593,10 @@ export default function UserManagementSection({
 
       setPagination((p) => ({
         ...p,
-        total: responseData?.data?.pagination?.total_items || responseData?.data?.pagination?.total_count || 0,
+        total:
+          responseData?.data?.pagination?.total_items ||
+          responseData?.data?.pagination?.total_count ||
+          0,
       }));
     } catch (err: any) {
       console.error("Error fetching users:", err);
@@ -631,9 +635,9 @@ export default function UserManagementSection({
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value: f.type === "select" ? "" : "",
-          }
+              ...f,
+              value: f.type === "select" ? "" : "",
+            }
           : f
       )
     );
@@ -641,7 +645,10 @@ export default function UserManagementSection({
 
   // Define the buttons for the table
   let tableButtons: any[] = [];
-  if (activeOrganization && ["admin", "superadmin"].includes(activeOrganization.role)) {
+  if (
+    activeOrganization &&
+    ["admin", "superadmin"].includes(activeOrganization.role)
+  ) {
     tableButtons = [
       {
         icon: <PlusOutlined />,
@@ -649,7 +656,9 @@ export default function UserManagementSection({
         ariaLabel: "add-user",
         title: "Add User",
         variant: "primary" as const,
-        disabled: !["admin", "superadmin"].includes(activeOrganization?.role || ""),
+        disabled: !["admin", "superadmin"].includes(
+          activeOrganization?.role || ""
+        ),
       },
     ];
   }
