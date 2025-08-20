@@ -20,7 +20,7 @@ import { DeleteConfirmModal } from "./DeleteUserModal";
 import { FilterField } from "@/types";
 import {
   AdminAddUserForm,
-  UpdateUserForm,
+  AdminUpdateUserForm,
   OrgUserData,
 } from "@/types/org";
 import {
@@ -82,7 +82,7 @@ export default function UserManagementPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -96,8 +96,8 @@ export default function UserManagementPage() {
   // Modal state for delete confirmation
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<{
-    orgUniqueId: string;
-    targetUserId: string;
+    orgId: number;
+    targetUserId: number;
     userName: string;
   } | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
@@ -226,7 +226,7 @@ export default function UserManagementPage() {
   };
 
   const handleUpdateUser = async (
-    formData: UpdateUserForm,
+    formData: AdminUpdateUserForm,
     targetUserId?: number
   ) => {
     if (targetUserId) {
@@ -242,12 +242,12 @@ export default function UserManagementPage() {
     }
   };
 
-  const handleDeleteUser = (orgUniqueId: string, targetUserId: string) => {
-    const user = data.find((u) => u.user_id === parseInt(targetUserId));
+  const handleDeleteUser = (orgId: number, targetUserId: number) => {
+    const user = data.find((u) => u.user_id === targetUserId);
     const userName = user ? user.name : "this user";
 
     setUserToDelete({
-      orgUniqueId,
+      orgId,
       targetUserId,
       userName,
     });
@@ -260,12 +260,12 @@ export default function UserManagementPage() {
     setDeleteLoading(true);
     try {
       const response = await deleteOrgUser(
-        userToDelete.orgUniqueId,
+        userToDelete.orgId,
         userToDelete.targetUserId
       );
 
       if (response.status === "success") {
-        if (user?.id && user.id.toString() === userToDelete.targetUserId) {
+        if (user?.id && Number(user.id) === userToDelete.targetUserId) {
           await fetchUserOrgData(user.id.toString());
           location.reload(); // Reload to update user data in context
         } else {
@@ -314,16 +314,18 @@ export default function UserManagementPage() {
   };
 
   const handleSaveRole = async (
-    targetUserId: string | number,
+    targetUserId: number,
+    orgId: number,
     orgUqId: string
   ) => {
+    if (!user) return;
+
     try {
       const payload = {
         role: tempRole,
-        org_id: activeOrganization?.id,
-        org_uq_id: orgUqId,
+        org_id: orgId,
         target_user_id: Number(targetUserId),
-        user_id: user?.id, // Include current user's ID if needed
+        user_id: user.id, // Include current user's ID if needed
       };
       setIsEditingRole(true);
       await updateOrgUserRole(payload);
@@ -409,7 +411,11 @@ export default function UserManagementPage() {
               </select>
               <button
                 onClick={() =>
-                  handleSaveRole(String(row.user_id), String(row.org_uq_id))
+                  handleSaveRole(
+                    Number(row.user_id),
+                    Number(row.org_id),
+                    String(row.org_uq_id)
+                  )
                 }
                 className="text-green-600 hover:text-green-800 p-1 disabled:text-gray-400 disabled:cursor-not-allowed"
                 title="Save"
@@ -466,10 +472,11 @@ export default function UserManagementPage() {
       sortable: true,
       renderCell: (row: OrgUserData) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.is_email_verified
-            ? "bg-green-100 text-green-800"
-            : "bg-red-100 text-red-800"
-            }`}
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+            row.is_email_verified
+              ? "bg-green-100 text-green-800"
+              : "bg-red-100 text-red-800"
+          }`}
         >
           {row.is_email_verified ? "Verified" : "Not Verified"}
         </span>
@@ -501,7 +508,7 @@ export default function UserManagementPage() {
                   />
                 ),
                 onClick: () =>
-                  handleDeleteUser(String(row.org_uq_id), String(row.user_id)),
+                  handleDeleteUser(Number(row.org_id), Number(row.user_id)),
                 ariaLabel: "user-delete",
                 disabled: isRoleAndRemoveDisabled(row),
               },
@@ -592,15 +599,15 @@ export default function UserManagementPage() {
 
       const payload = isReset
         ? {
-          role: undefined,
-          email: undefined,
-          name: undefined,
-        }
+            role: undefined,
+            email: undefined,
+            name: undefined,
+          }
         : {
-          role: getFilterValue("role"),
-          email: getFilterValue("email"),
-          name: getFilterValue("name"),
-        };
+            role: getFilterValue("role"),
+            email: getFilterValue("email"),
+            name: getFilterValue("name"),
+          };
 
       const cleanPayload = Object.fromEntries(
         Object.entries(payload).filter(
@@ -661,9 +668,9 @@ export default function UserManagementPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value: f.type === "select" ? "" : "",
-          }
+              ...f,
+              value: f.type === "select" ? "" : "",
+            }
           : f
       )
     );

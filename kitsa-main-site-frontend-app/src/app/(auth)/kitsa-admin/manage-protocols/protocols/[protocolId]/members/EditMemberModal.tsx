@@ -15,8 +15,8 @@ import TextField from "@/components/ui/TextField";
 // Validation schema
 const protocolMemberSchema = Yup.object({
   role: Yup.string().required("Role selection is required"),
-  can_edit: Yup.bool().default(false),
-  can_manage_team: Yup.bool().default(false),
+  can_edit: Yup.boolean().default(false),
+  can_manage_team: Yup.boolean().default(false),
 });
 
 type ProtocolMemberFormValues = Yup.InferType<typeof protocolMemberSchema>;
