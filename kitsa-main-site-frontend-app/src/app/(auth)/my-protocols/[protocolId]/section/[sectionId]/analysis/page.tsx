@@ -161,8 +161,8 @@ export default function ProtocolFeasibilityAnalysisPage() {
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
 
   // Sidebar states
-  const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(false);
-  const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState(false);
+  const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(true);
+  const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [history, setHistory] = useState<ConversationHistoryItem[]>([]);
