@@ -37,6 +37,7 @@ import ChatLeftSideBar from "@/components/ui/protocols/chat/ChatLeftSidebar";
 import Loading from "@/components/ui/protocols/chat/Loading";
 import MessageItem from "@/components/ui/protocols/chat/MessageItem";
 import WritingAnimation from "@/components/ui/protocols/chat/WritingAnimation";
+import ChatRightSideBar from "@/components/ui/protocols/chat/ChatRightSidebar";
 
 export default function ProtocolFeasibilityAnalysisPage() {
   const { isAuthenticated, user } = useAuth();
@@ -174,7 +175,12 @@ export default function ProtocolFeasibilityAnalysisPage() {
   };
 
   const handleHistoryClick = (conversation: ConversationHistoryItem) => {
-    fetchConversation(conversation.conversation_id);
+    if (
+      !currentConversation ||
+      currentConversation.conversation_id !== conversation.conversation_id
+    ) {
+      fetchConversation(conversation.conversation_id);
+    }
     setMobileMenuOpen(true);
     setShowHistoryModal(false);
     setLeftSidebarCollapsed(true);
@@ -257,6 +263,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
             setShowHistoryModal={setShowHistoryModal}
             conversations={history}
             onSelectConversation={handleHistoryClick}
+            currentConversationId={currentConversation?.conversation_id}
           />
 
           {/* Main Content */}
@@ -363,58 +370,10 @@ export default function ProtocolFeasibilityAnalysisPage() {
           </div>
 
           {/* Right Sidebar - Approval Workspace */}
-          <div
-            className={`hidden lg:block bg-white border-l border-gray-200 transition-all duration-300 ease-in-out ${
-              rightSidebarCollapsed ? "w-16" : "w-96"
-            }`}
-          >
-            <div className="flex flex-col h-full">
-              {/* Sidebar Header */}
-              <div className="flex items-center justify-between p-4 border-b border-gray-200">
-                {!rightSidebarCollapsed && (
-                  <h3 className="text-blue-600 font-semibold text-lg">
-                    Approval Workspace
-                  </h3>
-                )}
-                <button
-                  onClick={() =>
-                    setRightSidebarCollapsed(!rightSidebarCollapsed)
-                  }
-                  className="p-1 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded"
-                >
-                  <NodeCollapseOutlined className="text-sm" />
-                </button>
-              </div>
-
-              {/* Collapsed State */}
-              {rightSidebarCollapsed ? (
-                <div className="flex flex-col items-center p-4 space-y-4">
-                  <div className="p-3 bg-blue-100 text-blue-600 rounded-lg">
-                    <FileTextOutlined className="text-lg" />
-                  </div>
-                  <div className="text-center">
-                    <div className="w-2 h-2 bg-green-500 rounded-full mx-auto mb-1"></div>
-                    <div className="text-xs text-gray-500">v2.1</div>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex-1 overflow-y-auto p-4">
-                  {/* Add New Version Button */}
-                  <div className="mb-4">
-                    <Button
-                      variant="secondary"
-                      title="Add New Version"
-                      className="w-full bg-transparent text-gray-500 border border-gray-200 rounded-2xl font-medium text-sm hover:bg-gray-50"
-                    />
-                  </div>
-
-                  <LatestApproveContent />
-
-                  <AuditTrails />
-                </div>
-              )}
-            </div>
-          </div>
+          <ChatRightSideBar
+            rightSidebarCollapsed={rightSidebarCollapsed}
+            setRightSidebarCollapsed={setRightSidebarCollapsed}
+          />
         </div>
       </MainCard>
       <NewChatModal
