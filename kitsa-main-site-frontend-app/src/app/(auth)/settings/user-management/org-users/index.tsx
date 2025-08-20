@@ -667,7 +667,7 @@ export default function UserManagementSection({
     <div className="flex-1 min-h-0">
       <div>
         <div className="mb-4 sm:mb-6 flex-shrink-0">
-          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
+          <h2 className="text-lg font-medium text-[#262626]">
             Organization Users
           </h2>
         </div>

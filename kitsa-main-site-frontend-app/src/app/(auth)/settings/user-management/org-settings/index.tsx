@@ -16,12 +16,12 @@ export default function OrganizationManagementSection({
 }: {
   activeOrganization: any;
   setPageNotification: React.Dispatch<
-    React.SetStateAction<
-      { type: "success" | "error" | "info"; text: string } | null
-    >
+    React.SetStateAction<{
+      type: "success" | "error" | "info";
+      text: string;
+    } | null>
   >;
 }) {
-
   // Modal state
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedOrganization, setSelectedOrganization] =
@@ -37,7 +37,11 @@ export default function OrganizationManagementSection({
 
   const handleSaveOrganization = async (formData: OrganizationFormData) => {
     try {
-      const response = await updateOrg({ ...formData, org_id: selectedOrganization?.id, user_id: activeOrganization?.user_id });
+      const response = await updateOrg({
+        ...formData,
+        org_id: selectedOrganization?.id,
+        user_id: activeOrganization?.user_id,
+      });
       setData([response.data]);
 
       setPageNotification({
@@ -88,12 +92,13 @@ export default function OrganizationManagementSection({
       sortable: true,
       renderCell: (row: OrganizationData) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${row.org_type === "kitsa"
-            ? "bg-orange-100 text-orange-800"
-            : row.org_type === "company"
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+            row.org_type === "kitsa"
+              ? "bg-orange-100 text-orange-800"
+              : row.org_type === "company"
               ? "bg-blue-100 text-blue-800"
               : "bg-green-100 text-green-800"
-            }`}
+          }`}
         >
           {row.org_type}
         </span>
@@ -201,10 +206,8 @@ export default function OrganizationManagementSection({
 
   // Single useEffect to handle both initial load and pagination changes
   useEffect(() => {
-
     // Check if this is initial load or if page/pageSize actually changed
-    const shouldFetch =
-      isInitialLoadRef.current;
+    const shouldFetch = isInitialLoadRef.current;
 
     if (shouldFetch) {
       if (activeOrganization?.user_id) {
@@ -225,7 +228,6 @@ export default function OrganizationManagementSection({
       const responseData = await getUserActiveOrg({ user_id: userId });
 
       setData([responseData?.active_org]);
-
     } catch (err: any) {
       console.error("Error fetching organizations:", err);
       setPageNotification({
@@ -241,7 +243,7 @@ export default function OrganizationManagementSection({
     <div className="flex-1 min-h-0">
       <div>
         <div className="mb-4 sm:mb-6 flex-shrink-0">
-          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
+          <h2 className="text-lg font-medium text-[#262626]">
             Organization Settings
           </h2>
         </div>
@@ -253,10 +255,10 @@ export default function OrganizationManagementSection({
             data={data}
             loading={loading}
             filters={[]}
-            onFilterChange={() => { }}
-            onApplyFilters={() => { }}
-            onResetFilters={() => { }}
-            onRemoveFilter={() => { }}
+            onFilterChange={() => {}}
+            onApplyFilters={() => {}}
+            onResetFilters={() => {}}
+            onRemoveFilter={() => {}}
             isBasicTable={true}
           />
         </div>

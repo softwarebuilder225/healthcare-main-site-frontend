@@ -35,20 +35,15 @@ export default function UserManagementPage() {
           onClose={() => setPageNotification(null)}
         />
       )}
-      <MainCard
-        className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
-        border={true}
-      >
-        <OrganizationManagementSection
-          activeOrganization={activeOrganization}
-          setPageNotification={setPageNotification}
-        />
-        <div className="my-6" />
-        <UserManagementSection
-          activeOrganization={activeOrganization}
-          setPageNotification={setPageNotification}
-        />
-      </MainCard>
+      <OrganizationManagementSection
+        activeOrganization={activeOrganization}
+        setPageNotification={setPageNotification}
+      />
+      <div className="my-6" />
+      <UserManagementSection
+        activeOrganization={activeOrganization}
+        setPageNotification={setPageNotification}
+      />
     </div>
   );
 }
