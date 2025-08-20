@@ -1,12 +1,19 @@
 import React, { ReactNode } from "react";
 
 import { Message } from "@/types/protocol-agent";
+import { UserAvatar } from "../../Avatar";
 
 interface MessageItemProps {
   message: Message;
+  isAuthenticated?: boolean;
+  user?: { name?: string; image?: string | null } | null;
 }
 
-export default function MessageItem({ message }: MessageItemProps) {
+export default function MessageItem({
+  message,
+  isAuthenticated = false,
+  user,
+}: MessageItemProps) {
   const formatTimestamp = (date: Date) => {
     const hours = date.getHours();
     const minutes = date.getMinutes().toString().padStart(2, "0");
@@ -56,7 +63,7 @@ export default function MessageItem({ message }: MessageItemProps) {
       </div>
       {message.role === "user" && (
         <div className="w-8 h-8 rounded rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-medium">
-          U
+          <UserAvatar isAuthenticated={isAuthenticated} user={user} />
         </div>
       )}
     </div>

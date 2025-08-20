@@ -32,6 +32,8 @@ import {
 import { convertSingleOptions } from "@/utils";
 import { ProtocolDetails, ProtocolSection } from "@/types/protocol-agent";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import { AutocompleteOption } from "@/types/pipelines";
+import StatusCell from "@/components/ui/table/cell/StatusCell";
 
 export default function ProtocolFeasibilityPage() {
   const router = useRouter();
@@ -89,6 +91,8 @@ export default function ProtocolFeasibilityPage() {
 
   const [protocolTitle, setProtocolTitle] = useState("");
 
+  const [statusOptions, setStatusOptions] = useState<AutocompleteOption[]>([]);
+
   const [loading, setLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [pagination, setPagination] = useState({
@@ -130,28 +134,19 @@ export default function ProtocolFeasibilityPage() {
     {
       label: "Status",
       accessor: "status",
-      renderCell: (row: any) => {
-        const sectionId = row.id;
-
-        if (sectionId === 1) {
-          return <Chip label="Approved" status="active" className="text-xs" />;
-        } else if (sectionId === 2) {
-          return <Chip label="Draft" status="prospect" className="text-xs" />;
-        } else if (sectionId === 3) {
-          return (
-            <Chip label="In Review" status="prospect" className="text-xs" />
-          );
-        } else if (sectionId === 4) {
-          return <Chip label="Approved" status="active" className="text-xs" />;
-        } else if (sectionId === 5) {
-          return <Chip label="Approved" status="active" className="text-xs" />;
-        } else if (sectionId === 6) {
-          return <Chip label="Approved" status="active" className="text-xs" />;
-        } else if (sectionId === 7) {
-          return <Chip label="Approved" status="active" className="text-xs" />;
-        }
-
-        return null;
+      renderCell: (row: ProtocolSection) => {
+        return (
+          <StatusCell
+            availableStatus={statusOptions}
+            row={row}
+            api={updateProtocolSection}
+            buildPayload={(row: ProtocolSection, status: string) => ({
+              protocol_id: row.protocol_id,
+              section_id: row.id,
+              status: status,
+            })}
+          />
+        );
       },
       sortable: true,
     },
@@ -279,10 +274,11 @@ export default function ProtocolFeasibilityPage() {
 
   const fetchFilterValues = async () => {
     try {
-      const responseData = await agenticPlatformGeneralFilterValues({
-        module: "sections_dashboard",
-        protocol_id: parseInt(protocolId),
-      });
+      const { tags = [], status = [] } =
+        await agenticPlatformGeneralFilterValues({
+          module: "sections_dashboard",
+          protocol_id: parseInt(protocolId),
+        });
 
       setFilters((prev) =>
         prev.map((f) => {
@@ -290,13 +286,14 @@ export default function ProtocolFeasibilityPage() {
             case "tags":
               return {
                 ...f,
-                options: convertSingleOptions(responseData?.tags || []),
+                options: convertSingleOptions(tags),
               };
             default:
               return f;
           }
         })
       );
+      setStatusOptions(status);
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch filter values");
     }
