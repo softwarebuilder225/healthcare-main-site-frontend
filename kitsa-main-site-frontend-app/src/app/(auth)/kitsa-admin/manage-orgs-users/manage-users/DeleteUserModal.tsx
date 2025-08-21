@@ -88,7 +88,7 @@ export const DeleteUserModal = ({
             </h3>
             <p className="text-sm text-gray-500 mb-4">
               You are about to remove{" "}
-              <span className="font-semibold">"{userName}"</span>. This action
+              <span className="font-semibold">"{userEmail}"</span>. This action
               cannot be undone and will remove the user permanently.
             </p>
 

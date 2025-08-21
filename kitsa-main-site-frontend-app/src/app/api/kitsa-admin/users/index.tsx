@@ -290,7 +290,11 @@ export const checkUserEmail = async (email: string) => {
     });
 
     if (response.status === 200) {
-      return response.data;
+      if (response.data.status === "success") {
+        return response.data.data;
+      } else {
+        throw new Error(response.data.message || "Failed to check user email");
+      }
     } else {
       throw new Error(response.data.exception || "Failed to check user email");
     }

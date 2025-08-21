@@ -131,7 +131,6 @@ export default function UserManagementPage() {
 
   const isEditDeleteDisabled = (row: OrgUserData) => {
     if (!activeOrganization?.id) return true;
-    if (user?.id && row.user_id === Number(user?.id)) return true; // Cannot edit self
     if (row.org_name === "No Organization") return true; // Cannot edit users without organization
 
     if (row.org_uq_id === "kitsa") {

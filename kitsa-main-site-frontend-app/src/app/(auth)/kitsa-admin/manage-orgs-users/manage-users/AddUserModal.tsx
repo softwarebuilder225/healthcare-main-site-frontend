@@ -14,6 +14,7 @@ import { AdminAddUserForm, OrganizationInfo } from "@/types/org";
 import { UserOrg } from "@/types/auth";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
 import { websiteGeneralFilterValues } from "@/app/api/common";
+import { checkUserEmail } from "@/app/api/kitsa-admin/users";
 
 // Email validation function
 const validateEmail = (email: string): boolean => {
@@ -85,6 +86,13 @@ export default function AddUserModal({
   const selectedOrg = watch("organization");
   const [roles, setRoles] = useState<{ label: string; value: string }[]>([]);
 
+  const [isEmailVerified, setIsEmailVerified] = useState(false);
+  const [isVerifyingEmail, setIsVerifyingEmail] = useState(false);
+  const [emailVerificationResult, setEmailVerificationResult] = useState<{
+    email_exists: boolean;
+    user_info?: { name: string; email: string };
+  } | null>(null);
+
   // Watch all form values for validation
   const formValues = watch();
 
@@ -110,6 +118,37 @@ export default function AddUserModal({
       setRoles([]);
     }
   }, [selectedOrg]);
+
+  const handleVerifyEmail = async () => {
+    const email = formValues.email?.trim();
+
+    setIsVerifyingEmail(true);
+
+    try {
+      // Call the checkUserEmail API
+      const response = await checkUserEmail(email);
+
+      console.log(response);
+
+      setEmailVerificationResult(response);
+
+      if (response.email_exists && response.user_info) {
+        // Email exists - prefill the name and keep field disabled
+        setValue("name", response.user_info.name);
+        setIsEmailVerified(true);
+      } else {
+        // Email doesn't exist - enable the name field
+        setIsEmailVerified(false);
+        setValue("name", ""); // Clear any existing name
+      }
+    } catch (error: any) {
+      setMessage(error?.message || "Failed to verify email. Please try again.");
+      setMessageType("error");
+      setEmailVerificationResult(null);
+    } finally {
+      setIsVerifyingEmail(false);
+    }
+  };
 
   const fetchOrgData = async () => {
     setFetchingOrgs(true);
@@ -295,23 +334,62 @@ export default function AddUserModal({
                     )}
                   </div>
 
-                  <TextField
-                    label="Email Address"
-                    type="email"
-                    fullWidth
-                    showCounter={true}
-                    maxLength={250}
-                    placeholder="Enter user's email address"
-                    required
-                    disabled={loading}
-                    error={!!errors.name}
-                    helperText={errors.email?.message}
-                    {...register("email")}
-                    onChange={(e) => {
-                      handleInputChange();
-                      register("email").onChange(e);
-                    }}
-                  />
+                  <div className="space-y-2">
+                    <label className="block text-sm font-normal text-[#595959]">
+                      Email Address <span className="text-red-500">*</span>
+                    </label>
+                    <div className="flex gap-2">
+                      <div className="flex-1">
+                        <TextField
+                          type="email"
+                          fullWidth
+                          showCounter={true}
+                          maxLength={250}
+                          placeholder="Enter user's email address"
+                          required
+                          disabled={loading}
+                          error={!!errors.email}
+                          helperText={errors.email?.message}
+                          {...register("email")}
+                          onChange={(e) => {
+                            handleInputChange();
+                            register("email").onChange(e);
+                          }}
+                        />
+                      </div>
+                      <Button
+                        title="Verify"
+                        variant="secondary"
+                        size="medium"
+                        onClick={handleVerifyEmail}
+                        disabled={
+                          loading ||
+                          isVerifyingEmail ||
+                          !formValues.email?.trim() ||
+                          !validateEmail(formValues.email.trim())
+                        }
+                        endIcon={
+                          isVerifyingEmail ? (
+                            <Spin size="small" color="white" />
+                          ) : undefined
+                        }
+                        className="h-[40px]"
+                      />
+                    </div>
+                    {emailVerificationResult && (
+                      <div
+                        className={`text-sm p-2 rounded ${
+                          emailVerificationResult.email_exists
+                            ? "bg-green-50 text-green-700 border border-green-200"
+                            : "bg-green-50 text-green-700 border border-green-200"
+                        }`}
+                      >
+                        {emailVerificationResult.email_exists
+                          ? `Email already exists.`
+                          : "Email does not exist."}
+                      </div>
+                    )}
+                  </div>
 
                   <TextField
                     label="Full Name"
@@ -322,7 +400,7 @@ export default function AddUserModal({
                     maxLength={50}
                     placeholder="Enter user's full name"
                     required
-                    disabled={loading}
+                    disabled={loading || isEmailVerified}
                     error={!!errors.name}
                     helperText={errors.name?.message}
                     {...register("name")}

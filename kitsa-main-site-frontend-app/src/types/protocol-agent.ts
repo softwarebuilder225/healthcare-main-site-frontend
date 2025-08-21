@@ -120,6 +120,16 @@ export interface ProtocolSection {
   updated_at: string;
 }
 
+export interface KnowledgeBase {
+  id: number;
+  document_name: string;
+  source: string;
+  notes?: string;
+  tags?: string[];
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Message {
   id: number;
   role: string;
