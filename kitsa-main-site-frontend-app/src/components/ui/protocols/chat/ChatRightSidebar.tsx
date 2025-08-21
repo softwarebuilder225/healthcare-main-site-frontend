@@ -3,8 +3,6 @@ import {
   MessageOutlined,
   ClockCircleOutlined,
   UserOutlined,
-  CheckCircleOutlined,
-  EyeOutlined,
 } from "@ant-design/icons";
 import Button from "../../Button";
 
@@ -54,81 +52,6 @@ export default function ChatRightSideBar({
     setReplyToComment(null);
   };
 
-  const WorkflowStatus = () => (
-    <div className="p-4 border-b border-gray-200 bg-gray-50">
-      <div className="flex items-center gap-1">
-        <div
-          className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 ${
-            sectionStatus === "not_started" ||
-            sectionStatus === "not_started" ||
-            sectionStatus === "ai_generated" ||
-            sectionStatus === "locked" ||
-            sectionStatus === "revision_requested"
-              ? "bg-blue-500 text-white"
-              : "bg-gray-100 text-gray-600"
-          }`}
-        >
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path d="M12 20h9" />
-            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-          </svg>
-          Author
-        </div>
-        <div className="w-4 h-0.5 bg-gray-300">
-          <div
-            className={`h-full transition-all duration-300 ${
-              sectionStatus === "not_started" ||
-              sectionStatus === "not_started" ||
-              sectionStatus === "ai_generated" ||
-              sectionStatus === "locked" ||
-              sectionStatus === "revision_requested"
-                ? "bg-blue-500 w-full"
-                : "bg-gray-300 w-0"
-            }`}
-          ></div>
-        </div>
-        <div
-          className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 ${
-            sectionStatus === "in_review"
-              ? "bg-blue-500 text-white"
-              : sectionStatus === "approved"
-              ? "bg-gray-100 text-gray-600"
-              : "bg-gray-100 text-gray-400"
-          }`}
-        >
-          <EyeOutlined className="text-xs" />
-          Review
-        </div>
-        <div className="w-4 h-0.5 bg-gray-300">
-          <div
-            className={`h-full transition-all duration-300 ${
-              sectionStatus === "approved"
-                ? "bg-green-500 w-full"
-                : "bg-gray-300 w-0"
-            }`}
-          ></div>
-        </div>
-        <div
-          className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5 ${
-            sectionStatus === "approved"
-              ? "bg-green-500 text-white"
-              : "bg-gray-100 text-gray-400"
-          }`}
-        >
-          <CheckCircleOutlined className="text-xs" />
-          Approve
-        </div>
-      </div>
-    </div>
-  );
-
   return (
     <div
       className={`hidden lg:block bg-white border-l border-gray-200 transition-all duration-300 ease-in-out ${
@@ -137,39 +60,68 @@ export default function ChatRightSideBar({
     >
       <div className="flex flex-col h-full">
         {/* Sidebar Header */}
-        <div className="flex items-center justify-end px-4 py-3 border-b border-gray-200">
-          <button
-            onClick={() => setRightSidebarCollapsed(!rightSidebarCollapsed)}
-            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200"
-            title={
-              rightSidebarCollapsed ? "Expand comments" : "Collapse comments"
-            }
-          >
-            {rightSidebarCollapsed ? (
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.5}
+        {rightSidebarCollapsed ? (
+          <div className="flex items-center justify-end px-4 py-2 border-b border-gray-200">
+            <button
+              onClick={() => setRightSidebarCollapsed(!rightSidebarCollapsed)}
+              className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+              title={
+                rightSidebarCollapsed ? "Expand comments" : "Collapse comments"
+              }
+            >
+              <MessageOutlined className="text-sm" />
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
+            <div className="flex gap-4">
+              <button
+                onClick={() => setActiveTab("comments")}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                  activeTab === "comments"
+                    ? "bg-blue-100 text-blue-700"
+                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+                }`}
               >
-                <path d="M13 4l-6 6 6 6" />
-              </svg>
-            ) : (
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.5}
+                <MessageOutlined className="text-sm" />
+                Comments
+              </button>
+              <button
+                onClick={() => setActiveTab("activity")}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                  activeTab === "activity"
+                    ? "bg-blue-100 text-blue-700"
+                    : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+                }`}
               >
-                <path d="M7 4l6 6-6 6" />
-              </svg>
-            )}
-          </button>
-        </div>
+                <ClockCircleOutlined className="text-sm" />
+                Activity
+              </button>
+            </div>
+            <div className="flex items-center justify-end">
+              <button
+                onClick={() => setRightSidebarCollapsed(!rightSidebarCollapsed)}
+                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+                title={
+                  rightSidebarCollapsed
+                    ? "Expand comments"
+                    : "Collapse comments"
+                }
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.5}
+                >
+                  <path d="M7 4l6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Collapsed State */}
         {rightSidebarCollapsed ? (
@@ -186,37 +138,6 @@ export default function ChatRightSideBar({
           </div>
         ) : (
           <div className="flex-1 overflow-y-auto">
-            {/* Workflow Status - NOW ACTUALLY RENDERED */}
-            <WorkflowStatus />
-
-            {/* Comments/Activity Tabs Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
-              <div className="flex gap-4">
-                <button
-                  onClick={() => setActiveTab("comments")}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                    activeTab === "comments"
-                      ? "bg-blue-100 text-blue-700"
-                      : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
-                  }`}
-                >
-                  <MessageOutlined className="text-sm" />
-                  Comments
-                </button>
-                <button
-                  onClick={() => setActiveTab("activity")}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
-                    activeTab === "activity"
-                      ? "bg-blue-100 text-blue-700"
-                      : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
-                  }`}
-                >
-                  <ClockCircleOutlined className="text-sm" />
-                  Activity
-                </button>
-              </div>
-            </div>
-
             {activeTab === "comments" ? (
               <>
                 {/* Comments Section */}
