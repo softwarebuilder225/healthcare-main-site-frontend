@@ -23,7 +23,7 @@ const TabStudyDetails: React.FC<TabStudyDetailsProps> = ({ data }) => {
     <div className="mt-3 px-4 space-y-6">
       {/* Official Title Section */}
       <div className="space-y-2">
-        <h5 className="text-md font-medium text-gray-900">Official Title</h5>
+        <h5 className="text-sm font-medium text-gray-900">Official Title</h5>
         <hr className="border-[#F0F0F0] my-2" />
         <h6 className="text-sm text-gray-800">
           {data?.official_title || "No information provided"}
@@ -32,7 +32,7 @@ const TabStudyDetails: React.FC<TabStudyDetailsProps> = ({ data }) => {
 
       {/* Brief Summary Section */}
       <div className="space-y-2">
-        <h5 className="text-md font-medium text-gray-900">Brief Summary</h5>
+        <h5 className="text-sm font-medium text-gray-900">Brief Summary</h5>
         <hr className="border-[#F0F0F0] my-2" />
         <h6 className="text-sm text-gray-800">
           {data?.brief_summaries || "No information provided"}
@@ -41,7 +41,7 @@ const TabStudyDetails: React.FC<TabStudyDetailsProps> = ({ data }) => {
 
       {/* Interventions / Treatment Section */}
       <div className="space-y-2">
-        <h5 className="text-md font-medium text-gray-900">
+        <h5 className="text-sm font-medium text-gray-900">
           Interventions / Treatment
         </h5>
         <hr className="border-[#F0F0F0] my-2" />
@@ -79,7 +79,7 @@ const TabStudyDetails: React.FC<TabStudyDetailsProps> = ({ data }) => {
             ))}
           </div>
         ) : (
-          <p className="text-gray-600">No provided information</p>
+          <p className="text-gray-600 text-sm">No provided information</p>
         )}
       </div>
     </div>

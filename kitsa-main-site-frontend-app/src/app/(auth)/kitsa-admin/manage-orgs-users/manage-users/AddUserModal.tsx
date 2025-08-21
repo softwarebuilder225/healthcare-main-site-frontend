@@ -7,6 +7,7 @@ import * as Yup from "yup";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
+import Select from "@/components/ui/Select";
 import Spin from "@/components/ui/Spin";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { AdminAddUserForm, OrganizationInfo } from "@/types/org";
@@ -64,6 +65,7 @@ export default function AddUserModal({
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
     clearErrors,
     watch,
@@ -222,7 +224,9 @@ export default function AddUserModal({
       <div className="bg-white rounded-lg max-w-md w-full overflow-hidden">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Add User to Organization</h2>
+          <h2 className="text-lg font-semibold text-[#262626]">
+            Add User to Organization
+          </h2>
           <button
             onClick={handleClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -258,35 +262,57 @@ export default function AddUserModal({
                     <label className="block text-sm font-normal text-[#595959]">
                       Organization <span className="text-red-500">*</span>
                     </label>
-                    <select
-                      className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${
-                        errors.organization
-                          ? "border-red-500"
-                          : "border-[#d1d5db]"
-                      }`}
-                      disabled={loading}
-                      {...register("organization")}
-                      onChange={(e) => {
+                    <Select
+                      options={orgs.map((org) => ({
+                        label: org.name,
+                        value: org.id,
+                      }))}
+                      value={
+                        orgs.find((org) => org.id === selectedOrg)
+                          ? {
+                              label: orgs.find((org) => org.id === selectedOrg)!
+                                .name,
+                              value: orgs.find((org) => org.id === selectedOrg)!
+                                .id,
+                            }
+                          : null
+                      }
+                      onChange={(selected: any) => {
                         handleInputChange();
-                        register("organization").onChange(e);
+                        if (selected && selected.value) {
+                          setValue("organization", selected.value);
+                        }
                       }}
-                      style={{ boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)" }}
-                    >
-                      <option value={0} disabled>
-                        Select an organization
-                      </option>
-                      {orgs.map((org) => (
-                        <option key={org.id} value={org.id}>
-                          {org.name}
-                        </option>
-                      ))}
-                    </select>
+                      placeholder="Select an organization"
+                      isDisabled={loading}
+                      isClearable={false}
+                      className={errors.organization ? "border-red-500" : ""}
+                    />
                     {errors.organization && (
                       <p className="mt-1 text-sm text-red-600">
                         {errors.organization.message}
                       </p>
                     )}
                   </div>
+
+                  <TextField
+                    label="Email Address"
+                    type="email"
+                    fullWidth
+                    showCounter={true}
+                    maxLength={250}
+                    placeholder="Enter user's email address"
+                    required
+                    disabled={loading}
+                    error={!!errors.name}
+                    helperText={errors.email?.message}
+                    {...register("email")}
+                    onChange={(e) => {
+                      handleInputChange();
+                      register("email").onChange(e);
+                    }}
+                  />
+
                   <TextField
                     label="Full Name"
                     type="text"
@@ -306,49 +332,38 @@ export default function AddUserModal({
                     }}
                   />
 
-                  <TextField
-                    label="Email Address"
-                    type="email"
-                    fullWidth
-                    showCounter={true}
-                    maxLength={250}
-                    placeholder="Enter user's email address"
-                    required
-                    disabled={loading}
-                    error={!!errors.email}
-                    helperText={errors.email?.message}
-                    {...register("email")}
-                    onChange={(e) => {
-                      handleInputChange();
-                      register("email").onChange(e);
-                    }}
-                  />
-
                   <div className="space-y-2">
                     <label className="block text-sm font-normal text-[#595959]">
                       Role <span className="text-red-500">*</span>
                     </label>
-                    <select
-                      className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${
-                        errors.role ? "border-red-500" : "border-[#d1d5db]"
-                      }`}
-                      disabled={loading}
-                      {...register("role")}
-                      onChange={(e) => {
+                    <Select
+                      options={roles.map((role) => ({
+                        label: role.label,
+                        value: role.value,
+                      }))}
+                      value={
+                        roles.find((role) => role.value === formValues.role)
+                          ? {
+                              label: roles.find(
+                                (role) => role.value === formValues.role
+                              )!.label,
+                              value: roles.find(
+                                (role) => role.value === formValues.role
+                              )!.value,
+                            }
+                          : null
+                      }
+                      onChange={(selected: any) => {
                         handleInputChange();
-                        register("role").onChange(e);
+                        if (selected && selected.value) {
+                          setValue("role", selected.value);
+                        }
                       }}
-                      style={{ boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)" }}
-                    >
-                      <option value="" disabled>
-                        Select a role
-                      </option>
-                      {roles.map((role) => (
-                        <option key={role.value} value={role.value}>
-                          {role.label}
-                        </option>
-                      ))}
-                    </select>
+                      placeholder="Select a role"
+                      isDisabled={loading}
+                      isClearable={false}
+                      className={errors.role ? "border-red-500" : ""}
+                    />
                     {errors.role && (
                       <p className="mt-1 text-sm text-red-600">
                         {errors.role.message}

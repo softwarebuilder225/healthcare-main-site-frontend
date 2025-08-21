@@ -16,7 +16,8 @@ import { InlineMessage } from "@/components/ui/InlineMessage";
 import { useAuth } from "@/components/contexts/AuthContext";
 import AddUserModal from "./AddUserModal";
 import EditUserModal from "./EditUserModal";
-import { DeleteConfirmModal } from "./DeleteUserModal";
+import { DeleteOrgUserModal } from "./DeleteOrgUserModal";
+import { DeleteUserModal } from "./DeleteUserModal";
 import { FilterField } from "@/types";
 import {
   AdminAddUserForm,
@@ -29,8 +30,11 @@ import {
   deleteOrgUser,
   updateOrgUserRole,
   updateOrgUserProfile,
+  deleteUser,
+  checkUserEmail,
 } from "@/app/api/kitsa-admin/users";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
+import { showSuccessToast } from "@/components/ui/Toast";
 
 export default function UserManagementPage() {
   const { user, fetchUserOrgData } = useAuth();
@@ -94,13 +98,23 @@ export default function UserManagementPage() {
   const [selectedUser, setSelectedUser] = useState<OrgUserData | null>(null);
 
   // Modal state for delete confirmation
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [userToDelete, setUserToDelete] = useState<{
+  const [isRemoveOrgUserModalOpen, setIsRemoveOrgUserModalOpen] =
+    useState(false);
+  const [userToDeleteFromOrg, setUserToDeleteFromOrg] = useState<{
     orgId: number;
     targetUserId: number;
     userName: string;
+    userEmail: string;
   } | null>(null);
-  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteOrgUserLoading, setDeleteOrgUserLoading] = useState(false);
+
+  const [isRemoveUserModalOpen, setIsRemoveUserModalOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState<{
+    targetUserId: number;
+    userName: string;
+    userEmail: string;
+  } | null>(null);
+  const [deleteUserLoading, setDeleteUserLoading] = useState(false);
 
   // State for managing role editing
   const [editingRole, setEditingRole] = useState<{
@@ -113,10 +127,12 @@ export default function UserManagementPage() {
 
   const [data, setData] = useState<OrgUserData[]>([]);
 
-  // Helper function to determine if editing should be disabled for a user
+  const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
+
   const isEditDeleteDisabled = (row: OrgUserData) => {
     if (!activeOrganization?.id) return true;
     if (user?.id && row.user_id === Number(user?.id)) return true; // Cannot edit self
+    if (row.org_name === "No Organization") return true; // Cannot edit users without organization
 
     if (row.org_uq_id === "kitsa") {
       if (row.role === "superadmin") return true;
@@ -144,6 +160,7 @@ export default function UserManagementPage() {
   // Helper function to get available roles for a user
   const getAvailableRoles = (row: OrgUserData) => {
     if (!activeOrganization?.id) return [];
+    if (row.org_name === "No Organization") return []; // No roles available for users without organization
 
     if (row.org_uq_id === "kitsa") {
       if (["admin", "superadmin"].includes(activeOrganization.role)) {
@@ -243,30 +260,32 @@ export default function UserManagementPage() {
     }
   };
 
-  const handleDeleteUser = (orgId: number, targetUserId: number) => {
+  const handleRemoveUserOrg = (orgId: number, targetUserId: number) => {
     const user = data.find((u) => u.user_id === targetUserId);
     const userName = user ? user.name : "this user";
+    const userEmail = user ? user.email : "";
 
-    setUserToDelete({
+    setUserToDeleteFromOrg({
       orgId,
       targetUserId,
       userName,
+      userEmail,
     });
-    setIsDeleteModalOpen(true);
+    setIsRemoveOrgUserModalOpen(true);
   };
 
-  const handleConfirmDelete = async () => {
-    if (!userToDelete) return;
+  const handleConfirmDeleteOrgUser = async () => {
+    if (!userToDeleteFromOrg) return;
 
-    setDeleteLoading(true);
+    setDeleteOrgUserLoading(true);
     try {
       const response = await deleteOrgUser(
-        userToDelete.orgId,
-        userToDelete.targetUserId
+        userToDeleteFromOrg.orgId,
+        userToDeleteFromOrg.targetUserId
       );
 
       if (response.status === "success") {
-        if (user?.id && Number(user.id) === userToDelete.targetUserId) {
+        if (user?.id && Number(user.id) === userToDeleteFromOrg.targetUserId) {
           await fetchUserOrgData(user.id.toString());
           location.reload(); // Reload to update user data in context
         } else {
@@ -274,8 +293,8 @@ export default function UserManagementPage() {
           await fetchUsers(false);
 
           // Close modal and clear state
-          setIsDeleteModalOpen(false);
-          setUserToDelete(null);
+          setIsRemoveOrgUserModalOpen(false);
+          setUserToDeleteFromOrg(null);
 
           // Show success message on the main page
           setPageMessage({
@@ -294,15 +313,62 @@ export default function UserManagementPage() {
       // Re-throw the error so the modal can catch it and display the error message
       throw new Error(err.message || "Failed to delete user");
     } finally {
-      setDeleteLoading(false);
+      setDeleteOrgUserLoading(false);
     }
   };
 
-  const handleCloseDeleteModal = () => {
-    if (!deleteLoading) {
-      setIsDeleteModalOpen(false);
-      setUserToDelete(null);
+  const handleCloseDeleteOrgUserModal = () => {
+    setIsRemoveOrgUserModalOpen(false);
+    setUserToDeleteFromOrg(null);
+  };
+
+  const handleRemoveUser = (targetUserId: number) => {
+    const selectedUserIds = Object.keys(selectedRows).filter(
+      (key) => selectedRows[Number(key)]
+    );
+
+    if (selectedUserIds.length === 0) return;
+
+    const user = data[Number(selectedUserIds[0])];
+
+    const userName = user ? user.name : "this user";
+    const userEmail = user ? user.email : "";
+
+    setUserToDelete({
+      targetUserId: user.user_id,
+      userName,
+      userEmail,
+    });
+    setIsRemoveUserModalOpen(true);
+  };
+
+  const handleConfirmDeleteUser = async () => {
+    if (!userToDelete) return;
+
+    setDeleteUserLoading(true);
+    try {
+      const response = await deleteUser(userToDelete.targetUserId);
+      if (response?.status === "success") {
+        setData((prevData) =>
+          prevData.filter((user) => user.user_id !== userToDelete.targetUserId)
+        );
+        showSuccessToast(
+          response?.message ||
+            "User has been completely removed from the system"
+        );
+        handleCloseDeleteUserModal();
+        setSelectedRows({});
+      }
+    } catch (err: any) {
+      throw new Error(err.message || "Failed to delete user");
+    } finally {
+      setDeleteUserLoading(false);
     }
+  };
+
+  const handleCloseDeleteUserModal = () => {
+    setIsRemoveUserModalOpen(false);
+    setUserToDelete(null);
   };
 
   const handleEditRole = (
@@ -370,7 +436,7 @@ export default function UserManagementPage() {
     {
       label: "Email",
       accessor: "email",
-      sortable: false,
+      sortable: true,
       renderCell: (row: OrgUserData) =>
         row.email ? (
           <a
@@ -488,34 +554,37 @@ export default function UserManagementPage() {
       accessor: "action",
       renderCell: (row: OrgUserData) => {
         const disabled = isEditDeleteDisabled(row);
+        const showDeleteButton = row.org_name !== "No Organization";
 
-        return (
-          <ActionCell
-            buttons={[
-              {
-                icon: (
-                  <EditOutlined
-                    className={disabled ? "text-gray-400" : "text-blue-500"}
-                  />
-                ),
-                onClick: () => handleClickEditUserProfile(row.user_id),
-                ariaLabel: "edit-user-profile",
-                disabled: isEditDeleteDisabled(row),
-              },
-              {
-                icon: (
-                  <DeleteOutlined
-                    className={disabled ? "text-gray-400" : "text-red-500"}
-                  />
-                ),
-                onClick: () =>
-                  handleDeleteUser(Number(row.org_id), Number(row.user_id)),
-                ariaLabel: "user-delete",
-                disabled: isEditDeleteDisabled(row),
-              },
-            ]}
-          />
-        );
+        const buttons = [
+          {
+            icon: (
+              <EditOutlined
+                className={disabled ? "text-gray-400" : "text-blue-500"}
+              />
+            ),
+            onClick: () => handleClickEditUserProfile(row.user_id),
+            ariaLabel: "edit-user-profile",
+            disabled: isEditDeleteDisabled(row),
+          },
+        ];
+
+        // Only add delete button if organization name is not "No Organization"
+        if (showDeleteButton) {
+          buttons.push({
+            icon: (
+              <DeleteOutlined
+                className={disabled ? "text-gray-400" : "text-red-500"}
+              />
+            ),
+            onClick: () =>
+              handleRemoveUserOrg(Number(row.org_id), Number(row.user_id)),
+            ariaLabel: "remove-user-from-org",
+            disabled: isEditDeleteDisabled(row),
+          });
+        }
+
+        return <ActionCell buttons={buttons} />;
       },
     },
   ];
@@ -677,17 +746,56 @@ export default function UserManagementPage() {
     );
   };
 
-  // Define the buttons for the table
-  const tableButtons = [
+  const handleRowSelectionChange = (
+    newSelectedRows: Record<number, boolean>
+  ) => {
+    setSelectedRows(newSelectedRows);
+  };
+
+  const isDeleteButtonEnabled = () => {
+    const selectedUserIds = Object.keys(selectedRows).filter(
+      (key) => selectedRows[Number(key)]
+    );
+
+    if (selectedUserIds.length === 0) return false; // No selection
+
+    // Check if any selected user belongs to an organization (not "No Organization")
+    const hasUserWithOrg = selectedUserIds.some((userId) => {
+      const user = data[Number(userId)];
+      return user && user.org_name !== "No Organization";
+    });
+
+    // Only enable if ALL selected users have "No Organization"
+    return !hasUserWithOrg;
+  };
+
+  const menuItems = [
     {
-      icon: <PlusOutlined />,
+      id: "add-user",
+      label: "Add User",
+      buttonType: "primary" as const,
+      customIcon: <PlusOutlined />,
       onClick: handleClickAddUser,
-      ariaLabel: "add-user",
-      title: "Add User",
-      variant: "primary" as const,
       disabled:
         !["admin", "superadmin"].includes(activeOrganization.role) ||
         !activeOrganization?.id,
+    },
+    {
+      id: "delete-user",
+      label: "Delete User",
+      buttonType: "primary" as const,
+      onClick: handleRemoveUser,
+      disabled: !isDeleteButtonEnabled(),
+    },
+  ];
+
+  // Define the buttons for the table
+  const tableButtons = [
+    {
+      type: "ActionButton",
+      title: "Actions",
+      menuItems: menuItems,
+      defaultSelected: "add-user",
     },
   ];
 
@@ -725,6 +833,10 @@ export default function UserManagementPage() {
           onResetFilters={handleResetFilters}
           onRemoveFilter={handleRemoveFilter}
           searchPlaceholder="Search users..."
+          selectableRows={true}
+          isMultipleSelectable={false}
+          selectedRows={selectedRows}
+          onRowSelectionChange={handleRowSelectionChange}
         />
       </div>
 
@@ -744,13 +856,24 @@ export default function UserManagementPage() {
         onSave={handleUpdateUser}
       />
 
-      {/* Delete Confirmation Modal */}
-      <DeleteConfirmModal
-        isOpen={isDeleteModalOpen}
-        onClose={handleCloseDeleteModal}
-        onConfirm={handleConfirmDelete}
+      {/* Delete Organization User Modal */}
+      <DeleteOrgUserModal
+        isOpen={isRemoveOrgUserModalOpen}
+        onClose={handleCloseDeleteOrgUserModal}
+        onConfirm={handleConfirmDeleteOrgUser}
+        userName={userToDeleteFromOrg?.userName || ""}
+        userEmail={userToDeleteFromOrg?.userEmail || ""}
+        loading={deleteOrgUserLoading}
+      />
+
+      {/* Delete User Modal */}
+      <DeleteUserModal
+        isOpen={isRemoveUserModalOpen}
+        onClose={handleCloseDeleteUserModal}
+        onConfirm={handleConfirmDeleteUser}
         userName={userToDelete?.userName || ""}
-        loading={deleteLoading}
+        userEmail={userToDelete?.userEmail || ""}
+        loading={deleteUserLoading}
       />
     </div>
   );

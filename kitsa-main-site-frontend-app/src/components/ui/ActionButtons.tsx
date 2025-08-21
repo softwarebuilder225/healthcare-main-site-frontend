@@ -4,12 +4,13 @@ import { twMerge } from "tailwind-merge";
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 
-interface MenuItem {
+export interface MenuItem {
   id: string;
   label: string;
   buttonType?: "primary" | "secondary" | "tertiary" | "quaternary";
   onClick: () => void;
   disabled?: boolean;
+  customIcon?: React.ReactNode;
 }
 
 interface ActionButtonsProps {
@@ -17,7 +18,6 @@ interface ActionButtonsProps {
   defaultSelected?: string;
   isLoading?: boolean;
   loadingButtonId?: string | null;
-  customIcon?: React.ReactNode;
 }
 
 const ActionButtons: React.FC<ActionButtonsProps> = ({
@@ -25,7 +25,6 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
   defaultSelected,
   isLoading = false,
   loadingButtonId = null,
-  customIcon = null,
 }) => {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [selectedButton, setSelectedButton] = useState<MenuItem | null>(null);
@@ -97,10 +96,9 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
               endIcon={
                 isLoading && loadingButtonId === selectedButton.id ? (
                   <Spin size="small" color="#ffffff" />
-                ) : (
-                  customIcon
-                )
+                ) : null
               }
+              startIcon={selectedButton.customIcon}
               norightborder={true}
             />
           </div>

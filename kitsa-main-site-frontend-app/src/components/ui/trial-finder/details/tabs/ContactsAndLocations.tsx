@@ -39,7 +39,7 @@ const Contacts: React.FC<ContactsProps> = ({ centralContacts }) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
       <div className="md:col-span-5">
-        <h2 className="text-md font-medium text-gray-900 mb-4">
+        <h2 className="text-sm font-medium text-gray-900 mb-4">
           Study Contact
         </h2>
         <div className="border-b border-[#F0F0F0] mb-6"></div>
@@ -60,7 +60,7 @@ const Contacts: React.FC<ContactsProps> = ({ centralContacts }) => {
       </div>
 
       <div className="md:col-span-5 md:ml-10">
-        <h2 className="text-md font-medium text-gray-900 mb-4">
+        <h2 className="text-sm font-medium text-gray-900 mb-4">
           Study Contact Backup
         </h2>
         <div className="border-b border-[#F0F0F0] mb-6"></div>

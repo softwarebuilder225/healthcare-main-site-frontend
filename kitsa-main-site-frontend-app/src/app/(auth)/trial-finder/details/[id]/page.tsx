@@ -20,6 +20,7 @@ import TabStudyDesign from "@/components/ui/trial-finder/details/tabs/StudyDesig
 
 // assets
 import { PlusOutlined } from "@ant-design/icons";
+import Spin from "@/components/ui/Spin";
 
 interface TrialData {
   brief_title?: string;
@@ -87,8 +88,8 @@ const TrialDetail = () => {
 
   if (!loaded) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+      <div className="flex justify-center items-center min-h-screen">
+        <Spin size="large" />
       </div>
     );
   }
@@ -133,7 +134,7 @@ const TrialDetail = () => {
                       ))}
                     </span>
                   ) : (
-                    <span className="text-lg font-medium text-gray-900">
+                    <span className="text-dm font-medium text-[#262626]">
                       {data.conditions
                         ? data.conditions
                         : "No available conditions."}
@@ -153,7 +154,7 @@ const TrialDetail = () => {
 
           <MainCard className="pt-4">
             <div className="border-b border-gray-200">
-              <nav className="flex space-x-8 overflow-x-auto">
+              <nav className="flex verflow-x-auto">
                 {[
                   { label: "Study Details", index: 0 },
                   { label: "Eligibility", index: 1 },
@@ -163,7 +164,7 @@ const TrialDetail = () => {
                   <button
                     key={tab.index}
                     onClick={(e) => handleTabChange(e, tab.index)}
-                    className={`py-3 px-4 text-md font-medium border-b-2 transition-colors duration-200 ${
+                    className={`py-3 px-4 text-sm font-medium border-b-2 transition-colors duration-200 ${
                       value === tab.index
                         ? "border-blue-500 text-blue-600"
                         : "border-transparent text-[#212121] hover:text-gray-700 hover:border-gray-300"

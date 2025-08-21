@@ -100,6 +100,7 @@ export default function UserManagementSection({
     orgUniqueId: string;
     targetUserId: string;
     userName: string;
+    userEmail: string;
   } | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
@@ -236,11 +237,13 @@ export default function UserManagementSection({
   const handleDeleteUser = (orgUniqueId: string, targetUserId: string) => {
     const user = data.find((u) => u.user_id === parseInt(targetUserId));
     const userName = user ? user.name : "this user";
+    const userEmail = user ? user.email : "";
 
     setUserToDelete({
       orgUniqueId,
       targetUserId,
       userName,
+      userEmail,
     });
     setIsDeleteModalOpen(true);
   };
@@ -714,6 +717,7 @@ export default function UserManagementSection({
         onClose={handleCloseDeleteModal}
         onConfirm={handleConfirmDelete}
         userName={userToDelete?.userName || ""}
+        userEmail={userToDelete?.userEmail || ""}
         loading={deleteLoading}
       />
     </div>

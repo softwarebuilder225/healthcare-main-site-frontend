@@ -38,6 +38,7 @@ import {
   smartmatchTrialDashboard,
 } from "@/app/api/smartmatch";
 import { weightOptions } from "@/constants/prescreening";
+import Spin from "@/components/ui/Spin";
 
 const SmartMatchDetailPage = () => {
   const router = useRouter();
@@ -3739,8 +3740,8 @@ const SmartMatchDetailPage = () => {
 
   if (!loaded) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+      <div className="flex justify-center items-center min-h-screen">
+        <Spin size="large" />
       </div>
     );
   }

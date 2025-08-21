@@ -70,6 +70,7 @@ type TableProps<T> = {
   renderExpandedRow?: (row: T) => React.ReactNode;
   onRowExpand?: (row: T, expanded: boolean) => void;
   selectableRows?: boolean;
+  isMultipleSelectable?: boolean;
   selectedRows?: Record<number, boolean>;
   onRowSelectionChange?: (selectedRows: Record<number, boolean>) => void;
   searchPlaceholder?: string;
@@ -472,6 +473,7 @@ export default function Table<T extends object>({
   renderExpandedRow,
   onRowExpand,
   selectableRows,
+  isMultipleSelectable = true,
   selectedRows: externalSelectedRows,
   onRowSelectionChange,
   searchPlaceholder,
@@ -696,28 +698,57 @@ export default function Table<T extends object>({
 
   // Row selection handlers
   const handleRowSelect = (idx: number, selected: boolean) => {
-    const newSelectedRows = { ...selectedRows, [idx]: selected };
+    let newSelectedRows: Record<number, boolean>;
+
+    if (isMultipleSelectable) {
+      // Multiple selection: allow multiple rows to be selected
+      newSelectedRows = { ...selectedRows, [idx]: selected };
+    } else {
+      // Single selection: only one row can be selected at a time
+      if (selected) {
+        // Clear all other selections and select only this row
+        newSelectedRows = { [idx]: true };
+      } else {
+        // Keep current selection (radio buttons shouldn't be unchecked)
+        newSelectedRows = { ...selectedRows };
+      }
+    }
+
     setSelectedRows(newSelectedRows);
   };
 
   const handleSelectAll = (selected: boolean) => {
-    const newSelectedRows: Record<number, boolean> = {};
-    if (selected) {
-      searchedAndSortedData.forEach((_, idx) => {
-        newSelectedRows[idx] = true;
-      });
+    let newSelectedRows: Record<number, boolean> = {};
+
+    if (isMultipleSelectable) {
+      // Multiple selection: select/deselect all rows
+      if (selected) {
+        searchedAndSortedData.forEach((_, idx) => {
+          newSelectedRows[idx] = true;
+        });
+      }
+    } else {
+      // Single selection: select first row only
+      if (selected && searchedAndSortedData.length > 0) {
+        newSelectedRows[0] = true;
+      }
     }
+
     setSelectedRows(newSelectedRows);
   };
 
   const isAllSelected =
     searchedAndSortedData &&
     searchedAndSortedData.length > 0 &&
-    searchedAndSortedData.every((_, idx) => selectedRows[idx]);
+    (isMultipleSelectable
+      ? searchedAndSortedData.every((_, idx) => selectedRows[idx])
+      : Object.keys(selectedRows).length === 1);
   const isIndeterminate =
     !isAllSelected &&
     searchedAndSortedData &&
-    searchedAndSortedData.some((_, idx) => selectedRows[idx]);
+    (isMultipleSelectable
+      ? searchedAndSortedData.some((_, idx) => selectedRows[idx])
+      : Object.keys(selectedRows).length > 0);
 
   // Set indeterminate state on select all checkbox
   useEffect(() => {
@@ -866,11 +897,15 @@ export default function Table<T extends object>({
               <tr className="bg-[#f5f5f5]">
                 {selectableRows && (
                   <th className="w-8 px-4 py-2">
-                    <Checkbox
-                      ref={selectAllCheckboxRef}
-                      checked={isAllSelected}
-                      onChange={(e) => handleSelectAll(e.target.checked)}
-                    />
+                    {isMultipleSelectable ? (
+                      <Checkbox
+                        ref={selectAllCheckboxRef}
+                        checked={isAllSelected}
+                        onChange={(e) => handleSelectAll(e.target.checked)}
+                      />
+                    ) : (
+                      <></>
+                    )}
                   </th>
                 )}
                 {expandableRows && <th className="w-8"></th>}
@@ -975,13 +1010,26 @@ export default function Table<T extends object>({
                     >
                       {selectableRows && (
                         <td className="px-4 py-2">
-                          <Checkbox
-                            checked={!!selectedRows[idx]}
-                            onChange={(e) => {
-                              e.stopPropagation(); // Prevent row expansion when clicking checkbox
-                              handleRowSelect(idx, e.target.checked);
-                            }}
-                          />
+                          {isMultipleSelectable ? (
+                            <Checkbox
+                              checked={!!selectedRows[idx]}
+                              onChange={(e) => {
+                                e.stopPropagation(); // Prevent row expansion when clicking checkbox
+                                handleRowSelect(idx, e.target.checked);
+                              }}
+                            />
+                          ) : (
+                            <input
+                              type="radio"
+                              name="row-selection"
+                              checked={!!selectedRows[idx]}
+                              onChange={(e) => {
+                                e.stopPropagation();
+                                handleRowSelect(idx, e.target.checked);
+                              }}
+                              className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500 focus:ring-2"
+                            />
+                          )}
                         </td>
                       )}
                       {expandableRows && (
