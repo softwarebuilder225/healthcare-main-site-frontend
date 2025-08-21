@@ -6,7 +6,9 @@ import {
   MenuOutlined,
   FileTextOutlined,
   LoadingOutlined,
-  NodeCollapseOutlined,
+  WarningOutlined,
+  CheckCircleOutlined,
+  DeleteOutlined,
 } from "@ant-design/icons";
 
 import {
@@ -20,24 +22,130 @@ import {
 } from "@/app/api/my-protocols";
 
 import MainCard from "@/components/ui/MainCard";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
+
 import Button from "@/components/ui/Button";
 import {
   Conversation,
   Message,
   ConversationHistoryItem,
+  Comment,
+  ProtocolSection,
+  Protocol,
 } from "@/types/protocol-agent";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
-import LatestApproveContent from "@/components/ui/protocols/chat/LatestApprovalContent";
-import AuditTrails from "@/components/ui/protocols/chat/AuditTrails";
 import ChatHistoryModal from "@/components/ui/protocols/chat/ChatHistoryModal";
 import ChatLeftSideBar from "@/components/ui/protocols/chat/ChatLeftSidebar";
 import Loading from "@/components/ui/protocols/chat/Loading";
 import MessageItem from "@/components/ui/protocols/chat/MessageItem";
 import WritingAnimation from "@/components/ui/protocols/chat/WritingAnimation";
 import ChatRightSideBar from "@/components/ui/protocols/chat/ChatRightSidebar";
+
+import RichTextEditor from "@/components/ui/protocols/chat/RichTextEditor";
+import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
+import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
+import ChatBox from "@/components/ui/protocols/chat/ChatBox";
+
+// Mock data for demonstration
+const mockProtocolData = {
+  title: "Cardiac Rehabilitation Protocol",
+  version: "Version 1",
+  modified: "Modified 16/08/2025",
+  status: "pending", // "pending", "approved", "returned"
+  content: `# Cardiac Rehabilitation Protocol
+
+## Background
+This protocol outlines the comprehensive cardiac rehabilitation program for patients recovering from myocardial infarction or cardiac surgery.
+
+## Objectives
+1. Improve cardiovascular fitness
+2. Reduce cardiovascular risk factors
+3. Enhance quality of life
+4. Provide patient education
+
+## Patient Selection Criteria
+• Post-myocardial infarction (>48 hours)
+• Post-cardiac surgery (>2 weeks)
+• Stable angina
+• Heart failure (NYHA Class I-III)
+
+## Exclusion Criteria
+• Unstable angina
+• Uncontrolled hypertension (>180/110 mmHg)
+• Severe valvular disease
+• Active myocarditis`,
+};
+
+const mockCommentHighlights = [
+  {
+    id: 1,
+    start: 150,
+    end: 200,
+    text: "comprehensive cardiac rehabilitation program",
+    comment: "Should we specify the duration of the program?",
+    user: "John Smith",
+  },
+  {
+    id: 2,
+    start: 300,
+    end: 350,
+    text: "Improve cardiovascular fitness",
+    comment: "Need to add specific fitness targets and metrics",
+    user: "Dr. Jane Doe",
+  },
+];
+
+const mockComments: Comment[] = [
+  {
+    id: 1,
+    user: "John Smith",
+    time: "16 Jan, 10:30",
+    avatar: "JS",
+    content:
+      "The exclusion criteria should include patients with severe chronic kidney disease (eGFR < 30). This is a critical safety consideration.",
+    replies: [
+      {
+        id: 11,
+        user: "John Smith",
+        time: "16 Jan, 13:30",
+        content: "Good point, James. I'll add that to the exclusion criteria.",
+      } as Comment,
+    ],
+  },
+  {
+    id: 2,
+    user: "John Smith",
+    time: "16 Jan, 08:04",
+    avatar: "JS",
+    content:
+      "The exclusion criteria should include patients with severe chronic kidney disease (eGFR < 30). This is a critical safety consideration.",
+    replies: [],
+  },
+];
+
+const mockFeedbackItems = [
+  {
+    id: 1,
+    date: "16 Jan 2025",
+    user: "John Smith",
+    role: "Approver",
+    department: "Department Head",
+    feedback:
+      "Must include detailed adverse event reporting procedures with specific timelines",
+    resolved: false,
+  },
+  {
+    id: 2,
+    date: "15 Jan 2025",
+    user: "Dr. Jane Doe",
+    role: "Reviewer",
+    department: "Senior Cardiologist",
+    feedback:
+      "Consider adding specific contraindications for exercise testing in high-risk patients",
+    resolved: true,
+  },
+];
 
 export default function ProtocolFeasibilityAnalysisPage() {
   const { isAuthenticated, user } = useAuth();
@@ -53,6 +161,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
   const [sending, setSending] = useState(false);
   const [showStartModal, setShowStartModal] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
 
   // Sidebar states
   const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(true);
@@ -63,8 +172,74 @@ export default function ProtocolFeasibilityAnalysisPage() {
   const [currentConversation, setCurrentConversation] =
     useState<Conversation | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [protocol, setProtocol] = useState<any | null>(null);
-  const [section, setSection] = useState<any | null>(null);
+  const [protocol, setProtocol] = useState<Protocol | null>(null);
+  const [section, setSection] = useState<ProtocolSection | null>(null);
+  const [showChat, setShowChat] = useState(true);
+
+  const [comments, setComments] = useState(mockComments);
+  const [feedbackItems, setFeedbackItems] = useState(mockFeedbackItems);
+  const [activeFeedbackTab, setActiveFeedbackTab] = useState<
+    "active" | "resolved"
+  >("resolved");
+  const [newComment, setNewComment] = useState("");
+  const [replyToComment, setReplyToComment] = useState<number | null>(null);
+  const [newFeedback, setNewFeedback] = useState("");
+  const [selectedText, setSelectedText] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
+  const [editableContent, setEditableContent] = useState("");
+  const [commentHighlights, setCommentHighlights] = useState(
+    mockCommentHighlights
+  );
+  const [pendingTextSelection, setPendingTextSelection] = useState<{
+    start: number;
+    end: number;
+    text: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!section || !section.section_info || section.section_info.length === 0)
+      return;
+
+    setEditableContent(section.section_info[0].info_content);
+  }, [section]);
+
+  const handleTextSelection = (selection: {
+    start: number;
+    end: number;
+    text: string;
+  }) => {
+    setPendingTextSelection(selection);
+    setSelectedText(selection.text);
+  };
+
+  const handleAddCommentToSelection = () => {
+    if (!pendingTextSelection || !newComment.trim()) return;
+
+    const newCommentHighlight = {
+      id: Date.now(),
+      start: pendingTextSelection.start,
+      end: pendingTextSelection.end,
+      text: pendingTextSelection.text,
+      comment: newComment,
+      user: user?.name || "Current User",
+    };
+
+    setCommentHighlights([...commentHighlights, newCommentHighlight]);
+
+    const comment = {
+      id: Date.now() + 1,
+      user: user?.name || "Current User",
+      time: new Date().toLocaleString(),
+      avatar: user?.name?.charAt(0) || "U",
+      content: `"${pendingTextSelection.text}" - ${newComment}`,
+      replies: [],
+    };
+
+    setComments([comment, ...comments]);
+    setNewComment("");
+    setPendingTextSelection(null);
+    setSelectedText("");
+  };
 
   const messagesEndRef = useRef(null);
 
@@ -80,7 +255,6 @@ export default function ProtocolFeasibilityAnalysisPage() {
 
   useEffect(() => {
     if (!currentConversation) return;
-
     setMessages(currentConversation.messages);
     scrollToBottom();
   }, [currentConversation]);
@@ -99,14 +273,20 @@ export default function ProtocolFeasibilityAnalysisPage() {
   useEffect(() => {
     const initializeData = async () => {
       setLoading(true);
-      const { conversation } = await enterProtocolSectionChat({
-        protocol_id: protocolId,
-        section_id: sectionId,
-      });
-      setCurrentConversation(conversation);
-      setLoading(false);
+      try {
+        const { conversation } = await enterProtocolSectionChat({
+          protocol_id: protocolId,
+          section_id: sectionId,
+        });
+        setCurrentConversation(conversation);
+      } catch (error) {
+        console.error("Failed to initialize chat:", error);
+      } finally {
+        setLoading(false);
+      }
     };
 
+    // Initialize data
     filterProtocolSectionChatHistory({
       protocol_id: protocolId,
       section_id: sectionId,
@@ -128,7 +308,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
   }, [protocolId, sectionId]);
 
   const handlerSendMessage = () => {
-    if (!currentConversation) return;
+    if (!currentConversation || !query.trim()) return;
 
     setSending(true);
     const sentMessages = [
@@ -142,6 +322,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
     ];
     setMessages(sentMessages);
     setQuery("");
+
     sendMessage({
       protocol_id: protocolId,
       conversation_id: currentConversation.conversation_id,
@@ -170,7 +351,6 @@ export default function ProtocolFeasibilityAnalysisPage() {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!query.trim()) return;
-
     handlerSendMessage();
   };
 
@@ -181,9 +361,8 @@ export default function ProtocolFeasibilityAnalysisPage() {
     ) {
       fetchConversation(conversation.conversation_id);
     }
-    setMobileMenuOpen(true);
+    setMobileMenuOpen(false);
     setShowHistoryModal(false);
-    setLeftSidebarCollapsed(true);
   };
 
   const handleNewChat = () => {
@@ -217,20 +396,39 @@ export default function ProtocolFeasibilityAnalysisPage() {
       });
   };
 
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+  const handleAddComment = () => {
+    if (!newComment.trim()) return;
+
+    const comment = {
+      id: Date.now(),
+      user: user?.name || "Current User",
+      time: new Date().toLocaleString(),
+      avatar: user?.name?.charAt(0) || "U",
+      content: newComment,
+      replies: [],
+    };
+
+    setComments([comment, ...comments]);
+    setNewComment("");
+  };
+
+  const handleAddFeedback = () => {
+    if (!newFeedback.trim()) return;
+
+    setNewFeedback("");
+    setShowFeedbackModal(false);
+    showSuccessToast("Feedback added successfully");
+  };
 
   const breadcrumbLinks = [
     { title: "My Protocols", to: "/my-protocols" },
     {
-      title:
-        protocol && protocol?.trial_id
-          ? `Section Dashboard (${protocol.trial_id})`
-          : `Section Dashboard`,
+      title: protocol?.trial_id
+        ? `Section Dashboard (${protocol.trial_id})`
+        : "Section Dashboard",
       to: `/my-protocols/${protocolId}/section`,
     },
-    { title: section && section?.title ? section.title : "" },
+    { title: section?.title || "loading..." },
   ];
 
   return (
@@ -239,155 +437,163 @@ export default function ProtocolFeasibilityAnalysisPage() {
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs
+        <ChatHeader
           links={breadcrumbLinks}
-          heading={currentConversation ? currentConversation.title : undefined}
+          title={section ? section.title : undefined}
+          status={section ? section.status : undefined}
         />
 
-        <div className="flex relative">
-          {/* Mobile Overlay */}
-          {mobileMenuOpen && (
-            <div
-              className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
-              onClick={() => setMobileMenuOpen(false)}
-            />
-          )}
+        {loading ? (
+          <Loading />
+        ) : (
+          <div className="flex relative">
+            {/* Mobile Overlay */}
+            {mobileMenuOpen && (
+              <div
+                className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+                onClick={() => setMobileMenuOpen(false)}
+              />
+            )}
 
-          {/* Left Sidebar - Chat History */}
-          <ChatLeftSideBar
-            leftSidebarCollapsed={leftSidebarCollapsed}
-            mobileMenuOpen={mobileMenuOpen}
-            setLeftSidebarCollapsed={setLeftSidebarCollapsed}
-            setMobileMenuOpen={setMobileMenuOpen}
-            setShowStartModal={setShowStartModal}
-            setShowHistoryModal={setShowHistoryModal}
-            conversations={history}
-            onSelectConversation={handleHistoryClick}
-            currentConversationId={currentConversation?.conversation_id}
-          />
+            {/* Left Sidebar - AI Assistant */}
+            {showChat && (
+              <ChatLeftSideBar
+                leftSidebarCollapsed={leftSidebarCollapsed}
+                mobileMenuOpen={mobileMenuOpen}
+                setLeftSidebarCollapsed={setLeftSidebarCollapsed}
+                setMobileMenuOpen={setMobileMenuOpen}
+                setShowStartModal={setShowStartModal}
+                conversations={history}
+                onSelectConversation={handleHistoryClick}
+                currentConversationId={currentConversation?.conversation_id}
+              />
+            )}
 
-          {/* Main Content */}
-          <div className="flex-1 flex flex-col">
-            {/* Mobile Header */}
-            <div className="lg:hidden flex items-center justify-between p-4 bg-white">
-              <button
-                onClick={() => setMobileMenuOpen(true)}
-                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
-              >
-                <MenuOutlined className="text-xl" />
-              </button>
-              <h2 className="text-lg font-semibold text-gray-900">
-                {section && section.title ? section.title : ""}
-              </h2>
-              <div className="w-10" />
-            </div>
+            {/* Main Content - Document View */}
+            {showChat ? (
+              <ChatBox
+                setMobileMenuOpen={setMobileMenuOpen}
+                loading={loading}
+                sending={sending}
+                messages={messages}
+                onSendMessage={handlerSendMessage}
+                onSubmit={handleSubmit}
+                isAuthenticated={isAuthenticated}
+                user={user}
+                title={currentConversation?.title || ""}
+                query={query}
+                setQuery={setQuery}
+                showApprovalContent={() => setShowChat(false)}
+              />
+            ) : (
+              <ApprovalContent
+                editableContent={editableContent}
+                setEditableContent={setEditableContent}
+                isEditing={isEditing}
+                setIsEditing={setIsEditing}
+                protocol={protocol}
+                section={section}
+                setMobileMenuOpen={setMobileMenuOpen}
+                showChatBox={() => setShowChat(true)}
+              />
+            )}
 
-            {/* Chat Interface */}
-            <div className="flex-1 p-4">
-              <MainCard
-                className="shadow-none overflow-hidden p-5 h-full"
-                border={false}
-              >
-                <div className="flex flex-col h-[calc(100vh-300px)] min-h-[600px] overflow-hidden bg-white">
-                  {/* Messages Container */}
-                  <div className="flex-grow overflow-auto p-4 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-thumb]:rounded">
-                    {messages.map((msg: Message, index) => (
-                      <MessageItem
-                        key={index}
-                        message={msg}
-                        isAuthenticated={isAuthenticated}
-                        user={user}
-                      />
-                    ))}
-                    {sending && (
-                      <div
-                        className={`flex items-start gap-3 mb-6 justify-start`}
-                      >
-                        <div className="w-8 h-8 rounded bg-[#BFBFBF] flex items-center justify-center text-white text-sm font-medium">
-                          A
-                        </div>
-                        <div className="flex-1 max-w-[80%]">
-                          <div className={`flex justify-start`}>
-                            <div
-                              className={`px-3 py-2 max-w-full w-fit rounded-2xl shadow-none border-none bg-gray-100 text-gray-800 rounded-bl-sm`}
-                            >
-                              <div className="whitespace-pre-line leading-relaxed text-sm">
-                                <div className="mb-2">
-                                  <WritingAnimation />
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                    <div ref={messagesEndRef} />
-                  </div>
-
-                  {/* Input Container */}
-                  <div className="border border-gray-200 rounded-2xl bg-white px-4 py-2 pt-2">
-                    <form onSubmit={handleSubmit}>
-                      <div className="flex items-end gap-2">
-                        <div className="flex-1">
-                          <textarea
-                            value={query}
-                            onChange={(e) => setQuery(e.target.value)}
-                            disabled={sending || loading}
-                            placeholder={
-                              loading
-                                ? "Loading..."
-                                : sending
-                                ? "Waiting for reply..."
-                                : "Type your message..."
-                            }
-                            className="w-full text-sm px-3.5 py-2 rounded-3xl bg-white border-none outline-none focus:ring-0 focus:border-none resize-none"
-                            rows={1}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" && !e.shiftKey) {
-                                e.preventDefault();
-                                handlerSendMessage();
-                              }
-                            }}
-                          />
-                        </div>
-                        <button
-                          type="submit"
-                          disabled={!query.trim() || sending || loading}
-                          className="bg-black text-white w-7 h-7 rounded flex items-center justify-center hover:bg-gray-800 transition-colors duration-200 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed"
-                        >
-                          {sending ? (
-                            <LoadingOutlined className="text-sm" />
-                          ) : (
-                            <SendOutlined className="text-sm" />
-                          )}
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-                </div>
-              </MainCard>
-            </div>
+            {/* Right Sidebar - Comments */}
+            {!showChat && (
+              <ChatRightSideBar
+                rightSidebarCollapsed={rightSidebarCollapsed}
+                setRightSidebarCollapsed={setRightSidebarCollapsed}
+                comments={comments}
+                newComment={newComment}
+                setNewComment={setNewComment}
+                onAddComment={
+                  pendingTextSelection
+                    ? handleAddCommentToSelection
+                    : handleAddComment
+                }
+                replyToComment={replyToComment}
+                setReplyToComment={setReplyToComment}
+                selectedText={
+                  pendingTextSelection
+                    ? pendingTextSelection.text
+                    : selectedText
+                }
+                sectionStatus={!!section ? section.status : ""}
+              />
+            )}
           </div>
-
-          {/* Right Sidebar - Approval Workspace */}
-          <ChatRightSideBar
-            rightSidebarCollapsed={rightSidebarCollapsed}
-            setRightSidebarCollapsed={setRightSidebarCollapsed}
-          />
-        </div>
+        )}
       </MainCard>
+
+      {/* Modals */}
       <NewChatModal
         isOpen={showStartModal}
         loading={saving}
         onClose={() => setShowStartModal(false)}
         onCreate={handleNewChat}
       />
+
       <ChatHistoryModal
         isOpen={showHistoryModal}
         onClose={() => setShowHistoryModal(false)}
         onSelect={handleHistoryClick}
         conversations={history}
       />
+
+      {/* Feedback Modal */}
+      {showFeedbackModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-gray-900">
+                  Add Feedback
+                </h3>
+                <button
+                  onClick={() => setShowFeedbackModal(false)}
+                  className="text-gray-400 hover:text-gray-600"
+                >
+                  <svg
+                    className="w-6 h-6"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M6 18L18 6M6 6l12 12"
+                    />
+                  </svg>
+                </button>
+              </div>
+              <p className="text-gray-600 text-sm mb-4">
+                Provide your insights and suggestions for improvement here.
+              </p>
+              <textarea
+                value={newFeedback}
+                onChange={(e) => setNewFeedback(e.target.value)}
+                placeholder="Add feedback here..."
+                className="w-full h-32 p-3 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+              <div className="flex justify-end gap-3 mt-4">
+                <Button
+                  variant="secondary"
+                  title="Cancel"
+                  onClick={() => setShowFeedbackModal(false)}
+                />
+                <Button
+                  variant="primary"
+                  title="Add Feedback"
+                  onClick={handleAddFeedback}
+                  disabled={!newFeedback.trim()}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

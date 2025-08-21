@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 
-type BreadcrumbLink = {
+export type BreadcrumbLink = {
   title: string;
   to?: string;
 };
