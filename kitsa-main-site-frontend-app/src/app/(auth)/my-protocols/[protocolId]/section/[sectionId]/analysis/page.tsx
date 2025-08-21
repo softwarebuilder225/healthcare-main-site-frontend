@@ -45,6 +45,7 @@ import ChatRightSideBar from "@/components/ui/protocols/chat/ChatRightSidebar";
 import RichTextEditor from "@/components/ui/protocols/chat/RichTextEditor";
 import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
 import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
+import ChatBox from "@/components/ui/protocols/chat/ChatBox";
 
 // Mock data for demonstration
 const mockProtocolData = {
@@ -173,6 +174,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [protocol, setProtocol] = useState<Protocol | null>(null);
   const [section, setSection] = useState<ProtocolSection | null>(null);
+  const [showChat, setShowChat] = useState(true);
 
   const [comments, setComments] = useState(mockComments);
   const [feedbackItems, setFeedbackItems] = useState(mockFeedbackItems);
@@ -237,78 +239,6 @@ export default function ProtocolFeasibilityAnalysisPage() {
     setNewComment("");
     setPendingTextSelection(null);
     setSelectedText("");
-  };
-
-  // Simplified Rich Text Editor Component using CKEditor
-  const RichTextEditorWithCKEditor = ({
-    value,
-    onChange,
-    readOnly = false,
-  }: {
-    value: string;
-    onChange: (value: string) => void;
-    readOnly?: boolean;
-  }) => {
-    // Placeholder for actual CKEditor implementation
-    // You'll need to install: npm install @ckeditor/ckeditor5-react @ckeditor/ckeditor5-build-classic
-
-    if (readOnly) {
-      return (
-        <div
-          className="prose prose-lg max-w-none p-6 min-h-[500px] leading-relaxed border border-gray-300 rounded-lg bg-gray-50"
-          dangerouslySetInnerHTML={{ __html: value }}
-        />
-      );
-    }
-
-    return (
-      <div className="border border-gray-300 rounded-lg overflow-hidden">
-        <div className="p-4 bg-yellow-50 border-b border-yellow-200">
-          <div className="text-sm text-yellow-800">
-            <strong>⚠️ CKEditor Integration Required</strong>
-          </div>
-          <div className="text-xs text-yellow-700 mt-1">
-            Install CKEditor:{" "}
-            <code className="bg-yellow-100 px-1 rounded">
-              npm install @ckeditor/ckeditor5-react
-              @ckeditor/ckeditor5-build-classic
-            </code>
-          </div>
-        </div>
-
-        {/* Temporary textarea until CKEditor is installed */}
-        <textarea
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="w-full h-[500px] p-6 border-none outline-none resize-none text-gray-800 leading-relaxed"
-          placeholder="Enter your protocol content here... (CKEditor will replace this)"
-        />
-
-        {/* Example of what CKEditor implementation would look like:
-        
-        <CKEditor
-          editor={ClassicEditor}
-          data={value}
-          onChange={(event, editor) => {
-            const data = editor.getData();
-            onChange(data);
-          }}
-          config={{
-            toolbar: [
-              'heading', '|',
-              'bold', 'italic', 'underline', '|',
-              'bulletedList', 'numberedList', '|',
-              'outdent', 'indent', '|',
-              'blockQuote', 'insertTable', '|',
-              'undo', 'redo'
-            ],
-            placeholder: 'Enter your protocol content here...'
-          }}
-        />
-        
-        */}
-      </div>
-    );
   };
 
   const messagesEndRef = useRef(null);
@@ -523,57 +453,69 @@ export default function ProtocolFeasibilityAnalysisPage() {
           )}
 
           {/* Left Sidebar - AI Assistant */}
-          <ChatLeftSideBar
-            leftSidebarCollapsed={leftSidebarCollapsed}
-            mobileMenuOpen={mobileMenuOpen}
-            setLeftSidebarCollapsed={setLeftSidebarCollapsed}
-            setMobileMenuOpen={setMobileMenuOpen}
-            setShowStartModal={setShowStartModal}
-            setShowHistoryModal={setShowHistoryModal}
-            conversations={history}
-            onSelectConversation={handleHistoryClick}
-            currentConversationId={currentConversation?.conversation_id}
-            messages={messages}
-            query={query}
-            setQuery={setQuery}
-            sending={sending}
-            onSendMessage={handlerSendMessage}
-            onSubmit={handleSubmit}
-            loading={loading}
-            isAuthenticated={isAuthenticated}
-            user={user}
-          />
+          {showChat && (
+            <ChatLeftSideBar
+              leftSidebarCollapsed={leftSidebarCollapsed}
+              mobileMenuOpen={mobileMenuOpen}
+              setLeftSidebarCollapsed={setLeftSidebarCollapsed}
+              setMobileMenuOpen={setMobileMenuOpen}
+              setShowStartModal={setShowStartModal}
+              conversations={history}
+              onSelectConversation={handleHistoryClick}
+              currentConversationId={currentConversation?.conversation_id}
+            />
+          )}
 
           {/* Main Content - Document View */}
-          <ApprovalContent
-            editableContent={editableContent}
-            setEditableContent={setEditableContent}
-            isEditing={isEditing}
-            setIsEditing={setIsEditing}
-            protocol={protocol}
-            section={section}
-            setMobileMenuOpen={setMobileMenuOpen}
-          />
+          {showChat ? (
+            <ChatBox
+              setMobileMenuOpen={setMobileMenuOpen}
+              loading={loading}
+              sending={sending}
+              messages={messages}
+              onSendMessage={handlerSendMessage}
+              onSubmit={handleSubmit}
+              isAuthenticated={isAuthenticated}
+              user={user}
+              title={currentConversation?.title || ""}
+              query={query}
+              setQuery={setQuery}
+              showApprovalContent={() => setShowChat(false)}
+            />
+          ) : (
+            <ApprovalContent
+              editableContent={editableContent}
+              setEditableContent={setEditableContent}
+              isEditing={isEditing}
+              setIsEditing={setIsEditing}
+              protocol={protocol}
+              section={section}
+              setMobileMenuOpen={setMobileMenuOpen}
+              showChatBox={() => setShowChat(true)}
+            />
+          )}
 
           {/* Right Sidebar - Comments */}
-          <ChatRightSideBar
-            rightSidebarCollapsed={rightSidebarCollapsed}
-            setRightSidebarCollapsed={setRightSidebarCollapsed}
-            comments={comments}
-            newComment={newComment}
-            setNewComment={setNewComment}
-            onAddComment={
-              pendingTextSelection
-                ? handleAddCommentToSelection
-                : handleAddComment
-            }
-            replyToComment={replyToComment}
-            setReplyToComment={setReplyToComment}
-            selectedText={
-              pendingTextSelection ? pendingTextSelection.text : selectedText
-            }
-            sectionStatus={!!section ? section.status : ""}
-          />
+          {!showChat && (
+            <ChatRightSideBar
+              rightSidebarCollapsed={rightSidebarCollapsed}
+              setRightSidebarCollapsed={setRightSidebarCollapsed}
+              comments={comments}
+              newComment={newComment}
+              setNewComment={setNewComment}
+              onAddComment={
+                pendingTextSelection
+                  ? handleAddCommentToSelection
+                  : handleAddComment
+              }
+              replyToComment={replyToComment}
+              setReplyToComment={setReplyToComment}
+              selectedText={
+                pendingTextSelection ? pendingTextSelection.text : selectedText
+              }
+              sectionStatus={!!section ? section.status : ""}
+            />
+          )}
         </div>
       </MainCard>
 
