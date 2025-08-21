@@ -4,6 +4,7 @@ import {
   ClockCircleOutlined,
   UserOutlined,
   CheckCircleOutlined,
+  EyeOutlined,
 } from "@ant-design/icons";
 import Button from "../../Button";
 
@@ -102,17 +103,7 @@ export default function ChatRightSideBar({
               : "bg-gray-100 text-gray-400"
           }`}
         >
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path d="M9 11l3 3l8-8" />
-            <path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9s4.03-9 9-9c1.24 0 2.42.25 3.5.7" />
-          </svg>
+          <EyeOutlined className="text-xs" />
           Review
         </div>
         <div className="w-4 h-0.5 bg-gray-300">
