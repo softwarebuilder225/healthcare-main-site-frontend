@@ -5,7 +5,7 @@ import {
   MenuOutlined,
   RobotOutlined,
   SendOutlined,
-  FileOutlined,
+  FileSyncOutlined,
 } from "@ant-design/icons";
 
 import { Message } from "@/types/protocol-agent";
@@ -62,8 +62,9 @@ export default function ChatBox({
               <button
                 onClick={showApprovalContent}
                 className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                title="Show Approval Content"
               >
-                <FileOutlined className="text-xl" />
+                <FileSyncOutlined className="text-xl" />
               </button>
               <span>{title}</span>
             </div>

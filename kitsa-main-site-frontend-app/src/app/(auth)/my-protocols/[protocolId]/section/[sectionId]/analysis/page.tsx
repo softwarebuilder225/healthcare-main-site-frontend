@@ -443,80 +443,86 @@ export default function ProtocolFeasibilityAnalysisPage() {
           status={section ? section.status : undefined}
         />
 
-        <div className="flex relative">
-          {/* Mobile Overlay */}
-          {mobileMenuOpen && (
-            <div
-              className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
-              onClick={() => setMobileMenuOpen(false)}
-            />
-          )}
+        {loading ? (
+          <Loading />
+        ) : (
+          <div className="flex relative">
+            {/* Mobile Overlay */}
+            {mobileMenuOpen && (
+              <div
+                className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+                onClick={() => setMobileMenuOpen(false)}
+              />
+            )}
 
-          {/* Left Sidebar - AI Assistant */}
-          {showChat && (
-            <ChatLeftSideBar
-              leftSidebarCollapsed={leftSidebarCollapsed}
-              mobileMenuOpen={mobileMenuOpen}
-              setLeftSidebarCollapsed={setLeftSidebarCollapsed}
-              setMobileMenuOpen={setMobileMenuOpen}
-              setShowStartModal={setShowStartModal}
-              conversations={history}
-              onSelectConversation={handleHistoryClick}
-              currentConversationId={currentConversation?.conversation_id}
-            />
-          )}
+            {/* Left Sidebar - AI Assistant */}
+            {showChat && (
+              <ChatLeftSideBar
+                leftSidebarCollapsed={leftSidebarCollapsed}
+                mobileMenuOpen={mobileMenuOpen}
+                setLeftSidebarCollapsed={setLeftSidebarCollapsed}
+                setMobileMenuOpen={setMobileMenuOpen}
+                setShowStartModal={setShowStartModal}
+                conversations={history}
+                onSelectConversation={handleHistoryClick}
+                currentConversationId={currentConversation?.conversation_id}
+              />
+            )}
 
-          {/* Main Content - Document View */}
-          {showChat ? (
-            <ChatBox
-              setMobileMenuOpen={setMobileMenuOpen}
-              loading={loading}
-              sending={sending}
-              messages={messages}
-              onSendMessage={handlerSendMessage}
-              onSubmit={handleSubmit}
-              isAuthenticated={isAuthenticated}
-              user={user}
-              title={currentConversation?.title || ""}
-              query={query}
-              setQuery={setQuery}
-              showApprovalContent={() => setShowChat(false)}
-            />
-          ) : (
-            <ApprovalContent
-              editableContent={editableContent}
-              setEditableContent={setEditableContent}
-              isEditing={isEditing}
-              setIsEditing={setIsEditing}
-              protocol={protocol}
-              section={section}
-              setMobileMenuOpen={setMobileMenuOpen}
-              showChatBox={() => setShowChat(true)}
-            />
-          )}
+            {/* Main Content - Document View */}
+            {showChat ? (
+              <ChatBox
+                setMobileMenuOpen={setMobileMenuOpen}
+                loading={loading}
+                sending={sending}
+                messages={messages}
+                onSendMessage={handlerSendMessage}
+                onSubmit={handleSubmit}
+                isAuthenticated={isAuthenticated}
+                user={user}
+                title={currentConversation?.title || ""}
+                query={query}
+                setQuery={setQuery}
+                showApprovalContent={() => setShowChat(false)}
+              />
+            ) : (
+              <ApprovalContent
+                editableContent={editableContent}
+                setEditableContent={setEditableContent}
+                isEditing={isEditing}
+                setIsEditing={setIsEditing}
+                protocol={protocol}
+                section={section}
+                setMobileMenuOpen={setMobileMenuOpen}
+                showChatBox={() => setShowChat(true)}
+              />
+            )}
 
-          {/* Right Sidebar - Comments */}
-          {!showChat && (
-            <ChatRightSideBar
-              rightSidebarCollapsed={rightSidebarCollapsed}
-              setRightSidebarCollapsed={setRightSidebarCollapsed}
-              comments={comments}
-              newComment={newComment}
-              setNewComment={setNewComment}
-              onAddComment={
-                pendingTextSelection
-                  ? handleAddCommentToSelection
-                  : handleAddComment
-              }
-              replyToComment={replyToComment}
-              setReplyToComment={setReplyToComment}
-              selectedText={
-                pendingTextSelection ? pendingTextSelection.text : selectedText
-              }
-              sectionStatus={!!section ? section.status : ""}
-            />
-          )}
-        </div>
+            {/* Right Sidebar - Comments */}
+            {!showChat && (
+              <ChatRightSideBar
+                rightSidebarCollapsed={rightSidebarCollapsed}
+                setRightSidebarCollapsed={setRightSidebarCollapsed}
+                comments={comments}
+                newComment={newComment}
+                setNewComment={setNewComment}
+                onAddComment={
+                  pendingTextSelection
+                    ? handleAddCommentToSelection
+                    : handleAddComment
+                }
+                replyToComment={replyToComment}
+                setReplyToComment={setReplyToComment}
+                selectedText={
+                  pendingTextSelection
+                    ? pendingTextSelection.text
+                    : selectedText
+                }
+                sectionStatus={!!section ? section.status : ""}
+              />
+            )}
+          </div>
+        )}
       </MainCard>
 
       {/* Modals */}
