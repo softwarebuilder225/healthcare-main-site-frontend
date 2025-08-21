@@ -511,9 +511,9 @@ export default function ProtocolFeasibilityAnalysisPage() {
             {isEditing ? (
               <>
                 <Button
-                  variant="secondary"
+                  // variant="secondary"
                   title="Cancel"
-                  className="text-gray-600 border-gray-300"
+                  size="small"
                   onClick={() => {
                     setIsEditing(false);
                   }}
@@ -521,6 +521,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
                 <Button
                   variant="primary"
                   title="Save Changes"
+                  size="small"
                   className="bg-blue-500 text-white"
                   onClick={() => {
                     if (!section) return;
@@ -534,13 +535,13 @@ export default function ProtocolFeasibilityAnalysisPage() {
             ) : (
               <>
                 <Button
-                  variant="secondary"
+                  size="small"
                   title="Edit"
-                  className="text-gray-600 border-gray-300"
                   onClick={() => setIsEditing(true)}
                 />
                 <Button
                   variant="primary"
+                  size="small"
                   title="Submit for Review"
                   className="bg-blue-500 text-white"
                 />
@@ -607,31 +608,18 @@ export default function ProtocolFeasibilityAnalysisPage() {
           {/* Main Content - Document View */}
           <div className="flex-1 flex flex-col">
             {/* Mobile Header */}
-            <div className="lg:hidden flex items-center justify-between p-4 bg-white border-b">
+            <div className="lg:hidden flex items-center justify-between p-3 pb-4 bg-white border-b">
               <button
                 onClick={() => setMobileMenuOpen(true)}
                 className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
               >
                 <MenuOutlined className="text-xl" />
               </button>
-              <h2 className="text-lg font-semibold text-gray-900">
-                {!!section ? section.title : ""}
-              </h2>
               <div className="w-10" />
             </div>
 
             {/* Document Header */}
-            <div className="p-6 border-b bg-white">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-4">
-                  <div>
-                    <h1 className="text-xl font-semibold text-gray-900">
-                      {section ? section.title : ""}
-                    </h1>
-                  </div>
-                </div>
-              </div>
-
+            <div className="p-3 pb-4 border-b bg-white">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4 text-sm text-gray-500">
                   <span>{protocol?.protocol_version_name}</span>
