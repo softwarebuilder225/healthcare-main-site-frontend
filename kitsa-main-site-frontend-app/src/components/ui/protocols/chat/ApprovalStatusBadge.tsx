@@ -1,0 +1,153 @@
+import React from "react";
+
+import { ProtocolSectionContent } from "@/types/protocol-agent";
+import { CheckCircleOutlined, LockOutlined } from "@ant-design/icons";
+import Button from "../../Button";
+import { showSuccessToast, showErrorToast } from "../../Toast";
+
+interface ApprovalStatusBadgeProps {
+  sectionContent: ProtocolSectionContent;
+  user: { id: string };
+  isEditing: boolean;
+  setIsEditing: (value: boolean) => void;
+  content: string;
+  saving: boolean;
+  setContent: (value: string) => void;
+  updateLockStatus: (action: string) => Promise<void>;
+  updateContent: (content: string) => Promise<void>;
+  updateWorkflowStatus: (
+    action: string,
+    comments: string | null
+  ) => Promise<void>;
+}
+
+export default function ApprovalStatusBadge({
+  sectionContent,
+  user,
+  isEditing,
+  setIsEditing,
+  content,
+  saving,
+  setContent,
+  updateLockStatus,
+  updateContent,
+  updateWorkflowStatus,
+}: ApprovalStatusBadgeProps) {
+  const handleEditClick = () => {
+    if (sectionContent.is_locked) {
+      if (sectionContent.locked_by === parseInt(user.id)) {
+        // Already locked by current user and no need to change the lock status
+        setIsEditing(true);
+      } else {
+        showErrorToast("This content is already locked by someone else.");
+      }
+    } else {
+      updateLockStatus("lock").then((response) => {
+        console.log("lock status change response", response);
+        // TODO: need to check if the lock status change is successful
+        showSuccessToast("The content is locked by you.");
+        setIsEditing(true);
+      });
+    }
+  };
+
+  const handleFinishUpdate = () => {
+    if (sectionContent.is_locked) {
+      if (sectionContent.locked_by === parseInt(user.id)) {
+        updateLockStatus("unlock").then(() => {
+          setIsEditing(true);
+        });
+      } else {
+        showErrorToast("You can't unlock this content.");
+      }
+    } else {
+      showErrorToast("This content is not locked yet.");
+    }
+  };
+
+  const handleSubmitToReview = () => {
+    updateWorkflowStatus("submit_for_review", "");
+  };
+
+  switch (sectionContent.status) {
+    case "approved":
+      return (
+        <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium flex items-center gap-2">
+          <CheckCircleOutlined className="text-sm" />
+          Approved
+        </span>
+      );
+    case "revision_requested":
+      return (
+        <span className="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-medium">
+          Returned by Reviewer
+        </span>
+      );
+    default:
+      if (
+        sectionContent.is_locked &&
+        sectionContent.locked_by !== parseInt(user.id)
+      ) {
+        return (
+          <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium flex items-center gap-2">
+            <LockOutlined className="text-sm" />
+            Locked
+          </span>
+        );
+      }
+      return (
+        <div className="flex gap-2">
+          {isEditing ? (
+            <>
+              <Button
+                variant="quaternary"
+                title="Cancel"
+                size="small"
+                disabled={saving}
+                onClick={() => {
+                  setContent(sectionContent.content);
+                  setIsEditing(false);
+                }}
+              />
+              <Button
+                variant="quaternary"
+                title="Save Changes"
+                size="small"
+                disabled={content === sectionContent.content || saving}
+                onClick={() => {
+                  updateContent(content).then(() => {
+                    setIsEditing(false);
+                  });
+                }}
+              />
+            </>
+          ) : (
+            <>
+              <Button
+                size="small"
+                variant="quaternary"
+                title="Edit"
+                disabled={saving}
+                onClick={handleEditClick}
+              />
+              <Button
+                variant="quaternary"
+                size="small"
+                disabled={saving}
+                onClick={
+                  sectionContent.is_locked
+                    ? handleFinishUpdate
+                    : handleSubmitToReview
+                }
+                title={
+                  sectionContent.is_locked
+                    ? "Finish Editing"
+                    : "Submit for Review"
+                }
+              />
+            </>
+          )}
+        </div>
+      );
+  }
+}
