@@ -10,6 +10,7 @@ import {
 import {
   ProtocolSection,
   ProtocolSectionContent,
+  WorkflowStage,
 } from "@/types/protocol-agent";
 import { showErrorToast, showSuccessToast } from "../../Toast";
 
@@ -42,6 +43,7 @@ interface ApprovalContentProps {
     action: string,
     comments: string | null
   ) => Promise<void>;
+  currentStage: WorkflowStage;
 }
 
 export default function ApprovalContent({
@@ -54,6 +56,7 @@ export default function ApprovalContent({
   updateLockStatus,
   updateContent,
   updateWorkflowStatus,
+  currentStage,
 }: ApprovalContentProps) {
   const [feedbackCollapsed, setFeedbackCollapsed] = useState(false);
   const [feedbackTab, setFeedbackTab] = useState<"active" | "resolved">(
@@ -185,6 +188,7 @@ export default function ApprovalContent({
                   updateContent={updateContent}
                   updateWorkflowStatus={updateWorkflowStatus}
                   user={user}
+                  currentStage={currentStage}
                 />
               )}
             </div>
