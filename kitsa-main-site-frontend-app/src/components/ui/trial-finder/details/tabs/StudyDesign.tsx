@@ -138,7 +138,7 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
     if (!Array.isArray(interventions) || interventions.length === 0) {
       return (
         <div className="mt-2">
-          <p className="text-gray-600">No provided information</p>
+          <p className="text-gray-600 text-sm">No provided information</p>
         </div>
       );
     }
@@ -224,7 +224,7 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
       <div className="space-y-6">
         {primaryItem.length > 0 && (
           <div className="space-y-4">
-            <h5 className="text-md font-medium text-gray-900">
+            <h5 className="text-sm font-medium text-gray-900">
               Primary Outcome
             </h5>
             <hr className="border-[#F0F0F0] my-2" />
@@ -240,7 +240,7 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
         )}
         {secondaryItem.length > 0 && (
           <div className="space-y-4">
-            <h5 className="text-md font-medium text-gray-900">
+            <h5 className="text-sm font-medium text-gray-900">
               Secondary Outcome
             </h5>
             <hr className="border-[#F0F0F0] my-2" />
@@ -256,7 +256,7 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
         )}
         {otherItem.length > 0 && (
           <div className="space-y-4">
-            <h5 className="text-md font-medium text-gray-900">Other Outcome</h5>
+            <h5 className="text-sm font-medium text-gray-900">Other Outcome</h5>
             <hr className="border-[#F0F0F0] my-2" />
             {otherItem.map((item, index) => (
               <OutcomeItem
@@ -276,7 +276,7 @@ const TabStudyDesign: React.FC<TabStudyDesignProps> = ({ data }) => {
     <div className="mt-3 px-4 space-y-8">
       {/* Design Details Section */}
       <div className="space-y-2">
-        <h5 className="text-md font-medium text-gray-900">Design Details</h5>
+        <h5 className="text-sm font-medium text-gray-900">Design Details</h5>
         <hr className="border-[#F0F0F0] my-2" />
         {data.design_details &&
           Array.isArray(data.design_details) &&

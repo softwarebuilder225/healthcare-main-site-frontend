@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
 import { InlineMessage } from "@/components/ui/InlineMessage";
+import TextField from "@/components/ui/TextField";
 
 // Delete Confirmation Modal Component
 export const DeleteConfirmModal = ({
@@ -9,23 +10,27 @@ export const DeleteConfirmModal = ({
   onClose,
   onConfirm,
   userName,
+  userEmail,
   loading,
 }: {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => Promise<void>;
   userName: string;
+  userEmail: string;
   loading: boolean;
 }) => {
   const [message, setMessage] = useState<{
     type: "success" | "error" | "info";
     text: string;
   } | null>(null);
+  const [confirmEmail, setConfirmEmail] = useState("");
 
-  // Clear message when modal opens
+  // Clear message and confirm email when modal opens
   useEffect(() => {
     if (isOpen) {
       setMessage(null);
+      setConfirmEmail("");
     }
   }, [isOpen]);
 
@@ -42,6 +47,10 @@ export const DeleteConfirmModal = ({
       });
     }
   };
+
+  // Check if the entered email matches the user's email
+  const isEmailConfirmed =
+    confirmEmail.trim().toLowerCase() === userEmail.trim().toLowerCase();
 
   if (!isOpen) return null;
 
@@ -81,9 +90,22 @@ export const DeleteConfirmModal = ({
             </h3>
             <p className="text-sm text-gray-500 mb-4">
               You are about to remove{" "}
-              <span className="font-semibold">"{userName}"</span>. This action
+              <span className="font-semibold">"{userEmail}"</span>. This action
               cannot be undone and will remove the user from the organization.
             </p>
+
+            {/* Email Confirmation Field */}
+            <div className="mb-4">
+              <TextField
+                label=""
+                placeholder="Please confirm the email address of the user to remove"
+                value={confirmEmail}
+                onChange={(e) => setConfirmEmail(e.target.value)}
+                disabled={loading}
+                className="w-full"
+              />
+            </div>
+
             {loading && (
               <div className="text-sm text-blue-600 mb-4">
                 Removing user from the organization, please wait...
@@ -106,8 +128,8 @@ export const DeleteConfirmModal = ({
             variant="tertiary"
             size="large"
             onClick={handleConfirm}
-            disabled={loading}
-            className="bg-red-600 hover:bg-red-700 text-white"
+            disabled={loading || !isEmailConfirmed}
+            className="bg-red-600 hover:bg-red-700 text-white disabled:bg-gray-400 disabled:cursor-not-allowed"
           />
         </div>
       </div>

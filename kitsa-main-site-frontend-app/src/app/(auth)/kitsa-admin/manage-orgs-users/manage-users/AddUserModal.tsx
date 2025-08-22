@@ -7,12 +7,14 @@ import * as Yup from "yup";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
+import Select from "@/components/ui/Select";
 import Spin from "@/components/ui/Spin";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import { AdminAddUserForm, OrganizationInfo } from "@/types/org";
 import { UserOrg } from "@/types/auth";
 import { USER_ROLE_TYPES } from "@/constants/orgs";
 import { websiteGeneralFilterValues } from "@/app/api/common";
+import { checkUserEmail } from "@/app/api/kitsa-admin/users";
 
 // Email validation function
 const validateEmail = (email: string): boolean => {
@@ -64,6 +66,7 @@ export default function AddUserModal({
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors },
     clearErrors,
     watch,
@@ -82,6 +85,13 @@ export default function AddUserModal({
   const [orgs, setOrgs] = useState<OrganizationInfo[]>([]);
   const selectedOrg = watch("organization");
   const [roles, setRoles] = useState<{ label: string; value: string }[]>([]);
+
+  const [isEmailVerified, setIsEmailVerified] = useState(false);
+  const [isVerifyingEmail, setIsVerifyingEmail] = useState(false);
+  const [emailVerificationResult, setEmailVerificationResult] = useState<{
+    email_exists: boolean;
+    user_info?: { name: string; email: string };
+  } | null>(null);
 
   // Watch all form values for validation
   const formValues = watch();
@@ -108,6 +118,37 @@ export default function AddUserModal({
       setRoles([]);
     }
   }, [selectedOrg]);
+
+  const handleVerifyEmail = async () => {
+    const email = formValues.email?.trim();
+
+    setIsVerifyingEmail(true);
+
+    try {
+      // Call the checkUserEmail API
+      const response = await checkUserEmail(email);
+
+      console.log(response);
+
+      setEmailVerificationResult(response);
+
+      if (response.email_exists && response.user_info) {
+        // Email exists - prefill the name and keep field disabled
+        setValue("name", response.user_info.name);
+        setIsEmailVerified(true);
+      } else {
+        // Email doesn't exist - enable the name field
+        setIsEmailVerified(false);
+        setValue("name", ""); // Clear any existing name
+      }
+    } catch (error: any) {
+      setMessage(error?.message || "Failed to verify email. Please try again.");
+      setMessageType("error");
+      setEmailVerificationResult(null);
+    } finally {
+      setIsVerifyingEmail(false);
+    }
+  };
 
   const fetchOrgData = async () => {
     setFetchingOrgs(true);
@@ -222,7 +263,9 @@ export default function AddUserModal({
       <div className="bg-white rounded-lg max-w-md w-full overflow-hidden">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Add User to Organization</h2>
+          <h2 className="text-lg font-semibold text-[#262626]">
+            Add User to Organization
+          </h2>
           <button
             onClick={handleClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -258,35 +301,96 @@ export default function AddUserModal({
                     <label className="block text-sm font-normal text-[#595959]">
                       Organization <span className="text-red-500">*</span>
                     </label>
-                    <select
-                      className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${
-                        errors.organization
-                          ? "border-red-500"
-                          : "border-[#d1d5db]"
-                      }`}
-                      disabled={loading}
-                      {...register("organization")}
-                      onChange={(e) => {
+                    <Select
+                      options={orgs.map((org) => ({
+                        label: org.name,
+                        value: org.id,
+                      }))}
+                      value={
+                        orgs.find((org) => org.id === selectedOrg)
+                          ? {
+                              label: orgs.find((org) => org.id === selectedOrg)!
+                                .name,
+                              value: orgs.find((org) => org.id === selectedOrg)!
+                                .id,
+                            }
+                          : null
+                      }
+                      onChange={(selected: any) => {
                         handleInputChange();
-                        register("organization").onChange(e);
+                        if (selected && selected.value) {
+                          setValue("organization", selected.value);
+                        }
                       }}
-                      style={{ boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)" }}
-                    >
-                      <option value={0} disabled>
-                        Select an organization
-                      </option>
-                      {orgs.map((org) => (
-                        <option key={org.id} value={org.id}>
-                          {org.name}
-                        </option>
-                      ))}
-                    </select>
+                      placeholder="Select an organization"
+                      isDisabled={loading}
+                      isClearable={false}
+                      className={errors.organization ? "border-red-500" : ""}
+                    />
                     {errors.organization && (
                       <p className="mt-1 text-sm text-red-600">
                         {errors.organization.message}
                       </p>
                     )}
                   </div>
+
+                  <div className="space-y-2">
+                    <label className="block text-sm font-normal text-[#595959]">
+                      Email Address <span className="text-red-500">*</span>
+                    </label>
+                    <div className="flex gap-2">
+                      <div className="flex-1">
+                        <TextField
+                          type="email"
+                          fullWidth
+                          showCounter={true}
+                          maxLength={250}
+                          placeholder="Enter user's email address"
+                          required
+                          disabled={loading}
+                          error={!!errors.email}
+                          helperText={errors.email?.message}
+                          {...register("email")}
+                          onChange={(e) => {
+                            handleInputChange();
+                            register("email").onChange(e);
+                          }}
+                        />
+                      </div>
+                      <Button
+                        title="Verify"
+                        variant="secondary"
+                        size="medium"
+                        onClick={handleVerifyEmail}
+                        disabled={
+                          loading ||
+                          isVerifyingEmail ||
+                          !formValues.email?.trim() ||
+                          !validateEmail(formValues.email.trim())
+                        }
+                        endIcon={
+                          isVerifyingEmail ? (
+                            <Spin size="small" color="white" />
+                          ) : undefined
+                        }
+                        className="h-[40px]"
+                      />
+                    </div>
+                    {emailVerificationResult && (
+                      <div
+                        className={`text-sm p-2 rounded ${
+                          emailVerificationResult.email_exists
+                            ? "bg-green-50 text-green-700 border border-green-200"
+                            : "bg-green-50 text-green-700 border border-green-200"
+                        }`}
+                      >
+                        {emailVerificationResult.email_exists
+                          ? `Email already exists.`
+                          : "Email does not exist."}
+                      </div>
+                    )}
+                  </div>
+
                   <TextField
                     label="Full Name"
                     type="text"
@@ -296,7 +400,7 @@ export default function AddUserModal({
                     maxLength={50}
                     placeholder="Enter user's full name"
                     required
-                    disabled={loading}
+                    disabled={loading || isEmailVerified}
                     error={!!errors.name}
                     helperText={errors.name?.message}
                     {...register("name")}
@@ -306,49 +410,38 @@ export default function AddUserModal({
                     }}
                   />
 
-                  <TextField
-                    label="Email Address"
-                    type="email"
-                    fullWidth
-                    showCounter={true}
-                    maxLength={250}
-                    placeholder="Enter user's email address"
-                    required
-                    disabled={loading}
-                    error={!!errors.email}
-                    helperText={errors.email?.message}
-                    {...register("email")}
-                    onChange={(e) => {
-                      handleInputChange();
-                      register("email").onChange(e);
-                    }}
-                  />
-
                   <div className="space-y-2">
                     <label className="block text-sm font-normal text-[#595959]">
                       Role <span className="text-red-500">*</span>
                     </label>
-                    <select
-                      className={`w-full px-2 py-[9px] text-sm border rounded-[10px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:border-2 disabled:bg-gray-100 disabled:cursor-not-allowed ${
-                        errors.role ? "border-red-500" : "border-[#d1d5db]"
-                      }`}
-                      disabled={loading}
-                      {...register("role")}
-                      onChange={(e) => {
+                    <Select
+                      options={roles.map((role) => ({
+                        label: role.label,
+                        value: role.value,
+                      }))}
+                      value={
+                        roles.find((role) => role.value === formValues.role)
+                          ? {
+                              label: roles.find(
+                                (role) => role.value === formValues.role
+                              )!.label,
+                              value: roles.find(
+                                (role) => role.value === formValues.role
+                              )!.value,
+                            }
+                          : null
+                      }
+                      onChange={(selected: any) => {
                         handleInputChange();
-                        register("role").onChange(e);
+                        if (selected && selected.value) {
+                          setValue("role", selected.value);
+                        }
                       }}
-                      style={{ boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.05)" }}
-                    >
-                      <option value="" disabled>
-                        Select a role
-                      </option>
-                      {roles.map((role) => (
-                        <option key={role.value} value={role.value}>
-                          {role.label}
-                        </option>
-                      ))}
-                    </select>
+                      placeholder="Select a role"
+                      isDisabled={loading}
+                      isClearable={false}
+                      className={errors.role ? "border-red-500" : ""}
+                    />
                     {errors.role && (
                       <p className="mt-1 text-sm text-red-600">
                         {errors.role.message}

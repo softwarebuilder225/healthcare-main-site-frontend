@@ -3,14 +3,19 @@ import { CloseOutlined } from "@ant-design/icons";
 
 import Button from "@/components/ui/Button";
 import { FilterField } from "@/types";
+import ActionButtons from "../ActionButtons";
+import { MenuItem } from "../ActionButtons";
 
 type ButtonProps = {
+  type?: "Button" | "ActionButton";
   icon?: React.ReactNode;
   onClick?: () => void;
   ariaLabel?: string;
   title?: string;
   variant?: "primary" | "secondary" | "tertiary";
   disabled?: boolean;
+  menuItems?: MenuItem[];
+  defaultSelected?: string;
 };
 
 type FilterChipsProps = {
@@ -202,16 +207,24 @@ export default function FilterChips({
       {/* Right: Buttons */}
       <div className="flex items-center gap-2">
         {buttons &&
-          buttons.map((button) => (
-            <Button
-              key={button.title}
-              variant={button.variant}
-              title={button.title || ""}
-              onClick={button.onClick}
-              startIcon={button.icon}
-              disabled={button.disabled}
-            />
-          ))}
+          buttons.map((button) =>
+            button.type === "ActionButton" ? (
+              <ActionButtons
+                key={button.title}
+                menuItems={button.menuItems || []}
+                defaultSelected={button.defaultSelected}
+              />
+            ) : (
+              <Button
+                key={button.title}
+                variant={button.variant}
+                title={button.title || ""}
+                onClick={button.onClick}
+                startIcon={button.icon}
+                disabled={button.disabled}
+              />
+            )
+          )}
       </div>
     </div>
   );
