@@ -1,6 +1,6 @@
 import React from "react";
 
-import { ProtocolSectionContent } from "@/types/protocol-agent";
+import { ProtocolSectionContent, WorkflowStage } from "@/types/protocol-agent";
 import { CheckCircleOutlined, LockOutlined } from "@ant-design/icons";
 import Button from "../../Button";
 import { showSuccessToast, showErrorToast } from "../../Toast";
@@ -19,6 +19,7 @@ interface ApprovalStatusBadgeProps {
     action: string,
     comments: string | null
   ) => Promise<void>;
+  currentStage: WorkflowStage;
 }
 
 export default function ApprovalStatusBadge({
@@ -32,8 +33,13 @@ export default function ApprovalStatusBadge({
   updateLockStatus,
   updateContent,
   updateWorkflowStatus,
+  currentStage,
 }: ApprovalStatusBadgeProps) {
   const handleEditClick = () => {
+    if (!currentStage.is_editable) {
+      showErrorToast("You can't edit this content for the moment.");
+      return;
+    }
     if (sectionContent.is_locked) {
       if (sectionContent.locked_by === parseInt(user.id)) {
         // Already locked by current user and no need to change the lock status
@@ -52,6 +58,10 @@ export default function ApprovalStatusBadge({
   };
 
   const handleFinishUpdate = () => {
+    if (!currentStage.is_editable) {
+      showErrorToast("You can't change this content.");
+      return;
+    }
     if (sectionContent.is_locked) {
       if (sectionContent.locked_by === parseInt(user.id)) {
         updateLockStatus("unlock").then(() => {
@@ -67,6 +77,71 @@ export default function ApprovalStatusBadge({
 
   const handleSubmitToReview = () => {
     updateWorkflowStatus("submit_for_review", "");
+  };
+
+  const getActionButtons = () => {
+    if (currentStage.is_editable) {
+      if (currentStage.member_ids.includes(parseInt(user.id))) {
+        if (isEditing) {
+          return (
+            <>
+              <Button
+                variant="quaternary"
+                title="Cancel"
+                size="small"
+                disabled={saving}
+                onClick={() => {
+                  setContent(sectionContent.content);
+                  setIsEditing(false);
+                }}
+              />
+              <Button
+                variant="quaternary"
+                title="Save Changes"
+                size="small"
+                disabled={content === sectionContent.content || saving}
+                onClick={() => {
+                  updateContent(content).then(() => {
+                    setIsEditing(false);
+                  });
+                }}
+              />
+            </>
+          );
+        } else {
+          return (
+            <>
+              <Button
+                size="small"
+                variant="quaternary"
+                title="Edit"
+                disabled={saving}
+                onClick={handleEditClick}
+              />
+              <Button
+                variant="quaternary"
+                size="small"
+                disabled={saving}
+                onClick={
+                  sectionContent.is_locked
+                    ? handleFinishUpdate
+                    : handleSubmitToReview
+                }
+                title={
+                  sectionContent.is_locked
+                    ? "Finish Editing"
+                    : "Submit for Review"
+                }
+              />
+            </>
+          );
+        }
+      } else {
+        return null;
+      }
+    } else {
+      return [];
+    }
   };
 
   switch (sectionContent.status) {
@@ -95,59 +170,6 @@ export default function ApprovalStatusBadge({
           </span>
         );
       }
-      return (
-        <div className="flex gap-2">
-          {isEditing ? (
-            <>
-              <Button
-                variant="quaternary"
-                title="Cancel"
-                size="small"
-                disabled={saving}
-                onClick={() => {
-                  setContent(sectionContent.content);
-                  setIsEditing(false);
-                }}
-              />
-              <Button
-                variant="quaternary"
-                title="Save Changes"
-                size="small"
-                disabled={content === sectionContent.content || saving}
-                onClick={() => {
-                  updateContent(content).then(() => {
-                    setIsEditing(false);
-                  });
-                }}
-              />
-            </>
-          ) : (
-            <>
-              <Button
-                size="small"
-                variant="quaternary"
-                title="Edit"
-                disabled={saving}
-                onClick={handleEditClick}
-              />
-              <Button
-                variant="quaternary"
-                size="small"
-                disabled={saving}
-                onClick={
-                  sectionContent.is_locked
-                    ? handleFinishUpdate
-                    : handleSubmitToReview
-                }
-                title={
-                  sectionContent.is_locked
-                    ? "Finish Editing"
-                    : "Submit for Review"
-                }
-              />
-            </>
-          )}
-        </div>
-      );
+      return <div className="flex gap-2">{getActionButtons()}</div>;
   }
 }

@@ -142,6 +142,8 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [sectionContent, setSectionContent] =
     useState<ProtocolSectionContent | null>(null);
   const [workflowStages, setWorkflowStages] = useState<WorkflowStage[]>([]);
+  const [currentWorkflowStage, setCurrentWorkflowStage] =
+    useState<WorkflowStage | null>(null);
   const [showChat, setShowChat] = useState(true);
 
   const [comments, setComments] = useState(mockComments);
@@ -274,6 +276,13 @@ export default function ProtocolFeasibilityAnalysisPage({
       }
     })();
   }, [protocolId, sectionId]);
+
+  useEffect(() => {
+    const curStage = workflowStages.find((stage) => stage.is_current);
+
+    if (!curStage) return;
+    setCurrentWorkflowStage(curStage);
+  }, [workflowStages]);
 
   const handlerSendMessage = () => {
     if (!currentConversation || !query.trim()) return;
@@ -516,7 +525,7 @@ export default function ProtocolFeasibilityAnalysisPage({
             )}
 
             {/* Main Content - Document View */}
-            {protocol && section && sectionContent ? (
+            {protocol && section && sectionContent && currentWorkflowStage ? (
               showChat ? (
                 <ChatBox
                   setMobileMenuOpen={setMobileMenuOpen}
@@ -540,6 +549,7 @@ export default function ProtocolFeasibilityAnalysisPage({
                   setMobileMenuOpen={setMobileMenuOpen}
                   showChatBox={() => setShowChat(true)}
                   user={user}
+                  currentStage={currentWorkflowStage}
                   updateLockStatus={handleContentLockStatusUpdate}
                   updateContent={handleContentUpdate}
                   updateWorkflowStatus={handleUpdateWorkflowStatus}
