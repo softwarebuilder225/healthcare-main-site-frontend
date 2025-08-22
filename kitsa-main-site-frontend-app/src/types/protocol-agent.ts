@@ -120,6 +120,38 @@ export interface ProtocolSection {
   updated_at: string;
 }
 
+export interface ProtocolSectionContent {
+  id: number;
+  section_id: number;
+  protocol_id: number;
+  version_number: number;
+  version_name?: string;
+  content: string;
+  is_current: boolean;
+  status: string;
+  is_locked: boolean;
+  locked_by?: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface WorkflowStage {
+  stage_instance_id: number;
+  workflow_stage_id: number;
+  stage_name: string;
+  stage_type: string;
+  stage_order: number;
+  description: string;
+  is_current: boolean;
+  is_editable: boolean;
+  status: string;
+  member_ids: number[];
+  user_is_assigned: boolean;
+  min_approvers: number;
+  max_approvers: number;
+  can_skip: boolean;
+}
+
 export interface Message {
   id: number;
   role: string;

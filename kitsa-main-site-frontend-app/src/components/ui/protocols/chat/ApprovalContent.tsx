@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 import {
   CheckCircleOutlined,
@@ -7,11 +7,15 @@ import {
   MessageOutlined,
   DeleteOutlined,
 } from "@ant-design/icons";
-import { Protocol, ProtocolSection } from "@/types/protocol-agent";
-import { showSuccessToast } from "../../Toast";
+import {
+  ProtocolSection,
+  ProtocolSectionContent,
+} from "@/types/protocol-agent";
+import { showErrorToast, showSuccessToast } from "../../Toast";
 
 import Button from "../../Button";
 import RichTextEditor from "./RichTextEditor";
+import ApprovalStatusBadge from "./ApprovalStatusBadge";
 
 interface FeedbackItem {
   id: string;
@@ -27,24 +31,29 @@ interface FeedbackItem {
 
 interface ApprovalContentProps {
   setMobileMenuOpen: (value: boolean) => void;
-  protocol?: Protocol | null;
-  section?: ProtocolSection | null;
-  isEditing: boolean;
-  setIsEditing: (value: boolean) => void;
-  editableContent: string;
-  setEditableContent: (value: string) => void;
+  section: ProtocolSection;
+  sectionContent: ProtocolSectionContent;
+  saving: boolean;
   showChatBox: () => void;
+  user: any;
+  updateLockStatus: (action: string) => Promise<void>;
+  updateContent: (content: string) => Promise<void>;
+  updateWorkflowStatus: (
+    action: string,
+    comments: string | null
+  ) => Promise<void>;
 }
 
 export default function ApprovalContent({
   setMobileMenuOpen,
-  protocol,
   section,
-  isEditing,
-  setIsEditing,
-  editableContent,
-  setEditableContent,
+  sectionContent,
+  saving,
   showChatBox,
+  user,
+  updateLockStatus,
+  updateContent,
+  updateWorkflowStatus,
 }: ApprovalContentProps) {
   const [feedbackCollapsed, setFeedbackCollapsed] = useState(false);
   const [feedbackTab, setFeedbackTab] = useState<"active" | "resolved">(
@@ -52,6 +61,8 @@ export default function ApprovalContent({
   );
   const [showAddFeedback, setShowAddFeedback] = useState(false);
   const [newFeedback, setNewFeedback] = useState("");
+  const [content, setContent] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
 
   // Mock feedback data - replace with actual data from your backend
   const mockFeedback: FeedbackItem[] = [
@@ -86,68 +97,9 @@ export default function ApprovalContent({
   const currentFeedback =
     feedbackTab === "active" ? activeFeedback : resolvedFeedback;
 
-  const getStatusBadge = () => {
-    if (!section) return;
-
-    switch (section.status) {
-      case "approved":
-        return (
-          <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium flex items-center gap-2">
-            <CheckCircleOutlined className="text-sm" />
-            Approved
-          </span>
-        );
-      case "revision_requested":
-        return (
-          <span className="bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-medium">
-            Returned by Reviewer
-          </span>
-        );
-      default:
-        return (
-          <div className="flex gap-2">
-            {isEditing ? (
-              <>
-                <Button
-                  variant="quaternary"
-                  title="Cancel"
-                  size="small"
-                  onClick={() => {
-                    setIsEditing(false);
-                  }}
-                />
-                <Button
-                  variant="quaternary"
-                  title="Save Changes"
-                  size="small"
-                  onClick={() => {
-                    if (!section) return;
-
-                    console.log("Need to implement saving the content");
-                    setIsEditing(false);
-                    showSuccessToast("Changes saved successfully");
-                  }}
-                />
-              </>
-            ) : (
-              <>
-                <Button
-                  size="small"
-                  variant="quaternary"
-                  title="Edit"
-                  onClick={() => setIsEditing(true)}
-                />
-                <Button
-                  variant="quaternary"
-                  size="small"
-                  title="Submit for Review"
-                />
-              </>
-            )}
-          </div>
-        );
-    }
-  };
+  useEffect(() => {
+    setContent(sectionContent.content);
+  }, [sectionContent]);
 
   const handleAddFeedback = () => {
     if (!newFeedback.trim()) return;
@@ -199,9 +151,15 @@ export default function ApprovalContent({
                   />
                 </svg>
               </button>
-              <span>{protocol?.protocol_version_name}</span>
+              <span>{sectionContent?.version_name}</span>
               <span>•</span>
-              <span>{section?.updated_at}</span>
+              <span>{sectionContent?.updated_at}</span>
+              {sectionContent?.is_locked &&
+                sectionContent.locked_by === parseInt(user.id) && (
+                  <span className="text-yellow-500">
+                    {isEditing ? "Editing" : "Locked by you"}
+                  </span>
+                )}
               {section?.status === "approved" && (
                 <>
                   <span>•</span>
@@ -210,15 +168,24 @@ export default function ApprovalContent({
               )}
             </div>
             <div className="flex items-center gap-3">
-              {section?.status === "approved" ? (
-                getStatusBadge()
-              ) : section?.status === "revision_requested" ? (
+              {sectionContent.status === "revision_requested" ? (
                 <div className="flex gap-2">
                   <Button variant="secondary" title="Return to Author" />
                   <Button variant="primary" title="Send for Approval" />
                 </div>
               ) : (
-                getStatusBadge()
+                <ApprovalStatusBadge
+                  isEditing={isEditing}
+                  saving={saving}
+                  setIsEditing={setIsEditing}
+                  sectionContent={sectionContent}
+                  content={content}
+                  setContent={setContent}
+                  updateLockStatus={updateLockStatus}
+                  updateContent={updateContent}
+                  updateWorkflowStatus={updateWorkflowStatus}
+                  user={user}
+                />
               )}
             </div>
           </div>
@@ -244,8 +211,8 @@ export default function ApprovalContent({
         {/* Document Content */}
         <div className="flex-1 p-6 overflow-y-auto bg-gray-50 min-h-0">
           <RichTextEditor
-            value={editableContent}
-            onChange={setEditableContent}
+            value={content}
+            onChange={setContent}
             readOnly={!isEditing}
           />
         </div>

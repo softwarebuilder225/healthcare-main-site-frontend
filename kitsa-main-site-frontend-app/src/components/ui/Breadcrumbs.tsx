@@ -45,9 +45,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ heading, links }) => {
 
       {/* Heading */}
       {heading && (
-        <h2 className="text-[1.875rem] font-semibold text-[#212121]">
-          {heading}
-        </h2>
+        <h2 className="text-xl font-medium text-[#262626]">{heading}</h2>
       )}
     </div>
   );

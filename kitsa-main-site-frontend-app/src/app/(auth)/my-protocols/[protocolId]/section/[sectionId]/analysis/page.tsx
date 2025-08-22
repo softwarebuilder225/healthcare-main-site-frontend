@@ -1,15 +1,5 @@
 "use client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
-import {
-  SendOutlined,
-  MenuOutlined,
-  FileTextOutlined,
-  LoadingOutlined,
-  WarningOutlined,
-  CheckCircleOutlined,
-  DeleteOutlined,
-} from "@ant-design/icons";
 
 import {
   enterProtocolSectionChat,
@@ -17,6 +7,11 @@ import {
   getProtocolSectionConverstion,
   myProtocolsDetail,
   retrieveProtocolSection,
+  retrieveProtocolSectionContent,
+  updateProtocolSectionContent,
+  updateProtocolSectionContentLock,
+  retrieveWorkflowDetails,
+  updateWorkflowStatus,
   sendMessage,
   startNewChat,
 } from "@/app/api/my-protocols";
@@ -31,6 +26,8 @@ import {
   Comment,
   ProtocolSection,
   Protocol,
+  ProtocolSectionContent,
+  WorkflowStage,
 } from "@/types/protocol-agent";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
@@ -38,44 +35,11 @@ import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
 import ChatHistoryModal from "@/components/ui/protocols/chat/ChatHistoryModal";
 import ChatLeftSideBar from "@/components/ui/protocols/chat/ChatLeftSidebar";
 import Loading from "@/components/ui/protocols/chat/Loading";
-import MessageItem from "@/components/ui/protocols/chat/MessageItem";
-import WritingAnimation from "@/components/ui/protocols/chat/WritingAnimation";
 import ChatRightSideBar from "@/components/ui/protocols/chat/ChatRightSidebar";
 
-import RichTextEditor from "@/components/ui/protocols/chat/RichTextEditor";
 import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
 import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
 import ChatBox from "@/components/ui/protocols/chat/ChatBox";
-
-// Mock data for demonstration
-const mockProtocolData = {
-  title: "Cardiac Rehabilitation Protocol",
-  version: "Version 1",
-  modified: "Modified 16/08/2025",
-  status: "pending", // "pending", "approved", "returned"
-  content: `# Cardiac Rehabilitation Protocol
-
-## Background
-This protocol outlines the comprehensive cardiac rehabilitation program for patients recovering from myocardial infarction or cardiac surgery.
-
-## Objectives
-1. Improve cardiovascular fitness
-2. Reduce cardiovascular risk factors
-3. Enhance quality of life
-4. Provide patient education
-
-## Patient Selection Criteria
-• Post-myocardial infarction (>48 hours)
-• Post-cardiac surgery (>2 weeks)
-• Stable angina
-• Heart failure (NYHA Class I-III)
-
-## Exclusion Criteria
-• Unstable angina
-• Uncontrolled hypertension (>180/110 mmHg)
-• Severe valvular disease
-• Active myocarditis`,
-};
 
 const mockCommentHighlights = [
   {
@@ -147,12 +111,13 @@ const mockFeedbackItems = [
   },
 ];
 
-export default function ProtocolFeasibilityAnalysisPage() {
+export default function ProtocolFeasibilityAnalysisPage({
+  params,
+}: {
+  params: { protocolId: string; sectionId: string };
+}) {
   const { isAuthenticated, user } = useAuth();
-  const params = useParams();
-
-  const protocolId = params?.protocolId as string;
-  const sectionId = params?.sectionId as string;
+  const { protocolId, sectionId } = params;
 
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState("");
@@ -174,6 +139,9 @@ export default function ProtocolFeasibilityAnalysisPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [protocol, setProtocol] = useState<Protocol | null>(null);
   const [section, setSection] = useState<ProtocolSection | null>(null);
+  const [sectionContent, setSectionContent] =
+    useState<ProtocolSectionContent | null>(null);
+  const [workflowStages, setWorkflowStages] = useState<WorkflowStage[]>([]);
   const [showChat, setShowChat] = useState(true);
 
   const [comments, setComments] = useState(mockComments);
@@ -185,8 +153,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
   const [replyToComment, setReplyToComment] = useState<number | null>(null);
   const [newFeedback, setNewFeedback] = useState("");
   const [selectedText, setSelectedText] = useState("");
-  const [isEditing, setIsEditing] = useState(false);
-  const [editableContent, setEditableContent] = useState("");
+
   const [commentHighlights, setCommentHighlights] = useState(
     mockCommentHighlights
   );
@@ -195,13 +162,6 @@ export default function ProtocolFeasibilityAnalysisPage() {
     end: number;
     text: string;
   } | null>(null);
-
-  useEffect(() => {
-    if (!section || !section.section_info || section.section_info.length === 0)
-      return;
-
-    setEditableContent(section.section_info[0].info_content);
-  }, [section]);
 
   const handleTextSelection = (selection: {
     start: number;
@@ -271,40 +231,48 @@ export default function ProtocolFeasibilityAnalysisPage() {
   };
 
   useEffect(() => {
-    const initializeData = async () => {
+    (async () => {
       setLoading(true);
+
       try {
-        const { conversation } = await enterProtocolSectionChat({
-          protocol_id: protocolId,
-          section_id: sectionId,
-        });
+        const [
+          { conversation },
+          historyData,
+          protocolData,
+          sectionData,
+          sectionContentData,
+          { workflow_stages = [] },
+        ] = await Promise.all([
+          enterProtocolSectionChat({
+            protocol_id: protocolId,
+            section_id: sectionId,
+          }),
+          filterProtocolSectionChatHistory({
+            protocol_id: protocolId,
+            section_id: sectionId,
+          }),
+          myProtocolsDetail({ protocol_id: protocolId }),
+          retrieveProtocolSection(parseInt(protocolId), parseInt(sectionId)),
+          retrieveProtocolSectionContent(
+            parseInt(protocolId),
+            parseInt(sectionId)
+          ),
+          retrieveWorkflowDetails(parseInt(protocolId), parseInt(sectionId)),
+        ]);
+
         setCurrentConversation(conversation);
-      } catch (error) {
-        console.error("Failed to initialize chat:", error);
+        setHistory(historyData);
+        setProtocol(protocolData);
+        setSection(sectionData);
+        setSectionContent(sectionContentData);
+        setWorkflowStages(workflow_stages);
+      } catch (error: any) {
+        console.error("Initialization error:", error);
+        showErrorToast(error?.message || "Failed to load protocol data.");
       } finally {
         setLoading(false);
       }
-    };
-
-    // Initialize data
-    filterProtocolSectionChatHistory({
-      protocol_id: protocolId,
-      section_id: sectionId,
-    }).then((response) => {
-      setHistory(response);
-    });
-
-    myProtocolsDetail({ protocol_id: protocolId }).then((response) => {
-      setProtocol(response);
-    });
-
-    retrieveProtocolSection(parseInt(protocolId), parseInt(sectionId)).then(
-      (response) => {
-        setSection(response);
-      }
-    );
-
-    initializeData();
+    })();
   }, [protocolId, sectionId]);
 
   const handlerSendMessage = () => {
@@ -396,6 +364,84 @@ export default function ProtocolFeasibilityAnalysisPage() {
       });
   };
 
+  const handleContentLockStatusUpdate = async (action: string) => {
+    if (!sectionContent) return;
+
+    setSaving(true);
+    return updateProtocolSectionContentLock({
+      protocol_id: parseInt(protocolId),
+      section_id: parseInt(sectionId),
+      content_version_id: sectionContent.id,
+      action,
+    })
+      .then(({ is_locked, locked_by }) => {
+        setSectionContent({ ...sectionContent, is_locked, locked_by });
+        if (is_locked) {
+          showSuccessToast(
+            "Successfully unlocked the content so you can submit or others can edit now."
+          );
+        } else {
+          showSuccessToast(
+            "Successfully locked the content so others can not edit."
+          );
+        }
+      })
+      .catch((error) => {
+        showErrorToast(error?.message || "Failed to change lock status.");
+      })
+      .finally(() => {
+        setSaving(false);
+      });
+  };
+
+  const handleContentUpdate = async (content: string) => {
+    if (!sectionContent) return;
+
+    setSaving(true);
+    return updateProtocolSectionContent({
+      protocol_id: parseInt(protocolId),
+      section_id: parseInt(sectionId),
+      content_version_id: sectionContent.id,
+      content,
+    })
+      .then((response) => {
+        setSectionContent({ ...sectionContent, content });
+        showSuccessToast("Successfully saved.");
+      })
+      .catch((error) => {
+        showErrorToast(error?.message || "Failed to save content.");
+      })
+      .finally(() => {
+        setSaving(false);
+      });
+  };
+
+  const handleUpdateWorkflowStatus = async (
+    action: string,
+    comments: string | null
+  ) => {
+    if (!sectionContent) return;
+
+    setSaving(true);
+    updateWorkflowStatus({
+      protocol_id: parseInt(protocolId),
+      section_id: parseInt(sectionId),
+      content_version_id: sectionContent.id,
+      action,
+      comments,
+    })
+      .then((response) => {
+        console.log("workflow status update response", response);
+        showSuccessToast("Successfully updated the status");
+      })
+      .catch((error) => {
+        showErrorToast(error?.message || "Failed to save content.");
+      })
+      .finally(() => {
+        setSaving(false);
+      });
+  };
+
   const handleAddComment = () => {
     if (!newComment.trim()) return;
 
@@ -440,7 +486,7 @@ export default function ProtocolFeasibilityAnalysisPage() {
         <ChatHeader
           links={breadcrumbLinks}
           title={section ? section.title : undefined}
-          status={section ? section.status : undefined}
+          workflowStages={workflowStages}
         />
 
         {loading ? (
@@ -470,57 +516,56 @@ export default function ProtocolFeasibilityAnalysisPage() {
             )}
 
             {/* Main Content - Document View */}
-            {showChat ? (
-              <ChatBox
-                setMobileMenuOpen={setMobileMenuOpen}
-                loading={loading}
-                sending={sending}
-                messages={messages}
-                onSendMessage={handlerSendMessage}
-                onSubmit={handleSubmit}
-                isAuthenticated={isAuthenticated}
-                user={user}
-                title={currentConversation?.title || ""}
-                query={query}
-                setQuery={setQuery}
-                showApprovalContent={() => setShowChat(false)}
-              />
-            ) : (
-              <ApprovalContent
-                editableContent={editableContent}
-                setEditableContent={setEditableContent}
-                isEditing={isEditing}
-                setIsEditing={setIsEditing}
-                protocol={protocol}
-                section={section}
-                setMobileMenuOpen={setMobileMenuOpen}
-                showChatBox={() => setShowChat(true)}
-              />
-            )}
+            {protocol && section && sectionContent ? (
+              showChat ? (
+                <ChatBox
+                  setMobileMenuOpen={setMobileMenuOpen}
+                  loading={loading}
+                  sending={sending}
+                  messages={messages}
+                  onSendMessage={handlerSendMessage}
+                  onSubmit={handleSubmit}
+                  isAuthenticated={isAuthenticated}
+                  user={user}
+                  title={currentConversation?.title || ""}
+                  query={query}
+                  setQuery={setQuery}
+                  showApprovalContent={() => setShowChat(false)}
+                />
+              ) : (
+                <ApprovalContent
+                  section={section}
+                  sectionContent={sectionContent}
+                  saving={saving}
+                  setMobileMenuOpen={setMobileMenuOpen}
+                  showChatBox={() => setShowChat(true)}
+                  user={user}
+                  updateLockStatus={handleContentLockStatusUpdate}
+                  updateContent={handleContentUpdate}
+                  updateWorkflowStatus={handleUpdateWorkflowStatus}
+                />
+              )
+            ) : null}
 
             {/* Right Sidebar - Comments */}
-            {!showChat && (
-              <ChatRightSideBar
-                rightSidebarCollapsed={rightSidebarCollapsed}
-                setRightSidebarCollapsed={setRightSidebarCollapsed}
-                comments={comments}
-                newComment={newComment}
-                setNewComment={setNewComment}
-                onAddComment={
-                  pendingTextSelection
-                    ? handleAddCommentToSelection
-                    : handleAddComment
-                }
-                replyToComment={replyToComment}
-                setReplyToComment={setReplyToComment}
-                selectedText={
-                  pendingTextSelection
-                    ? pendingTextSelection.text
-                    : selectedText
-                }
-                sectionStatus={!!section ? section.status : ""}
-              />
-            )}
+            <ChatRightSideBar
+              rightSidebarCollapsed={rightSidebarCollapsed}
+              setRightSidebarCollapsed={setRightSidebarCollapsed}
+              comments={comments}
+              newComment={newComment}
+              setNewComment={setNewComment}
+              onAddComment={
+                pendingTextSelection
+                  ? handleAddCommentToSelection
+                  : handleAddComment
+              }
+              replyToComment={replyToComment}
+              setReplyToComment={setReplyToComment}
+              selectedText={
+                pendingTextSelection ? pendingTextSelection.text : selectedText
+              }
+              sectionStatus={!!section ? section.status : ""}
+            />
           </div>
         )}
       </MainCard>

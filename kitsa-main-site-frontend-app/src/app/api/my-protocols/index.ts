@@ -107,6 +107,36 @@ const filterProtocolSectionsSchema = Yup.object().shape({
   notes: Yup.string().optional(),
 });
 
+const updateContentLockSchema = Yup.object().shape({
+  protocol_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+  content_version_id: Yup.number().required(),
+  action: Yup.string().required().oneOf(["lock", "unlock"]),
+});
+
+const updateContentSchema = Yup.object().shape({
+  protocol_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+  content_version_id: Yup.number().required(),
+  content: Yup.string().required(),
+});
+
+const updateWorkflowStatusSchema = Yup.object().shape({
+  protocol_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+  content_version_id: Yup.number().required(),
+  action: Yup.string()
+    .required()
+    .oneOf([
+      "submit_for_review",
+      "submit_for_approval",
+      "request_changes",
+      "reject",
+      "approve",
+    ]),
+  comments: Yup.string().optional(),
+});
+
 const filterChatHistorySchema = Yup.object().shape({
   protocol_id: Yup.number().required(),
   section_id: Yup.number().required(),
@@ -429,6 +459,7 @@ export const deleteProtocolMember = async (data: any) => {
   }
 };
 
+// Protocol sections
 export const filterProtocolSections = async (data: any) => {
   try {
     await filterProtocolSectionsSchema.validate(data);
@@ -586,6 +617,150 @@ export const deleteProtocolSection = async (
   }
 };
 
+/** Protocol section content APIs */
+export const retrieveProtocolSectionContent = async (
+  protocolId: number,
+  sectionId: number,
+  versionId: number | null = null
+) => {
+  try {
+    const response = await apbApiClient.get(
+      `/protocol/content/detail/${protocolId}/${sectionId}${
+        versionId ? "?content_version_id=" + versionId : ""
+      }`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch protocol section content details");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching protocol section content details"
+      );
+    }
+  }
+};
+
+export const updateProtocolSectionContentLock = async (data: any) => {
+  try {
+    await updateContentLockSchema.validate(data);
+
+    const { protocol_id, section_id, content_version_id, action } = data;
+    const response = await apbApiClient.put(
+      `/protocol/content/lock-status/${protocol_id}/${section_id}/${content_version_id}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(`Failed to ${action} content`);
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        `An unexpected error occurred while updating content lock status.`
+      );
+    }
+  }
+};
+
+export const updateProtocolSectionContent = async (data: any) => {
+  try {
+    await updateContentSchema.validate(data);
+
+    const { protocol_id, section_id, content_version_id } = data;
+    const response = await apbApiClient.put(
+      `protocol/content/update/${protocol_id}/${section_id}/${content_version_id}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(`Failed to update content`);
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        `An unexpected error occurred while updating content status.`
+      );
+    }
+  }
+};
+
+/** Workflow management */
+export const retrieveWorkflowDetails = async (
+  protocolId: number,
+  sectionId: number
+) => {
+  try {
+    const response = await apbApiClient.get(
+      `/protocol/workflow/detail/${protocolId}/${sectionId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to retrieve workflow details");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while retrieving workflow details"
+      );
+    }
+  }
+};
+
+export const updateWorkflowStatus = async (data: any) => {
+  try {
+    await updateWorkflowStatusSchema.validate(data);
+
+    const { protocol_id, section_id, content_version_id } = data;
+    const response = await apbApiClient.put(
+      `protocol/workflow/status-update/${protocol_id}/${section_id}/${content_version_id}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(`Failed to update workflow status`);
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        `An unexpected error occurred while updating workflow status status.`
+      );
+    }
+  }
+};
+
+/** Chat APIs */
 export const filterProtocolSectionChatHistory = async (data: any) => {
   try {
     await filterChatHistorySchema.validate(data);
