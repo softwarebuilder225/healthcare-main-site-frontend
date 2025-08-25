@@ -920,7 +920,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                         siteName={state.apiResponse?.locations?.[0]?.name}
                       />
                     </div>
-                    <div className="w-full sm:w-[55%] flex flex-col justify-between">
+                    <div
+                      className={`w-full sm:w-[55%] flex flex-col ${
+                        isVerified || isAIEnabled ? "" : "justify-between"
+                      }`}
+                    >
                       <div className="flex flex-col items-start gap-1 mb-4">
                         <p className="text-xl font-semibold text-[#133882] text-left">
                           {state.apiResponse?.locations?.[0]?.name ||
@@ -959,78 +963,91 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                               />
                             )}
                           </div>
-                          <div className="flex flex-col">
-                            <h2 className="text-base font-semibold text-[#133882] border-[#DDDDDD] border-b pb-2">
-                              Primary contact
-                            </h2>
-                            <div className="flex flex-col gap-2 mt-2">
-                              <div className="flex flex-row justify-between">
-                                <div className="flex w-1/2">
-                                  <div className="flex items-center gap-3 text-gray-700">
-                                    <span className="w-[16px] h-[16px] flex justify-center items-center">
-                                      <UserOutlined className="text-sm text-[#4A5565]" />
-                                    </span>
-                                    <div className="flex flex-col min-w-0 flex-1">
-                                      <span className="text-xs text-[#3E3E3E]">
-                                        Contact Person
-                                      </span>
-                                      <span className="text-xs text-[#101828] break-all">
-                                        {state.apiResponse?.contact_person ||
-                                          ""}
-                                      </span>
+                          {(state.apiResponse?.contact_person ||
+                            state.apiResponse?.email ||
+                            state.apiResponse?.phone ||
+                            state.apiResponse?.website) && (
+                            <div className="flex flex-col">
+                              <h2 className="text-base font-semibold text-[#133882] border-[#DDDDDD] border-b pb-2">
+                                Primary contact
+                              </h2>
+                              <div className="flex flex-col gap-2 mt-2">
+                                <div className="flex flex-row justify-between">
+                                  {state.apiResponse?.contact_person && (
+                                    <div className="flex w-1/2">
+                                      <div className="flex items-center gap-3 text-gray-700">
+                                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                          <UserOutlined className="text-sm text-[#4A5565]" />
+                                        </span>
+                                        <div className="flex flex-col min-w-0 flex-1">
+                                          <span className="text-xs text-[#3E3E3E]">
+                                            Contact Person
+                                          </span>
+                                          <span className="text-xs text-[#101828] break-all">
+                                            {state.apiResponse
+                                              ?.contact_person || ""}
+                                          </span>
+                                        </div>
+                                      </div>
                                     </div>
-                                  </div>
+                                  )}
+                                  {state.apiResponse?.email && (
+                                    <div className="flex w-1/2">
+                                      <div className="flex items-center gap-3 text-gray-700">
+                                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                          <MailOutlined className="text-sm text-[#4A5565]" />
+                                        </span>
+                                        <div className="flex flex-col min-w-0 flex-1">
+                                          <span className="text-xs text-[#3E3E3E]">
+                                            Email
+                                          </span>
+                                          <span className="text-xs text-[#101828] break-all">
+                                            {state.apiResponse?.email || ""}
+                                          </span>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  )}
                                 </div>
-                                <div className="flex w-1/2">
-                                  <div className="flex items-center gap-3 text-gray-700">
-                                    <span className="w-[16px] h-[16px] flex justify-center items-center">
-                                      <MailOutlined className="text-sm text-[#4A5565]" />
-                                    </span>
-                                    <div className="flex flex-col min-w-0 flex-1">
-                                      <span className="text-xs text-[#3E3E3E]">
-                                        Email
-                                      </span>
-                                      <span className="text-xs text-[#101828] break-all">
-                                        {state.apiResponse?.email || ""}
-                                      </span>
+                                <div className="flex flex-row justify-between">
+                                  {state.apiResponse?.phone && (
+                                    <div className="flex w-1/2">
+                                      <div className="flex items-center gap-3">
+                                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                          <PhoneOutlined className="text-sm text-[#4A5565]" />
+                                        </span>
+                                        <div className="flex flex-col min-w-0 flex-1">
+                                          <span className="text-xs text-[#3E3E3E]">
+                                            Phone
+                                          </span>
+                                          <span className="text-xs text-[#101828] break-all">
+                                            {state.apiResponse?.phone || ""}
+                                          </span>
+                                        </div>
+                                      </div>
                                     </div>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className="flex flex-row justify-between">
-                                <div className="flex w-1/2">
-                                  <div className="flex items-center gap-3">
-                                    <span className="w-[16px] h-[16px] flex justify-center items-center">
-                                      <PhoneOutlined className="text-sm text-[#4A5565]" />
-                                    </span>
-                                    <div className="flex flex-col min-w-0 flex-1">
-                                      <span className="text-xs text-[#3E3E3E]">
-                                        Phone
-                                      </span>
-                                      <span className="text-xs text-[#101828] break-all">
-                                        {state.apiResponse?.phone || ""}
-                                      </span>
+                                  )}
+                                  {state.apiResponse?.website && (
+                                    <div className="flex w-1/2">
+                                      <div className="flex items-center gap-3 text-gray-700">
+                                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                          <GlobalOutlined className="text-sm text-[#4A5565]" />
+                                        </span>
+                                        <div className="flex flex-col min-w-0 flex-1">
+                                          <span className="text-xs text-[#3E3E3E]">
+                                            Website
+                                          </span>
+                                          <span className="text-xs text-[#101828] break-all">
+                                            {state.apiResponse?.website || ""}
+                                          </span>
+                                        </div>
+                                      </div>
                                     </div>
-                                  </div>
-                                </div>
-                                <div className="flex w-1/2">
-                                  <div className="flex items-center gap-3 text-gray-700">
-                                    <span className="w-[16px] h-[16px] flex justify-center items-center">
-                                      <GlobalOutlined className="text-sm text-[#4A5565]" />
-                                    </span>
-                                    <div className="flex flex-col min-w-0 flex-1">
-                                      <span className="text-xs text-[#3E3E3E]">
-                                        Website
-                                      </span>
-                                      <span className="text-xs text-[#101828] break-all">
-                                        {state.apiResponse?.website || ""}
-                                      </span>
-                                    </div>
-                                  </div>
+                                  )}
                                 </div>
                               </div>
                             </div>
-                          </div>
+                          )}
                         </div>
                       ) : (
                         <div className="flex flex-col md:flex-row gap-2 justify-between bg-[#F9FAFC] border border-[#DDDDDD] rounded-[16px] p-4">
