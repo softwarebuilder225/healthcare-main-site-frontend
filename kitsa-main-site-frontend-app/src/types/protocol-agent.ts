@@ -202,6 +202,42 @@ export interface Comment {
   replies: Comment[];
 }
 
+export interface AnchorData {
+  anchor_id: number;
+  absolute_start: number;
+  absolute_end: number;
+  highlighted_text: string;
+  status: string;
+  confidence_score: number;
+}
+
+export interface SectionComment {
+  id: number;
+  comment_type: string;
+  content_version_id: number;
+  parent_comment_id: number | null;
+  root_comment_id: number;
+  depth_level: number;
+  thread_position: number;
+  commenter_id: number;
+  comment_text: string;
+  reply_count: number;
+  is_resolved: boolean;
+  resolution_note: string | null;
+  resolved_by: number | null;
+  resolved_at: string | null;
+  is_edited: boolean;
+  edited_by: number | null;
+  edited_at: string | null;
+  is_deleted: boolean;
+  anchor_data: AnchorData;
+  created_at: string;
+  created_by: number;
+  updated_at: string;
+  updated_by?: number | null;
+  replies?: SectionComment[];
+}
+
 export interface ScenarioOptionsResponse {
   type: "scenario_options";
   options: string[];
