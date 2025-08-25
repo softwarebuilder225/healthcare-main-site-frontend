@@ -550,6 +550,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   const router = useRouter();
 
   const [isVerified, setIsVerified] = useState(false);
+  const [isAIEnabled, setIsAIEnabled] = useState(false);
 
   const { state, updateState, resetState } = createModalStateManager();
 
@@ -603,7 +604,8 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           siteId: response.data.site_id,
           currentTrialPage: response.data.clinical_trials_page ?? page,
         });
-        setIsVerified(response.data?.is_verified || false);
+        setIsVerified(response.data?.is_verified);
+        setIsAIEnabled(response.data?.is_ehr_connected);
       } catch (error) {
         showErrorToast(error instanceof Error ? error.message : String(error));
       } finally {
@@ -937,15 +939,25 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                           {state.apiResponse?.locations?.[0]?.country || ""}
                         </p>
                       </div>
-                      {isVerified ? (
+                      {isVerified || isAIEnabled ? (
                         <div className="flex flex-col gap-2">
-                          <div className="flex">
-                            <Image
-                              src="/images/Sites/verified_badge.svg"
-                              alt="Verified"
-                              width={73}
-                              height={73}
-                            />
+                          <div className="flex gap-2">
+                            {isVerified && (
+                              <Image
+                                src="/images/Sites/verified_badge.svg"
+                                alt="Verified"
+                                width={73}
+                                height={73}
+                              />
+                            )}
+                            {isAIEnabled && (
+                              <Image
+                                src="/images/Sites/ai_enabled_badge.svg"
+                                alt="AI"
+                                width={73}
+                                height={73}
+                              />
+                            )}
                           </div>
                           <div className="flex flex-col">
                             <h2 className="text-base font-semibold text-[#133882] border-[#DDDDDD] border-b pb-2">

@@ -199,6 +199,8 @@ export default function AddUserModal({
         email: "",
         role: "",
       });
+      setEmailVerificationResult(null);
+      setIsEmailVerified(false);
       fetchOrgData();
       clearMessage();
       clearErrors();
@@ -290,7 +292,6 @@ export default function AddUserModal({
             <div className="flex justify-center items-center py-12">
               <div className="text-center">
                 <Spin size="large" />
-                <p className="mt-4 text-gray-600">Loading ...</p>
               </div>
             </div>
           ) : (
