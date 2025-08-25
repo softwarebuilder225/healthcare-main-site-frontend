@@ -5,23 +5,17 @@ import {
   UserOutlined,
 } from "@ant-design/icons";
 import Button from "../../Button";
-
-interface Comment {
-  id: number;
-  user: string;
-  time: string;
-  avatar: string;
-  content: string;
-  replies: Comment[];
-}
+import { SectionComment } from "@/types/protocol-agent";
+import { showErrorToast } from "../../Toast";
 
 interface ChatRightSidebarProps {
   rightSidebarCollapsed: boolean;
   setRightSidebarCollapsed: (value: boolean) => void;
-  comments: Comment[];
+  comments: SectionComment[];
   newComment: string;
   setNewComment: (value: string) => void;
   onAddComment: () => void;
+  onReplyComment: (commentId: number, comment: string) => Promise<void>;
   replyToComment: number | null;
   setReplyToComment: (id: number | null) => void;
   selectedText: string;
@@ -35,6 +29,7 @@ export default function ChatRightSideBar({
   newComment,
   setNewComment,
   onAddComment,
+  onReplyComment,
   replyToComment,
   setReplyToComment,
   selectedText,
@@ -47,9 +42,12 @@ export default function ChatRightSideBar({
 
   const handleReply = (commentId: number) => {
     if (!replyText.trim()) return;
-    // Handle reply logic here
-    setReplyText("");
-    setReplyToComment(null);
+
+    onReplyComment(commentId, replyText).then((response) => {
+      console.log(response);
+      setReplyText("");
+      setReplyToComment(null);
+    });
   };
 
   return (
@@ -153,26 +151,27 @@ export default function ChatRightSideBar({
                       </p>
                     </div>
                   ) : (
-                    <div className="space-y-6">
+                    <div className="space-y-6" key={"replies"}>
                       {comments.map((comment) => (
                         <div key={comment.id} className="group">
                           {/* Main Comment */}
                           <div className="flex gap-3">
                             <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium flex-shrink-0">
-                              {comment.avatar}
+                              {/* {comment.avatar} */}
+                              {"WHO?"}
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 mb-1">
                                 <span className="font-medium text-gray-900 text-sm">
-                                  {comment.user}
+                                  {comment.created_by}
                                 </span>
                                 <span className="text-xs text-gray-500">
-                                  {comment.time}
+                                  {comment.created_at.substring(0, 10)}
                                 </span>
                                 <div className="w-2 h-2 bg-green-500 rounded-full ml-auto opacity-0 group-hover:opacity-100 transition-opacity"></div>
                               </div>
                               <p className="text-sm text-gray-700 leading-relaxed mb-3">
-                                {comment.content}
+                                {comment.comment_text}
                               </p>
 
                               {/* Reply Button */}
@@ -186,7 +185,7 @@ export default function ChatRightSideBar({
                               {/* Reply Input */}
                               {replyToComment === comment.id && (
                                 <div className="mt-3 space-y-3">
-                                  <div className="bg-gray-50 rounded-lg p-3">
+                                  {/* <div className="bg-gray-50 rounded-lg p-3">
                                     <div className="text-xs text-gray-600 mb-2">
                                       Selected text
                                     </div>
@@ -196,7 +195,7 @@ export default function ChatRightSideBar({
                                       patients recovering from myocardial
                                       infarction or cardiac surgery."
                                     </div>
-                                  </div>
+                                  </div> */}
                                   <textarea
                                     value={replyText}
                                     onChange={(e) =>
@@ -224,30 +223,39 @@ export default function ChatRightSideBar({
                               )}
 
                               {/* Replies */}
-                              {comment.replies.length > 0 && (
-                                <div className="mt-4 space-y-4">
-                                  {comment.replies.map((reply) => (
-                                    <div key={reply.id} className="flex gap-3">
-                                      <div className="w-7 h-7 bg-gray-400 rounded-full flex items-center justify-center text-white text-xs font-medium flex-shrink-0">
-                                        {reply.avatar}
-                                      </div>
-                                      <div className="flex-1 min-w-0">
-                                        <div className="flex items-center gap-2 mb-1">
-                                          <span className="font-medium text-gray-900 text-sm">
-                                            {reply.user}
-                                          </span>
-                                          <span className="text-xs text-gray-500">
-                                            {reply.time}
-                                          </span>
+                              {comment.replies &&
+                                comment.replies.length > 0 && (
+                                  <div className="mt-4 space-y-4">
+                                    {comment.replies.map(
+                                      (reply: SectionComment) => (
+                                        <div
+                                          key={reply.id}
+                                          className="flex gap-3"
+                                        >
+                                          <div className="w-7 h-7 bg-gray-400 rounded-full flex items-center justify-center text-white text-xs font-medium flex-shrink-0">
+                                            {"WHO"}
+                                          </div>
+                                          <div className="flex-1 min-w-0">
+                                            <div className="flex items-center gap-2 mb-1">
+                                              <span className="font-medium text-gray-900 text-sm">
+                                                {reply.created_by}
+                                              </span>
+                                              <span className="text-xs text-gray-500">
+                                                {reply.created_at.substring(
+                                                  0,
+                                                  10
+                                                )}
+                                              </span>
+                                            </div>
+                                            <p className="text-sm text-gray-700 leading-relaxed">
+                                              {reply.comment_text}
+                                            </p>
+                                          </div>
                                         </div>
-                                        <p className="text-sm text-gray-700 leading-relaxed">
-                                          {reply.content}
-                                        </p>
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
+                                      )
+                                    )}
+                                  </div>
+                                )}
                             </div>
                           </div>
                         </div>
