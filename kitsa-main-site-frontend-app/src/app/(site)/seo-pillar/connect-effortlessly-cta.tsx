@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
 
@@ -72,7 +71,7 @@ const ConnectEffortlesslyCTA = () => {
               title="Claim your site NOW!"
               variant="secondary"
               onClick={() => {
-                router.push("#");
+                router.push("/for-sites");
               }}
             />
           </div>
@@ -111,7 +110,7 @@ const ConnectEffortlesslyCTA = () => {
                   <div className="mb-4">
                     <h3 className="text-xl md:text-2xl text-website-100 font-bold">{card.title}</h3>
                   </div>
-                  <p className="text-body text-gray-700 mt-auto">
+                  <p className="text-base text-gray-700 mt-auto">
                     {card.description}
                   </p>
                 </div>
@@ -151,7 +150,7 @@ const ConnectEffortlesslyCTA = () => {
               title="Get Started Now!"
               variant="secondary"
               onClick={() => {
-                router.push("#");
+                router.push("/contact");
               }}
             />
           </div>
