@@ -190,11 +190,12 @@ export default function ConfirmModal({
             type="button"
             onClick={handleCancel}
             disabled={loading}
-            className="px-6 py-2 min-w-[100px]"
+            variant="quaternary"
             title={cancelText}
           />
           <Button
             type="button"
+            variant="quaternary"
             title={confirmText}
             {...getConfirmButtonProps()}
           />

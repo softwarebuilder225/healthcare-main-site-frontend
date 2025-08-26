@@ -13,9 +13,7 @@ interface ChatRightSidebarProps {
   rightSidebarCollapsed: boolean;
   setRightSidebarCollapsed: (value: boolean) => void;
   comments: SectionComment[];
-  newComment: string;
-  setNewComment: (value: string) => void;
-  onAddComment: () => void;
+  onAddComment: (comment: string) => Promise<void>;
   onReplyComment: (commentId: number, comment: string) => Promise<void>;
   replyToComment: number | null;
   setReplyToComment: (id: number | null) => void;
@@ -28,8 +26,6 @@ export default function ChatRightSideBar({
   rightSidebarCollapsed,
   setRightSidebarCollapsed,
   comments,
-  newComment,
-  setNewComment,
   onAddComment,
   onReplyComment,
   replyToComment,
@@ -42,6 +38,7 @@ export default function ChatRightSideBar({
     "comments"
   );
   const [replyText, setReplyText] = useState("");
+  const [newComment, setNewComment] = useState("");
 
   const handleReply = (commentId: number) => {
     if (!replyText.trim()) return;
@@ -201,7 +198,9 @@ export default function ChatRightSideBar({
                         <Button
                           variant="primary"
                           title="Comment"
-                          onClick={onAddComment}
+                          onClick={() => {
+                            onAddComment(newComment);
+                          }}
                           disabled={!newComment.trim()}
                           className="px-4 py-2 text-sm"
                         />
