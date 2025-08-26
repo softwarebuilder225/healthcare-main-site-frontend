@@ -79,6 +79,33 @@ const trialLimitations = [
   },
 ];
 
+const platformFeatures = [
+  {
+    bold: "AI-powered inferencing: ",
+    text: "Evaluates patients using language, medicine, and mathematical models",
+  },
+  {
+    bold: "Explainable AI:",
+    text: "Provides transparent rationale for each patient match",
+  },
+  {
+    bold: "Traceability: ",
+    text: "Links to source data like vitals, medications, and visit summaries",
+  },
+  {
+    bold: "Referral-ready: ",
+    text: "Share and receive data across sites compliantly and securely",
+  },
+  {
+    bold: "Kitsa Marketplace: ",
+    text: "Puts your site in front of leading Pharma sponsors",
+  },
+  {
+    bold: "One-click setup: ",
+    text: "Seamlessly integrates with your existing EHR",
+  },
+];
+
 const SeoPillarOverview = () => {
   const router = useRouter();
   // For expertise cards
@@ -207,7 +234,7 @@ const SeoPillarOverview = () => {
                       className="object-contain w-12 h-12"
                     />
                   </div>
-                  <p className="text-body text-gray-700 mt-auto">
+                  <p className="text-base text-gray-700 mt-auto">
                     {card.description}
                   </p>
                 </div>
@@ -219,7 +246,7 @@ const SeoPillarOverview = () => {
               title="Claim the site"
               variant="secondary"
               onClick={() => {
-                router.push("#");
+                router.push("/for-sites");
               }}
             />
           </div>
@@ -318,60 +345,17 @@ const SeoPillarOverview = () => {
               </p>
             </div>
             <div className="px-6 space-y-4 md:space-y-6 lg:space-y-8">
-              <div className="flex items-center">
-                <Icon
-                  icon="streamline-ultimate:check-square"
-                  color="#3E3E3E"
-                  width="20"
-                  height="20"
-                />
-                <h5 className="text-base md:text-lg text-gray-700 ml-8"><span className="text-website-100 font-medium">AI-powered inferencing:</span> Evaluates patients using language, medicine, and mathematical models</h5>
-              </div>
-              <div className="flex items-center">
-                <Icon
-                  icon="streamline-ultimate:check-square"
-                  color="#3E3E3E"
-                  width="20"
-                  height="20"
-                />
-                <h5 className="text-base md:text-lg text-gray-700 ml-8"><span className="text-website-100 font-medium">AI-powered inferencing:</span> Evaluates patients using language, medicine, and mathematical models</h5>
-              </div>
-              <div className="flex items-center">
-                <Icon
-                  icon="streamline-ultimate:check-square"
-                  color="#3E3E3E"
-                  width="20"
-                  height="20"
-                />
-                <h5 className="text-base md:text-lg text-gray-700 ml-8"><span className="text-website-100 font-medium">Real-time data analysis:</span> Provides insights into patient eligibility and trial matching</h5>
-              </div>
-              <div className="flex items-center">
-                <Icon
-                  icon="streamline-ultimate:check-square"
-                  color="#3E3E3E"
-                  width="20"
-                  height="20"
-                />
-                <h5 className="text-base md:text-lg text-gray-700 ml-8"><span className="text-website-100 font-medium">AI-powered inferencing:</span> Evaluates patients using language, medicine, and mathematical models</h5>
-              </div>
-              <div className="flex items-center">
-                <Icon
-                  icon="streamline-ultimate:check-square"
-                  color="#3E3E3E"
-                  width="20"
-                  height="20"
-                />
-                <h5 className="text-base md:text-lg text-gray-700 ml-8"><span className="text-website-100 font-medium">Real-time data analysis:</span> Provides insights into patient eligibility and trial matching</h5>
-              </div>
-              <div className="flex items-center">
-                <Icon
-                  icon="streamline-ultimate:check-square"
-                  color="#3E3E3E"
-                  width="20"
-                  height="20"
-                />
-                <h5 className="text-base md:text-lg text-gray-700 ml-8"><span className="text-website-100 font-medium">AI-powered inferencing:</span> Evaluates patients using language, medicine, and mathematical models</h5>
-              </div>
+              {platformFeatures?.map((item, index) => (
+                <div key={index} className="flex items-center">
+                  <Icon
+                    icon="streamline-ultimate:check-square"
+                    color="#3E3E3E"
+                    width="20"
+                    height="20"
+                  />
+                  <h5 className="text-base md:text-lg text-gray-700 ml-8"><span className="text-website-100 font-medium">{item.bold}</span>{item.text}</h5>
+                </div>
+              ))}
             </div>
           </div>
         </div>
