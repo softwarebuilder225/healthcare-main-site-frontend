@@ -126,6 +126,7 @@ export default function UserManagementPage() {
   const [tempRole, setTempRole] = useState<string>("");
 
   const [data, setData] = useState<OrgUserData[]>([]);
+  const [filteredData, setFilteredData] = useState<OrgUserData[]>([]);
 
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
 
@@ -171,6 +172,10 @@ export default function UserManagementPage() {
       return USER_ROLE_TYPES;
     }
   };
+
+  useEffect(() => {
+    setSelectedRows({});
+  }, filteredData);
 
   // Auto-dismiss page messages after 5 seconds
   useEffect(() => {
@@ -328,7 +333,7 @@ export default function UserManagementPage() {
 
     if (selectedUserIds.length === 0) return;
 
-    const user = data[Number(selectedUserIds[0])];
+    const user = filteredData[Number(selectedUserIds[0])];
 
     const userName = user ? user.name : "this user";
     const userEmail = user ? user.email : "";
@@ -760,7 +765,7 @@ export default function UserManagementPage() {
 
     // Check if any selected user belongs to an organization (not "No Organization")
     const hasUserWithOrg = selectedUserIds.some((userId) => {
-      const user = data[Number(userId)];
+      const user = filteredData[Number(userId)];
       return user && user.org_name !== "No Organization";
     });
 
@@ -836,6 +841,7 @@ export default function UserManagementPage() {
           isMultipleSelectable={false}
           selectedRows={selectedRows}
           onRowSelectionChange={handleRowSelectionChange}
+          onFilteredDataChange={setFilteredData}
         />
       </div>
 

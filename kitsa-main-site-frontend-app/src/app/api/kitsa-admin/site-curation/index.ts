@@ -1,0 +1,547 @@
+import * as Yup from "yup";
+import apiClient from "@/app/api/client";
+
+// Schema definitions
+const siteCurationDashboardSchema = Yup.object().shape({
+  page: Yup.number().required(),
+  limit: Yup.number().required(),
+  action_type: Yup.string().optional(),
+  has_site: Yup.boolean().optional(),
+  search: Yup.string().optional(),
+
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+  site_name: Yup.string().optional(),
+  state: Yup.string().optional(),
+  city: Yup.string().optional(),
+  zip: Yup.string().optional(),
+  country: Yup.string().optional(),
+  org_id: Yup.number().optional(),
+  site_id: Yup.number().optional(),
+  kitsa_id: Yup.string().optional(),
+  profile_id: Yup.string().optional(),
+  is_verified: Yup.boolean().optional(),
+  is_ehr_connected: Yup.boolean().optional(),
+  is_parent: Yup.boolean().optional(),
+});
+
+// Deletion schemas
+const submitDeleteSitesSchema = Yup.object().shape({
+  site_ids: Yup.array().of(Yup.number()).required(),
+  reason: Yup.string().required(),
+});
+
+const approveDeleteSitesSchema = Yup.object().shape({
+  kitsa_ids: Yup.array().of(Yup.string()).required(),
+});
+
+const immediateDeleteSitesSchema = Yup.object().shape({
+  site_ids: Yup.array().of(Yup.number()).required(),
+  reason: Yup.string().required(),
+});
+
+// Rename schemas
+const submitRenameSitesSchema = Yup.object().shape({
+  site_renames: Yup.array()
+    .of(
+      Yup.object().shape({
+        site_id: Yup.number().required(),
+        new_name: Yup.string().required(),
+      })
+    )
+    .required(),
+  reason: Yup.string().required(),
+});
+
+const approveRenameSitesSchema = Yup.object().shape({
+  kitsa_ids: Yup.array().of(Yup.string()).required(),
+});
+
+const immediateRenameSitesSchema = Yup.object().shape({
+  site_renames: Yup.array()
+    .of(
+      Yup.object().shape({
+        site_id: Yup.number().required(),
+        new_name: Yup.string().required(),
+      })
+    )
+    .required(),
+  reason: Yup.string().required(),
+});
+
+// Location schemas
+const submitLocationSitesSchema = Yup.object().shape({
+  site_locations: Yup.array()
+    .of(
+      Yup.object().shape({
+        site_id: Yup.number().required(),
+        address: Yup.string().optional(),
+        address2: Yup.string().optional(),
+        city: Yup.string().optional(),
+        state: Yup.string().optional(),
+        zip: Yup.string().optional(),
+        country: Yup.string().optional(),
+      })
+    )
+    .required(),
+  reason: Yup.string().required(),
+});
+
+const approveLocationSitesSchema = Yup.object().shape({
+  kitsa_ids: Yup.array().of(Yup.string()).required(),
+});
+
+const immediateLocationSitesSchema = Yup.object().shape({
+  site_locations: Yup.array()
+    .of(
+      Yup.object().shape({
+        site_id: Yup.number().required(),
+        address: Yup.string().optional(),
+        address2: Yup.string().optional(),
+        city: Yup.string().optional(),
+        state: Yup.string().optional(),
+        zip: Yup.string().optional(),
+        country: Yup.string().optional(),
+      })
+    )
+    .required(),
+  reason: Yup.string().required(),
+});
+
+// Coordinates schemas
+const submitCoordinatesSitesSchema = Yup.object().shape({
+  site_coordinates: Yup.array()
+    .of(
+      Yup.object().shape({
+        site_id: Yup.number().required(),
+        latitude: Yup.number().required(),
+        longitude: Yup.number().required(),
+        coordinate_source: Yup.string().optional(),
+      })
+    )
+    .required(),
+  reason: Yup.string().required(),
+});
+
+const approveCoordinatesSitesSchema = Yup.object().shape({
+  kitsa_ids: Yup.array().of(Yup.string()).required(),
+});
+
+const immediateCoordinatesSitesSchema = Yup.object().shape({
+  site_coordinates: Yup.array()
+    .of(
+      Yup.object().shape({
+        site_id: Yup.number().required(),
+        latitude: Yup.number().required(),
+        longitude: Yup.number().required(),
+        coordinate_source: Yup.string().optional(),
+      })
+    )
+    .required(),
+  reason: Yup.string().required(),
+});
+
+// Main dashboard function
+export const siteCurationDashboard = async (data: any) => {
+  try {
+    await siteCurationDashboardSchema.validate(data);
+    const { ...queryParams } = data;
+    const response = await apiClient.get(`/curation/list`, {
+      params: {
+        ...queryParams,
+      },
+    });
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to fetch site curations"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching site curations"
+      );
+    }
+  }
+};
+
+// Get pending curation items
+export const getPendingCurationItems = async (curationType?: string) => {
+  try {
+    const response = await apiClient.get(`/curation/list_pending`, {
+      params: curationType ? { curation_type: curationType } : {},
+    });
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to fetch pending curation items"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching pending curation items"
+      );
+    }
+  }
+};
+
+// Get curation history for a specific site
+export const getSiteCurationHistory = async (kitsaId: string) => {
+  try {
+    const response = await apiClient.get(`/curation/history/${kitsaId}`);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to fetch site curation history"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching site curation history"
+      );
+    }
+  }
+};
+
+// =========================
+// DELETION ROUTES
+// =========================
+
+export const submitSitesForDeletion = async (data: any) => {
+  try {
+    await submitDeleteSitesSchema.validate(data);
+    const response = await apiClient.post(`/curation/submit-delete`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to submit sites for deletion"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while submitting sites for deletion"
+      );
+    }
+  }
+};
+
+export const approveSiteDeletions = async (data: any) => {
+  try {
+    await approveDeleteSitesSchema.validate(data);
+    const response = await apiClient.post(`/curation/approve-delete`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to approve site deletions"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while approving site deletions"
+      );
+    }
+  }
+};
+
+export const deleteSitesImmediate = async (data: any) => {
+  try {
+    await immediateDeleteSitesSchema.validate(data);
+    const response = await apiClient.post(`/curation/delete-immediate`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to delete sites immediately"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while deleting sites immediately"
+      );
+    }
+  }
+};
+
+// =========================
+// RENAME ROUTES
+// =========================
+
+export const submitSitesForRename = async (data: any) => {
+  try {
+    await submitRenameSitesSchema.validate(data);
+    const response = await apiClient.post(`/curation/submit-rename`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to submit sites for rename"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while submitting sites for rename"
+      );
+    }
+  }
+};
+
+export const approveSiteRenames = async (data: any) => {
+  try {
+    await approveRenameSitesSchema.validate(data);
+    const response = await apiClient.post(`/curation/approve-rename`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to approve site renames"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while approving site renames"
+      );
+    }
+  }
+};
+
+export const renameSitesImmediate = async (data: any) => {
+  try {
+    await immediateRenameSitesSchema.validate(data);
+    const response = await apiClient.post(`/curation/rename-immediate`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to rename sites immediately"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while renaming sites immediately"
+      );
+    }
+  }
+};
+
+// =========================
+// LOCATION ROUTES
+// =========================
+
+export const submitSitesForLocationUpdate = async (data: any) => {
+  try {
+    await submitLocationSitesSchema.validate(data);
+    const response = await apiClient.post(`/curation/submit-location`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to submit sites for location update"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while submitting sites for location update"
+      );
+    }
+  }
+};
+
+export const approveSiteLocationUpdates = async (data: any) => {
+  try {
+    await approveLocationSitesSchema.validate(data);
+    const response = await apiClient.post(`/curation/approve-location`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to approve site location updates"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while approving site location updates"
+      );
+    }
+  }
+};
+
+export const updateSiteLocationsImmediate = async (data: any) => {
+  try {
+    await immediateLocationSitesSchema.validate(data);
+    const response = await apiClient.post(`/curation/location-immediate`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to update site locations immediately"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating site locations immediately"
+      );
+    }
+  }
+};
+
+// =========================
+// COORDINATES ROUTES
+// =========================
+
+export const submitSitesForCoordinatesUpdate = async (data: any) => {
+  try {
+    await submitCoordinatesSitesSchema.validate(data);
+    const response = await apiClient.post(`/curation/submit-coordinates`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to submit sites for coordinates update"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while submitting sites for coordinates update"
+      );
+    }
+  }
+};
+
+export const approveSiteCoordinatesUpdates = async (data: any) => {
+  try {
+    await approveCoordinatesSitesSchema.validate(data);
+    const response = await apiClient.post(
+      `/curation/approve-coordinates`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to approve site coordinates updates"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while approving site coordinates updates"
+      );
+    }
+  }
+};
+
+export const updateSiteCoordinatesImmediate = async (data: any) => {
+  try {
+    await immediateCoordinatesSitesSchema.validate(data);
+    const response = await apiClient.post(
+      `/curation/coordinates-immediate`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to update site coordinates immediately"
+      );
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating site coordinates immediately"
+      );
+    }
+  }
+};

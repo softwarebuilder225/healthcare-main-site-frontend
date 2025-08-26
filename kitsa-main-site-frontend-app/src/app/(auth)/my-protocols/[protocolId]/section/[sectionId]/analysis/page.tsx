@@ -22,6 +22,7 @@ import {
   addComment,
   replyComment,
   editComment,
+  deleteComment,
 } from "@/app/api/my-protocols/comments";
 
 import MainCard from "@/components/ui/MainCard";
@@ -30,7 +31,7 @@ import {
   Conversation,
   Message,
   ConversationHistoryItem,
-  Comment,
+  SectionComment,
   ProtocolSection,
   Protocol,
   ProtocolSectionContent,
@@ -47,48 +48,6 @@ import ChatRightSideBar from "@/components/ui/protocols/chat/ChatRightSidebar";
 import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
 import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
 import ChatBox from "@/components/ui/protocols/chat/ChatBox";
-
-const mockCommentHighlights = [
-  {
-    id: 1,
-    start: 150,
-    end: 200,
-    text: "comprehensive cardiac rehabilitation program",
-    comment: "Should we specify the duration of the program?",
-    user: "John Smith",
-  },
-  {
-    id: 2,
-    start: 300,
-    end: 350,
-    text: "Improve cardiovascular fitness",
-    comment: "Need to add specific fitness targets and metrics",
-    user: "Dr. Jane Doe",
-  },
-];
-
-const mockFeedbackItems = [
-  {
-    id: 1,
-    date: "16 Jan 2025",
-    user: "John Smith",
-    role: "Approver",
-    department: "Department Head",
-    feedback:
-      "Must include detailed adverse event reporting procedures with specific timelines",
-    resolved: false,
-  },
-  {
-    id: 2,
-    date: "15 Jan 2025",
-    user: "Dr. Jane Doe",
-    role: "Reviewer",
-    department: "Senior Cardiologist",
-    feedback:
-      "Consider adding specific contraindications for exercise testing in high-risk patients",
-    resolved: true,
-  },
-];
 
 export default function ProtocolFeasibilityAnalysisPage({
   params,
@@ -125,63 +84,12 @@ export default function ProtocolFeasibilityAnalysisPage({
     useState<WorkflowStage | null>(null);
   const [showChat, setShowChat] = useState(true);
 
-  const [comments, setComments] = useState<any[]>([]);
-  const [feedbackItems, setFeedbackItems] = useState(mockFeedbackItems);
-  const [activeFeedbackTab, setActiveFeedbackTab] = useState<
-    "active" | "resolved"
-  >("resolved");
-  const [newComment, setNewComment] = useState("");
+  const [comments, setComments] = useState<SectionComment[]>([]);
+  const [feedbackItems, setFeedbackItems] = useState<SectionComment[]>([]);
   const [replyToComment, setReplyToComment] = useState<number | null>(null);
   const [newFeedback, setNewFeedback] = useState("");
   const [selectedText, setSelectedText] = useState("");
   const [selectedRange, setSelectedRange] = useState<Range | null>(null);
-
-  const [commentHighlights, setCommentHighlights] = useState(
-    mockCommentHighlights
-  );
-  const [pendingTextSelection, setPendingTextSelection] = useState<{
-    start: number;
-    end: number;
-    text: string;
-  } | null>(null);
-
-  const handleTextSelection = (selection: {
-    start: number;
-    end: number;
-    text: string;
-  }) => {
-    setPendingTextSelection(selection);
-    setSelectedText(selection.text);
-  };
-
-  const handleAddCommentToSelection = () => {
-    if (!pendingTextSelection || !newComment.trim()) return;
-
-    const newCommentHighlight = {
-      id: Date.now(),
-      start: pendingTextSelection.start,
-      end: pendingTextSelection.end,
-      text: pendingTextSelection.text,
-      comment: newComment,
-      user: user?.name || "Current User",
-    };
-
-    setCommentHighlights([...commentHighlights, newCommentHighlight]);
-
-    const comment = {
-      id: Date.now() + 1,
-      user: user?.name || "Current User",
-      time: new Date().toLocaleString(),
-      avatar: user?.name?.charAt(0) || "U",
-      content: `"${pendingTextSelection.text}" - ${newComment}`,
-      replies: [],
-    };
-
-    setComments([comment, ...comments]);
-    setNewComment("");
-    setPendingTextSelection(null);
-    setSelectedText("");
-  };
 
   const messagesEndRef = useRef(null);
 
@@ -201,18 +109,25 @@ export default function ProtocolFeasibilityAnalysisPage({
     scrollToBottom();
   }, [currentConversation]);
 
-  useEffect(() => {
+  const fetchComments = async () => {
     if (!sectionContent) return;
 
+    setSaving(true);
     getComments(parseInt(protocolId), parseInt(sectionId), sectionContent.id)
       .then(({ comments, feedback }) => {
-        console.log(comments);
-        console.log(feedback);
         setComments(comments);
+        setFeedbackItems(feedback);
       })
       .catch((err) => {
         showErrorToast(err?.message || "Failed to load comments");
+      })
+      .finally(() => {
+        setSaving(false);
       });
+  };
+
+  useEffect(() => {
+    fetchComments();
   }, [protocolId, sectionId, sectionContent]);
 
   const fetchConversation = async (conversationId: number) => {
@@ -445,39 +360,38 @@ export default function ProtocolFeasibilityAnalysisPage({
       });
   };
 
-  const handleAddComment = () => {
-    if (!newComment.trim() || !sectionContent) return;
+  const handleAddComment =
+    (comment_type: string) => async (comment_text: string) => {
+      if (!comment_text.trim() || !sectionContent) return;
 
-    setSaving(true);
-    addComment(
-      parseInt(protocolId),
-      parseInt(sectionId),
-      sectionContent.id || 0,
-      {
-        comment_text: newComment,
-        comment_type: "comment",
-        content_reference: {
-          start_pos: selectedRange?.index,
-          end_pos: selectedRange
-            ? selectedRange.index + selectedRange.length
-            : undefined,
-          highlighted_text: selectedText,
-        },
-      }
-    )
-      .then((addedComment) => {
-        console.log(addedComment);
-        setComments([addedComment, ...comments]);
-        showSuccessToast("Comment added successfully");
-        setNewComment("");
-      })
-      .catch((err) => {
-        showErrorToast(err?.message || "Failed to add comment");
-      })
-      .finally(() => {
-        setSaving(false);
-      });
-  };
+      setSaving(true);
+      return addComment(
+        parseInt(protocolId),
+        parseInt(sectionId),
+        sectionContent.id,
+        {
+          comment_text: comment_text,
+          comment_type: comment_type,
+          ...(comment_type === "comment" && {
+            content_reference: {
+              start_pos: selectedRange?.index,
+              end_pos: selectedRange
+                ? selectedRange.index + selectedRange.length
+                : undefined,
+              highlighted_text: selectedText,
+            },
+          }),
+        }
+      )
+        .then(() => {
+          fetchComments().then(() => {
+            setSaving(false);
+          });
+        })
+        .catch((err) => {
+          showErrorToast(err?.message || "Failed to add comment");
+        });
+    };
 
   const handleReplyComment = async (commentId: number, comment: string) => {
     setSaving(true);
@@ -485,11 +399,77 @@ export default function ProtocolFeasibilityAnalysisPage({
       comment_text: comment,
       comment_type: "comment",
     })
-      .then((response) => {
-        console.log("reply respone:", response);
+      .then(() => {
+        fetchComments();
       })
       .catch((error) => {
         showErrorToast(error?.message || "failed to reploy.");
+      });
+  };
+
+  const handleEditComment = async (commentId: number, comment: string) => {
+    if (!sectionContent) return;
+
+    setSaving(true);
+    return editComment(
+      parseInt(protocolId),
+      parseInt(sectionId),
+      sectionContent.id,
+      commentId,
+      {
+        comment_text: comment,
+      }
+    )
+      .then(() => {
+        fetchComments();
+      })
+      .catch((error) => {
+        showErrorToast(error?.message || "failed to edit the comment.");
+      })
+      .finally(() => {
+        setSaving(false);
+      });
+  };
+
+  const handleResolveComment = async (commentId: number) => {
+    if (!sectionContent) return;
+
+    setSaving(true);
+    return editComment(
+      parseInt(protocolId),
+      parseInt(sectionId),
+      sectionContent.id,
+      commentId,
+      {
+        is_resolved: true,
+      }
+    )
+      .then(() => {
+        fetchComments();
+      })
+      .catch((error) => {
+        showErrorToast(error?.message || "failed to edit the comment.");
+      })
+      .finally(() => {
+        setSaving(false);
+      });
+  };
+
+  const handleDeleteComment = async (commentId: number) => {
+    if (!sectionContent) return;
+
+    setSaving(true);
+    return deleteComment(
+      parseInt(protocolId),
+      parseInt(sectionId),
+      sectionContent.id,
+      commentId
+    )
+      .then(() => {
+        fetchComments();
+      })
+      .catch((error) => {
+        showErrorToast(error?.message || "failed to delete the comment.");
       })
       .finally(() => {
         setSaving(false);
@@ -574,6 +554,7 @@ export default function ProtocolFeasibilityAnalysisPage({
                 <ApprovalContent
                   section={section}
                   sectionContent={sectionContent}
+                  feedbackItems={feedbackItems}
                   saving={saving}
                   setMobileMenuOpen={setMobileMenuOpen}
                   showChatBox={() => setShowChat(true)}
@@ -582,6 +563,10 @@ export default function ProtocolFeasibilityAnalysisPage({
                   updateLockStatus={handleContentLockStatusUpdate}
                   updateContent={handleContentUpdate}
                   updateWorkflowStatus={handleUpdateWorkflowStatus}
+                  addFeedback={handleAddComment("feedback")}
+                  editFeedback={handleEditComment}
+                  resolveFeedback={handleResolveComment}
+                  deleteFeedback={handleDeleteComment}
                   setSelectedRange={setSelectedRange}
                   setSelectedText={setSelectedText}
                 />
@@ -593,20 +578,13 @@ export default function ProtocolFeasibilityAnalysisPage({
               rightSidebarCollapsed={rightSidebarCollapsed}
               setRightSidebarCollapsed={setRightSidebarCollapsed}
               comments={comments}
-              newComment={newComment}
-              setNewComment={setNewComment}
-              onAddComment={
-                pendingTextSelection
-                  ? handleAddCommentToSelection
-                  : handleAddComment
-              }
+              onAddComment={handleAddComment("comment")}
               replyToComment={replyToComment}
               onReplyComment={handleReplyComment}
               setReplyToComment={setReplyToComment}
-              selectedText={
-                pendingTextSelection ? pendingTextSelection.text : selectedText
-              }
+              selectedText={selectedText}
               sectionStatus={!!section ? section.status : ""}
+              saving={saving}
             />
           </div>
         )}

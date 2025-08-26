@@ -1,16 +1,24 @@
 import * as Yup from "yup";
 import { apbApiClient } from "../client";
 
-const addCommentSchema = Yup.object().shape({
+const addCommentSchema = Yup.object({
   comment_text: Yup.string().required("Comment is required"),
   comment_type: Yup.string().oneOf(["comment", "feedback"]).required(),
-  content_reference: Yup.object()
-    .shape({
-      start_pos: Yup.number().required(),
-      end_pos: Yup.number().required(),
-      highlighted_text: Yup.string().required(),
-    })
-    .optional(),
+  content_reference: Yup.mixed().when(
+    "comment_type",
+    ([commentType], schema) => {
+      if (commentType === "comment") {
+        return Yup.object({
+          start_pos: Yup.number().required(),
+          end_pos: Yup.number().required(),
+          highlighted_text: Yup.string().required(),
+        }).required("Content reference is required for comments");
+      }
+
+      // Allow anything (or null) if it's feedback
+      return Yup.mixed().notRequired();
+    }
+  ),
 });
 
 const replyCommentSchema = Yup.object().shape({
@@ -18,7 +26,13 @@ const replyCommentSchema = Yup.object().shape({
 });
 
 const editCommentSchema = Yup.object().shape({
-  comment_text: Yup.string().required("Comment is required"),
+  comment_text: Yup.string().when("is_resolved", ([isResolved], schema) => {
+    if (!isResolved) {
+      return schema.required("Comment text is required unless resolving");
+    } else {
+      return schema.notRequired();
+    }
+  }),
   content_reference: Yup.object().optional(),
   is_resolved: Yup.boolean().optional(),
   resolution_note: Yup.string().optional(),
@@ -132,13 +146,16 @@ export const editComment = async (
 ) => {
   try {
     await editCommentSchema.validate(data);
-    const response = await apbApiClient.put(`/protocol/comments/edit`, {
-      protocol_id: protocolId,
-      section_id: sectionId,
-      content_version_id: contentVersionId,
-      comment_id: commentId,
-      ...data,
-    });
+    const response = await apbApiClient.put(
+      `/protocol/comments/edit/${protocolId}/${sectionId}/${contentVersionId}/${commentId}`,
+      {
+        protocol_id: protocolId,
+        section_id: sectionId,
+        content_version_id: contentVersionId,
+        comment_id: commentId,
+        ...data,
+      }
+    );
 
     const responseData = response.data;
 
@@ -152,6 +169,33 @@ export const editComment = async (
       throw error;
     } else {
       throw new Error("An unexpected error occurred while editing comment");
+    }
+  }
+};
+
+export const deleteComment = async (
+  protocolId: number,
+  sectionId: number,
+  contentVersionId: number,
+  commentId: number
+) => {
+  try {
+    const response = await apbApiClient.delete(
+      `/protocol/comments/delete/${protocolId}/${sectionId}/${contentVersionId}/${commentId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to delete comment");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while deleting comment");
     }
   }
 };

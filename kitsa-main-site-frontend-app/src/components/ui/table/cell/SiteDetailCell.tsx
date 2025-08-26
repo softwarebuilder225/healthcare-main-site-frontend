@@ -3,11 +3,13 @@ import { EnvironmentOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
 
 type SiteDetailCellProps = {
+  title?: string;
   row: any;
   onViewDetails?: () => void;
 };
 
 export default function SiteDetailCell({
+  title = "Site Details",
   row,
   onViewDetails,
 }: SiteDetailCellProps) {
@@ -59,7 +61,7 @@ export default function SiteDetailCell({
             <Button
               variant="quaternary"
               size="small"
-              title="Site Details"
+              title={title}
               onClick={(e) => {
                 e.stopPropagation();
                 onViewDetails();
