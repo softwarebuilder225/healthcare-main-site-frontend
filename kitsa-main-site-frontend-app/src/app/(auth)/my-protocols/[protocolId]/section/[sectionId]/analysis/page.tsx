@@ -201,9 +201,10 @@ export default function ProtocolFeasibilityAnalysisPage({
     scrollToBottom();
   }, [currentConversation]);
 
-  useEffect(() => {
+  const fetchComments = async () => {
     if (!sectionContent) return;
 
+    setSaving(true);
     getComments(parseInt(protocolId), parseInt(sectionId), sectionContent.id)
       .then(({ comments, feedback }) => {
         console.log(comments);
@@ -212,7 +213,14 @@ export default function ProtocolFeasibilityAnalysisPage({
       })
       .catch((err) => {
         showErrorToast(err?.message || "Failed to load comments");
+      })
+      .finally(() => {
+        setSaving(false);
       });
+  };
+
+  useEffect(() => {
+    fetchComments();
   }, [protocolId, sectionId, sectionContent]);
 
   const fetchConversation = async (conversationId: number) => {
@@ -485,14 +493,11 @@ export default function ProtocolFeasibilityAnalysisPage({
       comment_text: comment,
       comment_type: "comment",
     })
-      .then((response) => {
-        console.log("reply respone:", response);
+      .then(() => {
+        fetchComments();
       })
       .catch((error) => {
         showErrorToast(error?.message || "failed to reploy.");
-      })
-      .finally(() => {
-        setSaving(false);
       });
   };
 
@@ -607,6 +612,7 @@ export default function ProtocolFeasibilityAnalysisPage({
                 pendingTextSelection ? pendingTextSelection.text : selectedText
               }
               sectionStatus={!!section ? section.status : ""}
+              saving={saving}
             />
           </div>
         )}
