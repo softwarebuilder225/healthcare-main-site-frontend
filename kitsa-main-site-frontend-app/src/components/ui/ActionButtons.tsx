@@ -106,7 +106,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
 
         {filteredMenuItems.length > 0 && (
           <Button
-            variant="secondary"
+            variant="primary"
             onClick={handleDropdownClick}
             disabled={isLoading && !loadingButtonId}
             endIcon={<DownOutlined />}

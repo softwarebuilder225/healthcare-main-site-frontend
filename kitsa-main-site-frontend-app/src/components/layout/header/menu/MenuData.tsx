@@ -59,24 +59,24 @@ export const mobileAuthMenu: HeaderItem[] = [
     path: "#",
     submenu: [
       {
+        label: "Site Curation",
+        href: "/kitsa-admin/site-curation/main",
+      },
+      {
+        label: "Manage Orgs & Users",
+        href: "/kitsa-admin/manage-orgs-users/manage-users",
+      },
+      {
         label: "Manage Site Requests",
         href: "/kitsa-admin/claim-request-site/claim-site",
       },
       {
-        label: "Manage Protocols",
-        href: "/kitsa-admin/manage-protocols/protocols",
-      },
-      {
-        label: "Manage Orgs",
-        href: "/kitsa-admin/manage-orgs-users/manage-orgs",
-      },
-      {
-        label: "Manage Users",
-        href: "/kitsa-admin/manage-orgs-users/manage-users",
-      },
-      {
         label: "Manage Layers",
         href: "/kitsa-admin/manage-layers/layer-centric",
+      },
+      {
+        label: "Manage Protocols",
+        href: "/kitsa-admin/manage-protocols/protocols",
       },
       { label: "Manage Pipelines", href: "/kitsa-admin/pipelines/definitions" },
     ],
@@ -141,24 +141,24 @@ export const desktopMenu: HeaderItem[] = [
     path: "#",
     submenu: [
       {
+        label: "Site Curation",
+        href: "/kitsa-admin/site-curation/main",
+      },
+      {
+        label: "Manage Orgs & Users",
+        href: "/kitsa-admin/manage-orgs-users/manage-users",
+      },
+      {
         label: "Manage Site Requests",
         href: "/kitsa-admin/claim-request-site/claim-site",
       },
       {
-        label: "Manage Protocols",
-        href: "/kitsa-admin/manage-protocols/protocols",
-      },
-      {
-        label: "Manage Orgs",
-        href: "/kitsa-admin/manage-orgs-users/manage-orgs",
-      },
-      {
-        label: "Manage Users",
-        href: "/kitsa-admin/manage-orgs-users/manage-users",
-      },
-      {
         label: "Manage Layers",
         href: "/kitsa-admin/manage-layers/layer-centric",
+      },
+      {
+        label: "Manage Protocols",
+        href: "/kitsa-admin/manage-protocols/protocols",
       },
       { label: "Manage Pipelines", href: "/kitsa-admin/pipelines/definitions" },
     ],
