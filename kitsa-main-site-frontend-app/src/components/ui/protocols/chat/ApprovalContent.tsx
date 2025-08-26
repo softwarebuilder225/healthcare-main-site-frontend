@@ -12,6 +12,7 @@ import {
   ProtocolSectionContent,
   WorkflowStage,
 } from "@/types/protocol-agent";
+import { Range } from "react-quill";
 import { showErrorToast, showSuccessToast } from "../../Toast";
 
 import Button from "../../Button";
@@ -44,6 +45,8 @@ interface ApprovalContentProps {
     comments: string | null
   ) => Promise<void>;
   currentStage: WorkflowStage;
+  setSelectedText: (value: string) => void;
+  setSelectedRange: (value: Range) => void;
 }
 
 export default function ApprovalContent({
@@ -57,6 +60,8 @@ export default function ApprovalContent({
   updateContent,
   updateWorkflowStatus,
   currentStage,
+  setSelectedText,
+  setSelectedRange,
 }: ApprovalContentProps) {
   const [feedbackCollapsed, setFeedbackCollapsed] = useState(false);
   const [feedbackTab, setFeedbackTab] = useState<"active" | "resolved">(
@@ -218,6 +223,8 @@ export default function ApprovalContent({
             value={content}
             onChange={setContent}
             readOnly={!isEditing}
+            setSelectedRange={setSelectedRange}
+            setSelectedText={setSelectedText}
           />
         </div>
 
