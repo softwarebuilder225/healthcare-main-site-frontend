@@ -19,9 +19,9 @@ export const metadata: Metadata = {
     description: "Find the best sites for your Clinical Trials",
     images: [
       {
-        url: "/images/Logo/logo.png",
-        width: 1200,
-        height: 630,
+        url: "/images/Logo/logo-fb.png",
+        width: 120,
+        height: 64,
         alt: "dminhvu",
       },
     ],
