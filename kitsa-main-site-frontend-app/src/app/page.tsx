@@ -12,38 +12,43 @@ export const metadata: Metadata = {
     "partners",
     "get in touch",
   ],
+  // OpenGraph is used by Facebook, LinkedIn (when no Twitter card), and Instagram
   openGraph: {
-    url: "https://kitsa.com",
+    url: "https://www.kitsa.com",
     type: "website",
     title: "Kitsa",
     description: "Find the best sites for your Clinical Trials",
     images: [
       {
-        url: "/images/Logo/logo-fb.png",
-        width: 120,
-        height: 64,
-        alt: "dminhvu",
+        url: "https://www.kitsa.com/images/Logo/logo-fb.png", // Facebook-optimized logo
+        width: 1200,
+        height: 630,
+        alt: "Kitsa - Find the best sites for your Clinical Trials",
+      },
+      {
+        url: "https://www.kitsa.com/images/Logo/logo-insta.png", // Instagram-optimized logo
+        width: 1080,
+        height: 1080, // Square format for Instagram
+        alt: "Kitsa - Find the best sites for your Clinical Trials",
       },
     ],
   },
-  // twitter: {
-  //   card: "summary_large_image",
-  //   title: "Kitsa",
-  //   description:
-  //     "Making clinical trials accessible to anyone, anywhere!",
-  //   creator: "@dminhvu02",
-  //   site: "@dminhvu02",
-  //   images: [
-  //     {
-  //       url: "/images/Landing/banner-image.png",
-  //       width: 1200,
-  //       height: 630,
-  //       alt: "dminhvu"
-  //     }
-  //   ]
-  // },
+  // Twitter/X specific metadata
+  twitter: {
+    card: "summary_large_image",
+    title: "Kitsa",
+    description: "Find the best sites for your Clinical Trials",
+    images: [
+      {
+        url: "https://www.kitsa.com/images/Logo/logo-twitter-linkedin.png", // Twitter/LinkedIn-optimized logo
+        width: 1200,
+        height: 630,
+        alt: "Kitsa - Find the best sites for your Clinical Trials"
+      }
+    ]
+  },
   alternates: {
-    canonical: "https://kitsa.com",
+    canonical: "https://www.kitsa.com",
   },
 };
 
