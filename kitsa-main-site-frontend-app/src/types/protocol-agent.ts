@@ -220,6 +220,8 @@ export interface SectionComment {
   depth_level: number;
   thread_position: number;
   commenter_id: number;
+  commenter_email: string;
+  commenter_name: string;
   comment_text: string;
   reply_count: number;
   is_resolved: boolean;
