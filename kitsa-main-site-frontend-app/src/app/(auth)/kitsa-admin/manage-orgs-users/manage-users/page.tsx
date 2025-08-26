@@ -356,6 +356,9 @@ export default function UserManagementPage() {
         setData((prevData) =>
           prevData.filter((user) => user.user_id !== userToDelete.targetUserId)
         );
+        setFilteredData((prevData) =>
+          prevData.filter((user) => user.user_id !== userToDelete.targetUserId)
+        );
         showSuccessToast(
           response?.message ||
             "User has been completely removed from the system"
