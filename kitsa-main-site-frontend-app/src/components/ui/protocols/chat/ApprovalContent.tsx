@@ -13,6 +13,7 @@ import Button from "../../Button";
 import RichTextEditor from "./RichTextEditor";
 import ApprovalStatusBadge from "./ApprovalStatusBadge";
 import ContentFeedback from "./ContentFeedback";
+import { OAuthUser } from "@/types/auth";
 
 interface ApprovalContentProps {
   setMobileMenuOpen: (value: boolean) => void;
@@ -21,7 +22,7 @@ interface ApprovalContentProps {
   feedbackItems: SectionComment[];
   saving: boolean;
   showChatBox: () => void;
-  user: any;
+  user: OAuthUser;
   updateLockStatus: (action: string) => Promise<void>;
   updateContent: (content: string) => Promise<void>;
   updateWorkflowStatus: (
@@ -60,6 +61,7 @@ export default function ApprovalContent({
 
   const [content, setContent] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [changed, setChanged] = useState(false);
 
   const activeFeedback = feedbackItems.filter((item) => !item.is_resolved);
   const resolvedFeedback = feedbackItems.filter((item) => item.is_resolved);
@@ -67,6 +69,20 @@ export default function ApprovalContent({
   useEffect(() => {
     setContent(sectionContent.content);
   }, [sectionContent]);
+
+  useEffect(() => {
+    if (
+      currentStage.is_editable &&
+      sectionContent.is_locked &&
+      sectionContent.locked_by === parseInt(user.id)
+    ) {
+      setIsEditing(true);
+    }
+  }, [sectionContent, currentStage, user]);
+
+  useEffect(() => {
+    setChanged(content !== sectionContent.content);
+  }, [content, sectionContent]);
 
   return (
     <>
@@ -83,7 +99,7 @@ export default function ApprovalContent({
         </div>
 
         {/* Document Header */}
-        <div className="p-3 border-b bg-white flex-shrink-0">
+        <div className="p-4 border-b bg-white flex-shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4 text-sm text-gray-500">
               <button
@@ -134,6 +150,7 @@ export default function ApprovalContent({
                 <ApprovalStatusBadge
                   isEditing={isEditing}
                   saving={saving}
+                  changed={changed}
                   setIsEditing={setIsEditing}
                   sectionContent={sectionContent}
                   content={content}

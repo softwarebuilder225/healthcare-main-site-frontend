@@ -4,11 +4,13 @@ import { ProtocolSectionContent, WorkflowStage } from "@/types/protocol-agent";
 import { CheckCircleOutlined, LockOutlined } from "@ant-design/icons";
 import Button from "../../Button";
 import { showSuccessToast, showErrorToast } from "../../Toast";
+import { OAuthUser } from "@/types/auth";
 
 interface ApprovalStatusBadgeProps {
   sectionContent: ProtocolSectionContent;
-  user: { id: string };
+  user: OAuthUser;
   isEditing: boolean;
+  changed: boolean;
   setIsEditing: (value: boolean) => void;
   content: string;
   saving: boolean;
@@ -26,6 +28,7 @@ export default function ApprovalStatusBadge({
   sectionContent,
   user,
   isEditing,
+  changed,
   setIsEditing,
   content,
   saving,
@@ -37,9 +40,15 @@ export default function ApprovalStatusBadge({
 }: ApprovalStatusBadgeProps) {
   const handleEditClick = () => {
     if (!currentStage.is_editable) {
-      showErrorToast("You can't edit this content for the moment.");
+      showErrorToast("Nobody can edit this content.");
       return;
     }
+
+    if (currentStage.member_ids.includes(parseInt(user.id)) === false) {
+      showErrorToast("You are not allowed to edit this content.");
+      return;
+    }
+
     if (sectionContent.is_locked) {
       if (sectionContent.locked_by === parseInt(user.id)) {
         // Already locked by current user and no need to change the lock status
@@ -48,25 +57,24 @@ export default function ApprovalStatusBadge({
         showErrorToast("This content is already locked by someone else.");
       }
     } else {
-      updateLockStatus("lock").then((response) => {
-        console.log("lock status change response", response);
-        // TODO: need to check if the lock status change is successful
-        showSuccessToast("The content is locked by you.");
-        setIsEditing(true);
-      });
+      updateLockStatus("lock");
     }
   };
 
   const handleFinishUpdate = () => {
     if (!currentStage.is_editable) {
-      showErrorToast("You can't change this content.");
+      showErrorToast("No one can edit this content.");
       return;
     }
+
+    if (currentStage.member_ids.includes(parseInt(user.id)) === false) {
+      showErrorToast("You are not allowed to edit this content.");
+      return;
+    }
+
     if (sectionContent.is_locked) {
       if (sectionContent.locked_by === parseInt(user.id)) {
-        updateLockStatus("unlock").then(() => {
-          setIsEditing(true);
-        });
+        updateLockStatus("unlock");
       } else {
         showErrorToast("You can't unlock this content.");
       }
@@ -82,7 +90,7 @@ export default function ApprovalStatusBadge({
   const getActionButtons = () => {
     if (currentStage.is_editable) {
       if (currentStage.member_ids.includes(parseInt(user.id))) {
-        if (isEditing) {
+        if (isEditing && changed) {
           return (
             <>
               <Button
@@ -92,18 +100,15 @@ export default function ApprovalStatusBadge({
                 disabled={saving}
                 onClick={() => {
                   setContent(sectionContent.content);
-                  setIsEditing(false);
                 }}
               />
               <Button
                 variant="quaternary"
                 title="Save Changes"
                 size="small"
-                disabled={content === sectionContent.content || saving}
+                disabled={saving}
                 onClick={() => {
-                  updateContent(content).then(() => {
-                    setIsEditing(false);
-                  });
+                  updateContent(content);
                 }}
               />
             </>
@@ -111,13 +116,15 @@ export default function ApprovalStatusBadge({
         } else {
           return (
             <>
-              <Button
-                size="small"
-                variant="quaternary"
-                title="Edit"
-                disabled={saving}
-                onClick={handleEditClick}
-              />
+              {!sectionContent.is_locked && (
+                <Button
+                  size="small"
+                  variant="quaternary"
+                  title="Edit"
+                  disabled={saving}
+                  onClick={handleEditClick}
+                />
+              )}
               <Button
                 variant="quaternary"
                 size="small"
