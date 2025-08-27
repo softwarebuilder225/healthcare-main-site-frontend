@@ -151,6 +151,32 @@ export interface WorkflowStage {
   max_approvers: number;
   can_skip: boolean;
 }
+
+export interface SectionEvent {
+  id: number;
+  section_id: number;
+  content_version_id: number;
+  version_number: number;
+  version_name: string;
+  content_status: string;
+  action: string;
+  user_id: number;
+  user_name: string;
+  user_email: string;
+  from_status: string;
+  to_status: string;
+  from_stage_id: number;
+  from_stage_name: string;
+  from_stage_type: string;
+  to_stage_id: number;
+  to_stage_name: string;
+  to_stage_type: string;
+  comments: string;
+  action_metadata?: any;
+  timestamp: string;
+  formatted_timestamp: string;
+}
+
 export interface KnowledgeBase {
   id: number;
   document_name: string;
