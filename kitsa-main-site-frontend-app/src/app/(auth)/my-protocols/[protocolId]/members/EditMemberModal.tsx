@@ -302,15 +302,15 @@ export default function EditProtocolMemberModal({
         <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
           <Button
             title="Cancel"
-            variant="tertiary"
-            size="large"
+            variant="quaternary"
+            size="small"
             onClick={handleClose}
             disabled={loading}
           />
           <Button
             title={loading ? loadingText : submitButtonText}
-            variant="secondary"
-            size="large"
+            variant="quaternary"
+            size="small"
             onClick={handleSubmit(onSubmit, onFormError)}
             disabled={loading || !isDirty}
           />
