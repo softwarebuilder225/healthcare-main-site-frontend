@@ -13,9 +13,8 @@ export default function FooterWrapper() {
     pathname.startsWith("/data-deletion") ||
     pathname.startsWith("/for-sites") ||
     pathname.startsWith("/for-sponsors") ||
-    pathname.startsWith("/seo-pillar") ||
-    pathname.startsWith("/sub-topics") ||
-    pathname.startsWith("/temrs-and-conditions") ||
+    pathname.startsWith("/resource/") ||
+    pathname.startsWith("/terms-and-conditions") ||
     pathname.startsWith("/privacy-policy") ||
     pathname.startsWith("/claim") ||
     pathname.startsWith("/blogs") ||

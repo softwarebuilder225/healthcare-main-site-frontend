@@ -16,7 +16,7 @@ const mockData = [
   {
     id: 1,
     document_name:
-      "Role of glucagon-like peptide-1 receptor agonists in Alzheimer’s disease and Parkinson’s disease",
+      "Role of glucagon-like peptide-1 receptor agonists in Alzheimer's disease and Parkinson's disease",
     source: "Journal of Biomedical Science",
     source_type: "Research Paper",
     url: "https://jbiomedsci.biomedcentral.com/articles/10.1186/s12929-024-01090-x",
@@ -24,7 +24,7 @@ const mockData = [
   {
     id: 2,
     document_name:
-      "Evaluating the effects of the novel GLP-1 analogue liraglutide in Alzheimer’s disease: study protocol for a randomised controlled trial (ELAD study)",
+      "Evaluating the effects of the novel GLP-1 analogue liraglutide in Alzheimer's disease: study protocol for a randomised controlled trial (ELAD study)",
     source: "University of Bristol",
     source_type: "Clinical Trial Protocol",
     url: "https://research-information.bris.ac.uk/ws/portalfiles/portal/205792620/document_14_.pdf",
@@ -32,7 +32,7 @@ const mockData = [
   {
     id: 3,
     document_name:
-      "GLP-1 and Underlying Beneficial Actions in Alzheimer’s Disease, Hypertension, and NASH",
+      "GLP-1 and Underlying Beneficial Actions in Alzheimer's Disease, Hypertension, and NASH",
     source: "PubMed",
     source_type: "Research Paper",
     url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8450670/",
@@ -84,7 +84,7 @@ const mockData = [
   {
     id: 10,
     document_name:
-      "All GLP-1 Agonists Should, Theoretically, Cure Alzheimer’s Dementia but Dulaglutide Might Be More Effective Than the Others ",
+      "All GLP-1 Agonists Should, Theoretically, Cure Alzheimer's Dementia but Dulaglutide Might Be More Effective Than the Others ",
     source: "MDPI",
     source_type: "Research Paper",
     url: "https://www.mdpi.com/2077-0383/13/13/3729",

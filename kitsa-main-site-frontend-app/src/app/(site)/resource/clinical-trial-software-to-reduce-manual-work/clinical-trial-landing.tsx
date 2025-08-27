@@ -6,7 +6,7 @@ import { Icon } from "@iconify/react";
 
 const performanceMetrics = [
   {
-    title: "$1M–$4M",
+    title: "$1M-$4M",
     description:
       "in additional site revenue annually",
   },
@@ -16,11 +16,11 @@ const performanceMetrics = [
       "reduction in screening failures",
   },
   {
-    title: "30–40%",
+    title: "30-40%",
     description: "more patients recruited per trial site",
   },
   {
-    title: "4–6 weeks",
+    title: "4-6 weeks",
     description: "of manual effort saved per trial",
   },
   {
@@ -31,24 +31,16 @@ const performanceMetrics = [
 
 const faqData = [
   {
-    question: "How does Kitsa’s clinical trial recruitment software reduce screening failures?",
-    answer: "Kitsa uses AI to evaluate over 50 screening criteria—including structured and unstructured data—matching patients accurately and explaining every decision. This reduces failures by up to 80%."
+    question: "How can I reduce the time spent screening patients for clinical trials?",
+    answer: "Manual patient screening often takes 1-2 hours per record. Kitsa's clinical trial recruitment software automates this process using AI, cutting that time dramatically and saving up to 6 weeks per trial."
   },
   {
-    question: "Why are manual screening methods no longer effective for trial sites?",
-    answer: "Manual methods are slow, error-prone, and rely on limited criteria. Most clinical trial site management teams miss qualified patients simply because they can’t process data efficiently, especially in complex formats like PDFs or visit notes."
+    question: "How do I fix a high screening failure rate at my trial site?",
+    answer: "Screening failures often stem from limited pre-screening criteria and human error. Kitsa's AI-based clinical trial recruitment software evaluates 50+ data points per patient to reduce failures by up to 80%."
   },
   {
-    question: "Can this clinical trial solution improve trial diversity?",
-    answer: "Yes. By surfacing qualified patients from underserved regions and zip codes, Kitsa enables sites to recruit more inclusively, meeting sponsor expectations around trial diversity."
-  },
-  {
-    question: "How does Kitsa support multi-site clinical trial site management?",
-    answer: "Kitsa allows compliant, controlled data sharing between trial sites, enabling secure referrals and collaboration across locations, without compromising privacy or compliance."
-  },
-  {
-    question: "Is Kitsa a full clinical trial solution or just recruitment software?",
-    answer: "Kitsa is a comprehensive clinical trial solution—combining AI-driven recruitment, referral management, EHR integration, and sponsor visibility into a single platform."
+    question: "How do I get more trial opportunities for my site?",
+    answer: "Many high-performing sites go unnoticed simply because they lack brand recognition or connections with sponsors. Kitsa changes that by offering a built-in marketplace that connects trial sites with pharmaceutical sponsors actively looking for qualified partners. This visibility gives smaller and rural sites a real chance to compete for high-value trials, expanding their pipeline and revenue through a truly democratized clinical trial solution."
   },
 ];
 
@@ -61,8 +53,30 @@ const ClinicalTrialLanding = () => {
 
   return (
     <>
+      <section id="sub-topics-2-hero" className="py-8">
+        <div className="container mx-auto md:w-[90%] px-6">
+          <div
+            className="text-center mb-4 md:mb-8 mx-auto px-6"
+          >
+            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+              Discover how top-performing trial sites are cutting inefficiencies by up to 6 weeks with Kitsa.
+            </h2>
+          </div>
+
+          <div className="w-full md:w-auto flex justify-center mt-4">
+            <Button
+              title="Claim your site NOW!"
+              variant="secondary"
+              onClick={() => {
+                router.push("/for-sites");
+              }}
+            />
+          </div>
+        </div>
+      </section>
+
       <section id="sub-topics-2-metrics" className="py-8 bg-white">
-        <div className="container mx-auto p-2">
+        <div className="container mx-auto md:w-[90%] px-6">
           <div
             className="text-start mb-4 md:mb-8 lg:max-w-[70%] px-6"
           >
@@ -127,6 +141,28 @@ const ClinicalTrialLanding = () => {
                 height="28"
               />
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="sub-topics-2-clinical-trial-revenue" className="py-8 bg-[#F6F6F6]">
+        <div className="container mx-auto p-2">
+          <div
+            className="text-center mb-4 md:mb-8 mx-auto px-6"
+          >
+            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+              Increase Your Clinical Trial Revenue by Up to $4M!
+            </h2>
+          </div>
+
+          <div className="w-full md:w-auto flex justify-center mt-4">
+            <Button
+              title="Get Started Now!"
+              variant="secondary"
+              onClick={() => {
+                router.push("/contact");
+              }}
+            />
           </div>
         </div>
       </section>
