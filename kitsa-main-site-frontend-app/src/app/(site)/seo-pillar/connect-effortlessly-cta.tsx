@@ -5,7 +5,7 @@ import Button from "@/components/ui/Button";
 
 const sitesCards = [
   {
-    title: "Up to $1M–$4M",
+    title: "Up to $1M-$4M",
     description:
       "in additional site revenue annually",
   },
@@ -15,11 +15,11 @@ const sitesCards = [
       "reduction in screening failures",
   },
   {
-    title: "30–40%",
+    title: "30-40%",
     description: "more patients recruited per trial site",
   },
   {
-    title: "4–6 weeks",
+    title: "4-6 weeks",
     description: "of manual effort saved per trial",
   },
   {
@@ -43,7 +43,7 @@ const faqData = [
   },
   {
     question: "What kind of results can I expect after adopting Kitsa?",
-    answer: "Most sites see a 30–40% increase in patient recruitment, a dramatic drop in screening failures, and $2M+ in annual revenue gains. With Kitsa’s intelligent clinical trial services, sites complete trials faster and increase profitability—without increasing overhead."
+    answer: "Most sites see a 30-40% increase in patient recruitment, a dramatic drop in screening failures, and $2M+ in annual revenue gains. With Kitsa’s intelligent clinical trial services, sites complete trials faster and increase profitability—without increasing overhead."
   }
 ];
 
@@ -179,14 +179,14 @@ const ConnectEffortlesslyCTA = () => {
                       {faq.question}
                     </h3>
                     <div className="flex-shrink-0 ml-4">
-                      <span className="text-2xl text-website-100 font-light">
-                        {openFaq === index ? '−' : '+'}
+                      <span className="text-xl md:text-2xl text-website-100 font-light">
+                        {openFaq === index ? '-' : '+'}
                       </span>
                     </div>
                   </div>
                   {openFaq === index && (
                     <div className="mt-3 pt-3">
-                      <p className="text-gray-700 text-base leading-relaxed">
+                      <p className="text-gray-700 text-sm md:text-base leading-relaxed">
                         {faq.answer}
                       </p>
                     </div>
