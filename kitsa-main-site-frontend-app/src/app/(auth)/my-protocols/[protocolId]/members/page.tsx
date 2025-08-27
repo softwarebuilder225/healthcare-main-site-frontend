@@ -189,10 +189,6 @@ export default function ProtocolMembersPage() {
       });
   };
 
-  const edditMemberHandler = async () => {
-    if (!curMember) return;
-  };
-
   const [filters, setFilters] = useState<FilterField[]>(() => {
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
@@ -212,7 +208,7 @@ export default function ProtocolMembersPage() {
       },
       ariaLabel: "add-protocol-member",
       title: "Add New Member",
-      variant: "secondary" as const,
+      variant: "quaternary" as const,
     },
   ];
 
@@ -276,8 +272,7 @@ export default function ProtocolMembersPage() {
   const breadcrumbLinks = [
     { title: "My Protocols", to: "/my-protocols" },
     {
-      title: `Protocol Members for (${protocolInfo?.trial_id})`,
-      to: `/my-protocols/protocol-feasibility/${protocolId}`,
+      title: `Manage Protocol Members`,
     },
   ];
 

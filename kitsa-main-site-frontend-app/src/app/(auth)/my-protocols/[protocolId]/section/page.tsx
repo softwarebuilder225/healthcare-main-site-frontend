@@ -459,13 +459,13 @@ export default function ProtocolFeasibilityPage() {
       {
         id: "add-new-section-button",
         label: "Add Section",
-        buttonType: "secondary" as const,
+        buttonType: "quaternary" as const,
         onClick: () => router.push(`/my-protocols/${protocolId}/section/new`),
       },
       {
         id: "edit-trial-button",
         label: "Edit Trial",
-        buttonType: "primary" as const,
+        buttonType: "quaternary" as const,
         onClick: () => router.push(`/my-protocols/${protocolId}`),
       },
     ],
@@ -493,13 +493,13 @@ export default function ProtocolFeasibilityPage() {
           <div className="col-span-12 md:col-span-8 lg:col-span-8">
             <div className="space-y-2">
               <div>
-                <h1 className="text-2xl font-semibold text-gray-900">
+                <h2 className="text-xl font-medium text-[#262626]">
                   {!protocolDetails
                     ? "Loading..."
                     : protocolDetails.trial_title
                     ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
                     : protocolDetails.trial_id}
-                </h1>
+                </h2>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 {protocolDetails?.trial_id && (
@@ -527,8 +527,9 @@ export default function ProtocolFeasibilityPage() {
           {/* Right Section - Actions */}
           <div className="col-span-12 md:col-span-4 lg:col-span-4 flex justify-end items-center gap-2">
             <Button
-              variant="primary"
+              variant="quaternary"
               title="Knowledge Base"
+              size="small"
               onClick={() => {
                 router.push(
                   `/my-protocols/${protocolId}/section/knowledge_base`

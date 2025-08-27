@@ -299,10 +299,16 @@ export default function SectionDetailsPage() {
           <>
             {/* Header Actions */}
             <div className="flex justify-between items-center mb-4">
-              <Button variant="tertiary" title="Back" onClick={handleBack} />
+              <Button
+                variant="quaternary"
+                size="small"
+                title="Back"
+                onClick={handleBack}
+              />
               <div className="flex gap-2">
                 <Button
-                  variant="secondary"
+                  variant="quaternary"
+                  size="small"
                   title={isAddMode ? "Save" : "Update"}
                   onClick={handleSave}
                   disabled={isSaving}
@@ -425,7 +431,7 @@ export default function SectionDetailsPage() {
                       </div>
                     ))}
                     <Button
-                      variant="primary"
+                      variant="quaternary"
                       title="Add Another File"
                       size="small"
                       onClick={handleAddFileUploader}

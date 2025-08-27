@@ -193,10 +193,6 @@ export default function ProtocolFeasibilityTrialPage() {
     protocolId && protocolId !== "add"
       ? [
           { title: "My Protocols", to: "/my-protocols" },
-          {
-            title: `Protocol Feasibility (${sponsorTrial.trial_id})`,
-            to: `/my-protocols/protocol-feasibility/${sponsorTrial.trial_id}`,
-          },
           { title: "Edit Protocol" },
         ]
       : [
@@ -218,11 +214,17 @@ export default function ProtocolFeasibilityTrialPage() {
           <>
             {/* Header Actions */}
             <div className="flex justify-between items-center mb-4">
-              <Button variant="tertiary" title="Back" onClick={handleBack} />
+              <Button
+                variant="quaternary"
+                size="small"
+                title="Back"
+                onClick={handleBack}
+              />
               <div className="flex gap-2">
                 <Button
-                  variant="secondary"
+                  variant="quaternary"
                   title={isAddMode ? "Save" : "Update"}
+                  size="small"
                   onClick={handleSave}
                   disabled={isSaving}
                   endIcon={isSaving ? <LoadingOutlined /> : null}
