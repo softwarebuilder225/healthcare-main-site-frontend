@@ -72,7 +72,7 @@ export default function ApprovalContent({
     <>
       <div className="flex-1 flex flex-col h-full overflow-hidden">
         {/* Mobile Header */}
-        <div className="lg:hidden flex items-center justify-between p-3 pb-4 bg-white border-b flex-shrink-0">
+        <div className="lg:hidden flex items-center justify-between p-4 bg-white border-b flex-shrink-0">
           <button
             onClick={() => setMobileMenuOpen(true)}
             className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
