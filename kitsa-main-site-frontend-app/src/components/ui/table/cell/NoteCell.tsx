@@ -55,7 +55,12 @@ export default function NoteCell({
   };
 
   return (
-    <div className="flex items-center gap-2">
+    <div
+      className="flex items-center gap-2"
+      onClick={(e) => {
+        e.stopPropagation();
+      }}
+    >
       {edit ? (
         <>
           <TextField
@@ -67,11 +72,14 @@ export default function NoteCell({
           <Button
             variant="tertiary"
             size="small"
-            onClick={handleCancel}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleCancel();
+            }}
             title=""
             endIcon={
               <CloseCircleOutlined
-                style={{ fontSize: "16px", color: "#212121" }}
+                style={{ fontSize: "16px", color: "#1890ff" }}
               />
             }
             noGap
@@ -80,13 +88,16 @@ export default function NoteCell({
           <Button
             variant="primary"
             size="small"
-            onClick={handleSave}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleSave();
+            }}
             title=""
             endIcon={
               saving ? (
                 <Spin size="small" />
               ) : (
-                <SaveOutlined style={{ fontSize: "16px", color: "#212121" }} />
+                <SaveOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
               )
             }
             disabled={saving}
@@ -100,10 +111,13 @@ export default function NoteCell({
           <Button
             variant="primary"
             size="small"
-            onClick={() => setEdit(true)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setEdit(true);
+            }}
             title=""
             endIcon={
-              <EditOutlined style={{ fontSize: "16px", color: "#212121" }} />
+              <EditOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
             }
             noGap
             className="border-none px-[0px]"

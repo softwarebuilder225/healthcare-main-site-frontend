@@ -1,6 +1,7 @@
 import React, { ReactNode } from "react";
 import { Message } from "@/types/protocol-agent";
 import { UserAvatar } from "../../Avatar";
+import ReactMarkdown from "react-markdown";
 
 interface MessageItemProps {
   message: Message;
@@ -50,7 +51,11 @@ export default function MessageItem({
               }`}
             >
               <div className="whitespace-pre-line leading-relaxed">
-                {message.content}
+                {message.role === "user" ? (
+                  message.content
+                ) : (
+                  <ReactMarkdown>{message.content}</ReactMarkdown>
+                )}
               </div>
             </div>
           </div>

@@ -48,6 +48,7 @@ import ChatRightSideBar from "@/components/ui/protocols/chat/ChatRightSidebar";
 import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
 import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
 import ChatBox from "@/components/ui/protocols/chat/ChatBox";
+import { OAuthUser } from "@/types/auth";
 
 export default function ProtocolFeasibilityAnalysisPage({
   params,
@@ -296,11 +297,11 @@ export default function ProtocolFeasibilityAnalysisPage({
         setSectionContent({ ...sectionContent, is_locked, locked_by });
         if (is_locked) {
           showSuccessToast(
-            "Successfully unlocked the content so you can submit or others can edit now."
+            "Successfully locked the content so others can not edit."
           );
         } else {
           showSuccessToast(
-            "Successfully locked the content so others can not edit."
+            "Successfully unlocked the content so you can submit or others can edit now."
           );
         }
       })
@@ -348,15 +349,24 @@ export default function ProtocolFeasibilityAnalysisPage({
       action,
       comments,
     })
-      .then((response) => {
-        console.log("workflow status update response", response);
+      .then(() => {
         showSuccessToast("Successfully updated the status");
+
+        retrieveWorkflowDetails(parseInt(protocolId), parseInt(sectionId))
+          .then(({ workflow_stages = [] }) => {
+            setWorkflowStages(workflow_stages);
+          })
+          .catch((error) => {
+            showErrorToast(
+              error?.message || "Failed to retrieve the workflow details."
+            );
+          })
+          .finally(() => {
+            setSaving(false);
+          });
       })
       .catch((error) => {
         showErrorToast(error?.message || "Failed to save content.");
-      })
-      .finally(() => {
-        setSaving(false);
       });
   };
 
@@ -558,7 +568,7 @@ export default function ProtocolFeasibilityAnalysisPage({
                   saving={saving}
                   setMobileMenuOpen={setMobileMenuOpen}
                   showChatBox={() => setShowChat(true)}
-                  user={user}
+                  user={user as OAuthUser}
                   currentStage={currentWorkflowStage}
                   updateLockStatus={handleContentLockStatusUpdate}
                   updateContent={handleContentUpdate}
