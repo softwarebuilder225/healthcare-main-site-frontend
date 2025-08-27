@@ -78,10 +78,10 @@ const StatusCell: React.FC<StatusCellProps> = ({
     try {
       await api(buildPayload(row, newValue));
       setStatus(newValue);
-      showSuccessToast("Successfully updated status");
+      showSuccessToast("Successfully updated");
       setOpen(false);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to update status");
+      showErrorToast(err?.message || "Failed to update");
     } finally {
       setSaving(false);
     }
@@ -98,12 +98,16 @@ const StatusCell: React.FC<StatusCellProps> = ({
   );
 
   return (
-    <div className="min-w-[180px] relative" ref={dropdownRef}>
+    <div
+      className="min-w-[180px] relative"
+      ref={dropdownRef}
+      onClick={(e) => e.stopPropagation()}
+    >
       <button
         type="button"
-        className={`w-full flex items-center justify-between px-2 py-1 rounded-lg bg-white focus:ring-2 focus:ring-blue-400 focus:outline-none transition min-h-[38px] ${
+        className={`w-full flex items-center justify-between px-2 py-1 rounded-lg focus:ring-2 focus:ring-blue-400 focus:outline-none transition min-h-[38px] ${
           open ? "ring-2 ring-blue-400" : ""
-        }`}
+        } ${readonly ? "bg-transparent" : "bg-white"}`}
         onClick={() => {
           if (!saving && !readonly) setOpen((v) => !v);
         }}

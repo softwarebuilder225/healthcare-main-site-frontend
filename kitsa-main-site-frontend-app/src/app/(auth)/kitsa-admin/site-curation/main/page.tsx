@@ -4,17 +4,8 @@ import React, { useEffect, useState } from "react";
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-
+import { showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { claimSitesUpdate } from "@/app/api/kitsa-admin/claim-request-site/claim-site";
-import {
-  siteCurationDashboard,
-  submitSitesForCoordinatesUpdate,
-  submitSitesForDeletion,
-  submitSitesForLocationUpdate,
-  submitSitesForRename,
-} from "@/app/api/kitsa-admin/site-curation/index";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import ChipItems from "@/components/ui/ChipItems";
 import Chip from "@/components/ui/Chip";
@@ -23,26 +14,77 @@ import { DeleteSiteModal } from "./DeleteSiteModal";
 import { RenameSiteModal } from "./RenameSiteModal";
 import { UpdateCoordsModal } from "./UpdateCoordsModal";
 import { UpdateLocationModal } from "./UpdateLocationModal";
+import { MergeSitesModal } from "./MergeSitesModal";
+
+import {
+  siteCurationDashboard,
+  submitSitesForCoordinatesUpdate,
+  submitSitesForDeletion,
+  submitSitesForLocationUpdate,
+  submitSitesForRename,
+  submitSitesForMerge,
+  updateSiteBadges,
+  updateOrgSiteAssociation,
+  updateSiteTagsNotes,
+} from "@/app/api/kitsa-admin/site-curation/index";
+import { websiteGeneralFilterValues } from "@/app/api/common";
+
+import { OrganizationInfo } from "@/types/org";
+
+const actionTypes = [
+  {
+    label: "CREATED",
+    value: "CREATED",
+  },
+  {
+    label: "DELETED",
+    value: "DELETED",
+  },
+  {
+    label: "MERGED",
+    value: "MERGED",
+  },
+  {
+    label: "UPDATED",
+    value: "UPDATED",
+  },
+];
+
+const verifiedStatus = [
+  {
+    label: "Verified",
+    value: "verified",
+  },
+  {
+    label: "Unverified",
+    value: "unverified",
+  },
+];
 
 const ExpandedRow = ({ row }: { row: any }) => {
+  const updatedRow = {
+    ...row,
+    is_ehr_connected: row?.is_ehr_connected ? "yes" : "no",
+  };
+
   return (
     <div className="flex flex-row px-16 py-5 justify-between">
       <div className="flex flex-row gap-4 w-full">
-        {row?.latitude && row?.longitude && (
+        {updatedRow?.latitude && updatedRow?.longitude && (
           <div className="flex flex-col gap-2 w-1/4">
             <h3 className="text-body-sm font-semibold text-[#262626]">
               Coordinates
             </h3>
-            Latitude: {row?.latitude}, Longitude: {row?.longitude}
+            Latitude: {updatedRow?.latitude}, Longitude: {updatedRow?.longitude}
           </div>
         )}
         <div className="flex flex-col gap-2 w-1/4">
           <h3 className="text-body-sm font-semibold text-[#262626]">
             Organization Association
           </h3>
-          {row.organizations && row.organizations.length > 0 ? (
+          {updatedRow.organizations && updatedRow.organizations.length > 0 ? (
             <ChipItems
-              items={row.organizations.map(
+              items={updatedRow.organizations.map(
                 (organization: any) => organization.org_name
               )}
               chipColor="warning"
@@ -55,21 +97,42 @@ const ExpandedRow = ({ row }: { row: any }) => {
           <h3 className="text-body-sm font-semibold text-[#262626]">
             EHR Connected
           </h3>
-          <div>
-            <Chip
+          <div className="w-[180px]">
+            {/* <Chip
               label={row?.is_ehr_connected ? "Yes" : "No"}
               status={row?.is_ehr_connected ? "tag" : "tag1"}
+            /> */}
+            <StatusCell
+              row={updatedRow}
+              api={updateSiteBadges}
+              buildPayload={(row, status) => ({
+                site_id: row.site_id,
+                is_ehr_connected: status === "yes" ? true : false,
+              })}
+              availableStatus={[
+                {
+                  label: "Yes",
+                  value: "yes",
+                },
+                {
+                  label: "No",
+                  value: "no",
+                },
+              ]}
+              valueKey="is_ehr_connected"
             />
           </div>
         </div>
         <div className="flex flex-col gap-2 w-1/4">
           <h3 className="text-body-sm font-semibold text-[#262626]">
-            Is Parent
+            Action Type
           </h3>
           <div>
-            <Chip
-              label={row?.is_parent ? "Yes" : "No"}
-              status={row?.is_parent ? "tag" : "tag1"}
+            <StatusCell
+              row={row}
+              readonly
+              availableStatus={actionTypes}
+              valueKey="action_type"
             />
           </div>
         </div>
@@ -78,27 +141,12 @@ const ExpandedRow = ({ row }: { row: any }) => {
   );
 };
 
-export default function KitsaAdminSiteCurationMainPage() {
+export default function SiteCurationMainPage() {
   const FILTERS_STORAGE_KEY = "site-curation-main-table-filters";
 
-  const [actionTypes, setActionTypes] = useState<any[]>([
-    {
-      label: "CREATED",
-      value: "CREATED",
-    },
-    {
-      label: "DELETED",
-      value: "DELETED",
-    },
-    {
-      label: "MERGED",
-      value: "MERGED",
-    },
-    {
-      label: "UPDATED",
-      value: "UPDATED",
-    },
-  ]);
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
 
   const defaultFilters: FilterField[] = [
     {
@@ -163,6 +211,7 @@ export default function KitsaAdminSiteCurationMainPage() {
 
   const [data, setData] = useState<any[]>([]);
   const [filteredData, setFilteredData] = useState<any[]>([]);
+  const [allOrgs, setAllOrgs] = useState<any[]>([]);
 
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
 
@@ -197,10 +246,33 @@ export default function KitsaAdminSiteCurationMainPage() {
     {
       label: "Verified Status",
       accessor: "is_verified",
+      renderCell: (row: any) => {
+        const updatedRow = {
+          ...row,
+          is_verified: row?.is_verified ? "verified" : "unverified",
+        };
+        return (
+          <StatusCell
+            row={updatedRow}
+            api={updateSiteBadges}
+            buildPayload={(row, status) => ({
+              site_id: row.site_id,
+              is_verified: status === "verified" ? true : false,
+            })}
+            availableStatus={verifiedStatus}
+            valueKey="is_verified"
+          />
+        );
+      },
+      sortable: true,
+    },
+    {
+      label: "Parent",
+      accessor: "is_parent",
       renderCell: (row: any) => (
         <Chip
-          label={row?.is_verified ? "Verified" : "Unverified"}
-          status={row?.is_verified ? "tag" : "tag1"}
+          label={row?.is_parent ? "Yes" : "No"}
+          status={row?.is_parent ? "yes" : "no"}
         />
       ),
       sortable: true,
@@ -211,9 +283,9 @@ export default function KitsaAdminSiteCurationMainPage() {
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
         <TagCell
           row={row}
-          api={claimSitesUpdate}
+          api={updateSiteTagsNotes}
           buildPayload={(row: any, tags: any) => ({
-            claim_site_id: row.id,
+            kitsa_id: row.kitsa_id,
             tags: tags,
           })}
           tagOptions={[]}
@@ -231,27 +303,14 @@ export default function KitsaAdminSiteCurationMainPage() {
         <NoteCell
           row={row}
           value={value}
-          api={claimSitesUpdate}
+          api={updateSiteTagsNotes}
           buildPayload={(row, notes) => ({
-            claim_site_id: row.id,
+            kitsa_id: row.kitsa_id,
             notes: notes,
           })}
         />
       ),
       width: "250px",
-    },
-    {
-      label: "Action Type",
-      accessor: "action_type",
-      renderCell: (row: any) => (
-        <StatusCell
-          row={row}
-          readonly
-          availableStatus={actionTypes}
-          valueKey="action_type"
-        />
-      ),
-      sortable: true,
     },
   ];
   const [loading, setLoading] = useState(false);
@@ -308,12 +367,19 @@ export default function KitsaAdminSiteCurationMainPage() {
   } | null>(null);
   const [updateLocationLoading, setUpdateLocationLoading] = useState(false);
 
+  // Modal state for merge sites
+  const [isMergeSitesModalOpen, setIsMergeSitesModalOpen] = useState(false);
+  const [sitesToMerge, setSitesToMerge] = useState<{
+    siteIds: number[];
+  } | null>(null);
+  const [mergeSitesLoading, setMergeSitesLoading] = useState(false);
+
   // Initialize data
   useEffect(() => {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchSiteCurations(false)]);
+        await Promise.all([fetchSiteCurations(false), fetchOrgData()]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -385,6 +451,27 @@ export default function KitsaAdminSiteCurationMainPage() {
       }
     } catch (err: any) {
       console.log(err?.message || "Failed to fetch site curations");
+    }
+  };
+
+  const fetchOrgData = async () => {
+    try {
+      // Ensure all required parameters are valid
+      if (!activeOrganization?.org_uq_id) {
+        throw new Error("Active organization ID is required");
+      }
+
+      const apiParams = {
+        kitsa_admin: ["admin", "superadmin"].includes(activeOrganization.role),
+        module: "user_management",
+      };
+      const response = await websiteGeneralFilterValues(apiParams);
+
+      // Set the organizations data from the correct response path
+      const orgsData: OrganizationInfo[] = response?.organizations || [];
+      setAllOrgs(orgsData);
+    } catch (err: any) {
+      console.log(err?.message || "Failed to fetch organizations.");
     }
   };
 
@@ -701,6 +788,47 @@ export default function KitsaAdminSiteCurationMainPage() {
     }
   };
 
+  const handleCloseMergeSitesModal = () => {
+    setIsMergeSitesModalOpen(false);
+    setSitesToMerge(null);
+  };
+
+  const handleMergeSites = () => {
+    const selectedSiteIds = Object.keys(selectedRows).filter(
+      (key) => selectedRows[Number(key)]
+    );
+
+    if (selectedSiteIds.length < 2) return;
+
+    setSitesToMerge({
+      siteIds: selectedSiteIds.map((key) => filteredData[Number(key)].site_id),
+    });
+    setIsMergeSitesModalOpen(true);
+  };
+
+  const handleConfirmMergeSites = async (reason: string) => {
+    if (!sitesToMerge) return;
+
+    setMergeSitesLoading(true);
+    try {
+      const response = await submitSitesForMerge({
+        site_ids: sitesToMerge.siteIds,
+        reason: reason,
+      });
+      if (response?.status === "success") {
+        showSuccessToast(
+          response?.message || "Successfully submitted sites for merge"
+        );
+        handleCloseMergeSitesModal();
+        setSelectedRows({});
+      }
+    } catch (err: any) {
+      throw new Error(err.message || "Failed to submit sites for merge");
+    } finally {
+      setMergeSitesLoading(false);
+    }
+  };
+
   const menuItems = [
     {
       id: "edit-site",
@@ -741,7 +869,7 @@ export default function KitsaAdminSiteCurationMainPage() {
       id: "merge-sites",
       label: "Merge Sites",
       buttonType: "primary" as const,
-      onClick: handleUpdateLocation,
+      onClick: handleMergeSites,
       disabled: Object.keys(selectedRows).length < 2,
     },
   ];
@@ -822,6 +950,14 @@ export default function KitsaAdminSiteCurationMainPage() {
         }
         kitsaId={siteToUpdateLocation?.kitsaId || ""}
         loading={updateLocationLoading}
+      />
+
+      <MergeSitesModal
+        isOpen={isMergeSitesModalOpen}
+        onClose={handleCloseMergeSitesModal}
+        onConfirm={handleConfirmMergeSites}
+        siteIds={sitesToMerge?.siteIds || []}
+        loading={mergeSitesLoading}
       />
     </div>
   );

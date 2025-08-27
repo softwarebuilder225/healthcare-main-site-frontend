@@ -5,6 +5,7 @@ import {
   SaveOutlined,
 } from "@ant-design/icons";
 import Spin from "@/components/ui/Spin";
+import Button from "@/components/ui/Button";
 import ChipItems from "@/components/ui/ChipItems";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
@@ -84,7 +85,12 @@ const TagCell: React.FC<TagCellProps> = ({
   };
 
   return (
-    <div className="flex items-center gap-2">
+    <div
+      className="flex items-center gap-2"
+      onClick={(e) => {
+        e.stopPropagation();
+      }}
+    >
       {!readonly && edit ? (
         <>
           <CreatableAutocomplete
@@ -96,26 +102,41 @@ const TagCell: React.FC<TagCellProps> = ({
             placeholder=""
             ref={inputRef}
           />
-          <button
-            type="button"
-            onClick={handleCancel}
+          <Button
+            variant="tertiary"
+            size="small"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleCancel();
+            }}
+            title=""
+            endIcon={
+              <CloseCircleOutlined
+                style={{ fontSize: "16px", color: "#1890ff" }}
+              />
+            }
+            noGap
+            className="border-none px-[0px]"
+          />
+          <Button
+            variant="primary"
+            size="small"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleSave();
+            }}
+            title=""
+            endIcon={
+              saving ? (
+                <Spin size="small" />
+              ) : (
+                <SaveOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
+              )
+            }
             disabled={saving}
-            className="p-1 rounded-full hover:bg-gray-100 transition focus:outline-none border-none"
-          >
-            <CloseCircleOutlined style={{ color: "#212121" }} />
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving}
-            className="p-1 rounded-full hover:bg-gray-100 transition focus:outline-none border-none"
-          >
-            {saving ? (
-              <Spin size="small" />
-            ) : (
-              <SaveOutlined style={{ color: "#212121" }} />
-            )}
-          </button>
+            noGap
+            className="border-none px-[0px]"
+          />
         </>
       ) : (
         <>
@@ -126,13 +147,20 @@ const TagCell: React.FC<TagCellProps> = ({
             size="small"
           />
           {!readonly && (
-            <button
-              onClick={() => setEdit(true)}
-              className="p-1 rounded-full hover:bg-gray-100 transition focus:outline-none"
-              type="button"
-            >
-              <EditOutlined style={{ color: "#1890ff" }} />
-            </button>
+            <Button
+              variant="primary"
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation();
+                setEdit(true);
+              }}
+              title=""
+              endIcon={
+                <EditOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
+              }
+              noGap
+              className="border-none px-[0px]"
+            />
           )}
         </>
       )}

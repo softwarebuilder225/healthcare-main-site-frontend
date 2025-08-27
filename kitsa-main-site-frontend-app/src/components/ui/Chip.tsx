@@ -1,3 +1,4 @@
+import { yearsToDays } from "date-fns";
 import React from "react";
 
 // Map status to Tailwind classes
@@ -19,6 +20,11 @@ const statusStyles: Record<string, string> = {
   finalized: "bg-green-100 text-green-800",
   new_request: "bg-gray-400 text-white",
   rejected: "bg-red-100 text-red-800",
+
+  verified: "bg-green-100 text-green-800",
+  unverified: "bg-red-100 text-red-800",
+  yes: "bg-green-100 text-green-800",
+  no: "bg-red-100 text-red-800",
 
   CREATED: "bg-gray-400 text-white",
   DELETED: "bg-red-100 text-red-800",
