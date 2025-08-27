@@ -160,7 +160,7 @@ export const siteCurationDashboard = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -187,7 +187,7 @@ export const getPendingCurationItems = async (curationType?: string) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -212,7 +212,7 @@ export const getSiteCurationHistory = async (kitsaId: string) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -241,7 +241,7 @@ export const submitSitesForDeletion = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -266,7 +266,7 @@ export const approveSiteDeletions = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -291,7 +291,7 @@ export const deleteSitesImmediate = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -320,7 +320,7 @@ export const submitSitesForRename = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -345,7 +345,7 @@ export const approveSiteRenames = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -370,7 +370,7 @@ export const renameSitesImmediate = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -399,7 +399,7 @@ export const submitSitesForLocationUpdate = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -424,7 +424,7 @@ export const approveSiteLocationUpdates = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -449,7 +449,7 @@ export const updateSiteLocationsImmediate = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -478,7 +478,7 @@ export const submitSitesForCoordinatesUpdate = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -506,7 +506,7 @@ export const approveSiteCoordinatesUpdates = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -534,7 +534,7 @@ export const updateSiteCoordinatesImmediate = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;

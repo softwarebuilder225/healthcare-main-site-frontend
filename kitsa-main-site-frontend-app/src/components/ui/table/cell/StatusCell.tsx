@@ -46,7 +46,6 @@ const StatusCell: React.FC<StatusCellProps> = ({
     () => (availableStatus || []).find((s) => s.value === status),
     [status, availableStatus]
   );
-
   // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {

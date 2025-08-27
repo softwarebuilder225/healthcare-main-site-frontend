@@ -19,6 +19,11 @@ const statusStyles: Record<string, string> = {
   finalized: "bg-green-100 text-green-800",
   new_request: "bg-gray-400 text-white",
   rejected: "bg-red-100 text-red-800",
+
+  CREATED: "bg-gray-400 text-white",
+  DELETED: "bg-red-100 text-red-800",
+  MERGED: "bg-green-100 text-green-800",
+  UPDATED: "bg-yellow-100 text-yellow-900",
 };
 
 const borderColors: Record<string, string> = {
@@ -31,6 +36,10 @@ const borderColors: Record<string, string> = {
   active: "border-green-500",
   prospect: "border-cyan-400",
   archived: "border-red-600",
+  CREATED: "",
+  DELETED: "",
+  MERGED: "",
+  UPDATED: "",
 };
 
 interface CustomChipProps extends React.HTMLAttributes<HTMLSpanElement> {

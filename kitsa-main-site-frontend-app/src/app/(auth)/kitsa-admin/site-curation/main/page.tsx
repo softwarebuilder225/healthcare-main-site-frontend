@@ -8,27 +8,35 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 import { FilterField } from "@/types";
 import { claimSitesUpdate } from "@/app/api/kitsa-admin/claim-request-site/claim-site";
-import { siteCurationDashboard } from "@/app/api/kitsa-admin/site-curation/index";
-import ActionCell from "@/components/ui/table/cell/ActionCell";
+import {
+  siteCurationDashboard,
+  submitSitesForCoordinatesUpdate,
+  submitSitesForDeletion,
+  submitSitesForLocationUpdate,
+  submitSitesForRename,
+} from "@/app/api/kitsa-admin/site-curation/index";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import ChipItems from "@/components/ui/ChipItems";
-import { LinkOutlined } from "@ant-design/icons";
 import Chip from "@/components/ui/Chip";
 
+import { DeleteSiteModal } from "./DeleteSiteModal";
+import { RenameSiteModal } from "./RenameSiteModal";
+import { UpdateCoordsModal } from "./UpdateCoordsModal";
+import { UpdateLocationModal } from "./UpdateLocationModal";
+
 const ExpandedRow = ({ row }: { row: any }) => {
-  const { statistics } = row;
   return (
     <div className="flex flex-row px-16 py-5 justify-between">
       <div className="flex flex-row gap-4 w-full">
         {row?.latitude && row?.longitude && (
-          <div className="flex flex-col gap-2 w-1/2">
+          <div className="flex flex-col gap-2 w-1/4">
             <h3 className="text-body-sm font-semibold text-[#262626]">
               Coordinates
             </h3>
             Latitude: {row?.latitude}, Longitude: {row?.longitude}
           </div>
         )}
-        <div className="flex flex-col gap-2 w-1/3">
+        <div className="flex flex-col gap-2 w-1/4">
           <h3 className="text-body-sm font-semibold text-[#262626]">
             Organization Association
           </h3>
@@ -43,7 +51,7 @@ const ExpandedRow = ({ row }: { row: any }) => {
             <>N/A</>
           )}
         </div>
-        <div className="flex flex-col gap-2 w-1/3">
+        <div className="flex flex-col gap-2 w-1/4">
           <h3 className="text-body-sm font-semibold text-[#262626]">
             EHR Connected
           </h3>
@@ -54,6 +62,17 @@ const ExpandedRow = ({ row }: { row: any }) => {
             />
           </div>
         </div>
+        <div className="flex flex-col gap-2 w-1/4">
+          <h3 className="text-body-sm font-semibold text-[#262626]">
+            Is Parent
+          </h3>
+          <div>
+            <Chip
+              label={row?.is_parent ? "Yes" : "No"}
+              status={row?.is_parent ? "tag" : "tag1"}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -61,6 +80,25 @@ const ExpandedRow = ({ row }: { row: any }) => {
 
 export default function KitsaAdminSiteCurationMainPage() {
   const FILTERS_STORAGE_KEY = "site-curation-main-table-filters";
+
+  const [actionTypes, setActionTypes] = useState<any[]>([
+    {
+      label: "CREATED",
+      value: "CREATED",
+    },
+    {
+      label: "DELETED",
+      value: "DELETED",
+    },
+    {
+      label: "MERGED",
+      value: "MERGED",
+    },
+    {
+      label: "UPDATED",
+      value: "UPDATED",
+    },
+  ]);
 
   const defaultFilters: FilterField[] = [
     {
@@ -124,6 +162,8 @@ export default function KitsaAdminSiteCurationMainPage() {
   });
 
   const [data, setData] = useState<any[]>([]);
+  const [filteredData, setFilteredData] = useState<any[]>([]);
+
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
 
   const columns = [
@@ -132,11 +172,11 @@ export default function KitsaAdminSiteCurationMainPage() {
       accessor: "site_id",
       sortable: true,
     },
-    // {
-    //   label: "Profile ID",
-    //   accessor: "profile_id",
-    //   sortable: true,
-    // },
+    {
+      label: "Kitsa ID",
+      accessor: "kitsa_id",
+      sortable: true,
+    },
     {
       label: "Site Name",
       accessor: "site_name",
@@ -146,7 +186,6 @@ export default function KitsaAdminSiteCurationMainPage() {
     {
       label: "Location",
       accessor: "location",
-      sortable: true,
       renderCell: (row: any) => (
         <>
           {row?.address || ""}{" "}
@@ -169,7 +208,6 @@ export default function KitsaAdminSiteCurationMainPage() {
     {
       label: "Tags",
       accessor: "tags",
-      sortable: true,
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
         <TagCell
           row={row}
@@ -200,26 +238,20 @@ export default function KitsaAdminSiteCurationMainPage() {
           })}
         />
       ),
-      sortable: true,
       width: "250px",
     },
     {
-      label: "Action",
-      accessor: "action",
-      renderCell: (row: any) => {
-        return (
-          <ActionCell
-            buttons={[
-              {
-                icon: <LinkOutlined className="text-blue-500" />,
-                onClick: () => {},
-                ariaLabel: "Merge with other sites",
-                title: "Merge with other sites",
-              },
-            ]}
-          />
-        );
-      },
+      label: "Action Type",
+      accessor: "action_type",
+      renderCell: (row: any) => (
+        <StatusCell
+          row={row}
+          readonly
+          availableStatus={actionTypes}
+          valueKey="action_type"
+        />
+      ),
+      sortable: true,
     },
   ];
   const [loading, setLoading] = useState(false);
@@ -232,6 +264,49 @@ export default function KitsaAdminSiteCurationMainPage() {
     onPageSizeChange: (pageSize: number) =>
       setPagination((p) => ({ ...p, pageSize })),
   });
+
+  // Modal state for delete site
+  const [isDeleteSiteModalOpen, setIsDeleteSiteModalOpen] = useState(false);
+  const [siteToDelete, setSiteToDelete] = useState<{
+    siteName: string;
+    kitsaId: string;
+    siteId: number;
+  } | null>(null);
+  const [deleteSiteLoading, setDeleteSiteLoading] = useState(false);
+
+  // Modal state for rename site
+  const [isRenameSiteModalOpen, setIsRenameSiteModalOpen] = useState(false);
+  const [siteToRename, setSiteToRename] = useState<{
+    siteName: string;
+    kitsaId: string;
+    siteId: number;
+  } | null>(null);
+  const [renameSiteLoading, setRenameSiteLoading] = useState(false);
+
+  // Modal state for update coordinates
+  const [isUpdateCoordsModalOpen, setIsUpdateCoordsModalOpen] = useState(false);
+  const [siteToUpdateCoords, setSiteToUpdateCoords] = useState<{
+    latitude: string;
+    longitude: string;
+    kitsaId: string;
+    siteId: number;
+  } | null>(null);
+  const [updateCoordsLoading, setUpdateCoordsLoading] = useState(false);
+
+  // Modal state for update location
+  const [isUpdateLocationModalOpen, setIsUpdateLocationModalOpen] =
+    useState(false);
+  const [siteToUpdateLocation, setSiteToUpdateLocation] = useState<{
+    address: string;
+    address2: string;
+    city: string;
+    state: string;
+    zip: string;
+    country: string;
+    kitsaId: string;
+    siteId: number;
+  } | null>(null);
+  const [updateLocationLoading, setUpdateLocationLoading] = useState(false);
 
   // Initialize data
   useEffect(() => {
@@ -249,6 +324,10 @@ export default function KitsaAdminSiteCurationMainPage() {
 
     initializeData();
   }, []);
+
+  useEffect(() => {
+    setSelectedRows({});
+  }, [filteredData.length]);
 
   // Handle pagination changes
   useEffect(() => {
@@ -291,17 +370,19 @@ export default function KitsaAdminSiteCurationMainPage() {
                 .map((f) => f.value)[0] || "",
           };
 
-      const responseData = await siteCurationDashboard({
+      const response = await siteCurationDashboard({
         page: pagination.page - 1,
         limit: pagination.pageSize,
         ...payload,
       });
 
-      setData(responseData?.masters || []);
-      setPagination((p) => ({
-        ...p,
-        total: responseData?.pagination?.total_items || 0,
-      }));
+      if (response?.status === "success") {
+        setData(response?.data?.masters || []);
+        setPagination((p) => ({
+          ...p,
+          total: response?.data?.pagination?.total_items || 0,
+        }));
+      }
     } catch (err: any) {
       console.log(err?.message || "Failed to fetch site curations");
     }
@@ -351,21 +432,317 @@ export default function KitsaAdminSiteCurationMainPage() {
   const handleRowSelectionChange = (
     newSelectedRows: Record<number, boolean>
   ) => {
-    setSelectedRows(newSelectedRows);
+    const cleanedSelectedRows = Object.fromEntries(
+      Object.entries(newSelectedRows).filter(([_, value]) => value === true)
+    );
+    console.log("cleanedSelectedRows", cleanedSelectedRows);
+    setSelectedRows(cleanedSelectedRows);
+  };
+
+  const handleCloseDeleteSiteModal = () => {
+    setIsDeleteSiteModalOpen(false);
+    setSiteToDelete(null);
+  };
+
+  const handleDeleteSite = () => {
+    const selectedSiteIds = Object.keys(selectedRows).filter(
+      (key) => selectedRows[Number(key)]
+    );
+
+    if (selectedSiteIds.length === 0) return;
+
+    const site = filteredData[Number(selectedSiteIds[0])];
+
+    setSiteToDelete({
+      siteName: site.site_name,
+      kitsaId: site.kitsa_id,
+      siteId: site.site_id,
+    });
+    setIsDeleteSiteModalOpen(true);
+  };
+
+  const handleConfirmDeleteSite = async (reason: string) => {
+    if (!siteToDelete) return;
+
+    setDeleteSiteLoading(true);
+    try {
+      const response = await submitSitesForDeletion({
+        site_ids: [siteToDelete.siteId],
+        reason: reason,
+      });
+      if (response?.status === "success") {
+        // setData((prevData) =>
+        //   prevData.filter((site) => site.kitsa_id !== siteToDelete.kitsaId)
+        // );
+        // setFilteredData((prevData) =>
+        //   prevData.filter((site) => site.kitsa_id !== siteToDelete.kitsaId)
+        // );
+        showSuccessToast(
+          response?.message || "Successfully submitted site for deletion"
+        );
+        handleCloseDeleteSiteModal();
+        setSelectedRows({});
+      }
+    } catch (err: any) {
+      throw new Error(err.message || "Failed to submit sites for deletion");
+    } finally {
+      setDeleteSiteLoading(false);
+    }
+  };
+
+  const handleCloseRenameSiteModal = () => {
+    setIsRenameSiteModalOpen(false);
+    setSiteToRename(null);
+  };
+
+  const handleRenameSite = () => {
+    const selectedSiteIds = Object.keys(selectedRows).filter(
+      (key) => selectedRows[Number(key)]
+    );
+
+    if (selectedSiteIds.length === 0) return;
+
+    const site = filteredData[Number(selectedSiteIds[0])];
+
+    setSiteToRename({
+      siteName: site.site_name,
+      kitsaId: site.kitsa_id,
+      siteId: site.site_id,
+    });
+    setIsRenameSiteModalOpen(true);
+  };
+
+  const handleConfirmRenameSite = async (
+    newSiteName: string,
+    reason: string
+  ) => {
+    if (!siteToRename) return;
+
+    setRenameSiteLoading(true);
+    try {
+      const response = await submitSitesForRename({
+        site_renames: [
+          {
+            site_id: siteToRename.siteId,
+            new_name: newSiteName,
+          },
+        ],
+        reason: reason,
+      });
+      if (response?.status === "success") {
+        // setData((prevData) =>
+        //   prevData.map((site) =>
+        //     site.kitsa_id === siteToRename.kitsaId
+        //       ? { ...site, site_name: newSiteName }
+        //       : site
+        //   )
+        // );
+        showSuccessToast(
+          response?.message || "Successfully submitted site for rename"
+        );
+        handleCloseRenameSiteModal();
+        setSelectedRows({});
+      }
+    } catch (err: any) {
+      throw new Error(err.message || "Failed to submit sites for rename");
+    } finally {
+      setRenameSiteLoading(false);
+    }
+  };
+
+  const handleCloseUpdateCoordsModal = () => {
+    setIsUpdateCoordsModalOpen(false);
+    setSiteToUpdateCoords(null);
+  };
+
+  const handleUpdateCoords = () => {
+    const selectedSiteIds = Object.keys(selectedRows).filter(
+      (key) => selectedRows[Number(key)]
+    );
+
+    if (selectedSiteIds.length === 0) return;
+
+    const site = filteredData[Number(selectedSiteIds[0])];
+
+    setSiteToUpdateCoords({
+      latitude: site.latitude,
+      longitude: site.longitude,
+      kitsaId: site.kitsa_id,
+      siteId: site.site_id,
+    });
+    setIsUpdateCoordsModalOpen(true);
+  };
+
+  const handleConfirmUpdateCoords = async (
+    latitude: string,
+    longitude: string,
+    reason: string
+  ) => {
+    if (!siteToUpdateCoords) return;
+
+    setUpdateCoordsLoading(true);
+    try {
+      const response = await submitSitesForCoordinatesUpdate({
+        site_coordinates: [
+          {
+            site_id: siteToUpdateCoords.siteId,
+            latitude: latitude,
+            longitude: longitude,
+          },
+        ],
+        reason: reason,
+      });
+      if (response?.status === "success") {
+        // setData((prevData) =>
+        //   prevData.map((site) =>
+        //     site.kitsa_id === siteToUpdateCoords.kitsaId
+        //       ? { ...site, latitude: latitude, longitude: longitude }
+        //       : site
+        //   )
+        // );
+        showSuccessToast(
+          response?.message ||
+            "Successfully submitted site for coordinates update"
+        );
+        handleCloseUpdateCoordsModal();
+        setSelectedRows({});
+      }
+    } catch (err: any) {
+      throw new Error(
+        err.message || "Failed to submit sites for coordinates update"
+      );
+    } finally {
+      setUpdateCoordsLoading(false);
+    }
+  };
+
+  const handleCloseUpdateLocationModal = () => {
+    setIsUpdateLocationModalOpen(false);
+    setSiteToUpdateLocation(null);
+  };
+
+  const handleUpdateLocation = () => {
+    const selectedSiteIds = Object.keys(selectedRows).filter(
+      (key) => selectedRows[Number(key)]
+    );
+
+    if (selectedSiteIds.length === 0) return;
+
+    const site = filteredData[Number(selectedSiteIds[0])];
+
+    setSiteToUpdateLocation({
+      address: site.address,
+      address2: site.address2,
+      city: site.city,
+      state: site.state,
+      zip: site.zip,
+      country: site.country,
+      kitsaId: site.kitsa_id,
+      siteId: site.site_id,
+    });
+    setIsUpdateLocationModalOpen(true);
+  };
+
+  const handleConfirmUpdateLocation = async (
+    address: string,
+    address2: string,
+    city: string,
+    state: string,
+    zip: string,
+    country: string,
+    reason: string
+  ) => {
+    if (!siteToUpdateLocation) return;
+
+    setUpdateLocationLoading(true);
+    try {
+      const response = await submitSitesForLocationUpdate({
+        site_locations: [
+          {
+            site_id: siteToUpdateLocation.siteId,
+            address: address,
+            address2: address2,
+            city: city,
+            state: state,
+            zip: zip,
+            country: country,
+          },
+        ],
+        reason: reason,
+      });
+      if (response?.status === "success") {
+        // setData((prevData) =>
+        //   prevData.map((site) =>
+        //     site.kitsa_id === siteToUpdateLocation.kitsaId
+        //       ? {
+        //           ...site,
+        //           address: address,
+        //           address2: address2,
+        //           city: city,
+        //           state: state,
+        //           zip: zip,
+        //           country: country,
+        //         }
+        //       : site
+        //   )
+        // );
+        showSuccessToast(
+          response?.message || "Successfully submitted site for location update"
+        );
+        handleCloseUpdateLocationModal();
+        setSelectedRows({});
+      }
+    } catch (err: any) {
+      throw new Error(
+        err.message || "Failed to submit sites for location update"
+      );
+    } finally {
+      setUpdateLocationLoading(false);
+    }
   };
 
   const menuItems = [
     {
-      id: "update",
-      label: "Update",
+      id: "edit-site",
+      label: "Edit Site",
       buttonType: "primary" as const,
       onClick: () => {},
+      disabled: Object.keys(selectedRows).length !== 1,
     },
     {
-      id: "delete",
-      label: "Delete",
+      id: "delete-site",
+      label: "Delete Site",
       buttonType: "primary" as const,
-      onClick: () => {},
+      onClick: handleDeleteSite,
+      disabled: Object.keys(selectedRows).length !== 1,
+    },
+    {
+      id: "rename-site",
+      label: "Rename Site",
+      buttonType: "primary" as const,
+      onClick: handleRenameSite,
+      disabled: Object.keys(selectedRows).length !== 1,
+    },
+    {
+      id: "update-location",
+      label: "Update Location",
+      buttonType: "primary" as const,
+      onClick: handleUpdateLocation,
+      disabled: Object.keys(selectedRows).length !== 1,
+    },
+    {
+      id: "update-coordinates",
+      label: "Update Coordinates",
+      buttonType: "primary" as const,
+      onClick: handleUpdateCoords,
+      disabled: Object.keys(selectedRows).length !== 1,
+    },
+    {
+      id: "merge-sites",
+      label: "Merge Sites",
+      buttonType: "primary" as const,
+      onClick: handleUpdateLocation,
+      disabled: Object.keys(selectedRows).length < 2,
     },
   ];
 
@@ -399,6 +776,52 @@ export default function KitsaAdminSiteCurationMainPage() {
         selectableRows={true}
         selectedRows={selectedRows}
         onRowSelectionChange={handleRowSelectionChange}
+        onFilteredDataChange={setFilteredData}
+      />
+
+      <DeleteSiteModal
+        isOpen={isDeleteSiteModalOpen}
+        onClose={handleCloseDeleteSiteModal}
+        onConfirm={handleConfirmDeleteSite}
+        kitsaId={siteToDelete?.kitsaId || ""}
+        loading={deleteSiteLoading}
+      />
+
+      <RenameSiteModal
+        isOpen={isRenameSiteModalOpen}
+        onClose={handleCloseRenameSiteModal}
+        onConfirm={handleConfirmRenameSite}
+        siteName={siteToRename?.siteName || ""}
+        kitsaId={siteToRename?.kitsaId || ""}
+        loading={renameSiteLoading}
+      />
+
+      <UpdateCoordsModal
+        isOpen={isUpdateCoordsModalOpen}
+        onClose={handleCloseUpdateCoordsModal}
+        onConfirm={handleConfirmUpdateCoords}
+        currentLatitude={siteToUpdateCoords?.latitude || ""}
+        currentLogitude={siteToUpdateCoords?.longitude || ""}
+        kitsaId={siteToUpdateCoords?.kitsaId || ""}
+        loading={updateCoordsLoading}
+      />
+
+      <UpdateLocationModal
+        isOpen={isUpdateLocationModalOpen}
+        onClose={handleCloseUpdateLocationModal}
+        onConfirm={handleConfirmUpdateLocation}
+        currentLocation={
+          siteToUpdateLocation || {
+            address: "",
+            address2: "",
+            city: "",
+            state: "",
+            zip: "",
+            country: "",
+          }
+        }
+        kitsaId={siteToUpdateLocation?.kitsaId || ""}
+        loading={updateLocationLoading}
       />
     </div>
   );
