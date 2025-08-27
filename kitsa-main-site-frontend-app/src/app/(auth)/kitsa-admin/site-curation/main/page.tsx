@@ -61,7 +61,15 @@ const verifiedStatus = [
   },
 ];
 
-const ExpandedRow = ({ row }: { row: any }) => {
+const ExpandedRow = ({
+  row,
+  allOrgs,
+  onUpdateOrgSiteAssociation,
+}: {
+  row: any;
+  allOrgs: OrganizationInfo[];
+  onUpdateOrgSiteAssociation: (siteId: number, tags: number[]) => void;
+}) => {
   const updatedRow = {
     ...row,
     is_ehr_connected: row?.is_ehr_connected ? "yes" : "no",
@@ -82,26 +90,37 @@ const ExpandedRow = ({ row }: { row: any }) => {
           <h3 className="text-body-sm font-semibold text-[#262626]">
             Organization Association
           </h3>
-          {updatedRow.organizations && updatedRow.organizations.length > 0 ? (
-            <ChipItems
-              items={updatedRow.organizations.map(
-                (organization: any) => organization.org_name
-              )}
-              chipColor="warning"
-            />
-          ) : (
-            <>N/A</>
-          )}
+
+          <TagCell
+            row={row}
+            api={updateOrgSiteAssociation}
+            buildPayload={(row: any, tags: any) => ({
+              site_id: row.site_id,
+              org_ids: allOrgs
+                .filter((org) => tags.includes(org.name))
+                .map((org) => org.id),
+            })}
+            tagOptions={allOrgs.map((org) => org.name)}
+            value={allOrgs
+              .filter((org) => row.organizations.includes(org.id))
+              .map((org) => org.name)}
+            maxVisible={10}
+            className="min-w-[200px]"
+            onSave={(tags: string[]) => {
+              onUpdateOrgSiteAssociation(
+                row.site_id,
+                allOrgs
+                  .filter((org) => tags.includes(org.name))
+                  .map((org) => org.id)
+              );
+            }}
+          />
         </div>
         <div className="flex flex-col gap-2 w-1/4">
           <h3 className="text-body-sm font-semibold text-[#262626]">
             EHR Connected
           </h3>
           <div className="w-[180px]">
-            {/* <Chip
-              label={row?.is_ehr_connected ? "Yes" : "No"}
-              status={row?.is_ehr_connected ? "tag" : "tag1"}
-            /> */}
             <StatusCell
               row={updatedRow}
               api={updateSiteBadges}
@@ -829,6 +848,15 @@ export default function SiteCurationMainPage() {
     }
   };
 
+  const onUpdateOrgSiteAssociation = (siteId: number, orgIds: number[]) => {
+    console.log("orgIds", orgIds);
+    setData((prevData) =>
+      prevData.map((site) =>
+        site.site_id === siteId ? { ...site, organizations: orgIds } : site
+      )
+    );
+  };
+
   const menuItems = [
     {
       id: "edit-site",
@@ -880,7 +908,7 @@ export default function SiteCurationMainPage() {
       type: "ActionButton",
       title: "Actions",
       menuItems: menuItems,
-      defaultSelected: "add-user",
+      defaultSelected: "edit-site",
     },
   ];
 
@@ -900,7 +928,13 @@ export default function SiteCurationMainPage() {
         onResetFilters={handleResetFilters}
         onRemoveFilter={handleRemoveFilter}
         expandableRows={true}
-        renderExpandedRow={(row) => <ExpandedRow row={row} />}
+        renderExpandedRow={(row) => (
+          <ExpandedRow
+            row={row}
+            allOrgs={allOrgs}
+            onUpdateOrgSiteAssociation={onUpdateOrgSiteAssociation}
+          />
+        )}
         selectableRows={true}
         selectedRows={selectedRows}
         onRowSelectionChange={handleRowSelectionChange}
