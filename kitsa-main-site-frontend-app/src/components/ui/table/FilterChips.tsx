@@ -12,7 +12,7 @@ type ButtonProps = {
   onClick?: () => void;
   ariaLabel?: string;
   title?: string;
-  variant?: "primary" | "secondary" | "tertiary";
+  variant?: "primary" | "secondary" | "tertiary" | "quaternary";
   disabled?: boolean;
   menuItems?: MenuItem[];
   defaultSelected?: string;

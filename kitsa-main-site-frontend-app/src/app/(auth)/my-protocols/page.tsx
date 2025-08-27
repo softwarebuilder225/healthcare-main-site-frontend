@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { EditOutlined, TeamOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
@@ -310,22 +309,12 @@ export default function MyProtocolsPage() {
     );
   };
 
-  const handleClickKnowledgeBase = () => {
-    router.push("/protocol-repository/dashboard");
-  };
-
-  const breadcrumbLinks = [
-    { title: "My Protocols", to: "/my-protocols" },
-    { title: "Dashboard" },
-  ];
-
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs links={breadcrumbLinks} />
         <Table
           id={"my-protocols-table"}
           columns={columns}
