@@ -6,7 +6,7 @@ import { Icon } from "@iconify/react";
 
 const performanceMetrics = [
   {
-    title: "$1M–$4M",
+    title: "$1M-$4M",
     description:
       "in additional site revenue annually",
   },
@@ -16,11 +16,11 @@ const performanceMetrics = [
       "reduction in screening failures",
   },
   {
-    title: "30–40%",
+    title: "30-40%",
     description: "more patients recruited per trial site",
   },
   {
-    title: "4–6 weeks",
+    title: "4-6 weeks",
     description: "of manual effort saved per trial",
   },
   {
@@ -31,17 +31,21 @@ const performanceMetrics = [
 
 const faqData = [
   {
-    question: "How can I reduce the time spent screening patients for clinical trials?",
-    answer: "Manual patient screening often takes 1–2 hours per record. Kitsa’s clinical trial recruitment software automates this process using AI, cutting that time dramatically and saving up to 6 weeks per trial."
+    question: "How is Kitsa different from other clinical trial solutions?",
+    answer: "Most clinical trial solutions rely on keyword-based searches and limited patient matching. Kitsa stands apart with fine-tuned large language models, deep inferencing, and explainable AI—enabling highly accurate screening, even from unstructured data sources like PDFs or visit summaries."
   },
   {
-    question: "How do I fix a high screening failure rate at my trial site?",
-    answer: "Screening failures often stem from limited pre-screening criteria and human error. Kitsa’s AI-based clinical trial recruitment software evaluates 50+ data points per patient to reduce failures by up to 80%."
+    question: "Can smaller or rural sites benefit from Kitsa's clinical trial solutions?",
+    answer: "Yes. Kitsa was designed to level the playing field for lesser-known clinical trial sites. Through its built-in marketplace, these sites gain visibility, connect with pharma sponsors, and expand their trial participation pipeline—all through a centralized clinical trial solution."
   },
   {
-    question: "How do I get more trial opportunities for my site?",
-    answer: "Many high-performing sites go unnoticed simply because they lack brand recognition or connections with sponsors. Kitsa changes that by offering a built-in marketplace that connects trial sites with pharmaceutical sponsors actively looking for qualified partners. This visibility gives smaller and rural sites a real chance to compete for high-value trials, expanding their pipeline and revenue through a truly democratized clinical trial solution."
+    question: "Is Kitsa's clinical trial software compatible with existing EHR systems?",
+    answer: "Absolutely. Kitsa integrates seamlessly with EHR and practice management systems. It can extract and transform unstructured patient data into structured formats, making it accessible and useful for accurate screening and referrals."
   },
+  {
+    question: "How does Kitsa's clinical trial solution support compliance and data privacy?",
+    answer: "Kitsa enables controlled, HIPAA-compliant data sharing between sites. The clinical trial software gives providers full control over what patient data is shared, ensuring compliance while unlocking secure referral pathways and audit-ready traceability."
+  }
 ];
 
 const ClinicalTrialLanding = () => {
@@ -53,35 +57,35 @@ const ClinicalTrialLanding = () => {
 
   return (
     <>
-      <section id="sub-topics-2-hero" className="py-8">
-        <div className="container mx-auto p-2">
+      <section id="sub-topics-1-boost-patient-recruitment" className="py-8">
+        <div className="container mx-auto md:w-[90%] px-6">
           <div
             className="text-center mb-4 md:mb-8 mx-auto px-6"
           >
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-              Discover how top-performing trial sites are cutting inefficiencies by up to 6 weeks with Kitsa.
+              Boost Your Patient Recruitment by 30%
             </h2>
           </div>
 
           <div className="w-full md:w-auto flex justify-center mt-4">
             <Button
-              title="Claim your site NOW!"
+              title="Unlock efficiency with Kitsa!"
               variant="secondary"
               onClick={() => {
-                router.push("/for-sites");
+                router.push("/contact");
               }}
             />
           </div>
         </div>
       </section>
 
-      <section id="sub-topics-2-metrics" className="py-8 bg-white">
-        <div className="container mx-auto p-2">
+      <section id="sub-topics-1-site-management-shortcomings" className="py-8 bg-white">
+        <div className="container mx-auto md:w-[90%] px-6">
           <div
             className="text-start mb-4 md:mb-8 lg:max-w-[70%] px-6"
           >
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-              Drive Bigger revenue and improve screening with an AI-powered clinical trial recruitment software
+              Transform Results with Clinical Trial Software Built for Speed, Scale, and Accuracy
             </h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 px-6">
@@ -117,7 +121,7 @@ const ClinicalTrialLanding = () => {
         </div>
       </section>
 
-      <section id="sub-topics-2-client-highlight" className="py-8 bg-[#EDF6FE]">
+      <section id="sub-topics-1-client-highlight" className="py-8 bg-[#EDF6FE]">
         <div className="container mx-auto p-2">
           <div
             className="text-center mb-2 md:mb-4 mx-auto px-6"
@@ -145,7 +149,7 @@ const ClinicalTrialLanding = () => {
         </div>
       </section>
 
-      <section id="sub-topics-2-clinical-trial-revenue" className="py-8 bg-[#F6F6F6]">
+      <section id="sub-topics-1-clinical-trial-revenue" className="py-8 bg-[#F6F6F6]">
         <div className="container mx-auto p-2">
           <div
             className="text-center mb-4 md:mb-8 mx-auto px-6"
@@ -167,7 +171,7 @@ const ClinicalTrialLanding = () => {
         </div>
       </section>
 
-      <section id="sub-topics-2-faq" className="py-8">
+      <section id="sub-topics-1-faq" className="py-8">
         <div className="container mx-auto p-2">
           <div
             className="text-center mb-4 md:mb-8 mx-auto px-6"
@@ -189,14 +193,14 @@ const ClinicalTrialLanding = () => {
                       {faq.question}
                     </h3>
                     <div className="flex-shrink-0 ml-4">
-                      <span className="text-2xl text-website-100 font-light">
-                        {openFaq === index ? '−' : '+'}
+                      <span className="text-xl md:text-2xl text-website-100 font-light">
+                        {openFaq === index ? '-' : '+'}
                       </span>
                     </div>
                   </div>
                   {openFaq === index && (
                     <div className="mt-3 pt-3">
-                      <p className="text-gray-700 text-base leading-relaxed">
+                      <p className="text-gray-700 text-sm md:text-base leading-relaxed">
                         {faq.answer}
                       </p>
                     </div>

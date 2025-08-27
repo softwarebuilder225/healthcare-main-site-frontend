@@ -2,29 +2,29 @@
 import Image from "next/image";
 import Button from "@/components/ui/Button";
 import { useRouter } from "next/navigation";
-import SubTopics3Overview from "./overview";
+import Overview from "./overview";
 import ClinicalTrialLanding from "./clinical-trial-landing";
 
 const PatientScreeningFailures = () => {
   const screeningImpacts = [
     {
-      icon: "/images/SubTopics/3/icon-1-1.png",
+      icon: "/images/Resource/3/icon-1-1.png",
       text: "Sponsors lose $1,200 for every failed screen"
     },
     {
-      icon: "/images/SubTopics/3/icon-1-2.png",
+      icon: "/images/Resource/3/icon-1-2.png",
       text: "CRCs spend hours manually reviewing mismatched records"
     },
     {
-      icon: "/images/SubTopics/3/icon-1-3.png", 
+      icon: "/images/Resource/3/icon-1-3.png",
       text: "Inaccurate screening delays enrollment and stifles growth"
     }
   ];
 
   return (
     <section className="bg-[#EDF6FE] py-12">
-      <div className="container mx-auto px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div className="container mx-auto md:w-[90%] px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
           {/* Left Content */}
           <div className="space-y-8">
             <div>
@@ -60,13 +60,13 @@ const PatientScreeningFailures = () => {
           </div>
 
           {/* Right Image */}
-          <div className="relative">
+          <div className="flex justify-end">
             <Image
-              src="/images/SubTopics/3/hero.png"
+              src="/images/Resource/3/hero.png"
               alt="Clinical researchers working in laboratory"
               width={600}
-              height={400}
-              className="rounded-2xl object-cover w-full"
+              height={350}
+              className="rounded-2xl"
             />
           </div>
         </div>
@@ -75,14 +75,14 @@ const PatientScreeningFailures = () => {
   );
 };
 
-const SeoPillarPage = () => {
+const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
   const router = useRouter();
 
   return (
     <>
-      <section id="sub-topics-1-title" className="bg-white">
-        <div className="container mx-auto p-6 mt-10 md:mt-14">
-          <div className="flex flex-col md:flex-row justify-between items-center md:items-center gap-6 md:gap-0">
+      <section id="sub-topics-3-title" className="bg-white">
+        <div className="mx-auto p-4 md:p-6 mt-10 md:mt-14">
+          <div className="flex flex-col md:flex-row justify-between items-center md:items-center px-0 md:px-6 gap-6 md:gap-0">
             <div className="w-full md:w-auto text-center md:text-left">
               <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white mx-auto md:mx-0">
                 Reduce Patient Screening Failures by 80% with Intuitive Clinical Trial Software
@@ -104,7 +104,7 @@ const SeoPillarPage = () => {
         </div>
       </section>
 
-      <section id="sub-topics-1-title-gift-card" className="bg-[#7FBCA2]">
+      <section id="sub-topics-3-title-gift-card" className="bg-[#7FBCA2]">
         <div className="container mx-auto p-2">
           <h3 className="text-center text-xl md:text-2xl font-bold text-white mx-auto md:mx-0">
             The first 100 sites to register receive a $25 gift card.
@@ -114,10 +114,10 @@ const SeoPillarPage = () => {
 
       {/* Patient Screening Failures Section */}
       <PatientScreeningFailures />
-      <SubTopics3Overview />
+      <Overview />
       <ClinicalTrialLanding />
     </>
   );
 };
 
-export default SeoPillarPage;
+export default ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage;
