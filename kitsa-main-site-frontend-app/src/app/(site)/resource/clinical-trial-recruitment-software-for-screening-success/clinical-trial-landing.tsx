@@ -59,7 +59,7 @@ const ClinicalTrialLanding = () => {
   return (
     <>
       <section id="sub-topics-3-metrics" className="py-8 bg-white">
-        <div className="container mx-auto md:w-[90%] px-6">
+        <div className="mx-auto md:w-[90%] px-6">
           <div
             className="text-start mb-4 md:mb-8 lg:max-w-[70%] px-6"
           >

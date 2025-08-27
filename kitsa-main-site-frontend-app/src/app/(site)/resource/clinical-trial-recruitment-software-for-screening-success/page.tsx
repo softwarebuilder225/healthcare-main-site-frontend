@@ -23,7 +23,7 @@ const PatientScreeningFailures = () => {
 
   return (
     <section className="bg-[#EDF6FE] py-12">
-      <div className="container mx-auto md:w-[90%] px-6">
+      <div className="mx-auto md:w-[90%] px-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
           {/* Left Content */}
           <div className="space-y-8">

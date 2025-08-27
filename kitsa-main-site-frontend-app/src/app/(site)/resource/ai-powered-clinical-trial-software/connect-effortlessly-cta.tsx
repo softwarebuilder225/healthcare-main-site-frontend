@@ -79,7 +79,7 @@ const ConnectEffortlesslyCTA = () => {
       </section>
 
       <section id="seo-pillar-site-management-shortcomings" className="py-8">
-        <div className="container mx-auto md:w-[90%] px-6">
+        <div className="mx-auto md:w-[90%] px-6">
           <div
             className="text-start mb-4 md:mb-8 lg:max-w-[70%] px-6"
           >

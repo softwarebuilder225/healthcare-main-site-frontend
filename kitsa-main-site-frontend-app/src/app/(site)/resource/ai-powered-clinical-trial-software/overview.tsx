@@ -197,7 +197,7 @@ const Overview = () => {
       </section>
 
       <section id="seo-pillar-site-management-shortcomings" className="py-8">
-        <div className="container mx-auto md:w-[90%] px-6">
+        <div className="mx-auto md:w-[90%] px-6">
           <div
             className="text-center mb-4 md:mb-8 mx-auto lg:max-w-[60%] px-6"
           >
@@ -254,7 +254,7 @@ const Overview = () => {
       </section>
 
       <section id="seo-pillar-trial-limitation" className="bg-white pb-4 pt-12 py-8 sm:py-16">
-        <div className="container mx-auto md:w-[90%] px-6">
+        <div className="mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
             {/* Title */}
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
@@ -331,7 +331,7 @@ const Overview = () => {
       </section>
 
       <section id="seo-pillar-kitsa-platform-features" className="pb-4 pt-12 sm:py-16">
-        <div className="container mx-auto md:w-[90%] px-6">
+        <div className="mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
             {/* Title */}
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">

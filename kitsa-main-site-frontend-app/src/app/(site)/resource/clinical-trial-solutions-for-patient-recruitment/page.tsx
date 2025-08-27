@@ -69,7 +69,7 @@ const ClinicalTrialSolutionsForPatientRecruitmentPage = () => {
       </section>
 
       <section id="sub-topics-1-chronic-inefficiencies" className="py-8 bg-white">
-        <div className="container mx-auto md:w-[90%] px-6">
+        <div className="mx-auto md:w-[90%] px-6">
           <div
             className="text-center mb-4 md:mb-8 mx-auto lg:max-w-[80%] px-6"
           >

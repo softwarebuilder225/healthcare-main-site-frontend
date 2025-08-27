@@ -268,7 +268,7 @@ const Overview = () => {
       </div>
 
       <section id="sub-topics-3-legacy-system-limitations" className="pb-4 pt-12 sm:py-16">
-        <div className="container mx-auto md:w-[90%] px-6">
+        <div className="mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
             {/* Title */}
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
@@ -345,7 +345,7 @@ const Overview = () => {
       </section>
 
       <section id="sub-topics-3-kitsa-solution" className="bg-white pb-4 pt-12 sm:py-16">
-        <div className="container mx-auto md:w-[90%] px-6">
+        <div className="mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
             {/* Title */}
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
