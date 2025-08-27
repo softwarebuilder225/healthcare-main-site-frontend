@@ -760,6 +760,34 @@ export const updateWorkflowStatus = async (data: any) => {
   }
 };
 
+export const retrieveWorkflowActivities = async (
+  protocolId: number,
+  sectionId: number,
+  contentVersionId: number
+) => {
+  try {
+    const response = await apbApiClient.get(
+      `/protocol/workflow/event-logs/${protocolId}/${sectionId}/${contentVersionId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to retrieve workflow activities");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while retrieving workflow activities"
+      );
+    }
+  }
+};
+
 /** Chat APIs */
 export const filterProtocolSectionChatHistory = async (data: any) => {
   try {

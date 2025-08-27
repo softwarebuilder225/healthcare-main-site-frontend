@@ -14,6 +14,7 @@ import {
   updateProtocolSectionContentLock,
   retrieveWorkflowDetails,
   updateWorkflowStatus,
+  retrieveWorkflowActivities,
   sendMessage,
   startNewChat,
 } from "@/app/api/my-protocols";
@@ -36,6 +37,7 @@ import {
   Protocol,
   ProtocolSectionContent,
   WorkflowStage,
+  SectionEvent,
 } from "@/types/protocol-agent";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
@@ -86,6 +88,7 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [showChat, setShowChat] = useState(true);
 
   const [comments, setComments] = useState<SectionComment[]>([]);
+  const [events, setEvents] = useState<SectionEvent[]>([]);
   const [feedbackItems, setFeedbackItems] = useState<SectionComment[]>([]);
   const [replyToComment, setReplyToComment] = useState<number | null>(null);
   const [newFeedback, setNewFeedback] = useState("");
@@ -178,6 +181,14 @@ export default function ProtocolFeasibilityAnalysisPage({
         setSection(sectionData);
         setSectionContent(sectionContentData);
         setWorkflowStages(workflow_stages);
+
+        const { events } = await retrieveWorkflowActivities(
+          parseInt(protocolId),
+          parseInt(sectionId),
+          sectionContentData.id
+        );
+        console.log(events);
+        setEvents(events);
       } catch (error: any) {
         console.error("Initialization error:", error);
         showErrorToast(error?.message || "Failed to load protocol data.");
@@ -588,6 +599,7 @@ export default function ProtocolFeasibilityAnalysisPage({
               rightSidebarCollapsed={rightSidebarCollapsed}
               setRightSidebarCollapsed={setRightSidebarCollapsed}
               comments={comments}
+              events={events}
               onAddComment={handleAddComment("comment")}
               replyToComment={replyToComment}
               onReplyComment={handleReplyComment}
