@@ -4,6 +4,7 @@ import Button from "@/components/ui/Button";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import TextField from "@/components/ui/TextField";
 import GeocoderSearchbox from "@/components/ui/GeocoderSearchbox";
+import Spin from "@/components/ui/Spin";
 
 export const UpdateLocationModal = ({
   isOpen,
@@ -367,12 +368,13 @@ export const UpdateLocationModal = ({
             disabled={loading}
           />
           <Button
-            title={loading ? "Updating..." : "Update Location"}
+            title={"Update Location"}
             variant="tertiary"
             size="large"
             onClick={handleConfirm}
             disabled={loading || !isFormValid}
             className="bg-red-600 hover:bg-red-700 text-white disabled:bg-gray-400 disabled:cursor-not-allowed"
+            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
       </div>

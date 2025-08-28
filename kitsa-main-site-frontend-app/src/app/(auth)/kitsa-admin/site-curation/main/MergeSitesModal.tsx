@@ -4,6 +4,7 @@ import Button from "@/components/ui/Button";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import TextField from "@/components/ui/TextField";
 import MergeSitesTable from "./MergeSitesTable";
+import Spin from "@/components/ui/Spin";
 
 export const MergeSitesModal = ({
   isOpen,
@@ -135,12 +136,13 @@ export const MergeSitesModal = ({
             disabled={loading}
           />
           <Button
-            title={loading ? "Merging..." : "Merge Sites"}
+            title={"Merge Sites"}
             variant="tertiary"
             size="large"
             onClick={handleConfirm}
             disabled={loading || !isFormValid}
             className="bg-red-600 hover:bg-red-700 text-white disabled:bg-gray-400 disabled:cursor-not-allowed"
+            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
       </div>

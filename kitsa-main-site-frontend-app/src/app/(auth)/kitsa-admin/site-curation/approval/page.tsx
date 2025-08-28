@@ -1,38 +1,27 @@
 "use client";
 import React, { useEffect, useState } from "react";
 
-import Table from "@/components/ui/table/Table";
-import TagCell from "@/components/ui/table/cell/TagCell";
-import StatusCell from "@/components/ui/table/cell/StatusCell";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { EyeOutlined } from "@ant-design/icons";
 
-import { FilterField } from "@/types";
-import { claimSitesUpdate } from "@/app/api/kitsa-admin/claim-request-site/claim-site";
-import { getPendingCurationItems } from "@/app/api/kitsa-admin/site-curation/index";
-import NoteCell from "@/components/ui/table/cell/NoteCell";
+import Table from "@/components/ui/table/Table";
+import ActionCell from "@/components/ui/table/cell/ActionCell";
 import Chip from "@/components/ui/Chip";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { ViewRequestModal } from "./ViewRequestModal";
+
+import {
+  getPendingCurationItems,
+  rejectPendingRequests,
+  approveSiteDeletions,
+  approveSiteRenames,
+  approveSiteLocationUpdates,
+  approveSiteCoordinatesUpdates,
+  approveSiteMerges,
+} from "@/app/api/kitsa-admin/site-curation/index";
+import { FilterField } from "@/types";
 
 export default function SiteCurationApprovalPage() {
   const FILTERS_STORAGE_KEY = "site-curation-approval-table-filters";
-
-  const [actionTypes, setActionTypes] = useState<any[]>([
-    {
-      label: "CREATED",
-      value: "CREATED",
-    },
-    {
-      label: "DELETED",
-      value: "DELETED",
-    },
-    {
-      label: "MERGED",
-      value: "MERGED",
-    },
-    {
-      label: "UPDATED",
-      value: "UPDATED",
-    },
-  ]);
 
   const defaultFilters: FilterField[] = [
     {
@@ -117,39 +106,25 @@ export default function SiteCurationApprovalPage() {
       sortable: true,
     },
     {
-      label: "Tags",
-      accessor: "tags",
-      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
-        <TagCell
-          row={row}
-          api={claimSitesUpdate}
-          buildPayload={(row: any, tags: any) => ({
-            claim_site_id: row.id,
-            tags: tags,
-          })}
-          tagOptions={[]}
-          onSave={onEdit}
-          value={row.tags}
+      label: "Actions",
+      accessor: "action",
+      renderCell: (row: any) => (
+        <ActionCell
+          buttons={[
+            {
+              icon: (
+                <EyeOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
+              ),
+              onClick: () => {
+                setSelectedSite(row);
+                setShowDetailsModal(true);
+              },
+              ariaLabel: "request-details",
+              title: "View the request",
+            },
+          ]}
         />
       ),
-      width: "250px",
-    },
-    {
-      label: "Notes",
-      accessor: "notes",
-      editable: true,
-      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
-        <NoteCell
-          row={row}
-          value={value}
-          api={claimSitesUpdate}
-          buildPayload={(row, notes) => ({
-            claim_site_id: row.id,
-            notes: notes,
-          })}
-        />
-      ),
-      width: "250px",
     },
   ];
   const [loading, setLoading] = useState(false);
@@ -162,6 +137,11 @@ export default function SiteCurationApprovalPage() {
     onPageSizeChange: (pageSize: number) =>
       setPagination((p) => ({ ...p, pageSize })),
   });
+
+  const [selectedSite, setSelectedSite] = useState<any | null>(null);
+  const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [approveLoading, setApproveLoading] = useState(false);
+  const [rejectLoading, setRejectLoading] = useState(false);
 
   // Initialize data
   useEffect(() => {
@@ -284,6 +264,87 @@ export default function SiteCurationApprovalPage() {
     setSelectedRows(cleanedSelectedRows);
   };
 
+  const handleApproveRequest = async () => {
+    if (!selectedSite) return;
+
+    setApproveLoading(true);
+    try {
+      let response;
+      const { operation_type, kitsa_id } = selectedSite;
+
+      switch (operation_type) {
+        case "delete":
+          response = await approveSiteDeletions({
+            kitsa_ids: [kitsa_id],
+          });
+          break;
+        case "rename":
+          response = await approveSiteRenames({
+            kitsa_ids: [kitsa_id],
+          });
+          break;
+        case "location":
+          response = await approveSiteLocationUpdates({
+            kitsa_ids: [kitsa_id],
+          });
+          break;
+        case "coordinates":
+          response = await approveSiteCoordinatesUpdates({
+            kitsa_ids: [kitsa_id],
+          });
+          break;
+        case "merge":
+          response = await approveSiteMerges({
+            kitsa_ids: [kitsa_id],
+          });
+          break;
+        default:
+          throw new Error(`Unknown operation type: ${operation_type}`);
+      }
+
+      if (response?.status === "success") {
+        showSuccessToast(response?.message || "Request approved successfully");
+        setShowDetailsModal(false);
+        setSelectedSite(null);
+        // Refresh the data
+        // await fetchPendingSiteCurations(false);
+      }
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to approve request");
+    } finally {
+      setApproveLoading(false);
+    }
+  };
+
+  const handleRejectRequest = async (reason: string) => {
+    if (!selectedSite) return;
+
+    setRejectLoading(true);
+    try {
+      const response = await rejectPendingRequests({
+        rejections: [
+          {
+            kitsa_id: selectedSite.kitsa_id,
+            operation_type: selectedSite.operation_type,
+          },
+        ],
+        rejection_reason: reason,
+      });
+
+      if (response?.status === "success") {
+        showSuccessToast(response?.message || "Request rejected successfully");
+        setShowDetailsModal(false);
+        setSelectedSite(null);
+        // Refresh the data
+        // await fetchPendingSiteCurations(false);
+      }
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to reject request");
+    } finally {
+      setRejectLoading(false);
+    }
+  };
+
   return (
     <div className="flex-1 min-h-0">
       <Table
@@ -302,6 +363,18 @@ export default function SiteCurationApprovalPage() {
         selectedRows={selectedRows}
         onRowSelectionChange={handleRowSelectionChange}
         onFilteredDataChange={setFilteredData}
+      />
+      <ViewRequestModal
+        isOpen={showDetailsModal}
+        onClose={() => {
+          setShowDetailsModal(false);
+          setSelectedSite(null);
+        }}
+        onApprove={handleApproveRequest}
+        onReject={handleRejectRequest}
+        site={selectedSite}
+        approveLoading={approveLoading}
+        rejectLoading={rejectLoading}
       />
     </div>
   );

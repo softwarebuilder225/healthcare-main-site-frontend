@@ -3,6 +3,7 @@ import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import TextField from "@/components/ui/TextField";
+import Spin from "@/components/ui/Spin";
 
 export const RenameSiteModal = ({
   isOpen,
@@ -157,12 +158,13 @@ export const RenameSiteModal = ({
             disabled={loading}
           />
           <Button
-            title={loading ? "Renaming..." : "Rename Site"}
+            title={"Rename Site"}
             variant="tertiary"
             size="large"
             onClick={handleConfirm}
             disabled={loading || !isFormValid}
             className="bg-red-600 hover:bg-red-700 text-white disabled:bg-gray-400 disabled:cursor-not-allowed"
+            endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
       </div>

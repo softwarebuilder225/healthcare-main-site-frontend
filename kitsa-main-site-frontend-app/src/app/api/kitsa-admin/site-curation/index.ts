@@ -25,6 +25,25 @@ const siteCurationDashboardSchema = Yup.object().shape({
   is_parent: Yup.boolean().optional(),
 });
 
+// Reject pending requests schema
+const rejectPendingRequestsSchema = Yup.object().shape({
+  rejections: Yup.array()
+    .of(
+      Yup.object().shape({
+        kitsa_id: Yup.string().required(),
+        operation_type: Yup.string().required(),
+      })
+    )
+    .required()
+    .min(1),
+  rejection_reason: Yup.string().optional(),
+});
+
+// Get site curation history schema
+const getSiteCurationHistorySchema = Yup.object().shape({
+  kitsaId: Yup.string().required(),
+});
+
 // Deletion schemas
 const submitDeleteSitesSchema = Yup.object().shape({
   site_ids: Yup.array().of(Yup.number()).required(),
@@ -237,6 +256,8 @@ export const getPendingCurationItems = async (data: any) => {
 // Get curation history for a specific site
 export const getSiteCurationHistory = async (kitsaId: string) => {
   try {
+    await getSiteCurationHistorySchema.validate({ kitsaId });
+
     const response = await apiClient.get(`/curation/history/${kitsaId}`);
 
     const responseData = response.data;
@@ -254,6 +275,39 @@ export const getSiteCurationHistory = async (kitsaId: string) => {
     } else {
       throw new Error(
         "An unexpected error occurred while fetching site curation history"
+      );
+    }
+  }
+};
+
+// Reject pending curation requests
+export const rejectPendingRequests = async (data: {
+  rejections: Array<{
+    kitsa_id: string;
+    operation_type: string;
+  }>;
+  rejection_reason?: string;
+}) => {
+  try {
+    await rejectPendingRequestsSchema.validate(data);
+
+    const response = await apiClient.post(`/curation/reject_pending`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to reject pending requests"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while rejecting pending requests"
       );
     }
   }
