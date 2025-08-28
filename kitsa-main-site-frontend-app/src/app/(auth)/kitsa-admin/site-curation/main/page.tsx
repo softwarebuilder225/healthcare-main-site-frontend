@@ -241,6 +241,11 @@ export default function SiteCurationMainPage() {
       sortable: true,
     },
     {
+      label: "Profile ID",
+      accessor: "profile_id",
+      sortable: true,
+    },
+    {
       label: "Site Name",
       accessor: "site_name",
       sortable: true,

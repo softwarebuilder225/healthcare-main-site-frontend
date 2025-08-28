@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 
 import Chip from "@/components/ui/Chip";
+import StatusCell from "@/components/ui/table/cell/StatusCell";
 
 type SiteData = {
   site_id: number;
@@ -15,6 +16,7 @@ type SiteData = {
   longitude?: string;
   is_verified?: boolean;
   is_parent?: boolean;
+  action_type?: string;
 };
 
 type MergeSitesTableProps = {
@@ -69,6 +71,11 @@ export default function MergeSitesTable({
       accessor: "is_parent",
       width: "50px",
     },
+    {
+      label: "Action Type",
+      accessor: "action_type",
+      width: "100px",
+    },
   ];
 
   const renderLocation = (site: SiteData) => {
@@ -105,6 +112,10 @@ export default function MergeSitesTable({
         status={site?.is_parent ? "yes" : "no"}
       />
     );
+  };
+
+  const renderActionType = (site: SiteData) => {
+    return <Chip label={site.action_type} status={site.action_type} />;
   };
 
   return (
@@ -159,6 +170,9 @@ export default function MergeSitesTable({
               </td>
               <td className="px-4 py-3 border-b border-[#E0E0E0]">
                 {renderParent(site)}
+              </td>
+              <td className="px-4 py-3 border-b border-[#E0E0E0]">
+                {renderActionType(site)}
               </td>
             </tr>
           ))}
