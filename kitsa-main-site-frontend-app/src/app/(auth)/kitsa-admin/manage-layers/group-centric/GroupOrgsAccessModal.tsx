@@ -43,6 +43,7 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
 }) => {
   const [availableOrgs, setAvailableOrgs] = useState<Organization[]>([]);
   const [selectedOrgs, setSelectedOrgs] = useState<Organization[]>([]);
+  const [initialSelectedOrgs, setInitialSelectedOrgs] = useState<Organization[]>([]);
   const [selectedAvailableIndex, setSelectedAvailableIndex] =
     useState<number>(-1);
   const [selectedSelectedIndex, setSelectedSelectedIndex] =
@@ -60,8 +61,16 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
 
       setSelectedOrgs(currentSelectedOrgs);
       setAvailableOrgs(currentAvailableOrgs);
+      setInitialSelectedOrgs(currentSelectedOrgs);
     }
   }, [isOpen, layerGroup, allOrgs]);
+
+  const isSelectionChanged = () => {
+    if (initialSelectedOrgs.length !== selectedOrgs.length) return true;
+    const initialIds = initialSelectedOrgs.map(o => o.id).sort();
+    const selectedIds = selectedOrgs.map(o => o.id).sort();
+    return initialIds.some((id, idx) => id !== selectedIds[idx]);
+  };
 
   const moveToSelected = (orgs: Organization[]) => {
     setSelectedOrgs((prev) => [...prev, ...orgs]);
@@ -367,7 +376,7 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
               title="Save Changes"
               onClick={handleSave}
               variant="secondary"
-              disabled={isSaving}
+              disabled={isSaving || !isSelectionChanged()}
               endIcon={isSaving ? <Spin size="small" color="white" /> : undefined}
             />
           </div>
