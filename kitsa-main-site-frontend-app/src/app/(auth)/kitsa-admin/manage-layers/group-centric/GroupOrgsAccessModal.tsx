@@ -27,7 +27,7 @@ interface LayerGroup {
 interface GroupOrgsAccessModalProps {
   isOpen: boolean;
   onClose: () => void;
-  layer: LayerGroup | null; // Still called 'layer' for backward compatibility
+  layerGroup: LayerGroup | null;
   onSave?: (selectedOrgs: Organization[]) => void;
   isSaving?: boolean;
   allOrgs: Organization[];
@@ -36,7 +36,7 @@ interface GroupOrgsAccessModalProps {
 const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
   isOpen,
   onClose,
-  layer,
+  layerGroup,
   onSave,
   isSaving,
   allOrgs,
@@ -49,8 +49,8 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
     useState<number>(-1);
 
   useEffect(() => {
-    if (isOpen && layer && allOrgs) {
-      const currentSelectedOrgs = layer.organizations || [];
+    if (isOpen && layerGroup && allOrgs) {
+      const currentSelectedOrgs = layerGroup.organizations || [];
       const currentAvailableOrgs = allOrgs.filter(
         (org) =>
           !currentSelectedOrgs.find(
@@ -61,7 +61,7 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
       setSelectedOrgs(currentSelectedOrgs);
       setAvailableOrgs(currentAvailableOrgs);
     }
-  }, [isOpen, layer, allOrgs]);
+  }, [isOpen, layerGroup, allOrgs]);
 
   const moveToSelected = (orgs: Organization[]) => {
     setSelectedOrgs((prev) => [...prev, ...orgs]);
@@ -117,7 +117,7 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
     }
   };
 
-  if (!isOpen || !layer) return null;
+  if (!isOpen || !layerGroup) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -168,13 +168,13 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
                 <label className="block text-sm font-medium text-blue-900 mb-1">
                   Group ID
                 </label>
-                <p className="text-blue-800 font-mono">{layer.group_id}</p>
+                <p className="text-blue-800 font-mono">{layerGroup.group_id}</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-blue-900 mb-1">
                   Group Name
                 </label>
-                <p className="text-blue-800 font-medium">{layer.layer_group_name || "N/A"}</p>
+                <p className="text-blue-800 font-medium">{layerGroup.layer_group_name || "N/A"}</p>
               </div>
             </div>
             <div className="mt-4 pt-3 border-t border-blue-200">
@@ -182,8 +182,8 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
                 Current Access
               </label>
               <p className="text-blue-800">
-                <span className="font-semibold">{layer.organization_count}</span>{" "}
-                {layer.organization_count === 1 ? "organization has" : "organizations have"} access
+                <span className="font-semibold">{layerGroup.organization_count}</span>{" "}
+                {layerGroup.organization_count === 1 ? "organization has" : "organizations have"} access
               </p>
             </div>
           </div>
@@ -221,8 +221,8 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
                     <div
                       key={org.id}
                       className={`p-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${selectedAvailableIndex === index
-                          ? "bg-blue-50 border-blue-200"
-                          : ""
+                        ? "bg-blue-50 border-blue-200"
+                        : ""
                         }`}
                       onClick={() => setSelectedAvailableIndex(index)}
                     >
@@ -236,8 +236,8 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
                         <div className="ml-3 flex-shrink-0">
                           <span
                             className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${org.org_type === "kitsa"
-                                ? "bg-orange-100 text-orange-800"
-                                : "bg-blue-100 text-blue-800"
+                              ? "bg-orange-100 text-orange-800"
+                              : "bg-blue-100 text-blue-800"
                               }`}
                           >
                             {org.org_type || "unknown"}
@@ -322,8 +322,8 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
                     <div
                       key={org.id}
                       className={`p-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${selectedSelectedIndex === index
-                          ? "bg-green-50 border-green-200"
-                          : ""
+                        ? "bg-green-50 border-green-200"
+                        : ""
                         }`}
                       onClick={() => setSelectedSelectedIndex(index)}
                     >
@@ -337,8 +337,8 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
                         <div className="ml-3 flex-shrink-0">
                           <span
                             className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${org.org_type === "kitsa"
-                                ? "bg-orange-100 text-orange-800"
-                                : "bg-blue-100 text-blue-800"
+                              ? "bg-orange-100 text-orange-800"
+                              : "bg-blue-100 text-blue-800"
                               }`}
                           >
                             {org.org_type || "unknown"}

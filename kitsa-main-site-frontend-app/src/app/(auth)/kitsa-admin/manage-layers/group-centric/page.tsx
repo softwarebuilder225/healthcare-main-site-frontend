@@ -59,7 +59,6 @@ export default function LayerGroupCentricManagementPage() {
   const [data, setData] = useState<GroupWithOrgsResponse[]>([]);
   const [allOrgs, setAllOrgs] = useState<any[]>([]);
 
-  // Updated columns to match the layer group data structure
   const columns = [
     {
       label: "Group ID",
@@ -227,7 +226,7 @@ export default function LayerGroupCentricManagementPage() {
       setAllOrgs(orgsData);
     } catch (err: any) {
       console.log(err?.message || "Failed to fetch organizations.");
-      throw err; // Re-throw to handle in calling function
+      throw err;
     }
   }, [activeOrganization]);
 
@@ -254,7 +253,7 @@ export default function LayerGroupCentricManagementPage() {
     };
 
     initializeData();
-  }, [activeOrganization, fetchGroupCentricData, fetchAllOrgs]); // Added missing dependencies
+  }, [activeOrganization, fetchGroupCentricData, fetchAllOrgs]);
 
   // Handle pagination changes - runs only after initial load and when pagination changes
   useEffect(() => {
@@ -274,7 +273,7 @@ export default function LayerGroupCentricManagementPage() {
     };
 
     fetchData();
-  }, [pagination.page, pagination.pageSize, fetchGroupCentricData]); // Added fetchGroupCentricData to deps
+  }, [pagination.page, pagination.pageSize, fetchGroupCentricData]);
 
   const handleFilterChange = (newFilters: FilterField[]) => {
     setFilters(newFilters);
@@ -415,7 +414,7 @@ export default function LayerGroupCentricManagementPage() {
         isOpen={isGroupOrgsModalOpen}
         onClose={closeGroupOrgsModal}
         onSave={handleUpdateGroupOrgAccess}
-        layer={selectedGroup} // Passing group as layer for modal compatibility
+        layerGroup={selectedGroup}
         allOrgs={allOrgs}
         isSaving={isSaving}
       />
