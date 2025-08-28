@@ -55,7 +55,7 @@ import { OAuthUser } from "@/types/auth";
 export default function ProtocolFeasibilityAnalysisPage({
   params,
 }: {
-  params: { protocolId: string; sectionId: string };
+  params: { protocolId: number; sectionId: number };
 }) {
   const { isAuthenticated, user } = useAuth();
   const { protocolId, sectionId } = params;
@@ -117,7 +117,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     if (!sectionContent) return;
 
     setSaving(true);
-    getComments(parseInt(protocolId), parseInt(sectionId), sectionContent.id)
+    getComments(protocolId, sectionId, sectionContent.id)
       .then(({ comments, feedback }) => {
         setComments(comments);
         setFeedbackItems(feedback);
@@ -136,7 +136,7 @@ export default function ProtocolFeasibilityAnalysisPage({
 
   const fetchConversation = async (conversationId: number) => {
     setLoading(true);
-    return getProtocolSectionConverstion(parseInt(protocolId), conversationId)
+    return getProtocolSectionConverstion(protocolId, conversationId)
       .then((conversation) => {
         setCurrentConversation(conversation);
       })
@@ -167,12 +167,9 @@ export default function ProtocolFeasibilityAnalysisPage({
             section_id: sectionId,
           }),
           myProtocolsDetail({ protocol_id: protocolId }),
-          retrieveProtocolSection(parseInt(protocolId), parseInt(sectionId)),
-          retrieveProtocolSectionContent(
-            parseInt(protocolId),
-            parseInt(sectionId)
-          ),
-          retrieveWorkflowDetails(parseInt(protocolId), parseInt(sectionId)),
+          retrieveProtocolSection(protocolId, sectionId),
+          retrieveProtocolSectionContent(protocolId, sectionId),
+          retrieveWorkflowDetails(protocolId, sectionId),
         ]);
 
         setCurrentConversation(conversation);
@@ -183,8 +180,8 @@ export default function ProtocolFeasibilityAnalysisPage({
         setWorkflowStages(workflow_stages);
 
         const { events } = await retrieveWorkflowActivities(
-          parseInt(protocolId),
-          parseInt(sectionId),
+          protocolId,
+          sectionId,
           sectionContentData.id
         );
         setEvents(events);
@@ -265,8 +262,8 @@ export default function ProtocolFeasibilityAnalysisPage({
   const handleNewChat = () => {
     setSaving(true);
     startNewChat({
-      protocol_id: parseInt(protocolId),
-      section_id: parseInt(sectionId),
+      protocol_id: protocolId,
+      section_id: sectionId,
       force_new: true,
       message_limit: 50,
     })
@@ -298,8 +295,8 @@ export default function ProtocolFeasibilityAnalysisPage({
 
     setSaving(true);
     return updateProtocolSectionContentLock({
-      protocol_id: parseInt(protocolId),
-      section_id: parseInt(sectionId),
+      protocol_id: protocolId,
+      section_id: sectionId,
       content_version_id: sectionContent.id,
       action,
     })
@@ -328,8 +325,8 @@ export default function ProtocolFeasibilityAnalysisPage({
 
     setSaving(true);
     return updateProtocolSectionContent({
-      protocol_id: parseInt(protocolId),
-      section_id: parseInt(sectionId),
+      protocol_id: protocolId,
+      section_id: sectionId,
       content_version_id: sectionContent.id,
       content,
     })
@@ -353,27 +350,37 @@ export default function ProtocolFeasibilityAnalysisPage({
 
     setSaving(true);
     updateWorkflowStatus({
-      protocol_id: parseInt(protocolId),
-      section_id: parseInt(sectionId),
+      protocol_id: protocolId,
+      section_id: sectionId,
       content_version_id: sectionContent.id,
       action,
       comments,
     })
-      .then(() => {
+      .then(async () => {
         showSuccessToast("Successfully updated the status");
 
-        retrieveWorkflowDetails(parseInt(protocolId), parseInt(sectionId))
-          .then(({ workflow_stages = [] }) => {
-            setWorkflowStages(workflow_stages);
-          })
-          .catch((error) => {
-            showErrorToast(
-              error?.message || "Failed to retrieve the workflow details."
-            );
-          })
-          .finally(() => {
-            setSaving(false);
-          });
+        try {
+          const [sectionContentData, { workflow_stages = [] }] =
+            await Promise.all([
+              retrieveProtocolSectionContent(protocolId, sectionId),
+              retrieveWorkflowDetails(protocolId, sectionId),
+            ]);
+
+          setSectionContent(sectionContentData);
+          setWorkflowStages(workflow_stages);
+
+          const { events } = await retrieveWorkflowActivities(
+            protocolId,
+            sectionId,
+            sectionContentData.id
+          );
+          setEvents(events);
+        } catch (error: any) {
+          console.error("Initialization error:", error);
+          showErrorToast(error?.message || "Failed to load protocol data.");
+        } finally {
+          setSaving(false);
+        }
       })
       .catch((error) => {
         showErrorToast(error?.message || "Failed to save content.");
@@ -385,24 +392,19 @@ export default function ProtocolFeasibilityAnalysisPage({
       if (!comment_text.trim() || !sectionContent) return;
 
       setSaving(true);
-      return addComment(
-        parseInt(protocolId),
-        parseInt(sectionId),
-        sectionContent.id,
-        {
-          comment_text: comment_text,
-          comment_type: comment_type,
-          ...(comment_type === "comment" && {
-            content_reference: {
-              start_pos: selectedRange?.index,
-              end_pos: selectedRange
-                ? selectedRange.index + selectedRange.length
-                : undefined,
-              highlighted_text: selectedText,
-            },
-          }),
-        }
-      )
+      return addComment(protocolId, sectionId, sectionContent.id, {
+        comment_text: comment_text,
+        comment_type: comment_type,
+        ...(comment_type === "comment" && {
+          content_reference: {
+            start_pos: selectedRange?.index,
+            end_pos: selectedRange
+              ? selectedRange.index + selectedRange.length
+              : undefined,
+            highlighted_text: selectedText,
+          },
+        }),
+      })
         .then(() => {
           fetchComments().then(() => {
             setSaving(false);
@@ -415,7 +417,7 @@ export default function ProtocolFeasibilityAnalysisPage({
 
   const handleReplyComment = async (commentId: number, comment: string) => {
     setSaving(true);
-    return replyComment(parseInt(protocolId), parseInt(sectionId), commentId, {
+    return replyComment(protocolId, sectionId, commentId, {
       comment_text: comment,
       comment_type: "comment",
     })
@@ -431,15 +433,9 @@ export default function ProtocolFeasibilityAnalysisPage({
     if (!sectionContent) return;
 
     setSaving(true);
-    return editComment(
-      parseInt(protocolId),
-      parseInt(sectionId),
-      sectionContent.id,
-      commentId,
-      {
-        comment_text: comment,
-      }
-    )
+    return editComment(protocolId, sectionId, sectionContent.id, commentId, {
+      comment_text: comment,
+    })
       .then(() => {
         fetchComments();
       })
@@ -455,15 +451,9 @@ export default function ProtocolFeasibilityAnalysisPage({
     if (!sectionContent) return;
 
     setSaving(true);
-    return editComment(
-      parseInt(protocolId),
-      parseInt(sectionId),
-      sectionContent.id,
-      commentId,
-      {
-        is_resolved: true,
-      }
-    )
+    return editComment(protocolId, sectionId, sectionContent.id, commentId, {
+      is_resolved: true,
+    })
       .then(() => {
         fetchComments();
       })
@@ -479,12 +469,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     if (!sectionContent) return;
 
     setSaving(true);
-    return deleteComment(
-      parseInt(protocolId),
-      parseInt(sectionId),
-      sectionContent.id,
-      commentId
-    )
+    return deleteComment(protocolId, sectionId, sectionContent.id, commentId)
       .then(() => {
         fetchComments();
       })
@@ -579,6 +564,7 @@ export default function ProtocolFeasibilityAnalysisPage({
                   setMobileMenuOpen={setMobileMenuOpen}
                   showChatBox={() => setShowChat(true)}
                   user={user as OAuthUser}
+                  stages={workflowStages}
                   currentStage={currentWorkflowStage}
                   updateLockStatus={handleContentLockStatusUpdate}
                   updateContent={handleContentUpdate}
