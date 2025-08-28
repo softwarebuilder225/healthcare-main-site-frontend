@@ -3,30 +3,30 @@ import { useState } from "react";
 import Image from "next/image";
 import Button from "@/components/ui/Button";
 import { useRouter } from "next/navigation";
-import SubTopics1Overview from "./overview";
+import Overview from "./overview";
 import ClinicalTrialLanding from "./clinical-trial-landing";
 
-const SeoPillarPage = () => {
+const ClinicalTrialSolutionsForPatientRecruitmentPage = () => {
   const router = useRouter();
 
   const [hoveredChronicInefficienceCard, setHoveredChronicInefficienceCard] = useState<number | null>(null);
   const chronicInefficiencies = [
     {
-      imgSrc: "/images/SubTopics/1/icon-1-1.png",
+      imgSrc: "/images/Resource/1/icon-1-1.png",
       description: {
         bold: "Up to $2M in lost revenue per trial",
         text: "",
       },
     },
     {
-      imgSrc: "/images/SubTopics/1/icon-1-2.png",
+      imgSrc: "/images/Resource/1/icon-1-2.png",
       description: {
         bold: "Burnout & low morale",
         text: " among Clinical Research Coordinators"
       }
     },
     {
-      imgSrc: "/images/SubTopics/1/icon-1-3.png",
+      imgSrc: "/images/Resource/1/icon-1-3.png",
       description: {
         bold: "Missed opportunities",
         text: " to connect sponsors",
@@ -37,14 +37,14 @@ const SeoPillarPage = () => {
   return (
     <>
       <section id="sub-topics-1-title" className="bg-[#EDF6FE]">
-        <div className="container mx-auto p-6 mt-10 md:mt-14">
-          <div className="flex flex-col md:flex-row justify-between items-center md:items-center gap-6 md:gap-0">
+        <div className="mx-auto p-4 md:p-6 mt-10 md:mt-14">
+          <div className="flex flex-col md:flex-row justify-between items-center md:items-center px-0 md:px-6 gap-6 md:gap-0">
             <div className="w-full md:w-auto text-center md:text-left">
               <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white mx-auto md:mx-0">
                 Reduce screening failures by 80% with AI-powered Clinical Trial Solution
               </h3>
               <p className="text-sm md:text-base text-website-100 dark:text-gray-300 mt-1 md:mt-2 mx-auto md:mx-0">
-                Say no to slow, costly, and error-prone clinical trial patient enrollment and unlock revenue up to $4M with Kitsa’s clinical trial solution.
+                Say no to slow, costly, and error-prone clinical trial patient enrollment and unlock revenue up to $4M with Kitsa's clinical trial solution.
               </p>
             </div>
             <div className="w-full md:w-auto flex justify-center md:justify-end mt-4 md:mt-0">
@@ -69,7 +69,7 @@ const SeoPillarPage = () => {
       </section>
 
       <section id="sub-topics-1-chronic-inefficiencies" className="py-8 bg-white">
-        <div className="container mx-auto p-2">
+        <div className="mx-auto md:w-[90%] px-6">
           <div
             className="text-center mb-4 md:mb-8 mx-auto lg:max-w-[80%] px-6"
           >
@@ -122,10 +122,10 @@ const SeoPillarPage = () => {
         </div>
       </section>
 
-      <SubTopics1Overview />
+      <Overview />
       <ClinicalTrialLanding />
     </>
   );
 };
 
-export default SeoPillarPage;
+export default ClinicalTrialSolutionsForPatientRecruitmentPage;

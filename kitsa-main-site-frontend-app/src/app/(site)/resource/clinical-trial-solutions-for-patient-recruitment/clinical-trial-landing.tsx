@@ -6,7 +6,7 @@ import { Icon } from "@iconify/react";
 
 const performanceMetrics = [
   {
-    title: "$1M–$4M",
+    title: "$1M-$4M",
     description:
       "in additional site revenue annually",
   },
@@ -16,11 +16,11 @@ const performanceMetrics = [
       "reduction in screening failures",
   },
   {
-    title: "30–40%",
+    title: "30-40%",
     description: "more patients recruited per trial site",
   },
   {
-    title: "4–6 weeks",
+    title: "4-6 weeks",
     description: "of manual effort saved per trial",
   },
   {
@@ -35,15 +35,15 @@ const faqData = [
     answer: "Most clinical trial solutions rely on keyword-based searches and limited patient matching. Kitsa stands apart with fine-tuned large language models, deep inferencing, and explainable AI—enabling highly accurate screening, even from unstructured data sources like PDFs or visit summaries."
   },
   {
-    question: "Can smaller or rural sites benefit from Kitsa’s clinical trial solutions?",
+    question: "Can smaller or rural sites benefit from Kitsa's clinical trial solutions?",
     answer: "Yes. Kitsa was designed to level the playing field for lesser-known clinical trial sites. Through its built-in marketplace, these sites gain visibility, connect with pharma sponsors, and expand their trial participation pipeline—all through a centralized clinical trial solution."
   },
   {
-    question: "Is Kitsa’s clinical trial software compatible with existing EHR systems?",
+    question: "Is Kitsa's clinical trial software compatible with existing EHR systems?",
     answer: "Absolutely. Kitsa integrates seamlessly with EHR and practice management systems. It can extract and transform unstructured patient data into structured formats, making it accessible and useful for accurate screening and referrals."
   },
   {
-    question: "How does Kitsa’s clinical trial solution support compliance and data privacy?",
+    question: "How does Kitsa's clinical trial solution support compliance and data privacy?",
     answer: "Kitsa enables controlled, HIPAA-compliant data sharing between sites. The clinical trial software gives providers full control over what patient data is shared, ensuring compliance while unlocking secure referral pathways and audit-ready traceability."
   }
 ];
@@ -58,7 +58,7 @@ const ClinicalTrialLanding = () => {
   return (
     <>
       <section id="sub-topics-1-boost-patient-recruitment" className="py-8">
-        <div className="container mx-auto p-2">
+        <div className="mx-auto md:w-[90%] px-6">
           <div
             className="text-center mb-4 md:mb-8 mx-auto px-6"
           >
@@ -72,7 +72,7 @@ const ClinicalTrialLanding = () => {
               title="Unlock efficiency with Kitsa!"
               variant="secondary"
               onClick={() => {
-                router.push("#");
+                router.push("/contact");
               }}
             />
           </div>
@@ -80,7 +80,7 @@ const ClinicalTrialLanding = () => {
       </section>
 
       <section id="sub-topics-1-site-management-shortcomings" className="py-8 bg-white">
-        <div className="container mx-auto p-2">
+        <div className="mx-auto md:w-[90%] px-6">
           <div
             className="text-start mb-4 md:mb-8 lg:max-w-[70%] px-6"
           >
@@ -193,14 +193,14 @@ const ClinicalTrialLanding = () => {
                       {faq.question}
                     </h3>
                     <div className="flex-shrink-0 ml-4">
-                      <span className="text-2xl text-website-100 font-light">
-                        {openFaq === index ? '−' : '+'}
+                      <span className="text-xl md:text-2xl text-website-100 font-light">
+                        {openFaq === index ? '-' : '+'}
                       </span>
                     </div>
                   </div>
                   {openFaq === index && (
                     <div className="mt-3 pt-3">
-                      <p className="text-gray-700 text-base leading-relaxed">
+                      <p className="text-gray-700 text-sm md:text-base leading-relaxed">
                         {faq.answer}
                       </p>
                     </div>

@@ -11,26 +11,26 @@ const blogs = [
     id: 1,
     title: "How AI is Revolutionizing Patient Recruitment in Clinical Trials",
     slug: "how-AI-is-revolutionizing-patient-recruitment-in-clinical-trials",
-    image: "/images/SeoPillar/blog-1.png",
+    image: "/images/Resource/0/blog-1.png",
   },
   {
     id: 2,
     title: "Optimizing Clinical Trial Budget Management: Key Strategies",
     slug: "optimizing-clinical-trial-budget-management-key-strategies",
-    image: "/images/SeoPillar/blog-2.png",
+    image: "/images/Resource/0/blog-2.png",
   },
   {
     id: 3,
     title: "Step-by-Step Guide to Becoming a Principal Investigator in Clinical Trials",
     slug: "step-by-step-guide-to-becoming-a-principal-investigator-in-clinical-trials",
-    image: "/images/SeoPillar/blog-3.png",
+    image: "/images/Resource/0/blog-3.png",
   },
 ];
 
 const trialScreeningFailures = [
   {
     index: "1",
-    title: "Screening relies on 4–5 broad criteria instead of 50+",
+    title: "Screening relies on 4-5 broad criteria instead of 50+",
   },
   {
     index: "2",
@@ -52,27 +52,27 @@ const trialScreeningFailures = [
 
 const legacySystemLimitations = [
   {
-    icon: "/images/SubTopics/3/icon-2-1.png",
+    icon: "/images/Resource/3/icon-2-1.png",
     content: "Use keyword-only filters with no true context",
   },
   {
-    icon: "/images/SubTopics/3/icon-2-2.png",
-    content: "Can’t handle complex patient data from EHRs or scanned docs",
+    icon: "/images/Resource/3/icon-2-2.png",
+    content: "Can't handle complex patient data from EHRs or scanned docs",
   },
   {
-    icon: "/images/SubTopics/3/icon-2-3.png",
+    icon: "/images/Resource/3/icon-2-3.png",
     content: "Provide no inferencing, explainability, or traceability",
   },
   {
-    icon: "/images/SubTopics/3/icon-2-4.png",
-    content: "Don’t integrate seamlessly with site workflows",
+    icon: "/images/Resource/3/icon-2-4.png",
+    content: "Don't integrate seamlessly with site workflows",
   },
   {
-    icon: "/images/SubTopics/3/icon-2-5.png",
+    icon: "/images/Resource/3/icon-2-5.png",
     content: "Require high setup fees and a long onboarding",
   },
   {
-    icon: "/images/SubTopics/3/icon-2-6.png",
+    icon: "/images/Resource/3/icon-2-6.png",
     content: "Offer no support for trial diversity or referrals",
   },
 ];
@@ -88,7 +88,7 @@ const solutions = [
   "Designed to simplify clinical trial site management"
 ];
 
-const SubTopics3Overview = () => {
+const Overview = () => {
   const router = useRouter();
 
   // For traditional limitation cards
@@ -100,7 +100,7 @@ const SubTopics3Overview = () => {
   return (
     <>
       <section id="sub-topics-3-featured-blogs" className="py-8">
-        <div className="container mx-auto p-2">
+        <div className="container mx-auto md:w-[80%] px-6">
           <div
             className="text-center mb-4 md:mb-8 mx-auto lg:max-w-[60%] px-6"
           >
@@ -261,44 +261,43 @@ const SubTopics3Overview = () => {
             title="Claim the site!"
             variant="secondary"
             onClick={() => {
-              router.push("#");
+              router.push("/for-sites");
             }}
           />
         </div>
       </div>
 
-      <section id="sub-topics-3-legacy-system-limitations">
-        <div className="relative pb-4 pt-12 sm:py-16">
-          <div className="container mx-auto">
-            <div className="mb-8 sm:mb-12 px-6">
-              {/* Title */}
-              <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-                Why Legacy Clinical Trial Solutions Can’t Keep Up
-              </h2>
-              <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
-                Traditional clinical trial solutions and tools fall short because they:
-              </p>
-            </div>
+      <section id="sub-topics-3-legacy-system-limitations" className="pb-4 pt-12 sm:py-16">
+        <div className="mx-auto md:w-[90%] px-6">
+          <div className="mb-8 sm:mb-12 px-6">
+            {/* Title */}
+            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+              Why Legacy Clinical Trial Solutions Can't Keep Up
+            </h2>
+            <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+              Traditional clinical trial solutions and tools fall short because they:
+            </p>
+          </div>
 
-            {/* Legacy System Limitations Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-6 mb-8">
-              {legacySystemLimitations.map((item, index) => {
-                const isHighlighted = hoveredLimitationIndex === index;
+          {/* Legacy System Limitations Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-6 mb-8">
+            {legacySystemLimitations.map((item, index) => {
+              const isHighlighted = hoveredLimitationIndex === index;
 
-                return (
-                  <div
-                    key={index}
-                    onMouseEnter={() => setHoveredLimitationIndex(index)}
-                    onMouseLeave={() => setHoveredLimitationIndex(null)}
-                    className={`
+              return (
+                <div
+                  key={index}
+                  onMouseEnter={() => setHoveredLimitationIndex(index)}
+                  onMouseLeave={() => setHoveredLimitationIndex(null)}
+                  className={`
                       ${isHighlighted
-                        ? "bg-blue-500 text-white"
-                        : "text-gray-700 hover:bg-blue-500 hover:text-white"
-                      }
+                      ? "bg-blue-500 text-white"
+                      : "text-gray-700 hover:bg-blue-500 hover:text-white"
+                    }
                       ${index !== 0 && index !== 3 && !isHighlighted
-                        ? "lg:border-l lg:border-gray-200"
-                        : ""
-                      }
+                      ? "lg:border-l lg:border-gray-200"
+                      : ""
+                    }
                       p-4 sm:p-6
                       rounded-lg lg:rounded-none
                       shadow-sm lg:shadow-none
@@ -309,79 +308,76 @@ const SubTopics3Overview = () => {
                       min-h-[120px] sm:min-h-[140px]
                       cursor-pointer
                     `}
-                    style={{
-                      transitionProperty: "background-color, color, box-shadow, border-radius, filter",
-                      transitionDuration: "300ms",
-                      transitionTimingFunction: "ease-in-out",
-                    }}
-                  >
-                    <div className="mb-3 sm:mb-4 flex">
-                      <Image
-                        src={item.icon}
-                        alt={item.content}
-                        width={64}
-                        height={64}
-                        className={`
+                  style={{
+                    transitionProperty: "background-color, color, box-shadow, border-radius, filter",
+                    transitionDuration: "300ms",
+                    transitionTimingFunction: "ease-in-out",
+                  }}
+                >
+                  <div className="mb-3 sm:mb-4 flex">
+                    <Image
+                      src={item.icon}
+                      alt={item.content}
+                      width={64}
+                      height={64}
+                      className={`
                           transition-all duration-300 ease-in-out
                           ${isHighlighted ? "filter brightness-0 invert" : ""}
                         `}
-                        style={{
-                          transitionProperty: "filter",
-                          transitionDuration: "300ms",
-                          transitionTimingFunction: "ease-in-out",
-                        }}
-                      />
-                    </div>
-                    <p
-                      className={`text-sm sm:text-body-lg font-normal leading-relaxed mt-auto ${isHighlighted ? "text-white" : "text-gray-700"
-                        } transition-colors duration-300 ease-in-out`}
-                    >
-                      {item.content}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="sub-topics-3-kitsa-solution">
-        <div className="bg-white relative pb-4 pt-12 sm:py-16">
-          <div className="container mx-auto">
-            <div className="mb-8 sm:mb-12 px-6">
-              {/* Title */}
-              <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-                Kitsa: The Clinical Trial Recruitment Software That Gets It Right the First Time
-              </h2>
-              <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
-                Kitsa is not just a screening tool—it’s an AI-powered clinical trial solution purpose-built to help sites recruit the right patients faster and reduce costly screening errors.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 px-6">
-              {solutions?.map((item, index) => (
-                <div key={index} className="flex flex-col items-start space-y-3">
-                  <div className="flex-shrink-0">
-                    <Icon
-                      icon="streamline-ultimate:check-square"
-                      color="#3E3E3E"
-                      width="24"
-                      height="24"
+                      style={{
+                        transitionProperty: "filter",
+                        transitionDuration: "300ms",
+                        transitionTimingFunction: "ease-in-out",
+                      }}
                     />
                   </div>
-                  <p className="text-sm md:text-base text-gray-700 leading-relaxed">
-                    {item}
+                  <p
+                    className={`text-sm sm:text-body-lg font-normal leading-relaxed mt-auto ${isHighlighted ? "text-white" : "text-gray-700"
+                      } transition-colors duration-300 ease-in-out`}
+                  >
+                    {item.content}
                   </p>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section id="sub-topics-1-CallToAction-banner" className="bg-[#EDF6FE]">
-        <div className="container mx-auto p-6">
-          <div className="flex flex-col md:flex-row justify-between items-center md:items-center gap-6 md:gap-0">
+      <section id="sub-topics-3-kitsa-solution" className="bg-white pb-4 pt-12 sm:py-16">
+        <div className="mx-auto md:w-[90%] px-6">
+          <div className="mb-8 sm:mb-12 px-6">
+            {/* Title */}
+            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+              Kitsa: The Clinical Trial Recruitment Software That Gets It Right the First Time
+            </h2>
+            <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+              Kitsa is not just a screening tool—it's an AI-powered clinical trial solution purpose-built to help sites recruit the right patients faster and reduce costly screening errors.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 px-6">
+            {solutions?.map((item, index) => (
+              <div key={index} className="flex flex-col items-start space-y-3">
+                <div className="flex-shrink-0">
+                  <Icon
+                    icon="streamline-ultimate:check-square"
+                    color="#3E3E3E"
+                    width="24"
+                    height="24"
+                  />
+                </div>
+                <p className="text-sm md:text-base text-gray-700 leading-relaxed">
+                  {item}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="sub-topics-3-CallToAction-banner" className="bg-[#EDF6FE]">
+        <div className="container mx-auto md:w-[90%] p-6">
+          <div className="flex flex-col md:flex-row justify-between items-center md:items-center px-0 md:px-6 gap-6 md:gap-0">
             <div className="w-full md:w-auto text-center md:text-left">
               <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white mx-auto md:mx-0">
                 Recruit faster, smarter, and more inclusively with Kitsa
@@ -403,4 +399,4 @@ const SubTopics3Overview = () => {
   );
 };
 
-export default SubTopics3Overview;
+export default Overview;

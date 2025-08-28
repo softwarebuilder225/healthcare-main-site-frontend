@@ -1,12 +1,12 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
   DeleteOutlined,
   SaveOutlined,
   LoadingOutlined,
   EditOutlined,
+  SettingOutlined,
 } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
@@ -136,16 +136,7 @@ export default function ProtocolFeasibilityPage() {
       accessor: "status",
       renderCell: (row: ProtocolSection) => {
         return (
-          <StatusCell
-            availableStatus={statusOptions}
-            row={row}
-            api={updateProtocolSection}
-            buildPayload={(row: ProtocolSection, status: string) => ({
-              protocol_id: row.protocol_id,
-              section_id: row.id,
-              status: status,
-            })}
-          />
+          <StatusCell availableStatus={statusOptions} row={row} readonly />
         );
       },
       sortable: true,
@@ -209,6 +200,15 @@ export default function ProtocolFeasibilityPage() {
                 router.push(`/my-protocols/${protocolId}/section/${row.id}`);
               },
               ariaLabel: "section-edit",
+            },
+            {
+              icon: <SettingOutlined className="text-[#1890ff]" />,
+              onClick: () => {
+                router.push(
+                  `/my-protocols/${protocolId}/section/${row.id}/workflow`
+                );
+              },
+              ariaLabel: "workflow-edit",
             },
             {
               icon: <DeleteOutlined className="text-[#EF4444]" />,
@@ -485,22 +485,22 @@ export default function ProtocolFeasibilityPage() {
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs links={breadcrumbLinks} />
+        <Breadcrumbs
+          links={breadcrumbLinks}
+          heading={
+            !protocolDetails
+              ? undefined
+              : protocolDetails.trial_title
+              ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
+              : protocolDetails.trial_id
+          }
+        />
 
         {/* Trial Header Section */}
         <div className="grid grid-cols-12 gap-4 mb-6">
           {/* Left Section - Trial Info */}
           <div className="col-span-12 md:col-span-8 lg:col-span-8">
             <div className="space-y-2">
-              <div>
-                <h2 className="text-xl font-medium text-[#262626]">
-                  {!protocolDetails
-                    ? "Loading..."
-                    : protocolDetails.trial_title
-                    ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
-                    : protocolDetails.trial_id}
-                </h2>
-              </div>
               <div className="flex items-center gap-2 flex-wrap">
                 {protocolDetails?.trial_id && (
                   <Button

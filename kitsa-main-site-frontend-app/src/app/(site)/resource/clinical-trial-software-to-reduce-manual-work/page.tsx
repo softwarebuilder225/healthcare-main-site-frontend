@@ -3,33 +3,33 @@ import { useState } from "react";
 import Image from "next/image";
 import Button from "@/components/ui/Button";
 import { useRouter } from "next/navigation";
-import SubTopics2Overview from "./overview";
+import Overview from "./overview";
 import ClinicalTrialLanding from "./clinical-trial-landing";
 
-const SeoPillarPage = () => {
+const ClinicalTrialSoftwareToReduceManualWorkPage = () => {
   const router = useRouter();
 
   const [hoveredPainPointsCard, setHoveredPainPointsCard] = useState<number | null>(null);
   const painPoints = [
     {
-      imgSrc: "/images/SubTopics/2/icon-1-1.png",
+      imgSrc: "/images/Resource/2/icon-1-1.png",
       description: "Clinical Research Coordinators spend hours per patient",
     },
     {
-      imgSrc: "/images/SubTopics/2/icon-1-2.png",
+      imgSrc: "/images/Resource/2/icon-1-2.png",
       description: "Site timelines stretch unnecessarily"
     },
     {
-      imgSrc: "/images/SubTopics/2/icon-1-3.png",
+      imgSrc: "/images/Resource/2/icon-1-3.png",
       description: "Staff burnout and sponsor dissatisfaction grow",
     },
   ];
 
   return (
     <>
-      <section id="sub-topics-1-title" className="bg-[#EDF6FE]">
-        <div className="container mx-auto p-6 mt-10 md:mt-14">
-          <div className="flex flex-col md:flex-row justify-between items-center md:items-center gap-6 md:gap-0">
+      <section id="sub-topics-2-title" className="bg-[#EDF6FE]">
+        <div className="mx-auto p-4 md:p-6 mt-10 md:mt-14">
+          <div className="flex flex-col md:flex-row justify-between items-center md:items-center px-0 md:px-6 gap-6 md:gap-0">
             <div className="w-full md:w-auto text-center md:text-left">
               <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white mx-auto md:mx-0">
                 Save 6 Weeks of Manual Work Per Trial with Clinical Trial Recruitment Software
@@ -51,7 +51,7 @@ const SeoPillarPage = () => {
         </div>
       </section>
 
-      <section id="sub-topics-1-title-gift-card" className="bg-[#7FBCA2]">
+      <section id="sub-topics-2-title-gift-card" className="bg-[#7FBCA2]">
         <div className="container mx-auto p-2">
           <h3 className="text-center text-xl md:text-2xl font-bold text-white mx-auto md:mx-0">
             The first 100 sites to register receive a $25 gift card.
@@ -59,10 +59,10 @@ const SeoPillarPage = () => {
         </div>
       </section>
 
-      <section id="sub-topics-1-pain-points" className="py-8 bg-white">
-        <div className="container mx-auto p-2">
+      <section id="sub-topics-2-pain-points" className="py-8 bg-white">
+        <div className="mx-auto md:w-[90%] px-6">
           <div
-            className="text-center mb-4 md:mb-8 mx-auto lg:max-w-[80%] px-6"
+            className="text-center mb-4 md:mb-8 mx-auto"
           >
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
               Manual processes are still the norm in many trial sites, but they come at a steep cost.
@@ -107,10 +107,10 @@ const SeoPillarPage = () => {
         </div>
       </section>
 
-      <SubTopics2Overview />
+      <Overview />
       <ClinicalTrialLanding />
     </>
   );
 };
 
-export default SeoPillarPage;
+export default ClinicalTrialSoftwareToReduceManualWorkPage;

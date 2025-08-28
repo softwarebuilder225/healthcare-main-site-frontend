@@ -1,12 +1,10 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Button from "@/components/ui/Button";
 import { Icon } from "@iconify/react";
 
 const performanceMetrics = [
   {
-    title: "$1M–$4M",
+    title: "$1M-$4M",
     description:
       "in additional site revenue annually",
   },
@@ -16,11 +14,11 @@ const performanceMetrics = [
       "reduction in screening failures",
   },
   {
-    title: "30–40%",
+    title: "30-40%",
     description: "more patients recruited per trial site",
   },
   {
-    title: "4–6 weeks",
+    title: "4-6 weeks",
     description: "of manual effort saved per trial",
   },
   {
@@ -31,12 +29,12 @@ const performanceMetrics = [
 
 const faqData = [
   {
-    question: "How does Kitsa’s clinical trial recruitment software reduce screening failures?",
+    question: "How does Kitsa's clinical trial recruitment software reduce screening failures?",
     answer: "Kitsa uses AI to evaluate over 50 screening criteria—including structured and unstructured data—matching patients accurately and explaining every decision. This reduces failures by up to 80%."
   },
   {
     question: "Why are manual screening methods no longer effective for trial sites?",
-    answer: "Manual methods are slow, error-prone, and rely on limited criteria. Most clinical trial site management teams miss qualified patients simply because they can’t process data efficiently, especially in complex formats like PDFs or visit notes."
+    answer: "Manual methods are slow, error-prone, and rely on limited criteria. Most clinical trial site management teams miss qualified patients simply because they can't process data efficiently, especially in complex formats like PDFs or visit notes."
   },
   {
     question: "Can this clinical trial solution improve trial diversity?",
@@ -53,7 +51,6 @@ const faqData = [
 ];
 
 const ClinicalTrialLanding = () => {
-  const router = useRouter();
   // For expertise cards
   const [hoveredTransformResultCard, setHoveredTransformResultCard] = useState<number | null>(null);
   // For FAQ accordion
@@ -61,8 +58,8 @@ const ClinicalTrialLanding = () => {
 
   return (
     <>
-      <section id="sub-topics-2-metrics" className="py-8 bg-white">
-        <div className="container mx-auto p-2">
+      <section id="sub-topics-3-metrics" className="py-8 bg-white">
+        <div className="mx-auto md:w-[90%] px-6">
           <div
             className="text-start mb-4 md:mb-8 lg:max-w-[70%] px-6"
           >
@@ -103,7 +100,7 @@ const ClinicalTrialLanding = () => {
         </div>
       </section>
 
-      <section id="sub-topics-2-client-highlight" className="py-8 bg-[#EDF6FE]">
+      <section id="sub-topics-3-client-highlight" className="py-8 bg-[#EDF6FE]">
         <div className="container mx-auto p-2">
           <div
             className="text-center mb-2 md:mb-4 mx-auto px-6"
@@ -131,7 +128,7 @@ const ClinicalTrialLanding = () => {
         </div>
       </section>
 
-      <section id="sub-topics-2-faq" className="py-8">
+      <section id="sub-topics-3-faq" className="py-8">
         <div className="container mx-auto p-2">
           <div
             className="text-center mb-4 md:mb-8 mx-auto px-6"
@@ -153,14 +150,14 @@ const ClinicalTrialLanding = () => {
                       {faq.question}
                     </h3>
                     <div className="flex-shrink-0 ml-4">
-                      <span className="text-2xl text-website-100 font-light">
-                        {openFaq === index ? '−' : '+'}
+                      <span className="text-xl md:text-2xl text-website-100 font-light">
+                        {openFaq === index ? '-' : '+'}
                       </span>
                     </div>
                   </div>
                   {openFaq === index && (
                     <div className="mt-3 pt-3">
-                      <p className="text-gray-700 text-base leading-relaxed">
+                      <p className="text-gray-700 text-sm md:text-base leading-relaxed">
                         {faq.answer}
                       </p>
                     </div>

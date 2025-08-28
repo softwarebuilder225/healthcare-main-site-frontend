@@ -11,70 +11,70 @@ const blogs = [
     id: 1,
     title: "How AI is Revolutionizing Patient Recruitment in Clinical Trials",
     slug: "how-AI-is-revolutionizing-patient-recruitment-in-clinical-trials",
-    image: "/images/SeoPillar/blog-1.png",
+    image: "/images/Resource/0/blog-1.png",
   },
   {
     id: 2,
     title: "Optimizing Clinical Trial Budget Management: Key Strategies",
     slug: "optimizing-clinical-trial-budget-management-key-strategies",
-    image: "/images/SeoPillar/blog-2.png",
+    image: "/images/Resource/0/blog-2.png",
   },
   {
     id: 3,
     title: "Step-by-Step Guide to Becoming a Principal Investigator in Clinical Trials",
     slug: "step-by-step-guide-to-becoming-a-principal-investigator-in-clinical-trials",
-    image: "/images/SeoPillar/blog-3.png",
+    image: "/images/Resource/0/blog-3.png",
   },
 ];
 
 const sitesCards = [
   {
-    imgSrc: "/images/SeoPillar/icon-1-1.png",
+    imgSrc: "/images/Resource/0/icon-1-1.png",
     description:
       "High failure rates add up to lost reimbursements",
   },
   {
-    imgSrc: "/images/SeoPillar/icon-1-2.png",
+    imgSrc: "/images/Resource/0/icon-1-2.png",
     description:
       "No referral system leads to missed patient matches",
   },
   {
-    imgSrc: "/images/SeoPillar/icon-1-3.png",
+    imgSrc: "/images/Resource/0/icon-1-3.png",
     description: "Limited sponsor visibility brings fewer trial opportunities",
   },
   {
-    imgSrc: "/images/SeoPillar/icon-1-4.png",
+    imgSrc: "/images/Resource/0/icon-1-4.png",
     description: "Manual record reviews cause weeks of unbillable time",
   },
   {
-    imgSrc: "/images/SeoPillar/icon-1-5.png",
+    imgSrc: "/images/Resource/0/icon-1-5.png",
     description: "Staff burnout reduces operational capacity & trial quality",
   },
 ];
 
 const trialLimitations = [
   {
-    icon: "/images/SeoPillar/icon-2-1.png",
-    title: "Can’t evaluate beyond basic keyword search",
+    icon: "/images/Resource/0/icon-2-1.png",
+    title: "Can't evaluate beyond basic keyword search",
   },
   {
-    icon: "/images/SeoPillar/icon-2-2.png",
-    title: "Don’t support deep screening across 50+ criteria",
+    icon: "/images/Resource/0/icon-2-2.png",
+    title: "Don't support deep screening across 50+ criteria",
   },
   {
-    icon: "/images/SeoPillar/icon-2-3.png",
-    title: "Can’t process unstructured data like PDFs or visit notes",
+    icon: "/images/Resource/0/icon-2-3.png",
+    title: "Can't process unstructured data like PDFs or visit notes",
   },
   {
-    icon: "/images/SeoPillar/icon-2-4.png",
+    icon: "/images/Resource/0/icon-2-4.png",
     title: "Provide no built-in access to Pharma sponsors",
   },
   {
-    icon: "/images/SeoPillar/icon-2-5.png",
-    title: "Require complex, expensive setup ($20K–$30K)",
+    icon: "/images/Resource/0/icon-2-5.png",
+    title: "Require complex, expensive setup ($20K-$30K)",
   },
   {
-    icon: "/images/SeoPillar/icon-2-6.png",
+    icon: "/images/Resource/0/icon-2-6.png",
     title: "Offer no explainability or traceability for selection decisions",
   },
 ];
@@ -106,7 +106,7 @@ const platformFeatures = [
   },
 ];
 
-const SeoPillarOverview = () => {
+const Overview = () => {
   const router = useRouter();
   // For expertise cards
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
@@ -117,9 +117,9 @@ const SeoPillarOverview = () => {
   return (
     <>
       <section id="seo-pillar-featured-blogs" className="py-8">
-        <div className="container mx-auto p-2">
+        <div className="container mx-auto md:w-[80%] px-6">
           <div
-            className="text-center mb-4 md:mb-8 mx-auto lg:max-w-[60%] px-6"
+            className="text-center mb-4 md:mb-8 mx-auto px-6"
           >
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
               Featured Blogs
@@ -197,7 +197,7 @@ const SeoPillarOverview = () => {
       </section>
 
       <section id="seo-pillar-site-management-shortcomings" className="py-8">
-        <div className="container mx-auto p-2">
+        <div className="mx-auto md:w-[90%] px-6">
           <div
             className="text-center mb-4 md:mb-8 mx-auto lg:max-w-[60%] px-6"
           >
@@ -253,38 +253,37 @@ const SeoPillarOverview = () => {
         </div>
       </section>
 
-      <section id="seo-pillar-trial-limitation" className="py-8">
-        <div className="bg-white relative pb-4 pt-12 sm:py-16">
-          <div className="container mx-auto">
-            <div className="mb-8 sm:mb-12 px-6">
-              {/* Title */}
-              <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-                Why do traditional clinical trial services fall short of maximizing your revenue?
-              </h2>
-              <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
-                Outdated tools and processes fail to meet the demands of today’s clinical trial ecosystem:
-              </p>
-            </div>
+      <section id="seo-pillar-trial-limitation" className="bg-white pb-4 pt-12 py-8 sm:py-16">
+        <div className="mx-auto md:w-[90%] px-6">
+          <div className="mb-8 sm:mb-12 px-6">
+            {/* Title */}
+            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+              Why do traditional clinical trial services fall short of maximizing your revenue?
+            </h2>
+            <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+              Outdated tools and processes fail to meet the demands of today's clinical trial ecosystem:
+            </p>
+          </div>
 
-            {/* Limitation Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-6 mb-8">
-              {trialLimitations.map((item, index) => {
-                const isHighlighted = hoveredIndex === index;
+          {/* Limitation Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-6 mb-8">
+            {trialLimitations.map((item, index) => {
+              const isHighlighted = hoveredIndex === index;
 
-                return (
-                  <div
-                    key={index}
-                    onMouseEnter={() => setHoveredIndex(index)}
-                    onMouseLeave={() => setHoveredIndex(null)}
-                    className={`
+              return (
+                <div
+                  key={index}
+                  onMouseEnter={() => setHoveredIndex(index)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                  className={`
                       ${isHighlighted
-                        ? "bg-blue-500 text-white"
-                        : "text-gray-700 hover:bg-blue-500 hover:text-white"
-                      }
+                      ? "bg-blue-500 text-white"
+                      : "text-gray-700 hover:bg-blue-500 hover:text-white"
+                    }
                       ${index !== 0 && index !== 3 && !isHighlighted
-                        ? "lg:border-l lg:border-gray-200"
-                        : ""
-                      }
+                      ? "lg:border-l lg:border-gray-200"
+                      : ""
+                    }
                       p-4 sm:p-6
                       rounded-lg lg:rounded-none
                       shadow-sm lg:shadow-none
@@ -295,68 +294,65 @@ const SeoPillarOverview = () => {
                       min-h-[120px] sm:min-h-[140px]
                       cursor-pointer
                     `}
-                    style={{
-                      transitionProperty: "background-color, color, box-shadow, border-radius, filter",
-                      transitionDuration: "300ms",
-                      transitionTimingFunction: "ease-in-out",
-                    }}
-                  >
-                    <div className="mb-3 sm:mb-4 flex">
-                      <Image
-                        src={item.icon}
-                        alt={item.title}
-                        width={64}
-                        height={64}
-                        className={`
+                  style={{
+                    transitionProperty: "background-color, color, box-shadow, border-radius, filter",
+                    transitionDuration: "300ms",
+                    transitionTimingFunction: "ease-in-out",
+                  }}
+                >
+                  <div className="mb-3 sm:mb-4 flex">
+                    <Image
+                      src={item.icon}
+                      alt={item.title}
+                      width={64}
+                      height={64}
+                      className={`
                           transition-all duration-300 ease-in-out
                           ${isHighlighted ? "filter brightness-0 invert" : ""}
                         `}
-                        style={{
-                          transitionProperty: "filter",
-                          transitionDuration: "300ms",
-                          transitionTimingFunction: "ease-in-out",
-                        }}
-                      />
-                    </div>
-                    <p
-                      className={`text-sm sm:text-body-lg font-normal leading-relaxed mt-auto ${isHighlighted ? "text-white" : "text-gray-700"
-                        } transition-colors duration-300 ease-in-out`}
-                    >
-                      {item.title}
-                    </p>
+                      style={{
+                        transitionProperty: "filter",
+                        transitionDuration: "300ms",
+                        transitionTimingFunction: "ease-in-out",
+                      }}
+                    />
                   </div>
-                );
-              })}
-            </div>
+                  <p
+                    className={`text-sm sm:text-body-lg font-normal leading-relaxed mt-auto ${isHighlighted ? "text-white" : "text-gray-700"
+                      } transition-colors duration-300 ease-in-out`}
+                  >
+                    {item.title}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      <section id="seo-pillar-kitsa-platform-features">
-        <div className="relative pb-4 pt-12 sm:py-16">
-          <div className="container mx-auto">
-            <div className="mb-8 sm:mb-12 px-6">
-              {/* Title */}
-              <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-                Kitsa: The Clinical Trial Software and Marketplace Built for Revenue Growth
-              </h2>
-              <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
-                Kitsa transforms your entire patient-matching model with AI-powered clinical trial software and connects your site with the right pharma companies
-              </p>
-            </div>
-            <div className="px-6 space-y-4 md:space-y-6 lg:space-y-8">
-              {platformFeatures?.map((item, index) => (
-                <div key={index} className="flex items-center">
-                  <Icon
-                    icon="streamline-ultimate:check-square"
-                    color="#3E3E3E"
-                    width="20"
-                    height="20"
-                  />
-                  <h5 className="text-base md:text-lg text-gray-700 ml-8"><span className="text-website-100 font-medium">{item.bold}</span>{item.text}</h5>
-                </div>
-              ))}
-            </div>
+      <section id="seo-pillar-kitsa-platform-features" className="pb-4 pt-12 sm:py-16">
+        <div className="mx-auto md:w-[90%] px-6">
+          <div className="mb-8 sm:mb-12 px-6">
+            {/* Title */}
+            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+              Kitsa: The Clinical Trial Software and Marketplace Built for Revenue Growth
+            </h2>
+            <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+              Kitsa transforms your entire patient-matching model with AI-powered clinical trial software and connects your site with the right pharma companies
+            </p>
+          </div>
+          <div className="px-6 space-y-4 md:space-y-6 lg:space-y-8">
+            {platformFeatures?.map((item, index) => (
+              <div key={index} className="flex items-center">
+                <Icon
+                  icon="streamline-ultimate:check-square"
+                  color="#3E3E3E"
+                  width="20"
+                  height="20"
+                />
+                <h5 className="text-base md:text-lg text-gray-700 ml-8"><span className="text-website-100 font-medium">{item.bold}</span>{item.text}</h5>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -364,4 +360,4 @@ const SeoPillarOverview = () => {
   );
 };
 
-export default SeoPillarOverview;
+export default Overview;

@@ -149,7 +149,7 @@ const AboutUs: FC = () => {
                         href={member.linkedinUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-block w-6 h-6 bg-[#133882] rounded flex items-center justify-center hover:bg-[#1a4da6] transition-colors duration-200"
+                        className="w-6 h-6 bg-[#133882] rounded flex items-center justify-center hover:bg-[#1a4da6] transition-colors duration-200"
                         aria-label={`Visit ${member.name}'s LinkedIn profile`}
                       >
                         <Icon
@@ -222,7 +222,7 @@ const AboutUs: FC = () => {
                         href={member.linkedinUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-block w-6 h-6 bg-[#133882] rounded flex items-center justify-center hover:bg-[#1a4da6] transition-colors duration-200"
+                        className="inline-block w-6 h-6 bg-[#133882] rounded items-center justify-center hover:bg-[#1a4da6] transition-colors duration-200"
                         aria-label={`Visit ${member.name}'s LinkedIn profile`}
                       >
                         <Icon

@@ -2,10 +2,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
+import { Icon } from "@iconify/react";
 
-const sitesCards = [
+const performanceMetrics = [
   {
-    title: "Up to $1M–$4M",
+    title: "$1M-$4M",
     description:
       "in additional site revenue annually",
   },
@@ -15,11 +16,11 @@ const sitesCards = [
       "reduction in screening failures",
   },
   {
-    title: "30–40%",
+    title: "30-40%",
     description: "more patients recruited per trial site",
   },
   {
-    title: "4–6 weeks",
+    title: "4-6 weeks",
     description: "of manual effort saved per trial",
   },
   {
@@ -30,39 +31,35 @@ const sitesCards = [
 
 const faqData = [
   {
-    question: "How does Kitsa’s clinical trial software help trial sites increase revenue?",
-    answer: "Kitsa automates patient screening and reduces failure rates by up to 80%, allowing trial sites to recruit more patients in less time. This efficiency can unlock $1M–$4M in additional annual revenue, making it one of the most impactful clinical trial software solutions available."
+    question: "How can I reduce the time spent screening patients for clinical trials?",
+    answer: "Manual patient screening often takes 1-2 hours per record. Kitsa's clinical trial recruitment software automates this process using AI, cutting that time dramatically and saving up to 6 weeks per trial."
   },
   {
-    question: "What makes Kitsa different from other clinical trial site management tools?",
-    answer: "Unlike basic tools, Kitsa goes beyond keyword matching. Its AI uses advanced inferencing to analyze over 50 eligibility criteria and integrates seamlessly with EHRs. It’s a complete clinical trial site management solution that improves throughput, traceability, and compliance."
+    question: "How do I fix a high screening failure rate at my trial site?",
+    answer: "Screening failures often stem from limited pre-screening criteria and human error. Kitsa's AI-based clinical trial recruitment software evaluates 50+ data points per patient to reduce failures by up to 80%."
   },
   {
-    question: "Can small or rural trial sites also benefit from Kitsa’s clinical trial services?",
-    answer: "Yes. Kitsa’s built-in marketplace helps smaller or lesser-known sites get discovered by sponsors. This levels the playing field and enables these sites to access more clinical trial services and revenue-generating opportunities."
+    question: "How do I get more trial opportunities for my site?",
+    answer: "Many high-performing sites go unnoticed simply because they lack brand recognition or connections with sponsors. Kitsa changes that by offering a built-in marketplace that connects trial sites with pharmaceutical sponsors actively looking for qualified partners. This visibility gives smaller and rural sites a real chance to compete for high-value trials, expanding their pipeline and revenue through a truly democratized clinical trial solution."
   },
-  {
-    question: "What kind of results can I expect after adopting Kitsa?",
-    answer: "Most sites see a 30–40% increase in patient recruitment, a dramatic drop in screening failures, and $2M+ in annual revenue gains. With Kitsa’s intelligent clinical trial services, sites complete trials faster and increase profitability—without increasing overhead."
-  }
 ];
 
-const ConnectEffortlesslyCTA = () => {
+const ClinicalTrialLanding = () => {
   const router = useRouter();
   // For expertise cards
-  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
+  const [hoveredTransformResultCard, setHoveredTransformResultCard] = useState<number | null>(null);
   // For FAQ accordion
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (
     <>
-      <section id="seo-pillar-site-management-shortcomings" className="py-8 bg-white">
-        <div className="container mx-auto p-2">
+      <section id="sub-topics-2-hero" className="py-8">
+        <div className="mx-auto md:w-[90%] px-6">
           <div
             className="text-center mb-4 md:mb-8 mx-auto px-6"
           >
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-              Connect Effortlessly with Pharma and Other Trial Sites.
+              Discover how top-performing trial sites are cutting inefficiencies by up to 6 weeks with Kitsa.
             </h2>
           </div>
 
@@ -78,28 +75,28 @@ const ConnectEffortlesslyCTA = () => {
         </div>
       </section>
 
-      <section id="seo-pillar-site-management-shortcomings" className="py-8">
-        <div className="container mx-auto p-2">
+      <section id="sub-topics-2-metrics" className="py-8 bg-white">
+        <div className="mx-auto md:w-[90%] px-6">
           <div
             className="text-start mb-4 md:mb-8 lg:max-w-[70%] px-6"
           >
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-              Drive Bigger revenue and improve screening with Kitsa Marketplace and AI-powered clinical trial software
+              Drive Bigger revenue and improve screening with an AI-powered clinical trial recruitment software
             </h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 px-6">
-            {sitesCards.map((card, index) => (
+            {performanceMetrics.map((card, index) => (
               <div
                 key={index}
-                onMouseEnter={() => setHoveredCard(index)}
-                onMouseLeave={() => setHoveredCard(null)}
-                onTouchStart={() => setHoveredCard(index)}
-                onTouchEnd={() => setHoveredCard(null)}
-                className={`relative h-full transition-all duration-300 ease-in-out ${hoveredCard === index ? "z-10" : ""
+                onMouseEnter={() => setHoveredTransformResultCard(index)}
+                onMouseLeave={() => setHoveredTransformResultCard(null)}
+                onTouchStart={() => setHoveredTransformResultCard(index)}
+                onTouchEnd={() => setHoveredTransformResultCard(null)}
+                className={`relative h-full transition-all duration-300 ease-in-out ${hoveredTransformResultCard === index ? "z-10" : ""
                   }`}
               >
                 <div
-                  className={`border border-website-100 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === index
+                  className={`border border-website-100 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredTransformResultCard === index
                     ? "shadow-lg transform scale-105 bg-white"
                     : "bg-white"
                     }`}
@@ -120,22 +117,35 @@ const ConnectEffortlesslyCTA = () => {
         </div>
       </section>
 
-      <section id="seo-pillar-client-highlight" className="py-8 bg-[#EDF6FE]">
+      <section id="sub-topics-2-client-highlight" className="py-8 bg-[#EDF6FE]">
         <div className="container mx-auto p-2">
           <div
-            className="text-center mb-4 md:mb-8 mx-auto px-6"
+            className="text-center mb-2 md:mb-4 mx-auto px-6"
           >
             <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-              Client Highlight: Clinical Research Philadelphia
+              Real Stories from Our Clients
             </h3>
             <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
-              "Kitsa transformed our patient recruitment model. We saw an immediate $2.25M revenue increase and dramatically cut screening failures."
+              "Kitsa transformed our patient recruitment model. We saw an immediate increase<br /> in revenue of $2.25M and quickly reduced our screening failures."
+              <br />
+              -Clinical Research Philadelphia
             </p>
+          </div>
+          <div className="flex items-center justify-center">
+            {Array(5).fill(null).map((_, index) => (
+              <Icon
+                key={index} // Provide a unique key for each element
+                icon="material-symbols:star-rounded"
+                color="#133882"
+                width="28"
+                height="28"
+              />
+            ))}
           </div>
         </div>
       </section>
 
-      <section id="seo-pillar-clinical-trial-revenue" className="py-8 bg-[#F6F6F6]">
+      <section id="sub-topics-2-clinical-trial-revenue" className="py-8 bg-[#F6F6F6]">
         <div className="container mx-auto p-2">
           <div
             className="text-center mb-4 md:mb-8 mx-auto px-6"
@@ -157,7 +167,7 @@ const ConnectEffortlesslyCTA = () => {
         </div>
       </section>
 
-      <section id="seo-pillar-faq" className="py-8">
+      <section id="sub-topics-2-faq" className="py-8">
         <div className="container mx-auto p-2">
           <div
             className="text-center mb-4 md:mb-8 mx-auto px-6"
@@ -179,14 +189,14 @@ const ConnectEffortlesslyCTA = () => {
                       {faq.question}
                     </h3>
                     <div className="flex-shrink-0 ml-4">
-                      <span className="text-2xl text-website-100 font-light">
-                        {openFaq === index ? '−' : '+'}
+                      <span className="text-xl md:text-2xl text-website-100 font-light">
+                        {openFaq === index ? '-' : '+'}
                       </span>
                     </div>
                   </div>
                   {openFaq === index && (
                     <div className="mt-3 pt-3">
-                      <p className="text-gray-700 text-base leading-relaxed">
+                      <p className="text-gray-700 text-sm md:text-base leading-relaxed">
                         {faq.answer}
                       </p>
                     </div>
@@ -201,4 +211,4 @@ const ConnectEffortlesslyCTA = () => {
   );
 };
 
-export default ConnectEffortlesslyCTA;
+export default ClinicalTrialLanding;
