@@ -2,15 +2,14 @@ import * as Yup from "yup";
 import apiClient from "../../client";
 import { OrganizationInfo } from "@/types/org";
 
-// Type definitions for requests and responses
-export interface ListLayerCentricRequest {
+// Type definitions for layer group requests and responses
+export interface ListGroupCentricRequest {
   page?: number;
   limit?: number;
   sort_by?: string;
   sort_dir?: string;
-  org_id?: number;
-  is_public?: boolean;
-  layer_id?: string;
+  org_id_list?: number[]; // Changed from org_id to org_id_list (array)
+  group_id?: number; // Added group_id filter
 }
 
 export interface ListOrgCentricRequest {
@@ -74,17 +73,16 @@ export interface LayerWithOrgsResponse {
   organization_count: number;
 }
 
-export interface OrgWithLayersResponse {
-  org_id: number;
-  org_uq_id?: string;
-  org_name?: string;
-  org_type?: string;
-  layers: LayerInfo[];
-  layer_count: number;
+// New interfaces for group-centric responses
+export interface GroupWithOrgsResponse {
+  group_id: number;
+  layer_group_name: string;
+  organizations: OrganizationInfo[];
+  organization_count: number;
 }
 
-export interface GetLayerCentricLayersResponse {
-  layers: LayerWithOrgsResponse[];
+export interface GetGroupCentricGroupsResponse {
+  groups: GroupWithOrgsResponse[];
   pagination: {
     total_items: number;
     total_pages: number;
@@ -94,6 +92,15 @@ export interface GetLayerCentricLayersResponse {
     has_previous: boolean;
   };
   filters?: Record<string, any>;
+}
+
+export interface OrgWithLayersResponse {
+  org_id: number;
+  org_uq_id?: string;
+  org_name?: string;
+  org_type?: string;
+  layers: LayerInfo[];
+  layer_count: number;
 }
 
 export interface GetOrgCentricLayersResponse {
@@ -128,29 +135,22 @@ export interface UpdateOrgLayerAccessRequest {
 }
 
 export interface UpdateLayerOrgAccessRequest {
-  target_layer_id: number;
+  target_group_id: number;
   target_org_ids: number[];
 }
 
 export interface AccessUpdateResponse {
-  org_id?: number;
-  layer_id?: number;
-  created_layer_ids?: number[];
-  existing_layer_ids?: number[];
-  public_layer_ids?: number[];
-  invalid_layer_ids?: number[];
-  deleted_layer_ids?: number[];
+  group_id?: number;
   created_org_ids?: number[];
   existing_org_ids?: number[];
-  public_org_ids?: number[];
   invalid_org_ids?: number[];
   deleted_org_ids?: number[];
   status: string;
   message: string;
 }
 
-// Validation schemas
-const ListLayerCentricSchema = Yup.object().shape({
+// Updated validation schema for group-centric requests
+const ListGroupCentricSchema = Yup.object().shape({
   page: Yup.number().min(0, "Page must be 0 or greater").optional().default(0),
   limit: Yup.number()
     .min(1, "Limit must be at least 1")
@@ -158,16 +158,15 @@ const ListLayerCentricSchema = Yup.object().shape({
     .optional()
     .default(20),
   sort_by: Yup.string()
-    .oneOf(["name", "layer_id", "is_public"], "Invalid sort field")
+    .oneOf(["name", "group_id"], "Invalid sort field")
     .optional()
     .default("name"),
   sort_dir: Yup.string()
     .oneOf(["asc", "desc"], "Sort direction must be asc or desc")
     .optional()
     .default("asc"),
-  org_id: Yup.number().optional(),
-  is_public: Yup.boolean().optional(),
-  layer_id: Yup.string().optional(),
+  org_id_list: Yup.array().of(Yup.number().positive("Organization ID must be positive")).optional(),
+  group_id: Yup.number().positive("Group ID must be positive").optional(),
 });
 
 const ListOrgCentricSchema = Yup.object().shape({
@@ -216,20 +215,20 @@ const UpdateOrgLayerAccessRequestSchema = Yup.object().shape({
 });
 
 const UpdateLayerOrgAccessRequestSchema = Yup.object().shape({
-  target_layer_id: Yup.number().required("Layer ID is required"),
+  target_group_id: Yup.number().required("Group ID is required"),
   target_org_ids: Yup.array().required("Organization IDs are required"),
 });
 
 /**
- * Get all layers with their associated organizations (layer-centric view)
+ * Get all layer groups with their associated organizations (group-centric view)
  * Requires Kitsa admin or superadmin permissions
  */
 export const getLayerCentricLayers = async (
-  data: ListLayerCentricRequest = {}
-): Promise<GetLayerCentricLayersResponse> => {
+  data: ListGroupCentricRequest = {}
+): Promise<GetGroupCentricGroupsResponse> => {
   try {
     // Validate the request data
-    const validatedData = await ListLayerCentricSchema.validate(data);
+    const validatedData = await ListGroupCentricSchema.validate(data);
 
     // Build query parameters, filtering out undefined values
     const params: Record<string, any> = {};
@@ -240,21 +239,19 @@ export const getLayerCentricLayers = async (
       params.sort_by = validatedData.sort_by;
     if (validatedData.sort_dir !== undefined)
       params.sort_dir = validatedData.sort_dir;
-    if (validatedData.org_id !== undefined)
-      params.org_id = validatedData.org_id;
-    if (validatedData.is_public !== undefined)
-      params.is_public = validatedData.is_public;
-    if (validatedData.layer_id !== undefined)
-      params.layer_id = validatedData.layer_id;
+    if (validatedData.org_id_list !== undefined && validatedData.org_id_list.length > 0)
+      params.org_id_list = validatedData.org_id_list;
+    if (validatedData.group_id !== undefined)
+      params.group_id = validatedData.group_id;
 
-    const response = await apiClient.get("/manage/layers/list_layer_centric", {
+    const response = await apiClient.get("/manage/layers/list_group_centric", {
       params,
     });
     const responseData = response.data;
 
     if (responseData?.status === "error") {
       throw new Error(
-        responseData?.message || "Failed to fetch layer centric layers"
+        responseData?.message || "Failed to fetch layer groups"
       );
     }
 
@@ -264,7 +261,7 @@ export const getLayerCentricLayers = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching layer centric layers"
+        "An unexpected error occurred while fetching layer groups"
       );
     }
   }
@@ -411,14 +408,14 @@ export const updateOrgLayerAccess = async (
 };
 
 /**
- * Update layer access for multiple organizations (layer-centric access management)
+ * Update layer group access for multiple organizations (group-centric access management)
  * Requires Kitsa admin or superadmin permissions
  *
  * This function will:
  * - Grant access to organizations that don't already have access
  * - Remove access for organizations not in the target list
  * - Synchronize access to match exactly the target organization list
- * - Validate the layer and all organization IDs exist in the system
+ * - Validate the group and all organization IDs exist in the system
  */
 export const updateLayerOrgAccess = async (
   data: UpdateLayerOrgAccessRequest
@@ -435,7 +432,7 @@ export const updateLayerOrgAccess = async (
 
     if (responseData?.status === "error") {
       throw new Error(
-        responseData?.message || "Failed to update layer organization access"
+        responseData?.message || "Failed to update layer group organization access"
       );
     }
 
@@ -445,7 +442,7 @@ export const updateLayerOrgAccess = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while updating layer organization access"
+        "An unexpected error occurred while updating layer group organization access"
       );
     }
   }
