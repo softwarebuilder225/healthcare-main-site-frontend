@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 import { WorkflowStage } from "@/types/protocol-agent";
 import Autocomplete from "../../Autocomplete";
@@ -7,20 +7,36 @@ import { AutocompleteOption } from "@/types/pipelines";
 interface WorkflowStageItemProps {
   stage: WorkflowStage;
   protocolMemberOptions: AutocompleteOption[];
+  onChangeMembers: (
+    stageId: number,
+    selectedMembers: AutocompleteOption[]
+  ) => void;
 }
 
 export default function WorkflowStageItem({
   stage,
   protocolMemberOptions,
+  onChangeMembers,
 }: WorkflowStageItemProps) {
   const [selectedMembers, setSelectedMembers] = useState<AutocompleteOption[]>(
-    stage.member_ids.map((id) => {
+    []
+  );
+
+  // Initialize selectedMembers when stage or protocolMemberOptions change
+  useEffect(() => {
+    const members = stage.member_ids.map((id) => {
       const member = protocolMemberOptions.find(
         (option) => parseInt(option.value) === id
       );
       return member ? member : { value: id.toString(), label: `User ${id}` };
-    })
-  );
+    });
+    setSelectedMembers(members);
+  }, [stage.member_ids, protocolMemberOptions]);
+
+  const handleMemberChange = (newSelectedMembers: AutocompleteOption[]) => {
+    setSelectedMembers(newSelectedMembers);
+    onChangeMembers(stage.workflow_stage_id, newSelectedMembers);
+  };
 
   const getStageTypeIcon = (stageType: string) => {
     switch (stageType) {
@@ -55,67 +71,108 @@ export default function WorkflowStageItem({
     );
   };
 
+  const getStageTypeColor = (stageType: string) => {
+    switch (stageType) {
+      case "author":
+        return "bg-purple-100 border-purple-200 text-purple-600";
+      case "review":
+        return "bg-blue-100 border-blue-200 text-blue-600";
+      case "approve":
+        return "bg-green-100 border-green-200 text-green-600";
+      default:
+        return "bg-gray-100 border-gray-200 text-gray-600";
+    }
+  };
+
   return (
-    <div className="relative">
-      <div className="relative bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
-        <div className="flex items-start gap-4">
-          {/* Stage Icon */}
-          <div className="flex-shrink-0">
-            <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-lg relative z-10">
-              {getStageTypeIcon(stage.stage_type)}
+    <div className="relative h-full">
+      <div className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 h-full flex flex-col">
+        {/* Header */}
+        <div className="p-4 border-b border-gray-100">
+          <div className="flex items-start gap-3">
+            {/* Stage Icon */}
+            <div className="flex-shrink-0">
+              <div
+                className={`w-12 h-12 rounded-full flex items-center justify-center text-lg border-2 ${getStageTypeColor(
+                  stage.stage_type
+                )}`}
+              >
+                {getStageTypeIcon(stage.stage_type)}
+              </div>
+            </div>
+
+            {/* Stage Info */}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 mb-1">
+                <h3 className="text-lg font-semibold text-gray-900 truncate">
+                  {stage.stage_name}
+                </h3>
+                <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                  Step {stage.stage_order}
+                </span>
+              </div>
+              {getStageStatusBadge(stage.status)}
             </div>
           </div>
 
-          {/* Stage Content */}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-3 mb-2">
-              <h3 className="text-lg font-medium text-gray-900">
-                {stage.stage_name}
-              </h3>
-              <span className="text-sm text-gray-500">
-                Step {stage.stage_order}
-              </span>
-              {getStageStatusBadge(stage.status)}
-            </div>
+          {stage.description && (
+            <p className="text-sm text-gray-600 mt-3 leading-relaxed">
+              {stage.description}
+            </p>
+          )}
+        </div>
 
-            {stage.description && (
-              <p className="text-sm text-gray-600 mb-4">{stage.description}</p>
-            )}
-
-            {/* Member Assignment */}
-            <div className="space-y-2">
+        {/* Content */}
+        <div className="p-4 flex-1 flex flex-col">
+          {/* Member Assignment */}
+          <div className="space-y-3 flex-1">
+            <div className="flex items-center gap-2">
               <label className="block text-sm font-medium text-gray-700">
                 Assigned Members
-                {!stage.can_skip && (
-                  <span className="text-red-500 ml-1">*</span>
-                )}
               </label>
-              <div className="max-w-md">
-                <Autocomplete
-                  options={protocolMemberOptions}
-                  isMulti
-                  value={selectedMembers}
-                  onChange={setSelectedMembers}
-                  placeholder="Select team members..."
-                  className="w-full"
-                />
-              </div>
+              {!stage.can_skip && (
+                <span className="text-red-500 text-sm">*</span>
+              )}
+              <span className="text-xs text-gray-400">
+                ({selectedMembers.length} selected)
+              </span>
+            </div>
 
-              {/* Stage Requirements */}
-              <div className="flex flex-wrap gap-4 mt-3 text-xs text-gray-500">
-                {stage.min_approvers > 0 && (
-                  <span>Min approvers: {stage.min_approvers}</span>
-                )}
-                {stage.max_approvers > 0 && (
-                  <span>Max approvers: {stage.max_approvers}</span>
-                )}
-                {stage.can_skip && (
-                  <span className="text-yellow-600">Optional stage</span>
-                )}
-                {stage.user_is_assigned && (
-                  <span className="text-green-600">You are assigned</span>
-                )}
-              </div>
+            <div>
+              <Autocomplete
+                options={protocolMemberOptions}
+                isMulti
+                value={selectedMembers}
+                onChange={handleMemberChange}
+                placeholder="Select team members..."
+                className="w-full"
+              />
+            </div>
+          </div>
+
+          {/* Stage Requirements */}
+          <div className="mt-4 pt-3 border-t border-gray-100">
+            <div className="flex flex-wrap gap-3 text-xs">
+              {stage.min_approvers > 0 && (
+                <span className="inline-flex items-center px-2 py-1 bg-blue-50 text-blue-700 rounded-md border border-blue-200">
+                  Min: {stage.min_approvers}
+                </span>
+              )}
+              {stage.max_approvers > 0 && (
+                <span className="inline-flex items-center px-2 py-1 bg-orange-50 text-orange-700 rounded-md border border-orange-200">
+                  Max: {stage.max_approvers}
+                </span>
+              )}
+              {stage.can_skip && (
+                <span className="inline-flex items-center px-2 py-1 bg-yellow-50 text-yellow-700 rounded-md border border-yellow-200">
+                  Optional
+                </span>
+              )}
+              {stage.user_is_assigned && (
+                <span className="inline-flex items-center px-2 py-1 bg-green-50 text-green-700 rounded-md border border-green-200">
+                  You're assigned
+                </span>
+              )}
             </div>
           </div>
         </div>
