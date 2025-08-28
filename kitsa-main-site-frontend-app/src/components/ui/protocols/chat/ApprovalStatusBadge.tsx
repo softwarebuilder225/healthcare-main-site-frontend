@@ -21,6 +21,7 @@ interface ApprovalStatusBadgeProps {
     action: string,
     comments: string | null
   ) => Promise<void>;
+  stages: WorkflowStage[];
   currentStage: WorkflowStage;
 }
 
@@ -36,8 +37,16 @@ export default function ApprovalStatusBadge({
   updateLockStatus,
   updateContent,
   updateWorkflowStatus,
+  stages,
   currentStage,
 }: ApprovalStatusBadgeProps) {
+  const prevStage: WorkflowStage | undefined = stages.find(
+    (stage) => stage.stage_order === currentStage.stage_order - 1
+  );
+  const nextStage: WorkflowStage | undefined = stages.find(
+    (stage) => stage.stage_order === currentStage.stage_order + 1
+  );
+
   const handleEditClick = () => {
     if (!currentStage.is_editable) {
       showErrorToast("Nobody can edit this content.");
@@ -83,71 +92,132 @@ export default function ApprovalStatusBadge({
     }
   };
 
-  const handleSubmitToReview = () => {
-    updateWorkflowStatus("submit_for_review", "");
+  const getActionName = (action: string): string | undefined => {
+    switch (action) {
+      case "submit_to_next":
+        if (!nextStage) return;
+
+        return nextStage.stage_type === "review"
+          ? "submit_for_review"
+          : nextStage.stage_type === "approve"
+          ? "submit_for_approval"
+          : undefined;
+
+      case "reject_to_prev":
+        if (!prevStage) return;
+        return prevStage.stage_type === "author"
+          ? "request_changes"
+          : prevStage.stage_type === "review"
+          ? "reject"
+          : undefined;
+
+      case "approve":
+        return "approve";
+
+      default:
+        return;
+    }
+  };
+
+  const handleSubmit = (action: string) => {
+    const actionName = getActionName(action);
+
+    if (!actionName) {
+      showErrorToast(`Invalid action: ${action}`);
+      return;
+    }
+
+    updateWorkflowStatus(actionName, "");
   };
 
   const getActionButtons = () => {
-    if (currentStage.is_editable) {
-      if (currentStage.member_ids.includes(parseInt(user.id))) {
-        if (isEditing && changed) {
-          return (
-            <>
-              <Button
-                variant="quaternary"
-                title="Cancel"
-                size="small"
-                disabled={saving}
-                onClick={() => {
-                  setContent(sectionContent.content);
-                }}
-              />
-              <Button
-                variant="quaternary"
-                title="Save Changes"
-                size="small"
-                disabled={saving}
-                onClick={() => {
-                  updateContent(content);
-                }}
-              />
-            </>
-          );
-        } else {
-          return (
-            <>
-              {!sectionContent.is_locked && (
-                <Button
-                  size="small"
-                  variant="quaternary"
-                  title="Edit"
-                  disabled={saving}
-                  onClick={handleEditClick}
-                />
-              )}
-              <Button
-                variant="quaternary"
-                size="small"
-                disabled={saving}
-                onClick={
-                  sectionContent.is_locked
-                    ? handleFinishUpdate
-                    : handleSubmitToReview
-                }
-                title={
-                  sectionContent.is_locked
-                    ? "Finish Editing"
-                    : "Submit for Review"
-                }
-              />
-            </>
-          );
-        }
+    if (currentStage.member_ids.includes(parseInt(user.id))) {
+      if (isEditing && changed) {
+        return (
+          <>
+            <Button
+              variant="quaternary"
+              title="Cancel"
+              size="small"
+              disabled={saving}
+              onClick={() => {
+                setContent(sectionContent.content);
+              }}
+            />
+            <Button
+              variant="quaternary"
+              title="Save Changes"
+              size="small"
+              disabled={saving}
+              onClick={() => {
+                updateContent(content);
+              }}
+            />
+          </>
+        );
       } else {
-        return null;
+        return (
+          <>
+            {currentStage.is_editable && (
+              <>
+                {sectionContent.is_locked ? (
+                  <Button
+                    variant="quaternary"
+                    size="small"
+                    disabled={saving}
+                    onClick={handleFinishUpdate}
+                    title={"Finish Editing"}
+                  />
+                ) : (
+                  <Button
+                    size="small"
+                    variant="quaternary"
+                    title="Edit"
+                    disabled={saving}
+                    onClick={handleEditClick}
+                  />
+                )}
+              </>
+            )}
+            {!sectionContent.is_locked && (
+              <>
+                {prevStage && (
+                  <Button
+                    variant="quaternary"
+                    size="small"
+                    disabled={saving}
+                    onClick={() => handleSubmit("reject_to_prev")}
+                    title={`Return to ${prevStage.stage_name}`}
+                  />
+                )}
+                {nextStage ? (
+                  <Button
+                    variant="quaternary"
+                    size="small"
+                    disabled={saving}
+                    onClick={() => handleSubmit("submit_to_next")}
+                    title={`Submit for ${
+                      nextStage.stage_type === "approve"
+                        ? "Approval"
+                        : nextStage.stage_name
+                    }`}
+                  />
+                ) : (
+                  <Button
+                    variant="quaternary"
+                    size="small"
+                    disabled={saving}
+                    onClick={() => handleSubmit("approve")}
+                    title={`${currentStage.stage_name}`}
+                  />
+                )}
+              </>
+            )}
+          </>
+        );
       }
     } else {
-      return [];
+      return null;
     }
   };
 

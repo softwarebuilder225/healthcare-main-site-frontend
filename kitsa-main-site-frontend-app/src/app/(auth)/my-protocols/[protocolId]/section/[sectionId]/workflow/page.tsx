@@ -143,26 +143,11 @@ export default function SectionWorkflowPage({
 
     setWorkflowStages((prev) =>
       prev.map((stage) =>
-        stage.stage_instance_id === stageId
+        stage.workflow_stage_id === stageId
           ? { ...stage, member_ids: memberIds }
           : stage
       )
     );
-  };
-
-  const getSelectedMembersForStage = (
-    stageId: number
-  ): AutocompleteOption[] => {
-    const stage = workflowStages.find((s) => s.stage_instance_id === stageId);
-    if (!stage) return [];
-
-    return stage.member_ids
-      .map((memberId) =>
-        protocolMemberOptions.find(
-          (option) => option.value === memberId.toString()
-        )
-      )
-      .filter((option): option is AutocompleteOption => option !== undefined);
   };
 
   const handleSaveWorkflow = async () => {
@@ -234,16 +219,43 @@ export default function SectionWorkflowPage({
         />
 
         <div className="mt-6">
-          {/* Workflow Stages */}
-          <div className="space-y-6">
+          {/* Action Buttons */}
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-xl font-semibold text-gray-900">
+              Workflow Stages
+            </h2>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={handleResetWorkflow}
+                disabled={!changed || saving}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveWorkflow}
+                disabled={!changed || saving}
+                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {saving ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+          </div>
+
+          {/* Workflow Stages Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
             {workflowStages
               .sort((a, b) => a.stage_order - b.stage_order)
               .map((stage, index) => (
-                <WorkflowStageItem
-                  key={index}
-                  stage={stage}
-                  protocolMemberOptions={protocolMemberOptions}
-                />
+                <div key={stage.stage_instance_id || index} className="h-full">
+                  <WorkflowStageItem
+                    stage={stage}
+                    protocolMemberOptions={protocolMemberOptions}
+                    onChangeMembers={handleStageMemberChange}
+                  />
+                </div>
               ))}
           </div>
 
@@ -279,6 +291,11 @@ export default function SectionWorkflowPage({
                   </span>
                 </div>
               </div>
+              {changed && (
+                <div className="mt-3 text-sm text-amber-600">
+                  ⚠️ You have unsaved changes
+                </div>
+              )}
             </div>
           )}
         </div>

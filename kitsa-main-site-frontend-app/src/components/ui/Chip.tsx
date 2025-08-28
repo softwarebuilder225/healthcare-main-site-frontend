@@ -17,9 +17,13 @@ const statusStyles: Record<string, string> = {
   in_progress: "bg-yellow-100 text-yellow-900",
   in_review: "bg-yellow-100 text-yellow-900",
   approved: "bg-green-100 text-green-800",
+  APPROVED: "bg-green-100 text-green-800",
   finalized: "bg-green-100 text-green-800",
   new_request: "bg-gray-400 text-white",
   rejected: "bg-red-100 text-red-800",
+  REJECTED: "bg-red-100 text-red-800",
+  pending: "bg-yellow-100 text-yellow-900",
+  PENDING: "bg-yellow-100 text-yellow-900",
 
   verified: "bg-green-100 text-green-800",
   unverified: "bg-red-100 text-red-800",

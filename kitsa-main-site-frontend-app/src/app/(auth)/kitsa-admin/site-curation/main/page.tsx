@@ -9,6 +9,7 @@ import { FilterField } from "@/types";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import ChipItems from "@/components/ui/ChipItems";
 import Chip from "@/components/ui/Chip";
+import OrgMultiSelect from "@/components/ui/OrgMultiSelect";
 
 import { DeleteSiteModal } from "./DeleteSiteModal";
 import { RenameSiteModal } from "./RenameSiteModal";
@@ -68,7 +69,7 @@ const ExpandedRow = ({
 }: {
   row: any;
   allOrgs: OrganizationInfo[];
-  onUpdateOrgSiteAssociation: (siteId: number, tags: number[]) => void;
+  onUpdateOrgSiteAssociation: (siteId: number, orgs: any[]) => void;
 }) => {
   const updatedRow = {
     ...row,
@@ -91,28 +92,22 @@ const ExpandedRow = ({
             Organization Association
           </h3>
 
-          <TagCell
+          <OrgMultiSelect
             row={row}
             api={updateOrgSiteAssociation}
-            buildPayload={(row: any, tags: any) => ({
+            buildPayload={(row: any, orgIds: number[]) => ({
               site_id: row.site_id,
-              org_ids: allOrgs
-                .filter((org) => tags.includes(org.name))
-                .map((org) => org.id),
+              org_ids: orgIds,
             })}
-            tagOptions={allOrgs.map((org) => org.name)}
-            value={allOrgs
-              .filter((org) => row.organizations.includes(org.id))
-              .map((org) => org.name)}
+            allOrgs={allOrgs}
+            value={row.organizations.map((item: any) => ({
+              label: item.org_name,
+              value: item.org_id,
+            }))}
             maxVisible={10}
             className="min-w-[200px]"
-            onSave={(tags: string[]) => {
-              onUpdateOrgSiteAssociation(
-                row.site_id,
-                allOrgs
-                  .filter((org) => tags.includes(org.name))
-                  .map((org) => org.id)
-              );
+            onSave={(orgs: any[]) => {
+              onUpdateOrgSiteAssociation(row.site_id, orgs);
             }}
           />
         </div>
@@ -246,6 +241,11 @@ export default function SiteCurationMainPage() {
       sortable: true,
     },
     {
+      label: "Profile ID",
+      accessor: "profile_id",
+      sortable: true,
+    },
+    {
       label: "Site Name",
       accessor: "site_name",
       sortable: true,
@@ -346,9 +346,7 @@ export default function SiteCurationMainPage() {
   // Modal state for delete site
   const [isDeleteSiteModalOpen, setIsDeleteSiteModalOpen] = useState(false);
   const [siteToDelete, setSiteToDelete] = useState<{
-    siteName: string;
-    kitsaId: string;
-    siteId: number;
+    sites: Array<{ kitsaId: string; siteName?: string; siteId?: number }>;
   } | null>(null);
   const [deleteSiteLoading, setDeleteSiteLoading] = useState(false);
 
@@ -389,7 +387,7 @@ export default function SiteCurationMainPage() {
   // Modal state for merge sites
   const [isMergeSitesModalOpen, setIsMergeSitesModalOpen] = useState(false);
   const [sitesToMerge, setSitesToMerge] = useState<{
-    siteIds: number[];
+    sites: any[];
   } | null>(null);
   const [mergeSitesLoading, setMergeSitesLoading] = useState(false);
 
@@ -557,12 +555,17 @@ export default function SiteCurationMainPage() {
 
     if (selectedSiteIds.length === 0) return;
 
-    const site = filteredData[Number(selectedSiteIds[0])];
+    // Get the actual site objects for all selected sites
+    const selectedSites = selectedSiteIds.map(
+      (key) => filteredData[Number(key)]
+    );
 
     setSiteToDelete({
-      siteName: site.site_name,
-      kitsaId: site.kitsa_id,
-      siteId: site.site_id,
+      sites: selectedSites.map((site) => ({
+        kitsaId: site.kitsa_id,
+        siteName: site.site_name,
+        siteId: site.site_id,
+      })),
     });
     setIsDeleteSiteModalOpen(true);
   };
@@ -573,7 +576,7 @@ export default function SiteCurationMainPage() {
     setDeleteSiteLoading(true);
     try {
       const response = await submitSitesForDeletion({
-        site_ids: [siteToDelete.siteId],
+        site_ids: siteToDelete.sites.map((site) => site.siteId),
         reason: reason,
       });
       if (response?.status === "success") {
@@ -819,19 +822,30 @@ export default function SiteCurationMainPage() {
 
     if (selectedSiteIds.length < 2) return;
 
+    // Get the actual site objects instead of just IDs
+    const selectedSites = selectedSiteIds.map(
+      (key) => filteredData[Number(key)]
+    );
+
     setSitesToMerge({
-      siteIds: selectedSiteIds.map((key) => filteredData[Number(key)].site_id),
+      sites: selectedSites, // Pass the full site objects
     });
     setIsMergeSitesModalOpen(true);
   };
 
-  const handleConfirmMergeSites = async (reason: string) => {
+  const handleConfirmMergeSites = async (
+    parentSiteId: number,
+    reason: string
+  ) => {
     if (!sitesToMerge) return;
 
     setMergeSitesLoading(true);
     try {
       const response = await submitSitesForMerge({
-        site_ids: sitesToMerge.siteIds,
+        parent_site_id: parentSiteId,
+        child_site_ids: sitesToMerge.sites
+          .filter((site) => site.site_id !== parentSiteId)
+          .map((site) => site.site_id),
         reason: reason,
       });
       if (response?.status === "success") {
@@ -848,11 +862,10 @@ export default function SiteCurationMainPage() {
     }
   };
 
-  const onUpdateOrgSiteAssociation = (siteId: number, orgIds: number[]) => {
-    console.log("orgIds", orgIds);
+  const onUpdateOrgSiteAssociation = (siteId: number, orgs: any[]) => {
     setData((prevData) =>
       prevData.map((site) =>
-        site.site_id === siteId ? { ...site, organizations: orgIds } : site
+        site.site_id === siteId ? { ...site, organizations: orgs } : site
       )
     );
   };
@@ -870,7 +883,7 @@ export default function SiteCurationMainPage() {
       label: "Delete Site",
       buttonType: "primary" as const,
       onClick: handleDeleteSite,
-      disabled: Object.keys(selectedRows).length !== 1,
+      disabled: Object.keys(selectedRows).length < 1,
     },
     {
       id: "rename-site",
@@ -945,7 +958,7 @@ export default function SiteCurationMainPage() {
         isOpen={isDeleteSiteModalOpen}
         onClose={handleCloseDeleteSiteModal}
         onConfirm={handleConfirmDeleteSite}
-        kitsaId={siteToDelete?.kitsaId || ""}
+        sites={siteToDelete?.sites || []}
         loading={deleteSiteLoading}
       />
 
@@ -990,7 +1003,7 @@ export default function SiteCurationMainPage() {
         isOpen={isMergeSitesModalOpen}
         onClose={handleCloseMergeSitesModal}
         onConfirm={handleConfirmMergeSites}
-        siteIds={sitesToMerge?.siteIds || []}
+        sites={sitesToMerge?.sites || []} // Pass sites instead of siteIds
         loading={mergeSitesLoading}
       />
     </div>

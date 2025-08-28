@@ -8,26 +8,29 @@ export const DeleteSiteModal = ({
   isOpen,
   onClose,
   onConfirm,
-  kitsaId,
+  sites,
   loading,
 }: {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: (reason: string) => Promise<void>;
-  kitsaId: string;
+  sites: Array<{ kitsaId: string; siteName?: string }>;
   loading: boolean;
 }) => {
   const [message, setMessage] = useState<{
     type: "success" | "error" | "info";
     text: string;
   } | null>(null);
-  const [confirmKitsaId, setConfirmKitsaId] = useState("");
+  const [confirmText, setConfirmText] = useState("");
   const [reason, setReason] = useState("");
+
+  const isSingleSite = sites.length === 1;
+  const isMultipleSites = sites.length > 1;
 
   useEffect(() => {
     if (isOpen) {
       setMessage(null);
-      setConfirmKitsaId("");
+      setConfirmText("");
       setReason("");
     }
   }, [isOpen]);
@@ -39,14 +42,59 @@ export const DeleteSiteModal = ({
     } catch (error: any) {
       setMessage({
         type: "error",
-        text: error?.message || "Failed to delete site",
+        text: error?.message || "Failed to delete site(s)",
       });
     }
   };
 
-  const isKitsaIdConfirmed =
-    confirmKitsaId.trim().toLowerCase() === kitsaId.trim().toLowerCase();
-  const isFormValid = isKitsaIdConfirmed && reason.trim();
+  const isConfirmTextValid = () => {
+    if (isSingleSite) {
+      // For single site: must match Kitsa ID exactly (case-insensitive)
+      return (
+        confirmText.trim().toLowerCase() ===
+        sites[0].kitsaId.trim().toLowerCase()
+      );
+    } else if (isMultipleSites) {
+      // For multiple sites: must type "Remove" exactly
+      return confirmText.trim() === "Remove";
+    }
+    return false;
+  };
+
+  const isFormValid = isConfirmTextValid() && reason.trim();
+
+  const getConfirmationLabel = () => {
+    if (isSingleSite) {
+      return "Please confirm the kitsa id of the site to delete";
+    } else {
+      return 'Please type "Remove" to confirm deletion of multiple sites';
+    }
+  };
+
+  const getConfirmationPlaceholder = () => {
+    if (isSingleSite) {
+      return "Please confirm the old kitsa id to delete";
+    } else {
+      return "Please type Remove to confirm deletion of multiple sites";
+    }
+  };
+
+  const getSiteDisplayText = () => {
+    if (isSingleSite) {
+      return `"${sites[0].kitsaId}"`;
+    } else {
+      const kitsaIds = sites.map((site) => site.kitsaId).join(", ");
+      return `"${kitsaIds}"`;
+    }
+  };
+
+  const getActionText = () => {
+    if (isSingleSite) {
+      return "delete this site";
+    } else {
+      return `delete ${sites.length} sites`;
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -55,7 +103,9 @@ export const DeleteSiteModal = ({
       <div className="bg-white rounded-lg max-w-md w-full overflow-hidden">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Delete Site</h2>
+          <h2 className="text-xl font-semibold">
+            {isSingleSite ? "Delete Site" : "Delete Sites"}
+          </h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -80,19 +130,23 @@ export const DeleteSiteModal = ({
 
           <div className="text-center">
             <h3 className="text-lg font-medium text-gray-900 mb-2">
-              Are you sure you want to delete this site?
+              Are you sure you want to {getActionText()}?
             </h3>
             <p className="text-sm text-gray-500 mb-4">
-              You are about to delete{" "}
-              <span className="font-semibold">"{kitsaId}"</span>. This action
-              cannot be undone and will delete the site permanently.
+              You are about to delete {getSiteDisplayText()}. This action cannot
+              be undone and will delete the {isSingleSite ? "site " : "sites "}
+              permanently.
             </p>
 
             {/* Reason Field */}
             <div className="mb-4">
               <TextField
                 label="Reason"
-                placeholder="Please provide a reason for deleting this site"
+                placeholder={
+                  isSingleSite
+                    ? "Please provide a reason for deleting this site"
+                    : "Please provide a reason for deleting these sites"
+                }
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 disabled={loading}
@@ -107,21 +161,30 @@ export const DeleteSiteModal = ({
               />
             </div>
 
-            {/* Kitsa ID Confirmation Field */}
+            {/* Confirmation Field */}
             <div className="mb-4">
               <TextField
                 label=""
-                placeholder="Please confirm the kitsa id of the site to delete"
-                value={confirmKitsaId}
-                onChange={(e) => setConfirmKitsaId(e.target.value)}
+                placeholder={getConfirmationPlaceholder()}
+                value={confirmText}
+                onChange={(e) => setConfirmText(e.target.value)}
                 disabled={loading}
                 className="w-full"
+                error={!isConfirmTextValid() && confirmText.trim() !== ""}
+                helperText={
+                  !isConfirmTextValid() && confirmText.trim() !== ""
+                    ? isSingleSite
+                      ? "Kitsa ID does not match"
+                      : 'Please type "Remove" exactly'
+                    : ""
+                }
               />
             </div>
 
             {loading && (
               <div className="text-sm text-blue-600 mb-4">
-                Deleting site, please wait...
+                {isSingleSite ? "Deleting site" : "Deleting sites"}, please
+                wait...
               </div>
             )}
           </div>
@@ -137,7 +200,15 @@ export const DeleteSiteModal = ({
             disabled={loading}
           />
           <Button
-            title={loading ? "Deleting..." : "Delete Site"}
+            title={
+              loading
+                ? isSingleSite
+                  ? "Deleting..."
+                  : "Deleting..."
+                : isSingleSite
+                ? "Delete Site"
+                : "Delete Sites"
+            }
             variant="tertiary"
             size="large"
             onClick={handleConfirm}
