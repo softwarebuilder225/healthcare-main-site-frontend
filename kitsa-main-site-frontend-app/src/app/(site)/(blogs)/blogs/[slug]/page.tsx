@@ -16,10 +16,36 @@ const createSlug = (title: string): string => {
     .replace(/-+/g, "-"); // Remove consecutive hyphens
 };
 
+// Helper function to parse text and convert **text** to bold
+const parseTextWithBold = (text: string): JSX.Element => {
+  const parts = text.split(/(\*\*.*?\*\*)/);
+
+  return (
+    <>
+      {parts.map((part, index) => {
+        if (part.startsWith('**') && part.endsWith('**')) {
+          // Remove the ** markers and make bold
+          const boldText = part.slice(2, -2);
+          return (
+            <strong key={index} className="font-bold">
+              {boldText}
+            </strong>
+          );
+        }
+        return <span key={index}>{part}</span>;
+      })}
+    </>
+  );
+};
+
 // Helper component to render different paragraph types
 const ParagraphContent = ({ content }: { content: any }) => {
   if (typeof content === "string") {
-    return <p className="mb-4 text-website-400">{content}</p>;
+    return (
+      <p className="mb-4 text-website-400">
+        {parseTextWithBold(content)}
+      </p>
+    );
   }
 
   if (Array.isArray(content)) {
@@ -33,10 +59,10 @@ const ParagraphContent = ({ content }: { content: any }) => {
             <p key={index} className="mb-4 text-website-400">
               {item.key && (
                 <strong className="font-bold text-website-100">
-                  {item.key}:{" "}
+                  {parseTextWithBold(item.key)}:{" "}
                 </strong>
               )}
-              {item.value}
+              {parseTextWithBold(item.value)}
             </p>
           ))}
         </div>
@@ -54,12 +80,12 @@ const ParagraphContent = ({ content }: { content: any }) => {
                   {item.key ? (
                     <span>
                       <span className="font-semibold text-website-100">
-                        {item.key}:{" "}
+                        {parseTextWithBold(item.key)}:{" "}
                       </span>
-                      {item.value}
+                      {parseTextWithBold(item.value)}
                     </span>
                   ) : (
-                    <span>{item.value}</span>
+                    <span>{parseTextWithBold(item.value)}</span>
                   )}
                 </li>
               );
@@ -77,7 +103,7 @@ const ParagraphContent = ({ content }: { content: any }) => {
           if (typeof item === "string") {
             return (
               <p key={index} className="mb-4">
-                {item}
+                {parseTextWithBold(item)}
               </p>
             );
           }
@@ -87,10 +113,10 @@ const ParagraphContent = ({ content }: { content: any }) => {
               <p key={index} className="mb-6 text-website-100">
                 {item.key && (
                   <strong className="font-bold text-website-100">
-                    {item.key}:{" "}
+                    {parseTextWithBold(item.key)}:{" "}
                   </strong>
                 )}
-                {item.value}
+                {parseTextWithBold(item.value)}
               </p>
             );
           }
@@ -128,13 +154,148 @@ const SubParagraphContent = ({ subParagraph }: { subParagraph: any }) => {
     <div className="mb-6">
       {subParagraph.title && (
         <h3 className="text-xl font-bold text-website-100 dark:text-white mb-3">
-          {subParagraph.title}
+          {parseTextWithBold(subParagraph.title)}
         </h3>
       )}
       {subParagraph.subParagraphs &&
         subParagraph.subParagraphs.map((content: any, index: number) => (
           <ParagraphContent key={index} content={content} />
         ))}
+    </div>
+  );
+};
+
+// Helper function to parse markdown table to HTML table
+const parseMarkdownTable = (tableData: string[]): { headers: string[], rows: string[][] } => {
+  const headers = tableData[0]
+    .split('|')
+    .map(header => header.trim())
+    .filter(header => header.length > 0);
+
+  const rows = tableData.slice(1).map(row =>
+    row.split('|')
+      .map(cell => cell.trim())
+      .filter(cell => cell.length > 0)
+  );
+
+  return { headers, rows };
+};
+
+// TableContent component
+const TableContent = ({ tableSection }: { tableSection: any }) => {
+  const { headers, rows } = parseMarkdownTable(tableSection.paragraphs);
+
+  return (
+    <div className="mb-8">
+      {tableSection.title && (
+        <h3 className="text-xl font-bold text-website-100 dark:text-white mb-4">
+          {parseTextWithBold(tableSection.title)}
+        </h3>
+      )}
+      <div className="overflow-x-auto">
+        <table className="min-w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm">
+          <thead className="bg-gray-200 dark:bg-gray-900">
+            <tr>
+              {headers.map((header, index) => (
+                <th
+                  key={index}
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700"
+                >
+                  {parseTextWithBold(header)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+            {rows.map((row, rowIndex) => (
+              <tr
+                key={rowIndex}
+                className={`bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors duration-200`}
+              >
+                {row.map((cell, cellIndex) => (
+                  <td
+                    key={cellIndex}
+                    className="px-6 py-4 text-sm text-website-400 dark:text-gray-300"
+                  >
+                    {parseTextWithBold(cell)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+// Helper function to parse markdown links
+const parseMarkdownLink = (text: string): JSX.Element => {
+  // Match markdown link format [text](url)
+  const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
+  const parts = [];
+  let lastIndex = 0;
+  let match;
+
+  while ((match = linkRegex.exec(text)) !== null) {
+    // Add text before the link
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+
+    // Add the link
+    parts.push(
+      <a
+        key={match.index}
+        href={match[2]}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-[#0057c2] hover:text-blue-700 hover:underline transition-colors duration-200"
+      >
+        {match[1]}
+      </a>
+    );
+
+    lastIndex = linkRegex.lastIndex;
+  }
+
+  // Add remaining text after the last link
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+
+  return <>{parts}</>;
+};
+
+// ReferencesContent component
+const ReferencesContent = ({ referencesSection }: { referencesSection: any }) => {
+  return (
+    <div className="mb-8">
+      {referencesSection.title && (
+        <h3 className="text-xl font-bold text-website-100 dark:text-white mb-4">
+          {parseTextWithBold(referencesSection.title)}
+        </h3>
+      )}
+
+      {referencesSection.paragraphs.map((paragraph: any, pIndex: number) => {
+        if (Array.isArray(paragraph)) {
+          return (
+            <ol key={pIndex} className="list-decimal pl-6 mb-4 space-y-2">
+              {paragraph.map((item: any, itemIndex: number) => {
+                if (item.type === "item") {
+                  return (
+                    <li key={itemIndex} className="text-website-400 dark:text-gray-300">
+                      {parseMarkdownLink(item.value)}
+                    </li>
+                  );
+                }
+                return null;
+              })}
+            </ol>
+          );
+        }
+        return null;
+      })}
     </div>
   );
 };
@@ -354,7 +515,7 @@ const BlogDetailPage = () => {
                       <div key={index} className="mb-10">
                         {contentSection.title && (
                           <h2 className="text-2xl font-bold text-website-100 dark:text-white mb-4">
-                            {contentSection.title}
+                            {parseTextWithBold(contentSection.title)}
                           </h2>
                         )}
 
@@ -366,7 +527,7 @@ const BlogDetailPage = () => {
                                   key={pIndex}
                                   className="mb-4 text-website-400"
                                 >
-                                  {paragraph}
+                                  {parseTextWithBold(paragraph)}
                                 </p>
                               );
                             }
@@ -389,6 +550,26 @@ const BlogDetailPage = () => {
                           }
                         )}
                       </div>
+                    );
+                  }
+
+                  // Add this condition for table type
+                  if (contentSection.type === "table") {
+                    return (
+                      <TableContent
+                        key={index}
+                        tableSection={contentSection}
+                      />
+                    );
+                  }
+
+                  // Add this condition for references type
+                  if (contentSection.type === "references") {
+                    return (
+                      <ReferencesContent
+                        key={index}
+                        referencesSection={contentSection}
+                      />
                     );
                   }
 
@@ -456,9 +637,8 @@ const BlogDetailPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {relatedPosts.map((relatedPost) => (
                   <Link
-                    href={`/blogs/${
-                      relatedPost.slug || createSlug(relatedPost.title)
-                    }`}
+                    href={`/blogs/${relatedPost.slug || createSlug(relatedPost.title)
+                      }`}
                     key={relatedPost.id}
                   >
                     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer">
