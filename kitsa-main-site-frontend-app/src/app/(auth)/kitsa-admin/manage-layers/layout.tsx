@@ -9,10 +9,10 @@ import MainCard from "@/components/ui/MainCard";
 
 const tabs = [
   {
-    name: "Layer Centric Management",
-    href: "/kitsa-admin/manage-layers/layer-centric",
+    name: "Group Centric Management",
+    href: "/kitsa-admin/manage-layers/group-centric",
     icon: <Layers />,
-    shortName: "Layer Centric",
+    shortName: "Group Centric",
   },
   {
     name: "Org Centric Management",

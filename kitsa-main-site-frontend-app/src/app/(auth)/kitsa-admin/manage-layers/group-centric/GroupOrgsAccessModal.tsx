@@ -12,38 +12,46 @@ import {
 
 interface Organization {
   id: number;
-  org_uq_id: string;
-  name: string;
-  org_type: string;
+  org_uq_id?: string;
+  name?: string;
+  org_type?: string;
 }
 
-interface LayerOrgsAccessModalProps {
+interface LayerGroup {
+  group_id: number;
+  layer_group_name: string;
+  organizations: Organization[];
+  organization_count: number;
+}
+
+interface GroupOrgsAccessModalProps {
   isOpen: boolean;
   onClose: () => void;
-  layer: any;
+  layerGroup: LayerGroup | null;
   onSave?: (selectedOrgs: Organization[]) => void;
   isSaving?: boolean;
   allOrgs: Organization[];
 }
 
-const LayerOrgsAccessModal: React.FC<LayerOrgsAccessModalProps> = ({
+const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
   isOpen,
   onClose,
-  layer,
+  layerGroup,
   onSave,
   isSaving,
   allOrgs,
 }) => {
   const [availableOrgs, setAvailableOrgs] = useState<Organization[]>([]);
   const [selectedOrgs, setSelectedOrgs] = useState<Organization[]>([]);
+  const [initialSelectedOrgs, setInitialSelectedOrgs] = useState<Organization[]>([]);
   const [selectedAvailableIndex, setSelectedAvailableIndex] =
     useState<number>(-1);
   const [selectedSelectedIndex, setSelectedSelectedIndex] =
     useState<number>(-1);
 
   useEffect(() => {
-    if (isOpen && layer && allOrgs) {
-      const currentSelectedOrgs = layer.organizations || [];
+    if (isOpen && layerGroup && allOrgs) {
+      const currentSelectedOrgs = layerGroup.organizations || [];
       const currentAvailableOrgs = allOrgs.filter(
         (org) =>
           !currentSelectedOrgs.find(
@@ -53,8 +61,16 @@ const LayerOrgsAccessModal: React.FC<LayerOrgsAccessModalProps> = ({
 
       setSelectedOrgs(currentSelectedOrgs);
       setAvailableOrgs(currentAvailableOrgs);
+      setInitialSelectedOrgs(currentSelectedOrgs);
     }
-  }, [isOpen, layer, allOrgs]);
+  }, [isOpen, layerGroup, allOrgs]);
+
+  const isSelectionChanged = () => {
+    if (initialSelectedOrgs.length !== selectedOrgs.length) return true;
+    const initialIds = initialSelectedOrgs.map(o => o.id).sort();
+    const selectedIds = selectedOrgs.map(o => o.id).sort();
+    return initialIds.some((id, idx) => id !== selectedIds[idx]);
+  };
 
   const moveToSelected = (orgs: Organization[]) => {
     setSelectedOrgs((prev) => [...prev, ...orgs]);
@@ -110,7 +126,7 @@ const LayerOrgsAccessModal: React.FC<LayerOrgsAccessModalProps> = ({
     }
   };
 
-  if (!isOpen || !layer) return null;
+  if (!isOpen || !layerGroup) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -126,8 +142,11 @@ const LayerOrgsAccessModal: React.FC<LayerOrgsAccessModalProps> = ({
         <div className="sticky top-0 z-10 bg-white rounded-t-lg border-b border-gray-200 flex items-center justify-between p-6">
           <div>
             <h3 className="text-lg font-semibold text-gray-900">
-              Manage Layer Organizations
+              Manage Layer Group Organizations
             </h3>
+            <p className="text-sm text-gray-600 mt-1">
+              Control which organizations have access to this layer group
+            </p>
           </div>
           <button
             onClick={onClose}
@@ -151,35 +170,30 @@ const LayerOrgsAccessModal: React.FC<LayerOrgsAccessModalProps> = ({
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6">
-          {/* Layer Info */}
+          {/* Layer Group Info */}
           <div className="bg-blue-50 p-4 rounded-lg mb-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-blue-900 mb-1">
-                  Layer ID
+                  Group ID
                 </label>
-                <p className="text-blue-800">{layer.id}</p>
+                <p className="text-blue-800 font-mono">{layerGroup.group_id}</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-blue-900 mb-1">
-                  Layer Name
+                  Group Name
                 </label>
-                <p className="text-blue-800">{layer.name || "N/A"}</p>
+                <p className="text-blue-800 font-medium">{layerGroup.layer_group_name || "N/A"}</p>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-blue-900 mb-1">
-                  Status
-                </label>
-                <span
-                  className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                    layer.is_active
-                      ? "bg-green-100 text-green-800"
-                      : "bg-red-100 text-red-800"
-                  }`}
-                >
-                  {layer.is_active ? "Active" : "Inactive"}
-                </span>
-              </div>
+            </div>
+            <div className="mt-4 pt-3 border-t border-blue-200">
+              <label className="block text-sm font-medium text-blue-900 mb-1">
+                Current Access
+              </label>
+              <p className="text-blue-800">
+                <span className="font-semibold">{layerGroup.organization_count}</span>{" "}
+                {layerGroup.organization_count === 1 ? "organization has" : "organizations have"} access
+              </p>
             </div>
           </div>
 
@@ -188,39 +202,54 @@ const LayerOrgsAccessModal: React.FC<LayerOrgsAccessModalProps> = ({
             {/* Available Organizations */}
             <div className="flex-1">
               <h4 className="font-medium text-gray-900 mb-3">
-                Available ({availableOrgs.length})
+                Available Organizations ({availableOrgs.length})
               </h4>
               <div className="border border-gray-200 rounded-lg bg-white min-h-[300px] max-h-[400px] overflow-y-auto">
                 {availableOrgs.length === 0 ? (
                   <div className="p-4 text-center text-gray-500">
+                    <div className="mb-2">
+                      <svg
+                        className="w-12 h-12 mx-auto text-gray-300"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={1}
+                          d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                        />
+                      </svg>
+                    </div>
                     <p>No available organizations</p>
+                    <p className="text-xs mt-1">All organizations already have access</p>
                   </div>
                 ) : (
                   availableOrgs.map((org, index) => (
                     <div
                       key={org.id}
-                      className={`p-2 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${
-                        selectedAvailableIndex === index
-                          ? "bg-blue-50 border-blue-200"
-                          : ""
-                      }`}
+                      className={`p-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${selectedAvailableIndex === index
+                        ? "bg-blue-50 border-blue-200"
+                        : ""
+                        }`}
                       onClick={() => setSelectedAvailableIndex(index)}
                     >
                       <div className="flex items-center justify-between">
-                        <div>
-                          <p className="font-medium text-gray-900">
-                            {org.name}
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-gray-900 truncate">
+                            {org.name || "Unnamed Organization"}
                           </p>
+                          <p className="text-sm text-gray-500">ID: {org.id}</p>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="ml-3 flex-shrink-0">
                           <span
-                            className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                              org.org_type === "kitsa"
-                                ? "bg-orange-100 text-orange-800"
-                                : "bg-blue-100 text-blue-800"
-                            }`}
+                            className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${org.org_type === "kitsa"
+                              ? "bg-orange-100 text-orange-800"
+                              : "bg-blue-100 text-blue-800"
+                              }`}
                           >
-                            {org.org_type}
+                            {org.org_type || "unknown"}
                           </span>
                         </div>
                       </div>
@@ -236,7 +265,7 @@ const LayerOrgsAccessModal: React.FC<LayerOrgsAccessModalProps> = ({
                 variant="primary"
                 onClick={handleSingleToSelected}
                 disabled={selectedAvailableIndex === -1}
-                title=""
+                title="Add selected organization"
                 endIcon={<RightOutlined />}
                 noGap
               />
@@ -245,7 +274,7 @@ const LayerOrgsAccessModal: React.FC<LayerOrgsAccessModalProps> = ({
                 variant="primary"
                 onClick={handleAllToSelected}
                 disabled={availableOrgs.length === 0}
-                title=""
+                title="Add all organizations"
                 endIcon={<DoubleRightOutlined />}
                 noGap
               />
@@ -256,7 +285,7 @@ const LayerOrgsAccessModal: React.FC<LayerOrgsAccessModalProps> = ({
                 variant="primary"
                 onClick={handleSingleToAvailable}
                 disabled={selectedSelectedIndex === -1}
-                title=""
+                title="Remove selected organization"
                 endIcon={<LeftOutlined />}
                 noGap
               />
@@ -265,7 +294,7 @@ const LayerOrgsAccessModal: React.FC<LayerOrgsAccessModalProps> = ({
                 variant="primary"
                 onClick={handleAllToAvailable}
                 disabled={selectedOrgs.length === 0}
-                title=""
+                title="Remove all organizations"
                 endIcon={<DoubleLeftOutlined />}
                 noGap
               />
@@ -274,39 +303,54 @@ const LayerOrgsAccessModal: React.FC<LayerOrgsAccessModalProps> = ({
             {/* Selected Organizations */}
             <div className="flex-1">
               <h4 className="font-medium text-gray-900 mb-3">
-                Selected ({selectedOrgs.length})
+                Organizations with Access ({selectedOrgs.length})
               </h4>
               <div className="border border-gray-200 rounded-lg bg-white min-h-[300px] max-h-[400px] overflow-y-auto">
                 {selectedOrgs.length === 0 ? (
                   <div className="p-4 text-center text-gray-500">
-                    <p>No selected organizations</p>
+                    <div className="mb-2">
+                      <svg
+                        className="w-12 h-12 mx-auto text-gray-300"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={1}
+                          d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                        />
+                      </svg>
+                    </div>
+                    <p>No organizations selected</p>
+                    <p className="text-xs mt-1">Add organizations to grant access</p>
                   </div>
                 ) : (
                   selectedOrgs.map((org, index) => (
                     <div
                       key={org.id}
-                      className={`p-2 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${
-                        selectedSelectedIndex === index
-                          ? "bg-green-50 border-green-200"
-                          : ""
-                      }`}
+                      className={`p-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50 transition-colors ${selectedSelectedIndex === index
+                        ? "bg-green-50 border-green-200"
+                        : ""
+                        }`}
                       onClick={() => setSelectedSelectedIndex(index)}
                     >
                       <div className="flex items-center justify-between">
-                        <div>
-                          <p className="font-medium text-[#262626]">
-                            {org.name}
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-gray-900 truncate">
+                            {org.name || "Unnamed Organization"}
                           </p>
+                          <p className="text-sm text-gray-500">ID: {org.id}</p>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="ml-3 flex-shrink-0">
                           <span
-                            className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                              org.org_type === "kitsa"
-                                ? "bg-orange-100 text-orange-800"
-                                : "bg-blue-100 text-blue-800"
-                            }`}
+                            className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${org.org_type === "kitsa"
+                              ? "bg-orange-100 text-orange-800"
+                              : "bg-blue-100 text-blue-800"
+                              }`}
                           >
-                            {org.org_type}
+                            {org.org_type || "unknown"}
                           </span>
                         </div>
                       </div>
@@ -319,19 +363,27 @@ const LayerOrgsAccessModal: React.FC<LayerOrgsAccessModalProps> = ({
         </div>
 
         {/* Sticky Footer */}
-        <div className="sticky bottom-0 z-10 bg-gray-50 rounded-b-lg border-t border-gray-200 px-6 py-4 flex justify-end gap-3">
-          <Button title="Cancel" onClick={onClose} variant="primary" />
-          <Button
-            title="Save Changes"
-            onClick={handleSave}
-            variant="secondary"
-            disabled={isSaving}
-            endIcon={isSaving ? <Spin size="small" color="white" /> : undefined}
-          />
+        <div className="sticky bottom-0 z-10 bg-gray-50 rounded-b-lg border-t border-gray-200 px-6 py-4 flex justify-between items-center">
+          <div className="text-sm text-gray-600">
+            {selectedOrgs.length === 0
+              ? "No organizations will have access to this layer group"
+              : `${selectedOrgs.length} organization${selectedOrgs.length === 1 ? '' : 's'} will have access`
+            }
+          </div>
+          <div className="flex gap-3">
+            <Button title="Cancel" onClick={onClose} variant="primary" />
+            <Button
+              title="Save Changes"
+              onClick={handleSave}
+              variant="secondary"
+              disabled={isSaving || !isSelectionChanged()}
+              endIcon={isSaving ? <Spin size="small" color="white" /> : undefined}
+            />
+          </div>
         </div>
       </div>
     </div>
   );
 };
 
-export default LayerOrgsAccessModal;
+export default GroupOrgsAccessModal;

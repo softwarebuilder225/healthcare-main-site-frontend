@@ -33,6 +33,7 @@ interface ApprovalContentProps {
   editFeedback: (commentId: number, feedback: string) => Promise<void>;
   resolveFeedback: (commentId: number) => Promise<void>;
   deleteFeedback: (commentId: number) => Promise<void>;
+  stages: WorkflowStage[];
   currentStage: WorkflowStage;
   setSelectedText: (value: string) => void;
   setSelectedRange: (value: Range) => void;
@@ -53,6 +54,7 @@ export default function ApprovalContent({
   updateLockStatus,
   updateContent,
   updateWorkflowStatus,
+  stages,
   currentStage,
   setSelectedText,
   setSelectedRange,
@@ -133,7 +135,7 @@ export default function ApprovalContent({
                     {isEditing ? "Editing" : "Locked by you"}
                   </span>
                 )}
-              {section?.status === "approved" && (
+              {sectionContent && sectionContent.status === "approved" && (
                 <>
                   <span>•</span>
                   <span className="text-green-600 font-medium">Read Only</span>
@@ -159,6 +161,7 @@ export default function ApprovalContent({
                   updateContent={updateContent}
                   updateWorkflowStatus={updateWorkflowStatus}
                   user={user}
+                  stages={stages}
                   currentStage={currentStage}
                 />
               )}
