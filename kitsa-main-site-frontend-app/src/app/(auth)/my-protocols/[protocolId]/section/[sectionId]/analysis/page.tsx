@@ -1,5 +1,5 @@
 "use client";
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import { Range } from "react-quill";
 
@@ -187,7 +187,6 @@ export default function ProtocolFeasibilityAnalysisPage({
           parseInt(sectionId),
           sectionContentData.id
         );
-        console.log(events);
         setEvents(events);
       } catch (error: any) {
         console.error("Initialization error:", error);
@@ -286,7 +285,7 @@ export default function ProtocolFeasibilityAnalysisPage({
         setShowStartModal(false);
       })
       .catch((err) => {
-        console.log(err);
+        console.error(err);
         showErrorToast(err?.message || "Failed to start new chat.");
       })
       .finally(() => {

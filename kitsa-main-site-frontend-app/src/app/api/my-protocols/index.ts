@@ -84,6 +84,19 @@ const updateProtocolSectionSchema = Yup.object().shape({
   status: Yup.string().optional(),
 });
 
+const updateProtocolSectionMemberSchema = Yup.object().shape({
+  protocol_id: Yup.number().required(),
+  section_id: Yup.number().required(),
+  stage_updates: Yup.array()
+    .of(
+      Yup.object().shape({
+        stage_id: Yup.number().required(),
+        member_ids: Yup.array().of(Yup.number().required()),
+      })
+    )
+    .required(),
+});
+
 const myProtocolsDetailSchema = Yup.object().shape({
   protocol_id: Yup.number().required(),
 });
@@ -585,6 +598,33 @@ export const updateProtocolSection = async (data: any) => {
     } else {
       throw new Error(
         "An unexpected error occurred while updating protocol section"
+      );
+    }
+  }
+};
+
+export const updateProtocolSectionMembers = async (data: any) => {
+  try {
+    await updateProtocolSectionMemberSchema.validate(data);
+    const { protocol_id, section_id } = data;
+    const response = await apbApiClient.put(
+      `/protocol/section/update-members/${protocol_id}/${section_id}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to update protocol section members");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating protocol section members"
       );
     }
   }
