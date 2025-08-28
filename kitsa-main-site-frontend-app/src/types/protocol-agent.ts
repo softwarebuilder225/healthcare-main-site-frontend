@@ -116,6 +116,7 @@ export interface ProtocolSection {
   status: string;
   section_info: SectionInfo[];
   tags?: string[];
+  workflow_instances: WorkflowStageInstance[];
   created_at: string;
   updated_at: string;
 }
@@ -150,6 +151,21 @@ export interface WorkflowStage {
   min_approvers: number;
   max_approvers: number;
   can_skip: boolean;
+}
+
+export interface WorkflowStageInstance {
+  id: number;
+  workflow_stage_id: number;
+  stage_name: string;
+  stage_type: string;
+  stage_order: number;
+  member_ids: number[];
+  status: string;
+  is_required: boolean;
+  can_skip: boolean;
+  additional_metadata: any;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface SectionEvent {

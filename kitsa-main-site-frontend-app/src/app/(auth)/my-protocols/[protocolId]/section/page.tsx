@@ -1,12 +1,12 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
   DeleteOutlined,
   SaveOutlined,
   LoadingOutlined,
   EditOutlined,
+  SettingOutlined,
 } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
@@ -136,16 +136,7 @@ export default function ProtocolFeasibilityPage() {
       accessor: "status",
       renderCell: (row: ProtocolSection) => {
         return (
-          <StatusCell
-            availableStatus={statusOptions}
-            row={row}
-            api={updateProtocolSection}
-            buildPayload={(row: ProtocolSection, status: string) => ({
-              protocol_id: row.protocol_id,
-              section_id: row.id,
-              status: status,
-            })}
-          />
+          <StatusCell availableStatus={statusOptions} row={row} readonly />
         );
       },
       sortable: true,
@@ -209,6 +200,15 @@ export default function ProtocolFeasibilityPage() {
                 router.push(`/my-protocols/${protocolId}/section/${row.id}`);
               },
               ariaLabel: "section-edit",
+            },
+            {
+              icon: <SettingOutlined className="text-[#1890ff]" />,
+              onClick: () => {
+                router.push(
+                  `/my-protocols/${protocolId}/section/${row.id}/workflow`
+                );
+              },
+              ariaLabel: "workflow-edit",
             },
             {
               icon: <DeleteOutlined className="text-[#EF4444]" />,
