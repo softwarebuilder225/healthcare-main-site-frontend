@@ -485,22 +485,22 @@ export default function ProtocolFeasibilityPage() {
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <Breadcrumbs links={breadcrumbLinks} />
+        <Breadcrumbs
+          links={breadcrumbLinks}
+          heading={
+            !protocolDetails
+              ? undefined
+              : protocolDetails.trial_title
+              ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
+              : protocolDetails.trial_id
+          }
+        />
 
         {/* Trial Header Section */}
         <div className="grid grid-cols-12 gap-4 mb-6">
           {/* Left Section - Trial Info */}
           <div className="col-span-12 md:col-span-8 lg:col-span-8">
             <div className="space-y-2">
-              <div>
-                <h2 className="text-xl font-medium text-[#262626]">
-                  {!protocolDetails
-                    ? "Loading..."
-                    : protocolDetails.trial_title
-                    ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
-                    : protocolDetails.trial_id}
-                </h2>
-              </div>
               <div className="flex items-center gap-2 flex-wrap">
                 {protocolDetails?.trial_id && (
                   <Button
