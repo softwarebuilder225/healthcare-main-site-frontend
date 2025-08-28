@@ -9,6 +9,7 @@ import { FilterField } from "@/types";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import ChipItems from "@/components/ui/ChipItems";
 import Chip from "@/components/ui/Chip";
+import OrgMultiSelect from "@/components/ui/OrgMultiSelect";
 
 import { DeleteSiteModal } from "./DeleteSiteModal";
 import { RenameSiteModal } from "./RenameSiteModal";
@@ -68,7 +69,7 @@ const ExpandedRow = ({
 }: {
   row: any;
   allOrgs: OrganizationInfo[];
-  onUpdateOrgSiteAssociation: (siteId: number, tags: number[]) => void;
+  onUpdateOrgSiteAssociation: (siteId: number, orgs: any[]) => void;
 }) => {
   const updatedRow = {
     ...row,
@@ -91,28 +92,22 @@ const ExpandedRow = ({
             Organization Association
           </h3>
 
-          <TagCell
+          <OrgMultiSelect
             row={row}
             api={updateOrgSiteAssociation}
-            buildPayload={(row: any, tags: any) => ({
+            buildPayload={(row: any, orgIds: number[]) => ({
               site_id: row.site_id,
-              org_ids: allOrgs
-                .filter((org) => tags.includes(org.name))
-                .map((org) => org.id),
+              org_ids: orgIds,
             })}
-            tagOptions={allOrgs.map((org) => org.name)}
-            value={allOrgs
-              .filter((org) => row.organizations.includes(org.id))
-              .map((org) => org.name)}
+            allOrgs={allOrgs}
+            value={row.organizations.map((item: any) => ({
+              label: item.org_name,
+              value: item.org_id,
+            }))}
             maxVisible={10}
             className="min-w-[200px]"
-            onSave={(tags: string[]) => {
-              onUpdateOrgSiteAssociation(
-                row.site_id,
-                allOrgs
-                  .filter((org) => tags.includes(org.name))
-                  .map((org) => org.id)
-              );
+            onSave={(orgs: any[]) => {
+              onUpdateOrgSiteAssociation(row.site_id, orgs);
             }}
           />
         </div>
@@ -848,11 +843,10 @@ export default function SiteCurationMainPage() {
     }
   };
 
-  const onUpdateOrgSiteAssociation = (siteId: number, orgIds: number[]) => {
-    console.log("orgIds", orgIds);
+  const onUpdateOrgSiteAssociation = (siteId: number, orgs: any[]) => {
     setData((prevData) =>
       prevData.map((site) =>
-        site.site_id === siteId ? { ...site, organizations: orgIds } : site
+        site.site_id === siteId ? { ...site, organizations: orgs } : site
       )
     );
   };
