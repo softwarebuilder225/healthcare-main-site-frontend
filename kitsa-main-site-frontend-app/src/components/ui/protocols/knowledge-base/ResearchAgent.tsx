@@ -1,13 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import {
-  EditOutlined,
-  DeleteOutlined,
-  SendOutlined,
-  PlusOutlined,
-  MoreOutlined,
-} from "@ant-design/icons";
+import { EditOutlined, DeleteOutlined, SendOutlined } from "@ant-design/icons";
 
 // project imports
 import MainCard from "@/components/ui/MainCard";
