@@ -1,8 +1,9 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { MailOutlined, PhoneOutlined } from "@ant-design/icons";
 
-import ManagedSiteDetailModal from "@/app/(site)/s/Mapbox/MapLayerControl/ManagedSiteDetailModal";
+// import ManagedSiteDetailModal from "@/app/(site)/s/Mapbox/MapLayerControl/ManagedSiteDetailModal";
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
@@ -59,6 +60,8 @@ const ExpandedRow = ({ row }: { row: any }) => {
 };
 
 export default function ManageSitesPage() {
+  const router = useRouter();
+
   const FILTERS_STORAGE_KEY = "manage-sites-table-filters";
   const defaultFilters: FilterField[] = [
     {
@@ -135,9 +138,10 @@ export default function ManageSitesPage() {
           title="Edit Site Details"
           row={{ site: row }}
           onViewDetails={() => {
-            setSelectedSiteId(row.profile_id || row.id || null);
-            setSelectedSiteName(row.name || "");
-            setIsModalOpen(true);
+            // setSelectedSiteId(row.profile_id || row.id || null);
+            // setSelectedSiteName(row.name || "");
+            // setIsModalOpen(true);
+            router.push(`/manage-sites/${row.profile_id || row.id}`);
           }}
         />
       ),
@@ -164,33 +168,6 @@ export default function ManageSitesPage() {
       ),
       sortable: true,
     },
-    // {
-    //   label: "Action",
-    //   accessor: "action",
-    //   renderCell: (row: any) => (
-    //     <ActionCell
-    //       buttons={[
-    //         {
-    //           icon:
-    //             loadingRowId === row.id ? (
-    //               <Spin size="small" />
-    //             ) : (
-    //               <Icon
-    //                 icon={"tabler:heart-filled"}
-    //                 width="20"
-    //                 height="20"
-    //                 color={"#ed8936"}
-    //               />
-    //             ),
-    //           onClick: () => {
-    //             console.log(row);
-    //           },
-    //           ariaLabel: "remove-favorite",
-    //         },
-    //       ]}
-    //     />
-    //   ),
-    // },
   ];
 
   const [loading, setLoading] = useState(false);
@@ -205,11 +182,11 @@ export default function ManageSitesPage() {
   });
   const [search, setSearch] = useState("");
 
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [selectedSiteId, setSelectedSiteId] = useState<string | number | null>(
-    null
-  );
-  const [selectedSiteName, setSelectedSiteName] = useState<string>("");
+  // const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  // const [selectedSiteId, setSelectedSiteId] = useState<string | number | null>(
+  //   null
+  // );
+  // const [selectedSiteName, setSelectedSiteName] = useState<string>("");
 
   // Initialize data
   useEffect(() => {
@@ -362,12 +339,12 @@ export default function ManageSitesPage() {
           renderExpandedRow={(row) => <ExpandedRow row={row} />}
         />
       </MainCard>
-      <ManagedSiteDetailModal
+      {/* <ManagedSiteDetailModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         facilityId={selectedSiteId || undefined}
         facilityName={selectedSiteName}
-      />
+      /> */}
     </div>
   );
 }
