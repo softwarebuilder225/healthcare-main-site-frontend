@@ -25,6 +25,25 @@ const siteCurationDashboardSchema = Yup.object().shape({
   is_parent: Yup.boolean().optional(),
 });
 
+// Reject pending requests schema
+const rejectPendingRequestsSchema = Yup.object().shape({
+  rejections: Yup.array()
+    .of(
+      Yup.object().shape({
+        kitsa_id: Yup.string().required(),
+        operation_type: Yup.string().required(),
+      })
+    )
+    .required()
+    .min(1),
+  rejection_reason: Yup.string().optional(),
+});
+
+// Get site curation history schema
+const getSiteCurationHistorySchema = Yup.object().shape({
+  kitsaId: Yup.string().required(),
+});
+
 // Deletion schemas
 const submitDeleteSitesSchema = Yup.object().shape({
   site_ids: Yup.array().of(Yup.number()).required(),
@@ -141,6 +160,41 @@ const immediateCoordinatesSitesSchema = Yup.object().shape({
   reason: Yup.string().required(),
 });
 
+// Merge schemas
+const submitMergeSitesSchema = Yup.object().shape({
+  parent_site_id: Yup.number().required(),
+  child_site_ids: Yup.array().of(Yup.number()).required(),
+  reason: Yup.string().required(),
+});
+
+const approveMergeSitesSchema = Yup.object().shape({
+  kitsa_ids: Yup.array().of(Yup.string()).required(),
+});
+
+const immediateMergeSitesSchema = Yup.object().shape({
+  parent_site_id: Yup.number().required(),
+  child_site_ids: Yup.array().of(Yup.number()).required(),
+  reason: Yup.string().required(),
+});
+
+// Update schemas
+const updateSiteTagsNotesSchema = Yup.object().shape({
+  kitsa_id: Yup.string().required(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+});
+
+const updateSiteBadgesSchema = Yup.object().shape({
+  site_id: Yup.number().required(),
+  is_verified: Yup.boolean().optional(),
+  is_ehr_connected: Yup.boolean().optional(),
+});
+
+const updateOrgSiteAssociationSchema = Yup.object().shape({
+  site_id: Yup.number().required(),
+  org_ids: Yup.array().of(Yup.number()).required(),
+});
+
 // Main dashboard function
 export const siteCurationDashboard = async (data: any) => {
   try {
@@ -160,7 +214,7 @@ export const siteCurationDashboard = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -173,10 +227,10 @@ export const siteCurationDashboard = async (data: any) => {
 };
 
 // Get pending curation items
-export const getPendingCurationItems = async (curationType?: string) => {
+export const getPendingCurationItems = async (data: any) => {
   try {
     const response = await apiClient.get(`/curation/list_pending`, {
-      params: curationType ? { curation_type: curationType } : {},
+      params: data,
     });
 
     const responseData = response.data;
@@ -187,7 +241,7 @@ export const getPendingCurationItems = async (curationType?: string) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -202,6 +256,8 @@ export const getPendingCurationItems = async (curationType?: string) => {
 // Get curation history for a specific site
 export const getSiteCurationHistory = async (kitsaId: string) => {
   try {
+    await getSiteCurationHistorySchema.validate({ kitsaId });
+
     const response = await apiClient.get(`/curation/history/${kitsaId}`);
 
     const responseData = response.data;
@@ -212,13 +268,127 @@ export const getSiteCurationHistory = async (kitsaId: string) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
     } else {
       throw new Error(
         "An unexpected error occurred while fetching site curation history"
+      );
+    }
+  }
+};
+
+// Reject pending curation requests
+export const rejectPendingRequests = async (data: {
+  rejections: Array<{
+    kitsa_id: string;
+    operation_type: string;
+  }>;
+  rejection_reason?: string;
+}) => {
+  try {
+    await rejectPendingRequestsSchema.validate(data);
+
+    const response = await apiClient.post(`/curation/reject_pending`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to reject pending requests"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while rejecting pending requests"
+      );
+    }
+  }
+};
+
+// =========================
+// UPDATE ROUTES
+// =========================
+
+export const updateSiteTagsNotes = async (data: any) => {
+  try {
+    await updateSiteTagsNotesSchema.validate(data);
+    const response = await apiClient.post(`/curation/update/tags_notes`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to update site tags and notes"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating site tags and notes"
+      );
+    }
+  }
+};
+
+export const updateSiteBadges = async (data: any) => {
+  try {
+    await updateSiteBadgesSchema.validate(data);
+    const response = await apiClient.post(`/curation/update/badges`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(responseData?.message || "Failed to update site badges");
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating site badges"
+      );
+    }
+  }
+};
+
+export const updateOrgSiteAssociation = async (data: any) => {
+  try {
+    await updateOrgSiteAssociationSchema.validate(data);
+    const response = await apiClient.post(
+      `/curation/update/org_association`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message ||
+          "Failed to update organization-site association"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating organization-site association"
       );
     }
   }
@@ -241,7 +411,7 @@ export const submitSitesForDeletion = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -266,7 +436,7 @@ export const approveSiteDeletions = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -291,7 +461,7 @@ export const deleteSitesImmediate = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -320,7 +490,7 @@ export const submitSitesForRename = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -345,7 +515,7 @@ export const approveSiteRenames = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -370,7 +540,7 @@ export const renameSitesImmediate = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -399,7 +569,7 @@ export const submitSitesForLocationUpdate = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -424,7 +594,7 @@ export const approveSiteLocationUpdates = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -449,7 +619,7 @@ export const updateSiteLocationsImmediate = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -478,7 +648,7 @@ export const submitSitesForCoordinatesUpdate = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -506,7 +676,7 @@ export const approveSiteCoordinatesUpdates = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
@@ -534,13 +704,90 @@ export const updateSiteCoordinatesImmediate = async (data: any) => {
       );
     }
 
-    return responseData?.data;
+    return responseData;
   } catch (error) {
     if (error instanceof Error) {
       throw error;
     } else {
       throw new Error(
         "An unexpected error occurred while updating site coordinates immediately"
+      );
+    }
+  }
+};
+
+// =========================
+// MERGE ROUTES
+// =========================
+
+export const submitSitesForMerge = async (data: any) => {
+  try {
+    await submitMergeSitesSchema.validate(data);
+    const response = await apiClient.post(`/curation/submit-merge`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to submit sites for merge"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while submitting sites for merge"
+      );
+    }
+  }
+};
+
+export const approveSiteMerges = async (data: any) => {
+  try {
+    await approveMergeSitesSchema.validate(data);
+    const response = await apiClient.post(`/curation/approve-merge`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(responseData?.message || "Failed to approve site merges");
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while approving site merges"
+      );
+    }
+  }
+};
+
+export const mergeSitesImmediate = async (data: any) => {
+  try {
+    await immediateMergeSitesSchema.validate(data);
+    const response = await apiClient.post(`/curation/merge-immediate`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to merge sites immediately"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while merging sites immediately"
       );
     }
   }

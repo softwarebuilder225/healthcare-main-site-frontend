@@ -1,10 +1,13 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
+import { twMerge } from "tailwind-merge";
 import {
   EditOutlined,
   CloseCircleOutlined,
   SaveOutlined,
 } from "@ant-design/icons";
+
 import Spin from "@/components/ui/Spin";
+import Button from "@/components/ui/Button";
 import ChipItems from "@/components/ui/ChipItems";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
@@ -17,6 +20,8 @@ interface EditableTagCellProps {
   tagOptions?: string[];
   onSave?: (tags: string[]) => void;
   value: string[];
+  maxVisible?: number;
+  className?: string;
 }
 
 interface ReadOnlyTagCellProps {
@@ -27,6 +32,8 @@ interface ReadOnlyTagCellProps {
   tagOptions?: string[];
   onSave?: (tags: string[]) => void;
   value: string[];
+  maxVisible?: number;
+  className?: string;
 }
 
 type TagCellProps = EditableTagCellProps | ReadOnlyTagCellProps;
@@ -39,6 +46,8 @@ const TagCell: React.FC<TagCellProps> = ({
   onSave,
   value,
   readonly = false,
+  maxVisible = 2,
+  className = "",
 }) => {
   const initialTags = useMemo(
     () =>
@@ -67,24 +76,34 @@ const TagCell: React.FC<TagCellProps> = ({
         row,
         tags.map((t: any) => t.value)
       );
-      await api(payload);
+      const response = await api(payload);
       setEdit(false);
       onSave && onSave(tags.map((t: any) => t.value));
-      showSuccessToast("Successfully saved tags");
+      showSuccessToast(response?.message || "Successfully saved");
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to save tags");
+      showErrorToast(err?.message || "Failed to save");
     } finally {
       setSaving(false);
     }
   };
 
   const handleCancel = () => {
+    console.log("initialTags", initialTags);
     setTags(initialTags);
     setEdit(false);
   };
 
+  const baseStyles = "min-w-[120px] w-full";
+
+  const autocompleteClasses = twMerge(baseStyles, className);
+
   return (
-    <div className="flex items-center gap-2">
+    <div
+      className="flex items-center gap-2"
+      onClick={(e) => {
+        e.stopPropagation();
+      }}
+    >
       {!readonly && edit ? (
         <>
           <CreatableAutocomplete
@@ -92,47 +111,69 @@ const TagCell: React.FC<TagCellProps> = ({
             value={tags}
             onChange={(newValue: any) => setTags(newValue || [])}
             options={tagOptions.map((t: any) => ({ label: t, value: t }))}
-            className="min-w-[120px] w-full"
+            className={autocompleteClasses}
             placeholder=""
             ref={inputRef}
           />
-          <button
-            type="button"
-            onClick={handleCancel}
+          <Button
+            variant="tertiary"
+            size="small"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleCancel();
+            }}
+            title=""
+            endIcon={
+              <CloseCircleOutlined
+                style={{ fontSize: "16px", color: "#1890ff" }}
+              />
+            }
+            noGap
+            className="border-none px-[0px]"
+          />
+          <Button
+            variant="primary"
+            size="small"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleSave();
+            }}
+            title=""
+            endIcon={
+              saving ? (
+                <Spin size="small" />
+              ) : (
+                <SaveOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
+              )
+            }
             disabled={saving}
-            className="p-1 rounded-full hover:bg-gray-100 transition focus:outline-none border-none"
-          >
-            <CloseCircleOutlined style={{ color: "#212121" }} />
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving}
-            className="p-1 rounded-full hover:bg-gray-100 transition focus:outline-none border-none"
-          >
-            {saving ? (
-              <Spin size="small" />
-            ) : (
-              <SaveOutlined style={{ color: "#212121" }} />
-            )}
-          </button>
+            noGap
+            className="border-none px-[0px]"
+          />
         </>
       ) : (
         <>
           <ChipItems
             items={tags.map((t: any) => t.value)}
-            maxVisible={2}
+            maxVisible={maxVisible}
             chipColor="tag"
             size="small"
           />
           {!readonly && (
-            <button
-              onClick={() => setEdit(true)}
-              className="p-1 rounded-full hover:bg-gray-100 transition focus:outline-none"
-              type="button"
-            >
-              <EditOutlined style={{ color: "#1890ff" }} />
-            </button>
+            <Button
+              variant="primary"
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation();
+                setEdit(true);
+              }}
+              title=""
+              endIcon={
+                <EditOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
+              }
+              noGap
+              className="border-none px-[0px]"
+            />
           )}
         </>
       )}

@@ -72,7 +72,7 @@ export const mobileAuthMenu: HeaderItem[] = [
       },
       {
         label: "Manage Layers",
-        href: "/kitsa-admin/manage-layers/layer-centric",
+        href: "/kitsa-admin/manage-layers/group-centric",
       },
       {
         label: "Manage Protocols",
@@ -154,7 +154,7 @@ export const desktopMenu: HeaderItem[] = [
       },
       {
         label: "Manage Layers",
-        href: "/kitsa-admin/manage-layers/layer-centric",
+        href: "/kitsa-admin/manage-layers/group-centric",
       },
       {
         label: "Manage Protocols",

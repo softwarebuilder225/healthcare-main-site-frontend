@@ -27,7 +27,7 @@ const AIwithHuman = () => {
   // ];
 
   return (
-    <section className="py-16 bg-gray-50 bg-[#EEF7FF]">
+    <section className="py-16 bg-[#EEF7FF]">
       <div className="container mx-auto px-6">
         {/* Header */}
         <div className="text-center mb-16">
@@ -39,14 +39,14 @@ const AIwithHuman = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-1 items-start items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-1 items-center">
           {/* Left side content */}
           <div className="space-y-6">
             <p className="text-gray-700 leading-relaxed">
-              Kitsa’s Pre-Screener analyzes structured EHR data, diagnostic reports, eFaxes, scanned documents, and any other unstructured formats to deliver clear, actionable insights that accelerate trial screening. Pre-Screener also makes it easy to streamline and manage patient referrals from multiple provider sources, reducing manual effort and ensuring no eligible patient slips through the cracks.
+              Kitsa's Pre-Screener analyzes structured EHR data, diagnostic reports, eFaxes, scanned documents, and any other unstructured formats to deliver clear, actionable insights that accelerate trial screening. Pre-Screener also makes it easy to streamline and manage patient referrals from multiple provider sources, reducing manual effort and ensuring no eligible patient slips through the cracks.
             </p>
             <p className="text-gray-700 leading-relaxed">
-              Beyond automation, a second layer of support is available through our experienced CRC team, who help fine-tune referrals and validate matches. It’s the cutting-edge automation with a human in the loop that empowers your team to screen smarter and move faster.
+              Beyond automation, a second layer of support is available through our experienced CRC team, who help fine-tune referrals and validate matches. It's the cutting-edge automation with a human in the loop that empowers your team to screen smarter and move faster.
             </p>
           </div>
 

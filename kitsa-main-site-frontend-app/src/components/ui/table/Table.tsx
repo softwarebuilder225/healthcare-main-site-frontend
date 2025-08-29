@@ -73,6 +73,7 @@ type TableProps<T> = {
   isMultipleSelectable?: boolean;
   selectedRows?: Record<number, boolean>;
   onRowSelectionChange?: (selectedRows: Record<number, boolean>) => void;
+  onFilteredDataChange?: (filteredData: T[]) => void; // New prop to expose filtered data
   searchPlaceholder?: string;
   onSearch?: (query: string) => void;
   searchValue?: string;
@@ -476,6 +477,7 @@ export default function Table<T extends object>({
   isMultipleSelectable = true,
   selectedRows: externalSelectedRows,
   onRowSelectionChange,
+  onFilteredDataChange,
   searchPlaceholder,
   onSearch,
   searchValue,
@@ -756,6 +758,12 @@ export default function Table<T extends object>({
       selectAllCheckboxRef.current.indeterminate = isIndeterminate;
     }
   }, [isIndeterminate]);
+
+  // Expose filtered data to parent component
+  useEffect(() => {
+    onFilteredDataChange?.(searchedAndSortedData);
+  }, [searchedAndSortedData, onFilteredDataChange]);
+
   // Calculate current page data range for display
   const getCurrentPageRange = () => {
     if (!pagination) return { start: 0, end: 0 };
