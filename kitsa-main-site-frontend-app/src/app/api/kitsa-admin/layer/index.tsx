@@ -153,7 +153,7 @@ export interface AccessUpdateResponse {
   message: string;
 }
 
-const ListOrgCentricSchema = Yup.object().shape({
+const ListGroupOrgCentricSchema = Yup.object().shape({
   page: Yup.number().min(0, "Page must be 0 or greater").optional().default(0),
   limit: Yup.number()
     .min(1, "Limit must be at least 1")
@@ -204,7 +204,7 @@ export const getOrgCentricLayers = async (
 ): Promise<GetOrgCentricLayerGroupsResponse> => {
   try {
     // Validate the request data
-    const validatedData = await ListOrgCentricSchema.validate(data);
+    const validatedData = await ListGroupOrgCentricSchema.validate(data);
 
     // Build query parameters, filtering out undefined values
     const params: Record<string, any> = {};
@@ -222,6 +222,9 @@ export const getOrgCentricLayers = async (
 
     const response = await apiClient.get("/manage/layers/list_org_centric", {
       params,
+      paramsSerializer: {
+        indexes: null, // This will serialize arrays as org_id_list=3&org_id_list=21 instead of org_id_list[]=3&org_id_list[]=21
+      },
     });
     const responseData = response.data;
 
@@ -285,14 +288,35 @@ export const updateOrgLayerAccess = async (
   }
 };
 
-// Keep existing functions for layer-centric view
+/**
+ * Get all layer-centric groups with their associated organizations (layer-centric view)
+ * Requires Kitsa admin or superadmin permissions
+ */
 export const getLayerCentricLayers = async (
   data: ListGroupCentricRequest = {}
 ): Promise<GetGroupCentricGroupsResponse> => {
-  // Implementation remains the same as in original document
+  const validatedData = await ListGroupOrgCentricSchema.validate(data);
+
+
+  const params: Record<string, any> = {};
+
+  if (validatedData.page !== undefined) params.page = validatedData.page;
+  if (validatedData.limit !== undefined) params.limit = validatedData.limit;
+  if (validatedData.sort_by !== undefined)
+    params.sort_by = validatedData.sort_by;
+  if (validatedData.sort_dir !== undefined)
+    params.sort_dir = validatedData.sort_dir;
+  if (validatedData.org_id_list !== undefined && validatedData.org_id_list.length > 0)
+    params.org_id_list = validatedData.org_id_list;
+  if (validatedData.group_id !== undefined)
+    params.group_id = validatedData.group_id;
+
   try {
     const response = await apiClient.get("/manage/layers/list_group_centric", {
-      params: data,
+      params,
+      paramsSerializer: {
+        indexes: null, // This will serialize arrays as org_id_list=3&org_id_list=21 instead of org_id_list[]=3&org_id_list[]=21
+      },
     });
     return response.data?.data;
   } catch (error) {

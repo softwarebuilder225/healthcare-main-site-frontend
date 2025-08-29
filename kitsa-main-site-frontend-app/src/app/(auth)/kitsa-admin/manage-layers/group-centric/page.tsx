@@ -187,7 +187,7 @@ export default function LayerGroupCentricManagementPage() {
     } catch (err: any) {
       console.log(err?.message || "Failed to fetch layer group centric data");
     }
-  }, [filters, pagination.page, pagination.pageSize]);
+  }, [pagination.page, pagination.pageSize]);
 
   const fetchAllOrgs = useCallback(async () => {
     if (!activeOrganization?.org_uq_id) {
@@ -209,7 +209,7 @@ export default function LayerGroupCentricManagementPage() {
             case "org_ids":
               return {
                 ...f,
-                options: convertOrgFilterOptions(orgsData),
+                options: convertOrgFilterOptions(orgsData, "id"),
               };
             default:
               return f;
@@ -297,7 +297,7 @@ export default function LayerGroupCentricManagementPage() {
       defaultFilters.map((f) => ({
         ...f,
         options:
-          f.key === "org_ids" ? convertOrgFilterOptions(allOrgs) : f.options,
+          f.key === "org_ids" ? convertOrgFilterOptions(allOrgs, "id") : f.options,
       }))
     );
     if (typeof window !== "undefined") {
