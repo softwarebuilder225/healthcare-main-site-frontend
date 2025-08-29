@@ -15,7 +15,6 @@ import { getSiteDetails } from "@/app/api/site/detail";
 import { ManagedSitedDetailModalProps } from "@/types/sites/details";
 import { HeaderItem } from "@/types/header-menu";
 import { Icon } from "@iconify/react";
-import { updateSavedSite } from "@/app/api/user/saved-sites";
 import Card from "@/components/ui/site-finder/Card";
 import StatisticsCard from "@/components/ui/site-finder/StatisticsCard";
 import StatusBadge from "@/components/ui/site-finder/Badge";
@@ -34,9 +33,6 @@ import Button from "@/components/ui/Button";
 // Map imports
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-
-// Message types
-type MessageType = "success" | "error" | "info" | "warning" | "";
 
 // Constants
 const HEADER_TABS: HeaderItem[] = [
@@ -82,39 +78,6 @@ const createModalStateManager = () => {
   return { state, updateState, resetState };
 };
 
-const createFavoriteManager = () => {
-  const getFavoriteStatus = (siteId: number): boolean => {
-    try {
-      const cached = localStorage.getItem("client-favorites-cache");
-      if (cached) {
-        const favorites = JSON.parse(cached);
-        return !!favorites[siteId];
-      }
-    } catch (e) {
-      console.warn("Error checking favorite status:", e);
-    }
-    return false;
-  };
-
-  const updateFavoriteCache = (siteId: number, isFavorite: boolean) => {
-    try {
-      const cached = localStorage.getItem("client-favorites-cache") || "{}";
-      const favorites = JSON.parse(cached);
-      favorites[String(siteId)] = isFavorite;
-      localStorage.setItem("client-favorites-cache", JSON.stringify(favorites));
-
-      const event = new CustomEvent("favorite-status-changed", {
-        detail: { siteId, isFavorite },
-      });
-      window.dispatchEvent(event);
-    } catch (e) {
-      console.warn("Error updating favorites cache:", e);
-    }
-  };
-
-  return { getFavoriteStatus, updateFavoriteCache };
-};
-
 const createDateFormatter = () => {
   const formatDate = (dateString: string) => {
     if (!dateString) return "";
@@ -128,27 +91,6 @@ const createDateFormatter = () => {
   };
 
   return { formatDate };
-};
-
-const createUrlManager = () => {
-  const createShareUrl = (facilityId: string | number) => {
-    return `${window.location.origin}/s/${facilityId}`;
-  };
-
-  const handleShare = async (facilityId: string | number) => {
-    if (!facilityId) return;
-
-    const shareUrl = createShareUrl(facilityId);
-
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      showSuccessToast("Link copied to clipboard");
-    } catch {
-      showErrorToast("Failed to copy link");
-    }
-  };
-
-  return { handleShare };
 };
 
 // UI Components
@@ -518,9 +460,7 @@ const ManagedSiteDetailModal: React.FC<ManagedSitedDetailModalProps> = ({
   const { state, updateState, resetState } = createModalStateManager();
   const [searchValue, setSearchValue] = useState("");
 
-  const favoriteManager = useMemo(() => createFavoriteManager(), []);
   const { formatDate } = useMemo(() => createDateFormatter(), []);
-  const { handleShare } = useMemo(() => createUrlManager(), []);
 
   const contentContainerRef = useRef<HTMLDivElement>(null);
 
@@ -605,43 +545,6 @@ const ManagedSiteDetailModal: React.FC<ManagedSitedDetailModalProps> = ({
     [facilityId, fetchSiteDetails, updateState]
   );
 
-  const toggleFavorite = useCallback(async () => {
-    if (!state.siteId) return;
-
-    try {
-      const user = localStorage.getItem("user-data");
-      const token = localStorage.getItem("auth-token");
-
-      if (!token) {
-        showErrorToast("Please log in to save favourites");
-        return;
-      }
-
-      const response = await updateSavedSite({
-        user_id: user ? parseInt(JSON.parse(user).id) || 0 : 0,
-        site_id: state.siteId,
-      });
-
-      if (response.status !== "success") {
-        throw new Error(
-          response?.message || "Failed to update favorite status"
-        );
-      }
-
-      const newFavoriteState = !state.isFavorite;
-      updateState({ isFavorite: newFavoriteState });
-      favoriteManager.updateFavoriteCache(state.siteId, newFavoriteState);
-
-      showSuccessToast(
-        state.isFavorite
-          ? "Site removed from saved sites"
-          : "Site saved successfully"
-      );
-    } catch (error) {
-      showErrorToast(error instanceof Error ? error.message : String(error));
-    }
-  }, [state.siteId, state.isFavorite, updateState, favoriteManager]);
-
   const onHeaderItemClick = useCallback((id?: string) => {
     setActiveHeaderItem(id);
 
@@ -667,15 +570,6 @@ const ManagedSiteDetailModal: React.FC<ManagedSitedDetailModalProps> = ({
       fetchSiteDetails(facilityId, 0, DEFAULT_PAGE_SIZE);
     }
   }, [isOpen, facilityId, fetchSiteDetails, resetState]);
-
-  useEffect(() => {
-    if (state.siteId) {
-      const isFavorite = favoriteManager.getFavoriteStatus(state.siteId);
-      if (isFavorite !== state.isFavorite) {
-        updateState({ isFavorite });
-      }
-    }
-  }, [state.siteId, state.isFavorite, favoriteManager, updateState]);
 
   useEffect(() => {
     const handleEscKey = (event: KeyboardEvent) => {
@@ -733,67 +627,6 @@ const ManagedSiteDetailModal: React.FC<ManagedSitedDetailModalProps> = ({
           <>
             {/* Modal Header */}
             <div className="sticky top-0 z-50 flex flex-col items-center justify-between p-3 pb-0 gap-2 bg-white border-b border-gray-200 shadow-sm">
-              <div className=" flex-row flex w-full items-center justify-between bg-white">
-                <div className="flex-none min-w-12 md:min-w-16">
-                  <button
-                    className="flex gap-1 md:gap-2 px-3 py-2 text-sm border-none cursor-pointer"
-                    onClick={onClose}
-                  >
-                    <Icon
-                      icon="tabler:arrow-left"
-                      width="24"
-                      height="24"
-                      className="text-[#3E3E3E]"
-                      style={{ strokeWidth: 1.5 }}
-                    />
-                    <span className="text-[#3E3E3E] text-base hidden md:inline">
-                      Go back
-                    </span>
-                  </button>
-                </div>
-
-                <div className="flex-none min-w-32">
-                  <div className="flex justify-end">
-                    <button
-                      onClick={toggleFavorite}
-                      className="flex items-center gap-1 px-2.5 py-1.5 text-sm bg-transparent border-none cursor-pointer transition-all duration-200"
-                    >
-                      <Icon
-                        icon={
-                          state.isFavorite
-                            ? "tabler:heart-filled"
-                            : "tabler:heart"
-                        }
-                        width="24"
-                        height="24"
-                        color={state.isFavorite ? "#0E82FF" : "#A0A0A0"}
-                      />
-                    </button>
-                    <button
-                      onClick={() => {
-                        facilityId && handleShare(facilityId);
-                      }}
-                      className="flex items-center gap-1 px-2.5 py-1.5 text-sm bg-transparent border-none cursor-pointer transition-all duration-200 text-[#A0A0A0]"
-                    >
-                      <Icon
-                        icon="tabler:share"
-                        width="24"
-                        height="24"
-                        className="text-[#A0A0A0]"
-                      />
-                    </button>
-                    <button className="flex items-center gap-1 px-2.5 py-1.5 text-sm bg-transparent border-none cursor-pointer transition-all duration-200">
-                      <Icon
-                        icon="tabler:dots"
-                        width="24"
-                        height="24"
-                        className="text-[#A0A0A0]"
-                      />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
               <div className="flex-1 flex justify-center">
                 <div className="flex justify-center">
                   {HEADER_TABS.map((item, index) => (

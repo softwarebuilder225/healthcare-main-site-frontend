@@ -1,16 +1,13 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { Icon } from "@iconify/react";
 import { MailOutlined, PhoneOutlined } from "@ant-design/icons";
 
 import ManagedSiteDetailModal from "@/app/(site)/s/Mapbox/MapLayerControl/ManagedSiteDetailModal";
-import { useAuth } from "@/components/contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
-import ActionCell from "@/components/ui/table/cell/ActionCell";
 import ChipItems from "@/components/ui/ChipItems";
-import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { FilterManagedSites } from "@/app/api/manage-sites";
@@ -61,10 +58,8 @@ const ExpandedRow = ({ row }: { row: any }) => {
   );
 };
 
-export default function SavedSitesPage() {
-  const { user, token } = useAuth();
-
-  const FILTERS_STORAGE_KEY = "saved-sites-table-filters";
+export default function ManageSitesPage() {
+  const FILTERS_STORAGE_KEY = "manage-sites-table-filters";
   const defaultFilters: FilterField[] = [
     {
       key: "condition",
@@ -130,8 +125,6 @@ export default function SavedSitesPage() {
   });
 
   const [data, setData] = useState<any[]>([]);
-  const [totalCount, setTotalCount] = useState<number>(0);
-  const [loadingRowId, setLoadingRowId] = useState<number | null>(null);
 
   const columns = [
     {
@@ -139,6 +132,7 @@ export default function SavedSitesPage() {
       accessor: "location",
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
         <SiteDetailCell
+          title="Edit Site Details"
           row={{ site: row }}
           onViewDetails={() => {
             setSelectedSiteId(row.profile_id || row.id || null);
@@ -293,9 +287,8 @@ export default function SavedSitesPage() {
         ...p,
         total: responseData.data.pagination?.total_items || 0,
       }));
-      setTotalCount(responseData.data.pagination?.total_items || 0);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to fetch saved sites.");
+      showErrorToast(err?.message || "Failed to fetch manage sites.");
     }
   };
 
@@ -340,14 +333,20 @@ export default function SavedSitesPage() {
     );
   };
 
+  const breadcrumbLinks = [
+    { title: "Manage Sites", to: "/manage-sites" },
+    { title: "Dashboard" },
+  ];
+
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <MainCard
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
+        <Breadcrumbs links={breadcrumbLinks} />
         <Table
-          id={"saved-sites-table"}
+          id={"manage-sites-table"}
           columns={columns}
           data={data}
           loading={loading}
