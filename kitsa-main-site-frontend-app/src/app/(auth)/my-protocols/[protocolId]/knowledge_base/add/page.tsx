@@ -8,20 +8,62 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import MainCard from "@/components/ui/MainCard";
 import { TabPanel, a11yProps } from "@/components/ui/TabPanel";
 
+// import { fetchKnowledgeBaseMockConversations } from "@/app/api/my-protocols/kb";
+import {
+  enterProtocolSectionChat,
+  filterProtocolSectionChatHistory,
+  getProtocolConverstion,
+} from "@/app/api/my-protocols";
+
 import ResearchAgent from "@/components/ui/protocols/knowledge-base/ResearchAgent";
 import DataSources from "@/components/ui/protocols/knowledge-base/DataSources";
 import Ctgov from "@/components/ui/protocols/knowledge-base/Ctgov";
 import Spin from "@/components/ui/Spin";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { Conversation, ConversationHistoryItem } from "@/types/protocol-agent";
 
 // ===========================|| TRIALS - DETAIL ||=========================== //
 
-const KnowledgeBaseAdd = () => {
-  const params = useParams();
+const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
   const { protocolId } = params;
+  const sectionId = 17;
 
-  const router = useRouter();
-  const [loaded, setLoaded] = useState(true);
+  const [loadingAgent, setLoadingAgent] = useState(false);
+  const [loadingDataSources, setLoadingDataSources] = useState(false);
+  const [loadingClinicalGov, setLoadingClinicalGov] = useState(false);
+
+  const [history, setHistory] = useState<ConversationHistoryItem[]>([]);
+  const [curentConversation, setCurrentConversation] =
+    useState<Conversation | null>(null);
+
   const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    (async () => {
+      setLoadingAgent(true);
+
+      try {
+        const [{ conversation }, historyData] = await Promise.all([
+          enterProtocolSectionChat({
+            protocol_id: protocolId,
+            section_id: sectionId,
+          }),
+          filterProtocolSectionChatHistory({
+            protocol_id: protocolId,
+            section_id: sectionId,
+          }),
+        ]);
+
+        setCurrentConversation(conversation);
+        setHistory(historyData);
+      } catch (error: any) {
+        console.error("Initialization error:", error);
+        showErrorToast(error?.message || "Failed to load protocol data.");
+      } finally {
+        setLoadingAgent(false);
+      }
+    })();
+  }, [protocolId]);
 
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
@@ -35,20 +77,12 @@ const KnowledgeBaseAdd = () => {
     },
     {
       title: "Knowledge Base",
-      to: `/my-protocols/${protocolId}/section/knowledge-base`,
+      to: `/my-protocols/${protocolId}/knowledge_base`,
     },
     {
       title: "Add",
     },
   ];
-
-  if (!loaded) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <Spin size="large" />
-      </div>
-    );
-  }
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">

@@ -880,7 +880,7 @@ export const enterProtocolSectionChat = async (data: any) => {
   }
 };
 
-export const getProtocolSectionConverstion = async (
+export const getProtocolConverstion = async (
   protocolId: number,
   conversationID: number
 ) => {

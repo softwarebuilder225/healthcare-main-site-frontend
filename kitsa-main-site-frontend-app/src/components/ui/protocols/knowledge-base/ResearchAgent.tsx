@@ -1,87 +1,126 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { EditOutlined, DeleteOutlined, SendOutlined } from "@ant-design/icons";
+import {
+  SendOutlined,
+  CheckOutlined,
+  PlusOutlined,
+  MenuOutlined,
+  FullscreenOutlined,
+  TableOutlined,
+} from "@ant-design/icons";
 
 // project imports
+import { ConversationHistoryItem } from "@/types/protocol-agent";
 import MainCard from "@/components/ui/MainCard";
+import ConversationSidebar from "../chat/ChatLeftSidebar";
 
-const mockData = [
+interface ResearchResult {
+  id: number;
+  document_name: string;
+  url: string;
+  in_kb: boolean;
+  is_active: boolean;
+}
+
+const mockData: ResearchResult[] = [
   {
     id: 1,
     document_name:
-      "Role of glucagon-like peptide-1 receptor agonists in Alzheimer’s disease and Parkinson’s disease",
-    source: "Journal of Biomedical Science",
-    source_type: "Research Paper",
+      "Role of glucagon-like peptide-1 receptor agonists in Alzheimer's disease and Parkinson's disease",
+    in_kb: false,
+    is_active: true,
     url: "https://jbiomedsci.biomedcentral.com/articles/10.1186/s12929-024-01090-x",
   },
   {
     id: 2,
     document_name:
-      "Evaluating the effects of the novel GLP-1 analogue liraglutide in Alzheimer’s disease: study protocol for a randomised controlled trial (ELAD study)",
-    source: "University of Bristol",
-    source_type: "Clinical Trial Protocol",
+      "Evaluating the effects of the novel GLP-1 analogue liraglutide in Alzheimer's disease: study protocol for a randomised controlled trial (ELAD study)",
+    in_kb: true,
+    is_active: true,
     url: "https://research-information.bris.ac.uk/ws/portalfiles/portal/205792620/document_14_.pdf",
   },
   {
     id: 3,
     document_name:
-      "GLP-1 and Underlying Beneficial Actions in Alzheimer’s Disease, Hypertension, and NASH",
-    source: "PubMed",
-    source_type: "Research Paper",
+      "GLP-1 and Underlying Beneficial Actions in Alzheimer's Disease, Hypertension, and NASH",
+    in_kb: false,
+    is_active: true,
     url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8450670/",
   },
   {
     id: 4,
     document_name:
       "Identifying Potential Effects of Liraglutide on Degenerative Changes",
-    source: "ClinicalTrials.gov",
-    source_type: "ClinicalTrials.gov",
+    in_kb: false,
+    is_active: true,
     url: "https://clinicaltrials.gov/study/NCT01469351",
   },
   {
     id: 5,
     document_name: `GLP-1's role in neuroprotection: a systematic review`,
-    source: "PubMed",
-    source_type: "Research Paper",
+    in_kb: false,
+    is_active: true,
     url: "https://pubmed.ncbi.nlm.nih.gov/30938196/",
   },
   {
     id: 6,
     document_name: "GLP-1 DRUG LIRAGLUTIDE MAY PROTECT AGAINST DEMENTIA",
-    source: `Alzheimer's Association`,
-    source_type: "Press Release",
+    in_kb: false,
+    is_active: true,
     url: "https://aaic.alz.org/downloads2024/AAIC-2024-GLP-1-Ph2-trial.pdf",
   },
   {
     id: 7,
     document_name: "GLP-1 Receptor Agonists",
-    source: "Alzheimer Drug Discovery Foundation",
-    source_type: "Research Paper",
+    in_kb: false,
+    is_active: true,
     url: "https://www.alzdiscovery.org/uploads/cognitive_vitality_media/GLP-1-Receptor-Agonists-Cognitive-Vitality-For-Researchers.pdf",
   },
   {
     id: 8,
     document_name:
       "Glucagon-like peptide-1 receptor agonists for major neurocognitive disorders",
-    source: "BMJ Journals",
-    source_type: "Research Paper",
+    in_kb: false,
+    is_active: true,
     url: "https://jnnp.bmj.com/content/early/2025/04/10/jnnp-2024-335593",
   },
   {
     id: 9,
     document_name: "GLP-1 programs the neurovascular landscape",
-    source: "Cell.com",
-    source_type: "Research Paper",
+    in_kb: false,
+    is_active: true,
     url: "https://www.cell.com/cell-metabolism/abstract/S1550-4131(24)00367-X",
   },
   {
     id: 10,
     document_name:
-      "All GLP-1 Agonists Should, Theoretically, Cure Alzheimer’s Dementia but Dulaglutide Might Be More Effective Than the Others ",
-    source: "MDPI",
-    source_type: "Research Paper",
+      "All GLP-1 Agonists Should, Theoretically, Cure Alzheimer's Dementia but Dulaglutide Might Be More Effective Than the Others ",
+    in_kb: false,
+    is_active: true,
     url: "https://www.mdpi.com/2077-0383/13/13/3729",
+  },
+];
+
+// Mock conversation history data
+const mockConversations: ConversationHistoryItem[] = [
+  {
+    conversation_id: 1,
+    title: "GLP-1 Agonists Research",
+    message_count: 6,
+    last_updated: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
+  },
+  {
+    conversation_id: 2,
+    title: "Liraglutide Safety Profile",
+    message_count: 4,
+    last_updated: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    conversation_id: 3,
+    title: "505(b)(2) Precedents",
+    message_count: 8,
+    last_updated: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
   },
 ];
 
@@ -92,6 +131,12 @@ const createTimestamp = (minutesAgo: number) => {
 
 const ResearchAgentTab = () => {
   const [query, setQuery] = useState("");
+  const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [currentConversationId, setCurrentConversationId] = useState<number>(1);
+  const [conversations] =
+    useState<ConversationHistoryItem[]>(mockConversations);
+
   const [chatHistory, setChatHistory] = useState([
     {
       query: "",
@@ -278,6 +323,37 @@ const ResearchAgentTab = () => {
     const ampm = hours >= 12 ? "PM" : "AM";
     const hour12 = hours % 12 || 12;
     return `${hour12}:${minutes} ${ampm}`;
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffTime = Math.abs(now.getTime() - date.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays === 1) {
+      return "Today";
+    } else if (diffDays === 2) {
+      return "Yesterday";
+    } else if (diffDays <= 7) {
+      return `${diffDays - 1} days ago`;
+    } else {
+      return date.toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      });
+    }
+  };
+
+  const handleSelectConversation = (conversation: ConversationHistoryItem) => {
+    setCurrentConversationId(conversation.conversation_id);
+    setMobileMenuOpen(false);
+    // In a real implementation, you would load the conversation messages here
+  };
+
+  const handleNewChat = () => {
+    // In a real implementation, you would create a new conversation here
+    console.log("Creating new chat");
   };
 
   const formatText = (text: string) => {
@@ -543,14 +619,93 @@ const ResearchAgentTab = () => {
   };
 
   return (
-    <div className="min-w-[800px]">
-      <div className="grid grid-cols-12 gap-4">
-        {/* Chat Container - Left Column */}
-        <div className="col-span-5">
-          <MainCard className="shadow-none border border-gray-200 rounded-2xl overflow-hidden p-4">
+    <div className="flex relative border-t">
+      {/* Mobile Overlay */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* Left Sidebar - Chat History */}
+      {!leftSidebarCollapsed && (
+        <ConversationSidebar
+          conversations={mockConversations}
+          leftSidebarCollapsed={leftSidebarCollapsed}
+          mobileMenuOpen={mobileMenuOpen}
+          onSelectConversation={(item: ConversationHistoryItem) => {}}
+          setLeftSidebarCollapsed={setLeftSidebarCollapsed}
+          setMobileMenuOpen={setMobileMenuOpen}
+          currentConversationId={currentConversationId}
+          setShowStartModal={(value: boolean) => {}}
+        />
+      )}
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex">
+        {/* Mobile Header */}
+        <div className="lg:hidden fixed top-0 left-0 right-0 z-30 flex items-center justify-between p-3 bg-white border-b">
+          <button
+            onClick={() => setMobileMenuOpen(true)}
+            className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+          >
+            <MenuOutlined className="text-xl" />
+          </button>
+          <div className="w-10" />
+        </div>
+
+        {/* Chat Container - Left Side */}
+        <div
+          className={`flex-1 ${
+            !leftSidebarCollapsed && "border-l"
+          } border-r border-gray-200`}
+        >
+          <div
+            className={`${
+              leftSidebarCollapsed ? "p-2" : "p-3 pt-4"
+            } border-b bg-white`}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4 text-sm text-gray-500">
+                <button
+                  onClick={() => setLeftSidebarCollapsed(!leftSidebarCollapsed)}
+                  className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                  title={
+                    leftSidebarCollapsed
+                      ? "Show Conversations"
+                      : "Hide Conversations"
+                  }
+                >
+                  {leftSidebarCollapsed ? (
+                    <svg
+                      width="32"
+                      height="32"
+                      viewBox="0 0 32 32"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <rect width="32" height="32" rx="6.4" fill="#F0F7FF" />
+                      <path
+                        d="M15.9993 11.0003V7.66699H12.666M18.4993 15.167V16.8337M7.66602 16.0003H9.33268M22.666 16.0003H24.3327M13.4993 15.167V16.8337M22.666 19.3337C22.666 19.7757 22.4904 20.1996 22.1779 20.5122C21.8653 20.8247 21.4414 21.0003 20.9993 21.0003H13.356C12.914 21.0004 12.4902 21.1761 12.1777 21.4887L10.3427 23.3237C10.2599 23.4064 10.1545 23.4627 10.0398 23.4856C9.92499 23.5084 9.80604 23.4967 9.69794 23.4519C9.58983 23.4071 9.49743 23.3313 9.43242 23.234C9.36741 23.1367 9.3327 23.0223 9.33268 22.9053V12.667C9.33268 12.225 9.50828 11.801 9.82084 11.4885C10.1334 11.1759 10.5573 11.0003 10.9993 11.0003H20.9993C21.4414 11.0003 21.8653 11.1759 22.1779 11.4885C22.4904 11.801 22.666 12.225 22.666 12.667V19.3337Z"
+                        stroke="#0057C2"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  ) : (
+                    <FullscreenOutlined />
+                  )}
+                </button>
+                <span>Conversation with Agent</span>
+              </div>
+            </div>
+          </div>
+          <MainCard className="shadow-none border-0 rounded-none overflow-hidden p-4">
             <div className="overflow-hidden">
               {/* Chat Container */}
-              <div className="flex flex-col h-[calc(100vh-220px)] min-h-[600px] overflow-hidden bg-white">
+              <div className="flex flex-col h-[calc(100vh-380px)] min-h-[400px] overflow-hidden bg-white">
                 {/* Messages Container */}
                 <div className="flex-grow overflow-auto p-4">
                   {chatHistory.map((chat, index) => (
@@ -650,14 +805,19 @@ const ResearchAgentTab = () => {
           </MainCard>
         </div>
 
-        {/* Research Results Table - Right Column */}
-        <div className="col-span-7">
+        {/* Research Results Table - Right Side */}
+        <div className="flex-1">
+          <div className="flex items-center justify-between border-b border-gray-200 px-6 py-3 pt-4">
+            <div className="flex items-center gap-4 text-sm text-gray-500">
+              <button className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg">
+                <TableOutlined />
+              </button>
+              <span>Relevant Research Results</span>
+            </div>
+          </div>
           <MainCard border={true} className="p-6">
-            <div className="overflow-hidden">
-              <h5 className="text-md font-semibold text-gray-900 mb-4">
-                Relevant Research Results
-              </h5>
-              <div className="max-h-[500px] overflow-auto">
+            <div className="overflow-hidden h-full">
+              <div className="h-[calc(100vh-420px)] min-h-[400px] overflow-auto">
                 <table className="min-w-full border border-gray-200 rounded-lg">
                   <thead className="bg-gray-50 sticky top-0 z-10">
                     <tr>
@@ -665,10 +825,10 @@ const ResearchAgentTab = () => {
                         Document Name
                       </th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
-                        Source
+                        In KB?
                       </th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
-                        Source Type
+                        Active
                       </th>
                       <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
                         URL
@@ -685,10 +845,10 @@ const ResearchAgentTab = () => {
                           {row.document_name}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
-                          {row.source}
+                          {row.in_kb && <CheckOutlined />}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
-                          {row.source_type}
+                          {row.is_active && <CheckOutlined />}
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
                           <a
@@ -701,14 +861,16 @@ const ResearchAgentTab = () => {
                           </a>
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
-                          <div className="flex gap-1">
-                            <button className="p-1 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded">
-                              <EditOutlined className="w-4 h-4" />
-                            </button>
-                            <button className="p-1 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded">
-                              <DeleteOutlined className="w-4 h-4" />
-                            </button>
-                          </div>
+                          {!row.in_kb && (
+                            <div className="flex gap-1">
+                              <button className="p-1 text-blue-500 hover:text-blue-700 hover:bg-blue-100 rounded-full">
+                                <PlusOutlined
+                                  className="w-4 h-4"
+                                  title="add to knowledge base"
+                                />
+                              </button>
+                            </div>
+                          )}
                         </td>
                       </tr>
                     ))}
