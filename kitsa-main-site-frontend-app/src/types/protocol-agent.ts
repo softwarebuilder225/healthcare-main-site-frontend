@@ -195,12 +195,12 @@ export interface SectionEvent {
 
 export interface KnowledgeBase {
   id: number;
+  protocol_id: number;
   document_name: string;
-  source: string;
-  notes?: string;
-  tags?: string[];
-  created_at: string;
-  updated_at: string;
+  source_type: string;
+  tags?: string[] | null;
+  notes?: string | null;
+  is_active: boolean;
 }
 
 export interface Message {

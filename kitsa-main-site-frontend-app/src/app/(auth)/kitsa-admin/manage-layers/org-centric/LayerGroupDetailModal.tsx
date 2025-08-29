@@ -55,7 +55,7 @@ const LayerGroupDetailModal: React.FC<LayerGroupDetailModalProps> = ({
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {/* Organization Info */}
           <div className="bg-blue-50 p-4 rounded-lg">
-            <h4 className="font-medium text-blue-900 mb-2">Organization</h4>
+            <h4 className="font-medium text-blue-900 mb-2">Organization Name:</h4>
             <p className="text-blue-800">{organizationName}</p>
           </div>
 

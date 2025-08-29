@@ -70,12 +70,9 @@ export default function LayerGroupCentricManagementPage() {
       accessor: "layer_group_name",
       sortable: true,
       renderCell: (row: GroupWithOrgsResponse) => (
-        <div className="flex flex-col">
+        <div className="flex items-center gap-2">
           <span className="font-medium text-gray-900">
             {row.layer_group_name}
-          </span>
-          <span className="text-sm text-gray-500">
-            ID: {row.group_id}
           </span>
         </div>
       ),
@@ -86,10 +83,6 @@ export default function LayerGroupCentricManagementPage() {
       sortable: true,
       renderCell: (row: GroupWithOrgsResponse) => (
         <div className="flex flex-col">
-          <span className="font-medium text-gray-900">
-            {row.organization_count}{" "}
-            {row.organization_count === 1 ? "Organization" : "Organizations"}
-          </span>
           {row.organizations.length > 0 && (
             <ChipItems
               size="small"
@@ -194,7 +187,7 @@ export default function LayerGroupCentricManagementPage() {
     } catch (err: any) {
       console.log(err?.message || "Failed to fetch layer group centric data");
     }
-  }, [filters, pagination.page, pagination.pageSize]);
+  }, [pagination.page, pagination.pageSize]);
 
   const fetchAllOrgs = useCallback(async () => {
     if (!activeOrganization?.org_uq_id) {
@@ -216,7 +209,7 @@ export default function LayerGroupCentricManagementPage() {
             case "org_ids":
               return {
                 ...f,
-                options: convertOrgFilterOptions(orgsData),
+                options: convertOrgFilterOptions(orgsData, "id"),
               };
             default:
               return f;
@@ -304,7 +297,7 @@ export default function LayerGroupCentricManagementPage() {
       defaultFilters.map((f) => ({
         ...f,
         options:
-          f.key === "org_ids" ? convertOrgFilterOptions(allOrgs) : f.options,
+          f.key === "org_ids" ? convertOrgFilterOptions(allOrgs, "id") : f.options,
       }))
     );
     if (typeof window !== "undefined") {

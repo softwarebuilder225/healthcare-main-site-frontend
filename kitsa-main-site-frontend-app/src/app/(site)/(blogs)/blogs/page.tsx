@@ -123,10 +123,10 @@ const BlogPage = () => {
                       {/* <span className="mx-2 text-gray-400">•</span>
                       <span className="text-xs text-gray-600 dark:text-gray-400">{filteredPosts[0].readTime}</span> */}
                     </div>
-                    <h2 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white  mb-2">
+                    <h2 className="text-xl md:text-2xl font-bold text-gray-700 dark:text-white  mb-2">
                       {filteredPosts[0].title}
                     </h2>
-                    <p className="text-sm text-website-400 dark:text-gray-300 mb-3 line-clamp-2">
+                    <p className="text-sm text-gray-700 dark:text-gray-300 mb-3 line-clamp-2">
                       {filteredPosts[0].summary}
                     </p>
                     {/* <div className="flex items-center mb-3">
@@ -152,7 +152,7 @@ const BlogPage = () => {
                       )}
                     </div>
                     {/* Updated hover effect */}
-                    <span className="text-sm font-medium text-website-400 dark:text-gray-300 hover:text-[#0057c2] transition-colors duration-200">
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-[#0057c2] transition-colors duration-200">
                       Read More →
                     </span>
                   </div>
@@ -207,15 +207,15 @@ const BlogPage = () => {
                               {/* <span className="mx-2 text-gray-400">•</span>
                             <span className="text-xs text-gray-600 dark:text-gray-400">{post.readTime}</span> */}
                             </div>
-                            <h3 className="text-base font-bold text-website-100 dark:text-white mb-2">
+                            <h3 className="text-base font-bold text-gray-700 dark:text-white mb-2">
                               {post.title}
                             </h3>
-                            <p className="text-sm text-medium text-website-400 dark:text-gray-300 mb-3 line-clamp-2">
+                            <p className="text-sm text-medium text-gray-700 dark:text-gray-300 mb-3 line-clamp-2">
                               {post.summary}
                             </p>
                             {/* Read more link - pushed to bottom */}
                             <div className="mt-auto">
-                              <span className="text-sm font-medium text-website-400 dark:text-gray-300 hover:text-[#0057c2] transition-colors duration-200">
+                              <span className="text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-[#0057c2] transition-colors duration-200">
                                 Read more →
                               </span>
                             </div>
