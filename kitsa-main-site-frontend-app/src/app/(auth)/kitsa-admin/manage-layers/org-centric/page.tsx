@@ -208,7 +208,7 @@ export default function OrgCentricManagementPage() {
             case "org_ids":
               return {
                 ...f,
-                options: convertOrgFilterOptions(orgsData),
+                options: convertOrgFilterOptions(orgsData, "id"),
               };
             default:
               return f;
@@ -243,6 +243,7 @@ export default function OrgCentricManagementPage() {
                 .map((f) => f.value)[0] || undefined,
           };
 
+        console.log("Fetching data with payload:", payload)
         const responseData = await getOrgCentricLayers({
           page: pagination.page - 1,
           limit: pagination.pageSize,
@@ -258,7 +259,7 @@ export default function OrgCentricManagementPage() {
         console.log(err?.message || "Failed to fetch org centric data");
       }
     },
-    [filters, pagination.page, pagination.pageSize]
+    [pagination.page, pagination.pageSize]
   );
 
   // Initialize data - runs only once when activeOrganization is available
@@ -314,6 +315,7 @@ export default function OrgCentricManagementPage() {
   };
 
   const handleApplyFilters = async () => {
+    console.log("Applying filters:", filters, isLoadingRef.current);
     if (isLoadingRef.current) return;
     isLoadingRef.current = true;
     setLoading(true);
@@ -333,7 +335,7 @@ export default function OrgCentricManagementPage() {
       defaultFilters.map((f) => ({
         ...f,
         options:
-          f.key === "org_ids" ? convertOrgFilterOptions(allOrgs) : f.options,
+          f.key === "org_ids" ? convertOrgFilterOptions(allOrgs, "id") : f.options,
       }))
     );
     if (typeof window !== "undefined") {
