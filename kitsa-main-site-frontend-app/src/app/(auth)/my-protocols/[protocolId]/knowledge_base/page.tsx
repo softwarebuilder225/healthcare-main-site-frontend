@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
@@ -13,44 +13,39 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
-  filterProtocolSections,
-  updateProtocolSection,
-  deleteProtocolSection,
-} from "@/app/api/my-protocols";
+  filterKnowledgeBase,
+  updateKnowledgeBase,
+  deleteKnowledgeBase,
+} from "@/app/api/my-protocols/kb";
 import { convertSingleOptions } from "@/utils";
 import { KnowledgeBase } from "@/types/protocol-agent";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { AutocompleteOption } from "@/types/pipelines";
 
-export default function KnowledgeBasePage() {
+export default function KnowledgeBasePage({
+  params,
+}: {
+  params: { protocolId: number };
+}) {
   const router = useRouter();
-  const params = useParams();
-
-  const { protocolId, sectionId } = params;
+  const { protocolId } = params;
 
   const FILTERS_STORAGE_KEY = "knowledge-base-table-filters";
 
   const defaultFilters: FilterField[] = [
     {
-      key: "sources",
-      label: "Sources",
-      chipLabel: "Sources",
-      type: "autocomplete" as const,
-      value: [],
-      options: [
-        {
-          label: "Protocol File",
-          value: "protocol_file",
-        },
-        {
-          label: "Clinicaltrials.gov",
-          value: "ctgov",
-        },
-        {
-          label: "Manually Entered I/E Criteria",
-          value: "manual",
-        },
-      ],
+      key: "document_name",
+      label: "Document Name",
+      chipLabel: "doc",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "source_type",
+      label: "Source Type",
+      chipLabel: "source",
+      type: "text" as const,
+      value: "",
     },
     {
       key: "tags",
@@ -84,7 +79,8 @@ export default function KnowledgeBasePage() {
   const [knowledgeBaseData, setKnowledgeBaseData] = useState<KnowledgeBase[]>(
     []
   );
-  const [selectedProtocol, setSelectedProtocol] = useState<any>(null);
+  const [selectedKnowledgeBase, setSelectedKnowledgeBase] =
+    useState<KnowledgeBase | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -112,10 +108,15 @@ export default function KnowledgeBasePage() {
       label: "Document Name",
       accessor: "document_name",
       sortable: true,
+      renderCell: (row: KnowledgeBase) => (
+        <div className="max-w-sm truncate" title={row.document_name}>
+          {row.document_name}
+        </div>
+      ),
     },
     {
       label: "Source",
-      accessor: "source",
+      accessor: "source_type",
       sortable: true,
     },
     {
@@ -130,9 +131,10 @@ export default function KnowledgeBasePage() {
         <NoteCell
           row={row}
           value={value}
-          api={updateProtocolSection}
+          api={updateKnowledgeBase}
           buildPayload={(row: KnowledgeBase, notes) => ({
-            id: row.id,
+            protocol_id: protocolId,
+            knowledge_base_id: row.id,
             notes,
           })}
         />
@@ -151,9 +153,10 @@ export default function KnowledgeBasePage() {
       ) => (
         <TagCell
           row={row}
-          api={updateProtocolSection}
+          api={updateKnowledgeBase}
           buildPayload={(row: KnowledgeBase, tags: any) => ({
-            id: row.id,
+            protocol_id: protocolId,
+            knowledge_base_id: row.id,
             tags: tags,
           })}
           tagOptions={[]}
@@ -172,7 +175,7 @@ export default function KnowledgeBasePage() {
             {
               icon: <DeleteOutlined className="text-[#EF4444]" />,
               onClick: () => {
-                setSelectedProtocol(row);
+                setSelectedKnowledgeBase(row);
                 setShowDeleteModal(true);
               },
               ariaLabel: "protocol-delete",
@@ -220,7 +223,7 @@ export default function KnowledgeBasePage() {
     try {
       const { tags = [] } = await agenticPlatformGeneralFilterValues({
         module: "knowledge_base_dashboard",
-        protocol_id: parseInt(protocolId as string),
+        protocol_id: protocolId,
       });
 
       setFilters((prev) =>
@@ -246,16 +249,18 @@ export default function KnowledgeBasePage() {
     try {
       const payload = isReset
         ? {
-            sources: [],
+            document_name: "",
+            source_type: "",
             tags: [],
             notes: "",
           }
         : {
-            source:
-              filters
-                .filter((f) => f.key === "sources")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
+            document_name:
+              filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
+              "",
+            source_type:
+              filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
+              "",
             tags:
               filters
                 .filter((f) => f.key === "tags")
@@ -266,17 +271,18 @@ export default function KnowledgeBasePage() {
               "",
           };
 
-      const responseData = await filterProtocolSections({
-        page: pagination.page - 1,
-        limit: pagination.pageSize,
-        protocol_id: protocolId,
-        ...payload,
-      });
+      const { knowledge_base_items = [], pagination: paginationResponse = {} } =
+        await filterKnowledgeBase({
+          page: pagination.page - 1,
+          limit: pagination.pageSize,
+          protocol_id: protocolId,
+          ...payload,
+        });
 
-      setKnowledgeBaseData(responseData?.sections || []);
+      setKnowledgeBaseData(knowledge_base_items);
       setPagination((p) => ({
         ...p,
-        total: responseData.pagination.total_items,
+        total: paginationResponse.total_items || 0,
       }));
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch my protocols");
@@ -330,21 +336,18 @@ export default function KnowledgeBasePage() {
   };
 
   const handleDeleteProtocol = async () => {
-    if (!selectedProtocol) return;
+    if (!selectedKnowledgeBase) return;
 
     setIsDeleting(true);
-    deleteProtocolSection(parseInt(protocolId as string), selectedProtocol.id)
-      .then(
-        ({
-          deleted_section_id: sectionId,
-          deleted_section_title: sectionTitle,
-        }) => {
-          setKnowledgeBaseData((prev) =>
-            prev.filter((section: KnowledgeBase) => section.id !== sectionId)
-          );
-          showSuccessToast(`Successfully deleted the ${sectionTitle} section.`);
-        }
-      )
+    deleteKnowledgeBase(protocolId, selectedKnowledgeBase.id)
+      .then(({ knowledge_base_id: knowledgeBaseId, title: kbTitle }) => {
+        setKnowledgeBaseData((prev) =>
+          prev.filter((item: KnowledgeBase) => item.id !== knowledgeBaseId)
+        );
+        showSuccessToast(
+          `Successfully deleted the Knowldge Base (${kbTitle}).`
+        );
+      })
       .catch((error) => {
         showErrorToast(error?.message || "Failed to delete knowledge base.");
       })
@@ -367,7 +370,7 @@ export default function KnowledgeBasePage() {
     {
       icon: <PlusOutlined />,
       onClick: () => {
-        router.push(`/my-protocols/${protocolId}/section/knowledge_base/add`);
+        router.push(`/my-protocols/${protocolId}/knowledge_base/add`);
       },
       ariaLabel: "add-knowledge-base",
       title: "Add Data",
@@ -399,12 +402,19 @@ export default function KnowledgeBasePage() {
           onRemoveFilter={handleRemoveFilter}
         />
       </MainCard>
-      {selectedProtocol && (
+      {selectedKnowledgeBase && (
         <ConfirmModal
           isOpen={showDeleteModal}
           onClose={() => setShowDeleteModal(false)}
           title="Confirm to delete"
-          description={`Are you sure to delete the ${selectedProtocol.title} protocol?`}
+          description={
+            <>
+              <h4>Are you sure to delete the Knowledge Base?</h4>
+              <p>
+                <strong>{selectedKnowledgeBase.document_name}</strong>
+              </p>
+            </>
+          }
           loading={isDeleting}
           onConfirm={handleDeleteProtocol}
         />
