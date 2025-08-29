@@ -42,7 +42,7 @@ const parseTextWithBold = (text: string): JSX.Element => {
 const ParagraphContent = ({ content }: { content: any }) => {
   if (typeof content === "string") {
     return (
-      <p className="mb-4 text-website-400">
+      <p className="mb-4 text-gray-700">
         {parseTextWithBold(content)}
       </p>
     );
@@ -56,9 +56,9 @@ const ParagraphContent = ({ content }: { content: any }) => {
       return (
         <div className="mb-6">
           {content.map((item, index) => (
-            <p key={index} className="mb-4 text-website-400">
+            <p key={index} className="mb-4 text-gray-700">
               {item.key && (
-                <strong className="font-bold text-website-100">
+                <strong className="font-bold text-gray-700">
                   {parseTextWithBold(item.key)}:{" "}
                 </strong>
               )}
@@ -76,10 +76,10 @@ const ParagraphContent = ({ content }: { content: any }) => {
           {content.map((item, index) => {
             if (item.type === "item") {
               return (
-                <li key={index} className="mb-2 text-website-100">
+                <li key={index} className="mb-2 text-gray-700">
                   {item.key ? (
                     <span>
-                      <span className="font-semibold text-website-100">
+                      <span className="font-semibold text-gray-700">
                         {parseTextWithBold(item.key)}:{" "}
                       </span>
                       {parseTextWithBold(item.value)}
@@ -110,9 +110,9 @@ const ParagraphContent = ({ content }: { content: any }) => {
 
           if (item.type === "text") {
             return (
-              <p key={index} className="mb-6 text-website-100">
+              <p key={index} className="mb-6 text-gray-700">
                 {item.key && (
-                  <strong className="font-bold text-website-100">
+                  <strong className="font-bold text-gray-700">
                     {parseTextWithBold(item.key)}:{" "}
                   </strong>
                 )}
@@ -153,7 +153,7 @@ const SubParagraphContent = ({ subParagraph }: { subParagraph: any }) => {
   return (
     <div className="mb-6">
       {subParagraph.title && (
-        <h3 className="text-xl font-bold text-website-100 dark:text-white mb-3">
+        <h3 className="text-xl font-bold text-gray-700 dark:text-white mb-3">
           {parseTextWithBold(subParagraph.title)}
         </h3>
       )}
@@ -188,7 +188,7 @@ const TableContent = ({ tableSection }: { tableSection: any }) => {
   return (
     <div className="mb-8">
       {tableSection.title && (
-        <h3 className="text-xl font-bold text-website-100 dark:text-white mb-4">
+        <h3 className="text-xl font-bold text-gray-700 dark:text-white mb-4">
           {parseTextWithBold(tableSection.title)}
         </h3>
       )}
@@ -272,7 +272,7 @@ const ReferencesContent = ({ referencesSection }: { referencesSection: any }) =>
   return (
     <div className="mb-8">
       {referencesSection.title && (
-        <h3 className="text-xl font-bold text-website-100 dark:text-white mb-4">
+        <h3 className="text-xl font-bold text-gray-700 dark:text-white mb-4">
           {parseTextWithBold(referencesSection.title)}
         </h3>
       )}
@@ -284,7 +284,7 @@ const ReferencesContent = ({ referencesSection }: { referencesSection: any }) =>
               {paragraph.map((item: any, itemIndex: number) => {
                 if (item.type === "item") {
                   return (
-                    <li key={itemIndex} className="text-website-400 dark:text-gray-300">
+                    <li key={itemIndex} className="text-gray-700 dark:text-gray-300">
                       {parseMarkdownLink(item.value)}
                     </li>
                   );
@@ -514,7 +514,7 @@ const BlogDetailPage = () => {
                     return (
                       <div key={index} className="mb-10">
                         {contentSection.title && (
-                          <h2 className="text-2xl font-bold text-website-100 dark:text-white mb-4">
+                          <h2 className="text-2xl font-bold text-gray-700 dark:text-white mb-4">
                             {parseTextWithBold(contentSection.title)}
                           </h2>
                         )}
@@ -525,7 +525,7 @@ const BlogDetailPage = () => {
                               return (
                                 <p
                                   key={pIndex}
-                                  className="mb-4 text-website-400"
+                                  className="mb-4 text-gray-700 dark:text-gray-300"
                                 >
                                   {parseTextWithBold(paragraph)}
                                 </p>
@@ -658,13 +658,13 @@ const BlogDetailPage = () => {
                         </div>
                       </div>
                       <div className="p-5">
-                        <h3 className="text-lg font-bold text-website-100 dark:text-white mb-2 line-clamp-2">
+                        <h3 className="text-lg font-bold text-gray-700 dark:text-white mb-2 line-clamp-2">
                           {relatedPost.title}
                         </h3>
-                        <p className="text-medium text-website-400 dark:text-gray-300 mb-4 text-sm line-clamp-2">
+                        <p className="text-medium text-gray-700 dark:text-gray-300 mb-4 text-sm line-clamp-2">
                           {relatedPost.summary}
                         </p>
-                        <span className="text-website-400 font-medium text-sm hover:text-[#0057c2] transition-colors duration-200">
+                        <span className="text-gray-700 font-medium text-sm hover:text-[#0057c2] transition-colors duration-200">
                           Read More →
                         </span>
                       </div>
