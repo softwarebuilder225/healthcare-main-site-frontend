@@ -178,3 +178,30 @@ export const fetchKnowledgeBaseMockConversations = async (
     }
   }
 };
+
+export const getKnowledgeBaseAgentResults = async (
+  protocolId: number,
+  conversationId: number
+) => {
+  try {
+    const response = await apbApiClient.get(
+      `/protocol/knowledge-base/agent-results/protocol/${protocolId}/conversation/${conversationId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch protocol Knowledge Base Agent results");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching protocol Knowledge Base Agent results"
+      );
+    }
+  }
+};
