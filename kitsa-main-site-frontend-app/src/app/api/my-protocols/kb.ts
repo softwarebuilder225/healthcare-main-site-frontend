@@ -22,9 +22,12 @@ export const filterKnowledgeBase = async (data: any) => {
   try {
     await filterKnowledgeBaseSchema.validate(data);
 
-    const { protocol_id } = data;
+    const { protocol_id, ...params } = data;
     const response = await apbApiClient.get(
-      `/protocol/knowledge-base/protocol/${protocol_id}`
+      `/protocol/knowledge-base/protocol/${protocol_id}`,
+      {
+        params,
+      }
     );
 
     const responseData = response.data;
