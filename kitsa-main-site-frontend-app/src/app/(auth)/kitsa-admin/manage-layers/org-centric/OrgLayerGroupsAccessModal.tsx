@@ -204,7 +204,7 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
         <div className="flex-1 overflow-y-auto p-6">
           {/* Organization Info */}
           <div className="bg-blue-50 p-4 rounded-lg mb-6">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-sm font-medium text-blue-900 mb-1">
                   Organization Name
@@ -218,14 +218,6 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
                   Organization ID
                 </label>
                 <p className="text-blue-800">{organization.org_id}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-blue-900 mb-1">
-                  Unique ID
-                </label>
-                <p className="text-blue-800">
-                  {organization.org_uq_id || "N/A"}
-                </p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-blue-900 mb-1">
@@ -271,20 +263,13 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
                           }`}
                         onClick={() => setSelectedAvailableIndex(index)}
                       >
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                ID: {group.id}
-                              </span>
-                            </div>
-                            <p className="font-medium text-gray-900 mb-1">
-                              {group.layer_group_name}
-                            </p>
-                            <p className="text-sm text-gray-500">
-                              Layer Group
-                            </p>
-                          </div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-gray-900">
+                            {group.layer_group_name}
+                          </span>
+                          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 min-w-[48px]">
+                            ID: {group.id}
+                          </span>
                         </div>
                       </div>
                     ))
@@ -353,20 +338,13 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
                           }`}
                         onClick={() => setSelectedSelectedIndex(index)}
                       >
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                ID: {group.id}
-                              </span>
-                            </div>
-                            <p className="font-medium text-gray-900 mb-1">
-                              {group.layer_group_name}
-                            </p>
-                            <p className="text-sm text-gray-500">
-                              Layer Group
-                            </p>
-                          </div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-gray-900">
+                            {group.layer_group_name}
+                          </span>
+                          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 min-w-[48px]">
+                            ID: {group.id}
+                          </span>
                         </div>
                       </div>
                     ))

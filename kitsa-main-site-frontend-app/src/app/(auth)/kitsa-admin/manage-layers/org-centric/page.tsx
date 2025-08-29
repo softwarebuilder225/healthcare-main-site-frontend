@@ -69,6 +69,11 @@ export default function OrgCentricManagementPage() {
 
   const columns = [
     {
+      label: "Org ID",
+      accessor: "org_id",
+      sortable: true,
+    },
+    {
       label: "Organization",
       accessor: "org_name",
       sortable: true,
@@ -77,10 +82,6 @@ export default function OrgCentricManagementPage() {
           <span className="font-medium text-gray-900">
             {row.org_name || `Organization ${row.org_id}`}
           </span>
-          <span className="text-xs text-gray-500">ID: {row.org_id}</span>
-          {row.org_uq_id && (
-            <span className="text-xs text-gray-500">UUID: {row.org_uq_id}</span>
-          )}
         </div>
       ),
     },
@@ -107,9 +108,6 @@ export default function OrgCentricManagementPage() {
       sortable: true,
       renderCell: (row: OrgWithLayerGroupsResponse) => (
         <div className="flex flex-col">
-          <span className="font-medium text-gray-900">
-            {row.layer_group_count} {row.layer_group_count === 1 ? "Group" : "Groups"}
-          </span>
           {row.layer_groups && row.layer_groups.length > 0 && (
             <div className="mt-1">
               <ChipItems
