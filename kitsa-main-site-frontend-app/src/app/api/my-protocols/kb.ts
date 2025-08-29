@@ -101,3 +101,107 @@ export const deleteKnowledgeBase = async (
     }
   }
 };
+
+export const enterKnowledgeBaseMockChat = async (protocolId: number) => {
+  try {
+    // await filterChatHistorySchema.validate(data);
+
+    // const { protocol_id, section_id } = data;
+    // const response = await apbApiClient.get(
+    //   `/protocol/chat/enter/${protocol_id}/${section_id}`
+    // );
+
+    // const responseData = response.data;
+
+    // if (responseData?.status === "error") {
+    //   throw new Error("Failed to enter chat");
+    // }
+
+    // return responseData?.data;
+    return {
+      conversation: {
+        conversation_id: 5,
+        protocol_id: protocolId,
+        title: "Mock Conversation",
+        status: "active",
+      },
+    };
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while entering chat");
+    }
+  }
+};
+
+export const fetchKnowledgeBaseMockConversations = async (
+  protocolId: number
+) => {
+  try {
+    // TODO: need to use the correct API later
+    // const response = await apbApiClient.get(
+    //   `/protocol/knowledge-base/agent/conversations/${protocolId}`
+    // );
+
+    // const responseData = response.data;
+
+    // if (responseData?.status === "error") {
+    //   throw new Error("Failed to fetch Knowledge Base conversations.");
+    // }
+
+    // return responseData?.data;
+    return {
+      conversations: [
+        {
+          conversation_id: 5,
+          protocol_id: protocolId,
+          title: "First Mock Conversation",
+          status: "active",
+        },
+
+        {
+          conversation_id: 6,
+          protocol_id: protocolId,
+          title: "Second Mock Conversation",
+          status: "active",
+        },
+      ],
+    };
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching Knowledge Base conversations."
+      );
+    }
+  }
+};
+
+export const getKnowledgeBaseAgentResults = async (
+  protocolId: number,
+  conversationId: number
+) => {
+  try {
+    const response = await apbApiClient.get(
+      `/protocol/knowledge-base/agent-results/protocol/${protocolId}/conversation/${conversationId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch protocol Knowledge Base Agent results");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching protocol Knowledge Base Agent results"
+      );
+    }
+  }
+};

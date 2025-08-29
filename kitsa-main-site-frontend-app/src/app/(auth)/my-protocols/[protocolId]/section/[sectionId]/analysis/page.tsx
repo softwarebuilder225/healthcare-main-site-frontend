@@ -6,7 +6,7 @@ import { Range } from "react-quill";
 import {
   enterProtocolSectionChat,
   filterProtocolSectionChatHistory,
-  getProtocolSectionConverstion,
+  getProtocolConverstion,
   myProtocolsDetail,
   retrieveProtocolSection,
   retrieveProtocolSectionContent,
@@ -136,7 +136,7 @@ export default function ProtocolFeasibilityAnalysisPage({
 
   const fetchConversation = async (conversationId: number) => {
     setLoading(true);
-    return getProtocolSectionConverstion(protocolId, conversationId)
+    return getProtocolConverstion(protocolId, conversationId)
       .then((conversation) => {
         setCurrentConversation(conversation);
       })

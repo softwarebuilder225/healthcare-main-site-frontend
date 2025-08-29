@@ -229,7 +229,7 @@ export interface ConversationDetailWrapper {
 }
 
 export interface ConversationHistoryItem {
-  conversation_id: 6;
+  conversation_id: number;
   title: string;
   last_updated: string;
   message_count: number;
