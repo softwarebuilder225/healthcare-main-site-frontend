@@ -531,9 +531,7 @@ export default function ProtocolFeasibilityPage() {
               title="Knowledge Base"
               size="small"
               onClick={() => {
-                router.push(
-                  `/my-protocols/${protocolId}/section/knowledge_base`
-                );
+                router.push(`/my-protocols/${protocolId}/knowledge_base`);
               }}
             />
             <ActionButtons
