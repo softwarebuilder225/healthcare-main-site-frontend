@@ -70,12 +70,9 @@ export default function LayerGroupCentricManagementPage() {
       accessor: "layer_group_name",
       sortable: true,
       renderCell: (row: GroupWithOrgsResponse) => (
-        <div className="flex flex-col">
+        <div className="flex items-center gap-2">
           <span className="font-medium text-gray-900">
             {row.layer_group_name}
-          </span>
-          <span className="text-sm text-gray-500">
-            ID: {row.group_id}
           </span>
         </div>
       ),
@@ -86,10 +83,6 @@ export default function LayerGroupCentricManagementPage() {
       sortable: true,
       renderCell: (row: GroupWithOrgsResponse) => (
         <div className="flex flex-col">
-          <span className="font-medium text-gray-900">
-            {row.organization_count}{" "}
-            {row.organization_count === 1 ? "Organization" : "Organizations"}
-          </span>
           {row.organizations.length > 0 && (
             <ChipItems
               size="small"

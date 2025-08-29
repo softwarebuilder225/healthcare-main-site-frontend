@@ -172,7 +172,7 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
         <div className="flex-1 overflow-y-auto p-6">
           {/* Layer Group Info */}
           <div className="bg-blue-50 p-4 rounded-lg mb-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-sm font-medium text-blue-900 mb-1">
                   Group ID
@@ -185,15 +185,15 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
                 </label>
                 <p className="text-blue-800 font-medium">{layerGroup.layer_group_name || "N/A"}</p>
               </div>
-            </div>
-            <div className="mt-4 pt-3 border-t border-blue-200">
-              <label className="block text-sm font-medium text-blue-900 mb-1">
-                Current Access
-              </label>
-              <p className="text-blue-800">
-                <span className="font-semibold">{layerGroup.organization_count}</span>{" "}
-                {layerGroup.organization_count === 1 ? "organization has" : "organizations have"} access
-              </p>
+              <div>
+                <label className="block text-sm font-medium text-blue-900 mb-1">
+                  Current Access
+                </label>
+                <p className="text-blue-800">
+                  <span className="font-semibold">{layerGroup.organization_count}</span>{" "}
+                  {layerGroup.organization_count === 1 ? "organization has" : "organizations have"} access
+                </p>
+              </div>
             </div>
           </div>
 
@@ -236,11 +236,13 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
                       onClick={() => setSelectedAvailableIndex(index)}
                     >
                       <div className="flex items-center justify-between">
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-gray-900 truncate">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-gray-900 truncate">
                             {org.name || "Unnamed Organization"}
-                          </p>
-                          <p className="text-sm text-gray-500">ID: {org.id}</p>
+                          </span>
+                          <span className="text-sm text-gray-500">
+                            (ID: {org.id})
+                          </span>
                         </div>
                         <div className="ml-3 flex-shrink-0">
                           <span
@@ -337,11 +339,13 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
                       onClick={() => setSelectedSelectedIndex(index)}
                     >
                       <div className="flex items-center justify-between">
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-gray-900 truncate">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-gray-900 truncate">
                             {org.name || "Unnamed Organization"}
-                          </p>
-                          <p className="text-sm text-gray-500">ID: {org.id}</p>
+                          </span>
+                          <span className="text-sm text-gray-500">
+                            (ID: {org.id})
+                          </span>
                         </div>
                         <div className="ml-3 flex-shrink-0">
                           <span
