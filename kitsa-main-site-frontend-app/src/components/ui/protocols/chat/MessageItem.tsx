@@ -33,8 +33,12 @@ export default function MessageItem({
         }`}
       >
         {message.role !== "user" && (
-          <div className="w-6 h-6 rounded bg-[#BFBFBF] flex items-center justify-center text-white text-xs font-medium flex-shrink-0">
-            A
+          <div className="w-6 h-6 mt-1 rounded flex items-center justify-center text-white text-xs font-medium flex-shrink-0">
+            <img
+              src="/images/Logo/logo-small.png"
+              alt="Agent"
+              className="w-full h-full object-cover"
+            />
           </div>
         )}
         <div className="flex-1 max-w-[85%]">

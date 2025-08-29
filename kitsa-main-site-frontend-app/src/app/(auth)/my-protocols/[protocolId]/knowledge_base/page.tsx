@@ -256,11 +256,13 @@ export default function KnowledgeBasePage({
           }
         : {
             document_name:
-              filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
-              "",
+              filters
+                .filter((f) => f.key === "document_name")
+                .map((f) => f.value)[0] || "",
             source_type:
-              filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
-              "",
+              filters
+                .filter((f) => f.key === "source_type")
+                .map((f) => f.value)[0] || "",
             tags:
               filters
                 .filter((f) => f.key === "tags")
