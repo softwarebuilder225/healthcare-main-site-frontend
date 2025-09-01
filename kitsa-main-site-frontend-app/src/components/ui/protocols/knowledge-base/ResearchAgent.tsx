@@ -16,42 +16,53 @@ import {
 import {
   Conversation,
   ConversationHistoryItem,
+  KnowledgeBase,
   Message,
 } from "@/types/protocol-agent";
 import MainCard from "@/components/ui/MainCard";
 import ConversationSidebar from "../chat/ChatLeftSidebar";
 import MessageItem from "../chat/MessageItem";
+import Table from "@/components/ui/table/Table";
+import NoteCell from "../../table/cell/NoteCell";
+import TagCell from "../../table/cell/TagCell";
 import WritingAnimation from "../chat/WritingAnimation";
 import { OAuthUser } from "@/types/auth";
-
-interface ResearchResult {
-  id: number;
-  document_name: string;
-  url: string;
-  in_kb: boolean;
-  is_active: boolean;
-}
+import { FilterField } from "@/types";
 
 interface ResearchAgentProps {
   conversations: ConversationHistoryItem[];
   currentConversation: Conversation;
+  kbItems: KnowledgeBase[];
+  kbFilters: FilterField[];
+  kbPagination: any;
   loading: boolean;
   user: OAuthUser;
   isAuthenticated: boolean;
   onSendMessage: () => Promise<void>;
   onSelectConversation: (item: ConversationHistoryItem) => Promise<void>;
   fetchAgentResults: (conversationId: number) => Promise<void>;
+  handleFilterChange: (newFilters: FilterField[]) => void | Promise<void>;
+  handleApplyFilters: () => void | Promise<void>;
+  handleResetFilters: () => void | Promise<void>;
+  handleRemoveFilter: (key: string) => void | Promise<void>;
 }
 
 const ResearchAgentTab = ({
   conversations,
   currentConversation,
+  kbFilters,
+  kbItems,
+  kbPagination,
   loading,
   user,
   isAuthenticated,
   onSendMessage,
   onSelectConversation,
   fetchAgentResults,
+  handleFilterChange,
+  handleApplyFilters,
+  handleResetFilters,
+  handleRemoveFilter,
 }: ResearchAgentProps) => {
   const [query, setQuery] = useState("");
   const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(true);
@@ -60,6 +71,7 @@ const ResearchAgentTab = ({
   const [sending, setSending] = useState(false);
   const [loadingAgentResults, setLoadingAgentResults] = useState(true);
   const [agentResults, setAgentResults] = useState<any[]>([]);
+  const [keyword, setKeyword] = useState("");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -93,6 +105,52 @@ const ResearchAgentTab = ({
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  const kbColumns = [
+    {
+      label: "ID",
+      accessor: "id",
+      sortable: true,
+    },
+    {
+      label: "Document Name",
+      accessor: "document_name",
+      sortable: true,
+      renderCell: (row: KnowledgeBase) => (
+        <div className="max-w-sm truncate" title={row.document_name}>
+          {row.document_name}
+        </div>
+      ),
+    },
+    {
+      label: "Source",
+      accessor: "source_type",
+      sortable: true,
+    },
+    {
+      label: "Notes",
+      accessor: "notes",
+      editable: true,
+      renderCell: (
+        row: KnowledgeBase,
+        value: any,
+        onEdit: (val: any) => void
+      ) => <NoteCell row={row} value={value} readonly />,
+      sortable: true,
+      width: "500px",
+    },
+    {
+      label: "Tags",
+      accessor: "tags",
+      sortable: true,
+      renderCell: (
+        row: KnowledgeBase,
+        value: any,
+        onEdit: (val: any) => void
+      ) => <TagCell row={row} readonly value={row.tags || []} />,
+      width: "300px",
+    },
+  ];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -296,7 +354,7 @@ const ResearchAgentTab = ({
           </div>
           <MainCard border={false} className="p-6">
             <div className="overflow-hidden h-full">
-              <div className="h-[calc(100vh-420px)] min-h-[400px] overflow-auto">
+              <div className="h-[calc(100vh-700px)] min-h-[250px] overflow-auto">
                 <table className="min-w-full border border-gray-200 rounded-lg">
                   <thead className="bg-gray-50 sticky top-0 z-10">
                     <tr>
@@ -364,6 +422,26 @@ const ResearchAgentTab = ({
                     )}
                   </tbody>
                 </table>
+              </div>
+              <div className="flex items-center gap-4 text-sm text-gray-500 py-4">
+                <span>Existing Knowledge Base</span>
+              </div>
+              <div className="h-[calc(100vh-700px)] min-h-[250px] overflow-auto">
+                <Table
+                  id={"knowledge-base-table"}
+                  columns={kbColumns}
+                  data={kbItems}
+                  loading={loading}
+                  searchValue={keyword}
+                  onSearch={setKeyword}
+                  pagination={kbPagination}
+                  filters={kbFilters}
+                  buttons={[]}
+                  onFilterChange={handleFilterChange}
+                  onApplyFilters={handleApplyFilters}
+                  onResetFilters={handleResetFilters}
+                  onRemoveFilter={handleRemoveFilter}
+                />
               </div>
             </div>
           </MainCard>
