@@ -38,7 +38,7 @@ interface ResearchAgentProps {
   loading: boolean;
   user: OAuthUser;
   isAuthenticated: boolean;
-  onSendMessage: () => Promise<void>;
+  onSendMessage: (message: string) => Promise<void>;
   onSelectConversation: (item: ConversationHistoryItem) => Promise<void>;
   fetchAgentResults: (conversationId: number) => Promise<void>;
   handleFilterChange: (newFilters: FilterField[]) => void | Promise<void>;
@@ -75,17 +75,11 @@ const ResearchAgentTab = ({
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const onSubmit = () => {};
-
   useEffect(() => {
     setMessages(currentConversation.messages);
 
     setLoadingAgentResults(true);
-    fetchAgentResults(
-      [5, 6].indexOf(currentConversation.conversation_id) >= 0
-        ? currentConversation.conversation_id
-        : 5
-    )
+    fetchAgentResults(currentConversation.conversation_id)
       .then((data: any) => {
         setAgentResults(data);
       })
@@ -152,13 +146,12 @@ const ResearchAgentTab = ({
     },
   ];
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = () => {
     if (!query.trim()) return;
 
     const userMessage: Message = {
       content: query,
-      id: 0,
+      id: parseInt(user.id),
       role: "user",
       timestamp: new Date().toISOString(),
     };
@@ -166,6 +159,10 @@ const ResearchAgentTab = ({
     // TODO: Need to send the message to API.
 
     setMessages((prev) => [...prev, userMessage]);
+    setSending(true);
+    onSendMessage(query).finally(() => {
+      setSending(false);
+    });
     setQuery("");
   };
 
@@ -300,7 +297,7 @@ const ResearchAgentTab = ({
 
                   {/* Chat Input */}
                   <div className="p-4 border-t border-gray-200">
-                    <form onSubmit={onSubmit}>
+                    <form onSubmit={handleSubmit}>
                       <div className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
                         <input
                           type="text"
@@ -318,7 +315,7 @@ const ResearchAgentTab = ({
                           onKeyDown={(e) => {
                             if (e.key === "Enter" && !e.shiftKey) {
                               e.preventDefault();
-                              onSendMessage();
+                              handleSubmit();
                             }
                           }}
                         />

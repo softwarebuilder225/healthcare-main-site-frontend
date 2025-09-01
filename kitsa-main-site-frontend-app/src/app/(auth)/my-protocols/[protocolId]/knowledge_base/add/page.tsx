@@ -7,16 +7,13 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import MainCard from "@/components/ui/MainCard";
 import { TabPanel, a11yProps } from "@/components/ui/TabPanel";
 
-// import { fetchKnowledgeBaseMockConversations } from "@/app/api/my-protocols/kb";
 import {
-  enterProtocolSectionChat,
-  filterProtocolSectionChatHistory,
-  getProtocolConverstion,
-} from "@/app/api/my-protocols";
-
-import {
+  filterResearchAgentChatHistory,
+  enterResearchAgentChat,
   getKnowledgeBaseAgentResults,
+  getResearchAgentConverstionDetail,
   filterKnowledgeBase,
+  sendMessageToResearchAgent,
 } from "@/app/api/my-protocols/kb";
 import { FilterField } from "@/types";
 import ResearchAgent from "@/components/ui/protocols/knowledge-base/ResearchAgent";
@@ -37,7 +34,6 @@ import { OAuthUser } from "@/types/auth";
 
 const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
   const { protocolId } = params;
-  const sectionId = 17;
   const FILTERS_STORAGE_KEY = "knowledge-base-table-filters";
   const defaultKBFilters: FilterField[] = [
     {
@@ -112,14 +108,8 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
 
       try {
         const [{ conversation }, historyData] = await Promise.all([
-          enterProtocolSectionChat({
-            protocol_id: protocolId,
-            section_id: sectionId,
-          }),
-          filterProtocolSectionChatHistory({
-            protocol_id: protocolId,
-            section_id: sectionId,
-          }),
+          enterResearchAgentChat(protocolId),
+          filterResearchAgentChatHistory(protocolId),
           fetchKnowledgeBaseDashboard(false),
         ]);
 
@@ -243,7 +233,7 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
     if (currentConversation?.conversation_id === item.conversation_id) return;
 
     setLoadingAgent(true);
-    getProtocolConverstion(protocolId, item.conversation_id)
+    getResearchAgentConverstionDetail(protocolId, item.conversation_id)
       .then((conversation) => {
         setCurrentConversation(conversation);
       })
@@ -253,6 +243,27 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
       .finally(() => {
         setLoadingAgent(false);
       });
+  };
+
+  const handleSendMessage = async (message: string) => {
+    if (!currentConversation) return;
+
+    try {
+      const response = await sendMessageToResearchAgent({
+        protocol_id: protocolId,
+        conversation_id: currentConversation.conversation_id,
+        message,
+      });
+      console.log("reply response:", response);
+
+      const conversation = await getResearchAgentConverstionDetail(
+        protocolId,
+        currentConversation.conversation_id
+      );
+      setCurrentConversation(conversation);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to send message");
+    }
   };
 
   const breadcrumbLinks = [
@@ -319,7 +330,7 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
                 loading={loadingAgent}
                 user={user as OAuthUser}
                 isAuthenticated={isAuthenticated}
-                onSendMessage={async () => {}}
+                onSendMessage={handleSendMessage}
                 onSelectConversation={handleSelectConversation}
                 fetchAgentResults={fetchAgentResearchResult}
                 handleApplyFilters={handleKBApplyFilters}
