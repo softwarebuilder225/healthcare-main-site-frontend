@@ -19,11 +19,11 @@ import InfoPanel from "@/components/Sites/InfoPanel";
 import NLQFilter from "@/components/Sites/NLQFilter";
 import FilterMenu from "@/components/Sites/FilterMenu";
 import {
-  DEFAULT_LAYERS,
-  CANCER_TYPES,
   DEFAULT_FILTER_STATE,
   FILTERS_STORAGE_KEY,
+  DEFAULT_FILTERS,
 } from "@/constants/sites";
+import { getLayersList, LayersHierarchyResponse, LayerInfo } from "@/app/api/layers";
 
 // Use dynamic import for Mapbox
 const Mapbox = dynamic(() => import("./Mapbox"), {
@@ -41,7 +41,6 @@ const Mapbox = dynamic(() => import("./Mapbox"), {
   ssr: false,
 });
 
-// Helper function to get animation class
 const getAnimationClass = (
   animationState: "initial" | "opening" | "open" | "closing"
 ) => {
@@ -64,7 +63,6 @@ export default function SiteFinderLayout({
 }: {
   children: ReactNode;
 }) {
-  // Core state
   const [open, setOpen] = useState<boolean>(false);
   const [layerName, setLayerName] = useState<string | undefined>("");
   const [layerData, setLayerData] = useState<LayerData>({});
@@ -74,68 +72,15 @@ export default function SiteFinderLayout({
   const [mapReady, setMapReady] = useState<boolean>(false);
   const [mapLoaded, setMapLoaded] = useState<boolean>(false);
 
-  // Consolidated states
+  // Layers API state
+  const [layersData, setLayersData] = useState<LayerInfo[]>([]);
+  const [layersLoading, setLayersLoading] = useState<boolean>(false);
+
   const [loadingState, setLoadingState] = useState<LoadingState>({
     isLoading: false,
     type: "initial",
     message: "",
   });
-
-  const defaultFilters = [
-    {
-      key: "condition",
-      label: "Condition",
-      chipLabel: "Condition",
-      type: "text",
-      value: "",
-      placeholder: "Filter Conditions",
-    },
-    {
-      key: "sponsor",
-      label: "Sponsor",
-      chipLabel: "Sponsor",
-      type: "text",
-      value: "",
-      placeholder: "Filter Sponsors",
-    },
-    {
-      key: "facility_name",
-      label: "Facility Name",
-      chipLabel: "Facility Name",
-      type: "text",
-      value: "",
-      placeholder: "Filter Facility Name",
-    },
-    {
-      key: "nct_id",
-      label: "NCT ID",
-      chipLabel: "NCT ID",
-      type: "text",
-      value: "",
-      placeholder: "Filter NCT ID",
-    },
-    {
-      key: "state",
-      label: "State",
-      chipLabel: "State",
-      type: "text",
-      value: "",
-    },
-    {
-      key: "city",
-      label: "City",
-      chipLabel: "City",
-      type: "text",
-      value: "",
-    },
-    {
-      key: "zip",
-      label: "Zip",
-      chipLabel: "Zip",
-      type: "text",
-      value: "",
-    },
-  ];
 
   // Initialize filterState from localStorage
   const [filterState, setFilterState] = useState<FilterState>(() => {
@@ -174,7 +119,7 @@ export default function SiteFinderLayout({
   // Update localStorage when filterState changes
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const filters = defaultFilters.map((filter) => ({
+      const filters = DEFAULT_FILTERS.map((filter) => ({
         ...filter,
         value:
           filter.key === "condition"
@@ -210,9 +155,12 @@ export default function SiteFinderLayout({
 
   // Layer and UI state
   const [selectedLayer, setSelectedLayer] = useState<string | null>(null);
-  const [selectedCancerType, setSelectedCancerType] = useState<string>(
-    CANCER_TYPES[0]
-  );
+  const [layerFilters, setLayerFilters] = useState({
+    l1_id: "",
+    l1_v_value: "",
+    l2_id: "",
+    l2_v_value: ""
+  });
   const [layerControls, setLayerControls] = useState<any>(null);
   const [filterMetadata, setFilterMetadata] = useState<any>(null);
 
@@ -230,6 +178,38 @@ export default function SiteFinderLayout({
   // Add refs for debouncing and caching
   const debounceTimer = useRef<NodeJS.Timeout | null>(null);
   const lastEndpoint = useRef<string>("");
+  // Ref to prevent duplicate layers API requests in React Strict Mode
+  const layersInitialized = useRef<boolean>(false);
+
+  // Function to fetch layers data
+  const fetchLayersData = useCallback(async (force = false) => {
+    // Prevent duplicate requests unless forced
+    if (layersInitialized.current && !force) {
+      return;
+    }
+
+    // Mark as initialized to prevent duplicate requests
+    layersInitialized.current = true;
+
+    setLayersLoading(true);
+
+    try {
+      const response: LayersHierarchyResponse = await getLayersList();
+
+      if (response.status === "success" && response.data) {
+        setLayersData(response.data.layers);
+        console.log("Layers loaded successfully:", response.data.layers.length, "layers");
+      } else {
+        throw new Error(response.message || "Failed to load layers");
+      }
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
+      console.error("Error fetching layers:", errorMessage);
+    } finally {
+      setLayersLoading(false);
+      layersInitialized.current = false;
+    }
+  }, []);
 
   // Consolidated loading state management
   const updateLoadingState = useCallback(
@@ -317,15 +297,18 @@ export default function SiteFinderLayout({
     [cancelFilterMetadataRequest, performFilterMetadataFetch]
   );
 
-  // Initialize mobile detection and map readiness
+  // Initialize mobile detection, map readiness, and fetch layers
   useEffect(() => {
     const checkIfMobile = () => setIsMobile(window.innerWidth < 768);
     checkIfMobile();
     window.addEventListener("resize", checkIfMobile);
     setMapReady(true);
 
+    // Fetch layers data when component mounts
+    fetchLayersData();
+
     return () => window.removeEventListener("resize", checkIfMobile);
-  }, []);
+  }, [fetchLayersData]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -487,6 +470,8 @@ export default function SiteFinderLayout({
     [updateLoadingState, updateFilterState]
   );
 
+  console.log('&&&&&&&&&&&&&&&&&&&&&&&&', selectedLayer)
+
   const handleToggleLayer = useCallback((layerId: string | null) => {
     setSelectedLayer(layerId);
     window.dispatchEvent(
@@ -537,14 +522,12 @@ export default function SiteFinderLayout({
         <FilterMenu
           mapLoaded={mapLoaded}
           map={mapRef.current}
-          layers={DEFAULT_LAYERS}
+          layers={layersData}
+          layersLoading={layersLoading}
           selectedLayer={selectedLayer}
           onToggleLayer={handleToggleLayer}
           filterState={filterState}
           updateFilterState={updateFilterState}
-          cancerTypes={CANCER_TYPES}
-          selectedCancerType={selectedCancerType}
-          setSelectedCancerType={setSelectedCancerType}
           layerControls={layerControls}
           loadingState={loadingState}
           openFilterSidebar={openFilterSidebar}
@@ -573,7 +556,6 @@ export default function SiteFinderLayout({
               setDrawerOpen={setOpen}
               isMobile={isMobile}
               mapRef={mapRef}
-              selectedCancerType={selectedCancerType}
               loadingState={loadingState}
               onLoadingStateChange={updateLoadingState}
               onMapLoaded={setMapLoaded}

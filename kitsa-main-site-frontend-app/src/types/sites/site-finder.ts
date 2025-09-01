@@ -57,7 +57,6 @@ export interface OptimizedMapboxProps extends Omit<MapboxProps, 'onLoadingStateC
   onMapLoaded: React.Dispatch<React.SetStateAction<boolean>>;
   onLayerControlsChange: (controls: any) => void;
   saveMapBounds: (mapRef: any) => void;
-  selectedCancerType?: string;
 }
 
 export interface FacilityData {
@@ -235,13 +234,11 @@ export interface FilterMenuProps {
   // Map-related props
   mapLoaded?: boolean;
   map?: any;
-  layers?: Layer[];
+  layers?: any;
+  layersLoading?: boolean;
   selectedLayer?: string | null;
   onToggleLayer?: (layerId: string | null) => void; filterState: FilterState;
   updateFilterState: (updates: Partial<FilterState>) => void;
-  cancerTypes?: string[];
-  selectedCancerType?: string;
-  setSelectedCancerType?: (type: string) => void;
   layerControls?: any;
   loadingState: LoadingState;
   openFilterSidebar?: boolean;

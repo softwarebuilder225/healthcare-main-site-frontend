@@ -22,7 +22,7 @@ import { Site } from "@/types/sites/list";
 import { LeftDrawer } from "./LeftDrawer";
 import {
   FILTERS_STORAGE_KEY,
-  defaultFilters,
+  DEFAULT_FILTERS,
   DEFAULT_FILTER_STATE,
 } from "@/constants/sites";
 import { createSiteRegisterRequest } from "@/app/api/kitsa-admin/claim-request-site/register-site";
@@ -120,7 +120,7 @@ export default function ListViewPage() {
   // Helper function to convert FilterState to FilterField[] (for backward compatibility with Table component)
   const convertStateToFilters = useCallback(
     (state: FilterState): FilterField[] => {
-      return defaultFilters.map((filter) => ({
+      return DEFAULT_FILTERS.map((filter) => ({
         ...filter,
         value:
           filter.key === "condition"
@@ -549,7 +549,7 @@ export default function ListViewPage() {
         new CustomEvent("localStorageChange", {
           detail: {
             key: FILTERS_STORAGE_KEY,
-            value: JSON.stringify(defaultFilters),
+            value: JSON.stringify(DEFAULT_FILTERS),
           },
         })
       );

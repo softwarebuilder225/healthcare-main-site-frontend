@@ -4,7 +4,6 @@ import {
   Layer,
   Feature,
   ValuePropertyMap,
-  TitlePropertyMap,
   LegendControlOptions,
 } from "@/types/sites/site-finder";
 
@@ -41,17 +40,6 @@ const VALUE_PROPERTIES: ValuePropertyMap = {
   // "2022-nvss-natality": "Births",
 };
 
-// Title property mapping
-const TITLE_PROPERTIES: TitlePropertyMap = {
-  // "us-states_provinces": "name",
-  // "2023-world-bank-indicators": "Country Name",
-  // "2015-2019-acs-cbsa": "Name",
-  "2015-2019-acs-counties": "Name",
-  "2016-2020-county-cancer-profile": "NAME",
-  // "2021-nvss-mortality": "County",
-  // "2022-nvss-natality": "County of Residence",
-};
-
 const dataLayers = (
   map: MutableRefObject<mapboxgl.Map | null>,
   layers: Layer[],
@@ -61,20 +49,10 @@ const dataLayers = (
   setData: Dispatch<SetStateAction<Record<string, any>>>,
   setLayerFullData: Dispatch<SetStateAction<Record<string, any>>>,
   handleOpenDrawer: () => void,
-  initialCancerType: string | undefined
 ) => {
   const loadedSources = new Set<string>();
   let currentLegendControl: any = null;
   let isLoadingLayer = false;
-  // Keep track of the current cancer type
-  const currentCancerType = { current: initialCancerType };
-
-  const getValueProperty = (layerId: string, cancerType?: string): string => {
-    // Use the provided cancer type or the current one
-    const effectiveCancerType = cancerType || currentCancerType.current;
-    const prop = VALUE_PROPERTIES[layerId];
-    return typeof prop === "function" ? prop(effectiveCancerType) : prop;
-  };
 
   const removeExistingPopup = (): void => {
     if (popupRef.current) {
@@ -145,11 +123,9 @@ const dataLayers = (
   ): void => {
     if (!map.current) return;
 
-    const titleProperty = TITLE_PROPERTIES[layer.id];
-    const title = feature.properties[titleProperty];
+    const title = feature.properties["Name"];
 
-    // Get value information to display in popup - use the current cancer type
-    const propertyName = getValueProperty(layer.id, currentCancerType.current);
+    const propertyName = VALUE_PROPERTIES[layer.id];
     const originalValue = feature.properties[propertyName];
     const normalizedValue = feature.properties[`${propertyName}_percentile`];
 
@@ -441,15 +417,11 @@ const dataLayers = (
 
   // API for controlling layers
   return {
-    loadLayer: async (layerId: string, cancerType?: string): Promise<void> => {
+    loadLayer: async (layerId: string, layerParams: any): Promise<void> => {
+      console.log('*********************', layerId, layerParams)
       if (!map.current || isLoadingLayer) return;
 
       isLoadingLayer = true;
-
-      // Update the current cancer type if provided
-      if (cancerType) {
-        currentCancerType.current = cancerType;
-      }
 
       try {
         const layer = layers.find((l) => l.id === layerId);
@@ -458,14 +430,7 @@ const dataLayers = (
           return;
         }
 
-        // Use the current cancer type for the layer key
-        const effectiveCancerType = cancerType || currentCancerType.current;
-        const layerKey =
-          layerId === "2016-2020-county-cancer-profile"
-            ? `${layerId}-${effectiveCancerType}`
-            : layerId;
-
-        const propertyName = getValueProperty(layerId, effectiveCancerType);
+        const propertyName = VALUE_PROPERTIES[layer.id];
 
         // First, hide all existing layers
         loadedSources.forEach((existingLayerKey) => {
@@ -486,21 +451,21 @@ const dataLayers = (
         });
 
         // Check if we already have this layer loaded
-        if (loadedSources.has(layerKey)) {
+        if (loadedSources.has(layerId)) {
           // Just update visibility
-          if (map.current.getLayer(layerKey)) {
-            map.current.setLayoutProperty(layerKey, "visibility", "visible");
+          if (map.current.getLayer(layerId)) {
+            map.current.setLayoutProperty(layerId, "visibility", "visible");
           }
-          if (map.current.getLayer(`${layerKey}-outline`)) {
+          if (map.current.getLayer(`${layerId}-outline`)) {
             map.current.setLayoutProperty(
-              `${layerKey}-outline`,
+              `${layerId}-outline`,
               "visibility",
               "visible"
             );
           }
 
           // Update legend
-          updateLegend(layerKey);
+          updateLegend(layerId);
 
           // Ensure facility layer is on top
           ensureFacilityLayerOnTop();
@@ -519,18 +484,18 @@ const dataLayers = (
         setLayerFullData(data);
 
         // Add source and layers with normalized data
-        if (!map.current.getSource(layerKey)) {
-          addLayerToMap(layerKey, layer, data, propertyName);
-          updateLegend(layerKey);
-          loadedSources.add(layerKey);
+        if (!map.current.getSource(layerId)) {
+          addLayerToMap(layerId, layer, data, propertyName);
+          updateLegend(layerId);
+          loadedSources.add(layerId);
 
           // Set up event handlers
           setupClickHandler(
             { ...layer, data }, // Attach the loaded data
-            layerKey
+            layerId
           );
-          setupCursorHandlers(layerKey);
-          setupCursorHandlers(`${layerKey}-outline`);
+          setupCursorHandlers(layerId);
+          setupCursorHandlers(`${layerId}-outline`);
 
           // Ensure facility layer stays on top
           ensureFacilityLayerOnTop();
@@ -542,16 +507,8 @@ const dataLayers = (
       }
     },
 
-    // Method to update the current cancer type
-    updateCancerType: (cancerType: string): void => {
-      currentCancerType.current = cancerType;
-    },
-
     removeLegend,
     ensureFacilityLayerOnTop,
-
-    // Helper to get the current cancer type (for debugging)
-    getCurrentCancerType: () => currentCancerType.current,
   };
 };
 

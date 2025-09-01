@@ -24,7 +24,6 @@ const Mapbox = ({
   onLoadingStateChange,
   onMapLoaded,
   onLayerControlsChange,
-  selectedCancerType,
   fetchFilterMetadata,
   saveMapBounds,
 }: OptimizedMapboxProps) => {
@@ -313,7 +312,6 @@ const Mapbox = ({
         setLayerData,
         setLayerFullData,
         handleOpenDrawer,
-        selectedCancerType
       );
 
       onLayerControlsChange(layerControlsRef.current);
@@ -333,13 +331,11 @@ const Mapbox = ({
       if (loadingTimeoutRef.current) clearTimeout(loadingTimeoutRef.current);
     };
   }, [
-    customLayers,
     handleOpenDrawer,
     isMobile,
     setLayerData,
     setLayerName,
     setLayerFullData,
-    selectedCancerType,
     onMapLoaded,
     onLayerControlsChange,
     onLoadingStateChange,
@@ -474,7 +470,7 @@ const Mapbox = ({
 
       if (layerControlsRef.current?.loadLayer) {
         if (isActive) {
-          layerControlsRef.current.loadLayer(layerId, selectedCancerType);
+          layerControlsRef.current.loadLayer(layerId);
         } else {
           layerControlsRef.current.removeLegend();
           if (mapRef.current) {
@@ -553,7 +549,7 @@ const Mapbox = ({
         handleSetMapLocation as EventListener
       );
     };
-  }, [loadFacilityData, selectedCancerType]);
+  }, [loadFacilityData]);
 
   // Initial data load when map first loads
   useEffect(() => {
@@ -592,18 +588,6 @@ const Mapbox = ({
   useEffect(() => {
     selectedFeatureRef.current = selectedFeature;
   }, [selectedFeature]);
-
-  // Close drawer when cancer type changes
-  useEffect(() => {
-    setDrawerOpen(false);
-  }, [selectedCancerType, setDrawerOpen]);
-
-  // Update cancer type in layer controls
-  useEffect(() => {
-    if (layerControlsRef.current?.updateCancerType) {
-      layerControlsRef.current.updateCancerType(selectedCancerType);
-    }
-  }, [selectedCancerType]);
 
   // Memoized mobile-responsive button styles
   const searchButtonStyles = useMemo(() => {

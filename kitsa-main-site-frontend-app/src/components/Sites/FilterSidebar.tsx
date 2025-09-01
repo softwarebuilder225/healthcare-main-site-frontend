@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FilterSidebarProps, FilterState } from "@/types/sites/site-finder";
 import Button from "@/components/ui/Button";
-import { defaultFilters } from "@/constants/sites";
+import { DEFAULT_FILTERS } from "@/constants/sites";
 
 const FilterSidebar: React.FC<FilterSidebarProps> = ({
   children,
@@ -136,7 +136,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
             className={`bg-white p-6 w-full max-w-sm flex-1 overflow-y-auto`}
           >
             {/* Regular filter fields */}
-            {defaultFilters
+            {DEFAULT_FILTERS
               .filter((f) => !["state", "city", "zip"].includes(f.key))
               .map((field) => (
                 <div key={field.key} className="mb-6">

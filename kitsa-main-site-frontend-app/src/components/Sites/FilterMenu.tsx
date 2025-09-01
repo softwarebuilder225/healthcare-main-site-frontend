@@ -7,11 +7,10 @@ import { createPortal } from "react-dom";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import Select from "react-select";
 import {
-  Layer,
   SelectOption,
   FilterMenuProps,
 } from "@/types/sites/site-finder";
-import { FILTERS_STORAGE_KEY } from "@/constants/sites";
+import { LayerInfo } from "@/app/api/layers";
 
 // Constants moved outside component to prevent recreation
 const SELECT_STYLES = {
@@ -68,7 +67,7 @@ const SELECT_STYLES = {
 };
 
 const DROPDOWN_PANEL_STYLES = {
-  width: "280px",
+  width: "350px", // Increased width for 3-level hierarchical content
   borderRadius: "16px",
   boxShadow: "0px 1px 2px 0px #0000000F, 0px 1px 3px 0px #0000001A",
   border: "1px solid #DDDDDD",
@@ -76,6 +75,8 @@ const DROPDOWN_PANEL_STYLES = {
   fontFamily: "Inter, sans-serif",
   overflow: "hidden" as const,
   zIndex: 1000,
+  maxHeight: "450px", // Increased max height for 3 levels
+  overflowY: "auto" as const,
 };
 
 const LOADING_OVERLAY_STYLES = {
@@ -88,46 +89,253 @@ const LOADING_OVERLAY_STYLES = {
   zIndex: 50,
 };
 
-// Memoized sub-components
-const LayerButton = ({
+// LayerButton for 3-level hierarchical structure
+const HierarchicalLayerButton = ({
   layer,
   isSelected,
   isLoading,
   onToggle,
+  selectedL1,
+  selectedL2,
+  selectedL3,
+  onL1Change,
+  onL2Change,
+  onL3Change,
 }: {
-  layer: Layer;
+  layer: LayerInfo;
   isSelected: boolean;
   isLoading: boolean;
-  onToggle: (layer: Layer) => void;
-}) => (
-  <button
-    onClick={() => onToggle(layer)}
-    className={`flex items-center w-full text-left transition-colors duration-200 ${isLoading ? "opacity-60 cursor-wait" : ""
-      }`}
-    disabled={isLoading}
-    style={{
-      height: "auto",
-      padding: "12px 8px",
-      borderRadius: "8px",
-      width: "100%",
-    }}
-  >
-    <div className="flex items-start gap-2 w-full">
-      <Icon
-        icon={isSelected ? "mdi:checkbox-marked" : "mdi:checkbox-blank-outline"}
-        color={isSelected ? "#1677ff" : "#3E3E3E"}
-        width="16"
-        height="16"
-      />
-      <span
-        className={`text-xs md:text-sm font-normal leading-[18px] ${isSelected ? "text-[#1677ff]" : "text-gray-700"
+  onToggle: (layer: LayerInfo) => void;
+  selectedL1?: string;
+  selectedL2?: string;
+  selectedL3?: string;
+  onL1Change?: (l1Value: string, layer?: LayerInfo) => void;
+  onL2Change?: (l2Value: string, layer?: LayerInfo) => void;
+  onL3Change?: (l3Value: string, layer?: LayerInfo) => void;
+}) => {
+  const [isExpanded, setIsExpanded] = useState(isSelected);
+
+  useEffect(() => {
+    setIsExpanded(isSelected);
+  }, [isSelected]);
+
+  // Generate L1 options
+  const l1Options = useMemo((): SelectOption[] => {
+    if (!layer.l1_levels || !Array.isArray(layer.l1_levels)) {
+      return [];
+    }
+    return layer.l1_levels
+      .filter(l1 => l1.l1_v_value && l1.l1_v_label)
+      .map((l1) => ({
+        value: l1.l1_v_value!,
+        label: l1.l1_v_label!,
+      }));
+  }, [layer.l1_levels]);
+
+  // Generate L2 options based on selected L1
+  const l2Options = useMemo((): SelectOption[] => {
+    if (!selectedL1 || !layer.l1_levels || !Array.isArray(layer.l1_levels)) {
+      return [];
+    }
+    const l1Level = layer.l1_levels.find(l1 => l1.l1_v_value === selectedL1);
+    if (!l1Level || !l1Level.l2_levels || !Array.isArray(l1Level.l2_levels)) return [];
+
+    return l1Level.l2_levels
+      .filter(l2 => l2.l2_v_value && l2.l2_v_label)
+      .map((l2) => ({
+        value: l2.l2_v_value!,
+        label: l2.l2_v_label!,
+      }));
+  }, [layer.l1_levels, selectedL1]);
+
+  // Generate L3 options based on selected L1 and L2
+  const l3Options = useMemo((): SelectOption[] => {
+    if (!selectedL1 || !selectedL2 || !layer.l1_levels || !Array.isArray(layer.l1_levels)) {
+      return [];
+    }
+    const l1Level = layer.l1_levels.find(l1 => l1.l1_v_value === selectedL1);
+    if (!l1Level || !l1Level.l2_levels || !Array.isArray(l1Level.l2_levels)) return [];
+
+    const l2Level = l1Level.l2_levels.find(l2 => l2.l2_v_value === selectedL2);
+    if (!l2Level || !l2Level.l3_levels || !Array.isArray(l2Level.l3_levels)) return [];
+
+    return l2Level.l3_levels
+      .filter(l3 => l3.l3_v_value && l3.l3_v_label)
+      .map((l3) => ({
+        value: l3.l3_v_value!,
+        label: l3.l3_v_label!,
+      }));
+  }, [layer.l1_levels, selectedL1, selectedL2]);
+
+  // Get dynamic level names from the data structure
+  const l1LevelName = useMemo(() => {
+    if (!layer.l1_levels || !Array.isArray(layer.l1_levels) || layer.l1_levels.length === 0) {
+      return "Level 1";
+    }
+    // For the first level, we can take the l1_name from any item since they should be the same concept
+    // But we might want to show a more generic name if they differ
+    const firstL1 = layer.l1_levels[0];
+    return firstL1.l1_name || "Level 1";
+  }, [layer.l1_levels]);
+
+  const l2LevelName = useMemo(() => {
+    if (!selectedL1 || !layer.l1_levels || !Array.isArray(layer.l1_levels)) {
+      return "Level 2";
+    }
+    const l1Level = layer.l1_levels.find(l1 => l1.l1_v_value === selectedL1);
+    if (!l1Level || !l1Level.l2_levels || !Array.isArray(l1Level.l2_levels) || l1Level.l2_levels.length === 0) {
+      return "Level 2";
+    }
+    const firstL2 = l1Level.l2_levels[0];
+    return firstL2.l2_name || "Level 2";
+  }, [layer.l1_levels, selectedL1]);
+
+  const l3LevelName = useMemo(() => {
+    if (!selectedL1 || !selectedL2 || !layer.l1_levels || !Array.isArray(layer.l1_levels)) {
+      return "Level 3";
+    }
+    const l1Level = layer.l1_levels.find(l1 => l1.l1_v_value === selectedL1);
+    if (!l1Level || !l1Level.l2_levels || !Array.isArray(l1Level.l2_levels)) return "Level 3";
+
+    const l2Level = l1Level.l2_levels.find(l2 => l2.l2_v_value === selectedL2);
+    if (!l2Level || !l2Level.l3_levels || !Array.isArray(l2Level.l3_levels) || l2Level.l3_levels.length === 0) {
+      return "Level 3";
+    }
+    const firstL3 = l2Level.l3_levels[0];
+    return firstL3.l3_name || "Level 3";
+  }, [layer.l1_levels, selectedL1, selectedL2]);
+
+  const selectedL1Option = useMemo(
+    () => l1Options.find((option) => option.value === selectedL1) || null,
+    [l1Options, selectedL1]
+  );
+
+  const selectedL2Option = useMemo(
+    () => l2Options.find((option) => option.value === selectedL2) || null,
+    [l2Options, selectedL2]
+  );
+
+  const selectedL3Option = useMemo(
+    () => l3Options.find((option) => option.value === selectedL3) || null,
+    [l3Options, selectedL3]
+  );
+
+  return (
+    <div className="w-full">
+      <button
+        onClick={() => {
+          onToggle(layer);
+          setIsExpanded(!isExpanded);
+        }}
+        className={`flex items-center w-full text-left transition-colors duration-200 ${isLoading ? "opacity-60 cursor-wait" : ""
           }`}
+        disabled={isLoading}
+        style={{
+          height: "auto",
+          padding: "0px 8px",
+          borderRadius: "8px",
+          width: "100%",
+        }}
       >
-        {layer.name}
-      </span>
+        <div className="flex items-center gap-2 w-full">
+          <Icon
+            icon={isSelected ? "mdi:checkbox-marked" : "mdi:checkbox-blank-outline"}
+            color={isSelected ? "#1677ff" : "#3E3E3E"}
+            width="16"
+            height="16"
+          />
+          <div className="flex-1">
+            <span
+              className={`text-xs md:text-sm font-normal leading-[18px] ${isSelected ? "text-[#1677ff]" : "text-gray-700"
+                }`}
+            >
+              {layer.name}
+            </span>
+          </div>
+          {isSelected && layer.l1_levels && Array.isArray(layer.l1_levels) && layer.l1_levels.length > 0 && (
+            <Icon
+              icon={isExpanded ? "mingcute:up-line" : "mingcute:down-line"}
+              color="#3E3E3E"
+              width="14"
+              height="14"
+            />
+          )}
+        </div>
+      </button>
+
+      {/* 3-Level Hierarchical Selection Panel */}
+      {isSelected && isExpanded && layer.l1_levels && Array.isArray(layer.l1_levels) && layer.l1_levels.length > 0 && (
+        <div className="ml-6 mr-3 mt-2 space-y-3 pb-2">
+          {/* L1 Selection with dynamic name */}
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">
+              Select {l1LevelName}
+            </label>
+            <Select<SelectOption, false>
+              value={selectedL1Option}
+              onChange={(option) => onL1Change?.(option?.value || "", layer)}
+              options={l1Options}
+              styles={SELECT_STYLES}
+              isDisabled={isLoading}
+              placeholder={`Select ${l1LevelName.toLowerCase()}...`}
+              menuPortalTarget={document.body}
+            />
+          </div>
+
+          {/* L2 Selection with dynamic name */}
+          {selectedL1 && l2Options.length > 0 && (
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                Select {l2LevelName}
+              </label>
+              <Select<SelectOption, false>
+                value={selectedL2Option}
+                onChange={(option) => onL2Change?.(option?.value || "", layer)}
+                options={l2Options}
+                styles={SELECT_STYLES}
+                isDisabled={isLoading}
+                placeholder={`Select ${l2LevelName.toLowerCase()}...`}
+                menuPortalTarget={document.body}
+                isSearchable={true}
+                maxMenuHeight={200}
+              />
+              {selectedL2 && (
+                <div className="text-xs text-gray-600 mt-1">
+                  {l2Options.find(opt => opt.value === selectedL2)?.label}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* L3 Selection with dynamic name */}
+          {selectedL1 && selectedL2 && l3Options.length > 0 && (
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                Select {l3LevelName}
+              </label>
+              <Select<SelectOption, false>
+                value={selectedL3Option}
+                onChange={(option) => onL3Change?.(option?.value || "", layer)}
+                options={l3Options}
+                styles={SELECT_STYLES}
+                isDisabled={isLoading}
+                placeholder={`Select ${l3LevelName.toLowerCase()}...`}
+                menuPortalTarget={document.body}
+                isSearchable={true}
+                maxMenuHeight={200}
+              />
+              {selectedL3 && (
+                <div className="text-xs text-gray-600 mt-1">
+                  {l3Options.find(opt => opt.value === selectedL3)?.label}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
     </div>
-  </button>
-);
+  );
+};
 
 const LoadingIndicator = () => (
   <div style={LOADING_OVERLAY_STYLES}>
@@ -144,13 +352,11 @@ const FilterMenu = ({
   mapLoaded = false,
   map = null,
   layers = [],
+  layersLoading,
   selectedLayer,
   onToggleLayer,
   filterState,
   updateFilterState,
-  cancerTypes = [],
-  selectedCancerType,
-  setSelectedCancerType,
   layerControls,
   loadingState,
   openFilterSidebar,
@@ -165,9 +371,54 @@ const FilterMenu = ({
   const [isLayerLoading, setIsLayerLoading] = useState(false);
   const [showNotification, setShowNotification] = useState(true);
 
+  // State for 3-level hierarchical layer selections (tracking both ID and value)
+  const [selectedL1, setSelectedL1] = useState<string>("");
+  const [selectedL1Id, setSelectedL1Id] = useState<string>("");
+  const [selectedL2, setSelectedL2] = useState<string>("");
+  const [selectedL2Id, setSelectedL2Id] = useState<string>("");
+  const [selectedL3, setSelectedL3] = useState<string>("");
+  const [selectedL3Id, setSelectedL3Id] = useState<string>("");
+
   // References for click-outside detection
   const filterDropdownRef = useRef<HTMLDivElement>(null);
   const dataLayersDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Function to get the complete LayerMapRequest data for backend API
+  const getLayerMapRequestData = useCallback(() => {
+    if (!selectedLayer) return null;
+
+    const requestData: any = {
+      layer_id: selectedLayer,
+    };
+
+    if (selectedL1 && selectedL1Id) {
+      requestData.l1_id = selectedL1Id;
+      requestData.l1_v_value = selectedL1;
+    }
+
+    if (selectedL2 && selectedL2Id) {
+      requestData.l2_id = selectedL2Id;
+      requestData.l2_v_value = selectedL2;
+    }
+
+    if (selectedL3 && selectedL3Id) {
+      requestData.l3_id = selectedL3Id;
+      requestData.l3_v_value = selectedL3;
+    }
+
+    return requestData;
+  }, [selectedLayer, selectedL1, selectedL1Id, selectedL2, selectedL2Id, selectedL3, selectedL3Id]);
+
+  // Effect to notify parent component when LayerMapRequest data changes
+  useEffect(() => {
+    const requestData = getLayerMapRequestData();
+    console.log('Layer Map Request Data:', requestData);
+  }, [selectedLayer, selectedL1, selectedL1Id, selectedL2, selectedL2Id, selectedL3, selectedL3Id, getLayerMapRequestData]);
+
+  // Helper function to check if a layer is hierarchical
+  const isHierarchicalLayer = (layer: any): layer is LayerInfo => {
+    return 'layer_table_name' in layer && 'l1_levels' in layer;
+  };
 
   // Reset notification visibility when loading state changes
   useEffect(() => {
@@ -198,30 +449,6 @@ const FilterMenu = ({
     filterState.locationValue,
   ]);
 
-  // Memoized cancer type options
-  const cancerTypeOptions = useMemo(
-    (): SelectOption[] =>
-      cancerTypes.map((cancer) => ({
-        value: cancer,
-        label: cancer,
-      })),
-    [cancerTypes]
-  );
-
-  // Memoized selected cancer option
-  const selectedCancerOption = useMemo(
-    () =>
-      cancerTypeOptions.find((option) => option.value === selectedCancerType) ||
-      null,
-    [cancerTypeOptions, selectedCancerType]
-  );
-
-  const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
-  const filters = stored ? JSON.parse(stored) : null;
-  const facilityNameValue: string | undefined = filters?.find(
-    (item: { key: string; value: string }) => item.key === "facility_name"
-  )?.value;
-
   // Memoized dropdown position calculation
   const dropdownPosition = useMemo(() => {
     if (!dataLayersDropdownRef.current || !isDataLayersOpen)
@@ -238,10 +465,10 @@ const FilterMenu = ({
   const filterButtonStyles = useMemo(
     () => ({
       border: `1px solid ${activeFilters.hasActive ? "#3E3E3E" : "#DDDDDD"}`,
-      height: window.innerWidth < 768 ? "32px" : "40px", // Smaller on mobile
-      paddingLeft: window.innerWidth < 768 ? "8px" : "12px", // Less padding on mobile
+      height: window.innerWidth < 768 ? "32px" : "40px",
+      paddingLeft: window.innerWidth < 768 ? "8px" : "12px",
       paddingRight: window.innerWidth < 768 ? "8px" : "12px",
-      gap: window.innerWidth < 768 ? "4px" : "8px", // Smaller gap on mobile
+      gap: window.innerWidth < 768 ? "4px" : "8px",
     }),
     [activeFilters.hasActive]
   );
@@ -249,11 +476,11 @@ const FilterMenu = ({
   // Updated Map Layer button styles with mobile optimization
   const mapLayerButtonStyles = useMemo(
     () => ({
-      height: window.innerWidth < 768 ? "32px" : "40px", // Smaller on mobile
-      paddingLeft: window.innerWidth < 768 ? "8px" : "14px", // Less padding on mobile
+      height: window.innerWidth < 768 ? "32px" : "40px",
+      paddingLeft: window.innerWidth < 768 ? "8px" : "14px",
       paddingRight: window.innerWidth < 768 ? "8px" : "14px",
       border: `1px solid ${selectedLayer ? "#3E3E3E" : "#DDDDDD"}`,
-      gap: window.innerWidth < 768 ? "4px" : "8px", // Smaller gap on mobile
+      gap: window.innerWidth < 768 ? "4px" : "8px",
     }),
     [selectedLayer]
   );
@@ -286,7 +513,6 @@ const FilterMenu = ({
       // Check if we're already in the target view
       const targetPrefix = view === "map" ? "/s" : "/l";
       if (pathname?.startsWith(targetPrefix)) {
-        // Already in the target view, don't navigate
         return;
       }
 
@@ -329,38 +555,18 @@ const FilterMenu = ({
     setShowNotification(false);
   }, []);
 
-  const removeCancerLayers = useCallback(() => {
-    if (!map) return;
-
-    cancerTypes.forEach((cancer) => {
-      const lId = `2016-2020-county-cancer-profile-${cancer}`;
-      const lOutlineId = `${lId}-outline`;
-      try {
-        if (map.getLayer(lId)) {
-          map.setLayoutProperty(lId, "visibility", "none");
-        }
-        if (map.getLayer(lOutlineId)) {
-          map.setLayoutProperty(lOutlineId, "visibility", "none");
-        }
-      } catch (error) {
-        console.warn(
-          `Error change cancer layer visibility: ${error instanceof Error ? error.message : "Unknown error"
-          }`
-        );
-      }
-    });
-  }, [map, cancerTypes]);
-
-  const handleLayerToggle = useCallback(
-    async (layer: Layer) => {
+  // layer toggle handler for 3-level hierarchical layers
+  const handleHierarchicalLayerToggle = useCallback(
+    async (layer: LayerInfo) => {
+      console.log('*****************', layer)
       if (!map || !layerControls) return;
 
       setIsLayerLoading(true);
 
       // Hide all layers first
-      layers.forEach((l) => {
-        const lId = l.id;
-        const lOutlineId = `${l.id}-outline`;
+      layers.forEach((l: any) => {
+        const lId = isHierarchicalLayer(l) ? l.layer_table_name : l.id;
+        const lOutlineId = `${lId}-outline`;
         try {
           if (map.getLayer(lId)) {
             map.setLayoutProperty(lId, "visibility", "none");
@@ -373,20 +579,27 @@ const FilterMenu = ({
         }
       });
 
-      removeCancerLayers();
-
       try {
-        if (selectedLayer === layer.id) {
+        if (selectedLayer === layer.layer_table_name) {
           onToggleLayer?.(null);
           layerControls.removeLegend();
+          setSelectedL1("");
+          setSelectedL2("");
+          setSelectedL3("");
+          setSelectedL1Id("");
+          setSelectedL2Id("");
+          setSelectedL3Id("");
         } else {
-          onToggleLayer?.(layer.id);
+          onToggleLayer?.(layer.layer_table_name);
 
-          if (layer.id === "2016-2020-county-cancer-profile") {
-            await layerControls.loadLayer(layer.id, selectedCancerType);
-          } else {
-            await layerControls.loadLayer(layer.id);
-          }
+          // Load layer with 3-level hierarchical parameters if available
+          const layerParams = {
+            l1: selectedL1,
+            l2: selectedL2,
+            l3: selectedL3,
+          };
+
+          await layerControls.loadLayer(layer.layer_table_name, layerParams);
         }
       } finally {
         setIsLayerLoading(false);
@@ -396,43 +609,120 @@ const FilterMenu = ({
       map,
       layerControls,
       layers,
-      removeCancerLayers,
       selectedLayer,
       onToggleLayer,
-      selectedCancerType,
+      selectedL1,
+      selectedL2,
+      selectedL3,
     ]
   );
 
-  const handleChangeCancerType = useCallback(
-    async (option: SelectOption | null) => {
-      if (!option || !setSelectedCancerType) return;
+  // Handler for L1 selection in 3-level hierarchical layers
+  const handleL1Change = useCallback(
+    async (l1Value: string, layer?: LayerInfo) => {
+      setSelectedL1(l1Value);
+      setSelectedL2(""); // Reset L2 when L1 changes
+      setSelectedL3(""); // Reset L3 when L1 changes
+      setSelectedL2Id(""); // Reset L2 ID
+      setSelectedL3Id(""); // Reset L3 ID
 
-      const newCancerType = option.value;
-      setSelectedCancerType(newCancerType);
-
-      if (!map || !layerControls) return;
-
-      setIsLayerLoading(true);
-      removeCancerLayers();
-
-      try {
-        if (
-          selectedLayer &&
-          selectedLayer === "2016-2020-county-cancer-profile"
-        ) {
-          await layerControls.loadLayer(selectedLayer, newCancerType);
+      // Find and set the L1 ID - handle different l1_id values
+      if (layer && layer.l1_levels) {
+        const l1Level = layer.l1_levels.find(l1 => l1.l1_v_value === l1Value);
+        if (l1Level && l1Level.l1_id) {
+          setSelectedL1Id(l1Level.l1_id);
         }
-      } finally {
-        setIsLayerLoading(false);
+      }
+
+      // Reload layer with new L1 if layer is currently selected
+      if (selectedLayer && map && layerControls) {
+        setIsLayerLoading(true);
+        try {
+          const layerParams = {
+            l1: l1Value,
+            l2: "",
+            l3: "",
+          };
+          await layerControls.loadLayer(selectedLayer, layerParams);
+        } finally {
+          setIsLayerLoading(false);
+        }
       }
     },
-    [
-      setSelectedCancerType,
-      map,
-      layerControls,
-      removeCancerLayers,
-      selectedLayer,
-    ]
+    [selectedLayer, map, layerControls]
+  );
+
+  // Handler for L2 selection in 3-level hierarchical layers
+  const handleL2Change = useCallback(
+    async (l2Value: string, layer?: LayerInfo) => {
+      setSelectedL2(l2Value);
+      setSelectedL3(""); // Reset L3 when L2 changes
+      setSelectedL3Id(""); // Reset L3 ID
+
+      // Find and set the L2 ID - handle different l2_id values per l1 level
+      if (layer && layer.l1_levels && selectedL1) {
+        const l1Level = layer.l1_levels.find(l1 => l1.l1_v_value === selectedL1);
+        if (l1Level && l1Level.l2_levels) {
+          const l2Level = l1Level.l2_levels.find(l2 => l2.l2_v_value === l2Value);
+          if (l2Level && l2Level.l2_id) {
+            setSelectedL2Id(l2Level.l2_id);
+          }
+        }
+      }
+
+      // Reload layer with new L2 if layer is currently selected
+      if (selectedLayer && map && layerControls && selectedL1) {
+        setIsLayerLoading(true);
+        try {
+          const layerParams = {
+            l1: selectedL1,
+            l2: l2Value,
+            l3: "",
+          };
+          await layerControls.loadLayer(selectedLayer, layerParams);
+        } finally {
+          setIsLayerLoading(false);
+        }
+      }
+    },
+    [selectedLayer, map, layerControls, selectedL1]
+  );
+
+  // Handler for L3 selection in 3-level hierarchical layers
+  const handleL3Change = useCallback(
+    async (l3Value: string, layer?: LayerInfo) => {
+      setSelectedL3(l3Value);
+
+      // Find and set the L3 ID - handle different l3_id values per l2 level
+      if (layer && layer.l1_levels && selectedL1 && selectedL2) {
+        const l1Level = layer.l1_levels.find(l1 => l1.l1_v_value === selectedL1);
+        if (l1Level && l1Level.l2_levels) {
+          const l2Level = l1Level.l2_levels.find(l2 => l2.l2_v_value === selectedL2);
+          if (l2Level && l2Level.l3_levels) {
+            const l3Level = l2Level.l3_levels.find(l3 => l3.l3_v_value === l3Value);
+            if (l3Level && l3Level.l3_id) {
+              setSelectedL3Id(l3Level.l3_id);
+            }
+          }
+        }
+      }
+
+      // Reload layer with new L3 if layer is currently selected
+      if (selectedLayer && map && layerControls && selectedL1 && selectedL2) {
+        setIsLayerLoading(true);
+        try {
+          const layerParams = {
+            l1: selectedL1,
+            l2: selectedL2,
+            l3: l3Value,
+          };
+          await layerControls.loadLayer(selectedLayer, layerParams);
+        } finally {
+          setIsLayerLoading(false);
+        }
+      }
+    },
+    [selectedLayer, map, layerControls, selectedL1, selectedL2]
   );
 
   // OPTIMIZED: Cancel requests immediately and navigate without waiting
@@ -472,7 +762,7 @@ const FilterMenu = ({
     }
   }, [isDataLayersOpen]);
 
-  // Memoized dropdown panel
+  // Memoized dropdown panel with support for 3-level hierarchical layers
   const dropdownPanel = useMemo(() => {
     if (!isDataLayersOpen) return null;
 
@@ -486,10 +776,10 @@ const FilterMenu = ({
         }}
       >
         <div className="space-y-0">
-          {layers.map((layer, index) => (
+          {layers.map((layer: any, index: number) => (
             <div
-              key={layer.id}
-              className={`transition-all duration-200`}
+              key={isHierarchicalLayer(layer) ? layer.layer_table_name : layer.id}
+              className="transition-all duration-200"
               style={{
                 borderBottom:
                   index < layers.length - 1 ? "1px solid #DDDDDD" : "none",
@@ -497,35 +787,20 @@ const FilterMenu = ({
                 margin: "2px 0",
               }}
             >
-              <LayerButton
-                layer={layer}
-                isSelected={selectedLayer === layer.id}
-                isLoading={isLayerLoading}
-                onToggle={handleLayerToggle}
-              />
-
-              {selectedLayer === layer.id &&
-                selectedLayer === "2016-2020-county-cancer-profile" && (
-                  <div className="pb-2 mx-8">
-                    <label
-                      htmlFor="cancer-type-select"
-                      className="block text-xs font-medium text-gray-600 mb-2"
-                    >
-                      Cancer Type
-                    </label>
-                    <Select<SelectOption, false>
-                      id="cancer-type-select"
-                      name="cancerType"
-                      value={selectedCancerOption}
-                      onChange={handleChangeCancerType}
-                      options={cancerTypeOptions}
-                      styles={SELECT_STYLES}
-                      isDisabled={isLayerLoading}
-                      placeholder="Select cancer type..."
-                      menuPortalTarget={document.body}
-                    />
-                  </div>
-                )}
+              {isHierarchicalLayer(layer) && (
+                <HierarchicalLayerButton
+                  layer={layer}
+                  isSelected={selectedLayer === layer.layer_table_name}
+                  isLoading={isLayerLoading}
+                  onToggle={handleHierarchicalLayerToggle}
+                  selectedL1={selectedL1}
+                  selectedL2={selectedL2}
+                  selectedL3={selectedL3}
+                  onL1Change={handleL1Change}
+                  onL2Change={handleL2Change}
+                  onL3Change={handleL3Change}
+                />
+              )}
             </div>
           ))}
         </div>
@@ -538,10 +813,13 @@ const FilterMenu = ({
     layers,
     selectedLayer,
     isLayerLoading,
-    handleLayerToggle,
-    selectedCancerOption,
-    handleChangeCancerType,
-    cancerTypeOptions,
+    handleHierarchicalLayerToggle,
+    selectedL1,
+    selectedL2,
+    selectedL3,
+    handleL1Change,
+    handleL2Change,
+    handleL3Change,
   ]);
 
   return (
@@ -703,7 +981,7 @@ const FilterMenu = ({
             <div
               className="bg-[#FFF1F2] flex items-center justify-between"
               style={{
-                padding: window.innerWidth < 768 ? "6px 8px" : "8px 16px", // Less padding on mobile
+                padding: window.innerWidth < 768 ? "6px 8px" : "8px 16px",
               }}
             >
               <div className="flex items-center justify-center flex-1">
@@ -758,12 +1036,21 @@ const FilterMenu = ({
                   <span className="md:hidden">Layers</span>
                   <span className="hidden md:inline">Map Layers</span>
                 </span>
-                <Icon
-                  icon="mingcute:down-line"
-                  color="#3E3E3E"
-                  width={window.innerWidth < 768 ? "12" : "16"}
-                  height={window.innerWidth < 768 ? "12" : "16"}
-                />
+                {layersLoading ? (
+                  <Icon
+                    icon="eos-icons:bubble-loading"
+                    color="#3E3E3E"
+                    width={window.innerWidth < 768 ? "12" : "16"}
+                    height={window.innerWidth < 768 ? "12" : "16"}
+                  />
+                ) : (
+                  <Icon
+                    icon="mingcute:down-line"
+                    color="#3E3E3E"
+                    width={window.innerWidth < 768 ? "12" : "16"}
+                    height={window.innerWidth < 768 ? "12" : "16"}
+                  />
+                )}
               </button>
 
               {dropdownPanel}
@@ -775,10 +1062,10 @@ const FilterMenu = ({
               <div
                 className="flex bg-white rounded-full overflow-hidden z-20"
                 style={{
-                  height: window.innerWidth < 768 ? "32px" : "40px", // Smaller on mobile
-                  width: window.innerWidth < 768 ? "85px" : "133px", // Narrower on mobile
+                  height: window.innerWidth < 768 ? "32px" : "40px",
+                  width: window.innerWidth < 768 ? "85px" : "133px",
                   border: "1px solid #DDDDDD",
-                  padding: window.innerWidth < 768 ? "2px 1px" : "4px 2px", // Less padding on mobile
+                  padding: window.innerWidth < 768 ? "2px 1px" : "4px 2px",
                 }}
               >
                 <button
@@ -799,7 +1086,7 @@ const FilterMenu = ({
                 <div
                   style={{
                     width: "1px",
-                    height: window.innerWidth < 768 ? "18px" : "24px", // Shorter divider on mobile
+                    height: window.innerWidth < 768 ? "18px" : "24px",
                     backgroundColor: "#DDDDDD",
                     alignSelf: "center",
                   }}
