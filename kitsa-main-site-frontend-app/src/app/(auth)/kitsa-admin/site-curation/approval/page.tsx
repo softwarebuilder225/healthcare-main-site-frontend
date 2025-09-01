@@ -115,6 +115,7 @@ export default function SiteCurationApprovalPage() {
         <Link
           href={`/s/${row?.profile_id}`}
           className="text-[#1677FF] hover:underline cursor-pointer"
+          target="_blank"
         >
           {row?.kitsa_id}
         </Link>
