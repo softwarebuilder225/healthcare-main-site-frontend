@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { EyeOutlined } from "@ant-design/icons";
 
+import Chip from "@/components/ui/Chip";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
@@ -25,6 +26,35 @@ export default function SiteCurationApprovalPage() {
   const FILTERS_STORAGE_KEY = "site-curation-approval-table-filters";
 
   const defaultFilters: FilterField[] = [
+    {
+      key: "request_type",
+      label: "Request Type",
+      chipLabel: "Request Type",
+      type: "autocomplete" as const,
+      value: [],
+      options: [
+        {
+          label: "Delete",
+          value: "Delete",
+        },
+        {
+          label: "Rename",
+          value: "Rename",
+        },
+        {
+          label: "Location",
+          value: "Location",
+        },
+        {
+          label: "Coordinates",
+          value: "Coordinates",
+        },
+        {
+          label: "Merge",
+          value: "Merge",
+        },
+      ],
+    },
     {
       key: "kitsa_id",
       label: "Kitsa ID",
@@ -61,7 +91,14 @@ export default function SiteCurationApprovalPage() {
       accessor: "operation_type",
       renderCell: (row: any) => (
         <>
-          {row?.operation_type[0].toUpperCase() + row?.operation_type.slice(1)}
+          {/* {row?.operation_type[0].toUpperCase() + row?.operation_type.slice(1)} */}
+          <Chip
+            label={
+              row?.operation_type[0].toUpperCase() +
+              row?.operation_type.slice(1)
+            }
+            status={row?.operation_type}
+          />
         </>
       ),
       sortable: true,
@@ -118,9 +155,9 @@ export default function SiteCurationApprovalPage() {
       accessor: "updated_at",
       sortable: true,
       renderCell: (row: any) => (
-        <span>{formatDate(row?.updated_at, "MM/dd/yyyy hh:mm a")}</span>
+        <span>{formatDate(row?.updated_at, "dd MMMM yyyy hh:mm a")}</span>
       ),
-      width: "170px",
+      width: "200px",
     },
     {
       label: "Actions",
@@ -196,6 +233,11 @@ export default function SiteCurationApprovalPage() {
         ? {
             kitsa_id: "",
             profile_id: "",
+            delete: false,
+            rename: false,
+            location: false,
+            coordinates: false,
+            merge: false,
           }
         : {
             kitsa_id:
@@ -206,6 +248,41 @@ export default function SiteCurationApprovalPage() {
               filters
                 .filter((f) => f.key === "profile_id")
                 .map((f) => f.value)[0] || "",
+            delete: filters
+              .filter((f) => f.key === "request_type")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value)
+              .includes("Delete")
+              ? true
+              : false,
+            rename: filters
+              .filter((f) => f.key === "request_type")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value)
+              .includes("Rename")
+              ? true
+              : false,
+            location: filters
+              .filter((f) => f.key === "request_type")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value)
+              .includes("Location")
+              ? true
+              : false,
+            coordinates: filters
+              .filter((f) => f.key === "request_type")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value)
+              .includes("Coordinates")
+              ? true
+              : false,
+            merge: filters
+              .filter((f) => f.key === "request_type")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value)
+              .includes("Merge")
+              ? true
+              : false,
           };
 
       const response = await getPendingCurationItems({

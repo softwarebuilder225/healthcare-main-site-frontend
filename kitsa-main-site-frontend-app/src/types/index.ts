@@ -9,7 +9,8 @@ export type FilterField = {
     | "date"
     | "checkbox"
     | "number"
-    | "autocomplete";
+    | "autocomplete"
+    | "boolean";
   options?: { label: string; value: any }[];
   value: any;
   not?: boolean;

@@ -32,6 +32,7 @@ import {
 import { websiteGeneralFilterValues } from "@/app/api/common";
 
 import { OrganizationInfo } from "@/types/org";
+import { convertOrgFilterOptions } from "@/utils";
 
 const actionTypes = [
   {
@@ -190,9 +191,46 @@ export default function SiteCurationMainPage() {
       ],
     },
     {
+      key: "tags",
+      label: "Tags",
+      chipLabel: "Tags",
+      type: "autocomplete" as const,
+      value: [],
+      options: [],
+    },
+    {
+      key: "notes",
+      label: "Search Notes",
+      chipLabel: "Search Notes",
+      type: "text" as const,
+      value: "",
+    },
+    {
       key: "site_name",
       label: "Site Name",
       chipLabel: "Site Name",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "org_id",
+      label: "Organization",
+      chipLabel: "Organization",
+      type: "select" as const,
+      value: "",
+      options: [],
+    },
+    {
+      key: "site_id",
+      label: "Site ID",
+      chipLabel: "Site ID",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "kitsa_id",
+      label: "Kitsa ID",
+      chipLabel: "Kitsa ID",
       type: "text" as const,
       value: "",
     },
@@ -204,11 +242,55 @@ export default function SiteCurationMainPage() {
       value: "",
     },
     {
-      key: "search",
-      label: "Search",
-      chipLabel: "Search",
-      type: "text" as const,
+      key: "is_verified",
+      label: "Verified",
+      chipLabel: "Verified",
+      type: "select" as const,
       value: "",
+      options: [
+        {
+          label: "Yes",
+          value: "true",
+        },
+        {
+          label: "No",
+          value: "false",
+        },
+      ],
+    },
+    {
+      key: "is_ehr_connected",
+      label: "EHR Connected",
+      chipLabel: "EHR Connected",
+      type: "select" as const,
+      value: "",
+      options: [
+        {
+          label: "Yes",
+          value: "true",
+        },
+        {
+          label: "No",
+          value: "false",
+        },
+      ],
+    },
+    {
+      key: "is_parent",
+      label: "Parent",
+      chipLabel: "Parent",
+      type: "select" as const,
+      value: "",
+      options: [
+        {
+          label: "Yes",
+          value: "true",
+        },
+        {
+          label: "No",
+          value: "false",
+        },
+      ],
     },
   ];
 
@@ -438,28 +520,81 @@ export default function SiteCurationMainPage() {
     try {
       const payload = isReset
         ? {
-            action_type: "",
-            search: "",
-            site_name: "",
-            profile_id: "",
+            action_type: undefined,
+            tags: undefined,
+            notes: undefined,
+            site_name: undefined,
+            org_id: undefined,
+            site_id: undefined,
+            kitsa_id: undefined,
+            profile_id: undefined,
+            is_verified: undefined,
+            is_ehr_connected: undefined,
+            is_parent: undefined,
           }
         : {
             action_type:
               filters
                 .filter((f) => f.key === "action_type")
-                .map((f) => f.value)[0] || "",
-            search:
+                .map((f) => f.value)[0] || undefined,
+            tags:
               filters
-                .filter((f) => f.key === "search")
-                .map((f) => f.value)[0] || "",
+                .filter((f) => f.key === "tags")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
+            notes:
+              filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
+              undefined,
             site_name:
               filters
                 .filter((f) => f.key === "site_name")
-                .map((f) => f.value)[0] || "",
+                .map((f) => f.value)[0] || undefined,
+            org_id:
+              filters
+                .filter((f) => f.key === "org_id")
+                .map((f) => f.value)[0] || undefined,
+            site_id:
+              filters
+                .filter((f) => f.key === "site_id")
+                .map((f) => f.value)[0] || undefined,
+            kitsa_id:
+              filters
+                .filter((f) => f.key === "kitsa_id")
+                .map((f) => f.value)[0] || undefined,
             profile_id:
               filters
                 .filter((f) => f.key === "profile_id")
-                .map((f) => f.value)[0] || "",
+                .map((f) => f.value)[0] || undefined,
+            is_verified: (() => {
+              const value = filters
+                .filter((f) => f.key === "is_verified")
+                .map((f) => f.value)[0];
+              return value === "true"
+                ? true
+                : value === "false"
+                ? false
+                : undefined;
+            })(),
+            is_ehr_connected: (() => {
+              const value = filters
+                .filter((f) => f.key === "is_ehr_connected")
+                .map((f) => f.value)[0];
+              return value === "true"
+                ? true
+                : value === "false"
+                ? false
+                : undefined;
+            })(),
+            is_parent: (() => {
+              const value = filters
+                .filter((f) => f.key === "is_parent")
+                .map((f) => f.value)[0];
+              return value === "true"
+                ? true
+                : value === "false"
+                ? false
+                : undefined;
+            })(),
           };
 
       const response = await siteCurationDashboard({
@@ -496,6 +631,20 @@ export default function SiteCurationMainPage() {
       // Set the organizations data from the correct response path
       const orgsData: OrganizationInfo[] = response?.organizations || [];
       setAllOrgs(orgsData);
+
+      setFilters((prev) =>
+        prev.map((f) => {
+          switch (f.key) {
+            case "org_id":
+              return {
+                ...f,
+                options: convertOrgFilterOptions(orgsData, "id"),
+              };
+            default:
+              return f;
+          }
+        })
+      );
     } catch (err: any) {
       console.log(err?.message || "Failed to fetch organizations.");
     }
@@ -515,7 +664,16 @@ export default function SiteCurationMainPage() {
   };
 
   const handleResetFilters = async () => {
-    setFilters(defaultFilters);
+    setFilters(
+      defaultFilters.map((f) => ({
+        ...f,
+
+        options:
+          f.key === "org_id"
+            ? convertOrgFilterOptions(allOrgs, "id")
+            : f.options,
+      }))
+    );
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
@@ -531,11 +689,7 @@ export default function SiteCurationMainPage() {
           ? {
               ...f,
               value:
-                f.type === "checkbox" ||
-                f.type === "select" ||
-                f.type === "autocomplete"
-                  ? []
-                  : "",
+                f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
             }
           : f
       )

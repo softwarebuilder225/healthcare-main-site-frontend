@@ -141,6 +141,10 @@ export default function FilterChips({
               ? `: ${f.value}`
               : ""}
 
+            {/*********************************************** for boolean type ************************************************/}
+            {f.type === "boolean" && f.value === true ? `: Yes` : ""}
+            {f.type === "boolean" && f.value === false ? `: No` : ""}
+
             <button
               className="ml-2 text-gray-400 hover:text-red-500 focus:outline-none"
               onClick={() => onRemoveFilter(f.key)}

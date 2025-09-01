@@ -410,6 +410,38 @@ export function LeftDrawer({
                     ))}
                   </div>
                 )}
+              {filter.type === "boolean" && (
+                <div className="flex items-center gap-3 mt-2">
+                  <label className="text-sm text-gray-600">No</label>
+                  <div className="relative inline-block w-12 h-6 transition duration-200 ease-in-out">
+                    <input
+                      type="checkbox"
+                      className="opacity-0 w-0 h-0"
+                      checked={filter.value === true}
+                      onChange={(e) => {
+                        const newFilters = [...filters];
+                        newFilters[idx].value = e.target.checked;
+                        onChange(newFilters);
+                      }}
+                    />
+                    <label
+                      className={`toggle-label block overflow-hidden h-6 rounded-full cursor-pointer transition-colors duration-200 ${
+                        filter.value === true ? "bg-blue-600" : "bg-gray-300"
+                      }`}
+                    >
+                      <span
+                        className={`block h-4 w-4 rounded-full bg-white shadow transform transition-transform duration-200 ${
+                          filter.value === true
+                            ? "translate-x-6"
+                            : "translate-x-1"
+                        }`}
+                        style={{ marginTop: "2px" }}
+                      />
+                    </label>
+                  </div>
+                  <label className="text-sm text-gray-600">Yes</label>
+                </div>
+              )}
               {filter.showNot && (
                 <label className="flex font-medium items-center gap-2 text-xs mt-5">
                   NOT
