@@ -13,6 +13,7 @@ import {
   getKnowledgeBaseAgentResults,
   getResearchAgentConverstionDetail,
   filterKnowledgeBase,
+  addAgentResultsToKnowledgeBase,
   sendMessageToResearchAgent,
 } from "@/app/api/my-protocols/kb";
 import { FilterField } from "@/types";
@@ -266,6 +267,22 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
     }
   };
 
+  const handleAddToKnowledgeBase = async (agentResultIds: number[]) => {
+    if (!currentConversation) return;
+
+    try {
+      await addAgentResultsToKnowledgeBase({
+        protocol_id: protocolId,
+        conversation_id: currentConversation.conversation_id,
+        agent_result_ids: agentResultIds,
+      });
+
+      fetchKnowledgeBaseDashboard(false);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to add.");
+    }
+  };
+
   const breadcrumbLinks = [
     { title: "My Protocols", to: "/my-protocols" },
     {
@@ -331,6 +348,7 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
                 user={user as OAuthUser}
                 isAuthenticated={isAuthenticated}
                 onSendMessage={handleSendMessage}
+                onAddToKB={handleAddToKnowledgeBase}
                 onSelectConversation={handleSelectConversation}
                 fetchAgentResults={fetchAgentResearchResult}
                 handleApplyFilters={handleKBApplyFilters}

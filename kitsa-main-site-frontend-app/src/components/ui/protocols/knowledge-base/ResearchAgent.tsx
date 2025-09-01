@@ -28,6 +28,7 @@ import TagCell from "../../table/cell/TagCell";
 import WritingAnimation from "../chat/WritingAnimation";
 import { OAuthUser } from "@/types/auth";
 import { FilterField } from "@/types";
+import Button from "../../Button";
 
 interface ResearchAgentProps {
   conversations: ConversationHistoryItem[];
@@ -39,6 +40,7 @@ interface ResearchAgentProps {
   user: OAuthUser;
   isAuthenticated: boolean;
   onSendMessage: (message: string) => Promise<void>;
+  onAddToKB: (agentResultIds: number[]) => Promise<void>;
   onSelectConversation: (item: ConversationHistoryItem) => Promise<void>;
   fetchAgentResults: (conversationId: number) => Promise<void>;
   handleFilterChange: (newFilters: FilterField[]) => void | Promise<void>;
@@ -57,6 +59,7 @@ const ResearchAgentTab = ({
   user,
   isAuthenticated,
   onSendMessage,
+  onAddToKB,
   onSelectConversation,
   fetchAgentResults,
   handleFilterChange,
@@ -69,9 +72,13 @@ const ResearchAgentTab = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [sending, setSending] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [loadingAgentResults, setLoadingAgentResults] = useState(true);
   const [agentResults, setAgentResults] = useState<any[]>([]);
   const [keyword, setKeyword] = useState("");
+  const [selectedAgentResults, setSelectedAgentResults] = useState<number[]>(
+    []
+  );
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -97,7 +104,9 @@ const ResearchAgentTab = ({
   };
 
   useEffect(() => {
-    scrollToBottom();
+    setTimeout(() => {
+      scrollToBottom();
+    }, 500);
   }, [messages]);
 
   const kbColumns = [
@@ -125,11 +134,9 @@ const ResearchAgentTab = ({
       label: "Notes",
       accessor: "notes",
       editable: true,
-      renderCell: (
-        row: KnowledgeBase,
-        value: any,
-        onEdit: (val: any) => void
-      ) => <NoteCell row={row} value={value} readonly />,
+      renderCell: (row: KnowledgeBase, value: any) => (
+        <NoteCell row={row} value={value} readonly />
+      ),
       sortable: true,
       width: "500px",
     },
@@ -137,11 +144,9 @@ const ResearchAgentTab = ({
       label: "Tags",
       accessor: "tags",
       sortable: true,
-      renderCell: (
-        row: KnowledgeBase,
-        value: any,
-        onEdit: (val: any) => void
-      ) => <TagCell row={row} readonly value={row.tags || []} />,
+      renderCell: (row: KnowledgeBase) => (
+        <TagCell row={row} readonly value={row.tags || []} />
+      ),
       width: "300px",
     },
   ];
@@ -156,14 +161,30 @@ const ResearchAgentTab = ({
       timestamp: new Date().toISOString(),
     };
 
-    // TODO: Need to send the message to API.
-
     setMessages((prev) => [...prev, userMessage]);
     setSending(true);
     onSendMessage(query).finally(() => {
       setSending(false);
     });
     setQuery("");
+  };
+
+  const handleAddToKnowledgeBase = async () => {
+    setSaving(true);
+    try {
+      await onAddToKB(selectedAgentResults);
+
+      fetchAgentResults(currentConversation.conversation_id)
+        .then((data: any) => {
+          setAgentResults(data);
+          setSelectedAgentResults([]);
+        })
+        .finally(() => {
+          setSaving(false);
+        });
+    } catch (error: any) {
+      console.error(error);
+    }
   };
 
   return (
@@ -186,7 +207,6 @@ const ResearchAgentTab = ({
           setLeftSidebarCollapsed={setLeftSidebarCollapsed}
           setMobileMenuOpen={setMobileMenuOpen}
           currentConversationId={currentConversation.conversation_id}
-          setShowStartModal={(value: boolean) => {}}
         />
       )}
 
@@ -257,7 +277,7 @@ const ResearchAgentTab = ({
                 {/* Messages Container */}
                 <div className="flex-1 p-6 overflow-y-auto bg-gray-50">
                   {/* Chat Messages */}
-                  <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+                  <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 h-[calc(100vh-520px)]">
                     {messages.length === 0 ? (
                       <div className="text-center py-8">
                         <RobotOutlined className="text-3xl text-gray-300 mb-3" />
@@ -291,12 +311,13 @@ const ResearchAgentTab = ({
                             </div>
                           </div>
                         )}
+                        <div ref={messagesEndRef} />
                       </>
                     )}
                   </div>
 
                   {/* Chat Input */}
-                  <div className="p-4 border-t border-gray-200">
+                  <div className="p-4 border border-gray-200">
                     <form onSubmit={handleSubmit}>
                       <div className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
                         <input
@@ -348,7 +369,17 @@ const ResearchAgentTab = ({
               </button>
               <span>Relevant Research Results</span>
             </div>
+            {selectedAgentResults.length > 0 && (
+              <Button
+                variant="quaternary"
+                disabled={saving}
+                onClick={handleAddToKnowledgeBase}
+                title="Save Changes"
+                startIcon={saving ? <LoadingOutlined /> : null}
+              />
+            )}
           </div>
+
           <MainCard border={false} className="p-6">
             <div className="overflow-hidden h-full">
               <div className="h-[calc(100vh-700px)] min-h-[250px] overflow-auto">
@@ -375,11 +406,19 @@ const ResearchAgentTab = ({
                   <tbody>
                     {loadingAgentResults ? (
                       <tr>
-                        <td colSpan={5}>Loading...</td>
+                        <td colSpan={5} className="text-center p-3">
+                          Loading...
+                        </td>
+                      </tr>
+                    ) : agentResults.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="text-center p-3">
+                          No results
+                        </td>
                       </tr>
                     ) : (
-                      agentResults.map((row) => (
-                        <tr key={row.id} className="hover:bg-gray-50">
+                      agentResults.map((row, index) => (
+                        <tr key={index} className="hover:bg-gray-50">
                           <td
                             className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200 block w-96 truncate"
                             title={row.title}
@@ -405,11 +444,39 @@ const ResearchAgentTab = ({
                           <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
                             {!row.in_kb && (
                               <div className="flex gap-1">
-                                <button className="p-1 text-blue-500 hover:text-blue-700 hover:bg-blue-100 rounded-full">
-                                  <PlusOutlined
-                                    className="w-4 h-4"
-                                    title="add to knowledge base"
-                                  />
+                                <button
+                                  disabled={saving}
+                                  onClick={() => {
+                                    if (selectedAgentResults.includes(row.id)) {
+                                      setSelectedAgentResults(
+                                        selectedAgentResults.filter(
+                                          (item) => item !== row.id
+                                        )
+                                      );
+                                    } else {
+                                      setSelectedAgentResults([
+                                        ...selectedAgentResults,
+                                        row.id,
+                                      ]);
+                                    }
+                                  }}
+                                  className={`p-1 rounded-full ${
+                                    selectedAgentResults.includes(row.id)
+                                      ? "text-red-500 hover:text-red-700 hover:bg-red-100"
+                                      : "text-blue-500 hover:text-blue-700 hover:bg-blue-100"
+                                  }`}
+                                >
+                                  {selectedAgentResults.includes(row.id) ? (
+                                    <CheckOutlined
+                                      className="w-4 h-4"
+                                      title="deselect"
+                                    />
+                                  ) : (
+                                    <PlusOutlined
+                                      className="w-4 h-4"
+                                      title="add to knowledge base"
+                                    />
+                                  )}
                                 </button>
                               </div>
                             )}

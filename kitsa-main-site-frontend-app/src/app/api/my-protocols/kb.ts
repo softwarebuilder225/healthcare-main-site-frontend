@@ -25,6 +25,12 @@ const messageSchema = Yup.object().shape({
   additional_metadata: Yup.object().optional(),
 });
 
+const addAgentResultToKBSchema = Yup.object().shape({
+  protocol_id: Yup.number().required(),
+  conversation_id: Yup.number().required(),
+  agent_result_ids: Yup.array().of(Yup.number().required()).required(),
+});
+
 export const filterKnowledgeBase = async (data: any) => {
   try {
     await filterKnowledgeBaseSchema.validate(data);
@@ -204,6 +210,34 @@ export const sendMessageToResearchAgent = async (data: any) => {
       throw error;
     } else {
       throw new Error("An unexpected error occurred while sending message.");
+    }
+  }
+};
+
+export const addAgentResultsToKnowledgeBase = async (data: any) => {
+  try {
+    await addAgentResultToKBSchema.validate(data);
+
+    const { protocol_id, conversation_id } = data;
+    const response = await apbApiClient.post(
+      `/protocol/knowledge-base/add/${protocol_id}/conversation/${conversation_id}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to add to knowledge");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while adding to knowledge."
+      );
     }
   }
 };
