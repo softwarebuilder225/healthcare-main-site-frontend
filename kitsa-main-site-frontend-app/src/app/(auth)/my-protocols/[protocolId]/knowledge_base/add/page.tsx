@@ -7,21 +7,27 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import MainCard from "@/components/ui/MainCard";
 import { TabPanel, a11yProps } from "@/components/ui/TabPanel";
 
-// import { fetchKnowledgeBaseMockConversations } from "@/app/api/my-protocols/kb";
 import {
-  enterProtocolSectionChat,
-  filterProtocolSectionChatHistory,
-  getProtocolConverstion,
-} from "@/app/api/my-protocols";
-
-import { getKnowledgeBaseAgentResults } from "@/app/api/my-protocols/kb";
-
+  filterResearchAgentChatHistory,
+  enterResearchAgentChat,
+  getKnowledgeBaseAgentResults,
+  getResearchAgentConverstionDetail,
+  filterKnowledgeBase,
+  addAgentResultsToKnowledgeBase,
+  sendMessageToResearchAgent,
+} from "@/app/api/my-protocols/kb";
+import { FilterField } from "@/types";
 import ResearchAgent from "@/components/ui/protocols/knowledge-base/ResearchAgent";
 import DataSources from "@/components/ui/protocols/knowledge-base/DataSources";
 import Ctgov from "@/components/ui/protocols/knowledge-base/Ctgov";
 import Spin from "@/components/ui/Spin";
+import { AutocompleteOption } from "@/types/pipelines";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import { Conversation, ConversationHistoryItem } from "@/types/protocol-agent";
+import {
+  Conversation,
+  ConversationHistoryItem,
+  KnowledgeBase,
+} from "@/types/protocol-agent";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { OAuthUser } from "@/types/auth";
 
@@ -29,12 +35,67 @@ import { OAuthUser } from "@/types/auth";
 
 const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
   const { protocolId } = params;
-  const sectionId = 17;
+  const FILTERS_STORAGE_KEY = "knowledge-base-table-filters";
+  const defaultKBFilters: FilterField[] = [
+    {
+      key: "document_name",
+      label: "Document Name",
+      chipLabel: "doc",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "source_type",
+      label: "Source Type",
+      chipLabel: "source",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "tags",
+      label: "Tags",
+      chipLabel: "Tags",
+      type: "autocomplete" as const,
+      value: [],
+      options: [],
+    },
+    {
+      key: "notes",
+      label: "Search Notes",
+      chipLabel: "Notes",
+      type: "text" as const,
+      value: "",
+    },
+  ];
 
   const [loadingAgent, setLoadingAgent] = useState(false);
   const [loadingDataSources, setLoadingDataSources] = useState(false);
   const [loadingClinicalGov, setLoadingClinicalGov] = useState(false);
 
+  const [kbFilterTags, setKBFilterTags] = useState<AutocompleteOption[]>([]);
+  const [kbItemsPagination, setKBItemPagination] = useState({
+    page: 1,
+    pageSize: 25,
+    total: 0,
+    onPageChange: (page: number) =>
+      setKBItemPagination((p) => ({ ...p, page })),
+    onPageSizeChange: (pageSize: number) =>
+      setKBItemPagination((p) => ({ ...p, pageSize })),
+  });
+  const [kbFilters, setKBFilters] = useState<FilterField[]>(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
+      if (stored) {
+        try {
+          return JSON.parse(stored);
+        } catch {}
+      }
+    }
+    return defaultKBFilters;
+  });
+  const [knowledgeBaseItems, setKnowledgeBaseItems] = useState<KnowledgeBase[]>(
+    []
+  );
   const [history, setHistory] = useState<ConversationHistoryItem[]>([]);
   const [currentConversation, setCurrentConversation] =
     useState<Conversation | null>(null);
@@ -48,14 +109,9 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
 
       try {
         const [{ conversation }, historyData] = await Promise.all([
-          enterProtocolSectionChat({
-            protocol_id: protocolId,
-            section_id: sectionId,
-          }),
-          filterProtocolSectionChatHistory({
-            protocol_id: protocolId,
-            section_id: sectionId,
-          }),
+          enterResearchAgentChat(protocolId),
+          filterResearchAgentChatHistory(protocolId),
+          fetchKnowledgeBaseDashboard(false),
         ]);
 
         setCurrentConversation(conversation);
@@ -76,15 +132,109 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
       }
     );
   };
+
+  const fetchKnowledgeBaseDashboard = async (isReset: boolean) => {
+    try {
+      const payload = isReset
+        ? {
+            document_name: "",
+            source_type: "",
+            tags: [],
+            notes: "",
+          }
+        : {
+            document_name:
+              kbFilters
+                .filter((f) => f.key === "document_name")
+                .map((f) => f.value)[0] || "",
+            source_type:
+              kbFilters
+                .filter((f) => f.key === "source_type")
+                .map((f) => f.value)[0] || "",
+            tags:
+              kbFilters
+                .filter((f) => f.key === "tags")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+            notes:
+              kbFilters
+                .filter((f) => f.key === "notes")
+                .map((f) => f.value)[0] || "",
+          };
+
+      const { knowledge_base_items = [], pagination: paginationResponse = {} } =
+        await filterKnowledgeBase({
+          page: kbItemsPagination.page - 1,
+          limit: kbItemsPagination.pageSize,
+          protocol_id: protocolId,
+          ...payload,
+        });
+
+      setKnowledgeBaseItems(knowledge_base_items);
+      setKBItemPagination((p) => ({
+        ...p,
+        total: paginationResponse.total_items || 0,
+      }));
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to fetch my protocols");
+    }
+  };
+
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
+  };
+
+  const handleKBFilterChange = (newFilters: FilterField[]) => {
+    setKBFilters(newFilters);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
+    }
+  };
+
+  const handleKBApplyFilters = async () => {
+    setLoadingAgent(true);
+    await fetchKnowledgeBaseDashboard(false);
+    setLoadingAgent(false);
+  };
+
+  const handleKBResetFilters = async () => {
+    setKBFilters(
+      defaultKBFilters.map((f) => ({
+        ...f,
+        options: f.key === "tags" ? kbFilterTags : f.options,
+      }))
+    );
+    if (typeof window !== "undefined") {
+      localStorage.removeItem(FILTERS_STORAGE_KEY);
+    }
+    setLoadingAgent(true);
+    await fetchKnowledgeBaseDashboard(true);
+    setLoadingAgent(false);
+  };
+
+  const handleKBRemoveFilter = (key: string) => {
+    setKBFilters((prev) =>
+      prev.map((f: any) =>
+        f.key === key
+          ? {
+              ...f,
+              value:
+                f.type === "checkbox" ||
+                f.type === "select" ||
+                f.type === "autocomplete"
+                  ? []
+                  : "",
+            }
+          : f
+      )
+    );
   };
 
   const handleSelectConversation = async (item: ConversationHistoryItem) => {
     if (currentConversation?.conversation_id === item.conversation_id) return;
 
     setLoadingAgent(true);
-    getProtocolConverstion(protocolId, item.conversation_id)
+    getResearchAgentConverstionDetail(protocolId, item.conversation_id)
       .then((conversation) => {
         setCurrentConversation(conversation);
       })
@@ -94,6 +244,43 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
       .finally(() => {
         setLoadingAgent(false);
       });
+  };
+
+  const handleSendMessage = async (message: string) => {
+    if (!currentConversation) return;
+
+    try {
+      const response = await sendMessageToResearchAgent({
+        protocol_id: protocolId,
+        conversation_id: currentConversation.conversation_id,
+        message,
+      });
+      console.log("reply response:", response);
+
+      const conversation = await getResearchAgentConverstionDetail(
+        protocolId,
+        currentConversation.conversation_id
+      );
+      setCurrentConversation(conversation);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to send message");
+    }
+  };
+
+  const handleAddToKnowledgeBase = async (agentResultIds: number[]) => {
+    if (!currentConversation) return;
+
+    try {
+      await addAgentResultsToKnowledgeBase({
+        protocol_id: protocolId,
+        conversation_id: currentConversation.conversation_id,
+        agent_result_ids: agentResultIds,
+      });
+
+      fetchKnowledgeBaseDashboard(false);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to add.");
+    }
   };
 
   const breadcrumbLinks = [
@@ -154,12 +341,20 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
               <ResearchAgent
                 conversations={history}
                 currentConversation={currentConversation}
+                kbItems={knowledgeBaseItems}
+                kbFilters={kbFilters}
+                kbPagination={kbItemsPagination}
                 loading={loadingAgent}
                 user={user as OAuthUser}
                 isAuthenticated={isAuthenticated}
-                onSendMessage={async () => {}}
+                onSendMessage={handleSendMessage}
+                onAddToKB={handleAddToKnowledgeBase}
                 onSelectConversation={handleSelectConversation}
                 fetchAgentResults={fetchAgentResearchResult}
+                handleApplyFilters={handleKBApplyFilters}
+                handleFilterChange={handleKBFilterChange}
+                handleRemoveFilter={handleKBRemoveFilter}
+                handleResetFilters={handleKBResetFilters}
               />
             )}
           </TabPanel>
