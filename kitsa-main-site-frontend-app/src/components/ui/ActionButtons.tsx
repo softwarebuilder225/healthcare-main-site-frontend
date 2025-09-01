@@ -81,7 +81,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
     menuItems?.filter((item) => item?.id !== selectedButton?.id) || [];
 
   return (
-    <div className="flex flex-col items-end space-y-3">
+    <div className="flex flex-col items-end space-y-3 relative">
       <div className="flex items-stretch">
         {selectedButton && (
           <div ref={selectedButtonRef} className="flex">
@@ -122,10 +122,10 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
       {anchorEl && (
         <div
           ref={dropdownRef}
-          className="fixed z-50 bg-white rounded-[10px] shadow-lg border border-gray-200 overflow-hidden"
+          className="absolute top-10 z-40 bg-white rounded-[10px] shadow-lg border border-gray-200 overflow-hidden"
           style={{
-            top: anchorEl.getBoundingClientRect().bottom + 4,
-            right: window.innerWidth - anchorEl.getBoundingClientRect().right,
+            // top: anchorEl.getBoundingClientRect().bottom + 4,
+            // right: window.innerWidth - anchorEl.getBoundingClientRect().right,
             minWidth: "150px",
           }}
         >

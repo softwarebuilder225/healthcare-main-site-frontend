@@ -168,7 +168,7 @@ const submitMergeSitesSchema = Yup.object().shape({
 });
 
 const approveMergeSitesSchema = Yup.object().shape({
-  kitsa_ids: Yup.array().of(Yup.string()).required(),
+  child_kitsa_ids: Yup.array().of(Yup.string()).required(),
 });
 
 const immediateMergeSitesSchema = Yup.object().shape({

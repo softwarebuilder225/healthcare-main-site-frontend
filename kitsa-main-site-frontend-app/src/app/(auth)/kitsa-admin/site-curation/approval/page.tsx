@@ -1,11 +1,11 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 
 import { EyeOutlined } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import Chip from "@/components/ui/Chip";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { ViewRequestModal } from "./ViewRequestModal";
 
@@ -19,6 +19,7 @@ import {
   approveSiteMerges,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { FilterField } from "@/types";
+import { formatDate } from "date-fns";
 
 export default function SiteCurationApprovalPage() {
   const FILTERS_STORAGE_KEY = "site-curation-approval-table-filters";
@@ -53,11 +54,18 @@ export default function SiteCurationApprovalPage() {
   });
 
   const [data, setData] = useState<any[]>([]);
-  const [filteredData, setFilteredData] = useState<any[]>([]);
-
-  const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
 
   const columns = [
+    {
+      label: "Request Type",
+      accessor: "operation_type",
+      renderCell: (row: any) => (
+        <>
+          {row?.operation_type[0].toUpperCase() + row?.operation_type.slice(1)}
+        </>
+      ),
+      sortable: true,
+    },
     {
       label: "Site ID",
       accessor: "site_id",
@@ -66,6 +74,14 @@ export default function SiteCurationApprovalPage() {
     {
       label: "Kitsa ID",
       accessor: "kitsa_id",
+      renderCell: (row: any) => (
+        <Link
+          href={`/s/${row?.profile_id}`}
+          className="text-[#1677FF] hover:underline cursor-pointer"
+        >
+          {row?.kitsa_id}
+        </Link>
+      ),
       sortable: true,
     },
     {
@@ -98,12 +114,13 @@ export default function SiteCurationApprovalPage() {
       sortable: true,
     },
     {
-      label: "Status",
-      accessor: "status",
-      renderCell: (row: any) => (
-        <Chip label={row?.status} status={row?.status} />
-      ),
+      label: "Last Updated",
+      accessor: "updated_at",
       sortable: true,
+      renderCell: (row: any) => (
+        <span>{formatDate(row?.updated_at, "MM/dd/yyyy hh:mm a")}</span>
+      ),
+      width: "170px",
     },
     {
       label: "Actions",
@@ -159,10 +176,6 @@ export default function SiteCurationApprovalPage() {
 
     initializeData();
   }, []);
-
-  useEffect(() => {
-    setSelectedRows({});
-  }, [filteredData.length]);
 
   // Handle pagination changes
   useEffect(() => {
@@ -254,16 +267,6 @@ export default function SiteCurationApprovalPage() {
     );
   };
 
-  const handleRowSelectionChange = (
-    newSelectedRows: Record<number, boolean>
-  ) => {
-    const cleanedSelectedRows = Object.fromEntries(
-      Object.entries(newSelectedRows).filter(([_, value]) => value === true)
-    );
-    console.log("cleanedSelectedRows", cleanedSelectedRows);
-    setSelectedRows(cleanedSelectedRows);
-  };
-
   const handleApproveRequest = async () => {
     if (!selectedSite) return;
 
@@ -295,7 +298,7 @@ export default function SiteCurationApprovalPage() {
           break;
         case "merge":
           response = await approveSiteMerges({
-            kitsa_ids: [kitsa_id],
+            child_kitsa_ids: [kitsa_id],
           });
           break;
         default:
@@ -304,10 +307,9 @@ export default function SiteCurationApprovalPage() {
 
       if (response?.status === "success") {
         showSuccessToast(response?.message || "Request approved successfully");
+        setData((prev) => prev.filter((d) => d.kitsa_id !== kitsa_id));
         setShowDetailsModal(false);
         setSelectedSite(null);
-        // Refresh the data
-        // await fetchPendingSiteCurations(false);
       }
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to approve request");
@@ -333,6 +335,9 @@ export default function SiteCurationApprovalPage() {
 
       if (response?.status === "success") {
         showSuccessToast(response?.message || "Request rejected successfully");
+        setData((prev) =>
+          prev.filter((d) => d.kitsa_id !== selectedSite.kitsa_id)
+        );
         setShowDetailsModal(false);
         setSelectedSite(null);
         // Refresh the data
@@ -359,10 +364,6 @@ export default function SiteCurationApprovalPage() {
         onApplyFilters={handleApplyFilters}
         onResetFilters={handleResetFilters}
         onRemoveFilter={handleRemoveFilter}
-        selectableRows={true}
-        selectedRows={selectedRows}
-        onRowSelectionChange={handleRowSelectionChange}
-        onFilteredDataChange={setFilteredData}
       />
       <ViewRequestModal
         isOpen={showDetailsModal}

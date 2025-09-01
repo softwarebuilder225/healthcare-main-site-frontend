@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
@@ -238,6 +239,14 @@ export default function SiteCurationMainPage() {
     {
       label: "Kitsa ID",
       accessor: "kitsa_id",
+      renderCell: (row: any) => (
+        <Link
+          href={`/s/${row?.profile_id}`}
+          className="text-[#1677FF] hover:underline cursor-pointer"
+        >
+          {row?.kitsa_id}
+        </Link>
+      ),
       sortable: true,
     },
     {
