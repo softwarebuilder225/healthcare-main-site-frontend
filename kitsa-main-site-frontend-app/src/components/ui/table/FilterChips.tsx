@@ -57,6 +57,7 @@ export default function FilterChips({
     return () => window.removeEventListener("storage", checkMapBounds);
   }, []);
 
+  console.log(filters);
   // Only show filters with a value (or NOT checked)
   const activeFilters = filters.filter(
     (f) =>
@@ -102,7 +103,9 @@ export default function FilterChips({
               ? `: ${f.value}`
               : ""} */}
             {/*********************************************** for select type ************************************************/}
-            {f.value && f.type === "select" ? `: ${f.value}` : ""}
+            {f.value && f.type === "select"
+              ? `: ${f.options?.find((o) => o.value === f.value)?.label}`
+              : ""}
 
             {/*********************************************** for autocomplete type ************************************************/}
             {f.value &&

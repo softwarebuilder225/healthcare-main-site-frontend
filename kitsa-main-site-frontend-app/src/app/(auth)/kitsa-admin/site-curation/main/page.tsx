@@ -32,24 +32,24 @@ import {
 import { websiteGeneralFilterValues } from "@/app/api/common";
 
 import { OrganizationInfo } from "@/types/org";
-import { convertOrgFilterOptions } from "@/utils";
+import { convertOrgFilterOptions, convertSingleOptions } from "@/utils";
 
 const actionTypes = [
   {
-    label: "CREATED",
-    value: "CREATED",
+    label: "Created",
+    value: "Created",
   },
   {
-    label: "DELETED",
-    value: "DELETED",
+    label: "Deleted",
+    value: "Deleted",
   },
   {
-    label: "MERGED",
-    value: "MERGED",
+    label: "Merged",
+    value: "Merged",
   },
   {
-    label: "UPDATED",
-    value: "UPDATED",
+    label: "Updated",
+    value: "Updated",
   },
 ];
 
@@ -174,19 +174,19 @@ export default function SiteCurationMainPage() {
       options: [
         {
           label: "Created",
-          value: "CREATED",
+          value: "Created",
         },
         {
           label: "Deleted",
-          value: "DELETED",
+          value: "Deleted",
         },
         {
           label: "Merged",
-          value: "MERGED",
+          value: "Merged",
         },
         {
           label: "Updated",
-          value: "UPDATED",
+          value: "Updated",
         },
       ],
     },
@@ -309,6 +309,7 @@ export default function SiteCurationMainPage() {
   const [data, setData] = useState<any[]>([]);
   const [filteredData, setFilteredData] = useState<any[]>([]);
   const [allOrgs, setAllOrgs] = useState<any[]>([]);
+  const [availableTags, setAvailableTags] = useState<string[]>([]);
 
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
 
@@ -488,7 +489,11 @@ export default function SiteCurationMainPage() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchSiteCurations(false), fetchOrgData()]);
+        await Promise.all([
+          fetchSiteCurations(false),
+          fetchOrgData(),
+          fetchFilterValues(),
+        ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -651,6 +656,32 @@ export default function SiteCurationMainPage() {
     }
   };
 
+  const fetchFilterValues = async () => {
+    try {
+      const responseData = await websiteGeneralFilterValues({
+        module: "site_curation_dashboard",
+      });
+
+      setAvailableTags(responseData?.tags);
+
+      setFilters((prev) =>
+        prev.map((f) => {
+          switch (f.key) {
+            case "tags":
+              return {
+                ...f,
+                options: convertSingleOptions(responseData?.tags || []),
+              };
+            default:
+              return f;
+          }
+        })
+      );
+    } catch (err: any) {
+      console.log(err?.message || "Failed to fetch filter values");
+    }
+  };
+
   const handleFilterChange = (newFilters: FilterField[]) => {
     setFilters(newFilters);
     if (typeof window !== "undefined") {
@@ -672,6 +703,8 @@ export default function SiteCurationMainPage() {
         options:
           f.key === "org_id"
             ? convertOrgFilterOptions(allOrgs, "id")
+            : f.key === "tags"
+            ? convertSingleOptions(availableTags || [])
             : f.options,
       }))
     );

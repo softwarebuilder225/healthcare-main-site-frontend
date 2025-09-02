@@ -116,6 +116,7 @@ export const ViewRequestModal = ({
   } | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [showRejectForm, setShowRejectForm] = useState(false);
+  const rejectionFormRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -124,6 +125,19 @@ export const ViewRequestModal = ({
       setShowRejectForm(false);
     }
   }, [isOpen]);
+
+  // Auto-scroll to rejection form when it appears
+  useEffect(() => {
+    if (showRejectForm && rejectionFormRef.current) {
+      // Small delay to ensure the form is rendered
+      setTimeout(() => {
+        rejectionFormRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+      }, 100);
+    }
+  }, [showRejectForm]);
 
   const handleApprove = async () => {
     setMessage(null);
@@ -444,7 +458,7 @@ export const ViewRequestModal = ({
 
           {/* Rejection Form */}
           {showRejectForm && (
-            <div className="mb-6">
+            <div ref={rejectionFormRef} className="mb-6">
               <h3 className="text-lg font-medium text-gray-900 mb-4">
                 Rejection Reason
               </h3>
