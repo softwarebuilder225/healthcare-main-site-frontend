@@ -204,32 +204,51 @@ export const ViewRequestModal = ({
 
       case "coordinates":
         return (
-          <div className="grid grid-cols-2 gap-6">
-            <div>
-              <h4 className="font-semibold text-gray-900 mb-3">
-                Current Coordinates
-              </h4>
-              <div className="p-3 bg-gray-50 rounded-lg">
-                <p className="text-gray-700">
-                  Latitude: {site.current_latitude || "N/A"}
-                </p>
-                <p className="text-gray-700">
-                  Longitude: {site.current_longitude || "N/A"}
-                </p>
+          <div className="space-y-6">
+            {/* Coordinate Comparison */}
+            <div className="grid grid-cols-2 gap-6">
+              <div>
+                <h4 className="font-semibold text-gray-900 mb-3">
+                  Current Coordinates
+                </h4>
+                <div className="p-3 bg-gray-50 rounded-lg">
+                  <p className="text-gray-700">
+                    Latitude: {site.current_latitude || "N/A"}
+                  </p>
+                  <p className="text-gray-700">
+                    Longitude: {site.current_longitude || "N/A"}
+                  </p>
+                </div>
+              </div>
+              <div>
+                <h4 className="font-semibold text-gray-900 mb-3">
+                  New Coordinates
+                </h4>
+                <div className="p-3 bg-blue-50 rounded-lg">
+                  <p className="text-blue-700">
+                    Latitude: {site.coordinates_info?.latitude || "N/A"}
+                  </p>
+                  <p className="text-blue-700">
+                    Longitude: {site.coordinates_info?.longitude || "N/A"}
+                  </p>
+                </div>
               </div>
             </div>
-            <div>
-              <h4 className="font-semibold text-gray-900 mb-3">
-                New Coordinates
-              </h4>
-              <div className="p-3 bg-blue-50 rounded-lg">
-                <p className="text-blue-700">
-                  Latitude: {site.coordinates_info?.latitude || "N/A"}
-                </p>
-                <p className="text-blue-700">
-                  Longitude: {site.coordinates_info?.longitude || "N/A"}
-                </p>
-              </div>
+
+            {/* Coordinate Maps */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <SiteLocationMap
+                latitude={site.current_latitude}
+                longitude={site.current_longitude}
+                siteName={site.current_name}
+                title="Current Location"
+              />
+              <SiteLocationMap
+                latitude={site.coordinates_info?.latitude}
+                longitude={site.coordinates_info?.longitude}
+                siteName={site.current_name}
+                title="New Location"
+              />
             </div>
           </div>
         );

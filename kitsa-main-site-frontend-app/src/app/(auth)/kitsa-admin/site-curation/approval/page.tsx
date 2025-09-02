@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 
 import { EyeOutlined } from "@ant-design/icons";
+import { formatDate } from "date-fns";
 
 import Chip from "@/components/ui/Chip";
 import Table from "@/components/ui/table/Table";
@@ -20,7 +21,6 @@ import {
   approveSiteMerges,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { FilterField } from "@/types";
-import { formatDate } from "date-fns";
 
 export default function SiteCurationApprovalPage() {
   const FILTERS_STORAGE_KEY = "site-curation-approval-table-filters";
@@ -87,6 +87,15 @@ export default function SiteCurationApprovalPage() {
 
   const columns = [
     {
+      label: "Last Updated",
+      accessor: "updated_at",
+      sortable: true,
+      renderCell: (row: any) => (
+        <span>{formatDate(row?.updated_at, "dd MMMM yyyy hh:mm a")}</span>
+      ),
+      width: "200px",
+    },
+    {
       label: "Request Type",
       accessor: "operation_type",
       renderCell: (row: any) => (
@@ -150,15 +159,6 @@ export default function SiteCurationApprovalPage() {
       label: "Change Reason",
       accessor: "change_reason",
       sortable: true,
-    },
-    {
-      label: "Last Updated",
-      accessor: "updated_at",
-      sortable: true,
-      renderCell: (row: any) => (
-        <span>{formatDate(row?.updated_at, "dd MMMM yyyy hh:mm a")}</span>
-      ),
-      width: "200px",
     },
     {
       label: "Actions",

@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import countryList from "react-select-country-list";
+import { formatDate } from "date-fns";
 
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
@@ -9,7 +10,6 @@ import StatusCell from "@/components/ui/table/cell/StatusCell";
 import { showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
-import ChipItems from "@/components/ui/ChipItems";
 import Chip from "@/components/ui/Chip";
 import OrgMultiSelect from "@/components/ui/OrgMultiSelect";
 
@@ -38,19 +38,19 @@ import { convertOrgFilterOptions, convertSingleOptions } from "@/utils";
 const actionTypes = [
   {
     label: "Created",
-    value: "Created",
+    value: "CREATED",
   },
   {
     label: "Deleted",
-    value: "Deleted",
+    value: "DELETED",
   },
   {
     label: "Merged",
-    value: "Merged",
+    value: "MERGED",
   },
   {
     label: "Updated",
-    value: "Updated",
+    value: "UPDATED",
   },
 ];
 
@@ -82,14 +82,16 @@ const ExpandedRow = ({
   return (
     <div className="flex flex-row px-16 py-5 justify-between">
       <div className="flex flex-row gap-4 w-full">
-        {updatedRow?.latitude && updatedRow?.longitude && (
-          <div className="flex flex-col gap-2 w-1/4">
-            <h3 className="text-body-sm font-semibold text-[#262626]">
-              Coordinates
-            </h3>
-            Latitude: {updatedRow?.latitude}, Longitude: {updatedRow?.longitude}
-          </div>
-        )}
+        <div className="flex flex-col gap-2 w-1/4">
+          <h3 className="text-body-sm font-semibold text-[#262626]">Site ID</h3>
+          {updatedRow.site_id}
+        </div>
+        <div className="flex flex-col gap-2 w-1/4">
+          <h3 className="text-body-sm font-semibold text-[#262626]">
+            Profile ID
+          </h3>
+          {updatedRow.profile_id}
+        </div>
         <div className="flex flex-col gap-2 w-1/4">
           <h3 className="text-body-sm font-semibold text-[#262626]">
             Organization Association
@@ -140,19 +142,6 @@ const ExpandedRow = ({
             />
           </div>
         </div>
-        <div className="flex flex-col gap-2 w-1/4">
-          <h3 className="text-body-sm font-semibold text-[#262626]">
-            Action Type
-          </h3>
-          <div>
-            <StatusCell
-              row={row}
-              readonly
-              availableStatus={actionTypes}
-              valueKey="action_type"
-            />
-          </div>
-        </div>
       </div>
     </div>
   );
@@ -168,6 +157,65 @@ export default function SiteCurationMainPage() {
     : null;
 
   const defaultFilters: FilterField[] = [
+    {
+      key: "site_name",
+      label: "Site Name",
+      chipLabel: "Site Name",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "profile_id",
+      label: "Profile ID",
+      chipLabel: "Profile ID",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "conditions",
+      label: "Conditions",
+      chipLabel: "Conditions",
+      type: "autocomplete" as const,
+      value: [],
+      options: [],
+    },
+    {
+      key: "org_id",
+      label: "Organization",
+      chipLabel: "Organization",
+      type: "select" as const,
+      value: "",
+      options: [],
+    },
+    {
+      key: "state",
+      label: "State",
+      chipLabel: "State",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "city",
+      label: "City",
+      chipLabel: "City",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "zip",
+      label: "Zip",
+      chipLabel: "Zip",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "country",
+      label: "Country",
+      chipLabel: "Country",
+      type: "select" as const,
+      value: "",
+      options: convertSingleOptions(countryOptions.map((o) => o.label) || []),
+    },
     {
       key: "action_type",
       label: "Action Type",
@@ -209,50 +257,6 @@ export default function SiteCurationMainPage() {
       value: "",
     },
     {
-      key: "site_name",
-      label: "Site Name",
-      chipLabel: "Site Name",
-      type: "text" as const,
-      value: "",
-    },
-    {
-      key: "state",
-      label: "State",
-      chipLabel: "State",
-      type: "text" as const,
-      value: "",
-    },
-    {
-      key: "city",
-      label: "City",
-      chipLabel: "City",
-      type: "text" as const,
-      value: "",
-    },
-    {
-      key: "zip",
-      label: "Zip",
-      chipLabel: "Zip",
-      type: "text" as const,
-      value: "",
-    },
-    {
-      key: "country",
-      label: "Country",
-      chipLabel: "Country",
-      type: "select" as const,
-      value: "",
-      options: convertSingleOptions(countryOptions.map((o) => o.label) || []),
-    },
-    {
-      key: "org_id",
-      label: "Organization",
-      chipLabel: "Organization",
-      type: "select" as const,
-      value: "",
-      options: [],
-    },
-    {
       key: "site_id",
       label: "Site ID",
       chipLabel: "Site ID",
@@ -266,13 +270,7 @@ export default function SiteCurationMainPage() {
       type: "text" as const,
       value: "",
     },
-    {
-      key: "profile_id",
-      label: "Profile ID",
-      chipLabel: "Profile ID",
-      type: "text" as const,
-      value: "",
-    },
+
     {
       key: "is_verified",
       label: "Verified",
@@ -347,9 +345,13 @@ export default function SiteCurationMainPage() {
 
   const columns = [
     {
-      label: "Site ID",
-      accessor: "site_id",
+      label: "Last Updated",
+      accessor: "updated_at",
       sortable: true,
+      renderCell: (row: any) => (
+        <span>{formatDate(row?.updated_at, "dd MMMM yyyy hh:mm a")}</span>
+      ),
+      width: "200px",
     },
     {
       label: "Kitsa ID",
@@ -364,11 +366,19 @@ export default function SiteCurationMainPage() {
         </Link>
       ),
       sortable: true,
+      width: "150px",
     },
     {
-      label: "Profile ID",
-      accessor: "profile_id",
-      sortable: true,
+      label: "Action Type",
+      accessor: "action_type",
+      renderCell: (row: any) => (
+        <StatusCell
+          row={row}
+          readonly
+          availableStatus={actionTypes}
+          valueKey="action_type"
+        />
+      ),
     },
     {
       label: "Site Name",
