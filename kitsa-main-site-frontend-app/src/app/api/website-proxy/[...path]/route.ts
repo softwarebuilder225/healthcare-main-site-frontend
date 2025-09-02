@@ -26,6 +26,7 @@ export async function GET(request: NextRequest) {
     // Create headers for the backend request
     const headers = new Headers({
       Accept: "*/*",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // Forward the authorization header if present
@@ -101,6 +102,7 @@ export async function POST(request: NextRequest) {
     const headers = new Headers({
       Accept: "*/*",
       "Content-Type": "application/json",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // Forward the authorization header if present
@@ -136,7 +138,14 @@ export async function POST(request: NextRequest) {
     const data = await response.json();
 
     // Return the response
-    return NextResponse.json(data);
+    const clientResponse = NextResponse.json(data);
+
+    const setCookie = response.headers.get("set-cookie");
+    if (setCookie) {
+      clientResponse.headers.set("set-cookie", setCookie);
+    }
+
+    return clientResponse;
   } catch (error) {
     console.error("Proxy error:", error);
     return NextResponse.json(
@@ -177,6 +186,7 @@ export async function PUT(request: NextRequest) {
     const headers = new Headers({
       Accept: "*/*",
       "Content-Type": "application/json",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // Forward the authorization header if present
@@ -249,6 +259,7 @@ export async function DELETE(request: NextRequest) {
     // Create headers for the backend request
     const headers = new Headers({
       Accept: "*/*",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // Forward the authorization header if present

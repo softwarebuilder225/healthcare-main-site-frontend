@@ -23,6 +23,7 @@ const apiClient = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
+  withCredentials: true,
 });
 
 apiClient.interceptors.request.use(
@@ -67,6 +68,7 @@ const apbApiClient = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
+  withCredentials: true,
 });
 
 apbApiClient.interceptors.request.use(
@@ -111,6 +113,7 @@ const portalClient = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
+  withCredentials: true,
 });
 
 portalClient.interceptors.request.use(

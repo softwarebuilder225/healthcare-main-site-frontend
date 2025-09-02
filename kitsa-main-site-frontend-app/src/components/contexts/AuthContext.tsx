@@ -217,8 +217,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       // Extract the nested user data and access token
-      const accessToken = responseUser?.access_token;
-      const userInfo = responseUser?.user;
+      const accessToken = response?.token;
+      const userInfo = response?.user;
 
       if (!accessToken || !userInfo) {
         throw new Error("Missing token or user information");

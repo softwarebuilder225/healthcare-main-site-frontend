@@ -26,8 +26,7 @@ export const login = async (data: LoginData): Promise<LoginResponse> => {
       return {
         success: true,
         message: "User logged in successfully",
-        user: response.data.data, // Based on your original code structure
-        token: response.data.token, // If backend returns a token
+        token: response.data.access_token,
         ...response.data,
       };
     } else {
@@ -35,9 +34,15 @@ export const login = async (data: LoginData): Promise<LoginResponse> => {
     }
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(error.response?.data?.details.detail || "Invalid Username or Password");
+      throw new Error(
+        error.response?.data?.details.detail || "Invalid Username or Password"
+      );
     } else {
-      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred during login");
+      throw new Error(
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred during login"
+      );
     }
   }
 };
