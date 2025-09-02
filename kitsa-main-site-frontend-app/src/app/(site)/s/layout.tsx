@@ -23,7 +23,7 @@ import {
   FILTERS_STORAGE_KEY,
   DEFAULT_FILTERS,
 } from "@/constants/sites";
-import { getLayersList, LayersHierarchyResponse, LayerInfo } from "@/app/api/layers";
+import { getLayersList, LayersHierarchyResponse, LayerInfo } from "@/app/api/site/layers";
 
 // Use dynamic import for Mapbox
 const Mapbox = dynamic(() => import("./Mapbox"), {

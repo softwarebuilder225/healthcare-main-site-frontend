@@ -18,26 +18,14 @@ import { MutableRefObject, Dispatch, SetStateAction } from "react";
 import {
   COLORS,
   FIXED_BREAKS,
-  findMinMaxValues,
-  determineOptimalScalingMethod,
-  applyScaling,
 } from "./scaling";
 
-// Cache for loaded GeoJSON data
-const dataCache = new Map<string, any>();
-// Cache for min/max values
-const valueRangeCache = new Map<string, { min: number; max: number }>();
-
-// Property name mapping
+// Property name mapping for vector tiles - using actual column names from your data
 const VALUE_PROPERTIES: ValuePropertyMap = {
-  // "us-states_provinces": "density",
-  // "2023-world-bank-indicators": "Population",
-  // "2015-2019-acs-cbsa": "Pop per Square Mile",
-  "2015-2019-acs-counties": "Pop per Square Mile",
-  "2016-2020-county-cancer-profile": (cancerType = "Breast") =>
-    `${cancerType} per 100k`,
-  // "2021-nvss-mortality": "Deaths",
-  // "2022-nvss-natality": "Births",
+  "888": "claims", // Layer 888 uses "claims" property (matches CSV data)
+  "889": "claims", // Layer 889 uses "claims" property (matches CSV data)
+  // Add more layer_id mappings as needed based on your database columns
+  // Available columns: claims, patients, fips_id, state_abbr, county_name_short, etc.
 };
 
 const dataLayers = (
@@ -83,18 +71,18 @@ const dataLayers = (
     }
   };
 
-  const updateLegend = (layerId: string): void => {
+  const updateLegend = (layerId: string, layerName?: string): void => {
     // Remove previous legend if exists
     removeLegend();
 
     if (!map.current) return;
 
     // Create legend items based on the breaks and colors
-    // Only showing the actual color ranges, without null values
     const legendItems = [
       {
         type: "gradient",
         colors: COLORS,
+        title: layerName || `Layer ${layerId}`,
       },
     ];
 
@@ -103,8 +91,6 @@ const dataLayers = (
       legends: legendItems,
       layers: [layerId],
       highlight: true,
-      // Exclude null values from the legend
-      nullValueColor: undefined,
       showNullValues: false,
     } as LegendControlOptions);
 
@@ -123,38 +109,45 @@ const dataLayers = (
   ): void => {
     if (!map.current) return;
 
-    const title = feature.properties["Name"];
+    // Build popup content from feature properties
+    let popupContent = '<div style="color: #000000; max-width: 300px;">';
 
-    const propertyName = VALUE_PROPERTIES[layer.id];
-    const originalValue = feature.properties[propertyName];
-    const normalizedValue = feature.properties[`${propertyName}_percentile`];
+    // Add title if available
+    const titleFields = ['name', 'NAME', 'county', 'COUNTY', 'state', 'STATE'];
+    const title = titleFields.find(field => feature.properties[field])
+      ? feature.properties[titleFields.find(field => feature.properties[field])!]
+      : 'Data Layer Feature';
 
-    // Remove the scaling method variable, we won't be using it
-    // const scalingMethod = feature.properties[`${propertyName}_scaling`];
+    popupContent += `<strong style="font-size: 16px; margin-bottom: 8px; display: block;">${title}</strong>`;
 
-    // Format the popup to include both original and normalized values
-    // Remove the scaling method information from the popup
-    const content = `
-      <div style="color: #000000;">
-        <strong>${title}</strong>
-        <br>
-        <span>Original value: ${originalValue !== undefined
-        ? parseFloat(originalValue).toLocaleString("en-US", {
-          maximumFractionDigits: 2,
-        })
-        : "N/A"
-      }</span>
-        <br>
-        <span>Percentile: ${normalizedValue !== undefined
-        ? parseFloat(normalizedValue).toFixed(1) + "%"
-        : "N/A"
-      }</span>
-      </div>
-    `;
+    // Add all properties to popup (excluding geometry and internal properties)
+    Object.entries(feature.properties).forEach(([key, value]) => {
+      if (!key.startsWith('_') && key !== 'geometry' && value != null) {
+        // Format the key for display (convert snake_case to Title Case)
+        const displayKey = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+        // Format the value
+        let displayValue = value;
+        if (typeof value === 'number') {
+          displayValue = value.toLocaleString('en-US', {
+            maximumFractionDigits: 2,
+          });
+        }
+
+        popupContent += `
+          <div style="margin: 4px 0; border-bottom: 1px solid #eee; padding-bottom: 2px;">
+            <span style="font-weight: 500; color: #555;">${displayKey}:</span> 
+            <span style="color: #000;">${displayValue}</span>
+          </div>
+        `;
+      }
+    });
+
+    popupContent += '</div>';
 
     const newPopup = popup
       .setLngLat(lngLat)
-      .setHTML(content)
+      .setHTML(popupContent)
       .addTo(map.current);
 
     popupRef.current = newPopup;
@@ -165,10 +158,11 @@ const dataLayers = (
 
     setLayerName(layer.name);
     setData(feature.properties);
+    setLayerFullData(feature.properties);
     handleOpenDrawer();
   };
 
-  const setupClickHandler = (layer: Layer, layerId: string): void => {
+  const setupClickHandler = (layer: Layer, layerId: string, sourceLayer: string): void => {
     if (!map.current) return;
 
     map.current.on("click", layerId, (e) => {
@@ -194,7 +188,6 @@ const dataLayers = (
           }
         } catch (error) {
           console.warn("Error querying cluster layers:", error);
-          // Continue execution even if there's an error
         }
 
         // Check for facility features
@@ -207,7 +200,6 @@ const dataLayers = (
           }
         } catch (error) {
           console.warn("Error querying facility layer:", error);
-          // Continue execution even if there's an error
         }
 
         // If we clicked on a facility or cluster, don't show popup for data layer
@@ -230,13 +222,17 @@ const dataLayers = (
     map.current.on("mouseenter", layerId, (e) => {
       if (map.current) {
         // Check if mouse is over a facility first
-        const facilityFeatures = map.current.queryRenderedFeatures(e.point, {
-          layers: ["base_layer"],
-        });
+        try {
+          const facilityFeatures = map.current.queryRenderedFeatures(e.point, {
+            layers: ["base_layer"],
+          });
 
-        // Only change cursor if not over a facility
-        if (facilityFeatures.length === 0) {
-          map.current.getCanvas().style.cursor = "pointer";
+          // Only change cursor if not over a facility
+          if (facilityFeatures.length === 0) {
+            map.current.getCanvas().style.cursor = "pointer";
+          }
+        } catch (error) {
+          // Ignore errors
         }
       }
     });
@@ -252,155 +248,93 @@ const dataLayers = (
     });
   };
 
-  // Async function to fetch layer data
-  const fetchLayerData = async (
-    layer: Layer
-  ): Promise<GeoJSON.FeatureCollection | null> => {
-    if (!layer.dataPath) return null;
-
-    // Return cached data if available
-    if (dataCache.has(layer.id)) {
-      return dataCache.get(layer.id);
+  // Simplified function to build vector tile URL - no parameters needed
+  const buildVectorTileUrl = (layerId: string): string => {
+    if (typeof window === "undefined") {
+      return `/api/site/layers/${layerId}.pbf`;
     }
-
-    try {
-      const response = await fetch(layer.dataPath);
-      if (!response.ok) {
-        throw new Error(`Failed to load data: ${response.statusText}`);
-      }
-
-      const data = await response.json();
-      // Cache the fetched data
-      dataCache.set(layer.id, data);
-      return data;
-    } catch (error) {
-      console.error(`Error loading layer data for ${layer.id}:`, error);
-      return null;
-    }
+    return `${window.location.origin}/api/site/layers/${layerId}.pbf`;
   };
 
-  const addLayerToMap = (
-    layerKey: string,
+  const addVectorTileLayerToMap = (
+    layerId: string,
     layer: Layer,
-    data: GeoJSON.FeatureCollection,
-    propertyName: string
+    tileUrl: string,
+    sourceLayer: string,
+    propertyName?: string
   ): void => {
     if (!map.current) return;
 
-    // Find min and max values for normalization
-    const { min, max } = findMinMaxValues(
-      data.features as Feature[],
-      propertyName
-    );
+    console.log(`Adding vector tile layer ${layerId} with URL: ${tileUrl}`);
 
-    // Store min/max values in cache
-    valueRangeCache.set(`${layerKey}-${propertyName}`, { min, max });
-
-    // Extract and sort all values for quantile calculation if needed
-    const allValues = data.features
-      .map((feature) => feature.properties?.[propertyName])
-      .filter((val) => val != null)
-      .map((val) => parseFloat(val))
-      .filter((val) => !isNaN(val))
-      .sort((a, b) => a - b);
-
-    // Choose the scaling method based on data characteristics
-    const scalingMethod = determineOptimalScalingMethod(min, max, allValues);
-    console.log(
-      `Using ${scalingMethod} scaling for layer ${layerKey} with min: ${min}, max: ${max}`
-    );
-
-    // Create a normalized version of the data with percentage values (0-100%)
-    const normalizedData = {
-      ...data,
-      features: data.features
-        .map((feature) => {
-          if (feature.properties && feature.properties[propertyName] != null) {
-            const originalValue = parseFloat(feature.properties[propertyName]);
-            if (!isNaN(originalValue)) {
-              // Apply the selected scaling method using shared utility
-              const normalizedPercentage = applyScaling(
-                originalValue,
-                min,
-                max,
-                scalingMethod,
-                allValues
-              );
-
-              // Store both the original and normalized values
-              return {
-                ...feature,
-                properties: {
-                  ...feature.properties,
-                  // Add a new property with the normalized percentage value
-                  [`${propertyName}_percentile`]: normalizedPercentage,
-                  // Also store which scaling method was used
-                  [`${propertyName}_scaling`]: scalingMethod,
-                },
-              };
-            }
-          }
-          return feature;
-        })
-        .filter(
-          (feature) =>
-            feature.properties &&
-            feature.properties[`${propertyName}_percentile`] !== undefined
-        ),
-    };
-
-    // Add the source with normalized data
-    map.current.addSource(layerKey, {
-      type: "geojson",
-      data: normalizedData,
+    // Add the vector tile source
+    map.current.addSource(layerId, {
+      type: 'vector',
+      tiles: [tileUrl],
+      minzoom: 0,
+      maxzoom: 14
     });
 
-    // Add fill layer using the normalized percentage values
-    map.current.addLayer({
-      id: layerKey,
-      type: layer.type || "fill",
-      source: layerKey,
-      paint: {
-        "fill-color": [
-          "step",
-          ["get", `${propertyName}_percentile`], // Use the normalized property
-          COLORS[0],
-          FIXED_BREAKS[0],
-          COLORS[1],
-          FIXED_BREAKS[1],
-          COLORS[2],
-          FIXED_BREAKS[2],
-          COLORS[3],
-          FIXED_BREAKS[3],
-          COLORS[4],
-          FIXED_BREAKS[4],
-          COLORS[5],
-          FIXED_BREAKS[5],
-          COLORS[6],
-          FIXED_BREAKS[6],
-          COLORS[7],
+    // Determine the style based on property name and data
+    // Start with a simple solid color for debugging, then add data-driven styling
+    let fillColor: any = COLORS[2]; // Default orange color
+    
+    if (propertyName && propertyName !== 'value') {
+      // Use data-driven styling for known properties like 'claims'
+      fillColor = [
+        'case',
+        ['!=', ['get', propertyName], null],
+        [
+          'interpolate',
+          ['linear'],
+          ['get', propertyName],
+          0, COLORS[0],     // 0 claims = lightest color
+          1, COLORS[1],     // 1 claim
+          5, COLORS[2],     // 5 claims
+          10, COLORS[3],    // 10 claims
+          25, COLORS[4],    // 25 claims  
+          50, COLORS[5],    // 50 claims
+          100, COLORS[6],   // 100 claims
+          200, COLORS[7]    // 200+ claims = darkest color
         ],
-        "fill-opacity": 0.3,
+        COLORS[2] // Fallback color if property is null/missing
+      ];
+    }
+
+    console.log(`Adding layer ${layerId} with:`, {
+      sourceLayer,
+      propertyName,
+      fillColor: typeof fillColor === 'string' ? fillColor : 'data-driven-interpolation',
+      tileUrl
+    });
+
+    // Add fill layer
+    map.current.addLayer({
+      id: layerId,
+      type: "fill",
+      source: layerId,
+      'source-layer': sourceLayer,
+      paint: {
+        'fill-color': fillColor,
+        'fill-opacity': 0.7
       },
       metadata: {
-        name: propertyName,
-        unit: "%",
+        name: propertyName || 'value',
+        sourceLayer: sourceLayer,
         originalProperty: propertyName,
-        normalizedProperty: `${propertyName}_percentile`,
-        scalingMethod: scalingMethod,
-        minValue: min,
-        maxValue: max,
       },
     });
 
     // Add outline layer
     map.current.addLayer({
-      id: `${layerKey}-outline`,
+      id: `${layerId}-outline`,
       type: "line",
-      source: layerKey,
+      source: layerId,
+      'source-layer': sourceLayer,
       paint: {
-        "line-color": "#B42222",
-        "line-width": 1,
+        'line-color': '#ffffff',
+        'line-width': 1,
+        'line-opacity': 0.8
       },
     });
 
@@ -415,35 +349,35 @@ const dataLayers = (
     });
   }
 
-  // API for controlling layers
+  // API for controlling layers - simplified to work with unique layer_id
   return {
-    loadLayer: async (layerId: string, layerParams: any): Promise<void> => {
-      console.log('*********************', layerId, layerParams)
+    loadLayer: async (layerId: string): Promise<void> => {
+      console.log('Loading vector tile layer:', layerId);
+
       if (!map.current || isLoadingLayer) return;
 
       isLoadingLayer = true;
 
       try {
-        const layer = layers.find((l) => l.id === layerId);
-        if (!layer) {
-          isLoadingLayer = false;
-          return;
-        }
-
-        const propertyName = VALUE_PROPERTIES[layer.id];
+        // Find the layer configuration (if available)
+        const layer = layers.find((l: any) => l.id === layerId) || {
+          id: layerId,
+          name: `Layer ${layerId}`,
+          type: 'fill' as const
+        };
 
         // First, hide all existing layers
-        loadedSources.forEach((existingLayerKey) => {
-          if (map.current?.getLayer(existingLayerKey)) {
+        loadedSources.forEach((existingLayerId) => {
+          if (map.current?.getLayer(existingLayerId)) {
             map.current.setLayoutProperty(
-              existingLayerKey,
+              existingLayerId,
               "visibility",
               "none"
             );
           }
-          if (map.current?.getLayer(`${existingLayerKey}-outline`)) {
+          if (map.current?.getLayer(`${existingLayerId}-outline`)) {
             map.current.setLayoutProperty(
-              `${existingLayerKey}-outline`,
+              `${existingLayerId}-outline`,
               "visibility",
               "none"
             );
@@ -465,7 +399,7 @@ const dataLayers = (
           }
 
           // Update legend
-          updateLegend(layerId);
+          updateLegend(layerId, layer.name);
 
           // Ensure facility layer is on top
           ensureFacilityLayerOnTop();
@@ -474,34 +408,60 @@ const dataLayers = (
           return;
         }
 
-        // Fetch the layer data
-        const data = await fetchLayerData(layer);
-        if (!data || !map.current) {
-          isLoadingLayer = false;
-          return;
+        // Remove existing layer if it exists
+        try {
+          if (map.current.getLayer(layerId)) {
+            map.current.removeLayer(layerId);
+          }
+          if (map.current.getLayer(`${layerId}-outline`)) {
+            map.current.removeLayer(`${layerId}-outline`);
+          }
+          if (map.current.getSource(layerId)) {
+            map.current.removeSource(layerId);
+          }
+          loadedSources.delete(layerId);
+        } catch (error) {
+          console.warn(`Error removing existing layer ${layerId}:`, error);
         }
 
-        setLayerFullData(data);
+        // Build the vector tile URL - simplified, no parameters needed
+        const tileUrl = buildVectorTileUrl(layerId);
 
-        // Add source and layers with normalized data
-        if (!map.current.getSource(layerId)) {
-          addLayerToMap(layerId, layer, data, propertyName);
-          updateLegend(layerId);
-          loadedSources.add(layerId);
+        // The source layer name should match what the backend creates
+        // Backend uses str(layer_id) as the layer name in mapbox_vector_tile.encode()
+        const sourceLayer = layerId;
 
-          // Set up event handlers
-          setupClickHandler(
-            { ...layer, data }, // Attach the loaded data
-            layerId
-          );
-          setupCursorHandlers(layerId);
-          setupCursorHandlers(`${layerId}-outline`);
+        // Get the property name for styling
+        const propertyValue = VALUE_PROPERTIES[layerId] || 'value';
+        const propertyName = typeof propertyValue === 'function' ? propertyValue() : propertyValue;
 
-          // Ensure facility layer stays on top
-          ensureFacilityLayerOnTop();
-        }
+        // Add the vector tile layer to map
+        addVectorTileLayerToMap(
+          layerId,
+          layer,
+          tileUrl,
+          sourceLayer,
+          propertyName
+        );
+
+        // Update legend
+        updateLegend(layerId, layer.name);
+
+        // Track this source as loaded
+        loadedSources.add(layerId);
+
+        // Set up event handlers
+        setupClickHandler(layer, layerId, sourceLayer);
+        setupCursorHandlers(layerId);
+        setupCursorHandlers(`${layerId}-outline`);
+
+        // Ensure facility layer stays on top
+        ensureFacilityLayerOnTop();
+
+        console.log(`Successfully loaded vector tile layer: ${layerId}`);
+
       } catch (error) {
-        console.error("Error loading layer:", error);
+        console.error("Error loading vector tile layer:", error);
       } finally {
         isLoadingLayer = false;
       }

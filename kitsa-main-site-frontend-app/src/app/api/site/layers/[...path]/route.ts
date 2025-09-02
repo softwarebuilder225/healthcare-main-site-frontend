@@ -34,6 +34,8 @@ export async function GET(
     // Build the backend URL for layers map endpoint
     let backendPath = `${backendUrl.replace(/\/+$/, "")}/layers/map/${targetPath}`;
 
+    console.log('*****************', targetPath, backendPath)
+
     // Reconstruct query parameters for the backend request
     // Include layer filtering params like l1_id, l1_v_value, l2_id, l2_v_value, l3_id, l3_v_value
     const backendParams = new URLSearchParams();
@@ -72,7 +74,7 @@ export async function GET(
 
     console.log(`Proxying vector tile request to: ${backendPath}`);
 
-    // Create fetch options
+    // Create fetch options - ensure no caching
     const fetchOptions: RequestInit = {
       method: "GET",
       headers,
@@ -108,6 +110,8 @@ export async function GET(
     // Get the vector tile data as ArrayBuffer
     const data = await response.arrayBuffer();
 
+    console.log(`Successfully fetched vector tile, size: ${data.byteLength} bytes`);
+
     // Create response headers for vector tile
     const responseHeaders = new Headers();
 
@@ -129,8 +133,10 @@ export async function GET(
     responseHeaders.set("Content-Type", "application/x-protobuf");
     responseHeaders.set("Content-Length", data.byteLength.toString());
 
-    // Set caching headers (vector tiles can be cached)
-    responseHeaders.set("Cache-Control", "public, max-age=3600");
+    // Disable caching completely - requests should be sent every time
+    responseHeaders.set("Cache-Control", "no-cache, no-store, must-revalidate");
+    responseHeaders.set("Pragma", "no-cache");
+    responseHeaders.set("Expires", "0");
 
     // Add CORS headers if needed
     responseHeaders.set("Access-Control-Allow-Origin", "*");
