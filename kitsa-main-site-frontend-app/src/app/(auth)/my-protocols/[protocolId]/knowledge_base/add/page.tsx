@@ -13,6 +13,7 @@ import {
   getKnowledgeBaseAgentResults,
   getResearchAgentConverstionDetail,
   filterKnowledgeBase,
+  deleteKnowledgeBase,
   addAgentResultsToKnowledgeBase,
   sendMessageToResearchAgent,
 } from "@/app/api/my-protocols/kb";
@@ -283,6 +284,25 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
     }
   };
 
+  const handleDeleteKnowledgBase = async (knowledgeBaseId: number) => {
+    return deleteKnowledgeBase(protocolId, knowledgeBaseId)
+      .then(({ knowledge_base_id: knowledgeBaseId, title: kbTitle }) => {
+        setKnowledgeBaseItems((prev) =>
+          prev.filter((item: KnowledgeBase) => item.id !== knowledgeBaseId)
+        );
+        setKBItemPagination({
+          ...kbItemsPagination,
+          total: kbItemsPagination.total - 1,
+        });
+        showSuccessToast(
+          `Successfully deleted the Knowldge Base (${kbTitle}).`
+        );
+      })
+      .catch((error) => {
+        showErrorToast(error?.message || "Failed to delete knowledge base.");
+      });
+  };
+
   const breadcrumbLinks = [
     { title: "My Protocols", to: "/my-protocols" },
     {
@@ -349,6 +369,7 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
                 isAuthenticated={isAuthenticated}
                 onSendMessage={handleSendMessage}
                 onAddToKB={handleAddToKnowledgeBase}
+                onDeleteKB={handleDeleteKnowledgBase}
                 onSelectConversation={handleSelectConversation}
                 fetchAgentResults={fetchAgentResearchResult}
                 handleApplyFilters={handleKBApplyFilters}
