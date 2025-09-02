@@ -349,9 +349,9 @@ export default function SiteCurationMainPage() {
       accessor: "updated_at",
       sortable: true,
       renderCell: (row: any) => (
-        <span>{formatDate(row?.updated_at, "dd MMMM yyyy hh:mm a")}</span>
+        <span>{formatDate(row?.updated_at, "dd MMM yyyy hh:mm a")}</span>
       ),
-      width: "200px",
+      width: "180px",
     },
     {
       label: "Kitsa ID",
@@ -366,7 +366,7 @@ export default function SiteCurationMainPage() {
         </Link>
       ),
       sortable: true,
-      width: "150px",
+      width: "130px",
     },
     {
       label: "Action Type",
@@ -377,6 +377,7 @@ export default function SiteCurationMainPage() {
           readonly
           availableStatus={actionTypes}
           valueKey="action_type"
+          className="min-w-[50px] w-[80px]"
         />
       ),
     },
@@ -396,6 +397,7 @@ export default function SiteCurationMainPage() {
           {row?.country || ""}
         </>
       ),
+      width: "350px",
     },
     {
       label: "Verified Status",
@@ -415,6 +417,7 @@ export default function SiteCurationMainPage() {
             })}
             availableStatus={verifiedStatus}
             valueKey="is_verified"
+            className="min-w-[50px] w-[80px]"
           />
         );
       },
@@ -447,7 +450,6 @@ export default function SiteCurationMainPage() {
           value={row.tags}
         />
       ),
-      width: "250px",
     },
     {
       label: "Notes",
@@ -464,7 +466,6 @@ export default function SiteCurationMainPage() {
           })}
         />
       ),
-      width: "250px",
     },
   ];
   const [loading, setLoading] = useState(false);

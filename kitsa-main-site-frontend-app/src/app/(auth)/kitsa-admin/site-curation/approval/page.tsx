@@ -91,9 +91,9 @@ export default function SiteCurationApprovalPage() {
       accessor: "updated_at",
       sortable: true,
       renderCell: (row: any) => (
-        <span>{formatDate(row?.updated_at, "dd MMMM yyyy hh:mm a")}</span>
+        <span>{formatDate(row?.updated_at, "dd MMM yyyy hh:mm a")}</span>
       ),
-      width: "200px",
+      width: "180px",
     },
     {
       label: "Request Type",
