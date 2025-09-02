@@ -198,6 +198,7 @@ export interface KnowledgeBase {
   protocol_id: number;
   document_name: string;
   source_type: string;
+  source_url: string;
   tags?: string[] | null;
   notes?: string | null;
   is_active: boolean;

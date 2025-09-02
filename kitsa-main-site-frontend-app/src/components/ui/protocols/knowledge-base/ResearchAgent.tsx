@@ -4,10 +4,10 @@ import { useState, useRef, useEffect } from "react";
 import {
   SendOutlined,
   CheckOutlined,
+  DeleteOutlined,
   PlusOutlined,
   MenuOutlined,
   FullscreenOutlined,
-  TableOutlined,
   RobotOutlined,
   LoadingOutlined,
 } from "@ant-design/icons";
@@ -23,7 +23,9 @@ import MainCard from "@/components/ui/MainCard";
 import ConversationSidebar from "../chat/ChatLeftSidebar";
 import MessageItem from "../chat/MessageItem";
 import Table from "@/components/ui/table/Table";
+import ActionCell from "../../table/cell/ActionCell";
 import NoteCell from "../../table/cell/NoteCell";
+import ConfirmModal from "../../ConfirmModal";
 import TagCell from "../../table/cell/TagCell";
 import WritingAnimation from "../chat/WritingAnimation";
 import { OAuthUser } from "@/types/auth";
@@ -41,6 +43,7 @@ interface ResearchAgentProps {
   isAuthenticated: boolean;
   onSendMessage: (message: string) => Promise<void>;
   onAddToKB: (agentResultIds: number[]) => Promise<void>;
+  onDeleteKB: (kbId: number) => Promise<void>;
   onSelectConversation: (item: ConversationHistoryItem) => Promise<void>;
   fetchAgentResults: (conversationId: number) => Promise<void>;
   handleFilterChange: (newFilters: FilterField[]) => void | Promise<void>;
@@ -60,6 +63,7 @@ const ResearchAgentTab = ({
   isAuthenticated,
   onSendMessage,
   onAddToKB,
+  onDeleteKB,
   onSelectConversation,
   fetchAgentResults,
   handleFilterChange,
@@ -79,6 +83,12 @@ const ResearchAgentTab = ({
   const [selectedAgentResults, setSelectedAgentResults] = useState<number[]>(
     []
   );
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [selectedKnowledgeBase, setSelectedKnowledgeBase] =
+    useState<KnowledgeBase | null>(null);
+  const [activeTab, setActiveTab] = useState("agent-results");
+  const [deleting, setDeleting] = useState(false);
+  const [deletingIds, setDeletingIDs] = useState<number[]>([]);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -111,18 +121,18 @@ const ResearchAgentTab = ({
 
   const kbColumns = [
     {
-      label: "ID",
-      accessor: "id",
-      sortable: true,
-    },
-    {
       label: "Document Name",
       accessor: "document_name",
       sortable: true,
       renderCell: (row: KnowledgeBase) => (
-        <div className="max-w-sm truncate" title={row.document_name}>
+        <a
+          href={row.source_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-600 hover:text-blue-800 hover:underline no-underline"
+        >
           {row.document_name}
-        </div>
+        </a>
       ),
     },
     {
@@ -138,7 +148,7 @@ const ResearchAgentTab = ({
         <NoteCell row={row} value={value} readonly />
       ),
       sortable: true,
-      width: "500px",
+      width: "200px",
     },
     {
       label: "Tags",
@@ -147,7 +157,31 @@ const ResearchAgentTab = ({
       renderCell: (row: KnowledgeBase) => (
         <TagCell row={row} readonly value={row.tags || []} />
       ),
-      width: "300px",
+      width: "100px",
+    },
+    {
+      label: "Action",
+      accessor: "action",
+      renderCell: (row: KnowledgeBase) => (
+        <ActionCell
+          buttons={[
+            {
+              icon:
+                deleting && deletingIds.includes(row.id) ? (
+                  <LoadingOutlined className="text-[#EF4444]" />
+                ) : (
+                  <DeleteOutlined className="text-[#EF4444]" />
+                ),
+              onClick: () => {
+                setSelectedKnowledgeBase(row);
+                setShowDeleteModal(true);
+              },
+              disabled: deleting && deletingIds.includes(row.id),
+              ariaLabel: "delete-knowledge-base",
+            },
+          ]}
+        />
+      ),
     },
   ];
 
@@ -184,6 +218,24 @@ const ResearchAgentTab = ({
         });
     } catch (error: any) {
       console.error(error);
+    }
+  };
+
+  const handleDeleteKB = async () => {
+    if (!selectedKnowledgeBase) return;
+
+    try {
+      setDeletingIDs([...deletingIds, selectedKnowledgeBase.id]);
+      setDeleting(true);
+      await onDeleteKB(selectedKnowledgeBase.id);
+      setShowDeleteModal(false);
+    } catch (error: any) {
+      console.error(error);
+    } finally {
+      setDeleting(false);
+      setDeletingIDs(
+        deletingIds.filter((item) => item !== selectedKnowledgeBase.id)
+      );
     }
   };
 
@@ -362,155 +414,174 @@ const ResearchAgentTab = ({
 
         {/* Research Results Table - Right Side */}
         <div className="flex-1">
-          <div className="flex items-center justify-between border-b border-gray-200 px-6 py-3 pt-4">
-            <div className="flex items-center gap-4 text-sm text-gray-500">
-              <button className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg">
-                <TableOutlined />
-              </button>
-              <span>Relevant Research Results</span>
-            </div>
-            {selectedAgentResults.length > 0 && (
+          <div className="border-b border-gray-200 px-6 py-4">
+            <div className="flex items-center justify-between px-6">
+              {/* Tabs */}
+              <div className="flex items-center gap-6 text-sm text-gray-500">
+                <button
+                  onClick={() => setActiveTab("agent-results")}
+                  className={`flex items-center gap-2 pb-2 border-b-2 ${
+                    activeTab === "agent-results"
+                      ? "border-blue-600 text-blue-600"
+                      : "border-transparent hover:text-gray-700"
+                  }`}
+                >
+                  <span>Relevant Research Results</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveTab("kd-items")}
+                  className={`flex items-center gap-2 pb-2 border-b-2 ${
+                    activeTab === "kd-items"
+                      ? "border-blue-600 text-blue-600"
+                      : "border-transparent hover:text-gray-700"
+                  }`}
+                >
+                  <span>Existing Knowledge Base</span>
+                </button>
+              </div>
+
+              {/* Button on the right */}
               <Button
                 variant="quaternary"
-                disabled={saving}
+                disabled={selectedAgentResults.length === 0 || saving}
                 onClick={handleAddToKnowledgeBase}
                 title="Save Changes"
                 startIcon={saving ? <LoadingOutlined /> : null}
               />
-            )}
+            </div>
           </div>
-
           <MainCard border={false} className="p-6">
             <div className="overflow-hidden h-full">
-              <div className="h-[calc(100vh-700px)] min-h-[250px] overflow-auto">
-                <table className="min-w-full border border-gray-200 rounded-lg">
-                  <thead className="bg-gray-50 sticky top-0 z-10">
-                    <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
-                        Document Name
-                      </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
-                        In KB?
-                      </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
-                        Active
-                      </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
-                        URL
-                      </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
-                        Action
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {loadingAgentResults ? (
+              {activeTab === "agent-results" ? (
+                <div className="h-[calc(100vh-400px)] min-h-[250px] overflow-auto">
+                  <table className="min-w-full border border-gray-200 rounded-lg">
+                    <thead className="bg-gray-50 sticky top-0 z-10">
                       <tr>
-                        <td colSpan={5} className="text-center p-3">
-                          Loading...
-                        </td>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200">
+                          Document Name
+                        </th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-900 border-b border-gray-200 w-40 text-center">
+                          In Knowledge Base
+                        </th>
                       </tr>
-                    ) : agentResults.length === 0 ? (
-                      <tr>
-                        <td colSpan={5} className="text-center p-3">
-                          No results
-                        </td>
-                      </tr>
-                    ) : (
-                      agentResults.map((row, index) => (
-                        <tr key={index} className="hover:bg-gray-50">
-                          <td
-                            className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200 block w-96 truncate"
-                            title={row.title}
-                          >
-                            {row.title}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
-                            {row.in_kb && <CheckOutlined />}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
-                            {row.is_active && <CheckOutlined />}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
-                            <a
-                              href={row.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-blue-600 hover:text-blue-800 hover:underline no-underline"
-                            >
-                              Link
-                            </a>
-                          </td>
-                          <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
-                            {!row.in_kb && (
-                              <div className="flex gap-1">
-                                <button
-                                  disabled={saving}
-                                  onClick={() => {
-                                    if (selectedAgentResults.includes(row.id)) {
-                                      setSelectedAgentResults(
-                                        selectedAgentResults.filter(
-                                          (item) => item !== row.id
-                                        )
-                                      );
-                                    } else {
-                                      setSelectedAgentResults([
-                                        ...selectedAgentResults,
-                                        row.id,
-                                      ]);
-                                    }
-                                  }}
-                                  className={`p-1 rounded-full ${
-                                    selectedAgentResults.includes(row.id)
-                                      ? "text-red-500 hover:text-red-700 hover:bg-red-100"
-                                      : "text-blue-500 hover:text-blue-700 hover:bg-blue-100"
-                                  }`}
-                                >
-                                  {selectedAgentResults.includes(row.id) ? (
-                                    <CheckOutlined
-                                      className="w-4 h-4"
-                                      title="deselect"
-                                    />
-                                  ) : (
-                                    <PlusOutlined
-                                      className="w-4 h-4"
-                                      title="add to knowledge base"
-                                    />
-                                  )}
-                                </button>
-                              </div>
-                            )}
+                    </thead>
+                    <tbody>
+                      {loadingAgentResults ? (
+                        <tr>
+                          <td colSpan={5} className="text-center p-3">
+                            Loading...
                           </td>
                         </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-              <div className="flex items-center gap-4 text-sm text-gray-500 py-4">
-                <span>Existing Knowledge Base</span>
-              </div>
-              <div className="h-[calc(100vh-700px)] min-h-[250px] overflow-auto">
-                <Table
-                  id={"knowledge-base-table"}
-                  columns={kbColumns}
-                  data={kbItems}
-                  loading={loading}
-                  searchValue={keyword}
-                  onSearch={setKeyword}
-                  pagination={kbPagination}
-                  filters={kbFilters}
-                  buttons={[]}
-                  onFilterChange={handleFilterChange}
-                  onApplyFilters={handleApplyFilters}
-                  onResetFilters={handleResetFilters}
-                  onRemoveFilter={handleRemoveFilter}
-                />
-              </div>
+                      ) : agentResults.length === 0 ? (
+                        <tr>
+                          <td colSpan={5} className="text-center p-3">
+                            No results
+                          </td>
+                        </tr>
+                      ) : (
+                        agentResults.map((row, index) => (
+                          <tr key={index} className="hover:bg-gray-50">
+                            <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200">
+                              <a
+                                href={row.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-blue-600 hover:text-blue-800 hover:underline no-underline"
+                              >
+                                {row.title}
+                              </a>
+                            </td>
+                            <td className="px-4 py-3 text-sm text-gray-900 border-b border-gray-200 text-center">
+                              <div className="flex justify-center items-center">
+                                {row.in_kb ? (
+                                  <CheckOutlined />
+                                ) : (
+                                  <button
+                                    disabled={saving}
+                                    onClick={() => {
+                                      if (
+                                        selectedAgentResults.includes(row.id)
+                                      ) {
+                                        setSelectedAgentResults(
+                                          selectedAgentResults.filter(
+                                            (item) => item !== row.id
+                                          )
+                                        );
+                                      } else {
+                                        setSelectedAgentResults([
+                                          ...selectedAgentResults,
+                                          row.id,
+                                        ]);
+                                      }
+                                    }}
+                                    className={`p-1 rounded-full ${
+                                      selectedAgentResults.includes(row.id)
+                                        ? "text-red-500 hover:text-red-700 hover:bg-red-100"
+                                        : "text-blue-500 hover:text-blue-700 hover:bg-blue-100"
+                                    }`}
+                                  >
+                                    {selectedAgentResults.includes(row.id) ? (
+                                      <CheckOutlined
+                                        className="w-4 h-4"
+                                        title="deselect"
+                                      />
+                                    ) : (
+                                      <PlusOutlined
+                                        className="w-4 h-4"
+                                        title="add to knowledge base"
+                                      />
+                                    )}
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="h-[calc(100vh-400px)] min-h-[250px] overflow-auto">
+                  <Table
+                    id={"knowledge-base-table"}
+                    columns={kbColumns}
+                    data={kbItems}
+                    loading={loading}
+                    searchValue={keyword}
+                    onSearch={setKeyword}
+                    pagination={kbPagination}
+                    filters={kbFilters}
+                    buttons={[]}
+                    onFilterChange={handleFilterChange}
+                    onApplyFilters={handleApplyFilters}
+                    onResetFilters={handleResetFilters}
+                    onRemoveFilter={handleRemoveFilter}
+                  />
+                </div>
+              )}
             </div>
           </MainCard>
         </div>
       </div>
+      {selectedKnowledgeBase && (
+        <ConfirmModal
+          isOpen={showDeleteModal}
+          onClose={() => setShowDeleteModal(false)}
+          title="Confirm to delete"
+          description={
+            <>
+              <h4>Are you sure to delete the Knowledge Base?</h4>
+              <p>
+                <strong>{selectedKnowledgeBase.document_name}</strong>
+              </p>
+            </>
+          }
+          loading={deleting}
+          onConfirm={handleDeleteKB}
+        />
+      )}
     </div>
   );
 };

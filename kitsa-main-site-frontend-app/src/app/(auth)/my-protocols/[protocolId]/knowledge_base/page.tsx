@@ -109,9 +109,14 @@ export default function KnowledgeBasePage({
       accessor: "document_name",
       sortable: true,
       renderCell: (row: KnowledgeBase) => (
-        <div className="max-w-sm truncate" title={row.document_name}>
+        <a
+          href={row.source_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-600 hover:text-blue-800 hover:underline no-underline"
+        >
           {row.document_name}
-        </div>
+        </a>
       ),
     },
     {
@@ -140,7 +145,7 @@ export default function KnowledgeBasePage({
         />
       ),
       sortable: true,
-      width: "500px",
+      width: "200px",
     },
     {
       label: "Tags",
@@ -164,7 +169,7 @@ export default function KnowledgeBasePage({
           value={row.tags || []}
         />
       ),
-      width: "300px",
+      width: "150px",
     },
     {
       label: "Action",
@@ -337,7 +342,7 @@ export default function KnowledgeBasePage({
     );
   };
 
-  const handleDeleteProtocol = async () => {
+  const handleDeleteKnowledgeBase = async () => {
     if (!selectedKnowledgeBase) return;
 
     setIsDeleting(true);
@@ -418,7 +423,7 @@ export default function KnowledgeBasePage({
             </>
           }
           loading={isDeleting}
-          onConfirm={handleDeleteProtocol}
+          onConfirm={handleDeleteKnowledgeBase}
         />
       )}
     </div>
