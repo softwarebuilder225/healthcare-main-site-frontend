@@ -1,6 +1,7 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import countryList from "react-select-country-list";
 
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
@@ -160,6 +161,8 @@ const ExpandedRow = ({
 export default function SiteCurationMainPage() {
   const FILTERS_STORAGE_KEY = "site-curation-main-table-filters";
 
+  const countryOptions = useMemo(() => countryList().getData(), []);
+
   const activeOrganization = localStorage.getItem("active-org")
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
     : null;
@@ -211,6 +214,35 @@ export default function SiteCurationMainPage() {
       chipLabel: "Site Name",
       type: "text" as const,
       value: "",
+    },
+    {
+      key: "state",
+      label: "State",
+      chipLabel: "State",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "city",
+      label: "City",
+      chipLabel: "City",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "zip",
+      label: "Zip",
+      chipLabel: "Zip",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "country",
+      label: "Country",
+      chipLabel: "Country",
+      type: "select" as const,
+      value: "",
+      options: convertSingleOptions(countryOptions.map((o) => o.label) || []),
     },
     {
       key: "org_id",
@@ -530,6 +562,10 @@ export default function SiteCurationMainPage() {
             tags: undefined,
             notes: undefined,
             site_name: undefined,
+            state: undefined,
+            city: undefined,
+            zip: undefined,
+            country: undefined,
             org_id: undefined,
             site_id: undefined,
             kitsa_id: undefined,
@@ -554,6 +590,19 @@ export default function SiteCurationMainPage() {
             site_name:
               filters
                 .filter((f) => f.key === "site_name")
+                .map((f) => f.value)[0] || undefined,
+            state:
+              filters.filter((f) => f.key === "state").map((f) => f.value)[0] ||
+              undefined,
+            city:
+              filters.filter((f) => f.key === "city").map((f) => f.value)[0] ||
+              undefined,
+            zip:
+              filters.filter((f) => f.key === "zip").map((f) => f.value)[0] ||
+              undefined,
+            country:
+              filters
+                .filter((f) => f.key === "country")
                 .map((f) => f.value)[0] || undefined,
             org_id:
               filters
@@ -705,6 +754,8 @@ export default function SiteCurationMainPage() {
             ? convertOrgFilterOptions(allOrgs, "id")
             : f.key === "tags"
             ? convertSingleOptions(availableTags || [])
+            : f.key === "country"
+            ? convertSingleOptions(countryOptions.map((o) => o.label) || [])
             : f.options,
       }))
     );

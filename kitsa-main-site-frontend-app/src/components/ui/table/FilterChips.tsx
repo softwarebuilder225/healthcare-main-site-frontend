@@ -57,7 +57,6 @@ export default function FilterChips({
     return () => window.removeEventListener("storage", checkMapBounds);
   }, []);
 
-  console.log(filters);
   // Only show filters with a value (or NOT checked)
   const activeFilters = filters.filter(
     (f) =>
