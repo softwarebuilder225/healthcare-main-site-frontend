@@ -84,6 +84,7 @@ export default function SiteCurationApprovalPage() {
   });
 
   const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState<number>(0);
 
   const columns = [
     {
@@ -298,6 +299,7 @@ export default function SiteCurationApprovalPage() {
           ...p,
           total: response?.data?.pagination?.total_items || 0,
         }));
+        setTotalCount(response?.data?.pagination?.total_items || 0);
       }
     } catch (err: any) {
       console.log(err?.message || "Failed to fetch site curations");
@@ -386,6 +388,10 @@ export default function SiteCurationApprovalPage() {
       if (response?.status === "success") {
         showSuccessToast(response?.message || "Request approved successfully");
         setData((prev) => prev.filter((d) => d.kitsa_id !== kitsa_id));
+        setPagination((p) => ({
+          ...p,
+          total: totalCount - 1,
+        }));
         setShowDetailsModal(false);
         setSelectedSite(null);
       }
@@ -416,6 +422,10 @@ export default function SiteCurationApprovalPage() {
         setData((prev) =>
           prev.filter((d) => d.kitsa_id !== selectedSite.kitsa_id)
         );
+        setPagination((p) => ({
+          ...p,
+          total: totalCount - 1,
+        }));
         setShowDetailsModal(false);
         setSelectedSite(null);
         // Refresh the data

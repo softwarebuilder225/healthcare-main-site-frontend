@@ -175,7 +175,7 @@ export default function SiteCurationMainPage() {
       key: "conditions",
       label: "Conditions",
       chipLabel: "Conditions",
-      type: "autocomplete" as const,
+      type: "creatableautocomplete" as const,
       value: [],
       options: [],
     },
@@ -220,24 +220,33 @@ export default function SiteCurationMainPage() {
       key: "action_type",
       label: "Action Type",
       chipLabel: "Action Type",
-      type: "select" as const,
-      value: "",
-      options: [
+      type: "autocomplete" as const,
+      value: [
         {
           label: "Created",
-          value: "Created",
-        },
-        {
-          label: "Deleted",
-          value: "Deleted",
-        },
-        {
-          label: "Merged",
-          value: "Merged",
+          value: "CREATED",
         },
         {
           label: "Updated",
-          value: "Updated",
+          value: "UPDATED",
+        },
+      ],
+      options: [
+        {
+          label: "Created",
+          value: "CREATED",
+        },
+        {
+          label: "Deleted",
+          value: "DELETED",
+        },
+        {
+          label: "Merged",
+          value: "MERGED",
+        },
+        {
+          label: "Updated",
+          value: "UPDATED",
         },
       ],
     },
@@ -380,6 +389,7 @@ export default function SiteCurationMainPage() {
           className="min-w-[50px] w-[80px]"
         />
       ),
+      sortable: true,
     },
     {
       label: "Site Name",
@@ -417,7 +427,7 @@ export default function SiteCurationMainPage() {
             })}
             availableStatus={verifiedStatus}
             valueKey="is_verified"
-            className="min-w-[50px] w-[80px]"
+            className="min-w-[50px] w-[120px]"
           />
         );
       },
@@ -466,6 +476,7 @@ export default function SiteCurationMainPage() {
           })}
         />
       ),
+      sortable: true,
     },
   ];
   const [loading, setLoading] = useState(false);
@@ -569,8 +580,9 @@ export default function SiteCurationMainPage() {
     try {
       const payload = isReset
         ? {
-            action_type: undefined,
+            action_type: ["CREATED", "UPDATED"],
             tags: undefined,
+            conditions: undefined,
             notes: undefined,
             site_name: undefined,
             state: undefined,
@@ -586,13 +598,18 @@ export default function SiteCurationMainPage() {
             is_parent: undefined,
           }
         : {
-            action_type:
-              filters
-                .filter((f) => f.key === "action_type")
-                .map((f) => f.value)[0] || undefined,
+            action_type: filters
+              .filter((f) => f.key === "action_type")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || ["CREATED", "UPDATED"],
             tags:
               filters
                 .filter((f) => f.key === "tags")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
+            conditions:
+              filters
+                .filter((f) => f.key === "conditions")
                 .map((f) => f.value)[0]
                 ?.map((v: any) => v.value) || undefined,
             notes:
@@ -759,7 +776,6 @@ export default function SiteCurationMainPage() {
     setFilters(
       defaultFilters.map((f) => ({
         ...f,
-
         options:
           f.key === "org_id"
             ? convertOrgFilterOptions(allOrgs, "id")

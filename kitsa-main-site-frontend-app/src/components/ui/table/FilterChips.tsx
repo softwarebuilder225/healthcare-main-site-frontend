@@ -114,6 +114,14 @@ export default function FilterChips({
               ? `: ${f.value.map((v) => v.label).join(", ")}`
               : ""}
 
+            {/*********************************************** for creatableautocomplete type ************************************************/}
+            {f.value &&
+            f.type === "creatableautocomplete" &&
+            Array.isArray(f.value) &&
+            f.value.length > 0
+              ? `: ${f.value.map((v) => v.label).join(", ")}`
+              : ""}
+
             {/*********************************************** for range type ************************************************/}
             {f.value &&
             f.type === "range" &&

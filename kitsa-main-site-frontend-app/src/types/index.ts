@@ -10,6 +10,7 @@ export type FilterField = {
     | "checkbox"
     | "number"
     | "autocomplete"
+    | "creatableautocomplete"
     | "boolean";
   options?: { label: string; value: any }[];
   value: any;

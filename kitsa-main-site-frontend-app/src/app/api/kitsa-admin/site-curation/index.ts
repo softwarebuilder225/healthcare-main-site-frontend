@@ -5,9 +5,10 @@ import apiClient from "@/app/api/client";
 const siteCurationDashboardSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
-  action_type: Yup.string().optional(),
+  action_type: Yup.array().of(Yup.string()).optional(),
 
   tags: Yup.array().of(Yup.string()).optional(),
+  conditions: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
   site_name: Yup.string().optional(),
   state: Yup.string().optional(),
