@@ -10,21 +10,32 @@ import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
-type NoteCellProps = {
+interface ReadonlyNoteCellProps {
+  readonly: true;
+  row: any;
+  value?: string;
+  api?: any;
+  buildPayload?: (row: any, notes: string) => any;
+  onSave?: (notes: string) => void;
+}
+
+interface EditableNoteCellProps {
+  readonly?: false;
   row: any;
   value?: string;
   api: any;
   buildPayload: (row: any, notes: string) => any;
   onSave?: (notes: string) => void;
-};
+}
 
 export default function NoteCell({
+  readonly,
   row,
   value,
   api,
   buildPayload,
   onSave,
-}: NoteCellProps) {
+}: ReadonlyNoteCellProps | EditableNoteCellProps) {
   const initialData = value ?? row.notes ?? "";
   const [edit, setEdit] = useState(false);
   const [notes, setNotes] = useState(initialData);
@@ -36,6 +47,8 @@ export default function NoteCell({
   }, [initialData]);
 
   const handleSave = async () => {
+    if (readonly || !buildPayload) return;
+
     setSaving(true);
     try {
       await api(buildPayload(row, notes));
@@ -54,6 +67,13 @@ export default function NoteCell({
     setEdit(false);
   };
 
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSave();
+    }
+  };
+
   return (
     <div
       className="flex items-center gap-2"
@@ -66,7 +86,9 @@ export default function NoteCell({
           <TextField
             ref={textFieldRef}
             value={notes}
+            readOnly={readonly}
             onChange={(e) => setNotes(e.target.value)}
+            onKeyPress={handleKeyPress}
             fullWidth
           />
           <Button
@@ -84,6 +106,7 @@ export default function NoteCell({
             }
             noGap
             className="border-none px-[0px]"
+            disabled={saving}
           />
           <Button
             variant="primary"
@@ -107,21 +130,23 @@ export default function NoteCell({
         </>
       ) : (
         <>
-          <TextField value={notes} disabled fullWidth />
-          <Button
-            variant="primary"
-            size="small"
-            onClick={(e) => {
-              e.stopPropagation();
-              setEdit(true);
-            }}
-            title=""
-            endIcon={
-              <EditOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
-            }
-            noGap
-            className="border-none px-[0px]"
-          />
+          <TextField readOnly={readonly} value={notes} disabled fullWidth />
+          {!readonly && (
+            <Button
+              variant="primary"
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation();
+                setEdit(true);
+              }}
+              title=""
+              endIcon={
+                <EditOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
+              }
+              noGap
+              className="border-none px-[0px]"
+            />
+          )}
         </>
       )}
     </div>

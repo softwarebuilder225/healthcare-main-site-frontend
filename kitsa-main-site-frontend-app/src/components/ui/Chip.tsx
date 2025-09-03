@@ -34,6 +34,12 @@ const statusStyles: Record<string, string> = {
   DELETED: "bg-red-100 text-red-800",
   MERGED: "bg-green-100 text-green-800",
   UPDATED: "bg-yellow-100 text-yellow-900",
+
+  delete: "bg-red-100 text-red-800",
+  rename: "bg-yellow-100 text-yellow-900",
+  location: "bg-yellow-100 text-yellow-900",
+  coordinates: "bg-yellow-100 text-yellow-900",
+  merge: "bg-green-100 text-green-800",
 };
 
 const borderColors: Record<string, string> = {

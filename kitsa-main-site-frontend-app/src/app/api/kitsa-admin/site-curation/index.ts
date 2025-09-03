@@ -5,11 +5,10 @@ import apiClient from "@/app/api/client";
 const siteCurationDashboardSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
-  action_type: Yup.string().optional(),
-  has_site: Yup.boolean().optional(),
-  search: Yup.string().optional(),
+  action_type: Yup.array().of(Yup.string()).optional(),
 
   tags: Yup.array().of(Yup.string()).optional(),
+  conditions: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
   site_name: Yup.string().optional(),
   state: Yup.string().optional(),
@@ -23,6 +22,20 @@ const siteCurationDashboardSchema = Yup.object().shape({
   is_verified: Yup.boolean().optional(),
   is_ehr_connected: Yup.boolean().optional(),
   is_parent: Yup.boolean().optional(),
+});
+
+const getPendingCurationItemsSchema = Yup.object().shape({
+  page: Yup.number().required(),
+  limit: Yup.number().required(),
+
+  kitsa_id: Yup.string().optional(),
+  profile_id: Yup.string().optional(),
+
+  delete: Yup.boolean().optional(),
+  rename: Yup.boolean().optional(),
+  location: Yup.boolean().optional(),
+  coordinates: Yup.boolean().optional(),
+  merge: Yup.boolean().optional(),
 });
 
 // Reject pending requests schema
@@ -168,7 +181,7 @@ const submitMergeSitesSchema = Yup.object().shape({
 });
 
 const approveMergeSitesSchema = Yup.object().shape({
-  kitsa_ids: Yup.array().of(Yup.string()).required(),
+  child_kitsa_ids: Yup.array().of(Yup.string()).required(),
 });
 
 const immediateMergeSitesSchema = Yup.object().shape({
@@ -229,6 +242,7 @@ export const siteCurationDashboard = async (data: any) => {
 // Get pending curation items
 export const getPendingCurationItems = async (data: any) => {
   try {
+    await getPendingCurationItemsSchema.validate(data);
     const response = await apiClient.get(`/curation/list_pending`, {
       params: data,
     });

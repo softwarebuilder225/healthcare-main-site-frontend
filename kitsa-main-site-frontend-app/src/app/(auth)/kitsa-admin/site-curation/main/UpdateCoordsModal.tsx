@@ -38,6 +38,9 @@ export const UpdateCoordsModal = ({
   const [reason, setReason] = useState("");
   const [latitude, setLatitude] = useState("");
   const [longitude, setLongitude] = useState("");
+  const [coordinateError, setCoordinateError] = useState("");
+  const [latitudeError, setLatitudeError] = useState("");
+  const [longitudeError, setLongitudeError] = useState("");
 
   // Map refs
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -51,6 +54,9 @@ export const UpdateCoordsModal = ({
       setLatitude("");
       setLongitude("");
       setReason("");
+      setCoordinateError("");
+      setLatitudeError("");
+      setLongitudeError("");
     }
   }, [isOpen]);
 
@@ -98,6 +104,9 @@ export const UpdateCoordsModal = ({
       // Update state
       setLongitude(lng.toFixed(6));
       setLatitude(lat.toFixed(6));
+      setCoordinateError(""); // Clear any coordinate errors when clicking on map
+      setLatitudeError(""); // Clear latitude error
+      setLongitudeError(""); // Clear longitude error
 
       // Update marker position
       if (markerRef.current) {
@@ -126,6 +135,51 @@ export const UpdateCoordsModal = ({
     };
   }, [isOpen, currentLatitude, currentLogitude]);
 
+  // Validate individual coordinate fields
+  const validateLatitude = (lat: string) => {
+    if (!lat.trim()) return "";
+    const latNum = parseFloat(lat);
+    if (isNaN(latNum)) {
+      return "Please enter a valid latitude";
+    }
+    if (latNum < -90 || latNum > 90) {
+      return "Latitude must be between -90 and 90 degrees";
+    }
+    return "";
+  };
+
+  const validateLongitude = (lng: string) => {
+    if (!lng.trim()) return "";
+    const lngNum = parseFloat(lng);
+    if (isNaN(lngNum)) {
+      return "Please enter a valid longitude";
+    }
+    if (lngNum < -180 || lngNum > 180) {
+      return "Longitude must be between -180 and 180 degrees";
+    }
+    return "";
+  };
+
+  const handleLatitudeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setLatitude(value);
+    const latError = validateLatitude(value);
+    const lngError = validateLongitude(longitude);
+    setLatitudeError(latError);
+    setLongitudeError(lngError);
+    setCoordinateError(latError || lngError);
+  };
+
+  const handleLongitudeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setLongitude(value);
+    const latError = validateLatitude(latitude);
+    const lngError = validateLongitude(value);
+    setLatitudeError(latError);
+    setLongitudeError(lngError);
+    setCoordinateError(latError || lngError);
+  };
+
   const handleConfirm = async () => {
     setMessage(null);
     try {
@@ -141,13 +195,17 @@ export const UpdateCoordsModal = ({
   const isSiteNameConfirmed =
     confirmKitsaId.trim().toLowerCase() === kitsaId.trim().toLowerCase();
   const isFormValid =
-    isSiteNameConfirmed && latitude.trim() && longitude.trim() && reason.trim();
+    isSiteNameConfirmed &&
+    latitude.trim() &&
+    longitude.trim() &&
+    reason.trim() &&
+    !coordinateError;
 
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-2xl w-full overflow-hidden">
+      <div className="bg-white rounded-lg max-w-2xl w-full h-5/6 overflow-hidden flex flex-col">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
           <h2 className="text-xl font-semibold">Update Coordinates</h2>
@@ -161,7 +219,7 @@ export const UpdateCoordsModal = ({
         </div>
 
         {/* Modal Content */}
-        <div className="p-6">
+        <div className="p-6 flex-1 overflow-y-auto">
           {/* Message display */}
           {message && (
             <div className="mb-4">
@@ -215,15 +273,21 @@ export const UpdateCoordsModal = ({
                   label="Latitude"
                   placeholder="Click on map or enter manually"
                   value={latitude}
-                  onChange={(e) => setLatitude(e.target.value)}
+                  onChange={handleLatitudeChange}
                   type="number"
                   step="any"
                   disabled={loading}
                   className="w-full"
                   required
-                  error={!latitude.trim() && message?.type === "error"}
+                  error={
+                    latitudeError
+                      ? true
+                      : !latitude.trim() && message?.type === "error"
+                  }
                   helperText={
-                    !latitude.trim() && message?.type === "error"
+                    latitudeError
+                      ? latitudeError
+                      : !latitude.trim() && message?.type === "error"
                       ? "Latitude is required"
                       : ""
                   }
@@ -234,15 +298,21 @@ export const UpdateCoordsModal = ({
                   label="Longitude"
                   placeholder="Click on map or enter manually"
                   value={longitude}
-                  onChange={(e) => setLongitude(e.target.value)}
+                  onChange={handleLongitudeChange}
                   type="number"
                   step="any"
                   disabled={loading}
                   className="w-full"
                   required
-                  error={!longitude.trim() && message?.type === "error"}
+                  error={
+                    longitudeError
+                      ? true
+                      : !longitude.trim() && message?.type === "error"
+                  }
                   helperText={
-                    !longitude.trim() && message?.type === "error"
+                    longitudeError
+                      ? longitudeError
+                      : !longitude.trim() && message?.type === "error"
                       ? "Longitude is required"
                       : ""
                   }

@@ -48,6 +48,7 @@ export const UpdateLocationModal = ({
   const [state, setState] = useState("");
   const [zipCode, setZipCode] = useState("");
   const [country, setCountry] = useState("");
+  const [isAddressAutoFilled, setIsAddressAutoFilled] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -60,6 +61,7 @@ export const UpdateLocationModal = ({
       setState("");
       setZipCode("");
       setCountry("");
+      setIsAddressAutoFilled(false);
     }
   }, [isOpen]);
 
@@ -84,6 +86,7 @@ export const UpdateLocationModal = ({
       setState(site_state);
       setZipCode(zip || post_code);
       setCountry(site_country);
+      setIsAddressAutoFilled(true); // Mark as auto-filled
 
       // Clear any existing error messages
       setMessage(null);
@@ -131,7 +134,7 @@ export const UpdateLocationModal = ({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-2xl w-full overflow-hidden">
+      <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden max-h-[90vh]">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
           <h2 className="text-xl font-semibold">Update Location</h2>
@@ -145,7 +148,7 @@ export const UpdateLocationModal = ({
         </div>
 
         {/* Modal Content */}
-        <div className="p-6">
+        <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
           {/* Message display */}
           {message && (
             <div className="mb-4">
@@ -270,7 +273,7 @@ export const UpdateLocationModal = ({
                   placeholder="Auto-filled from address search"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  disabled={loading}
+                  disabled={loading || isAddressAutoFilled}
                   className="w-full"
                   required
                   error={!city.trim() && message?.type === "error"}
@@ -287,7 +290,7 @@ export const UpdateLocationModal = ({
                   placeholder="Auto-filled from address search"
                   value={state}
                   onChange={(e) => setState(e.target.value)}
-                  disabled={loading}
+                  disabled={loading || isAddressAutoFilled}
                   className="w-full"
                   required
                   error={!state.trim() && message?.type === "error"}
@@ -308,7 +311,7 @@ export const UpdateLocationModal = ({
                   placeholder="Auto-filled from address search"
                   value={zipCode}
                   onChange={(e) => setZipCode(e.target.value)}
-                  disabled={loading}
+                  disabled={loading || isAddressAutoFilled}
                   className="w-full"
                   required
                   error={!zipCode.trim() && message?.type === "error"}
@@ -325,7 +328,7 @@ export const UpdateLocationModal = ({
                   placeholder="Auto-filled from address search"
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
-                  disabled={loading}
+                  disabled={loading || isAddressAutoFilled}
                   className="w-full"
                   required
                   error={!country.trim() && message?.type === "error"}

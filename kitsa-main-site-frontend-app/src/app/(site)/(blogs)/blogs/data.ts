@@ -1281,7 +1281,7 @@ export const blogPosts: BlogPost[] = [
     id: 8,
     title: "The Recognition Gap: Why Pharma Overlooks Many U.S. Clinical Trial Sites",
     slug: "the-recognition-gap-why-pharma-overlooks-many-us-clinical-trial-sites",
-    date: "Jan 15, 2025",
+    date: "Oct 30, 2025",
     summary: "Many small and mid-sized research sites across the U.S.—community hospitals, local oncology practices, primary care clinics—find themselves overlooked by pharma sponsors and CROs. Despite being the frontline of patient care, they struggle to break into the sponsor network. One or two trials in, and many call it quits. Why? Because the economics of a single clinical trial often don't add up without a repeatable pipeline.",
     image: "/images/Blogs/temp-image.jpg",
     tags: ["Clinical Trial Sites", "Pharma Industry", "Site Management", "Clinical Research"],

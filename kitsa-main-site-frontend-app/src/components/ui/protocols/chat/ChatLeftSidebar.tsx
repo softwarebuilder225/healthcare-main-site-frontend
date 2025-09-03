@@ -9,7 +9,7 @@ interface ConversationSidebarProps {
   setMobileMenuOpen: (value: boolean) => void;
   leftSidebarCollapsed: boolean;
   setLeftSidebarCollapsed: (value: boolean) => void;
-  setShowStartModal: (value: boolean) => void;
+  setShowStartModal?: (value: boolean) => void;
   conversations: ConversationHistoryItem[];
   onSelectConversation: (item: ConversationHistoryItem) => void | Promise<void>;
   currentConversationId?: number;
@@ -141,13 +141,15 @@ export default function ConversationSidebar({
         {/* Collapsed State */}
         {leftSidebarCollapsed ? (
           <div className="hidden lg:flex flex-col items-center py-4 space-y-3 flex-1 overflow-y-auto">
-            <button
-              onClick={() => setShowStartModal(true)}
-              className="p-2 rounded-lg transition-colors duration-200 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
-              title="New Chat"
-            >
-              <PlusOutlined className="text-sm" />
-            </button>
+            {setShowStartModal && (
+              <button
+                onClick={() => setShowStartModal(true)}
+                className="p-2 rounded-lg transition-colors duration-200 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+                title="New Chat"
+              >
+                <PlusOutlined className="text-sm" />
+              </button>
+            )}
 
             {conversations.length > 0 && (
               <div className="text-center">
@@ -161,16 +163,18 @@ export default function ConversationSidebar({
         ) : (
           <>
             {/* New Chat Button */}
-            <div className="p-4 border-b border-gray-200 flex-shrink-0">
-              <Button
-                startIcon={<PlusOutlined className="text-sm" />}
-                variant="quaternary"
-                title="New Chat"
-                size="small"
-                className="w-full"
-                onClick={() => setShowStartModal(true)}
-              />
-            </div>
+            {setShowStartModal && (
+              <div className="p-4 border-b border-gray-200 flex-shrink-0">
+                <Button
+                  startIcon={<PlusOutlined className="text-sm" />}
+                  variant="quaternary"
+                  title="New Chat"
+                  size="small"
+                  className="w-full"
+                  onClick={() => setShowStartModal(true)}
+                />
+              </div>
+            )}
 
             {/* Conversations List */}
             <div className="flex-1 overflow-y-auto min-h-0">

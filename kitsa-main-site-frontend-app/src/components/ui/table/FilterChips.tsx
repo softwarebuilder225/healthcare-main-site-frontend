@@ -102,11 +102,21 @@ export default function FilterChips({
               ? `: ${f.value}`
               : ""} */}
             {/*********************************************** for select type ************************************************/}
-            {f.value && f.type === "select" ? `: ${f.value}` : ""}
+            {f.value && f.type === "select"
+              ? `: ${f.options?.find((o) => o.value === f.value)?.label}`
+              : ""}
 
             {/*********************************************** for autocomplete type ************************************************/}
             {f.value &&
             f.type === "autocomplete" &&
+            Array.isArray(f.value) &&
+            f.value.length > 0
+              ? `: ${f.value.map((v) => v.label).join(", ")}`
+              : ""}
+
+            {/*********************************************** for creatableautocomplete type ************************************************/}
+            {f.value &&
+            f.type === "creatableautocomplete" &&
             Array.isArray(f.value) &&
             f.value.length > 0
               ? `: ${f.value.map((v) => v.label).join(", ")}`
@@ -140,6 +150,10 @@ export default function FilterChips({
             {f.type === "text" && f.value && typeof f.value === "string"
               ? `: ${f.value}`
               : ""}
+
+            {/*********************************************** for boolean type ************************************************/}
+            {f.type === "boolean" && f.value === true ? `: Yes` : ""}
+            {f.type === "boolean" && f.value === false ? `: No` : ""}
 
             <button
               className="ml-2 text-gray-400 hover:text-red-500 focus:outline-none"

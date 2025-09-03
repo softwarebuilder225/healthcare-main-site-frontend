@@ -18,6 +18,19 @@ const updateKnowledgeBaseSchema = Yup.object().shape({
   notes: Yup.string().optional(),
 });
 
+const messageSchema = Yup.object().shape({
+  protocol_id: Yup.number().required(),
+  conversation_id: Yup.number().required(),
+  message: Yup.string().required(),
+  additional_metadata: Yup.object().optional(),
+});
+
+const addAgentResultToKBSchema = Yup.object().shape({
+  protocol_id: Yup.number().required(),
+  conversation_id: Yup.number().required(),
+  agent_result_ids: Yup.array().of(Yup.number().required()).required(),
+});
+
 export const filterKnowledgeBase = async (data: any) => {
   try {
     await filterKnowledgeBaseSchema.validate(data);
@@ -97,6 +110,160 @@ export const deleteKnowledgeBase = async (
     } else {
       throw new Error(
         "An unexpected error occurred while deleting Knowledge base."
+      );
+    }
+  }
+};
+
+export const enterResearchAgentChat = async (protocolId: number) => {
+  try {
+    const response = await apbApiClient.get(
+      `/protocol/knowledge-base/chat/enter/${protocolId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to enter the ResearchAgent chat");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while entering the ResearchAgent chat"
+      );
+    }
+  }
+};
+
+export const filterResearchAgentChatHistory = async (protocolId: number) => {
+  try {
+    const response = await apbApiClient.get(
+      `/protocol/knowledge-base/chat/history/${protocolId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch the ResearchAgent chat history");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching the ResearchAgent chat history"
+      );
+    }
+  }
+};
+
+export const getResearchAgentConverstionDetail = async (
+  protocolId: number,
+  conversationID: number
+) => {
+  try {
+    const response = await apbApiClient.get(
+      `/protocol/knowledge-base/chat/detail/${protocolId}/${conversationID}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch chat");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while fetching chat");
+    }
+  }
+};
+
+export const sendMessageToResearchAgent = async (data: any) => {
+  try {
+    await messageSchema.validate(data);
+
+    const { conversation_id: conversationId } = data;
+    const response = await apbApiClient.post(
+      `/protocol/knowledge-base/chat/send/${conversationId}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to send message");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while sending message.");
+    }
+  }
+};
+
+export const addAgentResultsToKnowledgeBase = async (data: any) => {
+  try {
+    await addAgentResultToKBSchema.validate(data);
+
+    const { protocol_id, conversation_id } = data;
+    const response = await apbApiClient.post(
+      `/protocol/knowledge-base/add/${protocol_id}/conversation/${conversation_id}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to add to knowledge");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while adding to knowledge."
+      );
+    }
+  }
+};
+
+export const getKnowledgeBaseAgentResults = async (
+  protocolId: number,
+  conversationId: number
+) => {
+  try {
+    const response = await apbApiClient.get(
+      `/protocol/knowledge-base/agent-results/protocol/${protocolId}/conversation/${conversationId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch protocol Knowledge Base Agent results");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching protocol Knowledge Base Agent results"
       );
     }
   }

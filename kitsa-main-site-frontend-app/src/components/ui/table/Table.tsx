@@ -21,6 +21,7 @@ import FilterChips from "@/components/ui/table/FilterChips";
 import TableFooter from "@/components/ui/table/TableFooter";
 import { FilterField } from "@/types";
 import Autocomplete from "@/components/ui/Autocomplete";
+import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import Spin from "@/components/ui/Spin";
 import DateTimePicker from "@/components/ui/DateTimePicker";
 
@@ -218,6 +219,26 @@ export function LeftDrawer({
                   className="min-w-[200px]"
                 />
               )}
+              {filter.type === "creatableautocomplete" && (
+                <div onClick={(e) => e.stopPropagation()}>
+                  <CreatableAutocomplete
+                    isMulti
+                    options={filter.options || []}
+                    value={filter.value}
+                    onChange={(newValue) => {
+                      const newFilters = [...filters];
+                      console.log(newValue);
+                      console.log(newFilters);
+                      newFilters[idx].value = newValue;
+                      onChange(newFilters);
+                    }}
+                    placeholder={filter.placeholder}
+                    className="min-w-[200px]"
+                    isClearable={true}
+                    isSearchable={true}
+                  />
+                </div>
+              )}
               {filter.type === "select" && (
                 <Select
                   options={filter.options || []}
@@ -410,6 +431,38 @@ export function LeftDrawer({
                     ))}
                   </div>
                 )}
+              {filter.type === "boolean" && (
+                <div className="flex items-center gap-3 mt-2">
+                  <label className="text-sm text-gray-600">No</label>
+                  <div className="relative inline-block w-12 h-6 transition duration-200 ease-in-out">
+                    <input
+                      type="checkbox"
+                      className="opacity-0 w-0 h-0"
+                      checked={filter.value === true}
+                      onChange={(e) => {
+                        const newFilters = [...filters];
+                        newFilters[idx].value = e.target.checked;
+                        onChange(newFilters);
+                      }}
+                    />
+                    <label
+                      className={`toggle-label block overflow-hidden h-6 rounded-full cursor-pointer transition-colors duration-200 ${
+                        filter.value === true ? "bg-blue-600" : "bg-gray-300"
+                      }`}
+                    >
+                      <span
+                        className={`block h-4 w-4 rounded-full bg-white shadow transform transition-transform duration-200 ${
+                          filter.value === true
+                            ? "translate-x-6"
+                            : "translate-x-1"
+                        }`}
+                        style={{ marginTop: "2px" }}
+                      />
+                    </label>
+                  </div>
+                  <label className="text-sm text-gray-600">Yes</label>
+                </div>
+              )}
               {filter.showNot && (
                 <label className="flex font-medium items-center gap-2 text-xs mt-5">
                   NOT

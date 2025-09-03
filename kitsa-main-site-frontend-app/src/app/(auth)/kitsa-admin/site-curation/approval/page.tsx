@@ -1,11 +1,13 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 
 import { EyeOutlined } from "@ant-design/icons";
+import { formatDate } from "date-fns";
 
+import Chip from "@/components/ui/Chip";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import Chip from "@/components/ui/Chip";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { ViewRequestModal } from "./ViewRequestModal";
 
@@ -24,6 +26,35 @@ export default function SiteCurationApprovalPage() {
   const FILTERS_STORAGE_KEY = "site-curation-approval-table-filters";
 
   const defaultFilters: FilterField[] = [
+    {
+      key: "request_type",
+      label: "Request Type",
+      chipLabel: "Request Type",
+      type: "autocomplete" as const,
+      value: [],
+      options: [
+        {
+          label: "Delete",
+          value: "Delete",
+        },
+        {
+          label: "Rename",
+          value: "Rename",
+        },
+        {
+          label: "Location",
+          value: "Location",
+        },
+        {
+          label: "Coordinates",
+          value: "Coordinates",
+        },
+        {
+          label: "Merge",
+          value: "Merge",
+        },
+      ],
+    },
     {
       key: "kitsa_id",
       label: "Kitsa ID",
@@ -53,11 +84,35 @@ export default function SiteCurationApprovalPage() {
   });
 
   const [data, setData] = useState<any[]>([]);
-  const [filteredData, setFilteredData] = useState<any[]>([]);
-
-  const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
+  const [totalCount, setTotalCount] = useState<number>(0);
 
   const columns = [
+    {
+      label: "Last Updated",
+      accessor: "updated_at",
+      sortable: true,
+      renderCell: (row: any) => (
+        <span>{formatDate(row?.updated_at, "dd MMM yyyy hh:mm a")}</span>
+      ),
+      width: "180px",
+    },
+    {
+      label: "Request Type",
+      accessor: "operation_type",
+      renderCell: (row: any) => (
+        <>
+          {/* {row?.operation_type[0].toUpperCase() + row?.operation_type.slice(1)} */}
+          <Chip
+            label={
+              row?.operation_type[0].toUpperCase() +
+              row?.operation_type.slice(1)
+            }
+            status={row?.operation_type}
+          />
+        </>
+      ),
+      sortable: true,
+    },
     {
       label: "Site ID",
       accessor: "site_id",
@@ -66,6 +121,15 @@ export default function SiteCurationApprovalPage() {
     {
       label: "Kitsa ID",
       accessor: "kitsa_id",
+      renderCell: (row: any) => (
+        <Link
+          href={`/s/${row?.profile_id}`}
+          className="text-[#1677FF] hover:underline cursor-pointer"
+          target="_blank"
+        >
+          {row?.kitsa_id}
+        </Link>
+      ),
       sortable: true,
     },
     {
@@ -95,14 +159,6 @@ export default function SiteCurationApprovalPage() {
     {
       label: "Change Reason",
       accessor: "change_reason",
-      sortable: true,
-    },
-    {
-      label: "Status",
-      accessor: "status",
-      renderCell: (row: any) => (
-        <Chip label={row?.status} status={row?.status} />
-      ),
       sortable: true,
     },
     {
@@ -160,10 +216,6 @@ export default function SiteCurationApprovalPage() {
     initializeData();
   }, []);
 
-  useEffect(() => {
-    setSelectedRows({});
-  }, [filteredData.length]);
-
   // Handle pagination changes
   useEffect(() => {
     if (isInitialLoad) return;
@@ -183,6 +235,11 @@ export default function SiteCurationApprovalPage() {
         ? {
             kitsa_id: "",
             profile_id: "",
+            delete: false,
+            rename: false,
+            location: false,
+            coordinates: false,
+            merge: false,
           }
         : {
             kitsa_id:
@@ -193,6 +250,41 @@ export default function SiteCurationApprovalPage() {
               filters
                 .filter((f) => f.key === "profile_id")
                 .map((f) => f.value)[0] || "",
+            delete: filters
+              .filter((f) => f.key === "request_type")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value)
+              .includes("Delete")
+              ? true
+              : false,
+            rename: filters
+              .filter((f) => f.key === "request_type")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value)
+              .includes("Rename")
+              ? true
+              : false,
+            location: filters
+              .filter((f) => f.key === "request_type")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value)
+              .includes("Location")
+              ? true
+              : false,
+            coordinates: filters
+              .filter((f) => f.key === "request_type")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value)
+              .includes("Coordinates")
+              ? true
+              : false,
+            merge: filters
+              .filter((f) => f.key === "request_type")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value)
+              .includes("Merge")
+              ? true
+              : false,
           };
 
       const response = await getPendingCurationItems({
@@ -207,6 +299,7 @@ export default function SiteCurationApprovalPage() {
           ...p,
           total: response?.data?.pagination?.total_items || 0,
         }));
+        setTotalCount(response?.data?.pagination?.total_items || 0);
       }
     } catch (err: any) {
       console.log(err?.message || "Failed to fetch site curations");
@@ -254,16 +347,6 @@ export default function SiteCurationApprovalPage() {
     );
   };
 
-  const handleRowSelectionChange = (
-    newSelectedRows: Record<number, boolean>
-  ) => {
-    const cleanedSelectedRows = Object.fromEntries(
-      Object.entries(newSelectedRows).filter(([_, value]) => value === true)
-    );
-    console.log("cleanedSelectedRows", cleanedSelectedRows);
-    setSelectedRows(cleanedSelectedRows);
-  };
-
   const handleApproveRequest = async () => {
     if (!selectedSite) return;
 
@@ -295,7 +378,7 @@ export default function SiteCurationApprovalPage() {
           break;
         case "merge":
           response = await approveSiteMerges({
-            kitsa_ids: [kitsa_id],
+            child_kitsa_ids: [kitsa_id],
           });
           break;
         default:
@@ -304,10 +387,13 @@ export default function SiteCurationApprovalPage() {
 
       if (response?.status === "success") {
         showSuccessToast(response?.message || "Request approved successfully");
+        setData((prev) => prev.filter((d) => d.kitsa_id !== kitsa_id));
+        setPagination((p) => ({
+          ...p,
+          total: totalCount - 1,
+        }));
         setShowDetailsModal(false);
         setSelectedSite(null);
-        // Refresh the data
-        // await fetchPendingSiteCurations(false);
       }
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to approve request");
@@ -333,6 +419,13 @@ export default function SiteCurationApprovalPage() {
 
       if (response?.status === "success") {
         showSuccessToast(response?.message || "Request rejected successfully");
+        setData((prev) =>
+          prev.filter((d) => d.kitsa_id !== selectedSite.kitsa_id)
+        );
+        setPagination((p) => ({
+          ...p,
+          total: totalCount - 1,
+        }));
         setShowDetailsModal(false);
         setSelectedSite(null);
         // Refresh the data
@@ -359,10 +452,6 @@ export default function SiteCurationApprovalPage() {
         onApplyFilters={handleApplyFilters}
         onResetFilters={handleResetFilters}
         onRemoveFilter={handleRemoveFilter}
-        selectableRows={true}
-        selectedRows={selectedRows}
-        onRowSelectionChange={handleRowSelectionChange}
-        onFilteredDataChange={setFilteredData}
       />
       <ViewRequestModal
         isOpen={showDetailsModal}
