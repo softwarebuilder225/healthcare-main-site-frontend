@@ -3,7 +3,6 @@
 import {
   Layer,
   Feature,
-  ValuePropertyMap,
   LegendControlOptions,
 } from "@/types/sites/site-finder";
 
@@ -17,16 +16,7 @@ import { MutableRefObject, Dispatch, SetStateAction } from "react";
 // Import shared scaling utilities
 import {
   COLORS,
-  FIXED_BREAKS,
 } from "./scaling";
-
-// Property name mapping for vector tiles - using actual column names from your data
-const VALUE_PROPERTIES: ValuePropertyMap = {
-  "888": "claims", // Layer 888 uses "claims" property (matches CSV data)
-  "889": "claims", // Layer 889 uses "claims" property (matches CSV data)
-  // Add more layer_id mappings as needed based on your database columns
-  // Available columns: claims, patients, fips_id, state_abbr, county_name_short, etc.
-};
 
 const dataLayers = (
   map: MutableRefObject<mapboxgl.Map | null>,
@@ -60,10 +50,8 @@ const dataLayers = (
   const ensureFacilityLayerOnTop = (): void => {
     if (!map.current) return;
 
-    // Check if base_layer exists
     if (map.current.getLayer("base_layer")) {
       try {
-        // Move facilities layer to the top
         map.current.moveLayer("base_layer");
       } catch (error) {
         console.warn("Error moving base_layer to top:", error);
@@ -71,22 +59,72 @@ const dataLayers = (
     }
   };
 
-  const updateLegend = (layerId: string, layerName?: string): void => {
-    // Remove previous legend if exists
+  // Function to detect numeric properties that could be used for styling
+  const detectNumericProperties = (features: any[]): string[] => {
+    if (!features || features.length === 0) return [];
+
+    const numericProps: string[] = [];
+    const sampleFeature = features[0];
+
+    if (!sampleFeature?.properties) return [];
+
+    Object.entries(sampleFeature.properties).forEach(([key, value]) => {
+      // Skip geometry and ID fields
+      if (key === 'geometry' || key.toLowerCase().includes('id') || key.startsWith('_')) {
+        return;
+      }
+
+      // Check if this property has numeric values across multiple features
+      const numericValues = features
+        .slice(0, Math.min(10, features.length)) // Sample first 10 features
+        .map(f => f.properties?.[key])
+        .filter(v => v !== null && v !== undefined && !isNaN(Number(v)));
+
+      // If at least 50% of sampled features have numeric values for this property
+      const numericRatio = numericValues.length / Math.min(10, features.length);
+      if (numericRatio >= 0.5) {
+        numericProps.push(key);
+      }
+    });
+
+    console.log(`Detected numeric properties for styling:`, numericProps);
+    return numericProps;
+  };
+
+  // Function to get property range for styling
+  const getPropertyRange = (features: any[], propertyName: string): { min: number; max: number } => {
+    const values = features
+      .map(f => f.properties?.[propertyName])
+      .filter(v => v !== null && v !== undefined && !isNaN(Number(v)))
+      .map(v => Number(v));
+
+    if (values.length === 0) {
+      return { min: 0, max: 1 };
+    }
+
+    return {
+      min: Math.min(...values),
+      max: Math.max(...values)
+    };
+  };
+
+  const updateLegend = (layerId: string, layerName?: string, propertyName?: string): void => {
     removeLegend();
 
     if (!map.current) return;
 
-    // Create legend items based on the breaks and colors
+    const legendTitle = propertyName
+      ? `${layerName || `Layer ${layerId}`} (${propertyName})`
+      : layerName || `Layer ${layerId}`;
+
     const legendItems = [
       {
         type: "gradient",
         colors: COLORS,
-        title: layerName || `Layer ${layerId}`,
+        title: legendTitle,
       },
     ];
 
-    // Create and add the new legend control
     currentLegendControl = new LegendControl({
       legends: legendItems,
       layers: [layerId],
@@ -109,24 +147,21 @@ const dataLayers = (
   ): void => {
     if (!map.current) return;
 
-    // Build popup content from feature properties
     let popupContent = '<div style="color: #000000; max-width: 300px;">';
 
-    // Add title if available
-    const titleFields = ['name', 'NAME', 'county', 'COUNTY', 'state', 'STATE'];
+    // Add title
+    const titleFields = ['name', 'NAME', 'county', 'COUNTY', 'state', 'STATE', 'title'];
     const title = titleFields.find(field => feature.properties[field])
       ? feature.properties[titleFields.find(field => feature.properties[field])!]
-      : 'Data Layer Feature';
+      : 'Layer Feature';
 
     popupContent += `<strong style="font-size: 16px; margin-bottom: 8px; display: block;">${title}</strong>`;
 
-    // Add all properties to popup (excluding geometry and internal properties)
+    // Add all properties to popup
     Object.entries(feature.properties).forEach(([key, value]) => {
       if (!key.startsWith('_') && key !== 'geometry' && value != null) {
-        // Format the key for display (convert snake_case to Title Case)
         const displayKey = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
 
-        // Format the value
         let displayValue = value;
         if (typeof value === 'number') {
           displayValue = value.toLocaleString('en-US', {
@@ -162,16 +197,14 @@ const dataLayers = (
     handleOpenDrawer();
   };
 
-  const setupClickHandler = (layer: Layer, layerId: string, sourceLayer: string): void => {
+  const setupClickHandler = (layer: Layer, layerId: string): void => {
     if (!map.current) return;
 
     map.current.on("click", layerId, (e) => {
-      // Check if click hit a facility point first
       if (map.current) {
-        // First check if we hit a cluster - BUT ONLY IF THESE LAYERS EXIST
+        // Check for facility/cluster features first
         const clusterFeatures: mapboxgl.MapboxGeoJSONFeature[] = [];
 
-        // Safely check if cluster layers exist before querying them
         try {
           if (map.current.getLayer("base_layer_clusters")) {
             const clusterResults = map.current.queryRenderedFeatures(e.point, {
@@ -190,7 +223,6 @@ const dataLayers = (
           console.warn("Error querying cluster layers:", error);
         }
 
-        // Check for facility features
         let facilityFeatures: mapboxgl.MapboxGeoJSONFeature[] = [];
         try {
           if (map.current.getLayer("base_layer")) {
@@ -210,6 +242,8 @@ const dataLayers = (
 
       removeExistingPopup();
 
+      console.log('&&&&&&&&&&&&&&&', e.features)
+
       if (e.features && e.features.length > 0) {
         createPopup(e.features[0] as Feature, e.lngLat, layer);
       }
@@ -221,13 +255,11 @@ const dataLayers = (
 
     map.current.on("mouseenter", layerId, (e) => {
       if (map.current) {
-        // Check if mouse is over a facility first
         try {
           const facilityFeatures = map.current.queryRenderedFeatures(e.point, {
             layers: ["base_layer"],
           });
 
-          // Only change cursor if not over a facility
           if (facilityFeatures.length === 0) {
             map.current.getCanvas().style.cursor = "pointer";
           }
@@ -239,7 +271,6 @@ const dataLayers = (
 
     map.current.on("mouseleave", layerId, () => {
       if (map.current) {
-        // Only reset cursor if not over another interactive element
         const canvas = map.current.getCanvas();
         if (canvas.style.cursor === "pointer") {
           canvas.style.cursor = "";
@@ -248,98 +279,148 @@ const dataLayers = (
     });
   };
 
-  // Simplified function to build vector tile URL - no parameters needed
-  const buildVectorTileUrl = (layerId: string): string => {
-    if (typeof window === "undefined") {
-      return `/api/site/layers/${layerId}.pbf`;
-    }
-    return `${window.location.origin}/api/site/layers/${layerId}.pbf`;
+  // Function to build URLs - prefer direct GeoJSON from backend
+  const buildLayerUrl = (layerId: string): string => {
+    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL;
+
+    const url = `${backendUrl?.replace(/\/+$/, "")}/layers/map/${layerId}.geojson`;
+    console.log(`Built direct backend GeoJSON URL for layer ${layerId}:`, url);
+    return url;
   };
 
-  const addVectorTileLayerToMap = (
+  // Function to fetch and add GeoJSON layer to map
+  const addGeoJsonLayerToMap = async (
     layerId: string,
     layer: Layer,
-    tileUrl: string,
-    sourceLayer: string,
-    propertyName?: string
-  ): void => {
+    geoJsonUrl: string
+  ): Promise<void> => {
     if (!map.current) return;
 
-    console.log(`Adding vector tile layer ${layerId} with URL: ${tileUrl}`);
+    console.log(`Fetching GeoJSON data for layer ${layerId} from: ${geoJsonUrl}`);
 
-    // Add the vector tile source
-    map.current.addSource(layerId, {
-      type: 'vector',
-      tiles: [tileUrl],
-      minzoom: 0,
-      maxzoom: 14
-    });
+    try {
+      // Add authentication headers
+      const headers: HeadersInit = {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+      };
 
-    // Determine the style based on property name and data
-    // Start with a simple solid color for debugging, then add data-driven styling
-    let fillColor: any = COLORS[2]; // Default orange color
-    
-    if (propertyName && propertyName !== 'value') {
-      // Use data-driven styling for known properties like 'claims'
-      fillColor = [
-        'case',
-        ['!=', ['get', propertyName], null],
-        [
-          'interpolate',
-          ['linear'],
-          ['get', propertyName],
-          0, COLORS[0],     // 0 claims = lightest color
-          1, COLORS[1],     // 1 claim
-          5, COLORS[2],     // 5 claims
-          10, COLORS[3],    // 10 claims
-          25, COLORS[4],    // 25 claims  
-          50, COLORS[5],    // 50 claims
-          100, COLORS[6],   // 100 claims
-          200, COLORS[7]    // 200+ claims = darkest color
-        ],
-        COLORS[2] // Fallback color if property is null/missing
-      ];
+      if (typeof window !== 'undefined') {
+        const authToken = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
+        if (authToken) {
+          headers['Authorization'] = `Bearer ${authToken}`;
+        }
+      }
+
+      // Fetch the GeoJSON data
+      const response = await fetch(geoJsonUrl, {
+        method: 'GET',
+        headers,
+        cache: 'no-cache',
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch GeoJSON: ${response.status} ${response.statusText}`);
+      }
+
+      const geoJsonData = await response.json();
+      console.log('Fetched GeoJSON data:', geoJsonData);
+
+      if (!geoJsonData.features || geoJsonData.features.length === 0) {
+        console.warn(`No features found for layer ${layerId}`);
+        return;
+      }
+
+      // Detect numeric properties for styling
+      const numericProperties = detectNumericProperties(geoJsonData.features);
+      const stylingProperty = numericProperties[0]; // Use first numeric property found
+
+      console.log(`Using property "${stylingProperty}" for layer ${layerId} styling`);
+
+      // Add the GeoJSON source
+      map.current.addSource(layerId, {
+        type: 'geojson',
+        data: geoJsonData
+      });
+
+      // Determine styling
+      let fillColor: any = COLORS[2]; // Default color
+
+      if (stylingProperty && numericProperties.length > 0) {
+        const { min, max } = getPropertyRange(geoJsonData.features, stylingProperty);
+
+        // Create interpolation based on actual data range
+        fillColor = [
+          'case',
+          ['!=', ['get', stylingProperty], null],
+          [
+            'interpolate',
+            ['linear'],
+            ['get', stylingProperty],
+            min, COLORS[0],
+            min + (max - min) * 0.2, COLORS[1],
+            min + (max - min) * 0.4, COLORS[2],
+            min + (max - min) * 0.6, COLORS[3],
+            min + (max - min) * 0.8, COLORS[4],
+            max, COLORS[5]
+          ],
+          COLORS[2] // Fallback color
+        ];
+
+        console.log(`Applied data-driven styling for ${stylingProperty} with range: ${min}-${max}`);
+      }
+
+      // Add fill layer
+      map.current.addLayer({
+        id: layerId,
+        type: "fill",
+        source: layerId,
+        paint: {
+          'fill-color': fillColor,
+          'fill-opacity': 0.7
+        },
+        metadata: {
+          name: stylingProperty || 'value',
+          originalProperty: stylingProperty,
+        },
+      });
+
+      // Add outline layer
+      map.current.addLayer({
+        id: `${layerId}-outline`,
+        type: "line",
+        source: layerId,
+        paint: {
+          'line-color': '#ffffff',
+          'line-width': 1.5,
+          'line-opacity': 0.9
+        },
+      });
+
+      // Remove the fitBounds section to preserve current map view
+      // Previously this code would change the zoom:
+      /*
+      const bounds = new mapboxgl.LngLatBounds();
+      geoJsonData.features.forEach((feature: any) => {
+        // ... bounds calculation code ...
+      });
+      if (!bounds.isEmpty()) {
+        map.current.fitBounds(bounds, {
+          padding: 50,
+          maxZoom: 12
+        });
+      }
+      */
+
+      // Update legend with detected property
+      updateLegend(layerId, layer.name, stylingProperty);
+
+      ensureFacilityLayerOnTop();
+
+    } catch (error) {
+      console.error(`Error loading GeoJSON for layer ${layerId}:`, error);
+      throw error;
     }
-
-    console.log(`Adding layer ${layerId} with:`, {
-      sourceLayer,
-      propertyName,
-      fillColor: typeof fillColor === 'string' ? fillColor : 'data-driven-interpolation',
-      tileUrl
-    });
-
-    // Add fill layer
-    map.current.addLayer({
-      id: layerId,
-      type: "fill",
-      source: layerId,
-      'source-layer': sourceLayer,
-      paint: {
-        'fill-color': fillColor,
-        'fill-opacity': 0.7
-      },
-      metadata: {
-        name: propertyName || 'value',
-        sourceLayer: sourceLayer,
-        originalProperty: propertyName,
-      },
-    });
-
-    // Add outline layer
-    map.current.addLayer({
-      id: `${layerId}-outline`,
-      type: "line",
-      source: layerId,
-      'source-layer': sourceLayer,
-      paint: {
-        'line-color': '#ffffff',
-        'line-width': 1,
-        'line-opacity': 0.8
-      },
-    });
-
-    // Ensure facility layer stays on top
-    ensureFacilityLayerOnTop();
   };
 
   // Initialize map handlers on load
@@ -349,61 +430,44 @@ const dataLayers = (
     });
   }
 
-  // API for controlling layers - simplified to work with unique layer_id
+  // API for controlling layers
   return {
     loadLayer: async (layerId: string): Promise<void> => {
-      console.log('Loading vector tile layer:', layerId);
+      console.log(`Loading layer: ${layerId}`);
 
       if (!map.current || isLoadingLayer) return;
 
       isLoadingLayer = true;
 
       try {
-        // Find the layer configuration (if available)
+        // Find the layer configuration
         const layer = layers.find((l: any) => l.id === layerId) || {
           id: layerId,
           name: `Layer ${layerId}`,
           type: 'fill' as const
         };
 
-        // First, hide all existing layers
+        // Hide all existing layers
         loadedSources.forEach((existingLayerId) => {
           if (map.current?.getLayer(existingLayerId)) {
-            map.current.setLayoutProperty(
-              existingLayerId,
-              "visibility",
-              "none"
-            );
+            map.current.setLayoutProperty(existingLayerId, "visibility", "none");
           }
           if (map.current?.getLayer(`${existingLayerId}-outline`)) {
-            map.current.setLayoutProperty(
-              `${existingLayerId}-outline`,
-              "visibility",
-              "none"
-            );
+            map.current.setLayoutProperty(`${existingLayerId}-outline`, "visibility", "none");
           }
         });
 
-        // Check if we already have this layer loaded
+        // Check if layer already loaded
         if (loadedSources.has(layerId)) {
-          // Just update visibility
           if (map.current.getLayer(layerId)) {
             map.current.setLayoutProperty(layerId, "visibility", "visible");
           }
           if (map.current.getLayer(`${layerId}-outline`)) {
-            map.current.setLayoutProperty(
-              `${layerId}-outline`,
-              "visibility",
-              "visible"
-            );
+            map.current.setLayoutProperty(`${layerId}-outline`, "visibility", "visible");
           }
 
-          // Update legend
           updateLegend(layerId, layer.name);
-
-          // Ensure facility layer is on top
           ensureFacilityLayerOnTop();
-
           isLoadingLayer = false;
           return;
         }
@@ -424,44 +488,29 @@ const dataLayers = (
           console.warn(`Error removing existing layer ${layerId}:`, error);
         }
 
-        // Build the vector tile URL - simplified, no parameters needed
-        const tileUrl = buildVectorTileUrl(layerId);
+        // Always use direct GeoJSON to avoid MVT conversion issues
+        const geoJsonUrl = buildLayerUrl(layerId);
+        await addGeoJsonLayerToMap(layerId, layer, geoJsonUrl);
 
-        // The source layer name should match what the backend creates
-        // Backend uses str(layer_id) as the layer name in mapbox_vector_tile.encode()
-        const sourceLayer = layerId;
-
-        // Get the property name for styling
-        const propertyValue = VALUE_PROPERTIES[layerId] || 'value';
-        const propertyName = typeof propertyValue === 'function' ? propertyValue() : propertyValue;
-
-        // Add the vector tile layer to map
-        addVectorTileLayerToMap(
-          layerId,
-          layer,
-          tileUrl,
-          sourceLayer,
-          propertyName
-        );
-
-        // Update legend
-        updateLegend(layerId, layer.name);
-
-        // Track this source as loaded
+        // Track as loaded
         loadedSources.add(layerId);
 
         // Set up event handlers
-        setupClickHandler(layer, layerId, sourceLayer);
+        setupClickHandler(layer, layerId);
         setupCursorHandlers(layerId);
         setupCursorHandlers(`${layerId}-outline`);
 
-        // Ensure facility layer stays on top
         ensureFacilityLayerOnTop();
 
-        console.log(`Successfully loaded vector tile layer: ${layerId}`);
+        console.log(`Successfully loaded layer: ${layerId}`);
 
       } catch (error) {
-        console.error("Error loading vector tile layer:", error);
+        console.error("Error loading layer:", error);
+
+        // Show user-friendly error
+        if (typeof window !== 'undefined') {
+          alert(`Failed to load layer ${layerId}. Please try again.`);
+        }
       } finally {
         isLoadingLayer = false;
       }
@@ -469,6 +518,26 @@ const dataLayers = (
 
     removeLegend,
     ensureFacilityLayerOnTop,
+
+    // Additional utility methods
+    getLoadedLayers: () => Array.from(loadedSources),
+    removeLayer: (layerId: string) => {
+      try {
+        if (map.current?.getLayer(layerId)) {
+          map.current.removeLayer(layerId);
+        }
+        if (map.current?.getLayer(`${layerId}-outline`)) {
+          map.current.removeLayer(`${layerId}-outline`);
+        }
+        if (map.current?.getSource(layerId)) {
+          map.current.removeSource(layerId);
+        }
+        loadedSources.delete(layerId);
+        console.log(`Removed layer: ${layerId}`);
+      } catch (error) {
+        console.warn(`Error removing layer ${layerId}:`, error);
+      }
+    }
   };
 };
 

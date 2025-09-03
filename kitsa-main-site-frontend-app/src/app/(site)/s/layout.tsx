@@ -470,8 +470,6 @@ export default function SiteFinderLayout({
     [updateLoadingState, updateFilterState]
   );
 
-  console.log('&&&&&&&&&&&&&&&&&&&&&&&&', selectedLayer)
-
   const handleToggleLayer = useCallback((layerId: string | null) => {
     setSelectedLayer(layerId);
     window.dispatchEvent(

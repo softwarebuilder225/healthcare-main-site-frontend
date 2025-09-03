@@ -838,7 +838,6 @@ const FilterMenu = ({
                     icon="mingcute:down-line"
                     color="#3E3E3E"
                     width={window.innerWidth < 768 ? "12" : "16"}
-                    height={window.innerWidth < 768 ? "12" : "16"}
                   />
                 )}
               </button>
