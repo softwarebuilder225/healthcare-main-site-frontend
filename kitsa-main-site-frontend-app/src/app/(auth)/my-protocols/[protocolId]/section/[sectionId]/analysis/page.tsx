@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 
 import { Range } from "react-quill";
 
@@ -31,6 +31,7 @@ import Button from "@/components/ui/Button";
 import {
   Conversation,
   Message,
+  WebsocketMessage,
   ConversationHistoryItem,
   SectionComment,
   ProtocolSection,
@@ -51,13 +52,14 @@ import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
 import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
 import ChatBox from "@/components/ui/protocols/chat/ChatBox";
 import { OAuthUser } from "@/types/auth";
+import { randomInt } from "crypto";
 
 export default function ProtocolFeasibilityAnalysisPage({
   params,
 }: {
   params: { protocolId: number; sectionId: number };
 }) {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, logout } = useAuth();
   const { protocolId, sectionId } = params;
 
   const [loading, setLoading] = useState(false);
@@ -95,22 +97,107 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [selectedText, setSelectedText] = useState("");
   const [selectedRange, setSelectedRange] = useState<Range | null>(null);
 
-  const messagesEndRef = useRef(null);
+  // WebSocket refs
+  const socketRef = useRef<WebSocket | null>(null);
+  const isConnectingRef = useRef<boolean>(false);
+  const [wsConnected, setWsConnected] = useState(false);
 
-  const scrollToBottom = () => {
-    if (messagesEndRef.current) {
-      (messagesEndRef.current as HTMLElement).scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "nearest",
-      });
+  useEffect(() => {
+    // Don't create connection if we're already connecting or connected
+    if (
+      isConnectingRef.current ||
+      socketRef.current?.readyState === WebSocket.OPEN
+    ) {
+      return;
     }
-  };
+
+    isConnectingRef.current = true;
+
+    const socket = new WebSocket(
+      `${window.location.protocol === "https:" ? "wss" : "ws"}://${
+        window.location.host
+      }/ws/abp/protocol/${protocolId}/ws`
+    );
+    socketRef.current = socket;
+
+    socket.onopen = () => {
+      setWsConnected(true);
+      isConnectingRef.current = false;
+    };
+
+    socket.onmessage = (event) => {
+      try {
+        const data: WebsocketMessage = JSON.parse(event.data);
+
+        switch (data.type) {
+          case "error":
+            if (data.message === "expired") {
+              showErrorToast("Your token has been expired. Login again...");
+              logout();
+            } else {
+              showErrorToast(data.message);
+            }
+            break;
+          case "status":
+            if (data.message === "processing") {
+              setSending(true);
+            } else if (data.message === "complete") {
+              setSending(false);
+            } else {
+              console.log(`Unexpected status: ${data.message}`);
+            }
+            break;
+          case "data":
+            const { message = "" } = JSON.parse(data.message);
+
+            if (message) {
+              setMessages((prev) => [
+                ...prev,
+                {
+                  id: Date.now(),
+                  role: "agent",
+                  content: message,
+                  timestamp: new Date().toISOString(),
+                },
+              ]);
+            }
+            break;
+          default:
+            console.error(`Unknown message: `, data);
+        }
+      } catch (error) {
+        console.error("Failed to process", event.data);
+      }
+    };
+
+    socket.onerror = (error) => {
+      console.error("WebSocket error:", error);
+      isConnectingRef.current = false;
+      setSending(false);
+      setWsConnected(false);
+    };
+
+    socket.onclose = () => {
+      console.log("WebSocket connection closed");
+      socketRef.current = null;
+      isConnectingRef.current = false;
+      setSending(false);
+      setWsConnected(false);
+    };
+
+    return () => {
+      if (socket && socket.readyState === WebSocket.OPEN) {
+        console.log("Cleaning up WebSocket connection");
+        socket.close();
+      }
+      isConnectingRef.current = false;
+      setWsConnected(false);
+    };
+  }, [protocolId, logout]);
 
   useEffect(() => {
     if (!currentConversation) return;
     setMessages(currentConversation.messages);
-    scrollToBottom();
   }, [currentConversation]);
 
   const fetchComments = async () => {
@@ -202,44 +289,59 @@ export default function ProtocolFeasibilityAnalysisPage({
   }, [workflowStages]);
 
   const handlerSendMessage = () => {
-    if (!currentConversation || !query.trim()) return;
+    if (
+      !currentConversation ||
+      !query.trim() ||
+      !wsConnected ||
+      !socketRef.current ||
+      socketRef.current.readyState !== WebSocket.OPEN
+    )
+      return;
 
     setSending(true);
     const sentMessages = [
       ...messages,
       {
-        id: 0,
+        id: Date.now(),
         role: "user",
         content: query,
         timestamp: new Date().toISOString(),
       },
     ];
     setMessages(sentMessages);
+
+    socketRef.current.send(
+      JSON.stringify({
+        conversation_id: currentConversation.conversation_id,
+        message: query,
+      })
+    );
+
     setQuery("");
 
-    sendMessage({
-      protocol_id: protocolId,
-      conversation_id: currentConversation.conversation_id,
-      user_id: 0,
-      message: query,
-    })
-      .then(({ message }) => {
-        setMessages([
-          ...sentMessages,
-          {
-            id: 0,
-            role: "agent",
-            content: message || "",
-            timestamp: new Date().toISOString(),
-          },
-        ]);
-      })
-      .catch((err) => {
-        showErrorToast(err?.message || "Failed to send message");
-      })
-      .finally(() => {
-        setSending(false);
-      });
+    // sendMessage({
+    //   protocol_id: protocolId,
+    //   conversation_id: currentConversation.conversation_id,
+    //   user_id: 0,
+    //   message: query,
+    // })
+    //   .then(({ message }) => {
+    //     setMessages([
+    //       ...sentMessages,
+    //       {
+    //         id: 0,
+    //         role: "agent",
+    //         content: message || "",
+    //         timestamp: new Date().toISOString(),
+    //       },
+    //     ]);
+    //   })
+    //   .catch((err) => {
+    //     showErrorToast(err?.message || "Failed to send message");
+    //   })
+    //   .finally(() => {
+    //     setSending(false);
+    //   });
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {

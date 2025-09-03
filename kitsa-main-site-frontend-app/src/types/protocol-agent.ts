@@ -211,6 +211,11 @@ export interface Message {
   timestamp: string;
 }
 
+export interface WebsocketMessage {
+  type: string;
+  message: string;
+}
+
 export interface Conversation {
   conversation_id: number;
   section_id: number;

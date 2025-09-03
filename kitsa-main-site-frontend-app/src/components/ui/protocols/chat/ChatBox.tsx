@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 
 import {
   LoadingOutlined,
@@ -41,6 +41,22 @@ export default function ChatBox({
   onSubmit,
   showApprovalContent,
 }: ChatBoxProps) {
+  const messagesEndRef = useRef(null);
+
+  const scrollToBottom = () => {
+    if (messagesEndRef.current) {
+      (messagesEndRef.current as HTMLElement).scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "nearest",
+      });
+    }
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
   return (
     <>
       <div className="flex-1 flex flex-col">
@@ -96,8 +112,12 @@ export default function ChatBox({
                 ))}
                 {sending && (
                   <div className="flex items-start gap-3 mb-3">
-                    <div className="w-6 h-6 rounded bg-[#BFBFBF] flex items-center justify-center text-white text-xs font-medium">
-                      A
+                    <div className="w-6 h-6 mt-1 rounded flex items-center justify-center text-white text-xs font-medium flex-shrink-0">
+                      <img
+                        src="/images/Logo/logo-small.png"
+                        alt="Agent"
+                        className="w-full h-full object-cover"
+                      />
                     </div>
                     <div className="flex-1 max-w-[85%]">
                       <div className="bg-gray-100 text-gray-800 px-3 py-2 rounded-lg text-sm">
@@ -148,6 +168,8 @@ export default function ChatBox({
               </div>
             </form>
           </div>
+
+          <div ref={messagesEndRef} />
         </div>
       </div>
     </>
