@@ -40,8 +40,8 @@ const SELECT_STYLES = {
     backgroundColor: state.isSelected
       ? "#EFF6FF"
       : state.isFocused
-      ? "#F9FAFB"
-      : "white",
+        ? "#F9FAFB"
+        : "white",
     color: state.isSelected ? "#1E40AF" : "#4B5563",
     "&:active": {
       backgroundColor: "#EFF6FF",
@@ -514,7 +514,12 @@ const FilterMenu = ({
   const handleHierarchicalLayerToggle = useCallback(
     (layerId: number | null) => {
       if (layerId === null) {
-        // Deselect layer
+        // Deselect layer - remove it from the map
+        if (currentLayerId !== null && layerControls) {
+          const layerIdStr = currentLayerId.toString();
+          console.log('Removing layer:', layerIdStr); // Debug log
+          layerControls.removeLayer(layerIdStr);
+        }
         onToggleLayer?.(null);
         layerControls?.removeLegend();
         setSelectedL1("");
@@ -522,7 +527,7 @@ const FilterMenu = ({
         setCurrentLayerId(null);
       }
     },
-    [onToggleLayer, layerControls]
+    [onToggleLayer, layerControls, currentLayerId]
   );
 
   // OPTIMIZED: Cancel requests immediately and navigate without waiting
@@ -634,13 +639,11 @@ const FilterMenu = ({
                 <button
                   onClick={isFiltersLoading ? undefined : toggleFilters}
                   disabled={isFiltersLoading}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
-                    isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                  } ${
-                    activeFilters.hasActive
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                    } ${activeFilters.hasActive
                       ? "border-blue-500"
                       : "border-gray-300"
-                  }`}
+                    }`}
                   style={filterButtonStyles}
                   id="filters-toggle"
                   name="filtersToggle"
@@ -763,9 +766,8 @@ const FilterMenu = ({
             <button
               onClick={isFiltersLoading ? undefined : onApply}
               disabled={isFiltersLoading}
-              className={`hidden md:block py-3 px-2 rounded-full text-[#1677FF] font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${
-                isFiltersLoading ? "cursor-wait" : ""
-              }`}
+              className={`hidden md:block py-3 px-2 rounded-full text-[#1677FF] font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${isFiltersLoading ? "cursor-wait" : ""
+                }`}
               style={{
                 letterSpacing: 0,
                 height: window.innerWidth < 768 ? "32px" : "40px",
@@ -837,9 +839,8 @@ const FilterMenu = ({
             <div ref={dataLayersDropdownRef} className="relative">
               <button
                 onClick={toggleDataLayers}
-                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
-                  !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-                } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
+                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+                  } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
                 style={mapLayerButtonStyles}
                 disabled={!mapLoaded || isLayerLoading}
                 id="map-layers-toggle"

@@ -242,10 +242,13 @@ const dataLayers = (
 
       removeExistingPopup();
 
-      console.log('&&&&&&&&&&&&&&&', e.features)
+      console.log('Data layer click event triggered:', e.features);
 
       if (e.features && e.features.length > 0) {
+        console.log('Creating popup for feature:', e.features[0]);
         createPopup(e.features[0] as Feature, e.lngLat, layer);
+      } else {
+        console.log('No features found at click point');
       }
     });
   };
