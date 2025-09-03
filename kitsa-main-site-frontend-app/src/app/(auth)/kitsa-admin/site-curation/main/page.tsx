@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import countryList from "react-select-country-list";
 import { formatDate } from "date-fns";
 
@@ -18,6 +19,7 @@ import { RenameSiteModal } from "./RenameSiteModal";
 import { UpdateCoordsModal } from "./UpdateCoordsModal";
 import { UpdateLocationModal } from "./UpdateLocationModal";
 import { MergeSitesModal } from "./MergeSitesModal";
+import { AddSitesToOrgModal } from "./AddSitesToOrgModal";
 
 import {
   siteCurationDashboard,
@@ -29,6 +31,7 @@ import {
   updateSiteBadges,
   updateOrgSiteAssociation,
   updateSiteTagsNotes,
+  bulkAddOrgToSites,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 
@@ -148,6 +151,8 @@ const ExpandedRow = ({
 };
 
 export default function SiteCurationMainPage() {
+  const router = useRouter();
+
   const FILTERS_STORAGE_KEY = "site-curation-main-table-filters";
 
   const countryOptions = useMemo(() => countryList().getData(), []);
@@ -352,6 +357,14 @@ export default function SiteCurationMainPage() {
 
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
 
+  const handleAfterSaveTag = (updatedTags: string[], siteId: number) => {
+    setData((prevData) =>
+      prevData.map((site) =>
+        site.site_id === siteId ? { ...site, tags: updatedTags } : site
+      )
+    );
+  };
+
   const columns = [
     {
       label: "Last Updated",
@@ -456,7 +469,9 @@ export default function SiteCurationMainPage() {
             tags: tags,
           })}
           tagOptions={[]}
-          onSave={onEdit}
+          onSave={(updatedTags: string[]) => {
+            handleAfterSaveTag(updatedTags, row.site_id);
+          }}
           value={row.tags}
         />
       ),
@@ -537,6 +552,14 @@ export default function SiteCurationMainPage() {
     sites: any[];
   } | null>(null);
   const [mergeSitesLoading, setMergeSitesLoading] = useState(false);
+
+  // Modal state for add sites to org
+  const [isAddSitesToOrgModalOpen, setIsAddSitesToOrgModalOpen] =
+    useState(false);
+  const [sitesToAddToOrg, setSitesToAddToOrg] = useState<{
+    sites: any[];
+  } | null>(null);
+  const [addSitesToOrgLoading, setAddSitesToOrgLoading] = useState(false);
 
   // Initialize data
   useEffect(() => {
@@ -814,8 +837,21 @@ export default function SiteCurationMainPage() {
     const cleanedSelectedRows = Object.fromEntries(
       Object.entries(newSelectedRows).filter(([_, value]) => value === true)
     );
-    console.log("cleanedSelectedRows", cleanedSelectedRows);
     setSelectedRows(cleanedSelectedRows);
+  };
+
+  const handleEditSite = () => {
+    const selectedSiteIds = Object.keys(selectedRows).filter(
+      (key) => selectedRows[Number(key)]
+    );
+
+    if (selectedSiteIds.length === 0) return;
+
+    const selectedSites = selectedSiteIds.map(
+      (key) => filteredData[Number(key)]
+    );
+
+    window.open(`/manage-sites/${selectedSites[0].site_id}`, "_blank");
   };
 
   const handleCloseDeleteSiteModal = () => {
@@ -1137,6 +1173,59 @@ export default function SiteCurationMainPage() {
     }
   };
 
+  const handleCloseAddSitesToOrgModal = () => {
+    setIsAddSitesToOrgModalOpen(false);
+    setSitesToAddToOrg(null);
+  };
+
+  const handleAddSitesToOrg = () => {
+    const selectedSiteIds = Object.keys(selectedRows).filter(
+      (key) => selectedRows[Number(key)]
+    );
+
+    if (selectedSiteIds.length < 2) return;
+
+    // Get the actual site objects instead of just IDs
+    const selectedSites = selectedSiteIds.map(
+      (key) => filteredData[Number(key)]
+    );
+
+    setSitesToAddToOrg({
+      sites: selectedSites, // Pass the full site objects
+    });
+    setIsAddSitesToOrgModalOpen(true);
+  };
+
+  const handleConfirmAddSitesToOrg = async (
+    orgId: number,
+    siteIds: number[]
+  ) => {
+    if (!sitesToAddToOrg) return;
+
+    setAddSitesToOrgLoading(true);
+    try {
+      const response = await bulkAddOrgToSites({
+        site_ids: siteIds,
+        org_id: orgId,
+      });
+      if (response?.status === "success") {
+        showSuccessToast(
+          response?.message || "Successfully added sites to organization"
+        );
+        handleCloseAddSitesToOrgModal();
+        setSelectedRows({});
+
+        setLoading(true);
+        await fetchSiteCurations(false);
+        setLoading(false);
+      }
+    } catch (err: any) {
+      throw new Error(err.message || "Failed to add sites to organization");
+    } finally {
+      setAddSitesToOrgLoading(false);
+    }
+  };
+
   const onUpdateOrgSiteAssociation = (siteId: number, orgs: any[]) => {
     setData((prevData) =>
       prevData.map((site) =>
@@ -1150,7 +1239,7 @@ export default function SiteCurationMainPage() {
       id: "edit-site",
       label: "Edit Site",
       buttonType: "primary" as const,
-      onClick: () => {},
+      onClick: handleEditSite,
       disabled: Object.keys(selectedRows).length !== 1,
     },
     {
@@ -1186,6 +1275,13 @@ export default function SiteCurationMainPage() {
       label: "Merge Sites",
       buttonType: "primary" as const,
       onClick: handleMergeSites,
+      disabled: Object.keys(selectedRows).length < 2,
+    },
+    {
+      id: "add-sites-to-org",
+      label: "Add Sites to Organization",
+      buttonType: "primary" as const,
+      onClick: handleAddSitesToOrg,
       disabled: Object.keys(selectedRows).length < 2,
     },
   ];
@@ -1280,6 +1376,15 @@ export default function SiteCurationMainPage() {
         onConfirm={handleConfirmMergeSites}
         sites={sitesToMerge?.sites || []} // Pass sites instead of siteIds
         loading={mergeSitesLoading}
+      />
+
+      <AddSitesToOrgModal
+        isOpen={isAddSitesToOrgModalOpen}
+        onClose={handleCloseAddSitesToOrgModal}
+        onConfirm={handleConfirmAddSitesToOrg}
+        allOrgs={allOrgs}
+        sites={sitesToAddToOrg?.sites || []} // Pass sites instead of siteIds
+        loading={addSitesToOrgLoading}
       />
     </div>
   );

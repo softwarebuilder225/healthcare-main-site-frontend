@@ -392,6 +392,7 @@ export default function SiteCurationApprovalPage() {
           ...p,
           total: totalCount - 1,
         }));
+        setTotalCount(totalCount - 1);
         setShowDetailsModal(false);
         setSelectedSite(null);
       }
@@ -426,6 +427,7 @@ export default function SiteCurationApprovalPage() {
           ...p,
           total: totalCount - 1,
         }));
+        setTotalCount(totalCount - 1);
         setShowDetailsModal(false);
         setSelectedSite(null);
         // Refresh the data

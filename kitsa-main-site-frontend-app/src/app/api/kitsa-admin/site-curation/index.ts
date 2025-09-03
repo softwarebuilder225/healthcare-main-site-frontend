@@ -208,6 +208,14 @@ const updateOrgSiteAssociationSchema = Yup.object().shape({
   org_ids: Yup.array().of(Yup.number()).required(),
 });
 
+const bulkAddOrgToSitesSchema = Yup.object().shape({
+  site_ids: Yup.array()
+    .of(Yup.number())
+    .required()
+    .min(1, "At least one site ID is required"),
+  org_id: Yup.number().required(),
+});
+
 // Main dashboard function
 export const siteCurationDashboard = async (data: any) => {
   try {
@@ -403,6 +411,34 @@ export const updateOrgSiteAssociation = async (data: any) => {
     } else {
       throw new Error(
         "An unexpected error occurred while updating organization-site association"
+      );
+    }
+  }
+};
+
+export const bulkAddOrgToSites = async (data: any) => {
+  try {
+    await bulkAddOrgToSitesSchema.validate(data);
+    const response = await apiClient.post(
+      `/curation/update/bulk_add_org_to_sites`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to bulk add organization to sites"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while bulk adding organization to sites"
       );
     }
   }
