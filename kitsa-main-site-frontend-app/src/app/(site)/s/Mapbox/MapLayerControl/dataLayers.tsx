@@ -437,6 +437,14 @@ const dataLayers = (
       }
 
       console.log(`Loading layer: ${layerId}`);
+      // Dispatch loading start event
+      window.dispatchEvent(new CustomEvent('layer-loading-start', {
+        detail: {
+          layerId,
+          timestamp: Date.now()
+        }
+      }));
+
       loadingLayers.add(layerId); // Mark as being loaded
 
       try {
@@ -468,6 +476,17 @@ const dataLayers = (
 
           updateLegend(layerId, layer.name);
           ensureFacilityLayerOnTop();
+
+          // Dispatch success event for already loaded layer
+          window.dispatchEvent(new CustomEvent('layer-loading-success', {
+            detail: {
+              layerId,
+              layerName: layer.name,
+              cached: true,
+              timestamp: Date.now()
+            }
+          }));
+
           return;
         }
 
@@ -501,15 +520,42 @@ const dataLayers = (
 
         ensureFacilityLayerOnTop();
 
+        // Dispatch success event
+        window.dispatchEvent(new CustomEvent('layer-loading-success', {
+          detail: {
+            layerId,
+            layerName: layer.name,
+            cached: false,
+            timestamp: Date.now()
+          }
+        }));
+
         console.log(`Successfully loaded layer: ${layerId}`);
 
       } catch (error) {
         console.error("Error loading layer:", error);
         // Remove from loaded sources if it failed
         loadedSources.delete(layerId);
+
+        // Dispatch error event
+        window.dispatchEvent(new CustomEvent('layer-loading-error', {
+          detail: {
+            layerId,
+            error: error instanceof Error ? error.message : 'Unknown error',
+            timestamp: Date.now()
+          }
+        }));
       } finally {
         // Always remove from loading set when done
         loadingLayers.delete(layerId);
+
+        // Dispatch loading end event
+        window.dispatchEvent(new CustomEvent('layer-loading-end', {
+          detail: {
+            layerId,
+            timestamp: Date.now()
+          }
+        }));
       }
     },
 
