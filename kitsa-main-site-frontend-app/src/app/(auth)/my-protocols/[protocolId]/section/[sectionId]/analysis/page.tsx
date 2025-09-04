@@ -1,8 +1,8 @@
 "use client";
-import React, { useEffect, useRef, useState, useCallback } from "react";
-
+import React, { useEffect, useState } from "react";
 import { Range } from "react-quill";
 
+// Import your existing API functions
 import {
   enterProtocolSectionChat,
   filterProtocolSectionChatHistory,
@@ -15,7 +15,6 @@ import {
   retrieveWorkflowDetails,
   updateWorkflowStatus,
   retrieveWorkflowActivities,
-  sendMessage,
   startNewChat,
 } from "@/app/api/my-protocols";
 import {
@@ -26,12 +25,12 @@ import {
   deleteComment,
 } from "@/app/api/my-protocols/comments";
 
+// Import your existing components
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import {
   Conversation,
   Message,
-  WebsocketMessage,
   ConversationHistoryItem,
   SectionComment,
   ProtocolSection,
@@ -47,12 +46,13 @@ import ChatHistoryModal from "@/components/ui/protocols/chat/ChatHistoryModal";
 import ChatLeftSideBar from "@/components/ui/protocols/chat/ChatLeftSidebar";
 import Loading from "@/components/ui/protocols/chat/Loading";
 import ChatRightSideBar from "@/components/ui/protocols/chat/ChatRightSidebar";
-
 import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
 import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
 import ChatBox from "@/components/ui/protocols/chat/ChatBox";
 import { OAuthUser } from "@/types/auth";
-import { randomInt } from "crypto";
+
+// Import the new WebSocket hook
+import { useProtocolChat } from "@/hooks/socketProvider";
 
 export default function ProtocolFeasibilityAnalysisPage({
   params,
@@ -64,9 +64,10 @@ export default function ProtocolFeasibilityAnalysisPage({
 
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState("");
-
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
+
+  // Modal states
   const [showStartModal, setShowStartModal] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
@@ -76,6 +77,7 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  // Data states
   const [history, setHistory] = useState<ConversationHistoryItem[]>([]);
   const [currentConversation, setCurrentConversation] =
     useState<Conversation | null>(null);
@@ -89,6 +91,7 @@ export default function ProtocolFeasibilityAnalysisPage({
     useState<WorkflowStage | null>(null);
   const [showChat, setShowChat] = useState(true);
 
+  // Comment states
   const [comments, setComments] = useState<SectionComment[]>([]);
   const [events, setEvents] = useState<SectionEvent[]>([]);
   const [feedbackItems, setFeedbackItems] = useState<SectionComment[]>([]);
@@ -97,141 +100,80 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [selectedText, setSelectedText] = useState("");
   const [selectedRange, setSelectedRange] = useState<Range | null>(null);
 
-  // WebSocket refs
-  const socketRef = useRef<WebSocket | null>(null);
-  const isConnectingRef = useRef<boolean>(false);
-  const [wsConnected, setWsConnected] = useState(false);
-
-  useEffect(() => {
-    // Don't create connection if we're already connecting or connected
-    if (
-      isConnectingRef.current ||
-      socketRef.current?.readyState === WebSocket.OPEN
-    ) {
-      return;
-    }
-
-    isConnectingRef.current = true;
-
-    const socket = new WebSocket(
-      `${window.location.protocol === "https:" ? "wss" : "ws"}://${
-        window.location.host
-      }/ws/abp/protocol/${protocolId}/ws`
-    );
-    socketRef.current = socket;
-
-    socket.onopen = () => {
-      setWsConnected(true);
-      isConnectingRef.current = false;
-    };
-
-    socket.onmessage = (event) => {
-      try {
-        const data: WebsocketMessage = JSON.parse(event.data);
-
-        switch (data.type) {
-          case "error":
-            if (data.message === "expired") {
-              showErrorToast("Your token has been expired. Login again...");
-              logout();
-            } else {
-              showErrorToast(data.message);
-            }
-            break;
-          case "status":
-            if (data.message === "processing") {
-              setSending(true);
-            } else if (data.message === "complete") {
-              setSending(false);
-            } else {
-              console.log(`Unexpected status: ${data.message}`);
-            }
-            break;
-          case "data":
-            const { message = "" } = JSON.parse(data.message);
-
-            if (message) {
-              setMessages((prev) => [
-                ...prev,
-                {
-                  id: Date.now(),
-                  role: "agent",
-                  content: message,
-                  timestamp: new Date().toISOString(),
-                },
-              ]);
-            }
-            break;
-          default:
-            console.error(`Unknown message: `, data);
-        }
-      } catch (error) {
-        console.error("Failed to process", event.data);
-      }
-    };
-
-    socket.onerror = (error) => {
-      console.error("WebSocket error:", error);
-      isConnectingRef.current = false;
+  // WebSocket connection with improved lifecycle management
+  const webSocket = useProtocolChat(protocolId, {
+    onError: (message: string) => {
+      showErrorToast(message);
       setSending(false);
-      setWsConnected(false);
-    };
-
-    socket.onclose = () => {
-      console.log("WebSocket connection closed");
-      socketRef.current = null;
-      isConnectingRef.current = false;
+    },
+    onExpiredToken: () => {
+      showErrorToast("Your token has been expired. Login again...");
+      logout();
+    },
+    onProcessingStart: () => {
+      setSending(true);
+    },
+    onProcessingComplete: () => {
       setSending(false);
-      setWsConnected(false);
-    };
+    },
+    onDataReceived: (message: string) => {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          role: "agent",
+          content: message,
+          timestamp: new Date().toISOString(),
+        },
+      ]);
+    },
+  });
 
-    return () => {
-      if (socket && socket.readyState === WebSocket.OPEN) {
-        console.log("Cleaning up WebSocket connection");
-        socket.close();
-      }
-      isConnectingRef.current = false;
-      setWsConnected(false);
-    };
-  }, [protocolId, logout]);
-
+  // Update messages when conversation changes
   useEffect(() => {
     if (!currentConversation) return;
     setMessages(currentConversation.messages);
   }, [currentConversation]);
 
+  // Load comments
   const fetchComments = async () => {
     if (!sectionContent) return;
 
     setSaving(true);
-    getComments(protocolId, sectionId, sectionContent.id)
-      .then(({ comments, feedback }) => {
-        setComments(comments);
-        setFeedbackItems(feedback);
-      })
-      .catch((err) => {
-        showErrorToast(err?.message || "Failed to load comments");
-      })
-      .finally(() => {
-        setSaving(false);
-      });
+    try {
+      const { comments, feedback } = await getComments(
+        protocolId,
+        sectionId,
+        sectionContent.id
+      );
+      setComments(comments);
+      setFeedbackItems(feedback);
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to load comments");
+    } finally {
+      setSaving(false);
+    }
   };
 
   useEffect(() => {
     fetchComments();
   }, [protocolId, sectionId, sectionContent]);
 
+  // Load conversation
   const fetchConversation = async (conversationId: number) => {
     setLoading(true);
-    return getProtocolConverstion(protocolId, conversationId)
-      .then((conversation) => {
-        setCurrentConversation(conversation);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+    try {
+      const conversation = await getProtocolConverstion(
+        protocolId,
+        conversationId
+      );
+      setCurrentConversation(conversation);
+    } finally {
+      setLoading(false);
+    }
   };
 
+  // Initialize data
   useEffect(() => {
     (async () => {
       setLoading(true);
@@ -281,67 +223,44 @@ export default function ProtocolFeasibilityAnalysisPage({
     })();
   }, [protocolId, sectionId]);
 
+  // Set current workflow stage
   useEffect(() => {
     const curStage = workflowStages.find((stage) => stage.is_current);
-
-    if (!curStage) return;
-    setCurrentWorkflowStage(curStage);
+    if (curStage) {
+      setCurrentWorkflowStage(curStage);
+    }
   }, [workflowStages]);
 
+  // Send message handler - now much simpler!
   const handlerSendMessage = () => {
-    if (
-      !currentConversation ||
-      !query.trim() ||
-      !wsConnected ||
-      !socketRef.current ||
-      socketRef.current.readyState !== WebSocket.OPEN
-    )
+    if (!currentConversation || !query.trim() || !webSocket.isConnected) {
       return;
+    }
 
-    setSending(true);
-    const sentMessages = [
-      ...messages,
-      {
-        id: Date.now(),
-        role: "user",
-        content: query,
-        timestamp: new Date().toISOString(),
-      },
-    ];
-    setMessages(sentMessages);
+    // Add user message immediately
+    const userMessage = {
+      id: Date.now(),
+      role: "user" as const,
+      content: query,
+      timestamp: new Date().toISOString(),
+    };
 
-    socketRef.current.send(
-      JSON.stringify({
-        conversation_id: currentConversation.conversation_id,
-        message: query,
-      })
+    setMessages((prev) => [...prev, userMessage]);
+
+    // Send via WebSocket
+    const success = webSocket.sendChatMessage(
+      currentConversation.conversation_id,
+      query
     );
 
-    setQuery("");
+    if (!success) {
+      showErrorToast("Failed to send message. Please try again.");
+      // Remove the user message if sending failed
+      setMessages((prev) => prev.filter((msg) => msg.id !== userMessage.id));
+      return;
+    }
 
-    // sendMessage({
-    //   protocol_id: protocolId,
-    //   conversation_id: currentConversation.conversation_id,
-    //   user_id: 0,
-    //   message: query,
-    // })
-    //   .then(({ message }) => {
-    //     setMessages([
-    //       ...sentMessages,
-    //       {
-    //         id: 0,
-    //         role: "agent",
-    //         content: message || "",
-    //         timestamp: new Date().toISOString(),
-    //       },
-    //     ]);
-    //   })
-    //   .catch((err) => {
-    //     showErrorToast(err?.message || "Failed to send message");
-    //   })
-    //   .finally(() => {
-    //     setSending(false);
-    //   });
+    setQuery("");
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -361,87 +280,85 @@ export default function ProtocolFeasibilityAnalysisPage({
     setShowHistoryModal(false);
   };
 
-  const handleNewChat = () => {
+  const handleNewChat = async () => {
     setSaving(true);
-    startNewChat({
-      protocol_id: protocolId,
-      section_id: sectionId,
-      force_new: true,
-      message_limit: 50,
-    })
-      .then(({ conversation }) => {
-        showSuccessToast("Created successfully.");
-        setHistory([
-          {
-            conversation_id: conversation.conversation_id,
-            title: conversation.title,
-            message_count: conversation.total_message_count,
-            last_updated: conversation.oldest_timestamp,
-          },
-          ...history,
-        ]);
-        setCurrentConversation(conversation);
-        setShowStartModal(false);
-      })
-      .catch((err) => {
-        console.error(err);
-        showErrorToast(err?.message || "Failed to start new chat.");
-      })
-      .finally(() => {
-        setSaving(false);
+    try {
+      const { conversation } = await startNewChat({
+        protocol_id: protocolId,
+        section_id: sectionId,
+        force_new: true,
+        message_limit: 50,
       });
+
+      showSuccessToast("Created successfully.");
+      setHistory([
+        {
+          conversation_id: conversation.conversation_id,
+          title: conversation.title,
+          message_count: conversation.total_message_count,
+          last_updated: conversation.oldest_timestamp,
+        },
+        ...history,
+      ]);
+      setCurrentConversation(conversation);
+      setShowStartModal(false);
+    } catch (err: any) {
+      console.error(err);
+      showErrorToast(err?.message || "Failed to start new chat.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleContentLockStatusUpdate = async (action: string) => {
     if (!sectionContent) return;
 
     setSaving(true);
-    return updateProtocolSectionContentLock({
-      protocol_id: protocolId,
-      section_id: sectionId,
-      content_version_id: sectionContent.id,
-      action,
-    })
-      .then(({ is_locked, locked_by }) => {
-        setSectionContent({ ...sectionContent, is_locked, locked_by });
-        if (is_locked) {
-          showSuccessToast(
-            "Successfully locked the content so others can not edit."
-          );
-        } else {
-          showSuccessToast(
-            "Successfully unlocked the content so you can submit or others can edit now."
-          );
-        }
-      })
-      .catch((error) => {
-        showErrorToast(error?.message || "Failed to change lock status.");
-      })
-      .finally(() => {
-        setSaving(false);
+    try {
+      const { is_locked, locked_by } = await updateProtocolSectionContentLock({
+        protocol_id: protocolId,
+        section_id: sectionId,
+        content_version_id: sectionContent.id,
+        action,
       });
+
+      setSectionContent({ ...sectionContent, is_locked, locked_by });
+
+      if (is_locked) {
+        showSuccessToast(
+          "Successfully locked the content so others can not edit."
+        );
+      } else {
+        showSuccessToast(
+          "Successfully unlocked the content so you can submit or others can edit now."
+        );
+      }
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to change lock status.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleContentUpdate = async (content: string) => {
     if (!sectionContent) return;
 
     setSaving(true);
-    return updateProtocolSectionContent({
-      protocol_id: protocolId,
-      section_id: sectionId,
-      content_version_id: sectionContent.id,
-      content,
-    })
-      .then((response) => {
-        setSectionContent({ ...sectionContent, content });
-        showSuccessToast("Successfully saved.");
-      })
-      .catch((error) => {
-        showErrorToast(error?.message || "Failed to save content.");
-      })
-      .finally(() => {
-        setSaving(false);
+    try {
+      await updateProtocolSectionContent({
+        protocol_id: protocolId,
+        section_id: sectionId,
+        content_version_id: sectionContent.id,
+        content,
       });
+
+      setSectionContent({ ...sectionContent, content });
+      showSuccessToast("Successfully saved.");
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to save content.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleUpdateWorkflowStatus = async (
@@ -451,42 +368,37 @@ export default function ProtocolFeasibilityAnalysisPage({
     if (!sectionContent) return;
 
     setSaving(true);
-    updateWorkflowStatus({
-      protocol_id: protocolId,
-      section_id: sectionId,
-      content_version_id: sectionContent.id,
-      action,
-      comments,
-    })
-      .then(async () => {
-        showSuccessToast("Successfully updated the status");
-
-        try {
-          const [sectionContentData, { workflow_stages = [] }] =
-            await Promise.all([
-              retrieveProtocolSectionContent(protocolId, sectionId),
-              retrieveWorkflowDetails(protocolId, sectionId),
-            ]);
-
-          setSectionContent(sectionContentData);
-          setWorkflowStages(workflow_stages);
-
-          const { events } = await retrieveWorkflowActivities(
-            protocolId,
-            sectionId,
-            sectionContentData.id
-          );
-          setEvents(events);
-        } catch (error: any) {
-          console.error("Initialization error:", error);
-          showErrorToast(error?.message || "Failed to load protocol data.");
-        } finally {
-          setSaving(false);
-        }
-      })
-      .catch((error) => {
-        showErrorToast(error?.message || "Failed to save content.");
+    try {
+      await updateWorkflowStatus({
+        protocol_id: protocolId,
+        section_id: sectionId,
+        content_version_id: sectionContent.id,
+        action,
+        comments,
       });
+
+      showSuccessToast("Successfully updated the status");
+
+      // Refresh data
+      const [sectionContentData, { workflow_stages = [] }] = await Promise.all([
+        retrieveProtocolSectionContent(protocolId, sectionId),
+        retrieveWorkflowDetails(protocolId, sectionId),
+      ]);
+
+      setSectionContent(sectionContentData);
+      setWorkflowStages(workflow_stages);
+
+      const { events } = await retrieveWorkflowActivities(
+        protocolId,
+        sectionId,
+        sectionContentData.id
+      );
+      setEvents(events);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to save content.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleAddComment =
@@ -494,93 +406,86 @@ export default function ProtocolFeasibilityAnalysisPage({
       if (!comment_text.trim() || !sectionContent) return;
 
       setSaving(true);
-      return addComment(protocolId, sectionId, sectionContent.id, {
-        comment_text: comment_text,
-        comment_type: comment_type,
-        ...(comment_type === "comment" && {
-          content_reference: {
-            start_pos: selectedRange?.index,
-            end_pos: selectedRange
-              ? selectedRange.index + selectedRange.length
-              : undefined,
-            highlighted_text: selectedText,
-          },
-        }),
-      })
-        .then(() => {
-          fetchComments().then(() => {
-            setSaving(false);
-          });
-        })
-        .catch((err) => {
-          showErrorToast(err?.message || "Failed to add comment");
+      try {
+        await addComment(protocolId, sectionId, sectionContent.id, {
+          comment_text: comment_text,
+          comment_type: comment_type,
+          ...(comment_type === "comment" && {
+            content_reference: {
+              start_pos: selectedRange?.index,
+              end_pos: selectedRange
+                ? selectedRange.index + selectedRange.length
+                : undefined,
+              highlighted_text: selectedText,
+            },
+          }),
         });
+
+        await fetchComments();
+      } catch (err: any) {
+        showErrorToast(err?.message || "Failed to add comment");
+      }
     };
 
   const handleReplyComment = async (commentId: number, comment: string) => {
     setSaving(true);
-    return replyComment(protocolId, sectionId, commentId, {
-      comment_text: comment,
-      comment_type: "comment",
-    })
-      .then(() => {
-        fetchComments();
-      })
-      .catch((error) => {
-        showErrorToast(error?.message || "failed to reploy.");
+    try {
+      await replyComment(protocolId, sectionId, commentId, {
+        comment_text: comment,
+        comment_type: "comment",
       });
+      await fetchComments();
+    } catch (error: any) {
+      showErrorToast(error?.message || "failed to reply.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleEditComment = async (commentId: number, comment: string) => {
     if (!sectionContent) return;
 
     setSaving(true);
-    return editComment(protocolId, sectionId, sectionContent.id, commentId, {
-      comment_text: comment,
-    })
-      .then(() => {
-        fetchComments();
-      })
-      .catch((error) => {
-        showErrorToast(error?.message || "failed to edit the comment.");
-      })
-      .finally(() => {
-        setSaving(false);
+    try {
+      await editComment(protocolId, sectionId, sectionContent.id, commentId, {
+        comment_text: comment,
       });
+      await fetchComments();
+    } catch (error: any) {
+      showErrorToast(error?.message || "failed to edit the comment.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleResolveComment = async (commentId: number) => {
     if (!sectionContent) return;
 
     setSaving(true);
-    return editComment(protocolId, sectionId, sectionContent.id, commentId, {
-      is_resolved: true,
-    })
-      .then(() => {
-        fetchComments();
-      })
-      .catch((error) => {
-        showErrorToast(error?.message || "failed to edit the comment.");
-      })
-      .finally(() => {
-        setSaving(false);
+    try {
+      await editComment(protocolId, sectionId, sectionContent.id, commentId, {
+        is_resolved: true,
       });
+      await fetchComments();
+    } catch (error: any) {
+      showErrorToast(error?.message || "failed to edit the comment.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDeleteComment = async (commentId: number) => {
     if (!sectionContent) return;
 
     setSaving(true);
-    return deleteComment(protocolId, sectionId, sectionContent.id, commentId)
-      .then(() => {
-        fetchComments();
-      })
-      .catch((error) => {
-        showErrorToast(error?.message || "failed to delete the comment.");
-      })
-      .finally(() => {
-        setSaving(false);
-      });
+    try {
+      await deleteComment(protocolId, sectionId, sectionContent.id, commentId);
+      await fetchComments();
+    } catch (error: any) {
+      showErrorToast(error?.message || "failed to delete the comment.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleAddFeedback = () => {
@@ -692,7 +597,7 @@ export default function ProtocolFeasibilityAnalysisPage({
               onReplyComment={handleReplyComment}
               setReplyToComment={setReplyToComment}
               selectedText={selectedText}
-              sectionStatus={!!section ? section.status : ""}
+              sectionStatus={section?.status || ""}
               saving={saving}
             />
           </div>

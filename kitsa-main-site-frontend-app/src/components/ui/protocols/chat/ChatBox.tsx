@@ -55,7 +55,7 @@ export default function ChatBox({
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [messages, sending]);
 
   return (
     <>
