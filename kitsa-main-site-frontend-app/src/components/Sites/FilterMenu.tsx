@@ -319,8 +319,6 @@ const FilterMenu = ({
     return 'layer_table_name' in layer && 'l1_levels' in layer;
   };
 
-  console.log('********************, isLayerLoading', isLayerLoading)
-
   // Add event listeners for layer loading events
   useEffect(() => {
     const handleLayerLoadingStart = (event: Event) => {
@@ -335,46 +333,14 @@ const FilterMenu = ({
       setIsLayerLoading(false);
     };
 
-    const handleLayerLoadingSuccess = (event: Event) => {
-      const customEvent = event as CustomEvent;
-      console.log('Layer loaded successfully:', customEvent.detail);
-      const { layerId, layerName, cached } = customEvent.detail;
-
-      // You can add additional success handling here if needed
-      // For example, showing a success toast or updating UI state
-      if (!cached) {
-        console.log(`New layer "${layerName}" (ID: ${layerId}) loaded successfully`);
-      } else {
-        console.log(`Cached layer "${layerName}" (ID: ${layerId}) displayed successfully`);
-      }
-      setIsLayerLoading(false);
-    };
-
-    const handleLayerLoadingError = (event: Event) => {
-      const customEvent = event as CustomEvent;
-      console.error('Layer loading failed:', customEvent.detail);
-      const { layerId, error } = customEvent.detail;
-
-      // Handle error state - you can show error notifications here
-      console.error(`Failed to load layer ${layerId}: ${error}`);
-
-      // Optionally show user-facing error message
-      // You could set an error state here to display in the UI
-      setIsLayerLoading(false);
-    };
-
     // Add event listeners
     window.addEventListener('layer-loading-start', handleLayerLoadingStart);
     window.addEventListener('layer-loading-end', handleLayerLoadingEnd);
-    window.addEventListener('layer-loading-success', handleLayerLoadingSuccess);
-    window.addEventListener('layer-loading-error', handleLayerLoadingError);
 
     // Cleanup function to remove event listeners
     return () => {
       window.removeEventListener('layer-loading-start', handleLayerLoadingStart);
       window.removeEventListener('layer-loading-end', handleLayerLoadingEnd);
-      window.removeEventListener('layer-loading-success', handleLayerLoadingSuccess);
-      window.removeEventListener('layer-loading-error', handleLayerLoadingError);
     };
   }, [])
 
