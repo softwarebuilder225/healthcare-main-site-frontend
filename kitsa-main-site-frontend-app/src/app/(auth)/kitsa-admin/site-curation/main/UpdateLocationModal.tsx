@@ -1,10 +1,112 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
 import { InlineMessage } from "@/components/ui/InlineMessage";
 import TextField from "@/components/ui/TextField";
 import GeocoderSearchbox from "@/components/ui/GeocoderSearchbox";
 import Spin from "@/components/ui/Spin";
+
+// Map imports
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
+
+// Simple Map Component for Site Location
+const SiteLocationMap: React.FC<{
+  latitude?: number;
+  longitude?: number;
+  siteName?: string;
+  onMapClick?: (lat: number, lng: number) => void;
+}> = ({ latitude, longitude, siteName, onMapClick }) => {
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<mapboxgl.Map | null>(null);
+  const markerRef = useRef<mapboxgl.Marker | null>(null);
+
+  useEffect(() => {
+    if (!mapContainerRef.current || !latitude || !longitude) return;
+
+    // Set Mapbox access token
+    const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
+    if (!accessToken) {
+      console.warn("Mapbox access token not found");
+      return;
+    }
+    mapboxgl.accessToken = accessToken;
+
+    // Create map instance
+    mapRef.current = new mapboxgl.Map({
+      container: mapContainerRef.current,
+      style: "mapbox://styles/mapbox/streets-v12",
+      center: [longitude, latitude],
+      zoom: 12,
+      attributionControl: false,
+    });
+
+    // Add navigation control
+    mapRef.current.addControl(new mapboxgl.NavigationControl(), "top-right");
+
+    // Add marker
+    markerRef.current = new mapboxgl.Marker({
+      color: "#0E82FF",
+      scale: 1.2,
+    })
+      .setLngLat([longitude, latitude])
+      .addTo(mapRef.current);
+
+    // Add popup if site name is provided
+    if (siteName) {
+      const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
+        `<h3 class="font-semibold text-sm">${siteName}</h3>`
+      );
+
+      markerRef.current.setPopup(popup);
+    }
+
+    // Handle map clicks to update coordinates
+    if (onMapClick) {
+      mapRef.current.on("click", (e) => {
+        const { lng, lat } = e.lngLat;
+        onMapClick(lat, lng);
+
+        // Update marker position
+        if (markerRef.current) {
+          markerRef.current.setLngLat([lng, lat]);
+        } else {
+          // Create new marker if it doesn't exist
+          if (mapRef.current) {
+            markerRef.current = new mapboxgl.Marker({
+              color: "#FF5722",
+              scale: 1.2,
+            })
+              .setLngLat([lng, lat])
+              .addTo(mapRef.current);
+          }
+        }
+      });
+    }
+
+    // Cleanup function
+    return () => {
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+      }
+    };
+  }, [latitude, longitude, siteName, onMapClick]);
+
+  if (!latitude || !longitude) {
+    return (
+      <div className="w-full h-[250px] bg-gray-100 rounded-lg flex items-center justify-center">
+        <p className="text-gray-500 text-sm">Location not available</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full h-[250px] rounded-lg overflow-hidden border border-gray-200">
+      <div ref={mapContainerRef} className="w-full h-full" />
+    </div>
+  );
+};
 
 export const UpdateLocationModal = ({
   isOpen,
@@ -23,6 +125,8 @@ export const UpdateLocationModal = ({
     state: string,
     zipCode: string,
     country: string,
+    latitude: number,
+    longitude: number,
     reason: string
   ) => Promise<void>;
   currentLocation: {
@@ -48,7 +152,9 @@ export const UpdateLocationModal = ({
   const [state, setState] = useState("");
   const [zipCode, setZipCode] = useState("");
   const [country, setCountry] = useState("");
-  const [isAddressAutoFilled, setIsAddressAutoFilled] = useState(false);
+
+  const [latitude, setLatitude] = useState("");
+  const [longitude, setLongitude] = useState("");
 
   useEffect(() => {
     if (isOpen) {
@@ -61,7 +167,9 @@ export const UpdateLocationModal = ({
       setState("");
       setZipCode("");
       setCountry("");
-      setIsAddressAutoFilled(false);
+
+      setLatitude("");
+      setLongitude("");
     }
   }, [isOpen]);
 
@@ -70,6 +178,7 @@ export const UpdateLocationModal = ({
     console.log("Selected geocoder result:", result);
 
     const {
+      geometry: { coordinates = null } = {},
       properties: {
         context: {
           country: { name: site_country = "" } = {},
@@ -82,11 +191,16 @@ export const UpdateLocationModal = ({
     } = result;
 
     try {
+      // Extract coordinates from center [lng, lat]
+      if (coordinates && Array.isArray(coordinates)) {
+        setLongitude(coordinates[0].toString());
+        setLatitude(coordinates[1].toString());
+      }
+
       setCity(site_city);
       setState(site_state);
       setZipCode(zip || post_code);
       setCountry(site_country);
-      setIsAddressAutoFilled(true); // Mark as auto-filled
 
       // Clear any existing error messages
       setMessage(null);
@@ -99,6 +213,12 @@ export const UpdateLocationModal = ({
     }
   };
 
+  // Handle map click to update coordinates
+  const handleMapClick = useCallback((lat: number, lng: number) => {
+    setLatitude(lat.toFixed(6));
+    setLongitude(lng.toFixed(6));
+  }, []);
+
   const handleConfirm = async () => {
     setMessage(null);
     try {
@@ -109,6 +229,8 @@ export const UpdateLocationModal = ({
         state.trim(),
         zipCode.trim(),
         country.trim(),
+        parseFloat(latitude.trim()),
+        parseFloat(longitude.trim()),
         reason.trim()
       );
     } catch (error: any) {
@@ -128,13 +250,18 @@ export const UpdateLocationModal = ({
     state.trim() &&
     zipCode.trim() &&
     country.trim() &&
+    latitude.trim() &&
+    longitude.trim() &&
     reason.trim();
 
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden max-h-[90vh]">
+      <div
+        className="bg-white rounded-lg max-w-5xl w-full max-h-[95vh] flex flex-col"
+        style={{ overflow: "visible", position: "relative" }}
+      >
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
           <h2 className="text-xl font-semibold">Update Location</h2>
@@ -148,7 +275,14 @@ export const UpdateLocationModal = ({
         </div>
 
         {/* Modal Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)]">
+        <div
+          className="p-6 flex-1"
+          style={{
+            overflowY: "auto",
+            overflowX: "visible",
+            position: "relative",
+          }}
+        >
           {/* Message display */}
           {message && (
             <div className="mb-4">
@@ -183,6 +317,208 @@ export const UpdateLocationModal = ({
               </p>
             </div>
 
+            {/* Geocoder Search */}
+            <div
+              className="mb-4"
+              style={{
+                zIndex: 9999,
+                position: "relative",
+                isolation: "isolate",
+              }}
+            >
+              <div className="flex items-center mb-1 h-6">
+                <label className="block text-sm text-gray-700">
+                  Address Search
+                </label>
+                <span className="text-red-600 ml-1" aria-label="required">
+                  *
+                </span>
+              </div>
+              <div
+                className="relative"
+                style={{
+                  zIndex: 9999,
+                  isolation: "isolate",
+                }}
+              >
+                <GeocoderSearchbox
+                  className="w-full"
+                  placeholder="Search by address, city, or Zip Code"
+                  style={{
+                    height: 40,
+                    borderRadius: 32,
+                    paddingRight: 28,
+                    paddingLeft: 12,
+                    gap: 12,
+                    fontSize: 14,
+                    position: "relative",
+                    zIndex: 9999,
+                  }}
+                  onSelect={handleGeocoderSelect}
+                  closeOnSelect={true}
+                />
+              </div>
+              <p className="text-xs text-gray-500 mt-1">
+                Start typing your address to auto-fill the location fields below
+              </p>
+            </div>
+
+            {/* Address Details - Only show after address is selected */}
+            {city && state && zipCode && (
+              <div className="flex flex-col gap-4 mb-4">
+                {/* Address Fields */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <TextField
+                      label="Street address (Line 1)"
+                      placeholder="Enter your street address"
+                      value={addressLine1}
+                      onChange={(e) => setAddressLine1(e.target.value)}
+                      disabled={loading}
+                      className="w-full"
+                      required
+                      error={!addressLine1.trim() && message?.type === "error"}
+                      helperText={
+                        !addressLine1.trim() && message?.type === "error"
+                          ? "Address Line 1 is required"
+                          : ""
+                      }
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      label="Address Line 2 (Optional)"
+                      placeholder="Enter apartment, suite, etc."
+                      value={addressLine2}
+                      onChange={(e) => setAddressLine2(e.target.value)}
+                      disabled={loading}
+                      className="w-full"
+                    />
+                  </div>
+                </div>
+                <div>
+                  {/* Address Display - Only show when city, state, zip are available */}
+                  {city && state && zipCode && (
+                    <div className="bg-green-50 p-3 rounded">
+                      <div className="flex flex-col gap-1">
+                        <span className="text-sm text-green-800 dark:text-white">
+                          Please Verify Complete Address:
+                        </span>
+                        <span className="text-base font-medium text-green-700 dark:text-white">
+                          {[
+                            addressLine1,
+                            addressLine2,
+                            city,
+                            state,
+                            zipCode,
+                            country,
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                {/* Site Location Map */}
+                {latitude &&
+                  longitude &&
+                  !isNaN(parseFloat(latitude)) &&
+                  !isNaN(parseFloat(longitude)) && (
+                    <div>
+                      <div className="flex items-center mb-2">
+                        <label className="block text-sm font-medium text-gray-700">
+                          Click on map to select coordinates
+                        </label>
+                      </div>
+                      <SiteLocationMap
+                        latitude={parseFloat(latitude)}
+                        longitude={parseFloat(longitude)}
+                        siteName={kitsaId}
+                        onMapClick={handleMapClick}
+                      />
+                      <p className="text-xs text-gray-500 mt-1">
+                        Click anywhere on the map to set new coordinates, or
+                        enter them manually below
+                      </p>
+                    </div>
+                  )}
+                {/* Coordinates Fields */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <TextField
+                      label="Latitude"
+                      placeholder="Click on map or enter manually"
+                      value={latitude}
+                      onChange={(e) => setLatitude(e.target.value)}
+                      type="number"
+                      step="any"
+                      disabled={loading}
+                      className="w-full"
+                      required
+                      error={!latitude.trim() && message?.type === "error"}
+                      helperText={
+                        !latitude.trim() && message?.type === "error"
+                          ? "Latitude is required"
+                          : ""
+                      }
+                    />
+                  </div>
+                  <div>
+                    <TextField
+                      label="Longitude"
+                      placeholder="Click on map or enter manually"
+                      value={longitude}
+                      onChange={(e) => setLongitude(e.target.value)}
+                      type="number"
+                      step="any"
+                      disabled={loading}
+                      className="w-full"
+                      required
+                      error={!longitude.trim() && message?.type === "error"}
+                      helperText={
+                        !longitude.trim() && message?.type === "error"
+                          ? "Longitude is required"
+                          : ""
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Hidden fields for city, state, zip, country */}
+            <div className="hidden">
+              <TextField
+                label="City"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                disabled={true}
+                className="w-full"
+              />
+              <TextField
+                label="State"
+                value={state}
+                onChange={(e) => setState(e.target.value)}
+                disabled={true}
+                className="w-full"
+              />
+              <TextField
+                label="Zip Code"
+                value={zipCode}
+                onChange={(e) => setZipCode(e.target.value)}
+                disabled={true}
+                className="w-full"
+              />
+              <TextField
+                label="Country"
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                disabled={true}
+                className="w-full"
+              />
+            </div>
+
             {/* Reason Field */}
             <div className="mb-4">
               <TextField
@@ -200,145 +536,6 @@ export const UpdateLocationModal = ({
                     : ""
                 }
               />
-            </div>
-
-            {/* Geocoder Search */}
-            <div className="mb-4">
-              <div className="flex items-center mb-1 h-6">
-                <label className="block text-sm text-gray-700">
-                  Address Search
-                </label>
-                <span className="text-red-600 ml-1" aria-label="required">
-                  *
-                </span>
-              </div>
-              <GeocoderSearchbox
-                className="w-full"
-                placeholder="Search by address, city, or Zip Code"
-                style={{
-                  height: 40,
-                  borderRadius: 32,
-                  paddingRight: 28,
-                  paddingLeft: 12,
-                  gap: 12,
-                  fontSize: 14,
-                  position: "relative",
-                  zIndex: 10,
-                }}
-                onSelect={handleGeocoderSelect}
-                closeOnSelect={true}
-              />
-              <p className="text-xs text-gray-500 mt-1">
-                Start typing your address to auto-fill the location fields below
-              </p>
-            </div>
-
-            {/* Address Line 1 */}
-            {/* Address Line 1 and 2 in one row */}
-            <div className="grid grid-cols-2 gap-4 mb-4">
-              <div>
-                <TextField
-                  label="Address Line 1"
-                  placeholder="Enter street address"
-                  value={addressLine1}
-                  onChange={(e) => setAddressLine1(e.target.value)}
-                  disabled={loading}
-                  className="w-full"
-                  required
-                  error={!addressLine1.trim() && message?.type === "error"}
-                  helperText={
-                    !addressLine1.trim() && message?.type === "error"
-                      ? "Address Line 1 is required"
-                      : ""
-                  }
-                />
-              </div>
-              <div>
-                <TextField
-                  label="Address Line 2 (Optional)"
-                  placeholder="Enter apartment, suite, etc."
-                  value={addressLine2}
-                  onChange={(e) => setAddressLine2(e.target.value)}
-                  disabled={loading}
-                  className="w-full"
-                />
-              </div>
-            </div>
-
-            {/* City and State in one row */}
-            <div className="grid grid-cols-2 gap-4 mb-4">
-              <div>
-                <TextField
-                  label="City"
-                  placeholder="Auto-filled from address search"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  disabled={loading || isAddressAutoFilled}
-                  className="w-full"
-                  required
-                  error={!city.trim() && message?.type === "error"}
-                  helperText={
-                    !city.trim() && message?.type === "error"
-                      ? "City is required"
-                      : ""
-                  }
-                />
-              </div>
-              <div>
-                <TextField
-                  label="State"
-                  placeholder="Auto-filled from address search"
-                  value={state}
-                  onChange={(e) => setState(e.target.value)}
-                  disabled={loading || isAddressAutoFilled}
-                  className="w-full"
-                  required
-                  error={!state.trim() && message?.type === "error"}
-                  helperText={
-                    !state.trim() && message?.type === "error"
-                      ? "State is required"
-                      : ""
-                  }
-                />
-              </div>
-            </div>
-
-            {/* Zip Code and Country in one row */}
-            <div className="grid grid-cols-2 gap-4 mb-4">
-              <div>
-                <TextField
-                  label="Zip Code"
-                  placeholder="Auto-filled from address search"
-                  value={zipCode}
-                  onChange={(e) => setZipCode(e.target.value)}
-                  disabled={loading || isAddressAutoFilled}
-                  className="w-full"
-                  required
-                  error={!zipCode.trim() && message?.type === "error"}
-                  helperText={
-                    !zipCode.trim() && message?.type === "error"
-                      ? "Zip Code is required"
-                      : ""
-                  }
-                />
-              </div>
-              <div>
-                <TextField
-                  label="Country"
-                  placeholder="Auto-filled from address search"
-                  value={country}
-                  onChange={(e) => setCountry(e.target.value)}
-                  disabled={loading || isAddressAutoFilled}
-                  className="w-full"
-                  required
-                  error={!country.trim() && message?.type === "error"}
-                  helperText={
-                    !country.trim() && message?.type === "error"
-                      ? "Country is required"
-                      : ""
-                  }
-                />
-              </div>
             </div>
 
             {/* Kitsa ID Confirmation Field */}

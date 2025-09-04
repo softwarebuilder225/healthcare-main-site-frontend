@@ -142,7 +142,7 @@ export function LeftDrawer({
                     value={filter.value || ""}
                     onChange={(e) => {
                       const newFilters = [...filters];
-                      newFilters[idx].value = e.target.value;
+                      newFilters[idx].value = e.target.value.trim();
                       onChange(newFilters);
                     }}
                     onKeyDown={(e) => {
@@ -833,7 +833,9 @@ export default function Table<T extends object>({
   const { start, end } = getCurrentPageRange();
 
   return (
-    <div className={`flex w-full ${drawerOpen ? "gap-2" : ""} `}>
+    <div
+      className={`flex w-full overflow-x-auto ${drawerOpen ? "gap-2" : ""} `}
+    >
       {/* LeftDrawer */}
       {filters.length > 0 && (
         <LeftDrawer
