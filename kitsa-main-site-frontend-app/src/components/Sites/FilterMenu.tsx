@@ -249,13 +249,7 @@ const HierarchicalLayerButton = ({
               <Select<SelectOption, false>
                 value={selectedL2Option}
                 onChange={(option: any) => {
-                  console.log('Select onChange triggered:', option); // Debug log
                   if (option && option.layerId) {
-                    console.log('Calling handleL2Change with:', {
-                      value: option.value,
-                      layerId: option.layerId,
-                      layer
-                    }); // Debug log
                     onL2Change?.(option.value, option.layerId, layer);
                   } else {
                     console.warn('Invalid option or missing layerId:', option); // Debug log
@@ -477,27 +471,21 @@ const FilterMenu = ({
     []
   );
 
-  // Handler for L2 selection - this activates the layer
+  // Handler for L2 selection - this activates the layer (FIXED VERSION)
   const handleL2Change = useCallback(
     async (l2Value: string, layerId: number, layer?: LayerInfo) => {
-      console.log('L2 Change triggered:', { l2Value, layerId, layer }); // Debug log
-
       setSelectedL2(l2Value);
       setCurrentLayerId(layerId);
 
       // Load the specific layer using the layer_id
       if (map && layerControls) {
-        console.log('Attempting to load layer:', layerId); // Debug log
         setIsLayerLoading(true);
         try {
           // Convert layerId to string for consistency
           const layerIdStr = layerId.toString();
-          console.log('Calling onToggleLayer with:', layerIdStr); // Debug log
-          onToggleLayer?.(layerIdStr);
 
-          console.log('Calling layerControls.loadLayer with:', layerIdStr); // Debug log
-          await layerControls.loadLayer(layerIdStr);
-          console.log('Layer loaded successfully:', layerIdStr); // Debug log
+          // Only call onToggleLayer - this prevents the duplicate loading issue
+          onToggleLayer?.(layerIdStr);
         } catch (error) {
           console.error('Error loading layer:', error); // Error log
         } finally {
@@ -517,7 +505,6 @@ const FilterMenu = ({
         // Deselect layer - remove it from the map
         if (currentLayerId !== null && layerControls) {
           const layerIdStr = currentLayerId.toString();
-          console.log('Removing layer:', layerIdStr); // Debug log
           layerControls.removeLayer(layerIdStr);
         }
         onToggleLayer?.(null);

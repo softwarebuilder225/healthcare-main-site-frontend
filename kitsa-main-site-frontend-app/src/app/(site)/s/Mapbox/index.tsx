@@ -244,7 +244,6 @@ const Mapbox = ({
           clearLoadingState();
 
           const status = getLayerStatus(mapRef.current as mapboxgl.Map);
-          console.log("Layer status:", status);
           if (status.exists && status.loaded && status.hasFeatures) {
             if (status.visibleFeatures === 0) {
               onLoadingStateChange(false, loadingType, "No Results found");

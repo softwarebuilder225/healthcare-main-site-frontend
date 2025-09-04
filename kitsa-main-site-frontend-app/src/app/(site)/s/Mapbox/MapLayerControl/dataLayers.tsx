@@ -29,8 +29,8 @@ const dataLayers = (
   handleOpenDrawer: () => void,
 ) => {
   const loadedSources = new Set<string>();
+  const loadingLayers = new Set<string>(); // Track layers currently being loaded
   let currentLegendControl: any = null;
-  let isLoadingLayer = false;
 
   const removeExistingPopup = (): void => {
     if (popupRef.current) {
@@ -200,56 +200,60 @@ const dataLayers = (
   const setupClickHandler = (layer: Layer, layerId: string): void => {
     if (!map.current) return;
 
+    console.log("layer ID", layerId)
+
     map.current.on("click", layerId, (e) => {
-      if (map.current) {
-        // Check for facility/cluster features first
-        const clusterFeatures: mapboxgl.MapboxGeoJSONFeature[] = [];
+      console.log(`Click detected on layer ${layerId}:`, e);
 
-        try {
-          if (map.current.getLayer("base_layer_clusters")) {
-            const clusterResults = map.current.queryRenderedFeatures(e.point, {
-              layers: ["base_layer_clusters"],
-            });
-            clusterFeatures.push(...clusterResults);
-          }
+      if (!map.current) return;
 
-          if (map.current.getLayer("base_layer_cluster_count")) {
-            const countResults = map.current.queryRenderedFeatures(e.point, {
-              layers: ["base_layer_cluster_count"],
-            });
-            clusterFeatures.push(...countResults);
-          }
-        } catch (error) {
-          console.warn("Error querying cluster layers:", error);
+      // Prevent event bubbling
+      e.preventDefault();
+      e.originalEvent?.stopPropagation();
+
+      // Query all features at the click point across all visible layers
+      const allFeatures = map.current.queryRenderedFeatures(e.point);
+      console.log('All features at click point:', allFeatures);
+
+      // Check for facility features first
+      const facilityFeatures: mapboxgl.MapboxGeoJSONFeature[] = [];
+
+      try {
+        if (map.current.getLayer("base_layer")) {
+          const baseResults = map.current.queryRenderedFeatures(e.point, {
+            layers: ["base_layer"],
+          });
+          facilityFeatures.push(...baseResults);
         }
-
-        let facilityFeatures: mapboxgl.MapboxGeoJSONFeature[] = [];
-        try {
-          if (map.current.getLayer("base_layer")) {
-            facilityFeatures = map.current.queryRenderedFeatures(e.point, {
-              layers: ["base_layer"],
-            });
-          }
-        } catch (error) {
-          console.warn("Error querying facility layer:", error);
-        }
-
-        // If we clicked on a facility or cluster, don't show popup for data layer
-        if (clusterFeatures.length > 0 || facilityFeatures.length > 0) {
-          return;
-        }
+      } catch (error) {
+        console.warn("Error querying facility layers:", error);
       }
 
-      removeExistingPopup();
+      // Check if we have GeoJSON layer features
+      const dataLayerFeatures = e.features || [];
+      console.log('Data layer features:', dataLayerFeatures);
 
-      console.log('Data layer click event triggered:', e.features);
+      // Priority: Facilities > Clusters > Data layers
+      if (facilityFeatures.length > 0) {
+        console.log('Facility click detected, skipping data layer popup');
+        return;
+      }
 
-      if (e.features && e.features.length > 0) {
-        console.log('Creating popup for feature:', e.features[0]);
-        createPopup(e.features[0] as Feature, e.lngLat, layer);
+      // Handle data layer click
+      if (dataLayerFeatures.length > 0) {
+        console.log('Creating popup for data layer feature:', dataLayerFeatures[0]);
+        removeExistingPopup();
+        createPopup(dataLayerFeatures[0] as Feature, e.lngLat, layer);
       } else {
-        console.log('No features found at click point');
+        console.log('No data layer features found at click point');
       }
+    });
+
+    // Add click handler to the map itself for debugging
+    map.current.on("click", (e) => {
+      console.log('Map click at:', e.lngLat);
+      const features = map.current?.queryRenderedFeatures(e.point);
+      console.log('All rendered features at click:', features);
     });
   };
 
@@ -373,14 +377,14 @@ const dataLayers = (
         console.log(`Applied data-driven styling for ${stylingProperty} with range: ${min}-${max}`);
       }
 
-      // Add fill layer
+      // Add fill layer BEFORE outline layer to ensure proper layering
       map.current.addLayer({
         id: layerId,
         type: "fill",
         source: layerId,
         paint: {
           'fill-color': fillColor,
-          'fill-opacity': 0.7
+          'fill-opacity': 0.6 // Slightly reduced opacity for better interaction
         },
         metadata: {
           name: stylingProperty || 'value',
@@ -388,7 +392,7 @@ const dataLayers = (
         },
       });
 
-      // Add outline layer
+      // Add outline layer on top
       map.current.addLayer({
         id: `${layerId}-outline`,
         type: "line",
@@ -400,29 +404,17 @@ const dataLayers = (
         },
       });
 
-      // Remove the fitBounds section to preserve current map view
-      // Previously this code would change the zoom:
-      /*
-      const bounds = new mapboxgl.LngLatBounds();
-      geoJsonData.features.forEach((feature: any) => {
-        // ... bounds calculation code ...
-      });
-      if (!bounds.isEmpty()) {
-        map.current.fitBounds(bounds, {
-          padding: 50,
-          maxZoom: 12
-        });
-      }
-      */
-
       // Update legend with detected property
       updateLegend(layerId, layer.name, stylingProperty);
 
+      // IMPORTANT: Move facility layer to top AFTER adding our layers
+      // But ensure our data layer is clickable
       ensureFacilityLayerOnTop();
+
+      console.log(`Successfully added layer ${layerId} to map`);
 
     } catch (error) {
       console.error(`Error loading GeoJSON for layer ${layerId}:`, error);
-      throw error;
     }
   };
 
@@ -436,11 +428,16 @@ const dataLayers = (
   // API for controlling layers
   return {
     loadLayer: async (layerId: string): Promise<void> => {
+      if (!map.current) return;
+
+      // Prevent concurrent loading of the same layer
+      if (loadingLayers.has(layerId)) {
+        console.warn(`Layer ${layerId} is already being loaded, skipping duplicate request`);
+        return;
+      }
+
       console.log(`Loading layer: ${layerId}`);
-
-      if (!map.current || isLoadingLayer) return;
-
-      isLoadingLayer = true;
+      loadingLayers.add(layerId); // Mark as being loaded
 
       try {
         // Find the layer configuration
@@ -471,7 +468,6 @@ const dataLayers = (
 
           updateLegend(layerId, layer.name);
           ensureFacilityLayerOnTop();
-          isLoadingLayer = false;
           return;
         }
 
@@ -509,13 +505,11 @@ const dataLayers = (
 
       } catch (error) {
         console.error("Error loading layer:", error);
-
-        // Show user-friendly error
-        if (typeof window !== 'undefined') {
-          alert(`Failed to load layer ${layerId}. Please try again.`);
-        }
+        // Remove from loaded sources if it failed
+        loadedSources.delete(layerId);
       } finally {
-        isLoadingLayer = false;
+        // Always remove from loading set when done
+        loadingLayers.delete(layerId);
       }
     },
 
@@ -536,7 +530,6 @@ const dataLayers = (
           map.current.removeSource(layerId);
         }
         loadedSources.delete(layerId);
-        console.log(`Removed layer: ${layerId}`);
       } catch (error) {
         console.warn(`Error removing layer ${layerId}:`, error);
       }
