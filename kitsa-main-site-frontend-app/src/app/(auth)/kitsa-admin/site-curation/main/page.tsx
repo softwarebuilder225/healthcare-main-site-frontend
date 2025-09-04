@@ -72,10 +72,12 @@ const ExpandedRow = ({
   row,
   allOrgs,
   onUpdateOrgSiteAssociation,
+  handleAfterUpdateStatus,
 }: {
   row: any;
   allOrgs: OrganizationInfo[];
   onUpdateOrgSiteAssociation: (siteId: number, orgs: any[]) => void;
+  handleAfterUpdateStatus: (updatedStatus: string, siteId: number) => void;
 }) => {
   const updatedRow = {
     ...row,
@@ -142,6 +144,9 @@ const ExpandedRow = ({
                 },
               ]}
               valueKey="is_ehr_connected"
+              onSave={(updatedStatus: string) => {
+                handleAfterUpdateStatus(updatedStatus, updatedRow.site_id);
+              }}
             />
           </div>
         </div>
@@ -365,6 +370,21 @@ export default function SiteCurationMainPage() {
     );
   };
 
+  const handleAfterUpdateStatus = (updatedStatus: string, siteId: number) => {
+    console.log("updatedStatus.....", updatedStatus);
+    console.log("siteId....", siteId);
+    setData((prevData) =>
+      prevData.map((site) =>
+        site.site_id === siteId
+          ? {
+              ...site,
+              is_ehr_connected: updatedStatus === "yes" ? true : false,
+            }
+          : site
+      )
+    );
+  };
+
   const columns = [
     {
       label: "Last Updated",
@@ -492,6 +512,7 @@ export default function SiteCurationMainPage() {
         />
       ),
       sortable: true,
+      width: "250px",
     },
   ];
   const [loading, setLoading] = useState(false);
@@ -818,17 +839,18 @@ export default function SiteCurationMainPage() {
   };
 
   const handleRemoveFilter = (key: string) => {
-    setFilters((prev) =>
-      prev.map((f) =>
-        f.key === key
-          ? {
-              ...f,
-              value:
-                f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
-            }
-          : f
-      )
+    const updatedFilters = filters.map((f) =>
+      f.key === key
+        ? {
+            ...f,
+            value: f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+          }
+        : f
     );
+    setFilters(updatedFilters);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(updatedFilters));
+    }
   };
 
   const handleRowSelectionChange = (
@@ -1070,6 +1092,8 @@ export default function SiteCurationMainPage() {
     state: string,
     zip: string,
     country: string,
+    latitude: number,
+    longitude: number,
     reason: string
   ) => {
     if (!siteToUpdateLocation) return;
@@ -1086,6 +1110,9 @@ export default function SiteCurationMainPage() {
             state: state,
             zip: zip,
             country: country,
+            latitude: latitude,
+            longitude: longitude,
+            coordinate_source: "geocoded",
           },
         ],
         reason: reason,
@@ -1317,6 +1344,7 @@ export default function SiteCurationMainPage() {
             row={row}
             allOrgs={allOrgs}
             onUpdateOrgSiteAssociation={onUpdateOrgSiteAssociation}
+            handleAfterUpdateStatus={handleAfterUpdateStatus}
           />
         )}
         selectableRows={true}

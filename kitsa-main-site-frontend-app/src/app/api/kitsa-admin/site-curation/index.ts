@@ -113,6 +113,9 @@ const submitLocationSitesSchema = Yup.object().shape({
         state: Yup.string().optional(),
         zip: Yup.string().optional(),
         country: Yup.string().optional(),
+        latitude: Yup.number().optional(),
+        longitude: Yup.number().optional(),
+        coordinate_source: Yup.string().optional(),
       })
     )
     .required(),
@@ -134,6 +137,9 @@ const immediateLocationSitesSchema = Yup.object().shape({
         state: Yup.string().optional(),
         zip: Yup.string().optional(),
         country: Yup.string().optional(),
+        latitude: Yup.number().optional(),
+        longitude: Yup.number().optional(),
+        coordinate_source: Yup.string().optional(),
       })
     )
     .required(),

@@ -17,6 +17,7 @@ interface EditableStatusCellProps {
   buildPayload: (row: any, status: string) => any;
   availableStatus: StatusOption[];
   className?: string;
+  onSave?: (status: string) => void;
 }
 
 interface ReadOnlyStatusCellProps {
@@ -27,6 +28,7 @@ interface ReadOnlyStatusCellProps {
   buildPayload?: (row: any, status: string) => any;
   availableStatus: StatusOption[];
   className?: string;
+  onSave?: (status: string) => void;
 }
 
 type StatusCellProps = EditableStatusCellProps | ReadOnlyStatusCellProps;
@@ -39,6 +41,7 @@ const StatusCell: React.FC<StatusCellProps> = ({
   readonly = false,
   valueKey = "status",
   className,
+  onSave,
 }) => {
   const initialStatus = row[valueKey] || "";
   const [status, setStatus] = useState(initialStatus);
@@ -84,6 +87,7 @@ const StatusCell: React.FC<StatusCellProps> = ({
       setStatus(newValue);
       showSuccessToast("Successfully updated");
       setOpen(false);
+      onSave && onSave(newValue);
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to update");
     } finally {
