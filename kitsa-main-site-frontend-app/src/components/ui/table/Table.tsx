@@ -38,6 +38,7 @@ type Column<T> = {
   width?: string;
   hidden?: boolean;
   searchable_columns?: string[];
+  sortValue?: (row: T) => any;
 };
 
 type Pagination = {
@@ -659,6 +660,7 @@ export default function Table<T extends object>({
   // Search and sorting logic (client-side)
   const searchedAndSortedData = useMemo(() => {
     let filteredData = data;
+    console.log("filteredData...................", filteredData);
 
     // Helper function to get nested object values
     const getNestedValue = (obj: any, path: string) => {
@@ -710,19 +712,14 @@ export default function Table<T extends object>({
     const col = columns.find((c) => c.accessor === sortBy);
     if (!col) return filteredData;
 
-    console.log("Sorting by:", sortBy, "direction:", sortDirection);
-    console.log("Sample data before sorting:", filteredData.slice(0, 2));
-
-    return [...filteredData].sort((a, b) => {
-      const aValue = getNestedValue(a, sortBy);
-      const bValue = getNestedValue(b, sortBy);
-
-      console.log("Comparing:", {
-        aValue,
-        bValue,
-        aValueType: typeof aValue,
-        bValueType: typeof bValue,
-      });
+    const updatedFilteredData = [...filteredData].sort((a, b) => {
+      // Use custom sortValue function if available, otherwise use the accessor
+      const aValue = col.sortValue
+        ? col.sortValue(a)
+        : getNestedValue(a, sortBy);
+      const bValue = col.sortValue
+        ? col.sortValue(b)
+        : getNestedValue(b, sortBy);
 
       if (aValue == null && bValue == null) return 0;
       if (aValue == null) return 1;
@@ -730,17 +727,17 @@ export default function Table<T extends object>({
       if (typeof aValue === "number" && typeof bValue === "number") {
         const result =
           sortDirection === "asc" ? aValue - bValue : bValue - aValue;
-        console.log("Numeric comparison result:", result);
         return result;
       }
       const result =
         sortDirection === "asc"
           ? String(aValue).localeCompare(String(bValue))
           : String(bValue).localeCompare(String(aValue));
-      console.log("String comparison result:", result);
       return result;
     });
-  }, [data, searchValue, sortBy, sortDirection, columns]);
+    console.log("updatedFilteredData", updatedFilteredData);
+    return updatedFilteredData;
+  }, [data, searchValue, sortBy, sortDirection]);
 
   // Row expansion
   const handleExpand = (idx: number) => {

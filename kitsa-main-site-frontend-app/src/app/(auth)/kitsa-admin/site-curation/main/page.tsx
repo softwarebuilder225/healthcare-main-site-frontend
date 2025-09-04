@@ -414,15 +414,12 @@ export default function SiteCurationMainPage() {
       label: "Action Type",
       accessor: "action_type",
       renderCell: (row: any) => (
-        <StatusCell
-          row={row}
-          readonly
-          availableStatus={actionTypes}
-          valueKey="action_type"
-          className="min-w-[50px] w-[80px]"
-        />
+        <Chip label={row?.action_type} status={row?.action_type} />
       ),
       sortable: true,
+      sortValue: (row: any) => {
+        return row.action_type;
+      },
     },
     {
       label: "Site Name",
@@ -464,7 +461,10 @@ export default function SiteCurationMainPage() {
           />
         );
       },
-      sortable: true,
+      // sortable: true,
+      // sortValue: (row: any) => {
+      //   return row.is_verified;
+      // },
     },
     {
       label: "Parent",
