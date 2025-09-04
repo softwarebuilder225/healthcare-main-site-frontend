@@ -120,6 +120,7 @@ export function useProtocolChat(
       }
     },
     debug: true,
+    enabled: false,
   });
 
   const sendChatMessage = (conversationId: number, message: string) => {

@@ -113,7 +113,7 @@ export default function RichTextEditor({
   }, [setSelectedText, setSelectedRange]);
 
   return (
-    <div className="border border-gray-300 rounded-lg overflow-hidden">
+    <div className="border border-gray-300 h-full rounded-lg overflow-hidden">
       <ReactQuill
         theme="snow"
         value={value}
@@ -123,7 +123,7 @@ export default function RichTextEditor({
         readOnly={readOnly}
         modules={modules}
         formats={formats}
-        style={{ height: `${height}px` }}
+        className="h-full"
         placeholder="Enter your protocol content here..."
       />
     </div>

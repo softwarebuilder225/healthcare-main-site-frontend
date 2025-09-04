@@ -54,6 +54,8 @@ import { OAuthUser } from "@/types/auth";
 // Import the new WebSocket hook
 import { useProtocolChat } from "@/hooks/socketProvider";
 
+type LayoutMode = "both" | "chatOnly" | "approvalOnly";
+
 export default function ProtocolFeasibilityAnalysisPage({
   params,
 }: {
@@ -67,15 +69,50 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
 
+  const LAYOUT_MODE_KAY = "analysis-layout-mode";
+  const LEFT_SIDEBAR_COLLAPSED_KEY = "analysis-left-sidebar-collapsed";
+  const RIGHT_SIDEBAR_COLLAPSED_KEY = "analysis-right-sidebar-collapsed";
+
+  // Layout state - replaces showChat
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem(LAYOUT_MODE_KAY);
+      if (
+        stored === "chatOnly" ||
+        stored === "approvalOnly" ||
+        stored === "both"
+      ) {
+        return stored as LayoutMode;
+      }
+    }
+    return "both";
+  });
+
+  // Sidebar states
+  const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState<boolean>(
+    () => {
+      if (typeof window !== "undefined") {
+        const stored = localStorage.getItem(LEFT_SIDEBAR_COLLAPSED_KEY);
+        return stored === "true";
+      }
+      return true;
+    }
+  );
+  const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState<boolean>(
+    () => {
+      if (typeof window !== "undefined") {
+        const stored = localStorage.getItem(RIGHT_SIDEBAR_COLLAPSED_KEY);
+        return stored === "true";
+      }
+      return true;
+    }
+  );
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   // Modal states
   const [showStartModal, setShowStartModal] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
-
-  // Sidebar states
-  const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(true);
-  const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState(true);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Data states
   const [history, setHistory] = useState<ConversationHistoryItem[]>([]);
@@ -89,7 +126,6 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [workflowStages, setWorkflowStages] = useState<WorkflowStage[]>([]);
   const [currentWorkflowStage, setCurrentWorkflowStage] =
     useState<WorkflowStage | null>(null);
-  const [showChat, setShowChat] = useState(true);
 
   // Comment states
   const [comments, setComments] = useState<SectionComment[]>([]);
@@ -99,6 +135,30 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [newFeedback, setNewFeedback] = useState("");
   const [selectedText, setSelectedText] = useState("");
   const [selectedRange, setSelectedRange] = useState<Range | null>(null);
+
+  // Auto-collapse sidebars based on layout mode
+  useEffect(() => {
+    if (layoutMode === "chatOnly") {
+      setRightSidebarCollapsed(true);
+    } else if (layoutMode === "approvalOnly") {
+      setLeftSidebarCollapsed(true);
+    }
+    localStorage.setItem(LAYOUT_MODE_KAY, layoutMode);
+  }, [layoutMode]);
+
+  useEffect(() => {
+    localStorage.setItem(
+      LEFT_SIDEBAR_COLLAPSED_KEY,
+      String(leftSidebarCollapsed)
+    );
+  }, [leftSidebarCollapsed]);
+
+  useEffect(() => {
+    localStorage.setItem(
+      RIGHT_SIDEBAR_COLLAPSED_KEY,
+      String(rightSidebarCollapsed)
+    );
+  }, [rightSidebarCollapsed]);
 
   // WebSocket connection with improved lifecycle management
   const webSocket = useProtocolChat(protocolId, {
@@ -496,6 +556,38 @@ export default function ProtocolFeasibilityAnalysisPage({
     showSuccessToast("Feedback added successfully");
   };
 
+  // Layout mode handlers
+  const handleExpandChat = () => {
+    setLayoutMode("chatOnly");
+  };
+
+  const handleExpandApproval = () => {
+    setLayoutMode("approvalOnly");
+  };
+
+  const handleShowBoth = () => {
+    setLayoutMode("both");
+    // Re-expand sidebars when showing both
+    setLeftSidebarCollapsed(true);
+    setRightSidebarCollapsed(true);
+  };
+
+  const handleShowApprovalFromSidebar = () => {
+    if (layoutMode === "chatOnly") {
+      setLayoutMode("both");
+    } else {
+      setLayoutMode("approvalOnly");
+    }
+  };
+
+  const handleShowChatFromSidebar = () => {
+    if (layoutMode === "approvalOnly") {
+      setLayoutMode("both");
+    } else {
+      setLayoutMode("chatOnly");
+    }
+  };
+
   const breadcrumbLinks = [
     { title: "My Protocols", to: "/my-protocols" },
     {
@@ -516,13 +608,12 @@ export default function ProtocolFeasibilityAnalysisPage({
         <ChatHeader
           links={breadcrumbLinks}
           title={section ? section.title : undefined}
-          workflowStages={workflowStages}
         />
 
         {loading ? (
           <Loading />
         ) : (
-          <div className="flex relative">
+          <MainCard className="flex relative p-0 border border-gray-300 rounded-lg h-[calc(100vh-213px)] min-h-[400px] overflow-hidden">
             {/* Mobile Overlay */}
             {mobileMenuOpen && (
               <div
@@ -532,59 +623,91 @@ export default function ProtocolFeasibilityAnalysisPage({
             )}
 
             {/* Left Sidebar - AI Assistant */}
-            {showChat && (
-              <ChatLeftSideBar
-                leftSidebarCollapsed={leftSidebarCollapsed}
-                mobileMenuOpen={mobileMenuOpen}
-                setLeftSidebarCollapsed={setLeftSidebarCollapsed}
-                setMobileMenuOpen={setMobileMenuOpen}
-                setShowStartModal={setShowStartModal}
-                conversations={history}
-                onSelectConversation={handleHistoryClick}
-                currentConversationId={currentConversation?.conversation_id}
-              />
-            )}
+            <ChatLeftSideBar
+              leftSidebarCollapsed={leftSidebarCollapsed}
+              mobileMenuOpen={mobileMenuOpen}
+              setLeftSidebarCollapsed={setLeftSidebarCollapsed}
+              setMobileMenuOpen={setMobileMenuOpen}
+              setShowStartModal={setShowStartModal}
+              conversations={history}
+              onSelectConversation={handleHistoryClick}
+              currentConversationId={currentConversation?.conversation_id}
+              showApprovalContent={handleShowApprovalFromSidebar}
+              layoutMode={layoutMode}
+            />
 
-            {/* Main Content - Document View */}
-            {protocol && section && sectionContent && currentWorkflowStage ? (
-              showChat ? (
-                <ChatBox
-                  setMobileMenuOpen={setMobileMenuOpen}
-                  loading={loading}
-                  sending={sending}
-                  messages={messages}
-                  onSendMessage={handlerSendMessage}
-                  onSubmit={handleSubmit}
-                  isAuthenticated={isAuthenticated}
-                  user={user}
-                  title={currentConversation?.title || ""}
-                  query={query}
-                  setQuery={setQuery}
-                  showApprovalContent={() => setShowChat(false)}
-                />
-              ) : (
-                <ApprovalContent
-                  section={section}
-                  sectionContent={sectionContent}
-                  feedbackItems={feedbackItems}
-                  saving={saving}
-                  setMobileMenuOpen={setMobileMenuOpen}
-                  showChatBox={() => setShowChat(true)}
-                  user={user as OAuthUser}
-                  stages={workflowStages}
-                  currentStage={currentWorkflowStage}
-                  updateLockStatus={handleContentLockStatusUpdate}
-                  updateContent={handleContentUpdate}
-                  updateWorkflowStatus={handleUpdateWorkflowStatus}
-                  addFeedback={handleAddComment("feedback")}
-                  editFeedback={handleEditComment}
-                  resolveFeedback={handleResolveComment}
-                  deleteFeedback={handleDeleteComment}
-                  setSelectedRange={setSelectedRange}
-                  setSelectedText={setSelectedText}
-                />
-              )
-            ) : null}
+            {/* Main Content Area */}
+            <div className="flex-1 flex">
+              {/* Chat Section */}
+              {(layoutMode === "both" || layoutMode === "chatOnly") && (
+                <div
+                  className={`${
+                    layoutMode === "both"
+                      ? "w-1/2 border-r border-gray-200"
+                      : "w-full"
+                  }`}
+                >
+                  {protocol &&
+                    section &&
+                    sectionContent &&
+                    currentWorkflowStage && (
+                      <ChatBox
+                        setMobileMenuOpen={setMobileMenuOpen}
+                        loading={loading}
+                        sending={sending}
+                        messages={messages}
+                        onSendMessage={handlerSendMessage}
+                        onSubmit={handleSubmit}
+                        isAuthenticated={isAuthenticated}
+                        user={user}
+                        title={currentConversation?.title || ""}
+                        query={query}
+                        setQuery={setQuery}
+                        showApprovalContent={handleShowApprovalFromSidebar}
+                        onExpand={handleExpandChat}
+                        onShowBoth={handleShowBoth}
+                        layoutMode={layoutMode}
+                      />
+                    )}
+                </div>
+              )}
+
+              {/* Approval Content Section */}
+              {(layoutMode === "both" || layoutMode === "approvalOnly") && (
+                <div
+                  className={`${layoutMode === "both" ? "w-1/2" : "w-full"}`}
+                >
+                  {protocol &&
+                    section &&
+                    sectionContent &&
+                    currentWorkflowStage && (
+                      <ApprovalContent
+                        section={section}
+                        sectionContent={sectionContent}
+                        feedbackItems={feedbackItems}
+                        saving={saving}
+                        setMobileMenuOpen={setMobileMenuOpen}
+                        showChatBox={handleShowChatFromSidebar}
+                        user={user as OAuthUser}
+                        stages={workflowStages}
+                        currentStage={currentWorkflowStage}
+                        updateLockStatus={handleContentLockStatusUpdate}
+                        updateContent={handleContentUpdate}
+                        updateWorkflowStatus={handleUpdateWorkflowStatus}
+                        addFeedback={handleAddComment("feedback")}
+                        editFeedback={handleEditComment}
+                        resolveFeedback={handleResolveComment}
+                        deleteFeedback={handleDeleteComment}
+                        setSelectedRange={setSelectedRange}
+                        setSelectedText={setSelectedText}
+                        onExpand={handleExpandApproval}
+                        onShowBoth={handleShowBoth}
+                        layoutMode={layoutMode}
+                      />
+                    )}
+                </div>
+              )}
+            </div>
 
             {/* Right Sidebar - Comments */}
             <ChatRightSideBar
@@ -599,8 +722,10 @@ export default function ProtocolFeasibilityAnalysisPage({
               selectedText={selectedText}
               sectionStatus={section?.status || ""}
               saving={saving}
+              showChatBox={handleShowChatFromSidebar}
+              layoutMode={layoutMode}
             />
-          </div>
+          </MainCard>
         )}
       </MainCard>
 
