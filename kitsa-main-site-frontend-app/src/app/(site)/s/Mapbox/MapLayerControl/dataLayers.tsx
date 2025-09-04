@@ -58,68 +58,17 @@ const dataLayers = (
     }
   };
 
-  // Function to detect numeric properties that could be used for styling
-  const detectNumericProperties = (features: any[]): string[] => {
-    if (!features || features.length === 0) return [];
-
-    const numericProps: string[] = [];
-    const sampleFeature = features[0];
-
-    if (!sampleFeature?.properties) return [];
-
-    Object.entries(sampleFeature.properties).forEach(([key, value]) => {
-      // Skip geometry and ID fields
-      if (key === 'geometry' || key.toLowerCase().includes('id') || key.startsWith('_')) {
-        return;
-      }
-
-      // Check if this property has numeric values across multiple features
-      const numericValues = features
-        .slice(0, Math.min(10, features.length)) // Sample first 10 features
-        .map(f => f.properties?.[key])
-        .filter(v => v !== null && v !== undefined && !isNaN(Number(v)));
-
-      // If at least 50% of sampled features have numeric values for this property
-      const numericRatio = numericValues.length / Math.min(10, features.length);
-      if (numericRatio >= 0.5) {
-        numericProps.push(key);
-      }
-    });
-
-    console.log(`Detected numeric properties for styling:`, numericProps);
-    return numericProps;
-  };
-
-  // Function to get property range for styling
-  const getPropertyRange = (features: any[], propertyName: string): { min: number; max: number } => {
-    const values = features
-      .map(f => f.properties?.[propertyName])
-      .filter(v => v !== null && v !== undefined && !isNaN(Number(v)))
-      .map(v => Number(v));
-
-    if (values.length === 0) {
-      return { min: 0, max: 1 };
-    }
-
-    return {
-      min: Math.min(...values),
-      max: Math.max(...values)
-    };
-  };
-
-  const updateLegend = (layerId: string, layerName?: string, propertyName?: string): void => {
+  const updateLegend = (layerId: string, layerName?: string): void => {
     removeLegend();
 
     if (!map.current) return;
 
-    const legendTitle = propertyName
-      ? `${layerName || `Layer ${layerId}`} (${propertyName})`
-      : layerName || `Layer ${layerId}`;
+    const legendTitle = layerName || `Layer ${layerId}`;
 
     const legendItems = [
       {
         type: "gradient",
-        colors: COLORS,
+        colors: [COLORS[2]], // Simple single color legend
         title: legendTitle,
       },
     ];
@@ -291,7 +240,7 @@ const dataLayers = (
     return url;
   };
 
-  // Function to fetch and add GeoJSON layer to map
+  // Function to fetch and add GeoJSON layer to map with default color
   const addGeoJsonLayerToMap = async (
     layerId: string,
     layer: Layer,
@@ -332,45 +281,16 @@ const dataLayers = (
         return;
       }
 
-      // Detect numeric properties for styling
-      const numericProperties = detectNumericProperties(geoJsonData.features);
-      console.log("******************************** numericProperties: ", numericProperties)
-      const stylingProperty = numericProperties[0]; // Use first numeric property found
-
-      console.log(`Using property "${stylingProperty}" for layer ${layerId} styling`);
-
       // Add the GeoJSON source
       map.current.addSource(layerId, {
         type: 'geojson',
         data: geoJsonData
       });
 
-      // Determine styling
-      let fillColor: any = COLORS[2]; // Default color
+      // Simple default color - no complex styling
+      const fillColor = COLORS[2]; // Use default color from COLORS array
 
-      if (stylingProperty && numericProperties.length > 0) {
-        const { min, max } = getPropertyRange(geoJsonData.features, stylingProperty);
-
-        // Create interpolation based on actual data range
-        fillColor = [
-          'case',
-          ['!=', ['get', stylingProperty], null],
-          [
-            'interpolate',
-            ['linear'],
-            ['get', stylingProperty],
-            min, COLORS[0],
-            min + (max - min) * 0.2, COLORS[1],
-            min + (max - min) * 0.4, COLORS[2],
-            min + (max - min) * 0.6, COLORS[3],
-            min + (max - min) * 0.8, COLORS[4],
-            max, COLORS[5]
-          ],
-          COLORS[2] // Fallback color
-        ];
-
-        console.log(`Applied data-driven styling for ${stylingProperty} with range: ${min}-${max}`);
-      }
+      console.log(`Applied default color styling for layer ${layerId}`);
 
       // Add fill layer BEFORE outline layer to ensure proper layering
       map.current.addLayer({
@@ -381,10 +301,9 @@ const dataLayers = (
           'fill-color': fillColor,
           'fill-opacity': 0.6 // Slightly reduced opacity for better interaction
         },
-        metadata: {
-          name: stylingProperty || 'value',
-          originalProperty: stylingProperty,
-        },
+        // metadata: {
+        //   name: 'default',
+        // },
       });
 
       // Add outline layer on top
@@ -399,14 +318,14 @@ const dataLayers = (
         },
       });
 
-      // Update legend with detected property
-      updateLegend(layerId, layer.name, stylingProperty);
+      // Update legend with simple styling
+      updateLegend(layerId, layer.name);
 
       // IMPORTANT: Move facility layer to top AFTER adding our layers
       // But ensure our data layer is clickable
       ensureFacilityLayerOnTop();
 
-      console.log(`Successfully added layer ${layerId} to map`);
+      console.log(`Successfully added layer ${layerId} to map with default color`);
 
     } catch (error) {
       console.error(`Error loading GeoJSON for layer ${layerId}:`, error);
@@ -452,10 +371,10 @@ const dataLayers = (
         // Search through the hierarchical structure
         for (const l1Item of layers) {
           if (l1Item.l2_levels && Array.isArray(l1Item.l2_levels)) {
-            const foundL2 = l1Item.l2_levels.find((l2: any) => 
+            const foundL2 = l1Item.l2_levels.find((l2: any) =>
               l2.layer_id?.toString() === layerId.toString()
             );
-            
+
             if (foundL2) {
               layer = {
                 id: layerId,
@@ -527,7 +446,7 @@ const dataLayers = (
           console.warn(`Error removing existing layer ${layerId}:`, error);
         }
 
-        // Always use direct GeoJSON to avoid MVT conversion issues
+        // Always use direct GeoJSON with simple default color styling
         const geoJsonUrl = buildLayerUrl(layerId);
         await addGeoJsonLayerToMap(layerId, layer, geoJsonUrl);
 
