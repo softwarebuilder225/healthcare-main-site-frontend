@@ -21,6 +21,7 @@ const SiteLocationMap: React.FC<{
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markerRef = useRef<mapboxgl.Marker | null>(null);
 
+  // Initialize map only once
   useEffect(() => {
     if (!mapContainerRef.current || !latitude || !longitude) return;
 
@@ -32,47 +33,30 @@ const SiteLocationMap: React.FC<{
     }
     mapboxgl.accessToken = accessToken;
 
-    // Create map instance
-    mapRef.current = new mapboxgl.Map({
-      container: mapContainerRef.current,
-      style: "mapbox://styles/mapbox/streets-v12",
-      center: [longitude, latitude],
-      zoom: 12,
-      attributionControl: false,
-    });
+    // Create map instance only if it doesn't exist
+    if (!mapRef.current) {
+      mapRef.current = new mapboxgl.Map({
+        container: mapContainerRef.current,
+        style: "mapbox://styles/mapbox/streets-v12",
+        center: [longitude, latitude],
+        zoom: 12,
+        attributionControl: false,
+      });
 
-    // Add navigation control
-    mapRef.current.addControl(new mapboxgl.NavigationControl(), "top-right");
+      // Add navigation control
+      mapRef.current.addControl(new mapboxgl.NavigationControl(), "top-right");
 
-    // Add marker
-    markerRef.current = new mapboxgl.Marker({
-      color: "#0E82FF",
-      scale: 1.2,
-    })
-      .setLngLat([longitude, latitude])
-      .addTo(mapRef.current);
+      // Handle map clicks to update coordinates
+      if (onMapClick) {
+        mapRef.current.on("click", (e) => {
+          const { lng, lat } = e.lngLat;
+          onMapClick(lat, lng);
 
-    // Add popup if site name is provided
-    if (siteName) {
-      const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
-        `<h3 class="font-semibold text-sm">${siteName}</h3>`
-      );
-
-      markerRef.current.setPopup(popup);
-    }
-
-    // Handle map clicks to update coordinates
-    if (onMapClick) {
-      mapRef.current.on("click", (e) => {
-        const { lng, lat } = e.lngLat;
-        onMapClick(lat, lng);
-
-        // Update marker position
-        if (markerRef.current) {
-          markerRef.current.setLngLat([lng, lat]);
-        } else {
-          // Create new marker if it doesn't exist
-          if (mapRef.current) {
+          // Update marker position immediately
+          if (markerRef.current) {
+            markerRef.current.setLngLat([lng, lat]);
+          } else if (mapRef.current) {
+            // Create new marker if it doesn't exist
             markerRef.current = new mapboxgl.Marker({
               color: "#FF5722",
               scale: 1.2,
@@ -80,8 +64,8 @@ const SiteLocationMap: React.FC<{
               .setLngLat([lng, lat])
               .addTo(mapRef.current);
           }
-        }
-      });
+        });
+      }
     }
 
     // Cleanup function
@@ -89,9 +73,36 @@ const SiteLocationMap: React.FC<{
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
+        markerRef.current = null;
       }
     };
-  }, [latitude, longitude, siteName, onMapClick]);
+  }, []); // Empty dependency array - only run once
+
+  // Update marker position when coordinates change
+  useEffect(() => {
+    if (!mapRef.current || !latitude || !longitude) return;
+
+    // Update marker position
+    if (markerRef.current) {
+      markerRef.current.setLngLat([longitude, latitude]);
+    } else {
+      // Create new marker if it doesn't exist
+      markerRef.current = new mapboxgl.Marker({
+        color: "#0E82FF",
+        scale: 1.2,
+      })
+        .setLngLat([longitude, latitude])
+        .addTo(mapRef.current);
+
+      // Add popup if site name is provided
+      if (siteName) {
+        const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
+          `<h3 class="font-semibold text-sm">${siteName}</h3>`
+        );
+        markerRef.current.setPopup(popup);
+      }
+    }
+  }, [latitude, longitude, siteName]);
 
   if (!latitude || !longitude) {
     return (

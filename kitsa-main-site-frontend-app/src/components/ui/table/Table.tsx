@@ -833,9 +833,7 @@ export default function Table<T extends object>({
   const { start, end } = getCurrentPageRange();
 
   return (
-    <div
-      className={`flex w-full overflow-x-auto ${drawerOpen ? "gap-2" : ""} `}
-    >
+    <div className={`flex w-full ${drawerOpen ? "gap-2" : ""} `}>
       {/* LeftDrawer */}
       {filters.length > 0 && (
         <LeftDrawer

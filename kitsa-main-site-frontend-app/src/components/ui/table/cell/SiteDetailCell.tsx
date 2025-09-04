@@ -62,6 +62,7 @@ export default function SiteDetailCell({
               variant="quaternary"
               size="small"
               title={title}
+              className="whitespace-nowrap"
               onClick={(e) => {
                 e.stopPropagation();
                 onViewDetails();
