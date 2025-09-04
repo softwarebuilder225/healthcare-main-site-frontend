@@ -873,7 +873,7 @@ export default function SiteCurationMainPage() {
       (key) => filteredData[Number(key)]
     );
 
-    window.open(`/manage-sites/${selectedSites[0].site_id}`, "_blank");
+    window.open(`/manage-sites/${selectedSites[0].profile_id}`, "_blank");
   };
 
   const handleCloseDeleteSiteModal = () => {
