@@ -236,8 +236,7 @@ export interface FilterMenuProps {
   map?: any;
   layers?: any;
   layersLoading?: boolean;
-  selectedLayer?: string | null;
-  onToggleLayer?: (layerId: string | null) => void; filterState: FilterState;
+  filterState: FilterState;
   updateFilterState: (updates: Partial<FilterState>) => void;
   layerControls?: any;
   loadingState: LoadingState;

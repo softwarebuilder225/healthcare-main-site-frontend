@@ -154,13 +154,6 @@ export default function SiteFinderLayout({
   }, []);
 
   // Layer and UI state
-  const [selectedLayer, setSelectedLayer] = useState<string | null>(null);
-  const [layerFilters, setLayerFilters] = useState({
-    l1_id: "",
-    l1_v_value: "",
-    l2_id: "",
-    l2_v_value: ""
-  });
   const [layerControls, setLayerControls] = useState<any>(null);
   const [filterMetadata, setFilterMetadata] = useState<any>(null);
 
@@ -470,15 +463,6 @@ export default function SiteFinderLayout({
     [updateLoadingState, updateFilterState]
   );
 
-  const handleToggleLayer = useCallback((layerId: string | null) => {
-    setSelectedLayer(layerId);
-    window.dispatchEvent(
-      new CustomEvent("layer-toggle", {
-        detail: { layerId, isActive: layerId !== null },
-      })
-    );
-  }, []);
-
   const handleApplyFilters = useCallback(() => {
     updateLoadingState(true, "filter", "Applying filters...");
 
@@ -522,8 +506,6 @@ export default function SiteFinderLayout({
           map={mapRef.current}
           layers={layersData}
           layersLoading={layersLoading}
-          selectedLayer={selectedLayer}
-          onToggleLayer={handleToggleLayer}
           filterState={filterState}
           updateFilterState={updateFilterState}
           layerControls={layerControls}

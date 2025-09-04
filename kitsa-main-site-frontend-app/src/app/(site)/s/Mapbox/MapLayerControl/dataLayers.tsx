@@ -20,7 +20,6 @@ import {
 
 const dataLayers = (
   map: MutableRefObject<mapboxgl.Map | null>,
-  layers: Layer[],
   setMapLoaded: Dispatch<SetStateAction<boolean>>,
   popupRef: MutableRefObject<mapboxgl.Popup | null>,
   setLayerName: Dispatch<SetStateAction<string | undefined>>,
@@ -193,14 +192,13 @@ const dataLayers = (
 
     setLayerName(layer.name);
     setData(feature.properties);
-    setLayerFullData(feature.properties);
     handleOpenDrawer();
   };
 
   const setupClickHandler = (layer: Layer, layerId: string): void => {
     if (!map.current) return;
 
-    console.log("layer ID", layerId)
+    console.log("Setting up click handler for layer ID:", layerId);
 
     map.current.on("click", layerId, (e) => {
       console.log(`Click detected on layer ${layerId}:`, e);
@@ -289,9 +287,7 @@ const dataLayers = (
   // Function to build URLs - prefer direct GeoJSON from backend
   const buildLayerUrl = (layerId: string): string => {
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL;
-
     const url = `${backendUrl?.replace(/\/+$/, "")}/layers/map/${layerId}.geojson`;
-    console.log(`Built direct backend GeoJSON URL for layer ${layerId}:`, url);
     return url;
   };
 
@@ -302,8 +298,6 @@ const dataLayers = (
     geoJsonUrl: string
   ): Promise<void> => {
     if (!map.current) return;
-
-    console.log(`Fetching GeoJSON data for layer ${layerId} from: ${geoJsonUrl}`);
 
     try {
       // Add authentication headers
@@ -340,6 +334,7 @@ const dataLayers = (
 
       // Detect numeric properties for styling
       const numericProperties = detectNumericProperties(geoJsonData.features);
+      console.log("******************************** numericProperties: ", numericProperties)
       const stylingProperty = numericProperties[0]; // Use first numeric property found
 
       console.log(`Using property "${stylingProperty}" for layer ${layerId} styling`);
@@ -427,8 +422,10 @@ const dataLayers = (
 
   // API for controlling layers
   return {
-    loadLayer: async (layerId: string): Promise<void> => {
+    loadLayer: async (layers: any[], layerId: string): Promise<void> => {
       if (!map.current) return;
+
+      console.log("Request to load layer:", layers);
 
       // Prevent concurrent loading of the same layer
       if (loadingLayers.has(layerId)) {
@@ -448,12 +445,44 @@ const dataLayers = (
       loadingLayers.add(layerId); // Mark as being loaded
 
       try {
-        // Find the layer configuration
-        const layer = layers.find((l: any) => l.id === layerId) || {
-          id: layerId,
-          name: `Layer ${layerId}`,
-          type: 'fill' as const
-        };
+        // Find the layer configuration in the hierarchical structure
+        let layer: any = null;
+        let layerName = `Layer ${layerId}`;
+
+        // Search through the hierarchical structure
+        for (const l1Item of layers) {
+          if (l1Item.l2_levels && Array.isArray(l1Item.l2_levels)) {
+            const foundL2 = l1Item.l2_levels.find((l2: any) => 
+              l2.layer_id?.toString() === layerId.toString()
+            );
+            
+            if (foundL2) {
+              layer = {
+                id: layerId,
+                name: foundL2.l2_v_label || foundL2.l2_name || `Layer ${layerId}`,
+                type: 'fill' as const,
+                l1_info: {
+                  id: l1Item.l1_id,
+                  name: l1Item.l1_name,
+                  value: l1Item.l1_v_value,
+                  label: l1Item.l1_v_label
+                },
+                l2_info: foundL2
+              };
+              layerName = layer.name;
+              break;
+            }
+          }
+        }
+
+        // Fallback if not found in hierarchical structure
+        if (!layer) {
+          layer = {
+            id: layerId,
+            name: layerName,
+            type: 'fill' as const
+          };
+        }
 
         // Hide all existing layers
         loadedSources.forEach((existingLayerId) => {
@@ -477,15 +506,7 @@ const dataLayers = (
           updateLegend(layerId, layer.name);
           ensureFacilityLayerOnTop();
 
-          // Dispatch success event for already loaded layer
-          window.dispatchEvent(new CustomEvent('layer-loading-success', {
-            detail: {
-              layerId,
-              layerName: layer.name,
-              cached: true,
-              timestamp: Date.now()
-            }
-          }));
+          console.log("Layer already loaded, made visible:", layerId);
 
           return;
         }

@@ -6,7 +6,6 @@ import { LoaderCircle, Search } from "lucide-react";
 
 // project imports
 import { OptimizedMapboxProps, Feature } from "@/types/sites/site-finder";
-import useCustomLayers from "./MockupLayers";
 import initMap from "./InitMap";
 import dataLayers from "./MapLayerControl/dataLayers";
 import initBaseLayer from "./MapLayerControl/initBaseLayer";
@@ -28,7 +27,6 @@ const Mapbox = ({
   saveMapBounds,
 }: OptimizedMapboxProps) => {
   const { user, token } = useAuth();
-  const customLayers = useCustomLayers();
   const router = useRouter();
 
   // Refs
@@ -304,7 +302,6 @@ const Mapbox = ({
       // Initialize layer controls
       layerControlsRef.current = dataLayers(
         mapRef,
-        customLayers,
         onMapLoaded,
         popupRef,
         setLayerName,
@@ -334,7 +331,6 @@ const Mapbox = ({
     isMobile,
     setLayerData,
     setLayerName,
-    setLayerFullData,
     onMapLoaded,
     onLayerControlsChange,
     onLoadingStateChange,
@@ -465,11 +461,11 @@ const Mapbox = ({
 
     // Handle layer toggle
     const handleLayerToggle = (event: CustomEvent) => {
-      const { layerId, isActive } = event.detail;
+      const { layers, layerId, isActive } = event.detail;
 
       if (layerControlsRef.current?.loadLayer) {
         if (isActive) {
-          layerControlsRef.current.loadLayer(layerId);
+          layerControlsRef.current.loadLayer(layers, layerId);
         } else {
           layerControlsRef.current.removeLegend();
           if (mapRef.current) {

@@ -287,8 +287,6 @@ const FilterMenu = ({
   map = null,
   layers = [],
   layersLoading,
-  selectedLayer,
-  onToggleLayer,
   filterState,
   updateFilterState,
   layerControls,
@@ -403,10 +401,10 @@ const FilterMenu = ({
       height: window.innerWidth < 768 ? "32px" : "40px",
       paddingLeft: window.innerWidth < 768 ? "8px" : "14px",
       paddingRight: window.innerWidth < 768 ? "8px" : "14px",
-      border: `1px solid ${selectedLayer ? "#3E3E3E" : "#DDDDDD"}`,
+      border: `1px solid ${currentLayerId ? "#3E3E3E" : "#DDDDDD"}`,
       gap: window.innerWidth < 768 ? "4px" : "8px",
     }),
-    [selectedLayer]
+    [currentLayerId]
   );
 
   // Filter change handlers
@@ -486,6 +484,14 @@ const FilterMenu = ({
     setShowNotification(false);
   }, []);
 
+  const handleToggleLayer = useCallback((layers: any[], layerId: string | null) => {
+    window.dispatchEvent(
+      new CustomEvent("layer-toggle", {
+        detail: { layers, layerId, isActive: layerId !== null },
+      })
+    );
+  }, []);
+
   // Handler for L1 selection
   const handleL1Change = useCallback(
     (l1Value: string, layer?: LayerInfo) => {
@@ -496,7 +502,7 @@ const FilterMenu = ({
     []
   );
 
-  // Handler for L2 selection - this activates the layer (FIXED VERSION)
+  // Handler for L2 selection - this activates the layer
   const handleL2Change = useCallback(
     async (l2Value: string, layerId: number, layer?: LayerInfo) => {
       setSelectedL2(l2Value);
@@ -509,7 +515,7 @@ const FilterMenu = ({
           const layerIdStr = layerId.toString();
 
           // Only call onToggleLayer - this prevents the duplicate loading issue
-          onToggleLayer?.(layerIdStr);
+          handleToggleLayer(layers, layerIdStr);
         } catch (error) {
           console.error('Error loading layer:', error); // Error log
         }
@@ -517,7 +523,7 @@ const FilterMenu = ({
         console.warn('Missing dependencies:', { map: !!map, layerControls: !!layerControls }); // Debug log
       }
     },
-    [map, layerControls, onToggleLayer]
+    [map, layerControls]
   );
 
   // Layer toggle handler for hierarchical layers
@@ -529,17 +535,17 @@ const FilterMenu = ({
           const layerIdStr = currentLayerId.toString();
           layerControls.removeLayer(layerIdStr);
         }
-        onToggleLayer?.(null);
+        handleToggleLayer(layers, null);
         layerControls?.removeLegend();
         setSelectedL1("");
         setSelectedL2("");
         setCurrentLayerId(null);
       }
     },
-    [onToggleLayer, layerControls, currentLayerId]
+    [layerControls, currentLayerId, layers]
   );
 
-  // OPTIMIZED: Cancel requests immediately and navigate without waiting
+  // Cancel requests immediately and navigate without waiting
   const handleListViewToggle = useCallback(() => {
     // Cancel all pending tile requests immediately
     if (typeof window !== "undefined" && window.cancelMapRequests) {
@@ -604,7 +610,7 @@ const FilterMenu = ({
               {isHierarchicalLayer(layer) && (
                 <HierarchicalLayerButton
                   layer={layer}
-                  isSelected={currentLayerId !== null && selectedLayer === currentLayerId.toString()}
+                  isSelected={currentLayerId !== null}
                   isLoading={isLayerLoading}
                   onToggle={handleHierarchicalLayerToggle}
                   selectedL1={selectedL1}
@@ -624,7 +630,6 @@ const FilterMenu = ({
     dropdownPosition,
     layers,
     currentLayerId,
-    selectedLayer,
     isLayerLoading,
     handleHierarchicalLayerToggle,
     selectedL1,
@@ -849,7 +854,7 @@ const FilterMenu = ({
               <button
                 onClick={toggleDataLayers}
                 className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-                  } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
+                  } ${currentLayerId ? "border-blue-500" : "border-gray-300"}`}
                 style={mapLayerButtonStyles}
                 disabled={!mapLoaded || isLayerLoading}
                 id="map-layers-toggle"
