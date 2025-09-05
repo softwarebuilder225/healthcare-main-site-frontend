@@ -4,7 +4,6 @@ import {
   MenuOutlined,
   WarningOutlined,
   ExpandOutlined,
-  SplitCellsOutlined,
 } from "@ant-design/icons";
 import {
   ProtocolSection,
@@ -12,10 +11,9 @@ import {
   WorkflowStage,
   SectionComment,
 } from "@/types/protocol-agent";
-import { Range } from "react-quill";
 
 import Button from "../../Button";
-import RichTextEditor from "./RichTextEditor";
+import TiptapEditor from "./TiptapEditor";
 import ApprovalStatusBadge from "./ApprovalStatusBadge";
 import ContentFeedback from "./ContentFeedback";
 import { OAuthUser } from "@/types/auth";
@@ -29,7 +27,6 @@ interface ApprovalContentProps {
   sectionContent: ProtocolSectionContent;
   feedbackItems: SectionComment[];
   saving: boolean;
-  showChatBox: () => void;
   user: OAuthUser;
   updateLockStatus: (action: string) => Promise<void>;
   updateContent: (content: string) => Promise<void>;
@@ -44,7 +41,7 @@ interface ApprovalContentProps {
   stages: WorkflowStage[];
   currentStage: WorkflowStage;
   setSelectedText: (value: string) => void;
-  setSelectedRange: (value: Range) => void;
+  setSelectedRange: (value: any) => void;
   onExpand: () => void;
   onShowBoth: () => void;
   layoutMode: LayoutMode;
@@ -56,7 +53,6 @@ export default function ApprovalContent({
   sectionContent,
   feedbackItems,
   saving,
-  showChatBox,
   user,
   addFeedback,
   editFeedback,
@@ -232,10 +228,10 @@ export default function ApprovalContent({
 
         {/* Document Content */}
         <div className="flex-1 p-6 overflow-y-auto bg-gray-50 min-h-0">
-          <RichTextEditor
+          <TiptapEditor
             value={content}
             onChange={setContent}
-            readOnly={!isEditing}
+            readOnly={!isEditing || saving}
             setSelectedRange={setSelectedRange}
             setSelectedText={setSelectedText}
           />

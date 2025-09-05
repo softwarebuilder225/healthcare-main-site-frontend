@@ -119,6 +119,7 @@ export function useProtocolChat(
         handlers.onError?.("Connection lost");
       }
     },
+    enabled: false,
     debug: true,
   });
 

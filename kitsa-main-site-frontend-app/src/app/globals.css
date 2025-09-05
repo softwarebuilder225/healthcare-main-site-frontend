@@ -183,3 +183,129 @@ body {
     width: 100% !important;
   }
 }
+
+/* CSS for Tiptap editor */
+/* Tiptap Editor Styles */
+.tiptap-editor .ProseMirror {
+  padding: 1.5rem;
+  outline: none;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.6;
+  font-size: 16px;
+  color: #1f2937;
+  min-height: 400px;
+}
+
+.tiptap-editor .ProseMirror.ProseMirror-focused {
+  outline: none;
+}
+
+/* Markdown-style elements */
+.tiptap-editor h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 1.5rem 0 1rem;
+  color: #111827;
+  border-bottom: 3px solid #e5e7eb;
+  padding-bottom: 0.5rem;
+}
+
+.tiptap-editor h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 1.25rem 0 0.75rem;
+  color: #111827;
+  border-bottom: 2px solid #f3f4f6;
+  padding-bottom: 0.25rem;
+}
+
+.tiptap-editor h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 1rem 0 0.5rem;
+  color: #111827;
+}
+
+.tiptap-editor p {
+  margin: 0.75rem 0;
+}
+
+.tiptap-editor strong {
+  font-weight: 700;
+  color: #111827;
+}
+
+.tiptap-editor em {
+  font-style: italic;
+}
+
+.tiptap-editor code {
+  background: #f3f4f6;
+  color: #ef4444;
+  padding: 0.2em 0.4em;
+  border-radius: 3px;
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.tiptap-editor .code-block {
+  background: #1f2937;
+  color: #f9fafb;
+  border-radius: 8px;
+  padding: 1rem;
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+.tiptap-editor .blockquote {
+  border-left: 4px solid #3b82f6;
+  padding-left: 1rem;
+  margin: 1.5rem 0;
+  font-style: italic;
+  color: #6b7280;
+  background: #f8fafc;
+  padding: 1rem;
+  border-radius: 0 4px 4px 0;
+}
+
+.tiptap-editor ul,
+.tiptap-editor ol {
+  margin: 1rem 0;
+  padding-left: 2rem;
+}
+
+.tiptap-editor li {
+  margin: 0.25rem 0;
+}
+
+.tiptap-editor ul > li {
+  list-style-type: disc;
+}
+
+.tiptap-editor ol > li {
+  list-style-type: decimal;
+}
+
+/* Comment highlighting */
+.tiptap-editor .highlight {
+  background: #fef3c7;
+  border-radius: 3px;
+  padding: 1px 2px;
+  cursor: pointer;
+}
+
+/* Selection styles */
+.tiptap-editor .ProseMirror ::selection {
+  background: #dbeafe;
+}
+
+/* Placeholder */
+.tiptap-editor .is-editor-empty:first-child::before {
+  content: "Start typing... Use **bold**, *italic*, `code`, # headings, > quotes";
+  float: left;
+  color: #9ca3af;
+  pointer-events: none;
+  height: 0;
+  font-style: italic;
+}

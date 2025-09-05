@@ -6,6 +6,7 @@ const nextConfig = {
     unoptimized: true,
   },
   trailingSlash: false,
+  transpilePackages: ["@tiptap/pm"],
 
   async rewrites() {
     return [

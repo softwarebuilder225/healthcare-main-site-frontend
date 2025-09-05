@@ -1,6 +1,5 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { Range } from "react-quill";
 
 // Import your existing API functions
 import {
@@ -134,7 +133,7 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [replyToComment, setReplyToComment] = useState<number | null>(null);
   const [newFeedback, setNewFeedback] = useState("");
   const [selectedText, setSelectedText] = useState("");
-  const [selectedRange, setSelectedRange] = useState<Range | null>(null);
+  const [selectedRange, setSelectedRange] = useState<any | null>(null);
 
   // Auto-collapse sidebars based on layout mode
   useEffect(() => {
@@ -687,7 +686,6 @@ export default function ProtocolFeasibilityAnalysisPage({
                         feedbackItems={feedbackItems}
                         saving={saving}
                         setMobileMenuOpen={setMobileMenuOpen}
-                        showChatBox={handleShowChatFromSidebar}
                         user={user as OAuthUser}
                         stages={workflowStages}
                         currentStage={currentWorkflowStage}

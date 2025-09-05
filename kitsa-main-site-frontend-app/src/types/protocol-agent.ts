@@ -130,6 +130,7 @@ export interface ProtocolSectionContent {
   content: string;
   is_current: boolean;
   status: string;
+  can_edit: boolean;
   is_locked: boolean;
   locked_by?: number;
   created_at?: string;
