@@ -234,13 +234,6 @@ export default function SiteAgentPage() {
                 type: "site_list",
                 sites: [
                   {
-                    name: "Great Plains Regional Medical Center",
-                    address: "North Platte, Nebraska, 69101",
-                    activeTrials: 1,
-                    pastTrials: 2,
-                    profileId: "great-plains-re-north-plat-nebraska-47ad62",
-                  },
-                  {
                     name: "UChicago Medicine Northwest Indiana",
                     address: "Crown Point, Indiana, 46307",
                     activeTrials: 15,
