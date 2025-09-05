@@ -13,10 +13,18 @@ import Chip from "@/components/ui/Chip";
 import { EditSiteNameModal } from "./EditSiteNameModal";
 import { EditSiteLocationModal } from "./EditSiteLocationModal";
 import { EditSiteCoordsModal } from "./EditSiteCoordsModal";
+import ContactInformationModal from "./ContactInformationModal";
 import TrialSearchAutocomplete from "./TrialSearchAutocomplete";
 
 import { FilterField } from "@/types";
 import { getSiteDetails } from "@/app/api/site/detail";
+import {
+  submitSitesForRename,
+  submitSitesForLocationUpdate,
+  submitSitesForCoordinatesUpdate,
+} from "@/app/api/kitsa-admin/site-curation/index";
+import { UpdateSiteContact } from "@/app/api/manage-sites/index";
+import Button from "@/components/ui/Button";
 
 // function ExpandedRow({ row }: { row: any }) {
 //   return (
@@ -63,7 +71,7 @@ import { getSiteDetails } from "@/app/api/site/detail";
 // }
 
 export default function SiteDetailPage() {
-  const { siteId } = useParams();
+  const { profileId } = useParams();
 
   const FILTERS_STORAGE_KEY = "manage-sites-clinical-trials-table";
   const defaultFilters: FilterField[] = [
@@ -131,28 +139,11 @@ export default function SiteDetailPage() {
       sortable: true,
     },
     { label: "Phase", accessor: "phase", sortable: true },
-    {
-      label: "Lead Sponsor",
-      accessor: "lead_sponsor",
-      sortable: true,
-    },
-    {
-      label: "Conditions",
-      accessor: "conditions",
-      renderCell: (row: any) => (
-        <div className="flex flex-wrap">
-          {row.conditions.map((condition: any, index: any) => (
-            <Chip
-              key={index}
-              className="mr-2 mb-2"
-              label={condition}
-              status={"tag1"}
-            />
-          ))}
-        </div>
-      ),
-      width: "400px",
-    },
+    // {
+    //   label: "Lead Sponsor",
+    //   accessor: "lead_sponsor",
+    //   sortable: true,
+    // },
     {
       label: "Sponsors",
       accessor: "sponsors",
@@ -168,7 +159,6 @@ export default function SiteDetailPage() {
           ))}
         </div>
       ),
-      width: "200px",
     },
     {
       label: "Actions",
@@ -204,6 +194,7 @@ export default function SiteDetailPage() {
   const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [isCoordinatesModalOpen, setIsCoordinatesModalOpen] = useState(false);
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [modalLoading, setModalLoading] = useState(false);
 
   // Initialize data
@@ -220,7 +211,7 @@ export default function SiteDetailPage() {
       }
     };
     initializeData();
-  }, [siteId]);
+  }, [profileId]);
 
   // Handle pagination changes
   useEffect(() => {
@@ -251,7 +242,7 @@ export default function SiteDetailPage() {
       const responseData = await getSiteDetails({
         trials_page: pagination.page - 1,
         trials_limit: pagination.pageSize,
-        profile_id: String(siteId),
+        profile_id: String(profileId),
         ...payload,
       });
 
@@ -316,12 +307,24 @@ export default function SiteDetailPage() {
   const handleRenameSite = async (newSiteName: string) => {
     setModalLoading(true);
     try {
-      // TODO: Implement rename API call
-      console.log("Renaming site:", { newSiteName });
-      showSuccessToast("Site renamed successfully");
-      setIsRenameModalOpen(false);
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to rename site");
+      const response = await submitSitesForRename({
+        site_renames: [
+          {
+            site_id: Number(siteDetails.site_id),
+            new_name: newSiteName,
+          },
+        ],
+        reason: "Calling from Site Curation Edit Detail Page",
+      });
+      if (response?.status === "success") {
+        showSuccessToast(
+          response?.message || "Successfully submitted site for rename"
+        );
+        setIsRenameModalOpen(false);
+      }
+    } catch (err: any) {
+      console.log("asdfasdfasdf");
+      throw new Error(err.message || "Failed to submit sites for rename");
     } finally {
       setModalLoading(false);
     }
@@ -333,23 +336,39 @@ export default function SiteDetailPage() {
     city: string,
     state: string,
     zipCode: string,
-    country: string
+    country: string,
+    latitude: number,
+    longitude: number
   ) => {
     setModalLoading(true);
     try {
-      // TODO: Implement location update API call
-      console.log("Updating location:", {
-        addressLine1,
-        addressLine2,
-        city,
-        state,
-        zipCode,
-        country,
+      const response = await submitSitesForLocationUpdate({
+        site_locations: [
+          {
+            site_id: Number(siteDetails.site_id),
+            address: addressLine1,
+            address2: addressLine2,
+            city: city,
+            state: state,
+            zip: zipCode,
+            country: country,
+            latitude: latitude,
+            longitude: longitude,
+            coordinate_source: "geocoded",
+          },
+        ],
+        reason: "Calling from Site Curation Edit Detail Page",
       });
-      showSuccessToast("Location updated successfully");
-      setIsLocationModalOpen(false);
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update location");
+      if (response?.status === "success") {
+        showSuccessToast(
+          response?.message || "Successfully submitted site for location update"
+        );
+        setIsLocationModalOpen(false);
+      }
+    } catch (err: any) {
+      throw new Error(
+        err.message || "Failed to submit sites for location update"
+      );
     } finally {
       setModalLoading(false);
     }
@@ -361,12 +380,95 @@ export default function SiteDetailPage() {
   ) => {
     setModalLoading(true);
     try {
-      // TODO: Implement coordinates update API call
-      console.log("Updating coordinates:", { latitude, longitude });
-      showSuccessToast("Coordinates updated successfully");
-      setIsCoordinatesModalOpen(false);
+      const response = await submitSitesForCoordinatesUpdate({
+        site_coordinates: [
+          {
+            site_id: Number(siteDetails.site_id),
+            latitude: parseFloat(latitude),
+            longitude: parseFloat(longitude),
+            coordinate_source: "manual",
+          },
+        ],
+        reason: "Calling from Site Curation Edit Detail Page",
+      });
+      if (response?.status === "success") {
+        showSuccessToast(
+          response?.message ||
+            "Successfully submitted site for coordinates update"
+        );
+        setIsCoordinatesModalOpen(false);
+      }
+    } catch (err: any) {
+      throw new Error(
+        err.message || "Failed to submit sites for coordinates update"
+      );
+    } finally {
+      setModalLoading(false);
+    }
+  };
+
+  const handleUpdateContactInfo = async (data: any) => {
+    setModalLoading(true);
+    try {
+      // Prepare the data for the API call
+      const updateData = {
+        website_url: data.website_url?.trim() || undefined,
+        phone: data.phone?.trim() || undefined,
+        email: data.email?.trim() || undefined,
+        primary_contact_info: {
+          name: data.primary_contact_name?.trim() || undefined,
+          role: data.primary_contact_role?.trim() || undefined,
+          email: data.primary_contact_email?.trim() || undefined,
+          phone: data.primary_contact_phone?.trim() || undefined,
+        },
+      };
+
+      // Remove undefined values to avoid sending empty fields
+      Object.keys(updateData).forEach((key) => {
+        if (updateData[key as keyof typeof updateData] === undefined) {
+          delete updateData[key as keyof typeof updateData];
+        }
+      });
+
+      if (updateData.primary_contact_info) {
+        Object.keys(updateData.primary_contact_info).forEach((key) => {
+          if (
+            updateData.primary_contact_info![
+              key as keyof typeof updateData.primary_contact_info
+            ] === undefined
+          ) {
+            delete updateData.primary_contact_info![
+              key as keyof typeof updateData.primary_contact_info
+            ];
+          }
+        });
+      }
+
+      const response = await UpdateSiteContact(
+        Number(siteDetails.site_id),
+        updateData
+      );
+
+      if (response?.status === "success") {
+        showSuccessToast(
+          response?.message || "Contact information updated successfully!"
+        );
+        setSiteDetails({
+          ...siteDetails,
+          website_url: response?.data?.contact?.website_url,
+          phone: response?.data?.contact?.phone,
+          email: response?.data?.contact?.email,
+          primary_contact_info: response?.data?.contact?.primary_contact_info,
+          secondary_contact_info:
+            response?.data?.contact?.secondary_contact_info,
+        });
+        setIsContactModalOpen(false);
+      }
     } catch (error: any) {
-      showErrorToast(error?.message || "Failed to update coordinates");
+      throw new Error(
+        error?.message ||
+          "Failed to update contact information. Please try again."
+      );
     } finally {
       setModalLoading(false);
     }
@@ -380,7 +482,7 @@ export default function SiteDetailPage() {
 
       // Example API call structure:
       // const response = await addTrialToSite({
-      //   siteId: siteId,
+      //   profileId: profileId,
       //   trialId: trial.nct_id,
       //   // other necessary data
       // });
@@ -399,6 +501,16 @@ export default function SiteDetailPage() {
     { title: siteDetails?.locations?.[0]?.name || siteDetails?.profile_id },
   ];
 
+  const tableButtons = [
+    {
+      icon: <PlusOutlined />,
+      onClick: () => {},
+      ariaLabel: "add-trial",
+      title: "Add Trial",
+      variant: "primary" as const,
+    },
+  ];
+
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
       <MainCard
@@ -408,18 +520,16 @@ export default function SiteDetailPage() {
         <Breadcrumbs links={breadcrumbLinks} />
 
         {siteDetails && (
-          <div className="mb-6 p-4 bg-gray-50 rounded-lg border">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+          <div className="mb-4">
+            <h2 className="text-lg font-semibold text-gray-800 mb-2">
               Site Information
             </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="flex flex-col">
               {/* Site Name */}
-              <div className="flex flex-col">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Name
-                  </label>
+              <div className="flex flex-row gap-2">
+                <div className="flex items-center">
+                  <label className="block text-sm text-gray-900">Name:</label>
                 </div>
                 <div className="flex items-center">
                   <p className="text-sm text-gray-900 font-medium">
@@ -436,10 +546,10 @@ export default function SiteDetailPage() {
               </div>
 
               {/* Site Location */}
-              <div className="flex flex-col">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Location
+              <div className="flex flex-row gap-2">
+                <div className="flex items-center">
+                  <label className="block text-sm text-gray-900">
+                    Location:
                   </label>
                 </div>
                 <div className="flex items-center">
@@ -465,10 +575,10 @@ export default function SiteDetailPage() {
               </div>
 
               {/* Site Coordinates */}
-              <div className="flex flex-col">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Coordinates
+              <div className="flex flex-row gap-2">
+                <div className="flex items-center">
+                  <label className="block text-sm text-gray-900">
+                    Coordinates:
                   </label>
                 </div>
                 <div className="flex items-center">
@@ -491,8 +601,123 @@ export default function SiteDetailPage() {
           </div>
         )}
 
-        <div
-          className="w-[500px] my-4 relative mx-auto flex justify-center z-[9999]" // Added z-[9999] class
+        {siteDetails && (
+          <div className="mb-4">
+            <div className="flex items-center mb-2">
+              <h2 className="text-lg font-semibold text-gray-800">
+                Contact Information
+              </h2>
+              <button
+                onClick={() => setIsContactModalOpen(true)}
+                className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                title="Edit contact information"
+              >
+                <EditOutlined style={{ fontSize: "16px" }} />
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-2 mb-4">
+              <div className="flex flex-row gap-2">
+                <div className="flex items-center">
+                  <label className="block text-sm text-gray-900">
+                    Website:
+                  </label>
+                </div>
+                <div className="flex items-center">
+                  <p className="text-sm text-gray-900 font-medium">
+                    {siteDetails?.website_url || "N/A"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-row gap-2">
+                <div className="flex items-center">
+                  <label className="block text-sm text-gray-900">Phone:</label>
+                </div>
+                <div className="flex items-center">
+                  <p className="text-sm text-gray-900 font-medium">
+                    {siteDetails?.phone || "N/A"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-row gap-2">
+                <div className="flex items-center">
+                  <label className="block text-sm text-gray-900">Email:</label>
+                </div>
+                <div className="flex items-center">
+                  <p className="text-sm text-gray-900 font-medium">
+                    {siteDetails?.email || "N/A"}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <h2 className="text-sm font-semibold text-gray-800 mb-2">
+              Primary Contact
+            </h2>
+
+            <div className="flex flex-col gap-2">
+              {/* Name and Role on one line */}
+              <div className="flex flex-row gap-8">
+                <div className="flex flex-row gap-2">
+                  <div className="flex items-center">
+                    <label className="block text-sm text-gray-900">Name:</label>
+                  </div>
+                  <div className="flex items-center">
+                    <p className="text-sm text-gray-900 font-medium">
+                      {siteDetails?.primary_contact_info?.name || "N/A"}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-row gap-2">
+                  <div className="flex items-center">
+                    <label className="block text-sm text-gray-900">Role:</label>
+                  </div>
+                  <div className="flex items-center">
+                    <p className="text-sm text-gray-900 font-medium">
+                      {siteDetails?.primary_contact_info?.role || "N/A"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Email and Phone on one line */}
+              <div className="flex flex-row gap-8">
+                <div className="flex flex-row gap-2">
+                  <div className="flex items-center">
+                    <label className="block text-sm text-gray-900">
+                      Email:
+                    </label>
+                  </div>
+                  <div className="flex items-center">
+                    <p className="text-sm text-gray-900 font-medium">
+                      {siteDetails?.primary_contact_info?.email || "N/A"}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-row gap-2">
+                  <div className="flex items-center">
+                    <label className="block text-sm text-gray-900">
+                      Phone:
+                    </label>
+                  </div>
+                  <div className="flex items-center">
+                    <p className="text-sm text-gray-900 font-medium">
+                      {siteDetails?.primary_contact_info?.phone || "N/A"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <h2 className="text-lg font-semibold text-gray-800 mb-4">
+          Trial Information
+        </h2>
+        {/* <div
+          className="w-[500px] my-4 relative mx-auto flex justify-center z-[50]"
           style={{
             overflow: "visible",
           }}
@@ -514,7 +739,8 @@ export default function SiteDetailPage() {
               zIndex: 10,
             }}
           />
-        </div>
+          <Button title="Add Title" variant="primary" onClick={() => {}} />
+        </div> */}
 
         <Table
           id={"manage-sites-clinical-trials-table"}
@@ -525,6 +751,7 @@ export default function SiteDetailPage() {
           onSearch={setSearch}
           pagination={pagination}
           filters={filters}
+          buttons={tableButtons}
           onFilterChange={handleFilterChange}
           onApplyFilters={handleApplyFilters}
           onResetFilters={handleResetFilters}
@@ -552,7 +779,10 @@ export default function SiteDetailPage() {
           state: siteDetails?.locations?.[0]?.state || "",
           zip: siteDetails?.locations?.[0]?.zip || "",
           country: siteDetails?.locations?.[0]?.country || "",
+          latitude: siteDetails?.locations?.[0]?.latitude || 0,
+          longitude: siteDetails?.locations?.[0]?.longitude || 0,
         }}
+        siteName={siteDetails?.locations?.[0]?.name || ""}
         loading={modalLoading}
       />
 
@@ -563,6 +793,19 @@ export default function SiteDetailPage() {
         currentLatitude={siteDetails?.locations?.[0]?.latitude || 0}
         currentLongitude={siteDetails?.locations?.[0]?.longitude || 0}
         siteName={siteDetails?.locations?.[0]?.name || ""}
+        loading={modalLoading}
+      />
+
+      <ContactInformationModal
+        isOpen={isContactModalOpen}
+        onClose={() => setIsContactModalOpen(false)}
+        onConfirm={handleUpdateContactInfo}
+        currentData={{
+          website_url: siteDetails?.website_url,
+          phone: siteDetails?.phone,
+          email: siteDetails?.email,
+          primary_contact_info: siteDetails?.primary_contact_info,
+        }}
         loading={modalLoading}
       />
     </div>

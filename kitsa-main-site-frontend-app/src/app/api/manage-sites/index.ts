@@ -18,6 +18,16 @@ const FilterManagedSiteSchema = Yup.object().shape({
   zip_code: Yup.string().optional(),
 });
 
+const UpdateSiteContactSchema = Yup.object().shape({
+  website_url: Yup.string()
+    .max(512, "Website URL must not exceed 512 characters")
+    .optional(),
+  phone: Yup.string().max(50, "Phone must not exceed 50 characters").optional(),
+  email: Yup.string().email("Must be a valid email").optional(),
+  primary_contact_info: Yup.object().optional(),
+  secondary_contact_info: Yup.object().optional(),
+});
+
 export const FilterManagedSites = async (data: ManageSiteFilter = {}) => {
   try {
     console.log(data);
@@ -55,6 +65,34 @@ export const FilterManagedSites = async (data: ManageSiteFilter = {}) => {
     } else {
       throw new Error(
         "An unexpected error occurred while fetching saved sites"
+      );
+    }
+  }
+};
+
+export const UpdateSiteContact = async (siteId: number, data: any) => {
+  try {
+    await UpdateSiteContactSchema.validate(data);
+    const response = await apiClient.put(
+      `/manage-sites/contact/${siteId}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to update site contact information"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating site contact information"
       );
     }
   }
