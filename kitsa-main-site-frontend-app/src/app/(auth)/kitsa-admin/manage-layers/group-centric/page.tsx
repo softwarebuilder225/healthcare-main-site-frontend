@@ -153,7 +153,11 @@ export default function LayerGroupCentricManagementPage() {
     };
   }, []);
 
-  const fetchGroupCentricData = useCallback(async (isReset: boolean) => {
+  const fetchGroupCentricData = useCallback(async (isReset: boolean, filtersToUse?: FilterField[]) => {
+    // Use passed filters or current state filters
+    const currentFilters = filtersToUse || filters;
+    console.log('******************* fetchGroupCentricData filters', currentFilters)
+
     try {
       const payload = isReset
         ? {
@@ -162,13 +166,13 @@ export default function LayerGroupCentricManagementPage() {
         }
         : {
           org_id_list:
-            filters.filter((f) => f.key === "org_ids").length > 0 &&
-              Array.isArray(filters.filter((f) => f.key === "org_ids").map((f) => f.value)[0]) &&
-              filters.filter((f) => f.key === "org_ids").map((f) => f.value)[0].length > 0
-              ? filters.filter((f) => f.key === "org_ids").map((f) => f.value)[0].map((org: any) => org.value)
+            currentFilters.filter((f) => f.key === "org_ids").length > 0 &&
+              Array.isArray(currentFilters.filter((f) => f.key === "org_ids").map((f) => f.value)[0]) &&
+              currentFilters.filter((f) => f.key === "org_ids").map((f) => f.value)[0].length > 0
+              ? currentFilters.filter((f) => f.key === "org_ids").map((f) => f.value)[0].map((org: any) => org.value)
               : undefined,
           group_id:
-            filters
+            currentFilters
               .filter((f) => f.key === "group_id")
               .map((f) => f.value)[0] || undefined,
         };
@@ -269,6 +273,7 @@ export default function LayerGroupCentricManagementPage() {
   }, [pagination.page, pagination.pageSize, fetchGroupCentricData]);
 
   const handleFilterChange = (newFilters: FilterField[]) => {
+    console.log('******************* newFilters', newFilters)
     setFilters(newFilters);
     if (typeof window !== "undefined") {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
@@ -281,7 +286,8 @@ export default function LayerGroupCentricManagementPage() {
     isLoadingRef.current = true;
     setLoading(true);
     try {
-      await fetchGroupCentricData(false);
+      // Pass the current filters state to ensure we use the latest values
+      await fetchGroupCentricData(false, filters);
     } catch (error) {
       console.log("Error applying filters:", error);
     } finally {
@@ -293,13 +299,13 @@ export default function LayerGroupCentricManagementPage() {
   const handleResetFilters = async () => {
     if (isLoadingRef.current) return; // Prevent duplicate calls
 
-    setFilters(
-      defaultFilters.map((f) => ({
-        ...f,
-        options:
-          f.key === "org_ids" ? convertOrgFilterOptions(allOrgs, "id") : f.options,
-      }))
-    );
+    const resetFilters = defaultFilters.map((f) => ({
+      ...f,
+      options:
+        f.key === "org_ids" ? convertOrgFilterOptions(allOrgs, "id") : f.options,
+    }));
+
+    setFilters(resetFilters);
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
@@ -307,7 +313,7 @@ export default function LayerGroupCentricManagementPage() {
     isLoadingRef.current = true;
     setLoading(true);
     try {
-      await fetchGroupCentricData(true);
+      await fetchGroupCentricData(true, resetFilters);
     } catch (error) {
       console.log("Error resetting filters:", error);
     } finally {
