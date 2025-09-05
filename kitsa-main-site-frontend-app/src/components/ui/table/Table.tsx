@@ -143,7 +143,7 @@ export function LeftDrawer({
                     value={filter.value || ""}
                     onChange={(e) => {
                       const newFilters = [...filters];
-                      newFilters[idx].value = e.target.value.trim();
+                      newFilters[idx].value = e.target.value;
                       onChange(newFilters);
                     }}
                     onKeyDown={(e) => {
