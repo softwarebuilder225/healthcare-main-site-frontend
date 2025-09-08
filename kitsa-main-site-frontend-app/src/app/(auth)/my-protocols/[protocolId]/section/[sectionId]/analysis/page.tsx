@@ -166,7 +166,6 @@ export default function ProtocolFeasibilityAnalysisPage({
       setSending(false);
     },
     onExpiredToken: () => {
-      showErrorToast("Your token has been expired. Login again...");
       logout();
     },
     onProcessingStart: () => {
