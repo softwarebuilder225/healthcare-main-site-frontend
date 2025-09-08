@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect, useCallback } from "react";
+import { useAuth } from "@/components/contexts/AuthContext";
 
 export type WebSocketMessage = {
   type: string;
@@ -15,6 +16,7 @@ export type WebSocketOptions = {
 
   // Reconnection options
   shouldReconnect?: boolean;
+  authRequired?: boolean;
   reconnectInterval?: number;
   maxReconnectAttempts?: number;
   reconnectDecay?: number;
@@ -70,6 +72,8 @@ export function useWebSocket(options: WebSocketOptions): UseWebSocketReturn {
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isManuallyClosedRef = useRef(false);
   const initialConnectionRef = useRef(true);
+
+  const { isAuthenticated } = useAuth();
 
   const log = (message: string, ...args: any[]) => {
     if (opts.debug) {
@@ -295,6 +299,11 @@ export function useWebSocket(options: WebSocketOptions): UseWebSocketReturn {
     log("Effect running - enabled:", opts.enabled, "url:", opts.url);
 
     if (opts.enabled) {
+      if (opts.authRequired && !isAuthenticated) {
+        log("Requires to auth. Skipping");
+        return;
+      }
+
       isManuallyClosedRef.current = false;
       connectInternal();
     } else {
@@ -311,7 +320,7 @@ export function useWebSocket(options: WebSocketOptions): UseWebSocketReturn {
       }
       setState("closed");
     };
-  }, [opts.enabled, opts.url]); // Only re-run when these change
+  }, [opts.enabled, opts.url, opts.authRequired, isAuthenticated]); // Only re-run when these change
 
   return {
     socket: socketRef.current,
