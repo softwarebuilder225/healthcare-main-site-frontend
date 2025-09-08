@@ -26,6 +26,7 @@ export async function GET(request: NextRequest) {
     // Create headers for the backend request
     const headers = new Headers({
       Accept: "*/*",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // Forward the authorization header if present
@@ -101,6 +102,7 @@ export async function POST(request: NextRequest) {
     const headers = new Headers({
       Accept: "*/*",
       "Content-Type": "application/json",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // Forward the authorization header if present
@@ -177,6 +179,7 @@ export async function PUT(request: NextRequest) {
     const headers = new Headers({
       Accept: "*/*",
       "Content-Type": "application/json",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // Forward the authorization header if present
@@ -249,6 +252,7 @@ export async function DELETE(request: NextRequest) {
     // Create headers for the backend request
     const headers = new Headers({
       Accept: "*/*",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // Forward the authorization header if present

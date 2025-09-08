@@ -4,6 +4,8 @@ import { CloseOutlined, PlusOutlined, RobotOutlined } from "@ant-design/icons";
 import { ConversationHistoryItem } from "@/types/protocol-agent";
 import Button from "../../Button";
 
+type LayoutMode = "both" | "chatOnly" | "approvalOnly";
+
 interface ConversationSidebarProps {
   mobileMenuOpen: boolean;
   setMobileMenuOpen: (value: boolean) => void;
@@ -13,6 +15,8 @@ interface ConversationSidebarProps {
   conversations: ConversationHistoryItem[];
   onSelectConversation: (item: ConversationHistoryItem) => void | Promise<void>;
   currentConversationId?: number;
+  showApprovalContent: () => void;
+  layoutMode: LayoutMode;
 }
 
 export default function ConversationSidebar({
@@ -24,6 +28,8 @@ export default function ConversationSidebar({
   conversations,
   onSelectConversation,
   currentConversationId,
+  showApprovalContent,
+  layoutMode,
 }: ConversationSidebarProps) {
   const [currentConversationTitle, setCurrentConversationTitle] =
     useState("AI Assistant");
@@ -70,7 +76,7 @@ export default function ConversationSidebar({
         {/* Sidebar Header */}
         <div
           className={`flex items-center justify-between px-4 border-b border-gray-200 flex-shrink-0 ${
-            leftSidebarCollapsed ? "py-4" : "py-3"
+            leftSidebarCollapsed ? "py-4" : "py-3 pt-[13px]"
           }`}
         >
           <div className="flex items-center gap-3">
@@ -115,7 +121,7 @@ export default function ConversationSidebar({
               <button
                 onClick={() => setLeftSidebarCollapsed(true)}
                 className="hidden lg:flex p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-200"
-                title={"Collapse sidebar"}
+                title={"Hide conversations"}
               >
                 <svg
                   width="16"
@@ -144,7 +150,7 @@ export default function ConversationSidebar({
             {setShowStartModal && (
               <button
                 onClick={() => setShowStartModal(true)}
-                className="p-2 rounded-lg transition-colors duration-200 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+                className="p-2 rounded-full transition-colors duration-200 text-gray-500 hover:text-blue-700 hover:bg-blue-100"
                 title="New Chat"
               >
                 <PlusOutlined className="text-sm" />

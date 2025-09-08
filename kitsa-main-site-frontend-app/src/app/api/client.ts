@@ -23,15 +23,12 @@ const apiClient = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
+  withCredentials: true,
 });
 
 apiClient.interceptors.request.use(
   async (config) => {
     try {
-      const token = localStorage.getItem("auth-token");
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
       return config;
     } catch (error) {
       return Promise.reject(error);
@@ -67,15 +64,12 @@ const apbApiClient = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
+  withCredentials: true,
 });
 
 apbApiClient.interceptors.request.use(
   async (config) => {
     try {
-      const token = localStorage.getItem("auth-token");
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
       return config;
     } catch (error) {
       return Promise.reject(error);
@@ -111,15 +105,12 @@ const portalClient = axios.create({
   headers: {
     "Content-Type": "application/json",
   },
+  withCredentials: true,
 });
 
 portalClient.interceptors.request.use(
   async (config) => {
     try {
-      const token = localStorage.getItem("auth-token");
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
       return config;
     } catch (error) {
       return Promise.reject(error);
