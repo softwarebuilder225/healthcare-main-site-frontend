@@ -26,8 +26,7 @@ export const login = async (data: LoginData): Promise<LoginResponse> => {
       return {
         success: true,
         message: "User logged in successfully",
-        user: response.data.data, // Based on your original code structure
-        token: response.data.token, // If backend returns a token
+        token: response.data.access_token,
         ...response.data,
       };
     } else {
@@ -35,9 +34,57 @@ export const login = async (data: LoginData): Promise<LoginResponse> => {
     }
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(error.response?.data?.details.detail || "Invalid Username or Password");
+      throw new Error(
+        error.response?.data?.details.detail || "Invalid Username or Password"
+      );
     } else {
-      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred during login");
+      throw new Error(
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred during login"
+      );
     }
+  }
+};
+
+export const authMe = async (): Promise<any> => {
+  try {
+    const response = await apiClient.get("/auth/me");
+
+    if (response.status === 200) {
+      const data = await response.data;
+      if (data?.status === "success" && data.data) {
+        const userData = {
+          id: data.data.id?.toString() || "",
+          name: data.data.name || "",
+          email: data.data.email || "",
+          role: data.data.role || "user",
+          image: data.data.image || null,
+          is_email_verified: data.data.is_email_verified,
+        };
+
+        return userData;
+      }
+    }
+
+    return null;
+  } catch (error) {
+    console.error("Auth check failed:", error);
+    return null;
+  }
+};
+
+export const logout = async (): Promise<boolean> => {
+  try {
+    const response = await apiClient.post("/auth/logout", {});
+
+    if (response.status === 200) {
+      return true;
+    }
+
+    return false;
+  } catch (error) {
+    console.error("Auth check failed:", error);
+    return false;
   }
 };

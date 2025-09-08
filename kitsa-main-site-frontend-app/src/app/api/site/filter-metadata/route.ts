@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 // Force this route to be dynamic
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
@@ -60,6 +60,7 @@ export async function GET(request: Request) {
     // Create headers for the backend request
     const headers = new Headers({
       Accept: "*/*",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // First try to get auth from the query parameter
