@@ -13,6 +13,11 @@ interface CreatableAutocompleteProps {
   value?: any;
   onChange?: (value: any) => void;
   placeholder?: string;
+  onKeyDown?: (e: React.KeyboardEvent) => void;
+  onInputChange?: (inputValue: string) => void;
+  inputValue?: string;
+  isClearable?: boolean;
+  isSearchable?: boolean;
   // Any other react-select props can be added as needed
 }
 
@@ -109,7 +114,7 @@ const baseStyles = {
   placeholder: (provided: any) => ({
     ...provided,
     color: "#A0A0A0",
-    fontSize: "0.95em",
+    fontSize: "14px",
   }),
 };
 
@@ -126,6 +131,11 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
       value,
       onChange,
       placeholder,
+      onKeyDown,
+      onInputChange,
+      inputValue,
+      isClearable = true,
+      isSearchable = true,
       ...otherProps
     },
     ref
@@ -147,6 +157,11 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
           value={value}
           onChange={onChange}
           placeholder={placeholder}
+          onKeyDown={onKeyDown}
+          onInputChange={onInputChange}
+          inputValue={inputValue}
+          isClearable={isClearable}
+          isSearchable={isSearchable}
           {...otherProps}
         />
         {helperText && (

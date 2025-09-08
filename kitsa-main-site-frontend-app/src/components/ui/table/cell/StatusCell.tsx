@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { CaretDownOutlined } from "@ant-design/icons";
+import { twMerge } from "tailwind-merge";
 
 import Chip from "@/components/ui/Chip";
 import Spin from "@/components/ui/Spin";
@@ -15,6 +16,8 @@ interface EditableStatusCellProps {
   api: (payload: any) => Promise<any>;
   buildPayload: (row: any, status: string) => any;
   availableStatus: StatusOption[];
+  className?: string;
+  onSave?: (status: string) => void;
 }
 
 interface ReadOnlyStatusCellProps {
@@ -24,6 +27,8 @@ interface ReadOnlyStatusCellProps {
   api?: (payload: any) => Promise<any>;
   buildPayload?: (row: any, status: string) => any;
   availableStatus: StatusOption[];
+  className?: string;
+  onSave?: (status: string) => void;
 }
 
 type StatusCellProps = EditableStatusCellProps | ReadOnlyStatusCellProps;
@@ -35,6 +40,8 @@ const StatusCell: React.FC<StatusCellProps> = ({
   availableStatus,
   readonly = false,
   valueKey = "status",
+  className,
+  onSave,
 }) => {
   const initialStatus = row[valueKey] || "";
   const [status, setStatus] = useState(initialStatus);
@@ -80,6 +87,7 @@ const StatusCell: React.FC<StatusCellProps> = ({
       setStatus(newValue);
       showSuccessToast("Successfully updated");
       setOpen(false);
+      onSave && onSave(newValue);
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to update");
     } finally {
@@ -99,7 +107,7 @@ const StatusCell: React.FC<StatusCellProps> = ({
 
   return (
     <div
-      className="min-w-[180px] relative"
+      className={twMerge("min-w-[180px] relative", className)}
       ref={dropdownRef}
       onClick={(e) => e.stopPropagation()}
     >

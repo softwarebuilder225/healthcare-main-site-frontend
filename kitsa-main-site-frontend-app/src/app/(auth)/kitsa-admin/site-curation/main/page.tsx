@@ -1,5 +1,9 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import countryList from "react-select-country-list";
+import { formatDate } from "date-fns";
 
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
@@ -7,7 +11,6 @@ import StatusCell from "@/components/ui/table/cell/StatusCell";
 import { showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
-import ChipItems from "@/components/ui/ChipItems";
 import Chip from "@/components/ui/Chip";
 import OrgMultiSelect from "@/components/ui/OrgMultiSelect";
 
@@ -16,6 +19,7 @@ import { RenameSiteModal } from "./RenameSiteModal";
 import { UpdateCoordsModal } from "./UpdateCoordsModal";
 import { UpdateLocationModal } from "./UpdateLocationModal";
 import { MergeSitesModal } from "./MergeSitesModal";
+import { AddSitesToOrgModal } from "./AddSitesToOrgModal";
 
 import {
   siteCurationDashboard,
@@ -27,26 +31,28 @@ import {
   updateSiteBadges,
   updateOrgSiteAssociation,
   updateSiteTagsNotes,
+  bulkAddOrgToSites,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 
 import { OrganizationInfo } from "@/types/org";
+import { convertOrgFilterOptions, convertSingleOptions } from "@/utils";
 
 const actionTypes = [
   {
-    label: "CREATED",
+    label: "Created",
     value: "CREATED",
   },
   {
-    label: "DELETED",
+    label: "Deleted",
     value: "DELETED",
   },
   {
-    label: "MERGED",
+    label: "Merged",
     value: "MERGED",
   },
   {
-    label: "UPDATED",
+    label: "Updated",
     value: "UPDATED",
   },
 ];
@@ -66,10 +72,12 @@ const ExpandedRow = ({
   row,
   allOrgs,
   onUpdateOrgSiteAssociation,
+  handleAfterUpdateStatus,
 }: {
   row: any;
   allOrgs: OrganizationInfo[];
   onUpdateOrgSiteAssociation: (siteId: number, orgs: any[]) => void;
+  handleAfterUpdateStatus: (updatedStatus: string, siteId: number) => void;
 }) => {
   const updatedRow = {
     ...row,
@@ -79,14 +87,16 @@ const ExpandedRow = ({
   return (
     <div className="flex flex-row px-16 py-5 justify-between">
       <div className="flex flex-row gap-4 w-full">
-        {updatedRow?.latitude && updatedRow?.longitude && (
-          <div className="flex flex-col gap-2 w-1/4">
-            <h3 className="text-body-sm font-semibold text-[#262626]">
-              Coordinates
-            </h3>
-            Latitude: {updatedRow?.latitude}, Longitude: {updatedRow?.longitude}
-          </div>
-        )}
+        <div className="flex flex-col gap-2 w-1/4">
+          <h3 className="text-body-sm font-semibold text-[#262626]">Site ID</h3>
+          {updatedRow.site_id}
+        </div>
+        <div className="flex flex-col gap-2 w-1/4">
+          <h3 className="text-body-sm font-semibold text-[#262626]">
+            Profile ID
+          </h3>
+          {updatedRow.profile_id}
+        </div>
         <div className="flex flex-col gap-2 w-1/4">
           <h3 className="text-body-sm font-semibold text-[#262626]">
             Organization Association
@@ -134,19 +144,9 @@ const ExpandedRow = ({
                 },
               ]}
               valueKey="is_ehr_connected"
-            />
-          </div>
-        </div>
-        <div className="flex flex-col gap-2 w-1/4">
-          <h3 className="text-body-sm font-semibold text-[#262626]">
-            Action Type
-          </h3>
-          <div>
-            <StatusCell
-              row={row}
-              readonly
-              availableStatus={actionTypes}
-              valueKey="action_type"
+              onSave={(updatedStatus: string) => {
+                handleAfterUpdateStatus(updatedStatus, updatedRow.site_id);
+              }}
             />
           </div>
         </div>
@@ -156,7 +156,11 @@ const ExpandedRow = ({
 };
 
 export default function SiteCurationMainPage() {
+  const router = useRouter();
+
   const FILTERS_STORAGE_KEY = "site-curation-main-table-filters";
+
+  const countryOptions = useMemo(() => countryList().getData(), []);
 
   const activeOrganization = localStorage.getItem("active-org")
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
@@ -164,11 +168,79 @@ export default function SiteCurationMainPage() {
 
   const defaultFilters: FilterField[] = [
     {
+      key: "site_name",
+      label: "Site Name",
+      chipLabel: "Site Name",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "profile_id",
+      label: "Profile ID",
+      chipLabel: "Profile ID",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "conditions",
+      label: "Conditions",
+      chipLabel: "Conditions",
+      type: "creatableautocomplete" as const,
+      value: [],
+      options: [],
+    },
+    {
+      key: "org_id",
+      label: "Organization",
+      chipLabel: "Organization",
+      type: "select" as const,
+      value: "",
+      options: [],
+    },
+    {
+      key: "state",
+      label: "State",
+      chipLabel: "State",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "city",
+      label: "City",
+      chipLabel: "City",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "zip",
+      label: "Zip",
+      chipLabel: "Zip",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "country",
+      label: "Country",
+      chipLabel: "Country",
+      type: "select" as const,
+      value: "",
+      options: convertSingleOptions(countryOptions.map((o) => o.label) || []),
+    },
+    {
       key: "action_type",
       label: "Action Type",
       chipLabel: "Action Type",
-      type: "select" as const,
-      value: "",
+      type: "autocomplete" as const,
+      value: [
+        {
+          label: "Created",
+          value: "CREATED",
+        },
+        {
+          label: "Updated",
+          value: "UPDATED",
+        },
+      ],
       options: [
         {
           label: "Created",
@@ -189,25 +261,85 @@ export default function SiteCurationMainPage() {
       ],
     },
     {
-      key: "site_name",
-      label: "Site Name",
-      chipLabel: "Site Name",
+      key: "tags",
+      label: "Tags",
+      chipLabel: "Tags",
+      type: "autocomplete" as const,
+      value: [],
+      options: [],
+    },
+    {
+      key: "notes",
+      label: "Search Notes",
+      chipLabel: "Search Notes",
       type: "text" as const,
       value: "",
     },
     {
-      key: "profile_id",
-      label: "Profile ID",
-      chipLabel: "Profile ID",
+      key: "site_id",
+      label: "Site ID",
+      chipLabel: "Site ID",
       type: "text" as const,
       value: "",
     },
     {
-      key: "search",
-      label: "Search",
-      chipLabel: "Search",
+      key: "kitsa_id",
+      label: "Kitsa ID",
+      chipLabel: "Kitsa ID",
       type: "text" as const,
       value: "",
+    },
+
+    {
+      key: "is_verified",
+      label: "Verified",
+      chipLabel: "Verified",
+      type: "select" as const,
+      value: "",
+      options: [
+        {
+          label: "Yes",
+          value: "true",
+        },
+        {
+          label: "No",
+          value: "false",
+        },
+      ],
+    },
+    {
+      key: "is_ehr_connected",
+      label: "EHR Connected",
+      chipLabel: "EHR Connected",
+      type: "select" as const,
+      value: "",
+      options: [
+        {
+          label: "Yes",
+          value: "true",
+        },
+        {
+          label: "No",
+          value: "false",
+        },
+      ],
+    },
+    {
+      key: "is_parent",
+      label: "Parent",
+      chipLabel: "Parent",
+      type: "select" as const,
+      value: "",
+      options: [
+        {
+          label: "Yes",
+          value: "true",
+        },
+        {
+          label: "No",
+          value: "false",
+        },
+      ],
     },
   ];
 
@@ -226,24 +358,68 @@ export default function SiteCurationMainPage() {
   const [data, setData] = useState<any[]>([]);
   const [filteredData, setFilteredData] = useState<any[]>([]);
   const [allOrgs, setAllOrgs] = useState<any[]>([]);
+  const [availableTags, setAvailableTags] = useState<string[]>([]);
 
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
 
+  const handleAfterSaveTag = (updatedTags: string[], siteId: number) => {
+    setData((prevData) =>
+      prevData.map((site) =>
+        site.site_id === siteId ? { ...site, tags: updatedTags } : site
+      )
+    );
+  };
+
+  const handleAfterUpdateStatus = (updatedStatus: string, siteId: number) => {
+    console.log("updatedStatus.....", updatedStatus);
+    console.log("siteId....", siteId);
+    setData((prevData) =>
+      prevData.map((site) =>
+        site.site_id === siteId
+          ? {
+              ...site,
+              is_ehr_connected: updatedStatus === "yes" ? true : false,
+            }
+          : site
+      )
+    );
+  };
+
   const columns = [
     {
-      label: "Site ID",
-      accessor: "site_id",
+      label: "Last Updated",
+      accessor: "updated_at",
       sortable: true,
+      renderCell: (row: any) => (
+        <span>{formatDate(row?.updated_at, "dd MMM yyyy hh:mm a")}</span>
+      ),
+      width: "180px",
     },
     {
       label: "Kitsa ID",
       accessor: "kitsa_id",
+      renderCell: (row: any) => (
+        <Link
+          href={`/s/${row?.profile_id}`}
+          className="text-[#1677FF] hover:underline cursor-pointer"
+          target="_blank"
+        >
+          {row?.kitsa_id}
+        </Link>
+      ),
       sortable: true,
+      width: "130px",
     },
     {
-      label: "Profile ID",
-      accessor: "profile_id",
+      label: "Action Type",
+      accessor: "action_type",
+      renderCell: (row: any) => (
+        <Chip label={row?.action_type} status={row?.action_type} />
+      ),
       sortable: true,
+      sortValue: (row: any) => {
+        return row.action_type;
+      },
     },
     {
       label: "Site Name",
@@ -261,6 +437,7 @@ export default function SiteCurationMainPage() {
           {row?.country || ""}
         </>
       ),
+      width: "350px",
     },
     {
       label: "Verified Status",
@@ -280,10 +457,14 @@ export default function SiteCurationMainPage() {
             })}
             availableStatus={verifiedStatus}
             valueKey="is_verified"
+            className="min-w-[50px] w-[120px]"
           />
         );
       },
-      sortable: true,
+      // sortable: true,
+      // sortValue: (row: any) => {
+      //   return row.is_verified;
+      // },
     },
     {
       label: "Parent",
@@ -308,11 +489,12 @@ export default function SiteCurationMainPage() {
             tags: tags,
           })}
           tagOptions={[]}
-          onSave={onEdit}
+          onSave={(updatedTags: string[]) => {
+            handleAfterSaveTag(updatedTags, row.site_id);
+          }}
           value={row.tags}
         />
       ),
-      width: "250px",
     },
     {
       label: "Notes",
@@ -329,6 +511,7 @@ export default function SiteCurationMainPage() {
           })}
         />
       ),
+      sortable: true,
       width: "250px",
     },
   ];
@@ -391,12 +574,24 @@ export default function SiteCurationMainPage() {
   } | null>(null);
   const [mergeSitesLoading, setMergeSitesLoading] = useState(false);
 
+  // Modal state for add sites to org
+  const [isAddSitesToOrgModalOpen, setIsAddSitesToOrgModalOpen] =
+    useState(false);
+  const [sitesToAddToOrg, setSitesToAddToOrg] = useState<{
+    sites: any[];
+  } | null>(null);
+  const [addSitesToOrgLoading, setAddSitesToOrgLoading] = useState(false);
+
   // Initialize data
   useEffect(() => {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchSiteCurations(false), fetchOrgData()]);
+        await Promise.all([
+          fetchSiteCurations(false),
+          fetchOrgData(),
+          fetchFilterValues(),
+        ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -429,28 +624,104 @@ export default function SiteCurationMainPage() {
     try {
       const payload = isReset
         ? {
-            action_type: "",
-            search: "",
-            site_name: "",
-            profile_id: "",
+            action_type: ["CREATED", "UPDATED"],
+            tags: undefined,
+            conditions: undefined,
+            notes: undefined,
+            site_name: undefined,
+            state: undefined,
+            city: undefined,
+            zip: undefined,
+            country: undefined,
+            org_id: undefined,
+            site_id: undefined,
+            kitsa_id: undefined,
+            profile_id: undefined,
+            is_verified: undefined,
+            is_ehr_connected: undefined,
+            is_parent: undefined,
           }
         : {
-            action_type:
+            action_type: filters
+              .filter((f) => f.key === "action_type")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || ["CREATED", "UPDATED"],
+            tags:
               filters
-                .filter((f) => f.key === "action_type")
-                .map((f) => f.value)[0] || "",
-            search:
+                .filter((f) => f.key === "tags")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
+            conditions:
               filters
-                .filter((f) => f.key === "search")
-                .map((f) => f.value)[0] || "",
+                .filter((f) => f.key === "conditions")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
+            notes:
+              filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
+              undefined,
             site_name:
               filters
                 .filter((f) => f.key === "site_name")
-                .map((f) => f.value)[0] || "",
+                .map((f) => f.value)[0] || undefined,
+            state:
+              filters.filter((f) => f.key === "state").map((f) => f.value)[0] ||
+              undefined,
+            city:
+              filters.filter((f) => f.key === "city").map((f) => f.value)[0] ||
+              undefined,
+            zip:
+              filters.filter((f) => f.key === "zip").map((f) => f.value)[0] ||
+              undefined,
+            country:
+              filters
+                .filter((f) => f.key === "country")
+                .map((f) => f.value)[0] || undefined,
+            org_id:
+              filters
+                .filter((f) => f.key === "org_id")
+                .map((f) => f.value)[0] || undefined,
+            site_id:
+              filters
+                .filter((f) => f.key === "site_id")
+                .map((f) => f.value)[0] || undefined,
+            kitsa_id:
+              filters
+                .filter((f) => f.key === "kitsa_id")
+                .map((f) => f.value)[0] || undefined,
             profile_id:
               filters
                 .filter((f) => f.key === "profile_id")
-                .map((f) => f.value)[0] || "",
+                .map((f) => f.value)[0] || undefined,
+            is_verified: (() => {
+              const value = filters
+                .filter((f) => f.key === "is_verified")
+                .map((f) => f.value)[0];
+              return value === "true"
+                ? true
+                : value === "false"
+                ? false
+                : undefined;
+            })(),
+            is_ehr_connected: (() => {
+              const value = filters
+                .filter((f) => f.key === "is_ehr_connected")
+                .map((f) => f.value)[0];
+              return value === "true"
+                ? true
+                : value === "false"
+                ? false
+                : undefined;
+            })(),
+            is_parent: (() => {
+              const value = filters
+                .filter((f) => f.key === "is_parent")
+                .map((f) => f.value)[0];
+              return value === "true"
+                ? true
+                : value === "false"
+                ? false
+                : undefined;
+            })(),
           };
 
       const response = await siteCurationDashboard({
@@ -487,8 +758,48 @@ export default function SiteCurationMainPage() {
       // Set the organizations data from the correct response path
       const orgsData: OrganizationInfo[] = response?.organizations || [];
       setAllOrgs(orgsData);
+
+      setFilters((prev) =>
+        prev.map((f) => {
+          switch (f.key) {
+            case "org_id":
+              return {
+                ...f,
+                options: convertOrgFilterOptions(orgsData, "id"),
+              };
+            default:
+              return f;
+          }
+        })
+      );
     } catch (err: any) {
       console.log(err?.message || "Failed to fetch organizations.");
+    }
+  };
+
+  const fetchFilterValues = async () => {
+    try {
+      const responseData = await websiteGeneralFilterValues({
+        module: "site_curation_dashboard",
+      });
+
+      setAvailableTags(responseData?.tags);
+
+      setFilters((prev) =>
+        prev.map((f) => {
+          switch (f.key) {
+            case "tags":
+              return {
+                ...f,
+                options: convertSingleOptions(responseData?.tags || []),
+              };
+            default:
+              return f;
+          }
+        })
+      );
+    } catch (err: any) {
+      console.log(err?.message || "Failed to fetch filter values");
     }
   };
 
@@ -506,7 +817,19 @@ export default function SiteCurationMainPage() {
   };
 
   const handleResetFilters = async () => {
-    setFilters(defaultFilters);
+    setFilters(
+      defaultFilters.map((f) => ({
+        ...f,
+        options:
+          f.key === "org_id"
+            ? convertOrgFilterOptions(allOrgs, "id")
+            : f.key === "tags"
+            ? convertSingleOptions(availableTags || [])
+            : f.key === "country"
+            ? convertSingleOptions(countryOptions.map((o) => o.label) || [])
+            : f.options,
+      }))
+    );
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
@@ -516,21 +839,18 @@ export default function SiteCurationMainPage() {
   };
 
   const handleRemoveFilter = (key: string) => {
-    setFilters((prev) =>
-      prev.map((f) =>
-        f.key === key
-          ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
-                f.type === "select" ||
-                f.type === "autocomplete"
-                  ? []
-                  : "",
-            }
-          : f
-      )
+    const updatedFilters = filters.map((f) =>
+      f.key === key
+        ? {
+            ...f,
+            value: f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+          }
+        : f
     );
+    setFilters(updatedFilters);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(updatedFilters));
+    }
   };
 
   const handleRowSelectionChange = (
@@ -539,8 +859,21 @@ export default function SiteCurationMainPage() {
     const cleanedSelectedRows = Object.fromEntries(
       Object.entries(newSelectedRows).filter(([_, value]) => value === true)
     );
-    console.log("cleanedSelectedRows", cleanedSelectedRows);
     setSelectedRows(cleanedSelectedRows);
+  };
+
+  const handleEditSite = () => {
+    const selectedSiteIds = Object.keys(selectedRows).filter(
+      (key) => selectedRows[Number(key)]
+    );
+
+    if (selectedSiteIds.length === 0) return;
+
+    const selectedSites = selectedSiteIds.map(
+      (key) => filteredData[Number(key)]
+    );
+
+    window.open(`/manage-sites/${selectedSites[0].profile_id}`, "_blank");
   };
 
   const handleCloseDeleteSiteModal = () => {
@@ -759,6 +1092,8 @@ export default function SiteCurationMainPage() {
     state: string,
     zip: string,
     country: string,
+    latitude: number,
+    longitude: number,
     reason: string
   ) => {
     if (!siteToUpdateLocation) return;
@@ -775,6 +1110,9 @@ export default function SiteCurationMainPage() {
             state: state,
             zip: zip,
             country: country,
+            latitude: latitude,
+            longitude: longitude,
+            coordinate_source: "geocoded",
           },
         ],
         reason: reason,
@@ -862,6 +1200,59 @@ export default function SiteCurationMainPage() {
     }
   };
 
+  const handleCloseAddSitesToOrgModal = () => {
+    setIsAddSitesToOrgModalOpen(false);
+    setSitesToAddToOrg(null);
+  };
+
+  const handleAddSitesToOrg = () => {
+    const selectedSiteIds = Object.keys(selectedRows).filter(
+      (key) => selectedRows[Number(key)]
+    );
+
+    if (selectedSiteIds.length < 2) return;
+
+    // Get the actual site objects instead of just IDs
+    const selectedSites = selectedSiteIds.map(
+      (key) => filteredData[Number(key)]
+    );
+
+    setSitesToAddToOrg({
+      sites: selectedSites, // Pass the full site objects
+    });
+    setIsAddSitesToOrgModalOpen(true);
+  };
+
+  const handleConfirmAddSitesToOrg = async (
+    orgId: number,
+    siteIds: number[]
+  ) => {
+    if (!sitesToAddToOrg) return;
+
+    setAddSitesToOrgLoading(true);
+    try {
+      const response = await bulkAddOrgToSites({
+        site_ids: siteIds,
+        org_id: orgId,
+      });
+      if (response?.status === "success") {
+        showSuccessToast(
+          response?.message || "Successfully added sites to organization"
+        );
+        handleCloseAddSitesToOrgModal();
+        setSelectedRows({});
+
+        setLoading(true);
+        await fetchSiteCurations(false);
+        setLoading(false);
+      }
+    } catch (err: any) {
+      throw new Error(err.message || "Failed to add sites to organization");
+    } finally {
+      setAddSitesToOrgLoading(false);
+    }
+  };
+
   const onUpdateOrgSiteAssociation = (siteId: number, orgs: any[]) => {
     setData((prevData) =>
       prevData.map((site) =>
@@ -875,7 +1266,7 @@ export default function SiteCurationMainPage() {
       id: "edit-site",
       label: "Edit Site",
       buttonType: "primary" as const,
-      onClick: () => {},
+      onClick: handleEditSite,
       disabled: Object.keys(selectedRows).length !== 1,
     },
     {
@@ -913,6 +1304,13 @@ export default function SiteCurationMainPage() {
       onClick: handleMergeSites,
       disabled: Object.keys(selectedRows).length < 2,
     },
+    {
+      id: "add-sites-to-org",
+      label: "Add Sites to Organization",
+      buttonType: "primary" as const,
+      onClick: handleAddSitesToOrg,
+      disabled: Object.keys(selectedRows).length < 2,
+    },
   ];
 
   // Define the buttons for the table
@@ -946,6 +1344,7 @@ export default function SiteCurationMainPage() {
             row={row}
             allOrgs={allOrgs}
             onUpdateOrgSiteAssociation={onUpdateOrgSiteAssociation}
+            handleAfterUpdateStatus={handleAfterUpdateStatus}
           />
         )}
         selectableRows={true}
@@ -1005,6 +1404,15 @@ export default function SiteCurationMainPage() {
         onConfirm={handleConfirmMergeSites}
         sites={sitesToMerge?.sites || []} // Pass sites instead of siteIds
         loading={mergeSitesLoading}
+      />
+
+      <AddSitesToOrgModal
+        isOpen={isAddSitesToOrgModalOpen}
+        onClose={handleCloseAddSitesToOrgModal}
+        onConfirm={handleConfirmAddSitesToOrg}
+        allOrgs={allOrgs}
+        sites={sitesToAddToOrg?.sites || []} // Pass sites instead of siteIds
+        loading={addSitesToOrgLoading}
       />
     </div>
   );

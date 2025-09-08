@@ -61,24 +61,34 @@ const TagCell: React.FC<TagCellProps> = ({
   const [edit, setEdit] = useState(false);
   const [tags, setTags] = useState(initialTags);
   const [saving, setSaving] = useState(false);
+  const [inputValue, setInputValue] = useState("");
   const inputRef = useRef(null);
 
   useEffect(() => {
     setTags(initialTags);
   }, [initialTags]);
 
-  const handleSave = async () => {
+  const handleSave = async (updatedTags?: any[]) => {
     if (readonly || !api || !buildPayload) return;
 
     setSaving(true);
     try {
+      // If there's input text, add it as a tag before saving
+      let finalTags = updatedTags || [...tags];
+      if (inputValue.trim()) {
+        const newTag = { label: inputValue.trim(), value: inputValue.trim() };
+        finalTags = [...finalTags, newTag];
+        setTags(finalTags);
+        setInputValue(""); // Clear the input
+      }
+
       const payload = buildPayload(
         row,
-        tags.map((t: any) => t.value)
+        finalTags.map((t: any) => t.value)
       );
       const response = await api(payload);
       setEdit(false);
-      onSave && onSave(tags.map((t: any) => t.value));
+      onSave && onSave(finalTags.map((t: any) => t.value));
       showSuccessToast(response?.message || "Successfully saved");
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to save");
@@ -90,7 +100,32 @@ const TagCell: React.FC<TagCellProps> = ({
   const handleCancel = () => {
     console.log("initialTags", initialTags);
     setTags(initialTags);
+    setInputValue("");
     setEdit(false);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      if (inputValue.trim()) {
+        // Add the current input as a new tag
+        const newTag = { label: inputValue.trim(), value: inputValue.trim() };
+        const updatedTags = [...tags, newTag];
+        setTags(updatedTags);
+        setInputValue(""); // Clear the input
+      }
+
+      // Always save when Enter is pressed (whether adding new tag or just saving existing changes)
+      setTimeout(() => {
+        handleSave();
+      }, 50);
+    }
+  };
+
+  const handleInputChange = (newInputValue: string) => {
+    setInputValue(newInputValue);
   };
 
   const baseStyles = "min-w-[120px] w-full";
@@ -114,6 +149,9 @@ const TagCell: React.FC<TagCellProps> = ({
             className={autocompleteClasses}
             placeholder=""
             ref={inputRef}
+            onKeyDown={handleKeyDown}
+            onInputChange={handleInputChange}
+            inputValue={inputValue}
           />
           <Button
             variant="tertiary"
@@ -129,6 +167,7 @@ const TagCell: React.FC<TagCellProps> = ({
               />
             }
             noGap
+            disabled={saving}
             className="border-none px-[0px]"
           />
           <Button

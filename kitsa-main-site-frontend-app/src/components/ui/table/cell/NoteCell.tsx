@@ -67,6 +67,13 @@ export default function NoteCell({
     setEdit(false);
   };
 
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSave();
+    }
+  };
+
   return (
     <div
       className="flex items-center gap-2"
@@ -81,6 +88,7 @@ export default function NoteCell({
             value={notes}
             readOnly={readonly}
             onChange={(e) => setNotes(e.target.value)}
+            onKeyPress={handleKeyPress}
             fullWidth
           />
           <Button
@@ -98,6 +106,7 @@ export default function NoteCell({
             }
             noGap
             className="border-none px-[0px]"
+            disabled={saving}
           />
           <Button
             variant="primary"

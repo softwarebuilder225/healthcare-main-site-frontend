@@ -5,11 +5,10 @@ import apiClient from "@/app/api/client";
 const siteCurationDashboardSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
-  action_type: Yup.string().optional(),
-  has_site: Yup.boolean().optional(),
-  search: Yup.string().optional(),
+  action_type: Yup.array().of(Yup.string()).optional(),
 
   tags: Yup.array().of(Yup.string()).optional(),
+  conditions: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
   site_name: Yup.string().optional(),
   state: Yup.string().optional(),
@@ -23,6 +22,20 @@ const siteCurationDashboardSchema = Yup.object().shape({
   is_verified: Yup.boolean().optional(),
   is_ehr_connected: Yup.boolean().optional(),
   is_parent: Yup.boolean().optional(),
+});
+
+const getPendingCurationItemsSchema = Yup.object().shape({
+  page: Yup.number().required(),
+  limit: Yup.number().required(),
+
+  kitsa_id: Yup.string().optional(),
+  profile_id: Yup.string().optional(),
+
+  delete: Yup.boolean().optional(),
+  rename: Yup.boolean().optional(),
+  location: Yup.boolean().optional(),
+  coordinates: Yup.boolean().optional(),
+  merge: Yup.boolean().optional(),
 });
 
 // Reject pending requests schema
@@ -100,6 +113,9 @@ const submitLocationSitesSchema = Yup.object().shape({
         state: Yup.string().optional(),
         zip: Yup.string().optional(),
         country: Yup.string().optional(),
+        latitude: Yup.number().optional(),
+        longitude: Yup.number().optional(),
+        coordinate_source: Yup.string().optional(),
       })
     )
     .required(),
@@ -121,6 +137,9 @@ const immediateLocationSitesSchema = Yup.object().shape({
         state: Yup.string().optional(),
         zip: Yup.string().optional(),
         country: Yup.string().optional(),
+        latitude: Yup.number().optional(),
+        longitude: Yup.number().optional(),
+        coordinate_source: Yup.string().optional(),
       })
     )
     .required(),
@@ -168,7 +187,7 @@ const submitMergeSitesSchema = Yup.object().shape({
 });
 
 const approveMergeSitesSchema = Yup.object().shape({
-  kitsa_ids: Yup.array().of(Yup.string()).required(),
+  child_kitsa_ids: Yup.array().of(Yup.string()).required(),
 });
 
 const immediateMergeSitesSchema = Yup.object().shape({
@@ -193,6 +212,14 @@ const updateSiteBadgesSchema = Yup.object().shape({
 const updateOrgSiteAssociationSchema = Yup.object().shape({
   site_id: Yup.number().required(),
   org_ids: Yup.array().of(Yup.number()).required(),
+});
+
+const bulkAddOrgToSitesSchema = Yup.object().shape({
+  site_ids: Yup.array()
+    .of(Yup.number())
+    .required()
+    .min(1, "At least one site ID is required"),
+  org_id: Yup.number().required(),
 });
 
 // Main dashboard function
@@ -229,6 +256,7 @@ export const siteCurationDashboard = async (data: any) => {
 // Get pending curation items
 export const getPendingCurationItems = async (data: any) => {
   try {
+    await getPendingCurationItemsSchema.validate(data);
     const response = await apiClient.get(`/curation/list_pending`, {
       params: data,
     });
@@ -389,6 +417,34 @@ export const updateOrgSiteAssociation = async (data: any) => {
     } else {
       throw new Error(
         "An unexpected error occurred while updating organization-site association"
+      );
+    }
+  }
+};
+
+export const bulkAddOrgToSites = async (data: any) => {
+  try {
+    await bulkAddOrgToSitesSchema.validate(data);
+    const response = await apiClient.post(
+      `/curation/update/bulk_add_org_to_sites`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to bulk add organization to sites"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while bulk adding organization to sites"
       );
     }
   }

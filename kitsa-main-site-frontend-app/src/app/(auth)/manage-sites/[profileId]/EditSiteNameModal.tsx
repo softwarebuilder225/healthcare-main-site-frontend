@@ -116,8 +116,8 @@ export const EditSiteNameModal = ({
             disabled={loading}
           />
           <Button
-            title={"Save"}
-            variant="primary"
+            title={"Rename Site"}
+            variant="secondary"
             size="large"
             onClick={handleConfirm}
             disabled={loading || !isFormValid}

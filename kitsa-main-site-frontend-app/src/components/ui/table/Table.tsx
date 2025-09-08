@@ -21,6 +21,7 @@ import FilterChips from "@/components/ui/table/FilterChips";
 import TableFooter from "@/components/ui/table/TableFooter";
 import { FilterField } from "@/types";
 import Autocomplete from "@/components/ui/Autocomplete";
+import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
 import Spin from "@/components/ui/Spin";
 import DateTimePicker from "@/components/ui/DateTimePicker";
 
@@ -37,6 +38,7 @@ type Column<T> = {
   width?: string;
   hidden?: boolean;
   searchable_columns?: string[];
+  sortValue?: (row: T) => any;
 };
 
 type Pagination = {
@@ -217,6 +219,26 @@ export function LeftDrawer({
                   placeholder={filter.placeholder || ""}
                   className="min-w-[200px]"
                 />
+              )}
+              {filter.type === "creatableautocomplete" && (
+                <div onClick={(e) => e.stopPropagation()}>
+                  <CreatableAutocomplete
+                    isMulti
+                    options={filter.options || []}
+                    value={filter.value}
+                    onChange={(newValue) => {
+                      const newFilters = [...filters];
+                      console.log(newValue);
+                      console.log(newFilters);
+                      newFilters[idx].value = newValue;
+                      onChange(newFilters);
+                    }}
+                    placeholder={filter.placeholder}
+                    className="min-w-[200px]"
+                    isClearable={true}
+                    isSearchable={true}
+                  />
+                </div>
               )}
               {filter.type === "select" && (
                 <Select
@@ -410,6 +432,38 @@ export function LeftDrawer({
                     ))}
                   </div>
                 )}
+              {filter.type === "boolean" && (
+                <div className="flex items-center gap-3 mt-2">
+                  <label className="text-sm text-gray-600">No</label>
+                  <div className="relative inline-block w-12 h-6 transition duration-200 ease-in-out">
+                    <input
+                      type="checkbox"
+                      className="opacity-0 w-0 h-0"
+                      checked={filter.value === true}
+                      onChange={(e) => {
+                        const newFilters = [...filters];
+                        newFilters[idx].value = e.target.checked;
+                        onChange(newFilters);
+                      }}
+                    />
+                    <label
+                      className={`toggle-label block overflow-hidden h-6 rounded-full cursor-pointer transition-colors duration-200 ${
+                        filter.value === true ? "bg-blue-600" : "bg-gray-300"
+                      }`}
+                    >
+                      <span
+                        className={`block h-4 w-4 rounded-full bg-white shadow transform transition-transform duration-200 ${
+                          filter.value === true
+                            ? "translate-x-6"
+                            : "translate-x-1"
+                        }`}
+                        style={{ marginTop: "2px" }}
+                      />
+                    </label>
+                  </div>
+                  <label className="text-sm text-gray-600">Yes</label>
+                </div>
+              )}
               {filter.showNot && (
                 <label className="flex font-medium items-center gap-2 text-xs mt-5">
                   NOT
@@ -606,6 +660,7 @@ export default function Table<T extends object>({
   // Search and sorting logic (client-side)
   const searchedAndSortedData = useMemo(() => {
     let filteredData = data;
+    console.log("filteredData...................", filteredData);
 
     // Helper function to get nested object values
     const getNestedValue = (obj: any, path: string) => {
@@ -657,19 +712,14 @@ export default function Table<T extends object>({
     const col = columns.find((c) => c.accessor === sortBy);
     if (!col) return filteredData;
 
-    console.log("Sorting by:", sortBy, "direction:", sortDirection);
-    console.log("Sample data before sorting:", filteredData.slice(0, 2));
-
-    return [...filteredData].sort((a, b) => {
-      const aValue = getNestedValue(a, sortBy);
-      const bValue = getNestedValue(b, sortBy);
-
-      console.log("Comparing:", {
-        aValue,
-        bValue,
-        aValueType: typeof aValue,
-        bValueType: typeof bValue,
-      });
+    const updatedFilteredData = [...filteredData].sort((a, b) => {
+      // Use custom sortValue function if available, otherwise use the accessor
+      const aValue = col.sortValue
+        ? col.sortValue(a)
+        : getNestedValue(a, sortBy);
+      const bValue = col.sortValue
+        ? col.sortValue(b)
+        : getNestedValue(b, sortBy);
 
       if (aValue == null && bValue == null) return 0;
       if (aValue == null) return 1;
@@ -677,17 +727,17 @@ export default function Table<T extends object>({
       if (typeof aValue === "number" && typeof bValue === "number") {
         const result =
           sortDirection === "asc" ? aValue - bValue : bValue - aValue;
-        console.log("Numeric comparison result:", result);
         return result;
       }
       const result =
         sortDirection === "asc"
           ? String(aValue).localeCompare(String(bValue))
           : String(bValue).localeCompare(String(aValue));
-      console.log("String comparison result:", result);
       return result;
     });
-  }, [data, searchValue, sortBy, sortDirection, columns]);
+    console.log("updatedFilteredData", updatedFilteredData);
+    return updatedFilteredData;
+  }, [data, searchValue, sortBy, sortDirection]);
 
   // Row expansion
   const handleExpand = (idx: number) => {
