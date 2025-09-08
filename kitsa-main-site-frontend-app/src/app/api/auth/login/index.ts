@@ -46,3 +46,45 @@ export const login = async (data: LoginData): Promise<LoginResponse> => {
     }
   }
 };
+
+export const authMe = async (): Promise<any> => {
+  try {
+    const response = await apiClient.get("/auth/me");
+
+    if (response.status === 200) {
+      const data = await response.data;
+      if (data?.status === "success" && data.data) {
+        const userData = {
+          id: data.data.id?.toString() || "",
+          name: data.data.name || "",
+          email: data.data.email || "",
+          role: data.data.role || "user",
+          image: data.data.image || null,
+          is_email_verified: data.data.is_email_verified,
+        };
+
+        return userData;
+      }
+    }
+
+    return null;
+  } catch (error) {
+    console.error("Auth check failed:", error);
+    return null;
+  }
+};
+
+export const logout = async (): Promise<boolean> => {
+  try {
+    const response = await apiClient.post("/auth/logout", {});
+
+    if (response.status === 200) {
+      return true;
+    }
+
+    return false;
+  } catch (error) {
+    console.error("Auth check failed:", error);
+    return false;
+  }
+};

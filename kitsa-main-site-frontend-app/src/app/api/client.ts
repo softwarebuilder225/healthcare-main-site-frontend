@@ -29,10 +29,6 @@ const apiClient = axios.create({
 apiClient.interceptors.request.use(
   async (config) => {
     try {
-      const token = localStorage.getItem("auth-token");
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
       return config;
     } catch (error) {
       return Promise.reject(error);
@@ -74,10 +70,6 @@ const apbApiClient = axios.create({
 apbApiClient.interceptors.request.use(
   async (config) => {
     try {
-      const token = localStorage.getItem("auth-token");
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
       return config;
     } catch (error) {
       return Promise.reject(error);
@@ -119,10 +111,6 @@ const portalClient = axios.create({
 portalClient.interceptors.request.use(
   async (config) => {
     try {
-      const token = localStorage.getItem("auth-token");
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
-      }
       return config;
     } catch (error) {
       return Promise.reject(error);
