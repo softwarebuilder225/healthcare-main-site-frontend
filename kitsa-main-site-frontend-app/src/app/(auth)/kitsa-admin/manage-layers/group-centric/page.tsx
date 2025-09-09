@@ -25,22 +25,23 @@ export default function LayerGroupCentricManagementPage() {
   const initializeRef = useRef(false);
   const isLoadingRef = useRef(false);
 
-  const FILTERS_STORAGE_KEY = "layer-group-centric-management-table-filters";
+  const FILTERS_STORAGE_KEY = "layer-group-centric-management-table-filters-v2";
   const defaultFilters: FilterField[] = [
     {
       key: "org_ids",
-      label: "Organization ID",
-      chipLabel: "Org IDs",
+      label: "Organization Name",
+      chipLabel: "Org Name",
       type: "autocomplete" as const,
       value: [],
       options: [],
     },
     {
       key: "group_id",
-      label: "Group ID",
-      chipLabel: "Group ID",
-      type: "text" as const,
+      label: "Group Name",
+      chipLabel: "Group Name",
+      type: "select" as const,
       value: "",
+      options: [],
     },
   ];
 
@@ -49,7 +50,27 @@ export default function LayerGroupCentricManagementPage() {
       const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
       if (stored) {
         try {
-          return JSON.parse(stored);
+          const storedFilters = JSON.parse(stored);
+          // Migrate old filter format to new format
+          const migratedFilters = storedFilters.map((storedFilter: FilterField) => {
+            const defaultFilter = defaultFilters.find(df => df.key === storedFilter.key);
+            if (defaultFilter) {
+              // If the stored filter type differs from default, use default structure but keep values if compatible
+              if (storedFilter.type !== defaultFilter.type) {
+                return {
+                  ...defaultFilter,
+                  value: defaultFilter.type === "autocomplete" ? [] : (defaultFilter.type === "text" || defaultFilter.type === "select" ? "" : defaultFilter.value)
+                };
+              }
+              // Keep stored filter but ensure it has all required properties
+              return {
+                ...defaultFilter,
+                ...storedFilter
+              };
+            }
+            return storedFilter;
+          });
+          return migratedFilters;
         } catch { }
       }
     }
@@ -58,6 +79,7 @@ export default function LayerGroupCentricManagementPage() {
 
   const [data, setData] = useState<GroupWithOrgsResponse[]>([]);
   const [allOrgs, setAllOrgs] = useState<any[]>([]);
+  const [allGroups, setAllGroups] = useState<any[]>([]);
 
   const columns = [
     {
@@ -156,7 +178,6 @@ export default function LayerGroupCentricManagementPage() {
   const fetchGroupCentricData = useCallback(async (isReset: boolean, filtersToUse?: FilterField[]) => {
     // Use passed filters or current state filters
     const currentFilters = filtersToUse || filters;
-    console.log('******************* fetchGroupCentricData filters', currentFilters)
 
     try {
       const payload = isReset
@@ -172,9 +193,11 @@ export default function LayerGroupCentricManagementPage() {
               ? currentFilters.filter((f) => f.key === "org_ids").map((f) => f.value)[0].map((org: any) => org.value)
               : undefined,
           group_id:
-            currentFilters
-              .filter((f) => f.key === "group_id")
-              .map((f) => f.value)[0] || undefined,
+            currentFilters.filter((f) => f.key === "group_id").length > 0 &&
+              currentFilters.filter((f) => f.key === "group_id").map((f) => f.value)[0] &&
+              currentFilters.filter((f) => f.key === "group_id").map((f) => f.value)[0] !== ""
+              ? currentFilters.filter((f) => f.key === "group_id").map((f) => f.value)[0]
+              : undefined,
         };
 
       const responseData = await getLayerCentricLayers({
@@ -207,25 +230,37 @@ export default function LayerGroupCentricManagementPage() {
 
       const orgsData: OrganizationInfo[] = response?.organizations || [];
 
-      setFilters((prev) =>
-        prev.map((f) => {
-          switch (f.key) {
-            case "org_ids":
-              return {
-                ...f,
-                options: convertOrgFilterOptions(orgsData, "id"),
-              };
-            default:
-              return f;
-          }
-        })
-      );
       setAllOrgs(orgsData);
+      return orgsData;
     } catch (err: any) {
       console.log(err?.message || "Failed to fetch organizations.");
       throw err;
     }
   }, [activeOrganization]);
+
+  const fetchAllGroups = useCallback(async () => {
+    try {
+      const apiParams = {
+        module: "all_group_list",
+      };
+      const response = await websiteGeneralFilterValues(apiParams);
+
+      const groupsData = response?.groups || [];
+
+      // Convert to the format expected by select dropdown
+      const groupOptions = groupsData.map((group: any) => ({
+        label: `${group.group_id} - ${group.name}`,
+        value: group.group_id,
+        name: group.name,
+      }));
+
+      setAllGroups(groupsData);
+      return groupOptions;
+    } catch (err: any) {
+      console.log(err?.message || "Failed to fetch groups.");
+      throw err;
+    }
+  }, []);
 
   // Initialize data - runs only once when activeOrganization is available
   useEffect(() => {
@@ -239,7 +274,31 @@ export default function LayerGroupCentricManagementPage() {
       setLoading(true);
 
       try {
-        await Promise.all([fetchGroupCentricData(false), fetchAllOrgs()]);
+        const [_, orgsData, groupOptions] = await Promise.all([
+          fetchGroupCentricData(false),
+          fetchAllOrgs(),
+          fetchAllGroups()
+        ]);
+
+        // Update filter options
+        setFilters((prev) =>
+          prev.map((f) => {
+            switch (f.key) {
+              case "org_ids":
+                return {
+                  ...f,
+                  options: convertOrgFilterOptions(orgsData, "id"),
+                };
+              case "group_id":
+                return {
+                  ...f,
+                  options: groupOptions,
+                };
+              default:
+                return f;
+            }
+          })
+        );
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -250,7 +309,7 @@ export default function LayerGroupCentricManagementPage() {
     };
 
     initializeData();
-  }, [activeOrganization, fetchGroupCentricData, fetchAllOrgs]);
+  }, [activeOrganization, fetchGroupCentricData, fetchAllOrgs, fetchAllGroups]);
 
   // Handle pagination changes - runs only after initial load and when pagination changes
   useEffect(() => {
@@ -273,7 +332,6 @@ export default function LayerGroupCentricManagementPage() {
   }, [pagination.page, pagination.pageSize, fetchGroupCentricData]);
 
   const handleFilterChange = (newFilters: FilterField[]) => {
-    console.log('******************* newFilters', newFilters)
     setFilters(newFilters);
     if (typeof window !== "undefined") {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
@@ -299,10 +357,20 @@ export default function LayerGroupCentricManagementPage() {
   const handleResetFilters = async () => {
     if (isLoadingRef.current) return; // Prevent duplicate calls
 
+    const groupOptions = allGroups.map((group: any) => ({
+      label: `${group.group_id} - ${group.name}`,
+      value: group.group_id,
+      name: group.name,
+    }));
+
     const resetFilters = defaultFilters.map((f) => ({
       ...f,
       options:
-        f.key === "org_ids" ? convertOrgFilterOptions(allOrgs, "id") : f.options,
+        f.key === "org_ids"
+          ? convertOrgFilterOptions(allOrgs, "id")
+          : f.key === "group_id"
+            ? groupOptions
+            : f.options,
     }));
 
     setFilters(resetFilters);
@@ -330,7 +398,6 @@ export default function LayerGroupCentricManagementPage() {
             ...f,
             value:
               f.type === "checkbox" ||
-                f.type === "select" ||
                 f.type === "autocomplete"
                 ? []
                 : "",
