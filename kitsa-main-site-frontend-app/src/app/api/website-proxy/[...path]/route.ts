@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
       headers.set("X-Forwarded-For", forwardedFor);
     }
 
-    const userAgent = request.headers.get("X-User-Agent");
+    const userAgent = request.headers.get("User-Agent");
     if (userAgent) {
       headers.set("X-User-Agent", userAgent);
     }
@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
       "X-Real-IP": request.headers.get("X-Real-IP"),
       "X-Client-IP": request.headers.get("X-Client-IP"),
       "X-Forwarded-For": request.headers.get("X-Forwarded-For"),
-      "X-User-Agent": request.headers.get("X-User-Agent"),
+      "X-User-Agent": request.headers.get("User-Agent"),
       "X-Forwarded-Proto": request.headers.get("X-Forwarded-Proto"),
       "X-Forwarded-Host": request.headers.get("X-Forwarded-Host"),
     });
@@ -185,7 +185,7 @@ export async function POST(request: NextRequest) {
       headers.set("X-Forwarded-Host", forwardedHost);
     }
 
-    const userAgent = request.headers.get("X-User-Agent");
+    const userAgent = request.headers.get("User-Agent");
     if (userAgent) {
       headers.set("X-User-Agent", userAgent);
     }
@@ -300,7 +300,7 @@ export async function PUT(request: NextRequest) {
       headers.set("X-Forwarded-Host", forwardedHost);
     }
 
-    const userAgent = request.headers.get("X-User-Agent");
+    const userAgent = request.headers.get("User-Agent");
     if (userAgent) {
       headers.set("X-User-Agent", userAgent);
     }
@@ -412,7 +412,7 @@ export async function DELETE(request: NextRequest) {
       headers.set("X-Forwarded-Host", forwardedHost);
     }
 
-    const userAgent = request.headers.get("X-User-Agent");
+    const userAgent = request.headers.get("User-Agent");
     if (userAgent) {
       headers.set("X-User-Agent", userAgent);
     }

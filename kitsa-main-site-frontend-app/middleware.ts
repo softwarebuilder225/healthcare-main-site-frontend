@@ -36,7 +36,7 @@ export function middleware(request: NextRequest) {
   // Forward User-Agent for device fingerprinting
   const userAgent = request.headers.get("user-agent");
   if (userAgent) {
-    requestHeaders.set("X-User-Agent", userAgent);
+    requestHeaders.set("User-Agent", userAgent);
   }
 
   // Set forwarded headers for device fingerprinting
