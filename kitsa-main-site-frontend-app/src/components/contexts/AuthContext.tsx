@@ -95,8 +95,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null);
       return false;
     } catch (error: any) {
-      console.error("Auth check failed:", error);
-
       // Don't automatically clear auth state on network errors
       // Only clear if it's a clear authentication failure (401, 403)
       if (error.status === 401 || error.status === 403) {
@@ -160,20 +158,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Set up periodic authentication check
-  useEffect(() => {
-    if (isAuthenticated) {
-      authCheckIntervalRef.current = setInterval(
-        checkAuthStatus,
-        AUTH_CHECK_INTERVAL
-      );
-    }
+  // useEffect(() => {
+  //   if (isAuthenticated) {
+  //     authCheckIntervalRef.current = setInterval(
+  //       checkAuthStatus,
+  //       AUTH_CHECK_INTERVAL
+  //     );
+  //   }
 
-    return () => {
-      if (authCheckIntervalRef.current) {
-        clearInterval(authCheckIntervalRef.current);
-      }
-    };
-  }, [isAuthenticated]);
+  //   return () => {
+  //     if (authCheckIntervalRef.current) {
+  //       clearInterval(authCheckIntervalRef.current);
+  //     }
+  //   };
+  // }, [isAuthenticated]);
 
   // Login function
   const login = async (loginData: LoginData): Promise<boolean> => {

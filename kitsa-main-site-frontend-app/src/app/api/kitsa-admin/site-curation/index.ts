@@ -24,6 +24,26 @@ const siteCurationDashboardSchema = Yup.object().shape({
   is_parent: Yup.boolean().optional(),
 });
 
+const siteCurationDownloadSchema = Yup.object().shape({
+  action_type: Yup.array().of(Yup.string()).optional(),
+
+  tags: Yup.array().of(Yup.string()).optional(),
+  conditions: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+  site_name: Yup.string().optional(),
+  state: Yup.string().optional(),
+  city: Yup.string().optional(),
+  zip: Yup.string().optional(),
+  country: Yup.string().optional(),
+  org_id: Yup.number().optional(),
+  site_id: Yup.number().optional(),
+  kitsa_id: Yup.string().optional(),
+  profile_id: Yup.string().optional(),
+  is_verified: Yup.boolean().optional(),
+  is_ehr_connected: Yup.boolean().optional(),
+  is_parent: Yup.boolean().optional(),
+});
+
 const getPendingCurationItemsSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
@@ -248,6 +268,34 @@ export const siteCurationDashboard = async (data: any) => {
     } else {
       throw new Error(
         "An unexpected error occurred while fetching site curations"
+      );
+    }
+  }
+};
+
+export const siteCurationDownload = async (data: any) => {
+  try {
+    await siteCurationDownloadSchema.validate(data);
+    const { ...queryParams } = data;
+    const response = await apiClient.get(`/curation/download`, {
+      params: {
+        ...queryParams,
+      },
+    });
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(responseData?.message || "Failed to download the result");
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while downloading the result"
       );
     }
   }

@@ -259,6 +259,9 @@ const ResearchAgentTab = ({
           setLeftSidebarCollapsed={setLeftSidebarCollapsed}
           setMobileMenuOpen={setMobileMenuOpen}
           currentConversationId={currentConversation.conversation_id}
+          /* Just added temporarily for fixing ts lint errors, Ming will take care of it */
+          layoutMode="chatOnly"
+          showApprovalContent={() => {}}
         />
       )}
 
