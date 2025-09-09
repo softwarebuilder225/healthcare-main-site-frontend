@@ -51,6 +51,11 @@ export async function GET(request: NextRequest) {
       headers.set("X-Forwarded-For", forwardedFor);
     }
 
+    const userAgent = request.headers.get("X-User-Agent");
+    if (userAgent) {
+      headers.set("X-User-Agent", userAgent);
+    }
+
     const forwardedProto = request.headers.get("X-Forwarded-Proto");
     if (forwardedProto) {
       headers.set("X-Forwarded-Proto", forwardedProto);
@@ -60,6 +65,15 @@ export async function GET(request: NextRequest) {
     if (forwardedHost) {
       headers.set("X-Forwarded-Host", forwardedHost);
     }
+
+    console.log("Headers being sent to backend:", {
+      "X-Real-IP": request.headers.get("X-Real-IP"),
+      "X-Client-IP": request.headers.get("X-Client-IP"),
+      "X-Forwarded-For": request.headers.get("X-Forwarded-For"),
+      "X-User-Agent": request.headers.get("X-User-Agent"),
+      "X-Forwarded-Proto": request.headers.get("X-Forwarded-Proto"),
+      "X-Forwarded-Host": request.headers.get("X-Forwarded-Host"),
+    });
 
     // Create fetch options
     const fetchOptions: RequestInit = {
@@ -169,6 +183,11 @@ export async function POST(request: NextRequest) {
     const forwardedHost = request.headers.get("X-Forwarded-Host");
     if (forwardedHost) {
       headers.set("X-Forwarded-Host", forwardedHost);
+    }
+
+    const userAgent = request.headers.get("X-User-Agent");
+    if (userAgent) {
+      headers.set("X-User-Agent", userAgent);
     }
 
     // Create fetch options
@@ -281,6 +300,11 @@ export async function PUT(request: NextRequest) {
       headers.set("X-Forwarded-Host", forwardedHost);
     }
 
+    const userAgent = request.headers.get("X-User-Agent");
+    if (userAgent) {
+      headers.set("X-User-Agent", userAgent);
+    }
+
     // Create fetch options
     const fetchOptions: RequestInit = {
       method: "PUT",
@@ -386,6 +410,11 @@ export async function DELETE(request: NextRequest) {
     const forwardedHost = request.headers.get("X-Forwarded-Host");
     if (forwardedHost) {
       headers.set("X-Forwarded-Host", forwardedHost);
+    }
+
+    const userAgent = request.headers.get("X-User-Agent");
+    if (userAgent) {
+      headers.set("X-User-Agent", userAgent);
     }
 
     // Create fetch options

@@ -33,6 +33,12 @@ export function middleware(request: NextRequest) {
     requestHeaders.set("X-Client-IP", realIp);
   }
 
+  // Forward User-Agent for device fingerprinting
+  const userAgent = request.headers.get("user-agent");
+  if (userAgent) {
+    requestHeaders.set("X-User-Agent", userAgent);
+  }
+
   // Set forwarded headers for device fingerprinting
   const forwardedFor = request.headers.get("x-forwarded-for");
   if (forwardedFor) {
