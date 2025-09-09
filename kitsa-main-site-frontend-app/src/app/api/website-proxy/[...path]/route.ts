@@ -61,7 +61,15 @@ export async function GET(request: NextRequest) {
     const data = await response.json();
 
     // Return the response
-    return NextResponse.json(data);
+    const clientResponse = NextResponse.json(data);
+
+    // Forward set-cookie headers for GET requests too
+    const setCookie = response.headers.get("set-cookie");
+    if (setCookie) {
+      clientResponse.headers.set("set-cookie", setCookie);
+    }
+
+    return clientResponse;
   } catch (error) {
     console.error("Proxy error:", error);
     return NextResponse.json(
@@ -222,7 +230,15 @@ export async function PUT(request: NextRequest) {
     const data = await response.json();
 
     // Return the response
-    return NextResponse.json(data);
+    const clientResponse = NextResponse.json(data);
+
+    // Forward set-cookie headers for PUT requests too
+    const setCookie = response.headers.get("set-cookie");
+    if (setCookie) {
+      clientResponse.headers.set("set-cookie", setCookie);
+    }
+
+    return clientResponse;
   } catch (error) {
     console.error("Proxy error:", error);
     return NextResponse.json(
@@ -294,7 +310,15 @@ export async function DELETE(request: NextRequest) {
     const data = await response.json();
 
     // Return the response
-    return NextResponse.json(data);
+    const clientResponse = NextResponse.json(data);
+
+    // Forward set-cookie headers for DELETE requests too
+    const setCookie = response.headers.get("set-cookie");
+    if (setCookie) {
+      clientResponse.headers.set("set-cookie", setCookie);
+    }
+
+    return clientResponse;
   } catch (error) {
     console.error("Proxy error:", error);
     return NextResponse.json(

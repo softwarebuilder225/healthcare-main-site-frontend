@@ -31,10 +31,14 @@ export function middleware(request: NextRequest) {
   console.log("Middleware checking auth for protected route:", pathname);
 
   // Get the authentication token from the request cookies
-  const authToken = request.cookies.get("auth-token")?.value;
+  const accessToken = request.cookies.get("kitsa_access_token")?.value;
+  const refreshToken = request.cookies.get("kitsa_refresh_token")?.value;
 
   // If user is already authenticated, let them access the protected route
-  if (authToken && authToken.trim() !== "") {
+  if (
+    (accessToken && accessToken.trim() !== "") ||
+    (refreshToken && refreshToken.trim() !== "")
+  ) {
     return NextResponse.next();
   }
 
