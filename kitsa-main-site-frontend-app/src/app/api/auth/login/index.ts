@@ -49,15 +49,15 @@ export const login = async (data: LoginData): Promise<LoginResponse> => {
 
 export const authStatus = async (
   force_refresh: boolean = false
-): Promise<any> => {
+): Promise<boolean> => {
   try {
     const response = await apiClient.get("/auth/auth-status", {
       params: { force_refresh },
     });
 
     if (response.status === 200) {
-      const data = await response.data;
-      if (data?.status === "success" && data.data) {
+      const { status = "", data = {} } = await response.data;
+      if (status === "success" && data) {
         // const userData = {
         //   id: data.data.id?.toString() || "",
         //   name: data.data.name || "",
@@ -67,16 +67,16 @@ export const authStatus = async (
         //   is_email_verified: data.data.is_email_verified,
         // };
 
-        return data.data;
+        return !!data?.authenticated;
       } else {
-        return data;
+        return false;
       }
     }
 
-    return null;
+    return false;
   } catch (error) {
     console.error("Auth check failed:", error);
-    return null;
+    return false;
   }
 };
 
