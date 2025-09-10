@@ -47,23 +47,29 @@ export const login = async (data: LoginData): Promise<LoginResponse> => {
   }
 };
 
-export const authMe = async (): Promise<any> => {
+export const authStatus = async (
+  force_refresh: boolean = false
+): Promise<any> => {
   try {
-    const response = await apiClient.get("/auth/me");
+    const response = await apiClient.get("/auth/auth-status", {
+      params: { force_refresh },
+    });
 
     if (response.status === 200) {
       const data = await response.data;
       if (data?.status === "success" && data.data) {
-        const userData = {
-          id: data.data.id?.toString() || "",
-          name: data.data.name || "",
-          email: data.data.email || "",
-          role: data.data.role || "user",
-          image: data.data.image || null,
-          is_email_verified: data.data.is_email_verified,
-        };
+        // const userData = {
+        //   id: data.data.id?.toString() || "",
+        //   name: data.data.name || "",
+        //   email: data.data.email || "",
+        //   role: data.data.role || "user",
+        //   image: data.data.image || null,
+        //   is_email_verified: data.data.is_email_verified,
+        // };
 
-        return userData;
+        return data.data;
+      } else {
+        return data;
       }
     }
 

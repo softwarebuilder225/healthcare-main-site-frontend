@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 import {
   login as userLogin,
   logout as logoutAPI,
-  authMe,
+  authStatus,
 } from "@/app/api/auth/login";
 import { getUserOrgs, getUserActiveOrg } from "@/app/api/user/orgs";
 import { AuthContextType, User, LoginData, OAuthData } from "@/types/auth";
@@ -75,14 +75,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Check authentication status with backend
   const checkAuthStatus = async (): Promise<boolean> => {
     try {
-      const response = await authMe();
+      const response = await authStatus(false);
 
       if (response) {
-        setUser(response as User);
         setIsAuthenticated(true);
-
-        // Store user data for persistence (not token - it's in httpOnly cookie)
-        localStorage.setItem("user-data", JSON.stringify(response));
 
         return true;
       }
