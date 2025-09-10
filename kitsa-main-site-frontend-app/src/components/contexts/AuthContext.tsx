@@ -158,20 +158,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Set up periodic authentication check
-  // useEffect(() => {
-  //   if (isAuthenticated) {
-  //     authCheckIntervalRef.current = setInterval(
-  //       checkAuthStatus,
-  //       AUTH_CHECK_INTERVAL
-  //     );
-  //   }
+  useEffect(() => {
+    if (isAuthenticated) {
+      authCheckIntervalRef.current = setInterval(
+        checkAuthStatus,
+        AUTH_CHECK_INTERVAL
+      );
+    } else {
+      if (authCheckIntervalRef.current) {
+        clearInterval(authCheckIntervalRef.current);
+      }
+    }
 
-  //   return () => {
-  //     if (authCheckIntervalRef.current) {
-  //       clearInterval(authCheckIntervalRef.current);
-  //     }
-  //   };
-  // }, [isAuthenticated]);
+    return () => {
+      if (authCheckIntervalRef.current) {
+        clearInterval(authCheckIntervalRef.current);
+      }
+    };
+  }, [isAuthenticated]);
 
   // Login function
   const login = async (loginData: LoginData): Promise<boolean> => {
