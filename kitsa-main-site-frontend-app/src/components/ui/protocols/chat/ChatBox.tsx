@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 
 import {
   LoadingOutlined,
@@ -6,11 +6,16 @@ import {
   RobotOutlined,
   SendOutlined,
   FileSyncOutlined,
+  ExpandOutlined,
+  CompressOutlined,
+  SplitCellsOutlined,
 } from "@ant-design/icons";
 
 import { Message } from "@/types/protocol-agent";
 import MessageItem from "./MessageItem";
 import WritingAnimation from "./WritingAnimation";
+
+type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 
 interface ChatBoxProps {
   setMobileMenuOpen: (value: boolean) => void;
@@ -25,6 +30,9 @@ interface ChatBoxProps {
   onSendMessage: () => void;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
   showApprovalContent: () => void;
+  onExpand: () => void;
+  onShowBoth: () => void;
+  layoutMode: LayoutMode;
 }
 
 export default function ChatBox({
@@ -40,10 +48,29 @@ export default function ChatBox({
   onSendMessage,
   onSubmit,
   showApprovalContent,
+  onExpand,
+  onShowBoth,
+  layoutMode,
 }: ChatBoxProps) {
+  const messagesEndRef = useRef(null);
+
+  const scrollToBottom = () => {
+    if (messagesEndRef.current) {
+      (messagesEndRef.current as HTMLElement).scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "nearest",
+      });
+    }
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, sending]);
+
   return (
     <>
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col h-full">
         {/* Mobile Header */}
         <div className="lg:hidden flex items-center justify-between p-3 pb-4 bg-white border-b">
           <button
@@ -55,99 +82,141 @@ export default function ChatBox({
           <div className="w-10" />
         </div>
 
-        {/* Document Header */}
-        <div className="p-3 border-b bg-white">
+        {/* Chat Header */}
+        <div
+          className={`p-3 ${
+            layoutMode === "chatOnly" && "pt-[13px]"
+          } border-b bg-white flex-shrink-0`}
+        >
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4 text-sm text-gray-500">
-              <button
-                onClick={showApprovalContent}
-                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
-                title="Show Approval Content"
-              >
-                <FileSyncOutlined className="text-xl" />
-              </button>
-              <span>{title}</span>
+            <div className="flex items-center gap-3 text-sm text-gray-600">
+              <div className="flex items-center gap-2">
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-900">
+                    AI Assistant
+                  </h3>
+                  {title && (
+                    <p className="text-xs text-gray-500 truncate">{title}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {/* Layout controls */}
+              <div className="hidden lg:flex items-center gap-1">
+                {layoutMode === "both" && (
+                  <button
+                    onClick={onExpand}
+                    className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg"
+                    title="Expand Chat"
+                  >
+                    <ExpandOutlined className="text-sm" />
+                  </button>
+                )}
+                {layoutMode === "chatOnly" && (
+                  <button
+                    onClick={onShowBoth}
+                    className="hidden lg:flex p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-md transition-colors duration-200"
+                    title={"Show approval content"}
+                  >
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.5}
+                    >
+                      <path d="M13 4l-6 6 6 6" />
+                    </svg>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Document Content */}
-        <div className="flex-1 p-6 overflow-y-auto bg-gray-50">
-          {/* Chat Messages */}
-          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-            {messages.length === 0 ? (
-              <div className="text-center py-8">
-                <RobotOutlined className="text-3xl text-gray-300 mb-3" />
-                <p className="text-sm text-gray-500 mb-1">No messages yet</p>
-                <p className="text-xs text-gray-400">
-                  Ask anything about the protocol
-                </p>
-              </div>
-            ) : (
-              <>
-                {messages.map((msg: Message, index) => (
-                  <MessageItem
-                    key={index}
-                    message={msg}
-                    isAuthenticated={isAuthenticated}
-                    user={user}
-                    compact={true}
-                  />
-                ))}
-                {sending && (
-                  <div className="flex items-start gap-3 mb-3">
-                    <div className="w-6 h-6 rounded bg-[#BFBFBF] flex items-center justify-center text-white text-xs font-medium">
-                      A
-                    </div>
-                    <div className="flex-1 max-w-[85%]">
-                      <div className="bg-gray-100 text-gray-800 px-3 py-2 rounded-lg text-sm">
-                        <WritingAnimation />
-                      </div>
+        {/* Chat Messages */}
+        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-gray-50">
+          {messages.length === 0 ? (
+            <div className="text-center py-8">
+              <RobotOutlined className="text-3xl text-gray-300 mb-3" />
+              <p className="text-sm text-gray-500 mb-1">No messages yet</p>
+              <p className="text-xs text-gray-400">
+                Ask anything about the protocol
+              </p>
+            </div>
+          ) : (
+            <>
+              {messages.map((msg: Message, index) => (
+                <MessageItem
+                  key={index}
+                  message={msg}
+                  isAuthenticated={isAuthenticated}
+                  user={user}
+                  compact={true}
+                />
+              ))}
+              {sending && (
+                <div className="flex items-start gap-3 mb-3">
+                  <div className="w-6 h-6 mt-1 rounded flex items-center justify-center text-white text-xs font-medium flex-shrink-0">
+                    <img
+                      src="/images/Logo/logo-small.png"
+                      alt="Agent"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="flex-1 max-w-[85%]">
+                    <div className="bg-gray-100 text-gray-800 px-3 py-2 rounded-lg text-sm">
+                      <WritingAnimation />
                     </div>
                   </div>
-                )}
-              </>
-            )}
-          </div>
+                </div>
+              )}
 
-          {/* Chat Input */}
-          <div className="p-4 border-t border-gray-200">
-            <form onSubmit={onSubmit}>
-              <div className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
-                <input
-                  type="text"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  disabled={sending || loading}
-                  placeholder={
-                    loading
-                      ? "Loading..."
-                      : sending
-                      ? "Waiting for reply..."
-                      : "Ask anything..."
+              <div ref={messagesEndRef} />
+            </>
+          )}
+        </div>
+
+        {/* Chat Input */}
+        <div className="p-4 border-t border-gray-200 bg-white flex-shrink-0">
+          <form onSubmit={onSubmit}>
+            <div className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                disabled={sending || loading}
+                placeholder={
+                  loading
+                    ? "Loading..."
+                    : sending
+                    ? "Waiting for reply..."
+                    : "Ask anything..."
+                }
+                className="flex-1 bg-transparent border-none outline-none text-sm placeholder-gray-500 px-2 py-1"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    onSendMessage();
                   }
-                  className="flex-1 bg-transparent border-none outline-none text-sm placeholder-gray-500 px-2 py-1"
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      onSendMessage();
-                    }
-                  }}
-                />
-                <button
-                  type="submit"
-                  disabled={!query.trim() || sending || loading}
-                  className="bg-black text-white w-7 h-7 rounded-full flex items-center justify-center hover:bg-gray-800 transition-colors duration-200 disabled:bg-gray-300 disabled:cursor-not-allowed"
-                >
-                  {sending ? (
-                    <LoadingOutlined className="text-xs" />
-                  ) : (
-                    <SendOutlined className="text-xs" />
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
+                }}
+              />
+              <button
+                type="submit"
+                disabled={!query.trim() || sending || loading}
+                className="bg-black text-white w-7 h-7 rounded-full flex items-center justify-center hover:bg-gray-800 transition-colors duration-200 disabled:bg-gray-300 disabled:cursor-not-allowed"
+              >
+                {sending ? (
+                  <LoadingOutlined className="text-xs" />
+                ) : (
+                  <SendOutlined className="text-xs" />
+                )}
+              </button>
+            </div>
+          </form>
         </div>
       </div>
     </>

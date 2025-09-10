@@ -26,6 +26,7 @@ export async function GET(request: NextRequest) {
     // Create headers for the backend request
     const headers = new Headers({
       Accept: "*/*",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // Forward the authorization header if present
@@ -33,6 +34,46 @@ export async function GET(request: NextRequest) {
     if (authHeader) {
       headers.set("Authorization", authHeader);
     }
+
+    // Forward device fingerprinting headers to backend
+    const realIp = request.headers.get("X-Real-IP");
+    if (realIp) {
+      headers.set("X-Real-IP", realIp);
+    }
+
+    const clientIp = request.headers.get("X-Client-IP");
+    if (clientIp) {
+      headers.set("X-Client-IP", clientIp);
+    }
+
+    const forwardedFor = request.headers.get("X-Forwarded-For");
+    if (forwardedFor) {
+      headers.set("X-Forwarded-For", forwardedFor);
+    }
+
+    const userAgent = request.headers.get("User-Agent");
+    if (userAgent) {
+      headers.set("X-User-Agent", userAgent);
+    }
+
+    const forwardedProto = request.headers.get("X-Forwarded-Proto");
+    if (forwardedProto) {
+      headers.set("X-Forwarded-Proto", forwardedProto);
+    }
+
+    const forwardedHost = request.headers.get("X-Forwarded-Host");
+    if (forwardedHost) {
+      headers.set("X-Forwarded-Host", forwardedHost);
+    }
+
+    console.log("Headers being sent to backend:", {
+      "X-Real-IP": request.headers.get("X-Real-IP"),
+      "X-Client-IP": request.headers.get("X-Client-IP"),
+      "X-Forwarded-For": request.headers.get("X-Forwarded-For"),
+      "X-User-Agent": request.headers.get("User-Agent"),
+      "X-Forwarded-Proto": request.headers.get("X-Forwarded-Proto"),
+      "X-Forwarded-Host": request.headers.get("X-Forwarded-Host"),
+    });
 
     // Create fetch options
     const fetchOptions: RequestInit = {
@@ -60,7 +101,15 @@ export async function GET(request: NextRequest) {
     const data = await response.json();
 
     // Return the response
-    return NextResponse.json(data);
+    const clientResponse = NextResponse.json(data);
+
+    // Forward set-cookie headers for GET requests too
+    const setCookie = response.headers.get("set-cookie");
+    if (setCookie) {
+      clientResponse.headers.set("set-cookie", setCookie);
+    }
+
+    return clientResponse;
   } catch (error) {
     console.error("Proxy error:", error);
     return NextResponse.json(
@@ -101,12 +150,44 @@ export async function POST(request: NextRequest) {
     const headers = new Headers({
       Accept: "*/*",
       "Content-Type": "application/json",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // Forward the authorization header if present
     const authHeader = request.headers.get("Authorization");
     if (authHeader) {
       headers.set("Authorization", authHeader);
+    }
+
+    // Forward device fingerprinting headers to backend
+    const realIp = request.headers.get("X-Real-IP");
+    if (realIp) {
+      headers.set("X-Real-IP", realIp);
+    }
+
+    const clientIp = request.headers.get("X-Client-IP");
+    if (clientIp) {
+      headers.set("X-Client-IP", clientIp);
+    }
+
+    const forwardedFor = request.headers.get("X-Forwarded-For");
+    if (forwardedFor) {
+      headers.set("X-Forwarded-For", forwardedFor);
+    }
+
+    const forwardedProto = request.headers.get("X-Forwarded-Proto");
+    if (forwardedProto) {
+      headers.set("X-Forwarded-Proto", forwardedProto);
+    }
+
+    const forwardedHost = request.headers.get("X-Forwarded-Host");
+    if (forwardedHost) {
+      headers.set("X-Forwarded-Host", forwardedHost);
+    }
+
+    const userAgent = request.headers.get("User-Agent");
+    if (userAgent) {
+      headers.set("X-User-Agent", userAgent);
     }
 
     // Create fetch options
@@ -136,7 +217,14 @@ export async function POST(request: NextRequest) {
     const data = await response.json();
 
     // Return the response
-    return NextResponse.json(data);
+    const clientResponse = NextResponse.json(data);
+
+    const setCookie = response.headers.get("set-cookie");
+    if (setCookie) {
+      clientResponse.headers.set("set-cookie", setCookie);
+    }
+
+    return clientResponse;
   } catch (error) {
     console.error("Proxy error:", error);
     return NextResponse.json(
@@ -177,12 +265,44 @@ export async function PUT(request: NextRequest) {
     const headers = new Headers({
       Accept: "*/*",
       "Content-Type": "application/json",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // Forward the authorization header if present
     const authHeader = request.headers.get("Authorization");
     if (authHeader) {
       headers.set("Authorization", authHeader);
+    }
+
+    // Forward device fingerprinting headers to backend
+    const realIp = request.headers.get("X-Real-IP");
+    if (realIp) {
+      headers.set("X-Real-IP", realIp);
+    }
+
+    const clientIp = request.headers.get("X-Client-IP");
+    if (clientIp) {
+      headers.set("X-Client-IP", clientIp);
+    }
+
+    const forwardedFor = request.headers.get("X-Forwarded-For");
+    if (forwardedFor) {
+      headers.set("X-Forwarded-For", forwardedFor);
+    }
+
+    const forwardedProto = request.headers.get("X-Forwarded-Proto");
+    if (forwardedProto) {
+      headers.set("X-Forwarded-Proto", forwardedProto);
+    }
+
+    const forwardedHost = request.headers.get("X-Forwarded-Host");
+    if (forwardedHost) {
+      headers.set("X-Forwarded-Host", forwardedHost);
+    }
+
+    const userAgent = request.headers.get("User-Agent");
+    if (userAgent) {
+      headers.set("X-User-Agent", userAgent);
     }
 
     // Create fetch options
@@ -212,7 +332,15 @@ export async function PUT(request: NextRequest) {
     const data = await response.json();
 
     // Return the response
-    return NextResponse.json(data);
+    const clientResponse = NextResponse.json(data);
+
+    // Forward set-cookie headers for PUT requests too
+    const setCookie = response.headers.get("set-cookie");
+    if (setCookie) {
+      clientResponse.headers.set("set-cookie", setCookie);
+    }
+
+    return clientResponse;
   } catch (error) {
     console.error("Proxy error:", error);
     return NextResponse.json(
@@ -249,12 +377,44 @@ export async function DELETE(request: NextRequest) {
     // Create headers for the backend request
     const headers = new Headers({
       Accept: "*/*",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // Forward the authorization header if present
     const authHeader = request.headers.get("Authorization");
     if (authHeader) {
       headers.set("Authorization", authHeader);
+    }
+
+    // Forward device fingerprinting headers to backend
+    const realIp = request.headers.get("X-Real-IP");
+    if (realIp) {
+      headers.set("X-Real-IP", realIp);
+    }
+
+    const clientIp = request.headers.get("X-Client-IP");
+    if (clientIp) {
+      headers.set("X-Client-IP", clientIp);
+    }
+
+    const forwardedFor = request.headers.get("X-Forwarded-For");
+    if (forwardedFor) {
+      headers.set("X-Forwarded-For", forwardedFor);
+    }
+
+    const forwardedProto = request.headers.get("X-Forwarded-Proto");
+    if (forwardedProto) {
+      headers.set("X-Forwarded-Proto", forwardedProto);
+    }
+
+    const forwardedHost = request.headers.get("X-Forwarded-Host");
+    if (forwardedHost) {
+      headers.set("X-Forwarded-Host", forwardedHost);
+    }
+
+    const userAgent = request.headers.get("User-Agent");
+    if (userAgent) {
+      headers.set("X-User-Agent", userAgent);
     }
 
     // Create fetch options
@@ -283,7 +443,15 @@ export async function DELETE(request: NextRequest) {
     const data = await response.json();
 
     // Return the response
-    return NextResponse.json(data);
+    const clientResponse = NextResponse.json(data);
+
+    // Forward set-cookie headers for DELETE requests too
+    const setCookie = response.headers.get("set-cookie");
+    if (setCookie) {
+      clientResponse.headers.set("set-cookie", setCookie);
+    }
+
+    return clientResponse;
   } catch (error) {
     console.error("Proxy error:", error);
     return NextResponse.json(

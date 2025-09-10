@@ -143,7 +143,7 @@ export function LeftDrawer({
                     value={filter.value || ""}
                     onChange={(e) => {
                       const newFilters = [...filters];
-                      newFilters[idx].value = e.target.value.trim();
+                      newFilters[idx].value = e.target.value;
                       onChange(newFilters);
                     }}
                     onKeyDown={(e) => {
@@ -660,7 +660,6 @@ export default function Table<T extends object>({
   // Search and sorting logic (client-side)
   const searchedAndSortedData = useMemo(() => {
     let filteredData = data;
-    console.log("filteredData...................", filteredData);
 
     // Helper function to get nested object values
     const getNestedValue = (obj: any, path: string) => {

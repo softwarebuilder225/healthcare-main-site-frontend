@@ -10,6 +10,8 @@ import { SectionComment, SectionEvent } from "@/types/protocol-agent";
 import CommentItem from "./CommentItem";
 import ActivityItem from "./ActivityItem";
 
+type LayoutMode = "both" | "chatOnly" | "approvalOnly";
+
 interface ChatRightSidebarProps {
   rightSidebarCollapsed: boolean;
   setRightSidebarCollapsed: (value: boolean) => void;
@@ -22,6 +24,8 @@ interface ChatRightSidebarProps {
   selectedText: string;
   sectionStatus?: string;
   saving: boolean;
+  showChatBox: () => void;
+  layoutMode: LayoutMode;
 }
 
 export default function ChatRightSideBar({
@@ -36,6 +40,8 @@ export default function ChatRightSideBar({
   selectedText,
   saving,
   sectionStatus = "draft",
+  showChatBox,
+  layoutMode,
 }: ChatRightSidebarProps) {
   const [activeTab, setActiveTab] = useState<"comments" | "activity">(
     "comments"
@@ -67,7 +73,9 @@ export default function ChatRightSideBar({
       <div className="flex flex-col h-full">
         {/* Sidebar Header */}
         {rightSidebarCollapsed ? (
-          <div className="flex items-center justify-center px-4 py-3 border-b border-gray-200">
+          <div
+            className={`flex flex-col items-center px-4 py-3 border-b border-gray-200 gap-3`}
+          >
             <button
               onClick={() => setRightSidebarCollapsed(!rightSidebarCollapsed)}
               className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200"
@@ -77,11 +85,15 @@ export default function ChatRightSideBar({
             </button>
           </div>
         ) : (
-          <div className="flex items-center justify-between px-6 py-3 border-b border-gray-200">
+          <div
+            className={`flex items-center justify-between px-6 py-3 ${
+              !rightSidebarCollapsed && "pt-[13px]"
+            } border-b border-gray-200`}
+          >
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setActiveTab("comments")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                   activeTab === "comments"
                     ? "bg-blue-50 text-blue-600 border border-blue-200"
                     : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
@@ -92,7 +104,7 @@ export default function ChatRightSideBar({
               </button>
               <button
                 onClick={() => setActiveTab("activity")}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
                   activeTab === "activity"
                     ? "bg-blue-50 text-blue-600 border border-blue-200"
                     : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
@@ -104,7 +116,7 @@ export default function ChatRightSideBar({
             </div>
             <button
               onClick={() => setRightSidebarCollapsed(!rightSidebarCollapsed)}
-              className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors duration-200"
+              className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors duration-200"
               title="Collapse comments"
             >
               <svg
@@ -177,7 +189,7 @@ export default function ChatRightSideBar({
                         <div className="text-sm font-medium text-gray-700 mb-2">
                           Selected text
                         </div>
-                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                        <div className="bg-blue-50 border border-blue-200 rounded-full p-3">
                           <div className="text-sm text-gray-800 italic">
                             "{selectedText}"
                           </div>
@@ -188,7 +200,7 @@ export default function ChatRightSideBar({
                           value={newComment}
                           onChange={(e) => setNewComment(e.target.value)}
                           placeholder="Add your comment..."
-                          className="w-full h-24 p-3 border border-gray-300 rounded-lg resize-none text-sm placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                          className="w-full h-24 p-3 border border-gray-300 rounded-full resize-none text-sm placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                         />
                       </div>
                       <div className="flex justify-end gap-3">

@@ -26,12 +26,44 @@ export async function GET(request: NextRequest) {
     // Create headers for the backend request
     const headers = new Headers({
       Accept: "*/*",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // Forward the authorization header if present
     const authHeader = request.headers.get("Authorization");
     if (authHeader) {
       headers.set("Authorization", authHeader);
+    }
+
+    // Forward device fingerprinting headers to backend
+    const realIp = request.headers.get("X-Real-IP");
+    if (realIp) {
+      headers.set("X-Real-IP", realIp);
+    }
+
+    const clientIp = request.headers.get("X-Client-IP");
+    if (clientIp) {
+      headers.set("X-Client-IP", clientIp);
+    }
+
+    const forwardedFor = request.headers.get("X-Forwarded-For");
+    if (forwardedFor) {
+      headers.set("X-Forwarded-For", forwardedFor);
+    }
+
+    const userAgent = request.headers.get("User-Agent");
+    if (userAgent) {
+      headers.set("X-User-Agent", userAgent);
+    }
+
+    const forwardedProto = request.headers.get("X-Forwarded-Proto");
+    if (forwardedProto) {
+      headers.set("X-Forwarded-Proto", forwardedProto);
+    }
+
+    const forwardedHost = request.headers.get("X-Forwarded-Host");
+    if (forwardedHost) {
+      headers.set("X-Forwarded-Host", forwardedHost);
     }
 
     // Create fetch options
@@ -101,12 +133,44 @@ export async function POST(request: NextRequest) {
     const headers = new Headers({
       Accept: "*/*",
       "Content-Type": "application/json",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // Forward the authorization header if present
     const authHeader = request.headers.get("Authorization");
     if (authHeader) {
       headers.set("Authorization", authHeader);
+    }
+
+    // Forward device fingerprinting headers to backend
+    const realIp = request.headers.get("X-Real-IP");
+    if (realIp) {
+      headers.set("X-Real-IP", realIp);
+    }
+
+    const clientIp = request.headers.get("X-Client-IP");
+    if (clientIp) {
+      headers.set("X-Client-IP", clientIp);
+    }
+
+    const forwardedFor = request.headers.get("X-Forwarded-For");
+    if (forwardedFor) {
+      headers.set("X-Forwarded-For", forwardedFor);
+    }
+
+    const userAgent = request.headers.get("User-Agent");
+    if (userAgent) {
+      headers.set("X-User-Agent", userAgent);
+    }
+
+    const forwardedProto = request.headers.get("X-Forwarded-Proto");
+    if (forwardedProto) {
+      headers.set("X-Forwarded-Proto", forwardedProto);
+    }
+
+    const forwardedHost = request.headers.get("X-Forwarded-Host");
+    if (forwardedHost) {
+      headers.set("X-Forwarded-Host", forwardedHost);
     }
 
     // Create fetch options
@@ -177,12 +241,44 @@ export async function PUT(request: NextRequest) {
     const headers = new Headers({
       Accept: "*/*",
       "Content-Type": "application/json",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // Forward the authorization header if present
     const authHeader = request.headers.get("Authorization");
     if (authHeader) {
       headers.set("Authorization", authHeader);
+    }
+
+    // Forward device fingerprinting headers to backend
+    const realIp = request.headers.get("X-Real-IP");
+    if (realIp) {
+      headers.set("X-Real-IP", realIp);
+    }
+
+    const clientIp = request.headers.get("X-Client-IP");
+    if (clientIp) {
+      headers.set("X-Client-IP", clientIp);
+    }
+
+    const forwardedFor = request.headers.get("X-Forwarded-For");
+    if (forwardedFor) {
+      headers.set("X-Forwarded-For", forwardedFor);
+    }
+
+    const userAgent = request.headers.get("User-Agent");
+    if (userAgent) {
+      headers.set("X-User-Agent", userAgent);
+    }
+
+    const forwardedProto = request.headers.get("X-Forwarded-Proto");
+    if (forwardedProto) {
+      headers.set("X-Forwarded-Proto", forwardedProto);
+    }
+
+    const forwardedHost = request.headers.get("X-Forwarded-Host");
+    if (forwardedHost) {
+      headers.set("X-Forwarded-Host", forwardedHost);
     }
 
     // Create fetch options
@@ -249,12 +345,44 @@ export async function DELETE(request: NextRequest) {
     // Create headers for the backend request
     const headers = new Headers({
       Accept: "*/*",
+      Cookie: request.headers.get("cookie") || "",
     });
 
     // Forward the authorization header if present
     const authHeader = request.headers.get("Authorization");
     if (authHeader) {
       headers.set("Authorization", authHeader);
+    }
+
+    // Forward device fingerprinting headers to backend
+    const realIp = request.headers.get("X-Real-IP");
+    if (realIp) {
+      headers.set("X-Real-IP", realIp);
+    }
+
+    const clientIp = request.headers.get("X-Client-IP");
+    if (clientIp) {
+      headers.set("X-Client-IP", clientIp);
+    }
+
+    const forwardedFor = request.headers.get("X-Forwarded-For");
+    if (forwardedFor) {
+      headers.set("X-Forwarded-For", forwardedFor);
+    }
+
+    const userAgent = request.headers.get("User-Agent");
+    if (userAgent) {
+      headers.set("X-User-Agent", userAgent);
+    }
+
+    const forwardedProto = request.headers.get("X-Forwarded-Proto");
+    if (forwardedProto) {
+      headers.set("X-Forwarded-Proto", forwardedProto);
+    }
+
+    const forwardedHost = request.headers.get("X-Forwarded-Host");
+    if (forwardedHost) {
+      headers.set("X-Forwarded-Host", forwardedHost);
     }
 
     // Create fetch options

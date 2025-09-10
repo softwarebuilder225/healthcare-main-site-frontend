@@ -1,8 +1,7 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 
-import { Range } from "react-quill";
-
+// Import your existing API functions
 import {
   enterProtocolSectionChat,
   filterProtocolSectionChatHistory,
@@ -15,7 +14,6 @@ import {
   retrieveWorkflowDetails,
   updateWorkflowStatus,
   retrieveWorkflowActivities,
-  sendMessage,
   startNewChat,
 } from "@/app/api/my-protocols";
 import {
@@ -26,6 +24,7 @@ import {
   deleteComment,
 } from "@/app/api/my-protocols/comments";
 
+// Import your existing components
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import {
@@ -46,34 +45,75 @@ import ChatHistoryModal from "@/components/ui/protocols/chat/ChatHistoryModal";
 import ChatLeftSideBar from "@/components/ui/protocols/chat/ChatLeftSidebar";
 import Loading from "@/components/ui/protocols/chat/Loading";
 import ChatRightSideBar from "@/components/ui/protocols/chat/ChatRightSidebar";
-
 import ChatHeader from "@/components/ui/protocols/chat/ChatHeader";
 import ApprovalContent from "@/components/ui/protocols/chat/ApprovalContent";
 import ChatBox from "@/components/ui/protocols/chat/ChatBox";
 import { OAuthUser } from "@/types/auth";
+
+// Import the new WebSocket hook
+import { useProtocolChat } from "@/hooks/socketProvider";
+
+type LayoutMode = "both" | "chatOnly" | "approvalOnly";
 
 export default function ProtocolFeasibilityAnalysisPage({
   params,
 }: {
   params: { protocolId: number; sectionId: number };
 }) {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, logout } = useAuth();
   const { protocolId, sectionId } = params;
 
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState("");
-
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
+
+  const LAYOUT_MODE_KAY = "analysis-layout-mode";
+  const LEFT_SIDEBAR_COLLAPSED_KEY = "analysis-left-sidebar-collapsed";
+  const RIGHT_SIDEBAR_COLLAPSED_KEY = "analysis-right-sidebar-collapsed";
+
+  // Layout state - replaces showChat
+  const [layoutMode, setLayoutMode] = useState<LayoutMode>(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem(LAYOUT_MODE_KAY);
+      if (
+        stored === "chatOnly" ||
+        stored === "approvalOnly" ||
+        stored === "both"
+      ) {
+        return stored as LayoutMode;
+      }
+    }
+    return "both";
+  });
+
+  // Sidebar states
+  const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState<boolean>(
+    () => {
+      if (typeof window !== "undefined") {
+        const stored = localStorage.getItem(LEFT_SIDEBAR_COLLAPSED_KEY);
+        return stored === "true";
+      }
+      return true;
+    }
+  );
+  const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState<boolean>(
+    () => {
+      if (typeof window !== "undefined") {
+        const stored = localStorage.getItem(RIGHT_SIDEBAR_COLLAPSED_KEY);
+        return stored === "true";
+      }
+      return true;
+    }
+  );
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Modal states
   const [showStartModal, setShowStartModal] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
 
-  // Sidebar states
-  const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(true);
-  const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState(true);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
+  // Data states
   const [history, setHistory] = useState<ConversationHistoryItem[]>([]);
   const [currentConversation, setCurrentConversation] =
     useState<Conversation | null>(null);
@@ -85,66 +125,113 @@ export default function ProtocolFeasibilityAnalysisPage({
   const [workflowStages, setWorkflowStages] = useState<WorkflowStage[]>([]);
   const [currentWorkflowStage, setCurrentWorkflowStage] =
     useState<WorkflowStage | null>(null);
-  const [showChat, setShowChat] = useState(true);
 
+  // Comment states
   const [comments, setComments] = useState<SectionComment[]>([]);
   const [events, setEvents] = useState<SectionEvent[]>([]);
   const [feedbackItems, setFeedbackItems] = useState<SectionComment[]>([]);
   const [replyToComment, setReplyToComment] = useState<number | null>(null);
   const [newFeedback, setNewFeedback] = useState("");
   const [selectedText, setSelectedText] = useState("");
-  const [selectedRange, setSelectedRange] = useState<Range | null>(null);
+  const [selectedRange, setSelectedRange] = useState<any | null>(null);
 
-  const messagesEndRef = useRef(null);
-
-  const scrollToBottom = () => {
-    if (messagesEndRef.current) {
-      (messagesEndRef.current as HTMLElement).scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "nearest",
-      });
+  // Auto-collapse sidebars based on layout mode
+  useEffect(() => {
+    if (layoutMode === "chatOnly") {
+      setRightSidebarCollapsed(true);
+    } else if (layoutMode === "approvalOnly") {
+      setLeftSidebarCollapsed(true);
     }
-  };
+    localStorage.setItem(LAYOUT_MODE_KAY, layoutMode);
+  }, [layoutMode]);
 
+  useEffect(() => {
+    localStorage.setItem(
+      LEFT_SIDEBAR_COLLAPSED_KEY,
+      String(leftSidebarCollapsed)
+    );
+  }, [leftSidebarCollapsed]);
+
+  useEffect(() => {
+    localStorage.setItem(
+      RIGHT_SIDEBAR_COLLAPSED_KEY,
+      String(rightSidebarCollapsed)
+    );
+  }, [rightSidebarCollapsed]);
+
+  // WebSocket connection with improved lifecycle management
+  const webSocket = useProtocolChat(protocolId, {
+    onError: (message: string) => {
+      showErrorToast(message);
+      setSending(false);
+    },
+    onExpiredToken: () => {
+      logout();
+    },
+    onProcessingStart: () => {
+      setSending(true);
+    },
+    onProcessingComplete: () => {
+      setSending(false);
+    },
+    onDataReceived: (message: string) => {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          role: "agent",
+          content: message,
+          timestamp: new Date().toISOString(),
+        },
+      ]);
+    },
+  });
+
+  // Update messages when conversation changes
   useEffect(() => {
     if (!currentConversation) return;
     setMessages(currentConversation.messages);
-    scrollToBottom();
   }, [currentConversation]);
 
+  // Load comments
   const fetchComments = async () => {
     if (!sectionContent) return;
 
     setSaving(true);
-    getComments(protocolId, sectionId, sectionContent.id)
-      .then(({ comments, feedback }) => {
-        setComments(comments);
-        setFeedbackItems(feedback);
-      })
-      .catch((err) => {
-        showErrorToast(err?.message || "Failed to load comments");
-      })
-      .finally(() => {
-        setSaving(false);
-      });
+    try {
+      const { comments, feedback } = await getComments(
+        protocolId,
+        sectionId,
+        sectionContent.id
+      );
+      setComments(comments);
+      setFeedbackItems(feedback);
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to load comments");
+    } finally {
+      setSaving(false);
+    }
   };
 
   useEffect(() => {
     fetchComments();
   }, [protocolId, sectionId, sectionContent]);
 
+  // Load conversation
   const fetchConversation = async (conversationId: number) => {
     setLoading(true);
-    return getProtocolConverstion(protocolId, conversationId)
-      .then((conversation) => {
-        setCurrentConversation(conversation);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
+    try {
+      const conversation = await getProtocolConverstion(
+        protocolId,
+        conversationId
+      );
+      setCurrentConversation(conversation);
+    } finally {
+      setLoading(false);
+    }
   };
 
+  // Initialize data
   useEffect(() => {
     (async () => {
       setLoading(true);
@@ -194,52 +281,44 @@ export default function ProtocolFeasibilityAnalysisPage({
     })();
   }, [protocolId, sectionId]);
 
+  // Set current workflow stage
   useEffect(() => {
     const curStage = workflowStages.find((stage) => stage.is_current);
-
-    if (!curStage) return;
-    setCurrentWorkflowStage(curStage);
+    if (curStage) {
+      setCurrentWorkflowStage(curStage);
+    }
   }, [workflowStages]);
 
+  // Send message handler - now much simpler!
   const handlerSendMessage = () => {
-    if (!currentConversation || !query.trim()) return;
+    if (!currentConversation || !query.trim() || !webSocket.isConnected) {
+      return;
+    }
 
-    setSending(true);
-    const sentMessages = [
-      ...messages,
-      {
-        id: 0,
-        role: "user",
-        content: query,
-        timestamp: new Date().toISOString(),
-      },
-    ];
-    setMessages(sentMessages);
+    // Add user message immediately
+    const userMessage = {
+      id: Date.now(),
+      role: "user" as const,
+      content: query,
+      timestamp: new Date().toISOString(),
+    };
+
+    setMessages((prev) => [...prev, userMessage]);
+
+    // Send via WebSocket
+    const success = webSocket.sendChatMessage(
+      currentConversation.conversation_id,
+      query
+    );
+
+    if (!success) {
+      showErrorToast("Failed to send message. Please try again.");
+      // Remove the user message if sending failed
+      setMessages((prev) => prev.filter((msg) => msg.id !== userMessage.id));
+      return;
+    }
+
     setQuery("");
-
-    sendMessage({
-      protocol_id: protocolId,
-      conversation_id: currentConversation.conversation_id,
-      user_id: 0,
-      message: query,
-    })
-      .then(({ message }) => {
-        setMessages([
-          ...sentMessages,
-          {
-            id: 0,
-            role: "agent",
-            content: message || "",
-            timestamp: new Date().toISOString(),
-          },
-        ]);
-      })
-      .catch((err) => {
-        showErrorToast(err?.message || "Failed to send message");
-      })
-      .finally(() => {
-        setSending(false);
-      });
   };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -259,87 +338,85 @@ export default function ProtocolFeasibilityAnalysisPage({
     setShowHistoryModal(false);
   };
 
-  const handleNewChat = () => {
+  const handleNewChat = async () => {
     setSaving(true);
-    startNewChat({
-      protocol_id: protocolId,
-      section_id: sectionId,
-      force_new: true,
-      message_limit: 50,
-    })
-      .then(({ conversation }) => {
-        showSuccessToast("Created successfully.");
-        setHistory([
-          {
-            conversation_id: conversation.conversation_id,
-            title: conversation.title,
-            message_count: conversation.total_message_count,
-            last_updated: conversation.oldest_timestamp,
-          },
-          ...history,
-        ]);
-        setCurrentConversation(conversation);
-        setShowStartModal(false);
-      })
-      .catch((err) => {
-        console.error(err);
-        showErrorToast(err?.message || "Failed to start new chat.");
-      })
-      .finally(() => {
-        setSaving(false);
+    try {
+      const { conversation } = await startNewChat({
+        protocol_id: protocolId,
+        section_id: sectionId,
+        force_new: true,
+        message_limit: 50,
       });
+
+      showSuccessToast("Created successfully.");
+      setHistory([
+        {
+          conversation_id: conversation.conversation_id,
+          title: conversation.title,
+          message_count: conversation.total_message_count,
+          last_updated: conversation.oldest_timestamp,
+        },
+        ...history,
+      ]);
+      setCurrentConversation(conversation);
+      setShowStartModal(false);
+    } catch (err: any) {
+      console.error(err);
+      showErrorToast(err?.message || "Failed to start new chat.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleContentLockStatusUpdate = async (action: string) => {
     if (!sectionContent) return;
 
     setSaving(true);
-    return updateProtocolSectionContentLock({
-      protocol_id: protocolId,
-      section_id: sectionId,
-      content_version_id: sectionContent.id,
-      action,
-    })
-      .then(({ is_locked, locked_by }) => {
-        setSectionContent({ ...sectionContent, is_locked, locked_by });
-        if (is_locked) {
-          showSuccessToast(
-            "Successfully locked the content so others can not edit."
-          );
-        } else {
-          showSuccessToast(
-            "Successfully unlocked the content so you can submit or others can edit now."
-          );
-        }
-      })
-      .catch((error) => {
-        showErrorToast(error?.message || "Failed to change lock status.");
-      })
-      .finally(() => {
-        setSaving(false);
+    try {
+      const { is_locked, locked_by } = await updateProtocolSectionContentLock({
+        protocol_id: protocolId,
+        section_id: sectionId,
+        content_version_id: sectionContent.id,
+        action,
       });
+
+      setSectionContent({ ...sectionContent, is_locked, locked_by });
+
+      if (is_locked) {
+        showSuccessToast(
+          "Successfully locked the content so others can not edit."
+        );
+      } else {
+        showSuccessToast(
+          "Successfully unlocked the content so you can submit or others can edit now."
+        );
+      }
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to change lock status.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleContentUpdate = async (content: string) => {
     if (!sectionContent) return;
 
     setSaving(true);
-    return updateProtocolSectionContent({
-      protocol_id: protocolId,
-      section_id: sectionId,
-      content_version_id: sectionContent.id,
-      content,
-    })
-      .then((response) => {
-        setSectionContent({ ...sectionContent, content });
-        showSuccessToast("Successfully saved.");
-      })
-      .catch((error) => {
-        showErrorToast(error?.message || "Failed to save content.");
-      })
-      .finally(() => {
-        setSaving(false);
+    try {
+      await updateProtocolSectionContent({
+        protocol_id: protocolId,
+        section_id: sectionId,
+        content_version_id: sectionContent.id,
+        content,
       });
+
+      setSectionContent({ ...sectionContent, content });
+      showSuccessToast("Successfully saved.");
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to save content.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleUpdateWorkflowStatus = async (
@@ -349,42 +426,37 @@ export default function ProtocolFeasibilityAnalysisPage({
     if (!sectionContent) return;
 
     setSaving(true);
-    updateWorkflowStatus({
-      protocol_id: protocolId,
-      section_id: sectionId,
-      content_version_id: sectionContent.id,
-      action,
-      comments,
-    })
-      .then(async () => {
-        showSuccessToast("Successfully updated the status");
-
-        try {
-          const [sectionContentData, { workflow_stages = [] }] =
-            await Promise.all([
-              retrieveProtocolSectionContent(protocolId, sectionId),
-              retrieveWorkflowDetails(protocolId, sectionId),
-            ]);
-
-          setSectionContent(sectionContentData);
-          setWorkflowStages(workflow_stages);
-
-          const { events } = await retrieveWorkflowActivities(
-            protocolId,
-            sectionId,
-            sectionContentData.id
-          );
-          setEvents(events);
-        } catch (error: any) {
-          console.error("Initialization error:", error);
-          showErrorToast(error?.message || "Failed to load protocol data.");
-        } finally {
-          setSaving(false);
-        }
-      })
-      .catch((error) => {
-        showErrorToast(error?.message || "Failed to save content.");
+    try {
+      await updateWorkflowStatus({
+        protocol_id: protocolId,
+        section_id: sectionId,
+        content_version_id: sectionContent.id,
+        action,
+        comments,
       });
+
+      showSuccessToast("Successfully updated the status");
+
+      // Refresh data
+      const [sectionContentData, { workflow_stages = [] }] = await Promise.all([
+        retrieveProtocolSectionContent(protocolId, sectionId),
+        retrieveWorkflowDetails(protocolId, sectionId),
+      ]);
+
+      setSectionContent(sectionContentData);
+      setWorkflowStages(workflow_stages);
+
+      const { events } = await retrieveWorkflowActivities(
+        protocolId,
+        sectionId,
+        sectionContentData.id
+      );
+      setEvents(events);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to save content.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleAddComment =
@@ -392,93 +464,86 @@ export default function ProtocolFeasibilityAnalysisPage({
       if (!comment_text.trim() || !sectionContent) return;
 
       setSaving(true);
-      return addComment(protocolId, sectionId, sectionContent.id, {
-        comment_text: comment_text,
-        comment_type: comment_type,
-        ...(comment_type === "comment" && {
-          content_reference: {
-            start_pos: selectedRange?.index,
-            end_pos: selectedRange
-              ? selectedRange.index + selectedRange.length
-              : undefined,
-            highlighted_text: selectedText,
-          },
-        }),
-      })
-        .then(() => {
-          fetchComments().then(() => {
-            setSaving(false);
-          });
-        })
-        .catch((err) => {
-          showErrorToast(err?.message || "Failed to add comment");
+      try {
+        await addComment(protocolId, sectionId, sectionContent.id, {
+          comment_text: comment_text,
+          comment_type: comment_type,
+          ...(comment_type === "comment" && {
+            content_reference: {
+              start_pos: selectedRange?.index,
+              end_pos: selectedRange
+                ? selectedRange.index + selectedRange.length
+                : undefined,
+              highlighted_text: selectedText,
+            },
+          }),
         });
+
+        await fetchComments();
+      } catch (err: any) {
+        showErrorToast(err?.message || "Failed to add comment");
+      }
     };
 
   const handleReplyComment = async (commentId: number, comment: string) => {
     setSaving(true);
-    return replyComment(protocolId, sectionId, commentId, {
-      comment_text: comment,
-      comment_type: "comment",
-    })
-      .then(() => {
-        fetchComments();
-      })
-      .catch((error) => {
-        showErrorToast(error?.message || "failed to reploy.");
+    try {
+      await replyComment(protocolId, sectionId, commentId, {
+        comment_text: comment,
+        comment_type: "comment",
       });
+      await fetchComments();
+    } catch (error: any) {
+      showErrorToast(error?.message || "failed to reply.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleEditComment = async (commentId: number, comment: string) => {
     if (!sectionContent) return;
 
     setSaving(true);
-    return editComment(protocolId, sectionId, sectionContent.id, commentId, {
-      comment_text: comment,
-    })
-      .then(() => {
-        fetchComments();
-      })
-      .catch((error) => {
-        showErrorToast(error?.message || "failed to edit the comment.");
-      })
-      .finally(() => {
-        setSaving(false);
+    try {
+      await editComment(protocolId, sectionId, sectionContent.id, commentId, {
+        comment_text: comment,
       });
+      await fetchComments();
+    } catch (error: any) {
+      showErrorToast(error?.message || "failed to edit the comment.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleResolveComment = async (commentId: number) => {
     if (!sectionContent) return;
 
     setSaving(true);
-    return editComment(protocolId, sectionId, sectionContent.id, commentId, {
-      is_resolved: true,
-    })
-      .then(() => {
-        fetchComments();
-      })
-      .catch((error) => {
-        showErrorToast(error?.message || "failed to edit the comment.");
-      })
-      .finally(() => {
-        setSaving(false);
+    try {
+      await editComment(protocolId, sectionId, sectionContent.id, commentId, {
+        is_resolved: true,
       });
+      await fetchComments();
+    } catch (error: any) {
+      showErrorToast(error?.message || "failed to edit the comment.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDeleteComment = async (commentId: number) => {
     if (!sectionContent) return;
 
     setSaving(true);
-    return deleteComment(protocolId, sectionId, sectionContent.id, commentId)
-      .then(() => {
-        fetchComments();
-      })
-      .catch((error) => {
-        showErrorToast(error?.message || "failed to delete the comment.");
-      })
-      .finally(() => {
-        setSaving(false);
-      });
+    try {
+      await deleteComment(protocolId, sectionId, sectionContent.id, commentId);
+      await fetchComments();
+    } catch (error: any) {
+      showErrorToast(error?.message || "failed to delete the comment.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleAddFeedback = () => {
@@ -487,6 +552,38 @@ export default function ProtocolFeasibilityAnalysisPage({
     setNewFeedback("");
     setShowFeedbackModal(false);
     showSuccessToast("Feedback added successfully");
+  };
+
+  // Layout mode handlers
+  const handleExpandChat = () => {
+    setLayoutMode("chatOnly");
+  };
+
+  const handleExpandApproval = () => {
+    setLayoutMode("approvalOnly");
+  };
+
+  const handleShowBoth = () => {
+    setLayoutMode("both");
+    // Re-expand sidebars when showing both
+    setLeftSidebarCollapsed(true);
+    setRightSidebarCollapsed(true);
+  };
+
+  const handleShowApprovalFromSidebar = () => {
+    if (layoutMode === "chatOnly") {
+      setLayoutMode("both");
+    } else {
+      setLayoutMode("approvalOnly");
+    }
+  };
+
+  const handleShowChatFromSidebar = () => {
+    if (layoutMode === "approvalOnly") {
+      setLayoutMode("both");
+    } else {
+      setLayoutMode("chatOnly");
+    }
   };
 
   const breadcrumbLinks = [
@@ -509,13 +606,12 @@ export default function ProtocolFeasibilityAnalysisPage({
         <ChatHeader
           links={breadcrumbLinks}
           title={section ? section.title : undefined}
-          workflowStages={workflowStages}
         />
 
         {loading ? (
           <Loading />
         ) : (
-          <div className="flex relative">
+          <MainCard className="flex relative p-0 border border-gray-300 rounded-lg h-[calc(100vh-213px)] min-h-[400px] overflow-hidden">
             {/* Mobile Overlay */}
             {mobileMenuOpen && (
               <div
@@ -525,59 +621,90 @@ export default function ProtocolFeasibilityAnalysisPage({
             )}
 
             {/* Left Sidebar - AI Assistant */}
-            {showChat && (
-              <ChatLeftSideBar
-                leftSidebarCollapsed={leftSidebarCollapsed}
-                mobileMenuOpen={mobileMenuOpen}
-                setLeftSidebarCollapsed={setLeftSidebarCollapsed}
-                setMobileMenuOpen={setMobileMenuOpen}
-                setShowStartModal={setShowStartModal}
-                conversations={history}
-                onSelectConversation={handleHistoryClick}
-                currentConversationId={currentConversation?.conversation_id}
-              />
-            )}
+            <ChatLeftSideBar
+              leftSidebarCollapsed={leftSidebarCollapsed}
+              mobileMenuOpen={mobileMenuOpen}
+              setLeftSidebarCollapsed={setLeftSidebarCollapsed}
+              setMobileMenuOpen={setMobileMenuOpen}
+              setShowStartModal={setShowStartModal}
+              conversations={history}
+              onSelectConversation={handleHistoryClick}
+              currentConversationId={currentConversation?.conversation_id}
+              showApprovalContent={handleShowApprovalFromSidebar}
+              layoutMode={layoutMode}
+            />
 
-            {/* Main Content - Document View */}
-            {protocol && section && sectionContent && currentWorkflowStage ? (
-              showChat ? (
-                <ChatBox
-                  setMobileMenuOpen={setMobileMenuOpen}
-                  loading={loading}
-                  sending={sending}
-                  messages={messages}
-                  onSendMessage={handlerSendMessage}
-                  onSubmit={handleSubmit}
-                  isAuthenticated={isAuthenticated}
-                  user={user}
-                  title={currentConversation?.title || ""}
-                  query={query}
-                  setQuery={setQuery}
-                  showApprovalContent={() => setShowChat(false)}
-                />
-              ) : (
-                <ApprovalContent
-                  section={section}
-                  sectionContent={sectionContent}
-                  feedbackItems={feedbackItems}
-                  saving={saving}
-                  setMobileMenuOpen={setMobileMenuOpen}
-                  showChatBox={() => setShowChat(true)}
-                  user={user as OAuthUser}
-                  stages={workflowStages}
-                  currentStage={currentWorkflowStage}
-                  updateLockStatus={handleContentLockStatusUpdate}
-                  updateContent={handleContentUpdate}
-                  updateWorkflowStatus={handleUpdateWorkflowStatus}
-                  addFeedback={handleAddComment("feedback")}
-                  editFeedback={handleEditComment}
-                  resolveFeedback={handleResolveComment}
-                  deleteFeedback={handleDeleteComment}
-                  setSelectedRange={setSelectedRange}
-                  setSelectedText={setSelectedText}
-                />
-              )
-            ) : null}
+            {/* Main Content Area */}
+            <div className="flex-1 flex">
+              {/* Chat Section */}
+              {(layoutMode === "both" || layoutMode === "chatOnly") && (
+                <div
+                  className={`${
+                    layoutMode === "both"
+                      ? "w-1/2 border-r border-gray-200"
+                      : "w-full"
+                  }`}
+                >
+                  {protocol &&
+                    section &&
+                    sectionContent &&
+                    currentWorkflowStage && (
+                      <ChatBox
+                        setMobileMenuOpen={setMobileMenuOpen}
+                        loading={loading}
+                        sending={sending}
+                        messages={messages}
+                        onSendMessage={handlerSendMessage}
+                        onSubmit={handleSubmit}
+                        isAuthenticated={isAuthenticated}
+                        user={user}
+                        title={currentConversation?.title || ""}
+                        query={query}
+                        setQuery={setQuery}
+                        showApprovalContent={handleShowApprovalFromSidebar}
+                        onExpand={handleExpandChat}
+                        onShowBoth={handleShowBoth}
+                        layoutMode={layoutMode}
+                      />
+                    )}
+                </div>
+              )}
+
+              {/* Approval Content Section */}
+              {(layoutMode === "both" || layoutMode === "approvalOnly") && (
+                <div
+                  className={`${layoutMode === "both" ? "w-1/2" : "w-full"}`}
+                >
+                  {protocol &&
+                    section &&
+                    sectionContent &&
+                    currentWorkflowStage && (
+                      <ApprovalContent
+                        section={section}
+                        sectionContent={sectionContent}
+                        feedbackItems={feedbackItems}
+                        saving={saving}
+                        setMobileMenuOpen={setMobileMenuOpen}
+                        user={user as OAuthUser}
+                        stages={workflowStages}
+                        currentStage={currentWorkflowStage}
+                        updateLockStatus={handleContentLockStatusUpdate}
+                        updateContent={handleContentUpdate}
+                        updateWorkflowStatus={handleUpdateWorkflowStatus}
+                        addFeedback={handleAddComment("feedback")}
+                        editFeedback={handleEditComment}
+                        resolveFeedback={handleResolveComment}
+                        deleteFeedback={handleDeleteComment}
+                        setSelectedRange={setSelectedRange}
+                        setSelectedText={setSelectedText}
+                        onExpand={handleExpandApproval}
+                        onShowBoth={handleShowBoth}
+                        layoutMode={layoutMode}
+                      />
+                    )}
+                </div>
+              )}
+            </div>
 
             {/* Right Sidebar - Comments */}
             <ChatRightSideBar
@@ -590,10 +717,12 @@ export default function ProtocolFeasibilityAnalysisPage({
               onReplyComment={handleReplyComment}
               setReplyToComment={setReplyToComment}
               selectedText={selectedText}
-              sectionStatus={!!section ? section.status : ""}
+              sectionStatus={section?.status || ""}
               saving={saving}
+              showChatBox={handleShowChatFromSidebar}
+              layoutMode={layoutMode}
             />
-          </div>
+          </MainCard>
         )}
       </MainCard>
 
