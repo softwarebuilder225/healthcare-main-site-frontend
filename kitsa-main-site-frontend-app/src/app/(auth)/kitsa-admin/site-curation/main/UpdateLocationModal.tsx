@@ -560,12 +560,6 @@ export const UpdateLocationModal = ({
                 className="w-full"
               />
             </div>
-
-            {loading && (
-              <div className="text-sm text-blue-600 mb-4">
-                Updating location, please wait...
-              </div>
-            )}
           </div>
         </div>
 
@@ -580,11 +574,10 @@ export const UpdateLocationModal = ({
           />
           <Button
             title={"Update Location"}
-            variant="tertiary"
+            variant="secondary"
             size="large"
             onClick={handleConfirm}
             disabled={loading || !isFormValid}
-            className="bg-red-600 hover:bg-red-700 text-white disabled:bg-gray-400 disabled:cursor-not-allowed"
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>

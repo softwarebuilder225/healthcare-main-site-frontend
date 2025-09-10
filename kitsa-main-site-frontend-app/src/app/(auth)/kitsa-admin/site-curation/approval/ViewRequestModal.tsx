@@ -124,7 +124,7 @@ export const ViewRequestModal = ({
       setRejectionReason("");
       setShowRejectForm(false);
     }
-  }, [isOpen]);
+  }, [isOpen, site]);
 
   // Auto-scroll to rejection form when it appears
   useEffect(() => {
@@ -492,20 +492,6 @@ export const ViewRequestModal = ({
               />
             </div>
           )}
-
-          <div className="text-center">
-            {approveLoading && !showRejectForm && (
-              <div className="text-sm text-blue-600 mb-4">
-                Approving request, please wait...
-              </div>
-            )}
-
-            {rejectLoading && showRejectForm && (
-              <div className="text-sm text-blue-600 mb-4">
-                Rejecting request, please wait...
-              </div>
-            )}
-          </div>
         </div>
 
         {/* Modal Footer */}

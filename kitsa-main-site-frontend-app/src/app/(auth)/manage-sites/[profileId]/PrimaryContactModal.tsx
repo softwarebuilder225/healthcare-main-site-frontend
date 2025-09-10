@@ -17,18 +17,8 @@ const validateEmail = (email: string): boolean => {
   return emailRegex.test(email) && email.length <= 254;
 };
 
-// Validation schema
-const contactInfoSchema = Yup.object({
-  website_url: Yup.string()
-    .max(512, "Website URL must not exceed 512 characters")
-    .optional(),
-  phone: Yup.string().max(50, "Phone must not exceed 50 characters").optional(),
-  email: Yup.string()
-    .test("email-format", "Must be a valid email address", function (value) {
-      if (!value) return true; // Optional field, so allow empty
-      return validateEmail(value);
-    })
-    .optional(),
+// Validation schema for primary contact
+const primaryContactSchema = Yup.object({
   primary_contact_name: Yup.string()
     .max(100, "Name must not exceed 100 characters")
     .optional(),
@@ -46,24 +36,18 @@ const contactInfoSchema = Yup.object({
     .optional(),
 });
 
-type ContactInfoFormValues = {
-  website_url?: string;
-  phone?: string;
-  email?: string;
+type PrimaryContactFormValues = {
   primary_contact_name?: string;
   primary_contact_role?: string;
   primary_contact_email?: string;
   primary_contact_phone?: string;
 };
 
-interface ContactInformationModalProps {
+interface PrimaryContactModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: (data: ContactInfoFormValues) => void;
+  onConfirm: (data: PrimaryContactFormValues) => void;
   currentData: {
-    website_url?: string;
-    phone?: string;
-    email?: string;
     primary_contact_info?: {
       name?: string;
       role?: string;
@@ -74,13 +58,13 @@ interface ContactInformationModalProps {
   loading: boolean;
 }
 
-export default function ContactInformationModal({
+export default function PrimaryContactModal({
   isOpen,
   onClose,
   onConfirm,
   currentData,
   loading,
-}: ContactInformationModalProps) {
+}: PrimaryContactModalProps) {
   const [message, setMessage] = useState<{
     type: "success" | "error" | "info";
     text: string;
@@ -93,12 +77,9 @@ export default function ContactInformationModal({
     reset,
     formState: { errors, isDirty },
     clearErrors,
-  } = useForm<ContactInfoFormValues>({
-    resolver: yupResolver(contactInfoSchema) as any,
+  } = useForm<PrimaryContactFormValues>({
+    resolver: yupResolver(primaryContactSchema) as any,
     defaultValues: {
-      website_url: "",
-      phone: "",
-      email: "",
       primary_contact_name: "",
       primary_contact_role: "",
       primary_contact_email: "",
@@ -111,9 +92,6 @@ export default function ContactInformationModal({
   useEffect(() => {
     if (isOpen) {
       reset({
-        website_url: currentData.website_url || "",
-        phone: currentData.phone || "",
-        email: currentData.email || "",
         primary_contact_name: currentData.primary_contact_info?.name || "",
         primary_contact_role: currentData.primary_contact_info?.role || "",
         primary_contact_email: currentData.primary_contact_info?.email || "",
@@ -122,7 +100,7 @@ export default function ContactInformationModal({
       setMessage(null);
       clearErrors();
     }
-  }, [isOpen, currentData, reset, clearErrors]);
+  }, [isOpen, reset, clearErrors]);
 
   // Clear messages when user interacts with forms
   const clearMessage = () => {
@@ -136,7 +114,7 @@ export default function ContactInformationModal({
     clearMessage();
   };
 
-  const onSubmit = async (data: ContactInfoFormValues) => {
+  const onSubmit = async (data: PrimaryContactFormValues) => {
     setMessage(null);
 
     try {
@@ -146,16 +124,13 @@ export default function ContactInformationModal({
         type: "error",
         text:
           error?.message ||
-          "Failed to update contact information. Please try again.",
+          "Failed to update primary contact. Please try again.",
       });
     }
   };
 
   const handleClose = () => {
     reset({
-      website_url: "",
-      phone: "",
-      email: "",
       primary_contact_name: "",
       primary_contact_role: "",
       primary_contact_email: "",
@@ -170,10 +145,10 @@ export default function ContactInformationModal({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden">
+      <div className="bg-white rounded-lg max-w-2xl w-full overflow-hidden">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Edit Contact Information</h2>
+          <h2 className="text-xl font-semibold">Edit Primary Contact</h2>
           <button
             onClick={handleClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -197,23 +172,51 @@ export default function ContactInformationModal({
           )}
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            {/* General Contact Information */}
-            <MainCard className="px-4 py-6" border={true}>
-              <h3 className="text-lg font-semibold text-gray-800 mb-4">
-                General Contact Information
-              </h3>
-              <div className="space-y-4">
+            {/* Primary Contact Information */}
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <TextField
-                  label="Website URL"
+                  label="Contact Person"
                   fullWidth
-                  placeholder="Enter website URL"
+                  placeholder="Enter contact person"
                   disabled={loading}
-                  error={!!errors.website_url}
-                  helperText={errors.website_url?.message}
-                  {...register("website_url")}
+                  error={!!errors.primary_contact_name}
+                  helperText={errors.primary_contact_name?.message}
+                  {...register("primary_contact_name")}
                   onChange={(e) => {
                     handleInputChange();
-                    register("website_url").onChange(e);
+                    register("primary_contact_name").onChange(e);
+                  }}
+                />
+
+                <TextField
+                  label="Role"
+                  fullWidth
+                  placeholder="Enter role"
+                  disabled={loading}
+                  error={!!errors.primary_contact_role}
+                  helperText={errors.primary_contact_role?.message}
+                  {...register("primary_contact_role")}
+                  onChange={(e) => {
+                    handleInputChange();
+                    register("primary_contact_role").onChange(e);
+                  }}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <TextField
+                  label="Email"
+                  type="email"
+                  fullWidth
+                  placeholder="Enter email address"
+                  disabled={loading}
+                  error={!!errors.primary_contact_email}
+                  helperText={errors.primary_contact_email?.message}
+                  {...register("primary_contact_email")}
+                  onChange={(e) => {
+                    handleInputChange();
+                    register("primary_contact_email").onChange(e);
                   }}
                 />
 
@@ -222,100 +225,16 @@ export default function ContactInformationModal({
                   fullWidth
                   placeholder="Enter phone number"
                   disabled={loading}
-                  error={!!errors.phone}
-                  helperText={errors.phone?.message}
-                  {...register("phone")}
+                  error={!!errors.primary_contact_phone}
+                  helperText={errors.primary_contact_phone?.message}
+                  {...register("primary_contact_phone")}
                   onChange={(e) => {
                     handleInputChange();
-                    register("phone").onChange(e);
-                  }}
-                />
-
-                <TextField
-                  label="Email"
-                  type="email"
-                  fullWidth
-                  placeholder="Enter email address"
-                  disabled={loading}
-                  error={!!errors.email}
-                  helperText={errors.email?.message}
-                  {...register("email")}
-                  onChange={(e) => {
-                    handleInputChange();
-                    register("email").onChange(e);
+                    register("primary_contact_phone").onChange(e);
                   }}
                 />
               </div>
-            </MainCard>
-
-            {/* Primary Contact Information */}
-            <MainCard className="px-4 py-6" border={true}>
-              <h3 className="text-lg font-semibold text-gray-800 mb-4">
-                Primary Contact Information
-              </h3>
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <TextField
-                    label="Name"
-                    fullWidth
-                    placeholder="Enter primary contact name"
-                    disabled={loading}
-                    error={!!errors.primary_contact_name}
-                    helperText={errors.primary_contact_name?.message}
-                    {...register("primary_contact_name")}
-                    onChange={(e) => {
-                      handleInputChange();
-                      register("primary_contact_name").onChange(e);
-                    }}
-                  />
-
-                  <TextField
-                    label="Role"
-                    fullWidth
-                    placeholder="Enter primary contact role"
-                    disabled={loading}
-                    error={!!errors.primary_contact_role}
-                    helperText={errors.primary_contact_role?.message}
-                    {...register("primary_contact_role")}
-                    onChange={(e) => {
-                      handleInputChange();
-                      register("primary_contact_role").onChange(e);
-                    }}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <TextField
-                    label="Email"
-                    type="email"
-                    fullWidth
-                    placeholder="Enter primary contact email"
-                    disabled={loading}
-                    error={!!errors.primary_contact_email}
-                    helperText={errors.primary_contact_email?.message}
-                    {...register("primary_contact_email")}
-                    onChange={(e) => {
-                      handleInputChange();
-                      register("primary_contact_email").onChange(e);
-                    }}
-                  />
-
-                  <TextField
-                    label="Phone"
-                    fullWidth
-                    placeholder="Enter primary contact phone"
-                    disabled={loading}
-                    error={!!errors.primary_contact_phone}
-                    helperText={errors.primary_contact_phone?.message}
-                    {...register("primary_contact_phone")}
-                    onChange={(e) => {
-                      handleInputChange();
-                      register("primary_contact_phone").onChange(e);
-                    }}
-                  />
-                </div>
-              </div>
-            </MainCard>
+            </div>
           </form>
         </div>
 
@@ -329,7 +248,7 @@ export default function ContactInformationModal({
             disabled={loading}
           />
           <Button
-            title="Update Contact Information"
+            title="Update Primary Contact"
             variant="secondary"
             size="large"
             onClick={handleSubmit(onSubmit)}

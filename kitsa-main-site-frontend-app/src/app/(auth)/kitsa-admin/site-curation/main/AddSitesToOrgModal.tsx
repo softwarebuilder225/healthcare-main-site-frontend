@@ -159,12 +159,6 @@ export const AddSitesToOrgModal = ({
                 }
               />
             </div>
-
-            {loading && (
-              <div className="text-sm text-blue-600 mb-4">
-                Adding sites to organization, please wait...
-              </div>
-            )}
           </div>
         </div>
 
@@ -179,11 +173,10 @@ export const AddSitesToOrgModal = ({
           />
           <Button
             title={"Add Sites"}
-            variant="tertiary"
+            variant="secondary"
             size="large"
             onClick={handleConfirm}
             disabled={loading || !isFormValid}
-            className="bg-red-600 hover:bg-red-700 text-white disabled:bg-gray-400 disabled:cursor-not-allowed"
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
