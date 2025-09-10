@@ -3,7 +3,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HeaderItem } from "@/types/header-menu";
 
-const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
+const HeaderLink: React.FC<{
+  item: HeaderItem;
+  align?: "left" | "right";
+}> = ({ item, align = "left" }) => {
   const [submenuOpen, setSubmenuOpen] = useState(false);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -102,7 +105,9 @@ const HeaderLink: React.FC<{ item: HeaderItem }> = ({ item }) => {
       </Link>
       {item.submenu && (
         <div
-          className={`absolute left-0 mt-2 w-52 bg-white dark:bg-gray-700 shadow-lg rounded-lg transition-opacity duration-300 z-50 ${
+          className={`absolute ${
+            align === "right" ? "right-0" : "left-0"
+          } mt-2 min-w-52 w-max max-w-80 bg-white dark:bg-gray-700 shadow-lg rounded-lg transition-opacity duration-300 z-50 ${
             submenuOpen ? "opacity-100 visible" : "opacity-0 invisible"
           }`}
           onMouseEnter={handleMouseEnter}

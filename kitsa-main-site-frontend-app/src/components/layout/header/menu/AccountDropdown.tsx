@@ -153,7 +153,9 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                         {activeOrganization.logo_url ? (
                           <Image
                             src={activeOrganization.logo_url}
-                            alt="Org avatar"
+                            alt={activeOrganization?.name
+                              ?.charAt(0)
+                              ?.toUpperCase()}
                             width={32}
                             height={32}
                             className="h-full w-full object-cover rounded-xl"

@@ -15,7 +15,7 @@ import { AccountDropdown } from "./menu/AccountDropdown";
 import { MobileMenu } from "./menu/MobileMenu";
 import { updateUserActiveOrg } from "@/app/api/user/orgs";
 
-import { desktopMenu } from "./menu/MenuData";
+import { desktopAuthMenu, desktopNonAuthMenu } from "./menu/MenuData";
 import { useModalState, Modal } from "./menu/ModalLayout";
 import Logo from "./logo";
 import HeaderLink from "./navigation/HeaderLink";
@@ -231,12 +231,19 @@ const Header: React.FC = () => {
             {!pageDetection.isSiteFinder && (
               <div className="flex items-center justify-between w-full md:hidden">
                 <Logo />
-                <Button
-                  title="Site Finder"
-                  onClick={handleClickSiteFinder}
-                  size="small"
-                  variant="quaternary"
-                />
+                <div className="flex items-center gap-3">
+                  <Button
+                    title="Site Finder"
+                    onClick={handleClickSiteFinder}
+                    size="small"
+                    variant="quaternary"
+                  />
+                  <House
+                    size={24}
+                    onClick={() => router.push("/")}
+                    className="text-gray-800 hover:text-[#0057c2] cursor-pointer transition-colors duration-200"
+                  />
+                </div>
               </div>
             )}
 
@@ -250,18 +257,23 @@ const Header: React.FC = () => {
                     size="small"
                     variant="quaternary"
                   />
+                  <House
+                    size={24}
+                    onClick={() => router.push("/")}
+                    className="text-gray-800 hover:text-[#0057c2] cursor-pointer transition-colors duration-200"
+                  />
                 </div>
               )}
               {isAuthenticated && activeOrganization?.org_type === "kitsa" && (
                 <>
-                  {desktopMenu.map((item: HeaderItem, index: number) => (
+                  {desktopAuthMenu.map((item: HeaderItem, index: number) => (
                     <HeaderLink key={index} item={item} />
                   ))}
                 </>
               )}
               {isAuthenticated && activeOrganization?.org_type !== "kitsa" && (
                 <>
-                  {desktopMenu
+                  {desktopAuthMenu
                     .filter((item: HeaderItem) => item.isNonKitsa)
                     .map((item: HeaderItem, index: number) => (
                       <HeaderLink key={index} item={item} />
@@ -273,11 +285,15 @@ const Header: React.FC = () => {
             <div className="flex items-center">
               <div className="hidden md:flex items-center gap-6">
                 <nav className="flex items-center gap-3">
-                  <House
-                    size={24}
-                    onClick={() => router.push("/")}
-                    className="text-gray-800 hover:text-[#0057c2] cursor-pointer transition-colors duration-200"
-                  />
+                  {!isAuthenticated && (
+                    <>
+                      {desktopNonAuthMenu.map(
+                        (item: HeaderItem, index: number) => (
+                          <HeaderLink key={index} item={item} align="right" />
+                        )
+                      )}
+                    </>
+                  )}
                 </nav>
 
                 <AccountDropdown

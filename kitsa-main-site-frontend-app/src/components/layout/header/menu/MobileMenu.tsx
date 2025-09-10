@@ -7,7 +7,11 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import Image from "next/image";
-import { mobileMenu, mobileAuthMenu } from "./MenuData";
+import {
+  mobileCommonMenu,
+  mobileAuthMenu,
+  mobileNonAuthMenu,
+} from "./MenuData";
 import MobileHeaderLink from "../navigation/MobileHeaderLink";
 import { MobileMenuProps, HeaderItem } from "@/types/header-menu";
 import { UserAvatar } from "@/components/ui/Avatar";
@@ -75,7 +79,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                     {activeOrganization?.logo_url ? (
                       <Image
                         src={activeOrganization.logo_url}
-                        alt="Org avatar"
+                        alt={activeOrganization?.name?.charAt(0)?.toUpperCase()}
                         width={24}
                         height={24}
                         className="h-full w-full object-cover rounded-lg"
@@ -215,13 +219,27 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
               {/* Navigation Links */}
               <nav className="px-4">
                 <div className="space-y-1">
-                  {mobileMenu.map((item: HeaderItem, index: number) => (
+                  {mobileCommonMenu.map((item: HeaderItem, index: number) => (
                     <MobileHeaderLink
                       key={index}
                       item={item}
                       closeMenu={closeMenu}
                     />
                   ))}
+
+                  {!isAuthenticated && (
+                    <>
+                      {mobileNonAuthMenu.map(
+                        (item: HeaderItem, index: number) => (
+                          <MobileHeaderLink
+                            key={index}
+                            item={item}
+                            closeMenu={closeMenu}
+                          />
+                        )
+                      )}
+                    </>
+                  )}
 
                   {isAuthenticated &&
                     activeOrganization?.org_type === "kitsa" &&
