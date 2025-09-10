@@ -30,6 +30,12 @@ export default function MergeSitesTable({
   selectedSiteId,
   onSiteSelect,
 }: MergeSitesTableProps) {
+  // Sort sites so that parent sites (is_parent: true) appear first
+  const sortedSites = [...sites].sort((a, b) => {
+    if (a.is_parent && !b.is_parent) return -1;
+    if (!a.is_parent && b.is_parent) return 1;
+    return 0;
+  });
   const columns = [
     {
       label: "Select Parent",
@@ -135,7 +141,7 @@ export default function MergeSitesTable({
           </tr>
         </thead>
         <tbody className="font-normal text-sm">
-          {sites.map((site) => (
+          {sortedSites.map((site) => (
             <tr
               key={site.site_id}
               className="hover:bg-gray-50 border-b border-[#E0E0E0] cursor-pointer"
