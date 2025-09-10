@@ -347,6 +347,24 @@ export default function SiteCurationApprovalPage() {
     );
   };
 
+  // Helper function to find the next item in the table
+  const findNextItem = (currentItem: any) => {
+    if (!currentItem || data.length <= 1) return null;
+
+    const currentIndex = data.findIndex(
+      (item) => item.kitsa_id === currentItem.kitsa_id
+    );
+    if (currentIndex === -1) return null;
+
+    // If current item is the last one, return the first item
+    if (currentIndex === data.length - 1) {
+      return data[0];
+    }
+
+    // Otherwise, return the next item
+    return data[currentIndex + 1];
+  };
+
   const handleApproveRequest = async () => {
     if (!selectedSite) return;
 
@@ -387,14 +405,27 @@ export default function SiteCurationApprovalPage() {
 
       if (response?.status === "success") {
         showSuccessToast(response?.message || "Request approved successfully");
+
+        // Find the next item before removing current item
+        const nextItem = findNextItem(selectedSite);
+
+        // Remove current item from data
         setData((prev) => prev.filter((d) => d.kitsa_id !== kitsa_id));
         setPagination((p) => ({
           ...p,
           total: totalCount - 1,
         }));
         setTotalCount(totalCount - 1);
-        setShowDetailsModal(false);
-        setSelectedSite(null);
+
+        // If there's a next item, open its modal
+        if (nextItem) {
+          setSelectedSite(nextItem);
+          // Keep modal open for next item
+        } else {
+          // No more items, close modal
+          setShowDetailsModal(false);
+          setSelectedSite(null);
+        }
       }
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to approve request");
@@ -420,6 +451,11 @@ export default function SiteCurationApprovalPage() {
 
       if (response?.status === "success") {
         showSuccessToast(response?.message || "Request rejected successfully");
+
+        // Find the next item before removing current item
+        const nextItem = findNextItem(selectedSite);
+
+        // Remove current item from data
         setData((prev) =>
           prev.filter((d) => d.kitsa_id !== selectedSite.kitsa_id)
         );
@@ -428,10 +464,16 @@ export default function SiteCurationApprovalPage() {
           total: totalCount - 1,
         }));
         setTotalCount(totalCount - 1);
-        setShowDetailsModal(false);
-        setSelectedSite(null);
-        // Refresh the data
-        // await fetchPendingSiteCurations(false);
+
+        // If there's a next item, open its modal
+        if (nextItem) {
+          setSelectedSite(nextItem);
+          // Keep modal open for next item
+        } else {
+          // No more items, close modal
+          setShowDetailsModal(false);
+          setSelectedSite(null);
+        }
       }
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to reject request");

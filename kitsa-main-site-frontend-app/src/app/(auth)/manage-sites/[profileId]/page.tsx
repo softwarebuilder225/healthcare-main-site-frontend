@@ -24,6 +24,7 @@ import { EditSiteLocationModal } from "./EditSiteLocationModal";
 import { EditSiteCoordsModal } from "./EditSiteCoordsModal";
 import ContactInformationModal from "./ContactInformationModal";
 import TrialSearchAutocomplete from "./TrialSearchAutocomplete";
+import InlineEditField from "@/components/ui/InlineEditField";
 
 import { FilterField } from "@/types";
 import { getSiteDetails } from "@/app/api/site/detail";
@@ -109,7 +110,7 @@ const SiteLocationMap: React.FC<{
             className="absolute top-2 right-2 p-1 bg-white rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
             title="Edit coordinates"
           >
-            <EditOutlined style={{ fontSize: "14px", color: "#4A5565" }} />
+            <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
           </button>
         )}
       </div>
@@ -125,7 +126,7 @@ const SiteLocationMap: React.FC<{
           className="absolute top-2 right-2 p-1 bg-white rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
           title="Edit coordinates"
         >
-          <EditOutlined style={{ fontSize: "14px", color: "#4A5565" }} />
+          <EditOutlined style={{ fontSize: "16px", color: "#4A5565" }} />
         </button>
       )}
     </div>
@@ -580,6 +581,166 @@ export default function SiteDetailPage() {
     }
   };
 
+  // Individual field save handlers for inline editing
+  const handleSaveWebsiteUrl = async (newValue: string) => {
+    if (!siteDetails?.site_id) return;
+    const response = await UpdateSiteContact(Number(siteDetails.site_id), {
+      website_url: newValue.trim() || undefined,
+      phone: siteDetails.phone || undefined,
+      email: siteDetails.email || undefined,
+      primary_contact_info: siteDetails.primary_contact_info || {},
+      secondary_contact_info: siteDetails.secondary_contact_info || {},
+    });
+    if (response?.status === "success") {
+      setSiteDetails({
+        ...siteDetails,
+        website_url: response?.data?.contact?.website_url,
+        phone: response?.data?.contact?.phone,
+        email: response?.data?.contact?.email,
+        primary_contact_info: response?.data?.contact?.primary_contact_info,
+        secondary_contact_info: response?.data?.contact?.secondary_contact_info,
+      });
+    }
+  };
+
+  const handleSavePhone = async (newValue: string) => {
+    if (!siteDetails?.site_id) return;
+    const response = await UpdateSiteContact(Number(siteDetails.site_id), {
+      website_url: siteDetails.website_url || undefined,
+      phone: newValue.trim() || undefined,
+      email: siteDetails.email || undefined,
+      primary_contact_info: siteDetails.primary_contact_info || {},
+      secondary_contact_info: siteDetails.secondary_contact_info || {},
+    });
+    if (response?.status === "success") {
+      setSiteDetails({
+        ...siteDetails,
+        website_url: response?.data?.contact?.website_url,
+        phone: response?.data?.contact?.phone,
+        email: response?.data?.contact?.email,
+        primary_contact_info: response?.data?.contact?.primary_contact_info,
+        secondary_contact_info: response?.data?.contact?.secondary_contact_info,
+      });
+    }
+  };
+
+  const handleSaveEmail = async (newValue: string) => {
+    if (!siteDetails?.site_id) return;
+    const response = await UpdateSiteContact(Number(siteDetails.site_id), {
+      website_url: siteDetails.website_url || undefined,
+      phone: siteDetails.phone || undefined,
+      email: newValue.trim() || undefined,
+      primary_contact_info: siteDetails.primary_contact_info || {},
+      secondary_contact_info: siteDetails.secondary_contact_info || {},
+    });
+    if (response?.status === "success") {
+      setSiteDetails({
+        ...siteDetails,
+        website_url: response?.data?.contact?.website_url,
+        phone: response?.data?.contact?.phone,
+        email: response?.data?.contact?.email,
+        primary_contact_info: response?.data?.contact?.primary_contact_info,
+        secondary_contact_info: response?.data?.contact?.secondary_contact_info,
+      });
+    }
+  };
+
+  const handleSavePrimaryContactName = async (newValue: string) => {
+    if (!siteDetails?.site_id) return;
+    const response = await UpdateSiteContact(Number(siteDetails.site_id), {
+      website_url: siteDetails.website_url || undefined,
+      phone: siteDetails.phone || undefined,
+      email: siteDetails.email || undefined,
+      primary_contact_info: {
+        ...siteDetails.primary_contact_info,
+        name: newValue.trim() || undefined,
+      },
+      secondary_contact_info: siteDetails.secondary_contact_info || {},
+    });
+    if (response?.status === "success") {
+      setSiteDetails({
+        ...siteDetails,
+        website_url: response?.data?.contact?.website_url,
+        phone: response?.data?.contact?.phone,
+        email: response?.data?.contact?.email,
+        primary_contact_info: response?.data?.contact?.primary_contact_info,
+        secondary_contact_info: response?.data?.contact?.secondary_contact_info,
+      });
+    }
+  };
+
+  const handleSavePrimaryContactRole = async (newValue: string) => {
+    if (!siteDetails?.site_id) return;
+    const response = await UpdateSiteContact(Number(siteDetails.site_id), {
+      website_url: siteDetails.website_url || undefined,
+      phone: siteDetails.phone || undefined,
+      email: siteDetails.email || undefined,
+      primary_contact_info: {
+        ...siteDetails.primary_contact_info,
+        role: newValue.trim() || undefined,
+      },
+      secondary_contact_info: siteDetails.secondary_contact_info || {},
+    });
+    if (response?.status === "success") {
+      setSiteDetails({
+        ...siteDetails,
+        website_url: response?.data?.contact?.website_url,
+        phone: response?.data?.contact?.phone,
+        email: response?.data?.contact?.email,
+        primary_contact_info: response?.data?.contact?.primary_contact_info,
+        secondary_contact_info: response?.data?.contact?.secondary_contact_info,
+      });
+    }
+  };
+
+  const handleSavePrimaryContactEmail = async (newValue: string) => {
+    if (!siteDetails?.site_id) return;
+    const response = await UpdateSiteContact(Number(siteDetails.site_id), {
+      website_url: siteDetails.website_url || undefined,
+      phone: siteDetails.phone || undefined,
+      email: siteDetails.email || undefined,
+      primary_contact_info: {
+        ...siteDetails.primary_contact_info,
+        email: newValue.trim() || undefined,
+      },
+      secondary_contact_info: siteDetails.secondary_contact_info || {},
+    });
+    if (response?.status === "success") {
+      setSiteDetails({
+        ...siteDetails,
+        website_url: response?.data?.contact?.website_url,
+        phone: response?.data?.contact?.phone,
+        email: response?.data?.contact?.email,
+        primary_contact_info: response?.data?.contact?.primary_contact_info,
+        secondary_contact_info: response?.data?.contact?.secondary_contact_info,
+      });
+    }
+  };
+
+  const handleSavePrimaryContactPhone = async (newValue: string) => {
+    if (!siteDetails?.site_id) return;
+    const response = await UpdateSiteContact(Number(siteDetails.site_id), {
+      website_url: siteDetails.website_url || undefined,
+      phone: siteDetails.phone || undefined,
+      email: siteDetails.email || undefined,
+      primary_contact_info: {
+        ...siteDetails.primary_contact_info,
+        phone: newValue.trim() || undefined,
+      },
+      secondary_contact_info: siteDetails.secondary_contact_info || {},
+    });
+    if (response?.status === "success") {
+      setSiteDetails({
+        ...siteDetails,
+        website_url: response?.data?.contact?.website_url,
+        phone: response?.data?.contact?.phone,
+        email: response?.data?.contact?.email,
+        primary_contact_info: response?.data?.contact?.primary_contact_info,
+        secondary_contact_info: response?.data?.contact?.secondary_contact_info,
+      });
+    }
+  };
+
   // Add trial to site handler
   const handleAddTrialToSite = async (trial: any) => {
     try {
@@ -648,7 +809,9 @@ export default function SiteDetailPage() {
                         className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
                         title="Edit site name"
                       >
-                        <EditOutlined style={{ fontSize: "16px" }} />
+                        <EditOutlined
+                          style={{ fontSize: "16px", color: "#4A5565" }}
+                        />
                       </button>
                     </div>
                     <div className="flex items-center gap-2">
@@ -668,7 +831,9 @@ export default function SiteDetailPage() {
                         className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
                         title="Edit location"
                       >
-                        <EditOutlined style={{ fontSize: "16px" }} />
+                        <EditOutlined
+                          style={{ fontSize: "16px", color: "#4A5565" }}
+                        />
                       </button>
                     </div>
                   </div>
@@ -678,48 +843,48 @@ export default function SiteDetailPage() {
                     <div className="flex flex-col gap-2 mt-2">
                       <div className="flex flex-row justify-between">
                         <div className="flex w-1/3">
-                          <div className="flex items-center gap-3 text-gray-700">
+                          <div className="flex items-center gap-2 text-gray-700 mr-2">
                             <span className="w-[16px] h-[16px] flex justify-center items-center">
                               <MailOutlined className="text-sm text-[#4A5565]" />
                             </span>
-                            <div className="flex flex-col min-w-0 flex-1">
-                              <span className="text-xs text-[#3E3E3E]">
-                                Email
-                              </span>
-                              <span className="text-xs text-[#101828] break-all">
-                                {siteDetails?.email || "N/A"}
-                              </span>
-                            </div>
+                            <InlineEditField
+                              value={siteDetails?.email || ""}
+                              placeholder="Enter email address"
+                              type="email"
+                              maxLength={254}
+                              onSave={handleSaveEmail}
+                              label="Email"
+                            />
                           </div>
                         </div>
                         <div className="flex w-1/3">
-                          <div className="flex items-center gap-3 text-gray-700">
+                          <div className="flex items-center gap-2 text-gray-700 mr-2">
                             <span className="w-[16px] h-[16px] flex justify-center items-center">
                               <GlobalOutlined className="text-sm text-[#4A5565]" />
                             </span>
-                            <div className="flex flex-col min-w-0 flex-1">
-                              <span className="text-xs text-[#3E3E3E]">
-                                Website
-                              </span>
-                              <span className="text-xs text-[#101828] break-all">
-                                {siteDetails?.website_url || "N/A"}
-                              </span>
-                            </div>
+                            <InlineEditField
+                              value={siteDetails?.website_url || ""}
+                              placeholder="Enter website URL"
+                              type="url"
+                              maxLength={512}
+                              onSave={handleSaveWebsiteUrl}
+                              label="Website"
+                            />
                           </div>
                         </div>
                         <div className="flex w-1/3">
-                          <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-2 text-gray-700 mr-2">
                             <span className="w-[16px] h-[16px] flex justify-center items-center">
                               <PhoneOutlined className="text-sm text-[#4A5565]" />
                             </span>
-                            <div className="flex flex-col min-w-0 flex-1">
-                              <span className="text-xs text-[#3E3E3E]">
-                                Phone
-                              </span>
-                              <span className="text-xs text-[#101828] break-all">
-                                {siteDetails?.phone || "N/A"}
-                              </span>
-                            </div>
+                            <InlineEditField
+                              value={siteDetails?.phone || ""}
+                              placeholder="Enter phone number"
+                              type="tel"
+                              maxLength={50}
+                              onSave={handleSavePhone}
+                              label="Phone"
+                            />
                           </div>
                         </div>
                       </div>
@@ -735,63 +900,71 @@ export default function SiteDetailPage() {
                   <div className="flex flex-col gap-2 mt-2">
                     <div className="flex flex-row justify-between">
                       <div className="flex w-1/4">
-                        <div className="flex items-center gap-3 text-gray-700">
+                        <div className="flex items-center gap-2 text-gray-700 mr-2">
                           <span className="w-[16px] h-[16px] flex justify-center items-center">
                             <UserOutlined className="text-sm text-[#4A5565]" />
                           </span>
-                          <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-xs text-[#3E3E3E]">
-                              Contact Person
-                            </span>
-                            <span className="text-xs text-[#101828] break-all">
-                              {siteDetails?.primary_contact_info?.name || "N/A"}
-                            </span>
-                          </div>
+                          <InlineEditField
+                            value={
+                              siteDetails?.primary_contact_info?.name || ""
+                            }
+                            placeholder="Enter contact person name"
+                            type="text"
+                            maxLength={100}
+                            onSave={handleSavePrimaryContactName}
+                            label="Contact Person"
+                          />
                         </div>
                       </div>
                       <div className="flex w-1/4">
-                        <div className="flex items-center gap-3 text-gray-700">
+                        <div className="flex items-center gap-2 text-gray-700 mr-2">
                           <span className="w-[16px] h-[16px] flex justify-center items-center">
                             <UserOutlined className="text-sm text-[#4A5565]" />
                           </span>
-                          <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-xs text-[#3E3E3E]">Role</span>
-                            <span className="text-xs text-[#101828] break-all">
-                              {siteDetails?.primary_contact_info?.role || "N/A"}
-                            </span>
-                          </div>
+                          <InlineEditField
+                            value={
+                              siteDetails?.primary_contact_info?.role || ""
+                            }
+                            placeholder="Enter role"
+                            type="text"
+                            maxLength={100}
+                            onSave={handleSavePrimaryContactRole}
+                            label="Role"
+                          />
                         </div>
                       </div>
                       <div className="flex w-1/4">
-                        <div className="flex items-center gap-3 text-gray-700">
+                        <div className="flex items-center gap-2 text-gray-700 mr-2">
                           <span className="w-[16px] h-[16px] flex justify-center items-center">
                             <MailOutlined className="text-sm text-[#4A5565]" />
                           </span>
-                          <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-xs text-[#3E3E3E]">
-                              Email
-                            </span>
-                            <span className="text-xs text-[#101828] break-all">
-                              {siteDetails?.primary_contact_info?.email ||
-                                "N/A"}
-                            </span>
-                          </div>
+                          <InlineEditField
+                            value={
+                              siteDetails?.primary_contact_info?.email || ""
+                            }
+                            placeholder="Enter email address"
+                            type="email"
+                            maxLength={254}
+                            onSave={handleSavePrimaryContactEmail}
+                            label="Email"
+                          />
                         </div>
                       </div>
                       <div className="flex w-1/4">
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2 text-gray-700 mr-2">
                           <span className="w-[16px] h-[16px] flex justify-center items-center">
                             <PhoneOutlined className="text-sm text-[#4A5565]" />
                           </span>
-                          <div className="flex flex-col min-w-0 flex-1">
-                            <span className="text-xs text-[#3E3E3E]">
-                              Phone
-                            </span>
-                            <span className="text-xs text-[#101828] break-all">
-                              {siteDetails?.primary_contact_info?.phone ||
-                                "N/A"}
-                            </span>
-                          </div>
+                          <InlineEditField
+                            value={
+                              siteDetails?.primary_contact_info?.phone || ""
+                            }
+                            placeholder="Enter phone number"
+                            type="tel"
+                            maxLength={50}
+                            onSave={handleSavePrimaryContactPhone}
+                            label="Phone"
+                          />
                         </div>
                       </div>
                     </div>
