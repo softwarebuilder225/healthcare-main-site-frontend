@@ -26,35 +26,36 @@ export async function GET(
     // Start building the backend URL
     let backendPath = `${backendUrl.replace(/\/+$/, "")}/site/${targetPath}`;
 
-    // Reconstruct query parameters for the backend request
-    // but exclude the auth parameter which will be sent as a header
+    // Reconstruct query parameters for the backend request, excluding `auth` and `forceRefresh`
     const backendParams = new URLSearchParams();
-
-    // Copy all original query parameters except "auth" and "forceRefresh"
     url.searchParams.forEach((value, key) => {
       if (key !== "auth" && key !== "forceRefresh") {
         backendParams.append(key, value);
       }
     });
 
-    // Add params to the backend URL if we have any
+    // Add params to the backend URL if present
     const paramsString = backendParams.toString();
     if (paramsString) {
       backendPath += `?${paramsString}`;
     }
 
-    // Create headers for the backend request
+    // ----- Create headers for the backend request -----
     const headers = new Headers({
-      // Explicitly request uncompressed content
       Accept: "*/*",
     });
 
-    // First try to get auth from the query parameter
+    // Forward cookie
+    const cookie = request.headers.get("cookie");
+    if (cookie) {
+      headers.set("Cookie", cookie);
+    }
+
+    // Handle Authorization: use query `auth` param first, else use original header
     if (authFromQuery) {
       headers.set("Authorization", `Bearer ${authFromQuery}`);
       console.log("Using auth token from query parameter");
     } else {
-      // Fall back to the Authorization header if present
       const authHeader = request.headers.get("Authorization");
       if (authHeader) {
         headers.set("Authorization", authHeader);
@@ -64,21 +65,34 @@ export async function GET(
       }
     }
 
+    // Forward device fingerprinting / network headers
+    const headerList = [
+      "X-Real-IP",
+      "X-Client-IP",
+      "X-Forwarded-For",
+      "X-Forwarded-Proto",
+      "X-Forwarded-Host",
+      "User-Agent",
+    ];
+
+    for (const header of headerList) {
+      const value = request.headers.get(header);
+      if (value) {
+        headers.set(header, value);
+      }
+    }
+
     console.log(`Proxying request to: ${backendPath}`);
 
-    // Create fetch options with the headers
     const fetchOptions: RequestInit = {
       method: "GET",
       headers,
-      // Enable caching for vector tiles, but respect forceRefresh flag
-      // cache: forceRefresh === "true" ? "no-cache" : "force-cache",
-      cache: "no-cache",
+      cache: "no-cache", // Customize if you later want to support caching logic
     };
 
     // Make the fetch request to the backend
     const response = await fetch(backendPath, fetchOptions);
 
-    // If the response is not OK, return an error
     if (!response.ok) {
       console.error(
         `Error from backend: ${response.status} ${response.statusText}`
@@ -89,14 +103,12 @@ export async function GET(
       );
     }
 
-    // Get the response as a raw ArrayBuffer
+    // Read raw response
     const data = await response.arrayBuffer();
 
-    // Create a headers object for our response
     const responseHeaders = new Headers();
 
-    // Copy needed headers from the original response
-    // Explicitly skip content-encoding headers to prevent double-decoding issues
+    // Copy necessary headers, skipping problematic ones
     const headersToSkip = new Set([
       "content-encoding",
       "content-length",
@@ -110,17 +122,15 @@ export async function GET(
       }
     });
 
-    // Make sure to set the content-type correctly for PBF files
+    // Handle content-type for PBF files
     if (targetPath.endsWith(".pbf")) {
       responseHeaders.set("Content-Type", "application/x-protobuf");
-      // Don't use Content-Encoding for binary data
       responseHeaders.delete("Content-Encoding");
     } else {
-      // Only set identity encoding for non-binary responses
       responseHeaders.set("Content-Encoding", "identity");
     }
 
-    // Always prevent caching for all responses
+    // Disable caching on all responses
     responseHeaders.set(
       "Cache-Control",
       "no-store, no-cache, must-revalidate, proxy-revalidate"
@@ -128,10 +138,9 @@ export async function GET(
     responseHeaders.set("Pragma", "no-cache");
     responseHeaders.set("Expires", "0");
 
-    // Set the content length
+    // Set content length
     responseHeaders.set("Content-Length", data.byteLength.toString());
 
-    // Create the response with the data and headers
     return new NextResponse(data, {
       status: 200,
       headers: responseHeaders,
