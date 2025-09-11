@@ -4,6 +4,7 @@ import {
   ClockCircleOutlined,
   UserOutlined,
   CheckOutlined,
+  LoadingOutlined,
 } from "@ant-design/icons";
 import Button from "../../Button";
 import { SectionComment, SectionEvent } from "@/types/protocol-agent";
@@ -16,8 +17,13 @@ interface ChatRightSidebarProps {
   rightSidebarCollapsed: boolean;
   setRightSidebarCollapsed: (value: boolean) => void;
   comments: SectionComment[];
+  selectedComment: SectionComment | null;
+  setSelectedComment: (item: SectionComment) => void;
   events: SectionEvent[];
   onAddComment: (comment: string) => Promise<void>;
+  onDeleteComment: (commentId: number) => Promise<void>;
+  onResolveComment: (commentId: number) => Promise<void>;
+  onUnresolveComment: (commentId: number) => Promise<void>;
   onReplyComment: (commentId: number, comment: string) => Promise<void>;
   replyToComment: number | null;
   setReplyToComment: (id: number | null) => void;
@@ -32,8 +38,13 @@ export default function ChatRightSideBar({
   rightSidebarCollapsed,
   setRightSidebarCollapsed,
   comments,
+  selectedComment,
+  setSelectedComment,
   events,
   onAddComment,
+  onDeleteComment,
+  onResolveComment,
+  onUnresolveComment,
   onReplyComment,
   replyToComment,
   setReplyToComment,
@@ -170,11 +181,18 @@ export default function ChatRightSideBar({
                           key={comment.id}
                           comment={comment}
                           handleReply={handleReply}
+                          onDeleteComment={onDeleteComment}
+                          onResolveComment={onResolveComment}
+                          onUnresolveComment={onUnresolveComment}
                           replyText={replyText}
                           saving={saving}
                           setReplyText={setReplyText}
                           replyToComment={replyToComment}
                           setReplyToComment={setReplyToComment}
+                          selectedCommentId={selectedComment?.id}
+                          onSelectComment={(item: SectionComment) => {
+                            setSelectedComment(item);
+                          }}
                         />
                       ))}
                     </div>
@@ -189,7 +207,7 @@ export default function ChatRightSideBar({
                         <div className="text-sm font-medium text-gray-700 mb-2">
                           Selected text
                         </div>
-                        <div className="bg-blue-50 border border-blue-200 rounded-full p-3">
+                        <div className="bg-blue-50 border border-blue-200 rounded-xl p-2">
                           <div className="text-sm text-gray-800 italic">
                             "{selectedText}"
                           </div>
@@ -200,24 +218,25 @@ export default function ChatRightSideBar({
                           value={newComment}
                           onChange={(e) => setNewComment(e.target.value)}
                           placeholder="Add your comment..."
-                          className="w-full h-24 p-3 border border-gray-300 rounded-full resize-none text-sm placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                          className="w-full h-24 p-3 border border-gray-300 rounded-xl resize-none text-sm placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
                         />
                       </div>
                       <div className="flex justify-end gap-3">
                         <Button
-                          variant="secondary"
+                          variant="quaternary"
                           title="Cancel"
+                          disabled={saving}
                           onClick={handleClearSelection}
-                          className="px-4 py-2 text-sm"
                         />
                         <Button
-                          variant="primary"
+                          variant="quaternary"
                           title="Comment"
-                          onClick={() => {
-                            onAddComment(newComment);
+                          startIcon={saving ? <LoadingOutlined /> : null}
+                          onClick={async () => {
+                            await onAddComment(newComment);
+                            setNewComment("");
                           }}
-                          disabled={!newComment.trim()}
-                          className="px-4 py-2 text-sm"
+                          disabled={!newComment.trim() || saving}
                         />
                       </div>
                     </div>

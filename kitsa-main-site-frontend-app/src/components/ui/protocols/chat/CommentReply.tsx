@@ -1,5 +1,6 @@
 import React from "react";
 import { SectionComment } from "@/types/protocol-agent";
+import { formatDate } from "@/utils/datetime";
 import Button from "../../Button";
 
 interface CommentReplyProps {
@@ -32,21 +33,6 @@ export default function CommentReply({
       .slice(0, 2);
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffInHours = Math.floor(
-      (now.getTime() - date.getTime()) / (1000 * 60 * 60)
-    );
-
-    if (diffInHours < 24) {
-      return `${diffInHours}h ago`;
-    } else {
-      const diffInDays = Math.floor(diffInHours / 24);
-      return `${diffInDays}d ago`;
-    }
-  };
-
   return (
     <div className="space-y-4">
       {/* Reply Content */}
@@ -62,7 +48,7 @@ export default function CommentReply({
               {reply.commenter_name}
             </span>
             <span className="text-xs text-gray-500">
-              {formatDate(reply.created_at)}
+              {formatDate(reply.updated_at)}
             </span>
           </div>
 
