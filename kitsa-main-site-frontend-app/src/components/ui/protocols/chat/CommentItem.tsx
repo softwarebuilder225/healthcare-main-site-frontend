@@ -1,8 +1,16 @@
-import React from "react";
-import { CheckOutlined } from "@ant-design/icons";
+import React, { useState } from "react";
+import {
+  CheckOutlined,
+  DeleteOutlined,
+  DownOutlined,
+  RightOutlined,
+  ExclamationCircleOutlined,
+} from "@ant-design/icons";
 import { SectionComment } from "@/types/protocol-agent";
+import { formatDate } from "@/utils/datetime";
 import Button from "../../Button";
 import CommentReply from "./CommentReply";
+import ConfirmModal from "../../ConfirmModal";
 
 interface CommentItemProps {
   comment: SectionComment;
@@ -12,6 +20,11 @@ interface CommentItemProps {
   setReplyText: (value: string) => void;
   handleReply: (parentCommentId: number) => void;
   saving: boolean;
+  selectedCommentId?: number | null;
+  onSelectComment: (item: SectionComment) => void;
+  onDeleteComment: (commentId: number) => Promise<void>;
+  onResolveComment: (commentId: number) => Promise<void>;
+  onUnresolveComment: (commentId: number) => Promise<void>;
 }
 
 export default function CommentItem({
@@ -22,7 +35,21 @@ export default function CommentItem({
   setReplyText,
   handleReply,
   saving,
+  selectedCommentId,
+  onSelectComment,
+  onDeleteComment,
+  onResolveComment,
+  onUnresolveComment,
 }: CommentItemProps) {
+  // Collapse state - collapsed by default unless selected
+  const [isExpanded, setIsExpanded] = useState(
+    selectedCommentId === comment.id
+  );
+
+  const hasReplies = comment.replies && comment.replies.length > 0;
+  const isSelected = selectedCommentId === comment.id;
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
   // Generate initials from name
   const getInitials = (name: string) => {
     return name
@@ -33,23 +60,38 @@ export default function CommentItem({
       .slice(0, 2);
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffInHours = Math.floor(
-      (now.getTime() - date.getTime()) / (1000 * 60 * 60)
-    );
+  const handleCommentClick = () => {
+    onSelectComment(comment);
+  };
 
-    if (diffInHours < 24) {
-      return `${diffInHours}h ago`;
-    } else {
-      const diffInDays = Math.floor(diffInHours / 24);
-      return `${diffInDays}d ago`;
+  const handleToggleExpand = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsExpanded(!isExpanded);
+  };
+
+  const handleDelete = async () => {
+    await onDeleteComment(comment.id);
+    setShowDeleteModal(false);
+  };
+
+  const handleResolve = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (comment.is_resolved) {
+      onUnresolveComment(comment.id);
+    } else if (!comment.is_resolved) {
+      onResolveComment(comment.id);
     }
   };
 
   return (
-    <div className="space-y-4 border border-secondary-100 p-3 rounded-xl">
+    <div
+      className={`space-y-4 p-3 rounded-xl transition-all duration-200 cursor-pointer ${
+        isSelected
+          ? "border-2 border-blue-500 bg-blue-50 shadow-md"
+          : "border border-secondary-100 hover:border-gray-300 hover:shadow-sm"
+      }`}
+      onClick={handleCommentClick}
+    >
       {/* Main Comment */}
       <div className="flex gap-3">
         <div className="flex-shrink-0">
@@ -66,12 +108,50 @@ export default function CommentItem({
               <span className="text-xs text-gray-500">
                 {formatDate(comment.created_at)}
               </span>
+              {comment.is_resolved && (
+                <div className="flex items-center gap-1">
+                  <CheckOutlined className="text-green-500 text-xs" />
+                  <span className="text-xs text-green-600 font-medium">
+                    Resolved
+                  </span>
+                </div>
+              )}
             </div>
-            {comment.is_resolved && (
-              <div className="flex-shrink-0">
-                <CheckOutlined className="text-green-500 text-sm" />
-              </div>
-            )}
+
+            {/* Action buttons */}
+            <div className="flex items-center gap-1">
+              {/* Resolve/Unresolve button */}
+              <button
+                onClick={handleResolve}
+                disabled={saving}
+                className={`p-1 rounded hover:bg-gray-100 transition-colors ${
+                  comment.is_resolved ? "text-green-600" : "text-gray-500"
+                }`}
+                title={
+                  comment.is_resolved
+                    ? "Mark as unresolved"
+                    : "Mark as resolved"
+                }
+              >
+                {comment.is_resolved ? (
+                  <ExclamationCircleOutlined className="text-sm" />
+                ) : (
+                  <CheckOutlined className="text-sm" />
+                )}
+              </button>
+
+              {/* Delete button */}
+              <button
+                onClick={() => {
+                  setShowDeleteModal(true);
+                }}
+                disabled={saving}
+                className="p-1 rounded hover:bg-red-50 text-gray-500 hover:text-red-600 transition-colors"
+                title="Delete comment"
+              >
+                <DeleteOutlined className="text-sm" />
+              </button>
+            </div>
           </div>
 
           {/* Selected Text - if comment has selected text metadata */}
@@ -85,9 +165,36 @@ export default function CommentItem({
             {comment.comment_text}
           </p>
 
+          {/* Reply count and toggle */}
+          {hasReplies && (
+            <div className="flex items-center gap-2 mb-2">
+              <button
+                onClick={handleToggleExpand}
+                className="text-xs text-blue-600 hover:text-blue-700 font-medium transition-colors duration-200 flex items-center gap-1"
+              >
+                {isExpanded ? (
+                  <>
+                    <DownOutlined className="text-xs" />
+                    Hide {comment.replies!.length}{" "}
+                    {comment.replies!.length === 1 ? "reply" : "replies"}
+                  </>
+                ) : (
+                  <>
+                    <RightOutlined className="text-xs" />
+                    Show {comment.replies!.length}{" "}
+                    {comment.replies!.length === 1 ? "reply" : "replies"}
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+
           {/* Reply Button */}
           <button
-            onClick={() => setReplyToComment(comment.id)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setReplyToComment(comment.id);
+            }}
             disabled={saving}
             className="text-xs text-blue-600 hover:text-blue-700 font-medium transition-colors duration-200"
           >
@@ -96,7 +203,7 @@ export default function CommentItem({
 
           {/* Reply Input */}
           {replyToComment === comment.id && (
-            <div className="mt-3">
+            <div className="mt-3" onClick={(e) => e.stopPropagation()}>
               <div className="space-y-3">
                 <textarea
                   value={replyText}
@@ -128,9 +235,9 @@ export default function CommentItem({
       </div>
 
       {/* Replies Section - threaded conversation style */}
-      {comment.replies && comment.replies.length > 0 && (
+      {hasReplies && isExpanded && (
         <div className="ml-11 space-y-4 border-l-2 border-gray-100 pl-4">
-          {comment.replies.map((reply: SectionComment) => (
+          {comment.replies!.map((reply: SectionComment) => (
             <CommentReply
               key={reply.id}
               reply={reply}
@@ -144,6 +251,19 @@ export default function CommentItem({
           ))}
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        title="Confirm to delete comment"
+        description={
+          <>
+            <h4>Are you sure to delete the comment?</h4>
+            <strong>{comment.comment_text}</strong>
+          </>
+        }
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

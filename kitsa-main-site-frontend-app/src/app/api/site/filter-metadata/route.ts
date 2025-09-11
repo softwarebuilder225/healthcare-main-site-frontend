@@ -63,6 +63,23 @@ export async function GET(request: Request) {
       Cookie: request.headers.get("cookie") || "",
     });
 
+    // Forward device fingerprinting / network headers
+    const headerList = [
+      "X-Real-IP",
+      "X-Client-IP",
+      "X-Forwarded-For",
+      "X-Forwarded-Proto",
+      "X-Forwarded-Host",
+      "User-Agent",
+    ];
+
+    for (const header of headerList) {
+      const value = request.headers.get(header);
+      if (value) {
+        headers.set(header, value);
+      }
+    }
+
     // Create fetch options with the headers
     const fetchOptions: RequestInit = {
       method: "GET",
