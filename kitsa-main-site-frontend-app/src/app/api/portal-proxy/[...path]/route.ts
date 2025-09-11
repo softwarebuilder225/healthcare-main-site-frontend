@@ -29,12 +29,6 @@ export async function GET(request: NextRequest) {
       Cookie: request.headers.get("cookie") || "",
     });
 
-    // Forward the authorization header if present
-    const authHeader = request.headers.get("Authorization");
-    if (authHeader) {
-      headers.set("Authorization", authHeader);
-    }
-
     // Create fetch options
     const fetchOptions: RequestInit = {
       method: "GET",
@@ -104,12 +98,6 @@ export async function POST(request: NextRequest) {
       "Content-Type": "application/json",
       Cookie: request.headers.get("cookie") || "",
     });
-
-    // Forward the authorization header if present
-    const authHeader = request.headers.get("Authorization");
-    if (authHeader) {
-      headers.set("Authorization", authHeader);
-    }
 
     // Create fetch options
     const fetchOptions: RequestInit = {
@@ -182,12 +170,6 @@ export async function PUT(request: NextRequest) {
       Cookie: request.headers.get("cookie") || "",
     });
 
-    // Forward the authorization header if present
-    const authHeader = request.headers.get("Authorization");
-    if (authHeader) {
-      headers.set("Authorization", authHeader);
-    }
-
     // Create fetch options
     const fetchOptions: RequestInit = {
       method: "PUT",
@@ -254,12 +236,6 @@ export async function DELETE(request: NextRequest) {
       Accept: "*/*",
       Cookie: request.headers.get("cookie") || "",
     });
-
-    // Forward the authorization header if present
-    const authHeader = request.headers.get("Authorization");
-    if (authHeader) {
-      headers.set("Authorization", authHeader);
-    }
 
     // Create fetch options
     const fetchOptions: RequestInit = {

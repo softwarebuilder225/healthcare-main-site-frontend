@@ -63,19 +63,6 @@ export async function GET(request: Request) {
       Cookie: request.headers.get("cookie") || "",
     });
 
-    // First try to get auth from the query parameter
-    if (authFromQuery) {
-      headers.set("Authorization", `Bearer ${authFromQuery}`);
-    } else {
-      // Fall back to the Authorization header if present
-      const authHeader = request.headers.get("Authorization");
-      if (authHeader) {
-        headers.set("Authorization", authHeader);
-      }
-    }
-
-    console.log(`Fetching filter metadata from: ${backendPath}`);
-
     // Create fetch options with the headers
     const fetchOptions: RequestInit = {
       method: "GET",

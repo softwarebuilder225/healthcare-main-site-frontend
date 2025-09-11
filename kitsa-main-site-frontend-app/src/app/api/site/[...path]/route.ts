@@ -11,7 +11,6 @@ export async function GET(
 
     // Parse the request URL to extract query parameters
     const url = new URL(request.url);
-    const authFromQuery = url.searchParams.get("auth");
 
     // Get backend URL from environment variables
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL;
@@ -49,20 +48,6 @@ export async function GET(
     const cookie = request.headers.get("cookie");
     if (cookie) {
       headers.set("Cookie", cookie);
-    }
-
-    // Handle Authorization: use query `auth` param first, else use original header
-    if (authFromQuery) {
-      headers.set("Authorization", `Bearer ${authFromQuery}`);
-      console.log("Using auth token from query parameter");
-    } else {
-      const authHeader = request.headers.get("Authorization");
-      if (authHeader) {
-        headers.set("Authorization", authHeader);
-        console.log("Using auth token from Authorization header");
-      } else {
-        console.log("No auth token found in request");
-      }
     }
 
     // Forward device fingerprinting / network headers
