@@ -533,7 +533,7 @@ export const EditSiteLocationModal = ({
             disabled={loading}
           />
           <Button
-            title={"Update Location"}
+            title={"Update Site Location"}
             variant="secondary"
             size="large"
             onClick={handleConfirm}

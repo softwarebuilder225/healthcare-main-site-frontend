@@ -1,6 +1,6 @@
 import { HeaderItem } from "@/types/header-menu";
 
-export const mobileMenu: HeaderItem[] = [
+export const mobileCommonMenu: HeaderItem[] = [
   { label: "Home", href: "/", id: "home", path: "/" },
   {
     label: "Company",
@@ -10,6 +10,53 @@ export const mobileMenu: HeaderItem[] = [
     submenu: [
       { label: "About Us", href: "/about-us" },
       { label: "Contact", href: "/contact" },
+    ],
+  },
+];
+
+export const mobileNonAuthMenu: HeaderItem[] = [
+  {
+    label: "Sites",
+    href: "/for-sites",
+    id: "sites",
+    path: "/for-sites",
+  },
+  {
+    label: "Sponsors",
+    href: "/for-sponsors",
+    id: "sponsors",
+    path: "/for-sponsors",
+  },
+  {
+    label: "Resources",
+    href: "#",
+    id: "resources",
+    path: "#",
+    submenu: [
+      {
+        label: "Blogs",
+        href: "/blogs",
+      },
+      {
+        label: "Clinical Trial Software",
+        href: "/resource/ai-powered-clinical-trial-software",
+      },
+      {
+        label: "Patient Recruitment Software",
+        href: "/resource/clinical-trial-solutions-for-patient-recruitment",
+      },
+      {
+        label: "Reduce Manual Work in Trials",
+        href: "/resource/clinical-trial-software-to-reduce-manual-work",
+      },
+      {
+        label: "Screening Success Software",
+        href: "/resource/clinical-trial-recruitment-software-for-screening-success",
+      },
+      {
+        label: "Clinical Trial Site Selection",
+        href: "/resource/faster-clinical-trial-site-selection",
+      },
     ],
   },
 ];
@@ -93,7 +140,7 @@ export const mobileAuthMenu: HeaderItem[] = [
   },
 ];
 
-export const desktopMenu: HeaderItem[] = [
+export const desktopAuthMenu: HeaderItem[] = [
   {
     label: "Site Finder",
     href: "/s",
@@ -169,6 +216,53 @@ export const desktopMenu: HeaderItem[] = [
         href: "/kitsa-admin/manage-protocols/protocols",
       },
       { label: "Manage Pipelines", href: "/kitsa-admin/pipelines/definitions" },
+    ],
+  },
+];
+
+export const desktopNonAuthMenu: HeaderItem[] = [
+  {
+    label: "Sites",
+    href: "/for-sites",
+    id: "sites",
+    path: "/for-sites",
+  },
+  {
+    label: "Sponsors",
+    href: "/for-sponsors",
+    id: "sponsors",
+    path: "/for-sponsors",
+  },
+  {
+    label: "Resources",
+    href: "#",
+    id: "resources",
+    path: "#",
+    submenu: [
+      {
+        label: "Blogs",
+        href: "/blogs",
+      },
+      {
+        label: "Clinical Trial Software",
+        href: "/resource/ai-powered-clinical-trial-software",
+      },
+      {
+        label: "Patient Recruitment Software",
+        href: "/resource/clinical-trial-solutions-for-patient-recruitment",
+      },
+      {
+        label: "Reduce Manual Work in Trials",
+        href: "/resource/clinical-trial-software-to-reduce-manual-work",
+      },
+      {
+        label: "Screening Success Software",
+        href: "/resource/clinical-trial-recruitment-software-for-screening-success",
+      },
+      {
+        label: "Clinical Trial Site Selection",
+        href: "/resource/faster-clinical-trial-site-selection",
+      },
     ],
   },
 ];

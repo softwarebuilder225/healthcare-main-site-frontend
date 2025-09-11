@@ -29,12 +29,6 @@ export async function GET(request: NextRequest) {
       Cookie: request.headers.get("cookie") || "",
     });
 
-    // Forward the authorization header if present
-    const authHeader = request.headers.get("Authorization");
-    if (authHeader) {
-      headers.set("Authorization", authHeader);
-    }
-
     // Forward device fingerprinting headers to backend
     const realIp = request.headers.get("X-Real-IP");
     if (realIp) {
@@ -65,15 +59,6 @@ export async function GET(request: NextRequest) {
     if (forwardedHost) {
       headers.set("X-Forwarded-Host", forwardedHost);
     }
-
-    console.log("Headers being sent to backend:", {
-      "X-Real-IP": request.headers.get("X-Real-IP"),
-      "X-Client-IP": request.headers.get("X-Client-IP"),
-      "X-Forwarded-For": request.headers.get("X-Forwarded-For"),
-      "X-User-Agent": request.headers.get("User-Agent"),
-      "X-Forwarded-Proto": request.headers.get("X-Forwarded-Proto"),
-      "X-Forwarded-Host": request.headers.get("X-Forwarded-Host"),
-    });
 
     // Create fetch options
     const fetchOptions: RequestInit = {
@@ -152,12 +137,6 @@ export async function POST(request: NextRequest) {
       "Content-Type": "application/json",
       Cookie: request.headers.get("cookie") || "",
     });
-
-    // Forward the authorization header if present
-    const authHeader = request.headers.get("Authorization");
-    if (authHeader) {
-      headers.set("Authorization", authHeader);
-    }
 
     // Forward device fingerprinting headers to backend
     const realIp = request.headers.get("X-Real-IP");
@@ -268,12 +247,6 @@ export async function PUT(request: NextRequest) {
       Cookie: request.headers.get("cookie") || "",
     });
 
-    // Forward the authorization header if present
-    const authHeader = request.headers.get("Authorization");
-    if (authHeader) {
-      headers.set("Authorization", authHeader);
-    }
-
     // Forward device fingerprinting headers to backend
     const realIp = request.headers.get("X-Real-IP");
     if (realIp) {
@@ -379,12 +352,6 @@ export async function DELETE(request: NextRequest) {
       Accept: "*/*",
       Cookie: request.headers.get("cookie") || "",
     });
-
-    // Forward the authorization header if present
-    const authHeader = request.headers.get("Authorization");
-    if (authHeader) {
-      headers.set("Authorization", authHeader);
-    }
 
     // Forward device fingerprinting headers to backend
     const realIp = request.headers.get("X-Real-IP");

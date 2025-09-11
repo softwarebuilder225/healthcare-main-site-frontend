@@ -235,7 +235,7 @@ export const EditSiteCoordsModal = ({
             disabled={loading}
           />
           <Button
-            title={"Update Coordinates"}
+            title={"Update Site Coordinates"}
             variant="secondary"
             size="large"
             onClick={handleConfirm}

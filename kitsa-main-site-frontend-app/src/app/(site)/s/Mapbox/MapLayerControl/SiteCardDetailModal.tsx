@@ -585,10 +585,6 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       updateState({ isLoading: true, error: null });
 
       try {
-        const token = localStorage.getItem("auth-token");
-        const headers: HeadersInit = { "Content-Type": "application/json" };
-        if (token) headers["Authorization"] = `Bearer ${token}`;
-
         const response = await getSiteDetails({
           profile_id: String(profileId),
           trials_page: page,

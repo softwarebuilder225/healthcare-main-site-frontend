@@ -23,7 +23,6 @@ import { AddSitesToOrgModal } from "./AddSitesToOrgModal";
 
 import {
   siteCurationDashboard,
-  siteCurationDownload,
   submitSitesForCoordinatesUpdate,
   submitSitesForDeletion,
   submitSitesForLocationUpdate,
@@ -941,17 +940,20 @@ export default function SiteCurationMainPage() {
             ? false
             : undefined;
         })(),
+        download_results: true,
       };
 
-      const response = await siteCurationDownload({
+      const response = await siteCurationDashboard({
+        page: 1,
+        limit: 1,
         ...payload,
       });
 
       if (response?.status === "success") {
-        // downloaded
+        console.log(response);
       }
     } catch (err: any) {
-      console.log(err?.message || "Failed to download the result");
+      console.log(err?.message || "Failed to download the results");
     }
   };
 

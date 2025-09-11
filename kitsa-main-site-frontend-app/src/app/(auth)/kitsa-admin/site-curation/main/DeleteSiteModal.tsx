@@ -181,13 +181,6 @@ export const DeleteSiteModal = ({
                 }
               />
             </div>
-
-            {loading && (
-              <div className="text-sm text-blue-600 mb-4">
-                {isSingleSite ? "Deleting site" : "Deleting sites"}, please
-                wait...
-              </div>
-            )}
           </div>
         </div>
 
@@ -202,11 +195,10 @@ export const DeleteSiteModal = ({
           />
           <Button
             title={isSingleSite ? "Delete Site" : "Delete Sites"}
-            variant="tertiary"
+            variant="secondary"
             size="large"
             onClick={handleConfirm}
             disabled={loading || !isFormValid}
-            className="bg-red-600 hover:bg-red-700 text-white disabled:bg-gray-400 disabled:cursor-not-allowed"
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>

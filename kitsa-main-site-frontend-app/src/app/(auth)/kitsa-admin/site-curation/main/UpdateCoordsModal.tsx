@@ -347,12 +347,6 @@ export const UpdateCoordsModal = ({
                 className="w-full"
               />
             </div>
-
-            {loading && (
-              <div className="text-sm text-blue-600 mb-4">
-                Updating coordinates, please wait...
-              </div>
-            )}
           </div>
         </div>
 
@@ -367,11 +361,10 @@ export const UpdateCoordsModal = ({
           />
           <Button
             title={"Update Coordinates"}
-            variant="tertiary"
+            variant="secondary"
             size="large"
             onClick={handleConfirm}
             disabled={loading || !isFormValid}
-            className="bg-red-600 hover:bg-red-700 text-white disabled:bg-gray-400 disabled:cursor-not-allowed"
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>

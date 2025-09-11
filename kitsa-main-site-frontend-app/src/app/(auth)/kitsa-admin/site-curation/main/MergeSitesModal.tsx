@@ -118,12 +118,6 @@ export const MergeSitesModal = ({
               }
             />
           </div>
-
-          {loading && (
-            <div className="text-sm text-blue-600 mb-4">
-              Merging sites, please wait...
-            </div>
-          )}
         </div>
 
         {/* Modal Footer */}
@@ -137,11 +131,10 @@ export const MergeSitesModal = ({
           />
           <Button
             title={"Merge Sites"}
-            variant="tertiary"
+            variant="secondary"
             size="large"
             onClick={handleConfirm}
             disabled={loading || !isFormValid}
-            className="bg-red-600 hover:bg-red-700 text-white disabled:bg-gray-400 disabled:cursor-not-allowed"
             endIcon={loading ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
