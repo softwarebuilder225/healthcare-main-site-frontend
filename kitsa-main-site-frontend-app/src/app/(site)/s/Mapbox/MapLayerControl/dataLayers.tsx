@@ -18,6 +18,13 @@ import {
   COLORS,
 } from "./scaling";
 
+// Function to build URLs
+const buildLayerUrl = (layerId: string): string => {
+  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL;
+  const url = `${backendUrl?.replace(/\/+$/, "")}/layers/map/${layerId}.geojson`;
+  return url;
+};
+
 const dataLayers = (
   map: MutableRefObject<mapboxgl.Map | null>,
   setMapLoaded: Dispatch<SetStateAction<boolean>>,
@@ -83,11 +90,6 @@ const dataLayers = (
     map.current.addControl(currentLegendControl, "bottom-right");
   };
 
-  const popup = new mapboxgl.Popup({
-    closeButton: true,
-    closeOnClick: false,
-  });
-
   const createPopup = (
     feature: Feature,
     lngLat: mapboxgl.LngLatLike,
@@ -95,10 +97,13 @@ const dataLayers = (
   ): void => {
     if (!map.current) return;
 
+    // Remove any existing popup first
+    removeExistingPopup();
+
     let popupContent = '<div style="color: #000000; max-width: 300px;">';
 
     // Add title
-    const titleFields = ['name', 'NAME', 'county', 'COUNTY', 'state', 'STATE', 'title'];
+    const titleFields = ['name', 'county', 'county_name_short', 'state', 'title'];
     const title = titleFields.find(field => feature.properties[field])
       ? feature.properties[titleFields.find(field => feature.properties[field])!]
       : 'Layer Feature';
@@ -128,15 +133,51 @@ const dataLayers = (
 
     popupContent += '</div>';
 
-    const newPopup = popup
+    // Create a NEW popup instance with proper settings
+    const newPopup = new mapboxgl.Popup({
+      closeButton: true,
+      closeOnClick: true, // Fixed: Allow closing by clicking outside
+      className: 'high-z-popup',
+      maxWidth: '320px', // Optional: set max width
+    })
       .setLngLat(lngLat)
       .setHTML(popupContent)
       .addTo(map.current);
 
+    // Handle z-index more carefully
+    const popupElement = newPopup.getElement();
+    if (popupElement) {
+      // Set z-index on the popup element
+      popupElement.style.zIndex = '10000';
+
+      // Ensure the close button is clickable
+      const closeButton = popupElement.querySelector('.mapboxgl-popup-close-button');
+      if (closeButton) {
+        (closeButton as HTMLElement).style.pointerEvents = 'auto';
+        (closeButton as HTMLElement).style.zIndex = '10001'; // Higher than popup
+      }
+
+      // Ensure popup content is interactive but allow click-through for close functionality
+      const popupContent = popupElement.querySelector('.mapboxgl-popup-content');
+      if (popupContent) {
+        (popupContent as HTMLElement).style.pointerEvents = 'auto';
+      }
+    }
+
+    // Store the new popup in the ref
     popupRef.current = newPopup;
 
+    // Set up the close event handler
     newPopup.on("close", () => {
-      popupRef.current = null;
+      console.log("Popup close event triggered");
+      if (popupRef.current === newPopup) {
+        popupRef.current = null;
+      }
+    });
+
+    // Additional event listeners for debugging
+    newPopup.on("open", () => {
+      console.log("Popup opened");
     });
 
     setLayerName(layer.name);
@@ -158,19 +199,15 @@ const dataLayers = (
       e.preventDefault();
       e.originalEvent?.stopPropagation();
 
-      // Query all features at the click point across all visible layers
-      const allFeatures = map.current.queryRenderedFeatures(e.point);
-      console.log('All features at click point:', allFeatures);
-
-      // Check for facility features first
-      const facilityFeatures: mapboxgl.MapboxGeoJSONFeature[] = [];
-
       try {
         if (map.current.getLayer("base_layer")) {
           const baseResults = map.current.queryRenderedFeatures(e.point, {
             layers: ["base_layer"],
           });
-          facilityFeatures.push(...baseResults);
+          if (baseResults.length > 0) {
+            console.log('Facility features found:', baseResults);
+            return; // Ignore clicks on facility features
+          }
         }
       } catch (error) {
         console.warn("Error querying facility layers:", error);
@@ -180,27 +217,13 @@ const dataLayers = (
       const dataLayerFeatures = e.features || [];
       console.log('Data layer features:', dataLayerFeatures);
 
-      // Priority: Facilities > Clusters > Data layers
-      if (facilityFeatures.length > 0) {
-        console.log('Facility click detected, skipping data layer popup');
-        return;
-      }
-
       // Handle data layer click
       if (dataLayerFeatures.length > 0) {
         console.log('Creating popup for data layer feature:', dataLayerFeatures[0]);
-        removeExistingPopup();
         createPopup(dataLayerFeatures[0] as Feature, e.lngLat, layer);
       } else {
         console.log('No data layer features found at click point');
       }
-    });
-
-    // Add click handler to the map itself for debugging
-    map.current.on("click", (e) => {
-      console.log('Map click at:', e.lngLat);
-      const features = map.current?.queryRenderedFeatures(e.point);
-      console.log('All rendered features at click:', features);
     });
   };
 
@@ -231,13 +254,6 @@ const dataLayers = (
         }
       }
     });
-  };
-
-  // Function to build URLs - prefer direct GeoJSON from backend
-  const buildLayerUrl = (layerId: string): string => {
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL;
-    const url = `${backendUrl?.replace(/\/+$/, "")}/layers/map/${layerId}.geojson`;
-    return url;
   };
 
   // Function to fetch and add GeoJSON layer to map with default color
@@ -317,9 +333,6 @@ const dataLayers = (
           'line-opacity': 0.9
         },
       });
-
-      // Update legend with simple styling
-      updateLegend(layerId, layer.name);
 
       // IMPORTANT: Move facility layer to top AFTER adding our layers
       // But ensure our data layer is clickable
@@ -482,6 +495,7 @@ const dataLayers = (
 
     removeLegend,
     ensureFacilityLayerOnTop,
+    removeExistingPopup, // Expose this method for external use
 
     // Additional utility methods
     getLoadedLayers: () => Array.from(loadedSources),

@@ -71,7 +71,7 @@ const DROPDOWN_PANEL_STYLES = {
   borderRadius: "16px",
   boxShadow: "0px 1px 2px 0px #0000000F, 0px 1px 3px 0px #0000001A",
   border: "1px solid #DDDDDD",
-  padding: "16px 8px",
+  padding: "8px 8px",
   fontFamily: "Inter, sans-serif",
   overflow: "hidden" as const,
   zIndex: 1000,
@@ -189,7 +189,7 @@ const HierarchicalLayerButton = ({
           }`}
         disabled={isLoading}
         style={{
-          height: "auto",
+          height: "40px",
           padding: "0px 8px",
           borderRadius: "8px",
           width: "100%",
@@ -303,10 +303,12 @@ const FilterMenu = ({
   const [isLayerLoading, setIsLayerLoading] = useState(false);
   const [showNotification, setShowNotification] = useState(true);
 
-  // Simplified state for 2-level hierarchical layer selections
-  const [selectedL1, setSelectedL1] = useState<string>("");
-  const [selectedL2, setSelectedL2] = useState<string>("");
-  const [currentLayerId, setCurrentLayerId] = useState<number | null>(null);
+  // Changed: Use Map to store independent state for each layer
+  const [layerStates, setLayerStates] = useState<Map<string, {
+    selectedL1: string;
+    selectedL2: string;
+    currentLayerId: number | null;
+  }>>(new Map());
 
   // References for click-outside detection
   const filterDropdownRef = useRef<HTMLDivElement>(null);
@@ -397,14 +399,19 @@ const FilterMenu = ({
 
   // Updated Map Layer button styles with mobile optimization
   const mapLayerButtonStyles = useMemo(
-    () => ({
-      height: window.innerWidth < 768 ? "32px" : "40px",
-      paddingLeft: window.innerWidth < 768 ? "8px" : "14px",
-      paddingRight: window.innerWidth < 768 ? "8px" : "14px",
-      border: `1px solid ${currentLayerId ? "#3E3E3E" : "#DDDDDD"}`,
-      gap: window.innerWidth < 768 ? "4px" : "8px",
-    }),
-    [currentLayerId]
+    () => {
+      // Check if any layer is currently selected
+      const hasActiveLayer = Array.from(layerStates.values()).some(state => state.currentLayerId !== null);
+      
+      return {
+        height: window.innerWidth < 768 ? "32px" : "40px",
+        paddingLeft: window.innerWidth < 768 ? "8px" : "14px",
+        paddingRight: window.innerWidth < 768 ? "8px" : "14px",
+        border: `1px solid ${hasActiveLayer ? "#3E3E3E" : "#DDDDDD"}`,
+        gap: window.innerWidth < 768 ? "4px" : "8px",
+      };
+    },
+    [layerStates]
   );
 
   // Filter change handlers
@@ -492,21 +499,58 @@ const FilterMenu = ({
     );
   }, []);
 
-  // Handler for L1 selection
+  // Helper function to get layer state
+  const getLayerState = useCallback((layerKey: string) => {
+    return layerStates.get(layerKey) || {
+      selectedL1: "",
+      selectedL2: "",
+      currentLayerId: null,
+    };
+  }, [layerStates]);
+
+  // Helper function to update layer state
+  const updateLayerState = useCallback((layerKey: string, updates: Partial<{
+    selectedL1: string;
+    selectedL2: string;
+    currentLayerId: number | null;
+  }>) => {
+    setLayerStates(prev => {
+      const newMap = new Map(prev);
+      const currentState = newMap.get(layerKey) || {
+        selectedL1: "",
+        selectedL2: "",
+        currentLayerId: null,
+      };
+      newMap.set(layerKey, { ...currentState, ...updates });
+      return newMap;
+    });
+  }, []);
+
+  // Handler for L1 selection - now takes layerKey parameter
   const handleL1Change = useCallback(
     (l1Value: string, layer?: LayerInfo) => {
-      setSelectedL1(l1Value);
-      setSelectedL2(""); // Reset L2 when L1 changes
-      setCurrentLayerId(null); // Reset current layer ID
+      if (!layer) return;
+      const layerKey = layer.layer_table_name;
+      
+      updateLayerState(layerKey, {
+        selectedL1: l1Value,
+        selectedL2: "", // Reset L2 when L1 changes
+        currentLayerId: null, // Reset current layer ID
+      });
     },
-    []
+    [updateLayerState]
   );
 
-  // Handler for L2 selection - this activates the layer
+  // Handler for L2 selection - now takes layerKey parameter
   const handleL2Change = useCallback(
     async (l2Value: string, layerId: number, layer?: LayerInfo) => {
-      setSelectedL2(l2Value);
-      setCurrentLayerId(layerId);
+      if (!layer) return;
+      const layerKey = layer.layer_table_name;
+      
+      updateLayerState(layerKey, {
+        selectedL2: l2Value,
+        currentLayerId: layerId,
+      });
 
       // Load the specific layer using the layer_id
       if (map && layerControls) {
@@ -517,32 +561,37 @@ const FilterMenu = ({
           // Only call onToggleLayer - this prevents the duplicate loading issue
           handleToggleLayer(layers, layerIdStr);
         } catch (error) {
-          console.error('Error loading layer:', error); // Error log
+          console.error('Error loading layer:', error);
         }
       } else {
-        console.warn('Missing dependencies:', { map: !!map, layerControls: !!layerControls }); // Debug log
+        console.warn('Missing dependencies:', { map: !!map, layerControls: !!layerControls });
       }
     },
-    [map, layerControls]
+    [map, layerControls, updateLayerState, handleToggleLayer, layers]
   );
 
-  // Layer toggle handler for hierarchical layers
+  // Layer toggle handler for hierarchical layers - now takes layerKey parameter
   const handleHierarchicalLayerToggle = useCallback(
-    (layerId: number | null) => {
+    (layerId: number | null, layerKey: string) => {
+      const currentState = getLayerState(layerKey);
+      
       if (layerId === null) {
         // Deselect layer - remove it from the map
-        if (currentLayerId !== null && layerControls) {
-          const layerIdStr = currentLayerId.toString();
+        if (currentState.currentLayerId !== null && layerControls) {
+          const layerIdStr = currentState.currentLayerId.toString();
           layerControls.removeLayer(layerIdStr);
         }
         handleToggleLayer(layers, null);
         layerControls?.removeLegend();
-        setSelectedL1("");
-        setSelectedL2("");
-        setCurrentLayerId(null);
+        
+        updateLayerState(layerKey, {
+          selectedL1: "",
+          selectedL2: "",
+          currentLayerId: null,
+        });
       }
     },
-    [layerControls, currentLayerId, layers]
+    [layerControls, layers, getLayerState, updateLayerState, handleToggleLayer]
   );
 
   // Cancel requests immediately and navigate without waiting
@@ -596,31 +645,36 @@ const FilterMenu = ({
         }}
       >
         <div className="space-y-0">
-          {layers.map((layer: any, index: number) => (
-            <div
-              key={isHierarchicalLayer(layer) ? layer.layer_table_name : layer.id}
-              className="transition-all duration-200"
-              style={{
-                borderBottom:
-                  index < layers.length - 1 ? "1px solid #DDDDDD" : "none",
-                paddingBottom: "2px",
-                margin: "2px 0",
-              }}
-            >
-              {isHierarchicalLayer(layer) && (
+          {layers.map((layer: any, index: number) => {
+            if (!isHierarchicalLayer(layer)) return null;
+            
+            const layerKey = layer.layer_table_name;
+            const layerState = getLayerState(layerKey);
+            
+            return (
+              <div
+                key={layerKey}
+                className="transition-all duration-200"
+                style={{
+                  borderBottom:
+                    index < layers.length - 1 ? "1px solid #DDDDDD" : "none",
+                  paddingBottom: "2px",
+                  margin: "2px 0",
+                }}
+              >
                 <HierarchicalLayerButton
                   layer={layer}
-                  isSelected={currentLayerId !== null}
+                  isSelected={layerState.currentLayerId !== null}
                   isLoading={isLayerLoading}
-                  onToggle={handleHierarchicalLayerToggle}
-                  selectedL1={selectedL1}
-                  selectedL2={selectedL2}
+                  onToggle={(layerId) => handleHierarchicalLayerToggle(layerId, layerKey)}
+                  selectedL1={layerState.selectedL1}
+                  selectedL2={layerState.selectedL2}
                   onL1Change={handleL1Change}
                   onL2Change={handleL2Change}
                 />
-              )}
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </div>
       </div>,
       document.body
@@ -629,13 +683,11 @@ const FilterMenu = ({
     isDataLayersOpen,
     dropdownPosition,
     layers,
-    currentLayerId,
     isLayerLoading,
     handleHierarchicalLayerToggle,
-    selectedL1,
-    selectedL2,
     handleL1Change,
     handleL2Change,
+    getLayerState,
   ]);
 
   return (
@@ -854,7 +906,7 @@ const FilterMenu = ({
               <button
                 onClick={toggleDataLayers}
                 className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-                  } ${currentLayerId ? "border-blue-500" : "border-gray-300"}`}
+                  }`}
                 style={mapLayerButtonStyles}
                 disabled={!mapLoaded || isLayerLoading}
                 id="map-layers-toggle"

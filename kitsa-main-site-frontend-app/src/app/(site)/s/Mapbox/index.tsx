@@ -65,7 +65,8 @@ const Mapbox = ({
 
   // Handler callbacks
   const handleOpenDrawer = useCallback(() => {
-    setDrawerOpen(true);
+    // setDrawerOpen(true);
+    setDrawerOpen(false);  // temporary set to false
   }, [setDrawerOpen]);
 
   // Safety function to clear loading states
