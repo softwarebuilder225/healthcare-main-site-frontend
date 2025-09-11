@@ -27,7 +27,7 @@ const replyCommentSchema = Yup.object().shape({
 
 const editCommentSchema = Yup.object().shape({
   comment_text: Yup.string().when("is_resolved", ([isResolved], schema) => {
-    if (!isResolved) {
+    if (isResolved === undefined) {
       return schema.required("Comment text is required unless resolving");
     } else {
       return schema.notRequired();
