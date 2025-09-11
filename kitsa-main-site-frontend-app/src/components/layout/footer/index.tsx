@@ -191,7 +191,7 @@ const Footer: FC = () => {
                     href="/for-sites"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
-                    Sites
+                    For Sites
                   </Link>
                 </li>
                 <li>
@@ -199,7 +199,7 @@ const Footer: FC = () => {
                     href="/for-sponsors"
                     className="text-body-sm text-white hover:text-blue-400"
                   >
-                    Sponsors
+                    For Sponsors
                   </Link>
                 </li>
                 <li>

@@ -231,19 +231,13 @@ const Header: React.FC = () => {
             {!pageDetection.isSiteFinder && (
               <div className="flex items-center justify-between w-full md:hidden">
                 <Logo />
-                <div className="flex items-center gap-3">
-                  <Button
-                    title="Site Finder"
-                    onClick={handleClickSiteFinder}
-                    size="small"
-                    variant="quaternary"
-                  />
-                  <House
-                    size={24}
-                    onClick={() => router.push("/")}
-                    className="text-gray-800 hover:text-[#0057c2] cursor-pointer transition-colors duration-200"
-                  />
-                </div>
+                <Button
+                  title="Site Finder"
+                  onClick={handleClickSiteFinder}
+                  size="small"
+                  variant="secondary"
+                  // className="text-white bg-[#007BFF] hover:bg-[#1677ff]"
+                />
               </div>
             )}
 
@@ -255,12 +249,8 @@ const Header: React.FC = () => {
                     title="Site Finder"
                     onClick={handleClickSiteFinder}
                     size="small"
-                    variant="quaternary"
-                  />
-                  <House
-                    size={24}
-                    onClick={() => router.push("/")}
-                    className="text-gray-800 hover:text-[#0057c2] cursor-pointer transition-colors duration-200"
+                    variant="secondary"
+                    // className="text-white bg-[#007BFF] hover:bg-[#1677ff]"
                   />
                 </div>
               )}

@@ -3,6 +3,9 @@ import { User, UserOrg } from "./auth";
 export type SubmenuItem = {
   label: string;
   href: string;
+  id?: string;
+  path?: string;
+  submenu?: SubmenuItem[];
 };
 
 export type HeaderItem = {

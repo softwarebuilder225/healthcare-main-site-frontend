@@ -161,12 +161,22 @@ export const AccountDropdown: React.FC<AccountDropdownProps> = ({
                             className="h-full w-full object-cover rounded-xl"
                             priority
                             unoptimized
+                            onError={(e) => {
+                              // Hide the image and show the fallback text
+                              e.currentTarget.style.display = "none";
+                              e.currentTarget.nextElementSibling?.classList.remove(
+                                "hidden"
+                              );
+                            }}
                           />
-                        ) : (
-                          <span>
-                            {activeOrganization?.name?.charAt(0)?.toUpperCase()}
-                          </span>
-                        )}
+                        ) : null}
+                        <span
+                          className={`text-white font-semibold text-lg ${
+                            activeOrganization.logo_url ? "hidden" : ""
+                          }`}
+                        >
+                          {activeOrganization?.name?.charAt(0)?.toUpperCase()}
+                        </span>
                       </div>
                       <div className="min-w-0 flex-1">
                         <h3 className="font-semibold text-gray-900 text-base truncate">

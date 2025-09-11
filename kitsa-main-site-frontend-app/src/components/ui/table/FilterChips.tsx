@@ -1,10 +1,26 @@
 import React, { useState, useEffect } from "react";
 import { CloseOutlined } from "@ant-design/icons";
+import { format } from "date-fns";
 
 import Button from "@/components/ui/Button";
 import { FilterField } from "@/types";
 import ActionButtons from "../ActionButtons";
 import { MenuItem } from "../ActionButtons";
+
+// Helper function to format datetime range
+const formatDateTimeRange = (startDateTime: string, endDateTime: string) => {
+  try {
+    const start = new Date(startDateTime);
+    const end = new Date(endDateTime);
+
+    const startFormatted = format(start, "dd MMM yyyy hh:mm a");
+    const endFormatted = format(end, "dd MMM yyyy hh:mm a");
+
+    return `${startFormatted} - ${endFormatted}`;
+  } catch (error) {
+    return `${startDateTime} - ${endDateTime}`;
+  }
+};
 
 type ButtonProps = {
   type?: "Button" | "ActionButton";
@@ -71,7 +87,11 @@ export default function FilterChips({
         f.value[0] === null &&
         f.value[1] === null
       ) &&
-      !(f.showNot && f.value === "" && f.type === "text")
+      !(f.showNot && f.value === "" && f.type === "text") &&
+      !(
+        f.type === "datetimerange" &&
+        (!f.value.start_date_time || !f.value.end_date_time)
+      )
   );
 
   const handleRemoveMapBounds = () => {
@@ -95,6 +115,13 @@ export default function FilterChips({
           >
             {f.chipLabel}
             {f.showNot && f.not && f.value && typeof f.value === "string"
+              ? " (NOT)"
+              : ""}
+            {f.showNot &&
+            f.not &&
+            f.value &&
+            Array.isArray(f.value) &&
+            f.value.length > 0
               ? " (NOT)"
               : ""}
             {/*********************************************** for string type ************************************************/}
@@ -154,6 +181,17 @@ export default function FilterChips({
             {/*********************************************** for boolean type ************************************************/}
             {f.type === "boolean" && f.value === true ? `: Yes` : ""}
             {f.type === "boolean" && f.value === false ? `: No` : ""}
+
+            {/*********************************************** for datetimerange type ************************************************/}
+            {f.type === "datetimerange" &&
+            f.value &&
+            f.value.start_date_time &&
+            f.value.end_date_time
+              ? `: (${formatDateTimeRange(
+                  f.value.start_date_time,
+                  f.value.end_date_time
+                )})`
+              : ""}
 
             <button
               className="ml-2 text-gray-400 hover:text-red-500 focus:outline-none"

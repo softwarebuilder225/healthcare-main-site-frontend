@@ -267,6 +267,8 @@ export default function SiteCurationMainPage() {
       type: "autocomplete" as const,
       value: [],
       options: [],
+      not: false,
+      showNot: true,
     },
     {
       key: "notes",
@@ -340,6 +342,13 @@ export default function SiteCurationMainPage() {
           value: "false",
         },
       ],
+    },
+    {
+      key: "last_updated_at",
+      label: "Last Updated At",
+      chipLabel: "Last Updated At",
+      type: "datetimerange" as const,
+      value: { start_date_time: "", end_date_time: "" },
     },
   ];
 
@@ -626,6 +635,7 @@ export default function SiteCurationMainPage() {
         ? {
             action_type: ["CREATED", "UPDATED"],
             tags: undefined,
+            tags_not: false,
             conditions: undefined,
             notes: undefined,
             site_name: undefined,
@@ -640,6 +650,7 @@ export default function SiteCurationMainPage() {
             is_verified: undefined,
             is_ehr_connected: undefined,
             is_parent: undefined,
+            last_updated_at: undefined,
           }
         : {
             action_type: filters
@@ -651,6 +662,9 @@ export default function SiteCurationMainPage() {
                 .filter((f) => f.key === "tags")
                 .map((f) => f.value)[0]
                 ?.map((v: any) => v.value) || undefined,
+            tags_not:
+              filters.filter((f) => f.key === "tags").map((f) => f.not)[0] ||
+              false,
             conditions:
               filters
                 .filter((f) => f.key === "conditions")
@@ -720,6 +734,17 @@ export default function SiteCurationMainPage() {
                 ? true
                 : value === "false"
                 ? false
+                : undefined;
+            })(),
+            last_updated_at: (() => {
+              const value = filters
+                .filter((f) => f.key === "last_updated_at")
+                .map((f) => f.value)[0];
+              return value && value.start_date_time && value.end_date_time
+                ? {
+                    start_date_time: value.start_date_time,
+                    end_date_time: value.end_date_time,
+                  }
                 : undefined;
             })(),
           };
@@ -843,7 +868,19 @@ export default function SiteCurationMainPage() {
       f.key === key
         ? {
             ...f,
-            value: f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+            value:
+              f.type === "range"
+                ? [null, null]
+                : f.type === "datetimerange"
+                ? { start_date_time: "", end_date_time: "" }
+                : f.type === "checkbox" ||
+                  f.type === "select" ||
+                  f.type === "autocomplete"
+                ? []
+                : f.type === "number"
+                ? 0
+                : "",
+            not: false,
           }
         : f
     );
@@ -874,6 +911,8 @@ export default function SiteCurationMainPage() {
             .filter((f) => f.key === "tags")
             .map((f) => f.value)[0]
             ?.map((v: any) => v.value) || undefined,
+        tags_not:
+          filters.filter((f) => f.key === "tags").map((f) => f.not)[0] || false,
         conditions:
           filters
             .filter((f) => f.key === "conditions")
@@ -938,6 +977,17 @@ export default function SiteCurationMainPage() {
             ? true
             : value === "false"
             ? false
+            : undefined;
+        })(),
+        last_updated_at: (() => {
+          const value = filters
+            .filter((f) => f.key === "last_updated_at")
+            .map((f) => f.value)[0];
+          return value && value.start_date_time && value.end_date_time
+            ? {
+                start_date_time: value.start_date_time,
+                end_date_time: value.end_date_time,
+              }
             : undefined;
         })(),
         download_results: true,

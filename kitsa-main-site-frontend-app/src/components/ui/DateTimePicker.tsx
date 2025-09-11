@@ -78,21 +78,22 @@ export default function DateTimePicker({
 
   const handleDateSelect = (date: Date) => {
     setSelectedDate(date);
-    if (selectedTime) {
-      const [hours, minutes] = selectedTime.split(":");
-      date.setHours(parseInt(hours), parseInt(minutes));
-    }
-    onChange?.(date.toISOString().split("T")[0]);
+    // Don't call onChange here - wait for Accept button
   };
 
   const handleTimeChange = (time: string) => {
     setSelectedTime(time);
-    if (selectedDate) {
-      const [hours, minutes] = time.split(":");
-      const newDate = new Date(selectedDate);
-      newDate.setHours(parseInt(hours), parseInt(minutes));
-      onChange?.(newDate.toISOString().split("T")[0]);
+    // Don't call onChange here - wait for Accept button
+  };
+
+  const handleAccept = () => {
+    if (selectedDate && selectedTime) {
+      const [hours, minutes] = selectedTime.split(":");
+      const finalDate = new Date(selectedDate);
+      finalDate.setHours(parseInt(hours), parseInt(minutes));
+      onChange?.(finalDate.toISOString());
     }
+    setIsOpen(false);
   };
 
   const isDateDisabled = (date: Date) => {
@@ -223,7 +224,7 @@ export default function DateTimePicker({
               Cancel
             </button>
             <button
-              onClick={() => setIsOpen(false)}
+              onClick={handleAccept}
               className="px-3 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600"
             >
               Accept
