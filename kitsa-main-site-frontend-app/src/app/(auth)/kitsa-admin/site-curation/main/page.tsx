@@ -1395,7 +1395,7 @@ export default function SiteCurationMainPage() {
   const menuItems = [
     {
       id: "download-result",
-      label: "Download Result",
+      label: "Download",
       buttonType: "primary" as const,
       onClick: handleDownloadResult,
     },
