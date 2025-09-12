@@ -638,7 +638,7 @@ export default function SiteCurationMainPage() {
         ? {
             action_type: ["CREATED", "UPDATED"],
             tags: undefined,
-            tags_not: false,
+            tags_not_flag: false,
             conditions: undefined,
             notes: undefined,
             site_name: undefined,
@@ -665,7 +665,7 @@ export default function SiteCurationMainPage() {
                 .filter((f) => f.key === "tags")
                 .map((f) => f.value)[0]
                 ?.map((v: any) => v.value) || undefined,
-            tags_not:
+            tags_not_flag:
               filters.filter((f) => f.key === "tags").map((f) => f.not)[0] ||
               false,
             conditions:
@@ -916,7 +916,7 @@ export default function SiteCurationMainPage() {
             .filter((f) => f.key === "tags")
             .map((f) => f.value)[0]
             ?.map((v: any) => v.value) || undefined,
-        tags_not:
+        tags_not_flag:
           filters.filter((f) => f.key === "tags").map((f) => f.not)[0] || false,
         conditions:
           filters

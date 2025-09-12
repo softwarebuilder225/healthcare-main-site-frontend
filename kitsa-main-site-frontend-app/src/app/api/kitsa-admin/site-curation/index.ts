@@ -8,6 +8,7 @@ const siteCurationDashboardSchema = Yup.object().shape({
   action_type: Yup.array().of(Yup.string()).optional(),
 
   tags: Yup.array().of(Yup.string()).optional(),
+  tags_not_flag: Yup.boolean().optional(),
   conditions: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
   site_name: Yup.string().optional(),
@@ -260,12 +261,13 @@ export const downloadSiteCurationExcel = async (data: any) => {
     await siteCurationDashboardSchema.validate(data);
     const { ...queryParams } = data;
 
-    // Build query string for the dedicated download route
+    // Build query string for the dedicated download route with proper array formatting
     const queryString = new URLSearchParams();
     Object.entries(queryParams).forEach(([key, value]) => {
       if (value !== undefined && value !== null) {
         if (Array.isArray(value)) {
-          value.forEach((item) => queryString.append(key, String(item)));
+          // Use array notation for arrays (e.g., action_type[]=CREATED&action_type[]=UPDATED)
+          value.forEach((item) => queryString.append(`${key}[]`, String(item)));
         } else {
           queryString.append(key, String(value));
         }
