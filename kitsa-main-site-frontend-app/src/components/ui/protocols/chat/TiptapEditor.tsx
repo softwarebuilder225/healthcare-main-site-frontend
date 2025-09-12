@@ -24,7 +24,6 @@ interface TiptapEditorProps {
   title?: string;
   headerIcon?: React.ReactNode;
   // Commenting system props
-  comments: SectionComment[];
   selectedComment: SectionComment | null;
 }
 
@@ -120,7 +119,6 @@ export default function TiptapEditor({
   readOnly = false,
   setSelectedText,
   setSelectedRange,
-  comments,
   selectedComment,
   title,
   headerIcon,

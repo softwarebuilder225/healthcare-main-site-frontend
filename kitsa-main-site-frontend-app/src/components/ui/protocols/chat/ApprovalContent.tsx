@@ -239,7 +239,6 @@ export default function ApprovalContent({
             setSelectedRange={setSelectedRange}
             setSelectedText={setSelectedText}
             selectedComment={selectedComment}
-            comments={comments}
           />
         </div>
 
