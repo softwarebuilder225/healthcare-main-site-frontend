@@ -21,6 +21,8 @@ export interface ConfirmModalProps {
   /** Text for the confirm button */
   confirmText?: string;
 
+  confirmLoadingStartIcon?: ReactNode;
+
   /** Text for the cancel button */
   cancelText?: string;
 
@@ -89,6 +91,7 @@ export default function ConfirmModal({
   title = "Confirm Action",
   description,
   confirmText = "Confirm",
+  confirmLoadingStartIcon,
   cancelText = "Cancel",
   loading = false,
   disableBackdropClose = false,
@@ -196,6 +199,7 @@ export default function ConfirmModal({
           <Button
             type="button"
             variant="quaternary"
+            startIcon={loading ? confirmLoadingStartIcon : null}
             title={confirmText}
             {...getConfirmButtonProps()}
           />

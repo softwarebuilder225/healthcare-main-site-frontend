@@ -45,6 +45,8 @@ interface ApprovalContentProps {
   onExpand: () => void;
   onShowBoth: () => void;
   layoutMode: LayoutMode;
+  comments: SectionComment[];
+  selectedComment: SectionComment | null;
 }
 
 export default function ApprovalContent({
@@ -68,6 +70,8 @@ export default function ApprovalContent({
   onExpand,
   onShowBoth,
   layoutMode,
+  selectedComment,
+  comments,
 }: ApprovalContentProps) {
   const [feedbackCollapsed, setFeedbackCollapsed] = useState(true);
 
@@ -234,6 +238,8 @@ export default function ApprovalContent({
             readOnly={!isEditing || saving}
             setSelectedRange={setSelectedRange}
             setSelectedText={setSelectedText}
+            selectedComment={selectedComment}
+            comments={comments}
           />
         </div>
 

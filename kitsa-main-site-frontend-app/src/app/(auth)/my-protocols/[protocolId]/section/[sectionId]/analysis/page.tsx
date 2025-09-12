@@ -196,6 +196,16 @@ export default function ProtocolFeasibilityAnalysisPage({
     setMessages(currentConversation.messages);
   }, [currentConversation]);
 
+  useEffect(() => {
+    if (!selectedText.trim()) return;
+
+    setSelectedComment(null);
+  }, [selectedText]);
+
+  useEffect(() => {
+    if (!selectedComment) return;
+  }, [selectedComment]);
+
   // Load comments
   const fetchComments = async () => {
     if (!sectionContent) return;
@@ -271,8 +281,7 @@ export default function ProtocolFeasibilityAnalysisPage({
 
         const { events } = await retrieveWorkflowActivities(
           protocolId,
-          sectionId,
-          sectionContentData.id
+          sectionId
         );
         setEvents(events);
       } catch (error: any) {
@@ -451,8 +460,7 @@ export default function ProtocolFeasibilityAnalysisPage({
 
       const { events } = await retrieveWorkflowActivities(
         protocolId,
-        sectionId,
-        sectionContentData.id
+        sectionId
       );
       setEvents(events);
     } catch (error: any) {
@@ -483,6 +491,9 @@ export default function ProtocolFeasibilityAnalysisPage({
         });
 
         await fetchComments();
+
+        setSelectedText("");
+        setSelectedRange(null);
       } catch (err: any) {
         showErrorToast(err?.message || "Failed to add comment");
       }
@@ -719,6 +730,8 @@ export default function ProtocolFeasibilityAnalysisPage({
                         onExpand={handleExpandApproval}
                         onShowBoth={handleShowBoth}
                         layoutMode={layoutMode}
+                        selectedComment={selectedComment}
+                        comments={comments}
                       />
                     )}
                 </div>
@@ -730,6 +743,7 @@ export default function ProtocolFeasibilityAnalysisPage({
               rightSidebarCollapsed={rightSidebarCollapsed}
               setRightSidebarCollapsed={setRightSidebarCollapsed}
               comments={comments}
+              currentUser={user}
               events={events}
               onAddComment={handleAddComment("comment")}
               onDeleteComment={handleDeleteComment}
