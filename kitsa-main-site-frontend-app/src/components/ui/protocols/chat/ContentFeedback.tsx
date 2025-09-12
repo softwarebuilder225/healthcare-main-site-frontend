@@ -5,6 +5,7 @@ import {
   MessageOutlined,
   DeleteOutlined,
   CheckCircleOutlined,
+  LoadingOutlined,
 } from "@ant-design/icons";
 import { SectionComment } from "@/types/protocol-agent";
 
@@ -256,6 +257,7 @@ export default function ContentFeedback({
             title="Resolve Feedback"
             description="Are you sure you want to mark this feedback as resolved?"
             loading={saving}
+            confirmLoadingStartIcon={<LoadingOutlined />}
           />
           <ConfirmModal
             isOpen={showDeleteModal}
@@ -268,6 +270,7 @@ export default function ContentFeedback({
             title="Delete Feedback"
             description="Are you sure you want to delete this feedback? This action cannot be undone."
             loading={saving}
+            confirmLoadingStartIcon={<LoadingOutlined />}
           />
         </>
       )}

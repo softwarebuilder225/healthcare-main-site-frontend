@@ -802,12 +802,11 @@ export const updateWorkflowStatus = async (data: any) => {
 
 export const retrieveWorkflowActivities = async (
   protocolId: number,
-  sectionId: number,
-  contentVersionId: number
+  sectionId: number
 ) => {
   try {
     const response = await apbApiClient.get(
-      `/protocol/workflow/event-logs/${protocolId}/${sectionId}/${contentVersionId}`
+      `/protocol/workflow/event-logs/${protocolId}/${sectionId}`
     );
 
     const responseData = response.data;

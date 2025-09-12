@@ -2,8 +2,6 @@ import React, { useState } from "react";
 import {
   MessageOutlined,
   ClockCircleOutlined,
-  UserOutlined,
-  CheckOutlined,
   LoadingOutlined,
 } from "@ant-design/icons";
 import Button from "../../Button";
@@ -32,6 +30,7 @@ interface ChatRightSidebarProps {
   saving: boolean;
   showChatBox: () => void;
   layoutMode: LayoutMode;
+  currentUser: any;
 }
 
 export default function ChatRightSideBar({
@@ -50,6 +49,7 @@ export default function ChatRightSideBar({
   setReplyToComment,
   selectedText,
   saving,
+  currentUser,
   sectionStatus = "draft",
   showChatBox,
   layoutMode,
@@ -176,25 +176,28 @@ export default function ChatRightSideBar({
                     </div>
                   ) : (
                     <div className="space-y-6">
-                      {comments.map((comment) => (
-                        <CommentItem
-                          key={comment.id}
-                          comment={comment}
-                          handleReply={handleReply}
-                          onDeleteComment={onDeleteComment}
-                          onResolveComment={onResolveComment}
-                          onUnresolveComment={onUnresolveComment}
-                          replyText={replyText}
-                          saving={saving}
-                          setReplyText={setReplyText}
-                          replyToComment={replyToComment}
-                          setReplyToComment={setReplyToComment}
-                          selectedCommentId={selectedComment?.id}
-                          onSelectComment={(item: SectionComment) => {
-                            setSelectedComment(item);
-                          }}
-                        />
-                      ))}
+                      {comments
+                        .filter((comment) => !comment.is_deleted)
+                        .map((comment) => (
+                          <CommentItem
+                            key={comment.id}
+                            comment={comment}
+                            currentUser={currentUser}
+                            handleReply={handleReply}
+                            onDeleteComment={onDeleteComment}
+                            onResolveComment={onResolveComment}
+                            onUnresolveComment={onUnresolveComment}
+                            replyText={replyText}
+                            saving={saving}
+                            setReplyText={setReplyText}
+                            replyToComment={replyToComment}
+                            setReplyToComment={setReplyToComment}
+                            selectedCommentId={selectedComment?.id}
+                            onSelectComment={(item: SectionComment) => {
+                              setSelectedComment(item);
+                            }}
+                          />
+                        ))}
                     </div>
                   )}
                 </div>
@@ -216,6 +219,7 @@ export default function ChatRightSideBar({
                       <div>
                         <textarea
                           value={newComment}
+                          readOnly={saving}
                           onChange={(e) => setNewComment(e.target.value)}
                           placeholder="Add your comment..."
                           className="w-full h-24 p-3 border border-gray-300 rounded-xl resize-none text-sm placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
