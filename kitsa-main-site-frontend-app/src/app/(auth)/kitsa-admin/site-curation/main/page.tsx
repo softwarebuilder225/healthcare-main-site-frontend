@@ -653,7 +653,8 @@ export default function SiteCurationMainPage() {
             is_verified: undefined,
             is_ehr_connected: undefined,
             is_parent: undefined,
-            last_updated_at: undefined,
+            last_updated_datetime_start: undefined,
+            last_updated_datetime_end: undefined,
           }
         : {
             action_type: filters
@@ -739,15 +740,20 @@ export default function SiteCurationMainPage() {
                 ? false
                 : undefined;
             })(),
-            last_updated_at: (() => {
+            last_updated_datetime_start: (() => {
               const value = filters
                 .filter((f) => f.key === "last_updated_at")
                 .map((f) => f.value)[0];
-              return value && value.start_date_time && value.end_date_time
-                ? {
-                    start_date_time: value.start_date_time,
-                    end_date_time: value.end_date_time,
-                  }
+              return value && value.start_date_time
+                ? value.start_date_time
+                : undefined;
+            })(),
+            last_updated_datetime_end: (() => {
+              const value = filters
+                .filter((f) => f.key === "last_updated_at")
+                .map((f) => f.value)[0];
+              return value && value.end_date_time
+                ? value.end_date_time
                 : undefined;
             })(),
           };
@@ -984,16 +990,19 @@ export default function SiteCurationMainPage() {
             ? false
             : undefined;
         })(),
-        last_updated_at: (() => {
+        last_updated_datetime_start: (() => {
           const value = filters
             .filter((f) => f.key === "last_updated_at")
             .map((f) => f.value)[0];
-          return value && value.start_date_time && value.end_date_time
-            ? {
-                start_date_time: value.start_date_time,
-                end_date_time: value.end_date_time,
-              }
+          return value && value.start_date_time
+            ? value.start_date_time
             : undefined;
+        })(),
+        last_updated_datetime_end: (() => {
+          const value = filters
+            .filter((f) => f.key === "last_updated_at")
+            .map((f) => f.value)[0];
+          return value && value.end_date_time ? value.end_date_time : undefined;
         })(),
         download_results: true,
       };

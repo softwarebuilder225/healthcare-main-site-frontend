@@ -23,6 +23,8 @@ const siteCurationDashboardSchema = Yup.object().shape({
   is_verified: Yup.boolean().optional(),
   is_ehr_connected: Yup.boolean().optional(),
   is_parent: Yup.boolean().optional(),
+  last_updated_datetime_start: Yup.string().optional(),
+  last_updated_datetime_end: Yup.string().optional(),
   download_results: Yup.boolean().optional(),
 });
 
