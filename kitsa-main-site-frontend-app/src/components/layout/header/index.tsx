@@ -234,8 +234,9 @@ const Header: React.FC = () => {
                 <Button
                   title="Site Finder"
                   onClick={handleClickSiteFinder}
-                  variant="secondary"
-                  // className="text-white bg-[#007BFF] hover:bg-[#1677ff]"
+                  size="small"
+                  variant="quaternary"
+                  className="text-white bg-[#007BFF] hover:bg-[#1677ff]"
                 />
               </div>
             )}
@@ -247,8 +248,9 @@ const Header: React.FC = () => {
                   <Button
                     title="Site Finder"
                     onClick={handleClickSiteFinder}
-                    variant="secondary"
-                    // className="text-white bg-[#007BFF] hover:bg-[#1677ff]"
+                    size="small"
+                    variant="quaternary"
+                    className="text-white bg-[#007BFF] hover:bg-[#1677ff]"
                   />
                 </div>
               )}

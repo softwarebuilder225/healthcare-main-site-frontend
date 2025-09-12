@@ -95,7 +95,7 @@ const HeaderLink: React.FC<{
     >
       <Link
         href={item.href}
-        className={`flex gap-1 font-roboto items-center px-2 py-1.5 rounded-md transition-colors duration-300 font-medium text-sm ${
+        className={`flex gap-1 font-roboto items-center px-2 py-[0.44rem] rounded-md transition-colors duration-300 font-medium text-sm ${
           pathname === item.href
             ? "text-[#1677FF] hover:bg-[#911E4224]"
             : "text-[#344545] hover:bg-[#911E4224] dark:text-white dark:hover:text-[#0057c2]"

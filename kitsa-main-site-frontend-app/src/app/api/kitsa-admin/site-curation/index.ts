@@ -254,6 +254,73 @@ export const siteCurationDashboard = async (data: any) => {
   }
 };
 
+// Download Excel function
+export const downloadSiteCurationExcel = async (data: any) => {
+  try {
+    await siteCurationDashboardSchema.validate(data);
+    const { ...queryParams } = data;
+
+    // Build query string for the dedicated download route
+    const queryString = new URLSearchParams();
+    Object.entries(queryParams).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        if (Array.isArray(value)) {
+          value.forEach((item) => queryString.append(key, String(item)));
+        } else {
+          queryString.append(key, String(value));
+        }
+      }
+    });
+
+    const url = `/api/download/site-curation?${queryString.toString()}`;
+
+    // Use fetch for binary data
+    const response = await fetch(url, {
+      method: "GET",
+      credentials: "include", // Include cookies
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    // Get the binary data
+    const blob = await response.blob();
+
+    // Create a blob URL and trigger download
+    const blobUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+
+    // Extract filename from Content-Disposition header or use default
+    const contentDisposition = response.headers.get("content-disposition");
+    let filename = "site_curation_data.xlsx";
+
+    if (contentDisposition) {
+      const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+      if (filenameMatch) {
+        filename = filenameMatch[1];
+      }
+    }
+
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(blobUrl);
+
+    return { success: true, message: "Download started successfully" };
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while downloading site curations"
+      );
+    }
+  }
+};
+
 // Get pending curation items
 export const getPendingCurationItems = async (data: any) => {
   try {

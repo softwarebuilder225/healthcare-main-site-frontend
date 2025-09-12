@@ -23,6 +23,7 @@ import { AddSitesToOrgModal } from "./AddSitesToOrgModal";
 
 import {
   siteCurationDashboard,
+  downloadSiteCurationExcel,
   submitSitesForCoordinatesUpdate,
   submitSitesForDeletion,
   submitSitesForLocationUpdate,
@@ -526,6 +527,8 @@ export default function SiteCurationMainPage() {
   ];
   const [loading, setLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [loadingActionId, setLoadingActionId] = useState<string | null>(null);
   const [pagination, setPagination] = useState({
     page: 1,
     pageSize: 25,
@@ -900,6 +903,8 @@ export default function SiteCurationMainPage() {
   };
 
   const handleDownloadResult = async () => {
+    setActionLoading(true);
+    setLoadingActionId("download-result");
     try {
       const payload = {
         action_type: filters
@@ -993,17 +998,21 @@ export default function SiteCurationMainPage() {
         download_results: true,
       };
 
-      const response = await siteCurationDashboard({
-        page: 1,
+      const response = await downloadSiteCurationExcel({
+        page: 0,
         limit: 1,
         ...payload,
       });
 
-      if (response?.status === "success") {
-        console.log(response);
+      if (response?.success) {
+        // showSuccessToast("Download started successfully");
       }
     } catch (err: any) {
       console.log(err?.message || "Failed to download the results");
+      showSuccessToast("Failed to download the results");
+    } finally {
+      setActionLoading(false);
+      setLoadingActionId(null);
     }
   };
 
@@ -1450,6 +1459,8 @@ export default function SiteCurationMainPage() {
       title: "Actions",
       menuItems: menuItems,
       defaultSelected: "edit-site",
+      isLoading: actionLoading,
+      loadingButtonId: loadingActionId,
     },
   ];
 
