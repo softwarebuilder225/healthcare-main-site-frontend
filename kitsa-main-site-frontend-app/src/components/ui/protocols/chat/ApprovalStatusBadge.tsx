@@ -90,6 +90,7 @@ export default function ApprovalStatusBadge({
     } else {
       showErrorToast("This content is not locked yet.");
     }
+    setIsEditing(false);
   };
 
   const getActionName = (action: string): string | undefined => {

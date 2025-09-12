@@ -169,7 +169,7 @@ export default function TiptapEditor({
           text: selectedText.trim(),
           id: `selection-${Date.now()}-${Math.random()
             .toString(36)
-            .substr(2, 9)}`,
+            .substring(2, 9)}`,
         };
 
         setCurrentSelection(range);
