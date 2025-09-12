@@ -8,6 +8,7 @@ const siteCurationDashboardSchema = Yup.object().shape({
   action_type: Yup.array().of(Yup.string()).optional(),
 
   tags: Yup.array().of(Yup.string()).optional(),
+  tags_not_flag: Yup.boolean().optional(),
   conditions: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
   site_name: Yup.string().optional(),
@@ -22,6 +23,8 @@ const siteCurationDashboardSchema = Yup.object().shape({
   is_verified: Yup.boolean().optional(),
   is_ehr_connected: Yup.boolean().optional(),
   is_parent: Yup.boolean().optional(),
+  last_updated_datetime_start: Yup.string().optional(),
+  last_updated_datetime_end: Yup.string().optional(),
   download_results: Yup.boolean().optional(),
 });
 
@@ -249,6 +252,74 @@ export const siteCurationDashboard = async (data: any) => {
     } else {
       throw new Error(
         "An unexpected error occurred while fetching site curations"
+      );
+    }
+  }
+};
+
+// Download Excel function
+export const downloadSiteCurationExcel = async (data: any) => {
+  try {
+    await siteCurationDashboardSchema.validate(data);
+    const { ...queryParams } = data;
+
+    // Build query string for the dedicated download route with proper array formatting
+    const queryString = new URLSearchParams();
+    Object.entries(queryParams).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        if (Array.isArray(value)) {
+          // Use array notation for arrays (e.g., action_type[]=CREATED&action_type[]=UPDATED)
+          value.forEach((item) => queryString.append(`${key}[]`, String(item)));
+        } else {
+          queryString.append(key, String(value));
+        }
+      }
+    });
+
+    const url = `/api/download/site-curation?${queryString.toString()}`;
+
+    // Use fetch for binary data
+    const response = await fetch(url, {
+      method: "GET",
+      credentials: "include", // Include cookies
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    // Get the binary data
+    const blob = await response.blob();
+
+    // Create a blob URL and trigger download
+    const blobUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+
+    // Extract filename from Content-Disposition header or use default
+    const contentDisposition = response.headers.get("content-disposition");
+    let filename = "site_curation_data.xlsx";
+
+    if (contentDisposition) {
+      const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+      if (filenameMatch) {
+        filename = filenameMatch[1];
+      }
+    }
+
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(blobUrl);
+
+    return { success: true, message: "Download started successfully" };
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while downloading site curations"
       );
     }
   }

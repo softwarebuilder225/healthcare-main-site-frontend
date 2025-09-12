@@ -2,6 +2,10 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Highlight from "@tiptap/extension-highlight";
 import { useEffect, useState } from "react";
+import { Extension } from "@tiptap/core";
+import { Plugin, PluginKey } from "@tiptap/pm/state";
+import { Decoration, DecorationSet } from "@tiptap/pm/view";
+import { SectionComment } from "@/types/protocol-agent";
 
 // Types for commenting system
 interface SelectionRange {
@@ -9,15 +13,6 @@ interface SelectionRange {
   length: number;
   text: string;
   id?: string;
-}
-
-interface Comment {
-  id: string;
-  range: SelectionRange;
-  text: string;
-  author: string;
-  timestamp: Date;
-  resolved?: boolean;
 }
 
 interface TiptapEditorProps {
@@ -29,8 +24,95 @@ interface TiptapEditorProps {
   title?: string;
   headerIcon?: React.ReactNode;
   // Commenting system props
-  comments?: Comment[];
+  comments: SectionComment[];
+  selectedComment: SectionComment | null;
 }
+
+// Comment highlighting extension using decorations
+const CommentHighlight = Extension.create({
+  name: "commentHighlight",
+
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        key: new PluginKey("commentHighlight"),
+        state: {
+          init() {
+            return DecorationSet.empty;
+          },
+          apply(tr, decorationSet) {
+            // Get the selected comment from the transaction metadata
+            const selectedComment = tr.getMeta("selectedComment");
+
+            if (selectedComment) {
+              const { absolute_start, absolute_end } =
+                selectedComment.anchor_data;
+
+              // Create decoration for the selected comment
+              const decoration = Decoration.inline(
+                absolute_start,
+                absolute_end,
+                {
+                  class: "comment-highlight-decoration",
+                }
+              );
+
+              return DecorationSet.create(tr.doc, [decoration]);
+            }
+
+            // If no selected comment, return empty decoration set
+            return DecorationSet.empty;
+          },
+        },
+        props: {
+          decorations(state) {
+            return this.getState(state);
+          },
+        },
+      }),
+    ];
+  },
+});
+
+// Toolbar Button Component
+const ToolbarButton = ({
+  onClick,
+  isActive = false,
+  disabled = false,
+  children,
+  title,
+}: {
+  onClick: () => void;
+  isActive?: boolean;
+  disabled?: boolean;
+  children: React.ReactNode;
+  title?: string;
+}) => (
+  <button
+    onClick={onClick}
+    disabled={disabled}
+    title={title}
+    className={`
+      px-2 py-1.5 rounded text-sm font-medium transition-all duration-150
+      ${
+        isActive
+          ? "bg-blue-100 text-blue-700 border border-blue-200"
+          : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+      }
+      ${
+        disabled
+          ? "opacity-50 cursor-not-allowed"
+          : "cursor-pointer active:scale-95"
+      }
+      flex items-center justify-center min-w-[32px] h-8
+    `}
+  >
+    {children}
+  </button>
+);
+
+// Toolbar Separator
+const Separator = () => <div className="w-px h-6 bg-gray-300 mx-1" />;
 
 export default function TiptapEditor({
   value,
@@ -38,7 +120,8 @@ export default function TiptapEditor({
   readOnly = false,
   setSelectedText,
   setSelectedRange,
-  comments = [],
+  comments,
+  selectedComment,
   title,
   headerIcon,
 }: TiptapEditorProps) {
@@ -68,6 +151,7 @@ export default function TiptapEditor({
           class: "highlight",
         },
       }),
+      CommentHighlight, // Add our custom comment highlighting extension
     ],
     content: value,
     onUpdate: ({ editor }) => {
@@ -91,9 +175,6 @@ export default function TiptapEditor({
         setCurrentSelection(range);
         setSelectedText(selectedText.trim());
         setSelectedRange(range);
-
-        // Highlight selected text for commenting
-        editor.chain().focus().setHighlight().run();
       } else {
         if (currentSelection) {
           setCurrentSelection(null);
@@ -120,24 +201,15 @@ export default function TiptapEditor({
     }
   }, [editor, value]);
 
-  // Apply comment highlights when editor loads
+  // Handle comment highlighting when selectedComment changes
   useEffect(() => {
-    if (editor && comments.length > 0) {
-      comments.forEach((comment) => {
-        if (!comment.resolved) {
-          editor
-            .chain()
-            .focus()
-            .setTextSelection({
-              from: comment.range.index,
-              to: comment.range.index + comment.range.length,
-            })
-            .setHighlight()
-            .run();
-        }
-      });
-    }
-  }, [editor, comments]);
+    if (!editor) return;
+
+    // Use transaction to update comment highlighting without modifying content
+    const tr = editor.state.tr;
+    tr.setMeta("selectedComment", selectedComment);
+    editor.view.dispatch(tr);
+  }, [editor, selectedComment]);
 
   if (!editor) {
     return (
@@ -164,6 +236,155 @@ export default function TiptapEditor({
               <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Toolbar */}
+      {!readOnly && (
+        <div className="flex items-center flex-wrap gap-1 p-3 bg-gray-50 border-b border-gray-200">
+          {/* Undo/Redo */}
+          <ToolbarButton
+            onClick={() => editor.chain().focus().undo().run()}
+            disabled={!editor.can().undo()}
+            title="Undo (Ctrl+Z)"
+          >
+            ↶
+          </ToolbarButton>
+          <ToolbarButton
+            onClick={() => editor.chain().focus().redo().run()}
+            disabled={!editor.can().redo()}
+            title="Redo (Ctrl+Y)"
+          >
+            ↷
+          </ToolbarButton>
+
+          <Separator />
+
+          {/* Text Formatting */}
+          <ToolbarButton
+            onClick={() => editor.chain().focus().toggleBold().run()}
+            isActive={editor.isActive("bold")}
+            title="Bold (Ctrl+B)"
+          >
+            <strong>B</strong>
+          </ToolbarButton>
+          <ToolbarButton
+            onClick={() => editor.chain().focus().toggleItalic().run()}
+            isActive={editor.isActive("italic")}
+            title="Italic (Ctrl+I)"
+          >
+            <em>I</em>
+          </ToolbarButton>
+          <ToolbarButton
+            onClick={() => editor.chain().focus().toggleStrike().run()}
+            isActive={editor.isActive("strike")}
+            title="Strikethrough"
+          >
+            <span className="line-through">S</span>
+          </ToolbarButton>
+          <ToolbarButton
+            onClick={() => editor.chain().focus().toggleCode().run()}
+            isActive={editor.isActive("code")}
+            title="Inline Code"
+          >
+            {"<>"}
+          </ToolbarButton>
+
+          <Separator />
+
+          {/* Headings */}
+          <ToolbarButton
+            onClick={() =>
+              editor.chain().focus().toggleHeading({ level: 1 }).run()
+            }
+            isActive={editor.isActive("heading", { level: 1 })}
+            title="Heading 1"
+          >
+            H1
+          </ToolbarButton>
+          <ToolbarButton
+            onClick={() =>
+              editor.chain().focus().toggleHeading({ level: 2 }).run()
+            }
+            isActive={editor.isActive("heading", { level: 2 })}
+            title="Heading 2"
+          >
+            H2
+          </ToolbarButton>
+          <ToolbarButton
+            onClick={() =>
+              editor.chain().focus().toggleHeading({ level: 3 }).run()
+            }
+            isActive={editor.isActive("heading", { level: 3 })}
+            title="Heading 3"
+          >
+            H3
+          </ToolbarButton>
+
+          <Separator />
+
+          {/* Lists */}
+          <ToolbarButton
+            onClick={() => editor.chain().focus().toggleBulletList().run()}
+            isActive={editor.isActive("bulletList")}
+            title="Bullet List"
+          >
+            • List
+          </ToolbarButton>
+          <ToolbarButton
+            onClick={() => editor.chain().focus().toggleOrderedList().run()}
+            isActive={editor.isActive("orderedList")}
+            title="Numbered List"
+          >
+            1. List
+          </ToolbarButton>
+
+          <Separator />
+
+          {/* Block Elements */}
+          <ToolbarButton
+            onClick={() => editor.chain().focus().toggleBlockquote().run()}
+            isActive={editor.isActive("blockquote")}
+            title="Blockquote"
+          >
+            " Quote
+          </ToolbarButton>
+          <ToolbarButton
+            onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+            isActive={editor.isActive("codeBlock")}
+            title="Code Block"
+          >
+            {"{ }"}
+          </ToolbarButton>
+
+          <Separator />
+
+          {/* Highlight */}
+          <ToolbarButton
+            onClick={() => editor.chain().focus().toggleHighlight().run()}
+            isActive={editor.isActive("highlight")}
+            title="Highlight"
+          >
+            🖍️
+          </ToolbarButton>
+
+          <Separator />
+
+          {/* Clear Formatting */}
+          <ToolbarButton
+            onClick={() => editor.chain().focus().unsetAllMarks().run()}
+            title="Clear Formatting"
+          >
+            Clear
+          </ToolbarButton>
+
+          {/* Hard Break */}
+          <ToolbarButton
+            onClick={() => editor.chain().focus().setHardBreak().run()}
+            title="Line Break"
+          >
+            ↵
+          </ToolbarButton>
         </div>
       )}
 

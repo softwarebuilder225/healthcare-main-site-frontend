@@ -95,7 +95,14 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
               }
               endIcon={
                 isLoading && loadingButtonId === selectedButton.id ? (
-                  <Spin size="small" color="#ffffff" />
+                  <Spin
+                    size="small"
+                    color={`${
+                      selectedButton.buttonType === "primary"
+                        ? "#007BFF"
+                        : "#ffffff"
+                    }`}
+                  />
                 ) : null
               }
               startIcon={selectedButton.customIcon}

@@ -5,6 +5,7 @@ import {
   DownOutlined,
   RightOutlined,
   ExclamationCircleOutlined,
+  LoadingOutlined,
 } from "@ant-design/icons";
 import { SectionComment } from "@/types/protocol-agent";
 import { formatDate } from "@/utils/datetime";
@@ -21,6 +22,7 @@ interface CommentItemProps {
   handleReply: (parentCommentId: number) => void;
   saving: boolean;
   selectedCommentId?: number | null;
+  currentUser: any;
   onSelectComment: (item: SectionComment) => void;
   onDeleteComment: (commentId: number) => Promise<void>;
   onResolveComment: (commentId: number) => Promise<void>;
@@ -40,6 +42,7 @@ export default function CommentItem({
   onDeleteComment,
   onResolveComment,
   onUnresolveComment,
+  currentUser,
 }: CommentItemProps) {
   // Collapse state - collapsed by default unless selected
   const [isExpanded, setIsExpanded] = useState(
@@ -141,16 +144,19 @@ export default function CommentItem({
               </button>
 
               {/* Delete button */}
-              <button
-                onClick={() => {
-                  setShowDeleteModal(true);
-                }}
-                disabled={saving}
-                className="p-1 rounded hover:bg-red-50 text-gray-500 hover:text-red-600 transition-colors"
-                title="Delete comment"
-              >
-                <DeleteOutlined className="text-sm" />
-              </button>
+              {currentUser.id &&
+                comment.commenter_id === parseInt(currentUser.id) && (
+                  <button
+                    onClick={() => {
+                      setShowDeleteModal(true);
+                    }}
+                    disabled={saving}
+                    className="p-1 rounded hover:bg-red-50 text-gray-500 hover:text-red-600 transition-colors"
+                    title="Delete comment"
+                  >
+                    <DeleteOutlined className="text-sm" />
+                  </button>
+                )}
             </div>
           </div>
 
@@ -255,6 +261,7 @@ export default function CommentItem({
       <ConfirmModal
         isOpen={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
+        confirmLoadingStartIcon={<LoadingOutlined />}
         title="Confirm to delete comment"
         description={
           <>
@@ -262,6 +269,7 @@ export default function CommentItem({
             <strong>{comment.comment_text}</strong>
           </>
         }
+        loading={saving}
         onConfirm={handleDelete}
       />
     </div>

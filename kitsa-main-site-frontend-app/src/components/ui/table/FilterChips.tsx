@@ -32,6 +32,8 @@ type ButtonProps = {
   disabled?: boolean;
   menuItems?: MenuItem[];
   defaultSelected?: string;
+  isLoading?: boolean;
+  loadingButtonId?: string | null;
 };
 
 type FilterChipsProps = {
@@ -265,6 +267,8 @@ export default function FilterChips({
                 key={button.title}
                 menuItems={button.menuItems || []}
                 defaultSelected={button.defaultSelected}
+                isLoading={button.isLoading}
+                loadingButtonId={button.loadingButtonId}
               />
             ) : (
               <Button

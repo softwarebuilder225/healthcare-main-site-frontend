@@ -23,6 +23,7 @@ import { AddSitesToOrgModal } from "./AddSitesToOrgModal";
 
 import {
   siteCurationDashboard,
+  downloadSiteCurationExcel,
   submitSitesForCoordinatesUpdate,
   submitSitesForDeletion,
   submitSitesForLocationUpdate,
@@ -526,6 +527,8 @@ export default function SiteCurationMainPage() {
   ];
   const [loading, setLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [loadingActionId, setLoadingActionId] = useState<string | null>(null);
   const [pagination, setPagination] = useState({
     page: 1,
     pageSize: 25,
@@ -635,7 +638,7 @@ export default function SiteCurationMainPage() {
         ? {
             action_type: ["CREATED", "UPDATED"],
             tags: undefined,
-            tags_not: false,
+            tags_not_flag: false,
             conditions: undefined,
             notes: undefined,
             site_name: undefined,
@@ -650,7 +653,8 @@ export default function SiteCurationMainPage() {
             is_verified: undefined,
             is_ehr_connected: undefined,
             is_parent: undefined,
-            last_updated_at: undefined,
+            last_updated_datetime_start: undefined,
+            last_updated_datetime_end: undefined,
           }
         : {
             action_type: filters
@@ -662,7 +666,7 @@ export default function SiteCurationMainPage() {
                 .filter((f) => f.key === "tags")
                 .map((f) => f.value)[0]
                 ?.map((v: any) => v.value) || undefined,
-            tags_not:
+            tags_not_flag:
               filters.filter((f) => f.key === "tags").map((f) => f.not)[0] ||
               false,
             conditions:
@@ -736,15 +740,20 @@ export default function SiteCurationMainPage() {
                 ? false
                 : undefined;
             })(),
-            last_updated_at: (() => {
+            last_updated_datetime_start: (() => {
               const value = filters
                 .filter((f) => f.key === "last_updated_at")
                 .map((f) => f.value)[0];
-              return value && value.start_date_time && value.end_date_time
-                ? {
-                    start_date_time: value.start_date_time,
-                    end_date_time: value.end_date_time,
-                  }
+              return value && value.start_date_time
+                ? value.start_date_time
+                : undefined;
+            })(),
+            last_updated_datetime_end: (() => {
+              const value = filters
+                .filter((f) => f.key === "last_updated_at")
+                .map((f) => f.value)[0];
+              return value && value.end_date_time
+                ? value.end_date_time
                 : undefined;
             })(),
           };
@@ -900,6 +909,8 @@ export default function SiteCurationMainPage() {
   };
 
   const handleDownloadResult = async () => {
+    setActionLoading(true);
+    setLoadingActionId("download-result");
     try {
       const payload = {
         action_type: filters
@@ -911,7 +922,7 @@ export default function SiteCurationMainPage() {
             .filter((f) => f.key === "tags")
             .map((f) => f.value)[0]
             ?.map((v: any) => v.value) || undefined,
-        tags_not:
+        tags_not_flag:
           filters.filter((f) => f.key === "tags").map((f) => f.not)[0] || false,
         conditions:
           filters
@@ -979,31 +990,38 @@ export default function SiteCurationMainPage() {
             ? false
             : undefined;
         })(),
-        last_updated_at: (() => {
+        last_updated_datetime_start: (() => {
           const value = filters
             .filter((f) => f.key === "last_updated_at")
             .map((f) => f.value)[0];
-          return value && value.start_date_time && value.end_date_time
-            ? {
-                start_date_time: value.start_date_time,
-                end_date_time: value.end_date_time,
-              }
+          return value && value.start_date_time
+            ? value.start_date_time
             : undefined;
+        })(),
+        last_updated_datetime_end: (() => {
+          const value = filters
+            .filter((f) => f.key === "last_updated_at")
+            .map((f) => f.value)[0];
+          return value && value.end_date_time ? value.end_date_time : undefined;
         })(),
         download_results: true,
       };
 
-      const response = await siteCurationDashboard({
-        page: 1,
+      const response = await downloadSiteCurationExcel({
+        page: 0,
         limit: 1,
         ...payload,
       });
 
-      if (response?.status === "success") {
-        console.log(response);
+      if (response?.success) {
+        // showSuccessToast("Download started successfully");
       }
     } catch (err: any) {
       console.log(err?.message || "Failed to download the results");
+      showSuccessToast("Failed to download the results");
+    } finally {
+      setActionLoading(false);
+      setLoadingActionId(null);
     }
   };
 
@@ -1450,6 +1468,8 @@ export default function SiteCurationMainPage() {
       title: "Actions",
       menuItems: menuItems,
       defaultSelected: "edit-site",
+      isLoading: actionLoading,
+      loadingButtonId: loadingActionId,
     },
   ];
 

@@ -226,6 +226,29 @@ body {
   color: #111827;
 }
 
+.tiptap-editor h4 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0.875rem 0 0.5rem;
+  color: #111827;
+}
+
+.tiptap-editor h5 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0.75rem 0 0.5rem;
+  color: #111827;
+}
+
+.tiptap-editor h6 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 0.75rem 0 0.5rem;
+  color: #111827;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
 .tiptap-editor p {
   margin: 0.75rem 0;
 }
@@ -287,16 +310,61 @@ body {
   list-style-type: decimal;
 }
 
-/* Comment highlighting */
+/* Nested lists */
+.tiptap-editor ul ul,
+.tiptap-editor ol ol,
+.tiptap-editor ul ol,
+.tiptap-editor ol ul {
+  margin: 0.25rem 0;
+}
+
+/* Strike through */
+.tiptap-editor s {
+  text-decoration: line-through;
+  color: #6b7280;
+}
+
+/* Hard break */
+.tiptap-editor br {
+  content: "";
+}
+
+/* Horizontal rule */
+.tiptap-editor hr {
+  margin: 1.5rem 0;
+  border: none;
+  border-top: 2px solid #e5e7eb;
+  width: 100%;
+}
+
+/* Highlight styles */
 .tiptap-editor .highlight {
   background: #fef3c7;
   border-radius: 3px;
   padding: 1px 2px;
-  cursor: pointer;
+}
+
+/* Comment highlighting - specific for comment selection */
+.tiptap-editor .comment-highlight {
+  background: #dbeafe;
+  border: 1px solid #3b82f6;
+  border-radius: 3px;
+  padding: 1px 2px;
+}
+
+/* Comment highlighting decoration (doesn't modify content) */
+.tiptap-editor .comment-highlight-decoration {
+  background: #dbeafe;
+  border-bottom: 2px solid #3b82f6;
+  border-radius: 2px;
 }
 
 /* Selection styles */
 .tiptap-editor .ProseMirror ::selection {
+  background: #dbeafe;
+}
+
+.tiptap-editor .ProseMirror::-moz-selection {
   background: #dbeafe;
 }
 
@@ -308,4 +376,64 @@ body {
   pointer-events: none;
   height: 0;
   font-style: italic;
+}
+
+/* Focus states */
+.tiptap-editor .ProseMirror:focus {
+  outline: none;
+}
+
+/* Table styles (if you plan to add table support later) */
+.tiptap-editor table {
+  border-collapse: collapse;
+  margin: 1rem 0;
+  width: 100%;
+}
+
+.tiptap-editor th,
+.tiptap-editor td {
+  border: 1px solid #d1d5db;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.tiptap-editor th {
+  background-color: #f9fafb;
+  font-weight: 600;
+}
+
+/* Link styles (if you plan to add link support later) */
+.tiptap-editor a {
+  color: #3b82f6;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.tiptap-editor a:hover {
+  color: #1d4ed8;
+}
+
+/* Image styles (if you plan to add image support later) */
+.tiptap-editor img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  margin: 1rem 0;
+}
+
+/* Task list styles (if you plan to add task lists later) */
+.tiptap-editor .task-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.tiptap-editor .task-item {
+  display: flex;
+  align-items: flex-start;
+  margin: 0.25rem 0;
+}
+
+.tiptap-editor .task-item input[type="checkbox"] {
+  margin-right: 0.5rem;
+  margin-top: 0.125rem;
 }
