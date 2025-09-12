@@ -128,6 +128,9 @@ export default function ProtocolFeasibilityAnalysisPage({
 
   // Comment states
   const [comments, setComments] = useState<SectionComment[]>([]);
+  const [selectedComment, setSelectedComment] = useState<SectionComment | null>(
+    null
+  );
   const [events, setEvents] = useState<SectionEvent[]>([]);
   const [feedbackItems, setFeedbackItems] = useState<SectionComment[]>([]);
   const [replyToComment, setReplyToComment] = useState<number | null>(null);
@@ -532,6 +535,22 @@ export default function ProtocolFeasibilityAnalysisPage({
     }
   };
 
+  const handleUnresolveComment = async (commentId: number) => {
+    if (!sectionContent) return;
+
+    setSaving(true);
+    try {
+      await editComment(protocolId, sectionId, sectionContent.id, commentId, {
+        is_resolved: false,
+      });
+      await fetchComments();
+    } catch (error: any) {
+      showErrorToast(error?.message || "failed to edit the comment.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleDeleteComment = async (commentId: number) => {
     if (!sectionContent) return;
 
@@ -713,6 +732,9 @@ export default function ProtocolFeasibilityAnalysisPage({
               comments={comments}
               events={events}
               onAddComment={handleAddComment("comment")}
+              onDeleteComment={handleDeleteComment}
+              onResolveComment={handleResolveComment}
+              onUnresolveComment={handleUnresolveComment}
               replyToComment={replyToComment}
               onReplyComment={handleReplyComment}
               setReplyToComment={setReplyToComment}
@@ -721,6 +743,8 @@ export default function ProtocolFeasibilityAnalysisPage({
               saving={saving}
               showChatBox={handleShowChatFromSidebar}
               layoutMode={layoutMode}
+              selectedComment={selectedComment}
+              setSelectedComment={setSelectedComment}
             />
           </MainCard>
         )}

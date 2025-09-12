@@ -76,21 +76,31 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
               {activeOrganization?.id ? (
                 <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg w-full">
                   <div className="w-10 h-10 rounded-lg bg-blue-500 flex items-center justify-center text-white font-medium flex-shrink-0">
-                    {activeOrganization?.logo_url ? (
+                    {activeOrganization.logo_url ? (
                       <Image
                         src={activeOrganization.logo_url}
                         alt={activeOrganization?.name?.charAt(0)?.toUpperCase()}
-                        width={24}
-                        height={24}
-                        className="h-full w-full object-cover rounded-lg"
+                        width={32}
+                        height={32}
+                        className="h-full w-full object-cover rounded-xl"
                         priority
                         unoptimized
+                        onError={(e) => {
+                          // Hide the image and show the fallback text
+                          e.currentTarget.style.display = "none";
+                          e.currentTarget.nextElementSibling?.classList.remove(
+                            "hidden"
+                          );
+                        }}
                       />
-                    ) : (
-                      <span className="text-sm">
-                        {activeOrganization?.name?.charAt(0)?.toUpperCase()}
-                      </span>
-                    )}
+                    ) : null}
+                    <span
+                      className={`text-white font-semibold text-lg ${
+                        activeOrganization.logo_url ? "hidden" : ""
+                      }`}
+                    >
+                      {activeOrganization?.name?.charAt(0)?.toUpperCase()}
+                    </span>
                   </div>
                   <div className="min-w-0 flex-1">
                     <h4 className="font-medium text-[#344545] text-sm truncate">

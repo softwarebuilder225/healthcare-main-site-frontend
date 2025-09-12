@@ -7,6 +7,7 @@ export type FilterField = {
     | "select"
     | "range"
     | "date"
+    | "datetimerange"
     | "checkbox"
     | "number"
     | "autocomplete"

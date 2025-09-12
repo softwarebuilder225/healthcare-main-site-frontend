@@ -155,6 +155,20 @@ export function LeftDrawer({
                     placeholder={filter.placeholder || ""}
                   />
                 )}
+                {filter.type === "autocomplete" && (
+                  <Autocomplete
+                    isMulti
+                    options={filter.options || []}
+                    value={filter.value}
+                    onChange={(newValue) => {
+                      const newFilters = [...filters];
+                      newFilters[idx].value = newValue;
+                      onChange(newFilters);
+                    }}
+                    placeholder={filter.placeholder || ""}
+                    className="min-w-[200px]"
+                  />
+                )}
               </div>
               {filter.type === "number" && (
                 <div className="flex flex-wrap items-center gap-2 mt-1">
@@ -205,20 +219,6 @@ export function LeftDrawer({
                     <PlusOutlined style={{ color: "#595959" }} />
                   </button>
                 </div>
-              )}
-              {filter.type === "autocomplete" && (
-                <Autocomplete
-                  isMulti
-                  options={filter.options || []}
-                  value={filter.value}
-                  onChange={(newValue) => {
-                    const newFilters = [...filters];
-                    newFilters[idx].value = newValue;
-                    onChange(newFilters);
-                  }}
-                  placeholder={filter.placeholder || ""}
-                  className="min-w-[200px]"
-                />
               )}
               {filter.type === "creatableautocomplete" && (
                 <div onClick={(e) => e.stopPropagation()}>
@@ -389,6 +389,62 @@ export function LeftDrawer({
                     onChange(newFilters);
                   }}
                 />
+              )}
+              {filter.type === "datetimerange" && (
+                <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs text-gray-600">
+                      Start Date & Time
+                    </label>
+                    <DateTimePicker
+                      key={`${filter.key}-start-${
+                        filter.value?.start_date_time || "empty"
+                      }`}
+                      value={filter.value?.start_date_time || ""}
+                      minDate={filter.min_date || ""}
+                      maxDate={filter.max_date || ""}
+                      onChange={(newValue) => {
+                        const newFilters = [...filters];
+                        const currentValue = newFilters[idx].value || {
+                          start_date_time: "",
+                          end_date_time: "",
+                        };
+                        newFilters[idx].value = {
+                          ...currentValue,
+                          start_date_time: newValue,
+                        };
+                        onChange(newFilters);
+                      }}
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs text-gray-600">
+                      End Date & Time
+                    </label>
+                    <DateTimePicker
+                      key={`${filter.key}-end-${
+                        filter.value?.end_date_time || "empty"
+                      }`}
+                      value={filter.value?.end_date_time || ""}
+                      minDate={
+                        filter.value?.start_date_time || filter.min_date || ""
+                      }
+                      maxDate={filter.max_date || ""}
+                      onChange={(newValue) => {
+                        const newFilters = [...filters];
+                        const currentValue = newFilters[idx].value || {
+                          start_date_time: "",
+                          end_date_time: "",
+                        };
+                        newFilters[idx].value = {
+                          ...currentValue,
+                          end_date_time: newValue,
+                        };
+                        onChange(newFilters);
+                      }}
+                    />
+                  </div>
+                </div>
               )}
               {filter.type === "checkbox" &&
                 Array.isArray(filter.options) &&
