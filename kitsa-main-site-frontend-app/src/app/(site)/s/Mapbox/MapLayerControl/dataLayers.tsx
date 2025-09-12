@@ -13,11 +13,6 @@ import LegendControl from "mapboxgl-legend";
 import "mapboxgl-legend/dist/style.css";
 import { MutableRefObject, Dispatch, SetStateAction } from "react";
 
-// Import shared scaling utilities
-import {
-  COLORS,
-} from "./scaling";
-
 // Function to build URLs
 const buildLayerUrl = (layerId: string): string => {
   const backendUrl = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL;
@@ -65,20 +60,39 @@ const dataLayers = (
     }
   };
 
-  const updateLegend = (layerId: string, layerName?: string): void => {
+  // Updated legend function to handle choropleth
+  const updateLegend = (layerId: string, layerName?: string, choropleth?: any): void => {
     removeLegend();
 
     if (!map.current) return;
 
-    const legendTitle = layerName || `Layer ${layerId}`;
+    let legendItems;
 
-    const legendItems = [
-      {
-        type: "gradient",
-        colors: [COLORS[2]], // Simple single color legend
-        title: legendTitle,
-      },
-    ];
+    // Create choropleth legend if available
+    if (choropleth?.enabled && choropleth.colors && choropleth.breaks) {
+      // Create gradient legend for choropleth
+      legendItems = [
+        {
+          type: "gradient",
+          colors: choropleth.colors,
+          title: layerName,
+          min: choropleth.min_value,
+          max: choropleth.max_value,
+          breaks: choropleth.breaks
+        }
+      ];
+      console.log('Created choropleth legend with gradient');
+    } else {
+      // Single color legend for default styling
+      legendItems = [
+        {
+          type: "fill",
+          color: "#3388ff",
+          title: layerName,
+        },
+      ];
+      console.log('Created default single-color legend');
+    }
 
     currentLegendControl = new LegendControl({
       legends: legendItems,
@@ -100,19 +114,17 @@ const dataLayers = (
     // Remove any existing popup first
     removeExistingPopup();
 
+    const popupInfo = JSON.parse(feature?.properties?.popup) || {};
+
+    console.log("Creating popup with info:", popupInfo);
+
     let popupContent = '<div style="color: #000000; max-width: 300px;">';
 
-    // Add title
-    const titleFields = ['name', 'county', 'county_name_short', 'state', 'title'];
-    const title = titleFields.find(field => feature.properties[field])
-      ? feature.properties[titleFields.find(field => feature.properties[field])!]
-      : 'Layer Feature';
-
-    popupContent += `<strong style="font-size: 16px; margin-bottom: 8px; display: block;">${title}</strong>`;
+    popupContent += `<strong style="font-size: 16px; margin-bottom: 8px; display: block;">${popupInfo["title"]}</strong>`;
 
     // Add all properties to popup
-    Object.entries(feature.properties).forEach(([key, value]) => {
-      if (!key.startsWith('_') && key !== 'geometry' && value != null) {
+    Object.entries(popupInfo["fields"] || {}).forEach(([key, value]) => {
+      if (key && !key.startsWith('_') && key !== 'geometry' && value != null) {
         const displayKey = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
 
         let displayValue = value;
@@ -256,7 +268,7 @@ const dataLayers = (
     });
   };
 
-  // Function to fetch and add GeoJSON layer to map with default color
+  // Updated function to fetch and add GeoJSON layer with proper choropleth handling
   const addGeoJsonLayerToMap = async (
     layerId: string,
     layer: Layer,
@@ -303,23 +315,87 @@ const dataLayers = (
         data: geoJsonData
       });
 
-      // Simple default color - no complex styling
-      const fillColor = COLORS[2]; // Use default color from COLORS array
+      const choropleth = geoJsonData.metadata?.choropleth;
+      let layerStyle: mapboxgl.FillPaint;
 
-      console.log(`Applied default color styling for layer ${layerId}`);
+      // Check if choropleth is enabled and has all required properties
+      if (choropleth?.enabled &&
+        choropleth.property_name &&
+        choropleth.colors &&
+        choropleth.breaks &&
+        choropleth.colors.length === 6 &&
+        choropleth.breaks.length === 5) {
 
-      // Add fill layer BEFORE outline layer to ensure proper layering
+        console.log('Using choropleth styling:', choropleth);
+
+        // Debug: Check if features have the required property
+        if (geoJsonData.features.length > 0) {
+          const sampleFeature = geoJsonData.features[0];
+          const hasProperty = sampleFeature.properties &&
+            sampleFeature.properties.hasOwnProperty(choropleth.property_name);
+
+          console.log(`Sample feature properties:`, sampleFeature.properties);
+          console.log(`Looking for property: ${choropleth.property_name}`);
+          console.log(`Property exists: ${hasProperty}`);
+
+          if (hasProperty) {
+            console.log(`Sample value: ${sampleFeature.properties[choropleth.property_name]}`);
+          }
+        }
+
+        try {
+          // Use choropleth styling with raw property values
+          layerStyle = {
+            "fill-color": [
+              "step",
+              ["get", choropleth.property_name],
+              choropleth.colors[0], // Default color (< first break)
+              choropleth.breaks[0], choropleth.colors[1],
+              choropleth.breaks[1], choropleth.colors[2],
+              choropleth.breaks[2], choropleth.colors[3],
+              choropleth.breaks[3], choropleth.colors[4],
+              choropleth.breaks[4], choropleth.colors[5]  // Highest color (>= last break)
+            ],
+            'fill-opacity': 0.6
+          };
+
+          console.log(`Successfully configured choropleth for ${choropleth.property_name}`);
+          console.log(`Using breaks:`, choropleth.breaks);
+
+        } catch (error) {
+          console.error('Error configuring choropleth styling:', error);
+          // Fall back to default styling
+          layerStyle = {
+            "fill-color": "#3388ff",
+            'fill-opacity': 0.6
+          };
+        }
+      } else {
+        console.log(`No valid choropleth configuration for layer ${layerId}, using default styling`);
+        if (choropleth?.enabled === false) {
+          console.log('Choropleth explicitly disabled:', choropleth.message);
+        }
+
+        // Use default color styling
+        layerStyle = {
+          "fill-color": "#3388ff",
+          'fill-opacity': 0.6
+        };
+      }
+
+      let legendTitle = geoJsonData.metadata?.layer_name || layer.name;
+
+      // Add fill layer with the determined styling
       map.current.addLayer({
         id: layerId,
         type: "fill",
         source: layerId,
-        paint: {
-          'fill-color': fillColor,
-          'fill-opacity': 0.6 // Slightly reduced opacity for better interaction
-        },
-        // metadata: {
-        //   name: 'default',
-        // },
+        paint: layerStyle,
+        metadata: {
+          name: legendTitle,
+          // unit: geoJsonData.metadata?.unit || '',
+          // labels: {}
+        }
       });
 
       // Add outline layer on top
@@ -334,11 +410,13 @@ const dataLayers = (
         },
       });
 
+      // Update legend based on styling type
+      updateLegend(layerId, legendTitle, choropleth);
+
       // IMPORTANT: Move facility layer to top AFTER adding our layers
-      // But ensure our data layer is clickable
       ensureFacilityLayerOnTop();
 
-      console.log(`Successfully added layer ${layerId} to map with default color`);
+      console.log(`Successfully added layer ${layerId} to map`);
 
     } catch (error) {
       console.error(`Error loading GeoJSON for layer ${layerId}:`, error);
@@ -435,6 +513,7 @@ const dataLayers = (
             map.current.setLayoutProperty(`${layerId}-outline`, "visibility", "visible");
           }
 
+          // Re-update legend for already loaded layer
           updateLegend(layerId, layer.name);
           ensureFacilityLayerOnTop();
 
@@ -459,7 +538,7 @@ const dataLayers = (
           console.warn(`Error removing existing layer ${layerId}:`, error);
         }
 
-        // Always use direct GeoJSON with simple default color styling
+        // Always use direct GeoJSON with choropleth or default styling
         const geoJsonUrl = buildLayerUrl(layerId);
         await addGeoJsonLayerToMap(layerId, layer, geoJsonUrl);
 
