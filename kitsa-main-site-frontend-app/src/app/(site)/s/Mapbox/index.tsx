@@ -465,10 +465,11 @@ const Mapbox = ({
       const { layers, layerId, isActive } = event.detail;
 
       if (layerControlsRef.current?.loadLayer) {
+        layerControlsRef.current.removeLegend();
+        layerControlsRef.current.removeExistingPopup();
         if (isActive) {
           layerControlsRef.current.loadLayer(layers, layerId);
         } else {
-          layerControlsRef.current.removeLegend();
           if (mapRef.current) {
             const map = mapRef.current as mapboxgl.Map;
             try {
