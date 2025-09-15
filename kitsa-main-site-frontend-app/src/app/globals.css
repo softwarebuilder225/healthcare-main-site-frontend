@@ -437,3 +437,48 @@ body {
   margin-right: 0.5rem;
   margin-top: 0.125rem;
 }
+
+/* Image selection state */
+.tiptap-editor .ProseMirror-selectednode {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Image hover effects */
+.tiptap-editor img:hover {
+  transform: scale(1.01);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+/* Drag and drop indicator */
+.tiptap-editor .ProseMirror-drop-cursor {
+  border-left: 2px solid #3b82f6;
+  height: 1.2em;
+  pointer-events: none;
+  position: absolute;
+}
+
+/* Image loading states */
+.tiptap-editor img[src=""] {
+  opacity: 0.5;
+  background: #f3f4f6;
+  border: 1px dashed #d1d5db;
+}
+
+/* Responsive image adjustments */
+@media (max-width: 640px) {
+  .tiptap-editor img {
+    margin: 0.5rem 0;
+  }
+}
+
+/* Print optimization */
+@media print {
+  .tiptap-editor img {
+    max-width: 100%;
+    page-break-inside: avoid;
+  }
+}
