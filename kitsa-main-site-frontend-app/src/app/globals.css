@@ -184,8 +184,7 @@ body {
   }
 }
 
-/* CSS for Tiptap editor */
-/* Tiptap Editor Styles */
+/* TiptapEditor Styles - Cleaned and Optimized */
 .tiptap-editor .ProseMirror {
   padding: 1.5rem;
   outline: none;
@@ -200,7 +199,7 @@ body {
   outline: none;
 }
 
-/* Markdown-style elements */
+/* Typography */
 .tiptap-editor h1 {
   font-size: 2rem;
   font-weight: 700;
@@ -262,36 +261,7 @@ body {
   font-style: italic;
 }
 
-.tiptap-editor code {
-  background: #f3f4f6;
-  color: #ef4444;
-  padding: 0.2em 0.4em;
-  border-radius: 3px;
-  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
-  font-size: 0.9em;
-}
-
-.tiptap-editor .code-block {
-  background: #1f2937;
-  color: #f9fafb;
-  border-radius: 8px;
-  padding: 1rem;
-  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
-  overflow-x: auto;
-  margin: 1rem 0;
-}
-
-.tiptap-editor .blockquote {
-  border-left: 4px solid #3b82f6;
-  padding-left: 1rem;
-  margin: 1.5rem 0;
-  font-style: italic;
-  color: #6b7280;
-  background: #f8fafc;
-  padding: 1rem;
-  border-radius: 0 4px 4px 0;
-}
-
+/* Lists */
 .tiptap-editor ul,
 .tiptap-editor ol {
   margin: 1rem 0;
@@ -310,7 +280,6 @@ body {
   list-style-type: decimal;
 }
 
-/* Nested lists */
 .tiptap-editor ul ul,
 .tiptap-editor ol ol,
 .tiptap-editor ul ol,
@@ -322,11 +291,6 @@ body {
 .tiptap-editor s {
   text-decoration: line-through;
   color: #6b7280;
-}
-
-/* Hard break */
-.tiptap-editor br {
-  content: "";
 }
 
 /* Horizontal rule */
@@ -344,7 +308,7 @@ body {
   padding: 1px 2px;
 }
 
-/* Comment highlighting - specific for comment selection */
+/* Comment highlighting */
 .tiptap-editor .comment-highlight {
   background: #dbeafe;
   border: 1px solid #3b82f6;
@@ -352,7 +316,6 @@ body {
   padding: 1px 2px;
 }
 
-/* Comment highlighting decoration (doesn't modify content) */
 .tiptap-editor .comment-highlight-decoration {
   background: #dbeafe;
   border-bottom: 2px solid #3b82f6;
@@ -378,64 +341,13 @@ body {
   font-style: italic;
 }
 
-/* Focus states */
-.tiptap-editor .ProseMirror:focus {
-  outline: none;
-}
-
-/* Table styles (if you plan to add table support later) */
-.tiptap-editor table {
-  border-collapse: collapse;
-  margin: 1rem 0;
-  width: 100%;
-}
-
-.tiptap-editor th,
-.tiptap-editor td {
-  border: 1px solid #d1d5db;
-  padding: 0.5rem 0.75rem;
-  text-align: left;
-}
-
-.tiptap-editor th {
-  background-color: #f9fafb;
-  font-weight: 600;
-}
-
-/* Link styles (if you plan to add link support later) */
-.tiptap-editor a {
-  color: #3b82f6;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.tiptap-editor a:hover {
-  color: #1d4ed8;
-}
-
-/* Image styles (if you plan to add image support later) */
+/* Images - simplified, let the extension handle resizing */
 .tiptap-editor img {
   max-width: 100%;
   height: auto;
   border-radius: 4px;
   margin: 1rem 0;
-}
-
-/* Task list styles (if you plan to add task lists later) */
-.tiptap-editor .task-list {
-  list-style: none;
-  padding-left: 0;
-}
-
-.tiptap-editor .task-item {
-  display: flex;
-  align-items: flex-start;
-  margin: 0.25rem 0;
-}
-
-.tiptap-editor .task-item input[type="checkbox"] {
-  margin-right: 0.5rem;
-  margin-top: 0.125rem;
+  display: block;
 }
 
 /* Image selection state */
@@ -443,14 +355,11 @@ body {
   outline: 2px solid #3b82f6;
   outline-offset: 2px;
   border-radius: 4px;
+  padding: 0 !important;
 }
-
-/* Image hover effects */
-.tiptap-editor img:hover {
-  transform: scale(1.01);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
-    0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+.tiptap-editor .ProseMirror-selectednode > div {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
 /* Drag and drop indicator */
@@ -461,24 +370,24 @@ body {
   position: absolute;
 }
 
-/* Image loading states */
-.tiptap-editor img[src=""] {
-  opacity: 0.5;
-  background: #f3f4f6;
-  border: 1px dashed #d1d5db;
+/* Links */
+.tiptap-editor a {
+  color: #3b82f6;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
-/* Responsive image adjustments */
+.tiptap-editor a:hover {
+  color: #1d4ed8;
+}
+
+/* Responsive adjustments */
 @media (max-width: 640px) {
+  .tiptap-editor .ProseMirror {
+    padding: 1rem;
+  }
+
   .tiptap-editor img {
     margin: 0.5rem 0;
-  }
-}
-
-/* Print optimization */
-@media print {
-  .tiptap-editor img {
-    max-width: 100%;
-    page-break-inside: avoid;
   }
 }
