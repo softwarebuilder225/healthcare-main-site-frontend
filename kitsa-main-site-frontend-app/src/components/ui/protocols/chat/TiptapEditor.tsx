@@ -328,14 +328,36 @@ export default function TiptapEditor({
     if (editor && value !== editor.getHTML()) {
       editor.commands.setContent(value);
 
-      // Fix for backend images: ensure all images are resizable after content load
+      // Wait for the DOM to update
       setTimeout(() => {
-        const images = editor.view.dom.querySelectorAll("img");
-        images.forEach((img) => {
-          if (!img.hasAttribute("width") && !img.hasAttribute("height")) {
-            // Add attributes to make backend images resizable
-            img.setAttribute("width", img.naturalWidth.toString());
-            img.setAttribute("height", img.naturalHeight.toString());
+        const tr = editor.state.tr;
+
+        editor.state.doc.descendants((node, pos) => {
+          if (node.type.name === "image") {
+            const { width, height, src } = node.attrs;
+
+            if (!width || !height) {
+              const img = new Image();
+              img.onload = () => {
+                // Update the node with dimensions
+                const updatedTr = editor.state.tr.setNodeMarkup(
+                  pos,
+                  undefined,
+                  {
+                    ...node.attrs,
+                    width: img.naturalWidth,
+                    height: img.naturalHeight,
+                  }
+                );
+
+                // Dispatch the update
+                editor.view.dispatch(updatedTr);
+
+                // Force re-render
+                editor.view.updateState(editor.view.state);
+              };
+              img.src = src;
+            }
           }
         });
       }, 100);
