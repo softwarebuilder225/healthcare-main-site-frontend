@@ -92,7 +92,8 @@ export default function FilterChips({
       !(f.showNot && f.value === "" && f.type === "text") &&
       !(
         f.type === "datetimerange" &&
-        (!f.value.start_date_time || !f.value.end_date_time)
+        !f.value.start_date_time &&
+        !f.value.end_date_time
       )
   );
 
@@ -187,12 +188,36 @@ export default function FilterChips({
             {/*********************************************** for datetimerange type ************************************************/}
             {f.type === "datetimerange" &&
             f.value &&
-            f.value.start_date_time &&
-            f.value.end_date_time
-              ? `: (${formatDateTimeRange(
-                  f.value.start_date_time,
-                  f.value.end_date_time
-                )})`
+            (f.value.start_date_time || f.value.end_date_time)
+              ? `: (${(() => {
+                  const start = f.value.start_date_time;
+                  const end = f.value.end_date_time;
+
+                  if (start && end) {
+                    return formatDateTimeRange(start, end);
+                  } else if (start) {
+                    try {
+                      const startFormatted = format(
+                        new Date(start),
+                        "dd MMM yyyy hh:mm a"
+                      );
+                      return `${startFormatted} - `;
+                    } catch (error) {
+                      return `${start} - `;
+                    }
+                  } else if (end) {
+                    try {
+                      const endFormatted = format(
+                        new Date(end),
+                        "dd MMM yyyy hh:mm a"
+                      );
+                      return ` - ${endFormatted}`;
+                    } catch (error) {
+                      return ` - ${end}`;
+                    }
+                  }
+                  return "";
+                })()})`
               : ""}
 
             <button

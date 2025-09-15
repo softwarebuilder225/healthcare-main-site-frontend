@@ -202,30 +202,33 @@ export default function SiteCurationMainPage() {
       key: "state",
       label: "State",
       chipLabel: "State",
-      type: "text" as const,
-      value: "",
+      type: "creatableautocomplete" as const,
+      value: [],
+      options: [],
     },
     {
       key: "city",
       label: "City",
       chipLabel: "City",
-      type: "text" as const,
-      value: "",
+      type: "creatableautocomplete" as const,
+      value: [],
+      options: [],
     },
     {
       key: "zip",
       label: "Zip",
       chipLabel: "Zip",
-      type: "text" as const,
-      value: "",
+      type: "creatableautocomplete" as const,
+      value: [],
+      options: [],
     },
     {
       key: "country",
       label: "Country",
       chipLabel: "Country",
-      type: "select" as const,
-      value: "",
-      options: convertSingleOptions(countryOptions.map((o) => o.label) || []),
+      type: "creatableautocomplete" as const,
+      value: [],
+      options: [],
     },
     {
       key: "action_type",
@@ -369,6 +372,10 @@ export default function SiteCurationMainPage() {
   const [filteredData, setFilteredData] = useState<any[]>([]);
   const [allOrgs, setAllOrgs] = useState<any[]>([]);
   const [availableTags, setAvailableTags] = useState<string[]>([]);
+  const [availableStates, setAvailableStates] = useState<string[]>([]);
+  const [availableCities, setAvailableCities] = useState<string[]>([]);
+  const [availableZips, setAvailableZips] = useState<string[]>([]);
+  const [availableCountries, setAvailableCountries] = useState<string[]>([]);
 
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
 
@@ -682,18 +689,25 @@ export default function SiteCurationMainPage() {
                 .filter((f) => f.key === "site_name")
                 .map((f) => f.value)[0] || undefined,
             state:
-              filters.filter((f) => f.key === "state").map((f) => f.value)[0] ||
-              undefined,
+              filters
+                .filter((f) => f.key === "state")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
             city:
-              filters.filter((f) => f.key === "city").map((f) => f.value)[0] ||
-              undefined,
+              filters
+                .filter((f) => f.key === "city")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
             zip:
-              filters.filter((f) => f.key === "zip").map((f) => f.value)[0] ||
-              undefined,
+              filters
+                .filter((f) => f.key === "zip")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
             country:
               filters
                 .filter((f) => f.key === "country")
-                .map((f) => f.value)[0] || undefined,
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
             org_id:
               filters
                 .filter((f) => f.key === "org_id")
@@ -818,6 +832,10 @@ export default function SiteCurationMainPage() {
       });
 
       setAvailableTags(responseData?.tags);
+      setAvailableStates(responseData?.states);
+      setAvailableCities(responseData?.cities);
+      setAvailableZips(responseData?.zips);
+      setAvailableCountries(responseData?.countries);
 
       setFilters((prev) =>
         prev.map((f) => {
@@ -826,6 +844,26 @@ export default function SiteCurationMainPage() {
               return {
                 ...f,
                 options: convertSingleOptions(responseData?.tags || []),
+              };
+            case "state":
+              return {
+                ...f,
+                options: convertSingleOptions(responseData?.states || []),
+              };
+            case "city":
+              return {
+                ...f,
+                options: convertSingleOptions(responseData?.cities || []),
+              };
+            case "zip":
+              return {
+                ...f,
+                options: convertSingleOptions(responseData?.zips || []),
+              };
+            case "country":
+              return {
+                ...f,
+                options: convertSingleOptions(responseData?.countries || []),
               };
             default:
               return f;
@@ -859,8 +897,14 @@ export default function SiteCurationMainPage() {
             ? convertOrgFilterOptions(allOrgs, "id")
             : f.key === "tags"
             ? convertSingleOptions(availableTags || [])
+            : f.key === "state"
+            ? convertSingleOptions(availableStates || [])
+            : f.key === "city"
+            ? convertSingleOptions(availableCities || [])
+            : f.key === "zip"
+            ? convertSingleOptions(availableZips || [])
             : f.key === "country"
-            ? convertSingleOptions(countryOptions.map((o) => o.label) || [])
+            ? convertSingleOptions(availableCountries || [])
             : f.options,
       }))
     );
@@ -884,7 +928,8 @@ export default function SiteCurationMainPage() {
                 ? { start_date_time: "", end_date_time: "" }
                 : f.type === "checkbox" ||
                   f.type === "select" ||
-                  f.type === "autocomplete"
+                  f.type === "autocomplete" ||
+                  f.type === "creatableautocomplete"
                 ? []
                 : f.type === "number"
                 ? 0
@@ -936,17 +981,25 @@ export default function SiteCurationMainPage() {
           filters.filter((f) => f.key === "site_name").map((f) => f.value)[0] ||
           undefined,
         state:
-          filters.filter((f) => f.key === "state").map((f) => f.value)[0] ||
-          undefined,
+          filters
+            .filter((f) => f.key === "state")
+            .map((f) => f.value)[0]
+            ?.map((v: any) => v.value) || undefined,
         city:
-          filters.filter((f) => f.key === "city").map((f) => f.value)[0] ||
-          undefined,
+          filters
+            .filter((f) => f.key === "city")
+            .map((f) => f.value)[0]
+            ?.map((v: any) => v.value) || undefined,
         zip:
-          filters.filter((f) => f.key === "zip").map((f) => f.value)[0] ||
-          undefined,
+          filters
+            .filter((f) => f.key === "zip")
+            .map((f) => f.value)[0]
+            ?.map((v: any) => v.value) || undefined,
         country:
-          filters.filter((f) => f.key === "country").map((f) => f.value)[0] ||
-          undefined,
+          filters
+            .filter((f) => f.key === "country")
+            .map((f) => f.value)[0]
+            ?.map((v: any) => v.value) || undefined,
         org_id:
           filters.filter((f) => f.key === "org_id").map((f) => f.value)[0] ||
           undefined,
