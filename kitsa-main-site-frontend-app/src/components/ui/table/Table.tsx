@@ -22,6 +22,7 @@ import TableFooter from "@/components/ui/table/TableFooter";
 import { FilterField } from "@/types";
 import Autocomplete from "@/components/ui/Autocomplete";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
+import SearchableAutocomplete from "@/components/ui/SearchableAutocomplete";
 import Spin from "@/components/ui/Spin";
 import DateTimePicker from "@/components/ui/DateTimePicker";
 
@@ -230,6 +231,25 @@ export function LeftDrawer({
                       const newFilters = [...filters];
                       console.log(newValue);
                       console.log(newFilters);
+                      newFilters[idx].value = newValue;
+                      onChange(newFilters);
+                    }}
+                    placeholder={filter.placeholder}
+                    className="min-w-[200px]"
+                    isClearable={true}
+                    isSearchable={true}
+                  />
+                </div>
+              )}
+              {filter.type === "searchableautocomplete" && (
+                <div onClick={(e) => e.stopPropagation()}>
+                  <SearchableAutocomplete
+                    isMulti
+                    searchableOptions={filter.searchableOptions || []}
+                    charLimit={filter.charLimit || 3}
+                    value={filter.value}
+                    onChange={(newValue) => {
+                      const newFilters = [...filters];
                       newFilters[idx].value = newValue;
                       onChange(newFilters);
                     }}

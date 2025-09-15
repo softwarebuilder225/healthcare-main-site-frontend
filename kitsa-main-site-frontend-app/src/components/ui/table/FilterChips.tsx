@@ -94,6 +94,11 @@ export default function FilterChips({
         f.type === "datetimerange" &&
         !f.value.start_date_time &&
         !f.value.end_date_time
+      ) &&
+      !(
+        f.type === "searchableautocomplete" &&
+        Array.isArray(f.value) &&
+        f.value.length === 0
       )
   );
 
@@ -147,6 +152,14 @@ export default function FilterChips({
             {/*********************************************** for creatableautocomplete type ************************************************/}
             {f.value &&
             f.type === "creatableautocomplete" &&
+            Array.isArray(f.value) &&
+            f.value.length > 0
+              ? `: ${f.value.map((v) => v.label).join(", ")}`
+              : ""}
+
+            {/*********************************************** for searchableautocomplete type ************************************************/}
+            {f.value &&
+            f.type === "searchableautocomplete" &&
             Array.isArray(f.value) &&
             f.value.length > 0
               ? `: ${f.value.map((v) => v.label).join(", ")}`

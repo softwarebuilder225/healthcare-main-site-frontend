@@ -202,33 +202,37 @@ export default function SiteCurationMainPage() {
       key: "state",
       label: "State",
       chipLabel: "State",
-      type: "creatableautocomplete" as const,
+      type: "searchableautocomplete" as const,
       value: [],
-      options: [],
+      searchableOptions: [],
+      charLimit: 2,
     },
     {
       key: "city",
       label: "City",
       chipLabel: "City",
-      type: "creatableautocomplete" as const,
+      type: "searchableautocomplete" as const,
       value: [],
-      options: [],
+      searchableOptions: [],
+      charLimit: 3,
     },
     {
       key: "zip",
       label: "Zip",
       chipLabel: "Zip",
-      type: "creatableautocomplete" as const,
+      type: "searchableautocomplete" as const,
       value: [],
-      options: [],
+      searchableOptions: [],
+      charLimit: 3,
     },
     {
       key: "country",
       label: "Country",
       chipLabel: "Country",
-      type: "creatableautocomplete" as const,
+      type: "searchableautocomplete" as const,
       value: [],
-      options: [],
+      searchableOptions: [],
+      charLimit: 2,
     },
     {
       key: "action_type",
@@ -848,22 +852,22 @@ export default function SiteCurationMainPage() {
             case "state":
               return {
                 ...f,
-                options: convertSingleOptions(responseData?.states || []),
+                searchableOptions: responseData?.states || [],
               };
             case "city":
               return {
                 ...f,
-                options: convertSingleOptions(responseData?.cities || []),
+                searchableOptions: responseData?.cities || [],
               };
             case "zip":
               return {
                 ...f,
-                options: convertSingleOptions(responseData?.zips || []),
+                searchableOptions: responseData?.zips || [],
               };
             case "country":
               return {
                 ...f,
-                options: convertSingleOptions(responseData?.countries || []),
+                searchableOptions: responseData?.countries || [],
               };
             default:
               return f;
@@ -890,23 +894,41 @@ export default function SiteCurationMainPage() {
 
   const handleResetFilters = async () => {
     setFilters(
-      defaultFilters.map((f) => ({
-        ...f,
-        options:
-          f.key === "org_id"
-            ? convertOrgFilterOptions(allOrgs, "id")
-            : f.key === "tags"
-            ? convertSingleOptions(availableTags || [])
-            : f.key === "state"
-            ? convertSingleOptions(availableStates || [])
-            : f.key === "city"
-            ? convertSingleOptions(availableCities || [])
-            : f.key === "zip"
-            ? convertSingleOptions(availableZips || [])
-            : f.key === "country"
-            ? convertSingleOptions(availableCountries || [])
-            : f.options,
-      }))
+      defaultFilters.map((f) => {
+        if (f.key === "zip") {
+          return {
+            ...f,
+            searchableOptions: availableZips || [],
+          };
+        }
+        if (f.key === "state") {
+          return {
+            ...f,
+            searchableOptions: availableStates || [],
+          };
+        }
+        if (f.key === "city") {
+          return {
+            ...f,
+            searchableOptions: availableCities || [],
+          };
+        }
+        if (f.key === "country") {
+          return {
+            ...f,
+            searchableOptions: availableCountries || [],
+          };
+        }
+        return {
+          ...f,
+          options:
+            f.key === "org_id"
+              ? convertOrgFilterOptions(allOrgs, "id")
+              : f.key === "tags"
+              ? convertSingleOptions(availableTags || [])
+              : f.options,
+        };
+      })
     );
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
@@ -929,7 +951,8 @@ export default function SiteCurationMainPage() {
                 : f.type === "checkbox" ||
                   f.type === "select" ||
                   f.type === "autocomplete" ||
-                  f.type === "creatableautocomplete"
+                  f.type === "creatableautocomplete" ||
+                  f.type === "searchableautocomplete"
                 ? []
                 : f.type === "number"
                 ? 0
