@@ -1,6 +1,6 @@
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Image from "@tiptap/extension-image";
+import ImageResize from "tiptap-extension-resize-image";
 import Highlight from "@tiptap/extension-highlight";
 import { useEffect, useState, useRef } from "react";
 import { Extension } from "@tiptap/core";
@@ -97,7 +97,12 @@ const ImageUpload = Extension.create<{
                   view.dispatch(
                     view.state.tr.insert(
                       pos,
-                      view.state.schema.nodes.image.create({ src: url })
+                      view.state.schema.nodes.image.create({
+                        src: url,
+                        // Add these attributes to make images resizable from the start
+                        width: null,
+                        height: null,
+                      })
                     )
                   );
                 } catch (e) {
@@ -127,7 +132,11 @@ const ImageUpload = Extension.create<{
                     view.dispatch(
                       view.state.tr.insert(
                         from,
-                        view.state.schema.nodes.image.create({ src: url })
+                        view.state.schema.nodes.image.create({
+                          src: url,
+                          width: null,
+                          height: null,
+                        })
                       )
                     );
                   } catch (e) {
@@ -145,7 +154,49 @@ const ImageUpload = Extension.create<{
   },
 });
 
-// --- Utility ---
+const resizeImage = (
+  file: File,
+  maxWidth = 1024,
+  maxHeight = 768
+): Promise<File> => {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+      if (!e.target?.result) return reject("Invalid image file");
+      img.src = e.target.result as string;
+    };
+
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      let { width, height } = img;
+
+      if (width > maxWidth || height > maxHeight) {
+        const ratio = Math.min(maxWidth / width, maxHeight / height);
+        width = width * ratio;
+        height = height * ratio;
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return reject("Failed to get canvas context");
+
+      ctx.drawImage(img, 0, 0, width, height);
+
+      canvas.toBlob((blob) => {
+        if (!blob) return reject("Canvas blob creation failed");
+        resolve(new File([blob], file.name, { type: file.type }));
+      }, file.type);
+    };
+
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+};
+
 const convertToBase64 = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -213,7 +264,8 @@ export default function TiptapEditor({
   const defaultImageUpload = async (file: File): Promise<string> => {
     setIsUploading(true);
     try {
-      return await convertToBase64(file);
+      const resized = await resizeImage(file);
+      return await convertToBase64(resized);
     } finally {
       setIsUploading(false);
     }
@@ -224,11 +276,16 @@ export default function TiptapEditor({
   const editor = useEditor({
     extensions: [
       StarterKit,
-      Highlight.configure({ HTMLAttributes: { class: "highlight" } }),
-      Image.configure({
-        HTMLAttributes: { class: "editor-image" },
+      ImageResize.configure({
+        inline: true,
         allowBase64: true,
+        // Improved configuration for better resize handling
+        HTMLAttributes: {
+          class: "editor-image",
+          style: "max-width: 100%; height: auto;",
+        },
       }),
+      Highlight.configure({ HTMLAttributes: { class: "highlight" } }),
       ImageUpload.configure({ onImageUpload: handleImageUpload }),
       CommentHighlight,
     ],
@@ -270,6 +327,18 @@ export default function TiptapEditor({
   useEffect(() => {
     if (editor && value !== editor.getHTML()) {
       editor.commands.setContent(value);
+
+      // Fix for backend images: ensure all images are resizable after content load
+      setTimeout(() => {
+        const images = editor.view.dom.querySelectorAll("img");
+        images.forEach((img) => {
+          if (!img.hasAttribute("width") && !img.hasAttribute("height")) {
+            // Add attributes to make backend images resizable
+            img.setAttribute("width", img.naturalWidth.toString());
+            img.setAttribute("height", img.naturalHeight.toString());
+          }
+        });
+      }, 100);
     }
   }, [editor, value]);
 
@@ -291,7 +360,13 @@ export default function TiptapEditor({
       if (file.type.startsWith("image/")) {
         try {
           const url = await handleImageUpload(file);
-          editor.chain().focus().setImage({ src: url }).run();
+          editor
+            .chain()
+            .focus()
+            .setImage({
+              src: url,
+            })
+            .run();
         } catch (e) {
           console.error("Upload failed", e);
         }
@@ -304,7 +379,13 @@ export default function TiptapEditor({
   const insertImageFromUrl = () => {
     const url = prompt("Enter image URL:");
     if (url && editor) {
-      editor.chain().focus().setImage({ src: url }).run();
+      editor
+        .chain()
+        .focus()
+        .setImage({
+          src: url,
+        })
+        .run();
     }
   };
 
