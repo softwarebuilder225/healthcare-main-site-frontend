@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { blogPosts } from "./data";
+import { sortedBlogPosts } from "./data";
 
 const metadata: Metadata = {
   title: "Kitsa Blog",
@@ -40,10 +40,10 @@ const BlogPage = () => {
   const [selectedTag, setSelectedTag] = useState("");
 
   // Get all unique tags from blog posts
-  const allTags = Array.from(new Set(blogPosts.flatMap((post) => post.tags)));
+  const allTags = Array.from(new Set(sortedBlogPosts.flatMap((post) => post.tags)));
 
   // Filter posts based on search term and selected tag
-  const filteredPosts = blogPosts.filter((post) => {
+  const filteredPosts = sortedBlogPosts.filter((post) => {
     const matchesSearch =
       searchTerm === "" ||
       post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||

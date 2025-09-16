@@ -16,7 +16,7 @@ export const blogPosts: BlogPost[] = [
     id: 1,
     title: "How AI is Transforming Clinical Trials: Revolutionizing Healthcare with Kitsa",
     slug: "how-ai-is-transforming-clinical-trials-revolutionizing-healthcare-with-kitsa",
-    date: "Jan 9, 2025",
+    date: "Sep 15, 2025",
     summary: "The world of clinical trials is undergoing a significant transformation, thanks to the integration of Artificial Intelligence (AI) into every aspect of the process. From patient recruitment to data analysis, AI is enhancing the efficiency, accuracy, and accessibility of clinical trials, making them more effective and faster than ever before. At Kitsa, we are proud to be at the forefront of this revolution, helping rural hospitals, community centers, and physician practices simplify participation in clinical trials by leveraging AI and strategic partnerships.",
     image: "/images/Blogs/ai-healthcare.jpg",
     // author: "Dr. Sarah Chen",
@@ -106,7 +106,7 @@ export const blogPosts: BlogPost[] = [
     id: 2,
     title: "How AI is Revolutionizing Patient Recruitment in Clinical Trials",
     slug: "how-ai-is-revolutionizing-patient-recruitment-in-clinical-trials",
-    date: "Jan 8, 2025",
+    date: "Sep 8, 2025",
     summary: "In the complex world of clinical trials, patient recruitment has always been a major challenge. The process of finding the right candidates for clinical studies can be time-consuming, inefficient, and costly. However, with the rise of Artificial Intelligence (AI), this challenge is being tackled head-on. AI is transforming the way clinical trials match patients to studies, making the process faster, more accurate, and more efficient. This innovation is especially important for underserved regions, including rural hospitals and community centers, where access to clinical trials has traditionally been limited.",
     image: "/images/Blogs/revolutionizing-patient-recruitment.jpg",
     tags: ["Patient Recruitment", "AI", "Clinical Research"],
@@ -200,7 +200,7 @@ export const blogPosts: BlogPost[] = [
     id: 3,
     title: "Optimizing Clinical Trial Budget Management: Key Strategies",
     slug: "optimizing-clinical-trial-budget-management-key-strategies",
-    date: "Dec 20, 2024",
+    date: "Aug 25, 2025",
     summary: "Efficient budget management is crucial for the success and sustainability of clinical research sites. It ensures that clinical trials remain financially viable and maximizes return on investment (ROI), allowing research sites to allocate resources strategically, attract additional studies, and maintain long-term financial health.",
     image: "/images/Blogs/optimizing-ct-budget-management.jpg",
     tags: ["Budget Management", "Clinical Trials", "Research Strategy"],
@@ -505,7 +505,7 @@ export const blogPosts: BlogPost[] = [
     id: 4,
     title: "Step-by-Step Guide to Becoming a Principal Investigator in Clinical Trials",
     slug: "step-by-step-guide-to-becoming-a-principal-investigator-in-clinical-trials",
-    date: "Nov 21, 2024",
+    date: "Aug 12, 2025",
     summary: "In recent years, clinical trials have become a booming field in medical research, particularly in the USA. The demand for highly skilled Principal Investigators (PIs) has surged as pharmaceutical companies, research organizations, and academic institutions push to discover new treatments and therapies. A Principal Investigator is pivotal in overseeing clinical trials and ensuring they meet ethical and regulatory standards. If you're a medical professional considering a career as a PI, this step-by-step guide will walk you through the process of getting started. How to become a principal investigator:",
     image: "/images/Blogs/step-by-step-guid-principal-investigator.jpg",
     tags: ["Clinical Trials", "Career Development", "Principal Investigator", "Medical Research"],
@@ -715,7 +715,7 @@ export const blogPosts: BlogPost[] = [
     id: 5,
     title: "The Future is now: AI innovations in the Pharmaceutical Industry",
     slug: "the-future-is-now-ai-innovations-in-the-pharmaceutical-industry",
-    date: "Nov 7, 2024",
+    date: "Jul 30, 2025",
     summary: "The pharmaceutical industry has always been at the forefront of scientific advancements, but we are witnessing an unprecedented transformation with the rapid rise of Artificial Intelligence (AI). AI is revolutionizing everything from drug discovery to patient care, streamlining processes and making the healthcare system more efficient and effective. But what does this mean for the future of pharmaceuticals?  How is AI shaping the industry today?",
     image: "/images/Blogs/future-is-ai-innovations.jpg",
     tags: ["AI", "Pharmaceutical Industry", "Drug Discovery", "Healthcare Innovation"],
@@ -839,7 +839,7 @@ export const blogPosts: BlogPost[] = [
     id: 6,
     title: "Unlock the Power of Clinical Trials: Transforming Your Practice for Better Outcomes",
     slug: "unlock-the-power-of-clinical-trials-transforming-your-practice-for-better-outcomes",
-    date: "Oct 29, 2024",
+    date: "Jul 18, 2025",
     summary: "Clinical trials are the cornerstone of modern medicine, driving the development of new therapies and interventions that can significantly improve patient outcomes. For patients and healthcare professionals, participating in clinical trials offers a range of benefits that extend beyond the immediate scope of the study. This blog will explore the fundamentals of clinical trials, their impact on patients and investigators, and the broader contributions to medical advancement.Clinical trials are research studies conducted with human volunteers to evaluate the safety, efficacy, and overall benefit of new medical interventions, including drugs, devices, or treatment protocols. These trials are essential for translating scientific discoveries from the laboratory to the clinic, ensuring that new therapies are safe and effective for widespread use.",
     image: "/images/Blogs/unlock-the-power-of-clinical-trials.jpg",
     tags: ["Clinical Trials", "Medical Advancement", "Patient Outcomes", "Healthcare Practice"],
@@ -1053,7 +1053,7 @@ export const blogPosts: BlogPost[] = [
     id: 7,
     title: "Unlocking New Treatment Options for Patients Through Clinical Trials",
     slug: "unlocking-new-treatment-options-for-patients-through-clinical-trials",
-    date: "Aug 7, 2024",
+    date: "Jul 5, 2025",
     summary: "Clinical trials are the backbone of medical advancements, offering patients access to new and potentially life-saving treatments while contributing to scientific knowledge and healthcare improvement. They play a crucial role in developing therapies and medical devices, ensuring these innovations are safe and effective before they become widely available. This blog post explores the importance of clinical trials, patient benefits, and how to get involved in these groundbreaking studies.",
     image: "/images/Blogs/unlocking-new-treatment-options.jpg",
     tags: ["Clinical Trials", "Patient Benefits", "Treatment Options", "Medical Advancement"],
@@ -1281,7 +1281,7 @@ export const blogPosts: BlogPost[] = [
     id: 8,
     title: "The Recognition Gap: Why Pharma Overlooks Many U.S. Clinical Trial Sites",
     slug: "the-recognition-gap-why-pharma-overlooks-many-us-clinical-trial-sites",
-    date: "Oct 30, 2025",
+    date: "Jun 22, 2025",
     summary: "Many small and mid-sized research sites across the U.S.—community hospitals, local oncology practices, primary care clinics—find themselves overlooked by pharma sponsors and CROs. Despite being the frontline of patient care, they struggle to break into the sponsor network. One or two trials in, and many call it quits. Why? Because the economics of a single clinical trial often don't add up without a repeatable pipeline.",
     image: "/images/Blogs/temp-image.jpg",
     tags: ["Clinical Trial Sites", "Pharma Industry", "Site Management", "Clinical Research"],
@@ -1536,3 +1536,25 @@ export const blogPosts: BlogPost[] = [
     ]
   }
 ];
+
+// Helper function to parse date strings and sort blog posts by date (latest first)
+const parseDate = (dateString: string): Date => {
+  const months = {
+    'Jan': 0, 'Feb': 1, 'Mar': 2, 'Apr': 3, 'May': 4, 'Jun': 5,
+    'Jul': 6, 'Aug': 7, 'Sep': 8, 'Oct': 9, 'Nov': 10, 'Dec': 11
+  };
+  
+  const parts = dateString.split(' ');
+  const month = months[parts[0] as keyof typeof months];
+  const day = parseInt(parts[1].replace(',', ''));
+  const year = parseInt(parts[2]);
+  
+  return new Date(year, month, day);
+};
+
+// Export sorted blog posts (latest first)
+export const sortedBlogPosts = [...blogPosts].sort((a, b) => {
+  const dateA = parseDate(a.date);
+  const dateB = parseDate(b.date);
+  return dateB.getTime() - dateA.getTime(); // Descending order (latest first)
+});
