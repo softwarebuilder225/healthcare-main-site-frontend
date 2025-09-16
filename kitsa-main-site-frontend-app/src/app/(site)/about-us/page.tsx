@@ -1,9 +1,10 @@
 "use client";
 
 import React, { FC, useState } from "react";
-import { Metadata } from "next";
 import Image from "next/image";
 import { Icon } from "@iconify/react";
+
+// Note: Metadata is exported separately to avoid client/server conflicts
 
 const LeadershipTeamsData: {
   name: string;
@@ -57,33 +58,6 @@ const AdvisoryTeamsData: {
     linkedinUrl: "https://www.linkedin.com/in/kashinath-yadalam-4b983630/",
   },
 ];
-
-const metadata: Metadata = {
-  title: "Kitsa",
-  description:
-    "Meet the Kitsa team. Learn about our experienced leadership and advisory teams bringing decades of expertise in clinical trials, digital health, and medical research to advance patient-trial matching.",
-  keywords: [
-    "Meet Our Team",
-    "Leadership",
-    "Ajay Nyamati",
-    "Rohit Banga",
-    "Advisory",
-    "Tracy Harman Blumenfeld",
-    "Kashinath Yadalam",
-    "Deepak Behera",
-  ],
-  openGraph: {
-    url: "https://kitsa.com",
-    type: "website",
-    title: "Kitsa",
-    description:
-      "Meet the Kitsa team. Learn about our experienced leadership and advisory teams bringing decades of expertise in clinical trials, digital health, and medical research to advance patient-trial matching.",
-    images: [],
-  },
-  alternates: {
-    canonical: "https://kitsa.com",
-  },
-};
 
 const AboutUs: FC = () => {
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);

@@ -1,47 +1,45 @@
-"use client";
+import { Metadata } from "next";
+import { generateMetadata, generateWebPageJsonLd } from "@/utils/seo";
+import ClientMainContent from "./ClientMainContent";
 
-import { useEffect, useState, ReactNode } from "react";
+export const metadata: Metadata = generateMetadata({
+  title: "Contact Us | Kitsa - Get in Touch for Clinical Trial Solutions",
+  description: "Contact Kitsa for AI-powered clinical trial solutions. Get in touch with our team to learn how we can help with patient recruitment and site selection.",
+  keywords: ["contact kitsa", "clinical trial support", "patient recruitment help", "site selection assistance", "get in touch"],
+  canonical: "https://kitsa.com/contact",
+});
 
-/**
- * Client component wrapper that creates a static height for the main content area
- * based on the header height
- */
-export default function ClientMainContent({
+export default function ContactLayout({
   children,
 }: {
-  children: ReactNode;
+  children: React.ReactNode;
 }) {
-  const [headerHeight, setHeaderHeight] = useState(0);
-
-  useEffect(() => {
-    // Get the header element and its height
-    const headerElement = document.querySelector("header");
-    if (headerElement) {
-      const height = headerElement.offsetHeight;
-      setHeaderHeight(height);
-    }
-
-    // Update on resize
-    const handleResize = () => {
-      const headerElement = document.querySelector("header");
-      if (headerElement) {
-        const height = headerElement.offsetHeight;
-        setHeaderHeight(height);
+  const jsonLd = generateWebPageJsonLd(
+    "Contact Kitsa",
+    "https://kitsa.com/contact",
+    "Contact Kitsa for AI-powered clinical trial solutions and support.",
+    {
+      "@type": "ContactPage",
+      mainEntity: {
+        "@type": "Organization",
+        name: "Kitsa",
+        url: "https://kitsa.com",
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "Customer Service",
+          url: "https://kitsa.com/contact"
+        }
       }
-    };
-
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
+    }
+  );
 
   return (
-    <main
-      style={{
-        minHeight: `calc(100dvh - ${headerHeight}px)`,
-        marginTop: `${headerHeight}px`,
-      }}
-    >
-      {children}
-    </main>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <ClientMainContent>{children}</ClientMainContent>
+    </>
   );
 }
