@@ -162,6 +162,11 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
           inputValue={inputValue}
           isClearable={isClearable}
           isSearchable={isSearchable}
+          components={{
+            DropdownIndicator: () => null,
+            IndicatorSeparator: () => null,
+            NoOptionsMessage: () => null,
+          }}
           {...otherProps}
         />
         {helperText && (
