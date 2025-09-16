@@ -21,7 +21,23 @@ export const metadata: Metadata = {
   description: "Making clinical trials accessible to anyone, anywhere!",
   metadataBase: new URL("https://kitsa.com"),
   applicationName: "Kitsa | Clinical trials recruitment AI",
-  // ... rest of your metadata
+  alternates: {
+    canonical: "./",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+  },
 };
 
 export default function RootLayout({
