@@ -10,6 +10,22 @@ import Spin from "@/components/ui/Spin";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 
+// Helper function to validate coordinates
+const isValidCoordinate = (value: any): boolean => {
+  if (typeof value !== "number") return false;
+  return !isNaN(value) && isFinite(value);
+};
+
+// Helper function to validate latitude
+const isValidLatitude = (lat: number): boolean => {
+  return isValidCoordinate(lat) && lat >= -90 && lat <= 90;
+};
+
+// Helper function to validate longitude
+const isValidLongitude = (lng: number): boolean => {
+  return isValidCoordinate(lng) && lng >= -180 && lng <= 180;
+};
+
 // Simple Map Component for Site Location
 const SiteLocationMap: React.FC<{
   latitude?: number;
@@ -21,9 +37,14 @@ const SiteLocationMap: React.FC<{
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markerRef = useRef<mapboxgl.Marker | null>(null);
 
-  // Initialize map only once
+  // Validate coordinates
+  const validLatitude = latitude && isValidLatitude(latitude) ? latitude : null;
+  const validLongitude =
+    longitude && isValidLongitude(longitude) ? longitude : null;
+
+  // Initialize map when valid coordinates are available
   useEffect(() => {
-    if (!mapContainerRef.current || !latitude || !longitude) return;
+    if (!mapContainerRef.current || !validLatitude || !validLongitude) return;
 
     // Set Mapbox access token
     const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
@@ -35,36 +56,44 @@ const SiteLocationMap: React.FC<{
 
     // Create map instance only if it doesn't exist
     if (!mapRef.current) {
-      mapRef.current = new mapboxgl.Map({
-        container: mapContainerRef.current,
-        style: "mapbox://styles/mapbox/streets-v12",
-        center: [longitude, latitude],
-        zoom: 12,
-        attributionControl: false,
-      });
-
-      // Add navigation control
-      mapRef.current.addControl(new mapboxgl.NavigationControl(), "top-right");
-
-      // Handle map clicks to update coordinates
-      if (onMapClick) {
-        mapRef.current.on("click", (e) => {
-          const { lng, lat } = e.lngLat;
-          onMapClick(lat, lng);
-
-          // Update marker position immediately
-          if (markerRef.current) {
-            markerRef.current.setLngLat([lng, lat]);
-          } else if (mapRef.current) {
-            // Create new marker if it doesn't exist
-            markerRef.current = new mapboxgl.Marker({
-              color: "#FF5722",
-              scale: 1.2,
-            })
-              .setLngLat([lng, lat])
-              .addTo(mapRef.current);
-          }
+      try {
+        mapRef.current = new mapboxgl.Map({
+          container: mapContainerRef.current,
+          style: "mapbox://styles/mapbox/streets-v12",
+          center: [validLongitude, validLatitude],
+          zoom: 12,
+          attributionControl: false,
         });
+
+        // Add navigation control
+        mapRef.current.addControl(
+          new mapboxgl.NavigationControl(),
+          "top-right"
+        );
+
+        // Handle map clicks to update coordinates
+        if (onMapClick) {
+          mapRef.current.on("click", (e) => {
+            const { lng, lat } = e.lngLat;
+            onMapClick(lat, lng);
+
+            // Update marker position immediately
+            if (markerRef.current) {
+              markerRef.current.setLngLat([lng, lat]);
+            } else if (mapRef.current) {
+              // Create new marker if it doesn't exist
+              markerRef.current = new mapboxgl.Marker({
+                color: "#FF5722",
+                scale: 1.2,
+              })
+                .setLngLat([lng, lat])
+                .addTo(mapRef.current);
+            }
+          });
+        }
+      } catch (error) {
+        console.error("Error initializing map:", error);
+        return;
       }
     }
 
@@ -76,45 +105,57 @@ const SiteLocationMap: React.FC<{
         markerRef.current = null;
       }
     };
-  }, []); // Empty dependency array - only run once
+  }, [validLatitude, validLongitude]); // Depend on valid coordinates
 
-  // Update marker position when coordinates change
+  // Add marker after map is created
   useEffect(() => {
-    if (!mapRef.current || !latitude || !longitude) return;
+    if (!mapRef.current || !validLatitude || !validLongitude) return;
 
-    // Update marker position
-    if (markerRef.current) {
-      markerRef.current.setLngLat([longitude, latitude]);
-    } else {
-      // Create new marker if it doesn't exist
-      markerRef.current = new mapboxgl.Marker({
-        color: "#0E82FF",
-        scale: 1.2,
-      })
-        .setLngLat([longitude, latitude])
-        .addTo(mapRef.current);
+    try {
+      // Create marker if it doesn't exist
+      if (!markerRef.current) {
+        markerRef.current = new mapboxgl.Marker({
+          color: "#0E82FF",
+          scale: 1.2,
+        })
+          .setLngLat([validLongitude, validLatitude])
+          .addTo(mapRef.current);
 
-      // Add popup if site name is provided
-      if (siteName) {
-        const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
-          `<h3 class="font-semibold text-sm">${siteName}</h3>`
-        );
-        markerRef.current.setPopup(popup);
+        // Add popup if site name is provided
+        if (siteName) {
+          const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
+            `<h3 class="font-semibold text-sm">${siteName}</h3>`
+          );
+          markerRef.current.setPopup(popup);
+        }
+      } else {
+        // Update existing marker position
+        markerRef.current.setLngLat([validLongitude, validLatitude]);
       }
+    } catch (error) {
+      console.error("Error updating marker position:", error);
     }
-  }, [latitude, longitude, siteName]);
+  }, [validLatitude, validLongitude, siteName]);
 
-  if (!latitude || !longitude) {
+  if (!validLatitude || !validLongitude) {
     return (
       <div className="w-full h-[250px] bg-gray-100 rounded-lg flex items-center justify-center">
-        <p className="text-gray-500 text-sm">Location not available</p>
+        <p className="text-gray-500 text-sm">
+          {latitude !== undefined && longitude !== undefined
+            ? "Invalid coordinates - please enter valid latitude (-90 to 90) and longitude (-180 to 180)"
+            : "Location not available"}
+        </p>
       </div>
     );
   }
 
   return (
     <div className="w-full h-[250px] rounded-lg overflow-hidden border border-gray-200">
-      <div ref={mapContainerRef} className="w-full h-full" />
+      <div
+        key={`${validLatitude}-${validLongitude}`}
+        ref={mapContainerRef}
+        className="w-full h-full"
+      />
     </div>
   );
 };
@@ -225,8 +266,50 @@ export const EditSiteLocationModal = ({
     setLongitude(lng.toFixed(6));
   }, []);
 
+  // Handle coordinate input changes with validation
+  const handleLatitudeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setLatitude(value);
+
+    // Clear any existing error messages when user starts typing
+    if (message?.type === "error") {
+      setMessage(null);
+    }
+  };
+
+  const handleLongitudeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setLongitude(value);
+
+    // Clear any existing error messages when user starts typing
+    if (message?.type === "error") {
+      setMessage(null);
+    }
+  };
+
   const handleConfirm = async () => {
     setMessage(null);
+
+    // Validate coordinates before proceeding
+    const latValue = parseFloat(latitude.trim());
+    const lngValue = parseFloat(longitude.trim());
+
+    if (!isValidLatitude(latValue)) {
+      setMessage({
+        type: "error",
+        text: "Please enter a valid latitude between -90 and 90 degrees",
+      });
+      return;
+    }
+
+    if (!isValidLongitude(lngValue)) {
+      setMessage({
+        type: "error",
+        text: "Please enter a valid longitude between -180 and 180 degrees",
+      });
+      return;
+    }
+
     try {
       await onConfirm(
         addressLine1.trim(),
@@ -235,8 +318,8 @@ export const EditSiteLocationModal = ({
         state.trim(),
         zipCode.trim(),
         country.trim(),
-        parseFloat(latitude.trim()),
-        parseFloat(longitude.trim())
+        latValue,
+        lngValue
       );
     } catch (error: any) {
       setMessage({
@@ -253,7 +336,9 @@ export const EditSiteLocationModal = ({
     zipCode.trim() &&
     country.trim() &&
     latitude.trim() &&
-    longitude.trim();
+    longitude.trim() &&
+    isValidLatitude(parseFloat(latitude.trim())) &&
+    isValidLongitude(parseFloat(longitude.trim()));
 
   if (!isOpen) return null;
 
@@ -444,17 +529,26 @@ export const EditSiteLocationModal = ({
                   <div>
                     <TextField
                       label="Latitude"
-                      placeholder="Click on map or enter manually"
+                      placeholder="Click on map or enter manually (-90 to 90)"
                       value={latitude}
-                      onChange={(e) => setLatitude(e.target.value)}
+                      onChange={handleLatitudeChange}
                       type="number"
                       step="any"
+                      min="-90"
+                      max="90"
                       disabled={loading}
                       className="w-full"
                       required
-                      error={!latitude.trim() && message?.type === "error"}
+                      error={
+                        (latitude.trim() &&
+                          !isValidLatitude(parseFloat(latitude.trim()))) ||
+                        (!latitude.trim() && message?.type === "error")
+                      }
                       helperText={
-                        !latitude.trim() && message?.type === "error"
+                        latitude.trim() &&
+                        !isValidLatitude(parseFloat(latitude.trim()))
+                          ? "Latitude must be between -90 and 90 degrees"
+                          : !latitude.trim() && message?.type === "error"
                           ? "Latitude is required"
                           : ""
                       }
@@ -463,17 +557,26 @@ export const EditSiteLocationModal = ({
                   <div>
                     <TextField
                       label="Longitude"
-                      placeholder="Click on map or enter manually"
+                      placeholder="Click on map or enter manually (-180 to 180)"
                       value={longitude}
-                      onChange={(e) => setLongitude(e.target.value)}
+                      onChange={handleLongitudeChange}
                       type="number"
                       step="any"
+                      min="-180"
+                      max="180"
                       disabled={loading}
                       className="w-full"
                       required
-                      error={!longitude.trim() && message?.type === "error"}
+                      error={
+                        (longitude.trim() &&
+                          !isValidLongitude(parseFloat(longitude.trim()))) ||
+                        (!longitude.trim() && message?.type === "error")
+                      }
                       helperText={
-                        !longitude.trim() && message?.type === "error"
+                        longitude.trim() &&
+                        !isValidLongitude(parseFloat(longitude.trim()))
+                          ? "Longitude must be between -180 and 180 degrees"
+                          : !longitude.trim() && message?.type === "error"
                           ? "Longitude is required"
                           : ""
                       }
