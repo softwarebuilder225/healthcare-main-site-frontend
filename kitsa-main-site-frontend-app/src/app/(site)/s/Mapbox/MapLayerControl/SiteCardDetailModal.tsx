@@ -651,9 +651,8 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
 
     try {
       const user = localStorage.getItem("user-data");
-      const token = localStorage.getItem("auth-token");
 
-      if (!token) {
+      if (!user) {
         showErrorToast("Please log in to save favourites");
         return;
       }

@@ -88,7 +88,7 @@ const ExpandedRow = ({ row }: { row: any }) => {
 };
 
 export default function ListViewPage() {
-  const { user, token } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   // Helper function to convert FilterField[] to FilterState (for reading from localStorage only)
   const convertFiltersToState = useCallback(
@@ -383,7 +383,7 @@ export default function ListViewPage() {
   ];
 
   const toggleFavorite = async (row: any, isSaved: boolean) => {
-    if (!token || !user) {
+    if (!isAuthenticated || !user) {
       showErrorToast("Please log in to save favourites");
       return;
     }
@@ -404,7 +404,7 @@ export default function ListViewPage() {
       }
 
       await updateSavedSite({
-        user_id: Number(user.id),
+        user_id: Number(user?.id),
         site_id: Number(row.id),
       });
 

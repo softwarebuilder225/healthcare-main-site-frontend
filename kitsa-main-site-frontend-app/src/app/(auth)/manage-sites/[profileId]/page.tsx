@@ -40,6 +40,22 @@ import Button from "@/components/ui/Button";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 
+// Helper function to validate coordinates
+const isValidCoordinate = (value: any): boolean => {
+  if (typeof value !== "number") return false;
+  return !isNaN(value) && isFinite(value);
+};
+
+// Helper function to validate latitude
+const isValidLatitude = (lat: number): boolean => {
+  return isValidCoordinate(lat) && lat >= -90 && lat <= 90;
+};
+
+// Helper function to validate longitude
+const isValidLongitude = (lng: number): boolean => {
+  return isValidCoordinate(lng) && lng >= -180 && lng <= 180;
+};
+
 // SiteLocationMap Component
 const SiteLocationMap: React.FC<{
   latitude?: number;
@@ -51,8 +67,13 @@ const SiteLocationMap: React.FC<{
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markerRef = useRef<mapboxgl.Marker | null>(null);
 
+  // Validate coordinates
+  const validLatitude = latitude && isValidLatitude(latitude) ? latitude : null;
+  const validLongitude =
+    longitude && isValidLongitude(longitude) ? longitude : null;
+
   useEffect(() => {
-    if (!mapContainerRef.current || !latitude || !longitude) return;
+    if (!mapContainerRef.current || !validLatitude || !validLongitude) return;
 
     // Set Mapbox access token
     const accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
@@ -62,33 +83,38 @@ const SiteLocationMap: React.FC<{
     }
     mapboxgl.accessToken = accessToken;
 
-    // Create map instance
-    mapRef.current = new mapboxgl.Map({
-      container: mapContainerRef.current,
-      style: "mapbox://styles/mapbox/streets-v12",
-      center: [longitude, latitude],
-      zoom: 12,
-      attributionControl: false,
-    });
+    try {
+      // Create map instance
+      mapRef.current = new mapboxgl.Map({
+        container: mapContainerRef.current,
+        style: "mapbox://styles/mapbox/streets-v12",
+        center: [validLongitude, validLatitude],
+        zoom: 12,
+        attributionControl: false,
+      });
 
-    // Add navigation control
-    mapRef.current.addControl(new mapboxgl.NavigationControl(), "top-right");
+      // Add navigation control
+      mapRef.current.addControl(new mapboxgl.NavigationControl(), "top-right");
 
-    // Add marker
-    markerRef.current = new mapboxgl.Marker({
-      color: "#0E82FF",
-      scale: 1.2,
-    })
-      .setLngLat([longitude, latitude])
-      .addTo(mapRef.current);
+      // Add marker
+      markerRef.current = new mapboxgl.Marker({
+        color: "#0E82FF",
+        scale: 1.2,
+      })
+        .setLngLat([validLongitude, validLatitude])
+        .addTo(mapRef.current);
 
-    // Add popup if site name is provided
-    if (siteName) {
-      const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
-        `<h3 class="font-semibold text-sm">${siteName}</h3>`
-      );
+      // Add popup if site name is provided
+      if (siteName) {
+        const popup = new mapboxgl.Popup({ offset: 25 }).setHTML(
+          `<h3 class="font-semibold text-sm">${siteName}</h3>`
+        );
 
-      markerRef.current.setPopup(popup);
+        markerRef.current.setPopup(popup);
+      }
+    } catch (error) {
+      console.error("Error initializing map:", error);
+      return;
     }
 
     // Cleanup function
@@ -96,14 +122,19 @@ const SiteLocationMap: React.FC<{
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
+        markerRef.current = null;
       }
     };
-  }, [latitude, longitude, siteName]);
+  }, [validLatitude, validLongitude, siteName]);
 
-  if (!latitude || !longitude) {
+  if (!validLatitude || !validLongitude) {
     return (
       <div className="w-full h-[250px] bg-gray-100 rounded-lg flex items-center justify-center relative group">
-        <p className="text-gray-500 text-sm">Location not available</p>
+        <p className="text-gray-500 text-sm">
+          {latitude !== undefined && longitude !== undefined
+            ? "Invalid coordinates - please check latitude and longitude values"
+            : "Location not available"}
+        </p>
         {onEdit && (
           <button
             onClick={onEdit}
@@ -119,7 +150,11 @@ const SiteLocationMap: React.FC<{
 
   return (
     <div className="w-full h-[250px] rounded-lg overflow-hidden border border-gray-200 relative group">
-      <div ref={mapContainerRef} className="w-full h-full" />
+      <div
+        key={`${validLatitude}-${validLongitude}`}
+        ref={mapContainerRef}
+        className="w-full h-full"
+      />
       {onEdit && (
         <button
           onClick={onEdit}
@@ -357,8 +392,6 @@ export default function SiteDetailPage() {
       });
 
       const { clinical_trials, clinical_trials_total } = responseData.data;
-
-      console.log(responseData.data);
 
       setSiteDetails(responseData.data);
       setData(clinical_trials || []);
