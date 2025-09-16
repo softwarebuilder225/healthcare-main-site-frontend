@@ -154,6 +154,81 @@ const ImageUpload = Extension.create<{
   },
 });
 
+// Add this extension following the same pattern as CommentHighlight and ImageUpload
+const InitializeImages = Extension.create({
+  name: "initializeImages",
+
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        key: new PluginKey("initializeImages"),
+        state: {
+          init() {
+            return { initialized: false };
+          },
+          apply(tr, value) {
+            // Check if we need to initialize images
+            const meta = tr.getMeta("initializeImages");
+            if (meta === "trigger") {
+              return { initialized: false };
+            }
+            return value;
+          },
+        },
+        view(editorView) {
+          return {
+            update: (view, prevState) => {
+              const pluginState = this.getState(view.state);
+
+              if (!pluginState.initialized) {
+                // Small delay to ensure the DOM is ready
+                setTimeout(() => {
+                  let hasChanges = false;
+                  const tr = view.state.tr;
+
+                  view.state.doc.descendants((node, pos) => {
+                    if (node.type.name === "image") {
+                      const { containerStyle, wrapperStyle, width, height } =
+                        node.attrs;
+
+                      // Check if the node needs initialization for the resize extension
+                      if (!containerStyle || !wrapperStyle) {
+                        const newAttrs = {
+                          ...node.attrs,
+                          containerStyle:
+                            containerStyle ||
+                            "width: 100%; height: auto; cursor: pointer; display: inline-block;",
+                          wrapperStyle:
+                            wrapperStyle ||
+                            "display: inline-block; float: left; padding-right: 8px;",
+                        };
+
+                        tr.setNodeMarkup(pos, undefined, newAttrs);
+                        hasChanges = true;
+                      }
+                    }
+                  });
+
+                  if (hasChanges) {
+                    // Mark as initialized
+                    tr.setMeta("initializeImages", "initialized");
+                    view.dispatch(tr);
+                  }
+
+                  // Update the plugin state
+                  const newTr = view.state.tr;
+                  newTr.setMeta("initializeImagesState", { initialized: true });
+                  view.dispatch(newTr);
+                }, 100);
+              }
+            },
+          };
+        },
+      }),
+    ];
+  },
+});
+
 const resizeImage = (
   file: File,
   maxWidth = 1024,
@@ -324,43 +399,74 @@ export default function TiptapEditor({
     }
   }, [editor, readOnly]);
 
+  // Replace your current useEffect with this enhanced version
   useEffect(() => {
     if (editor && value !== editor.getHTML()) {
       editor.commands.setContent(value);
 
-      // Wait for the DOM to update
+      // Wait for the DOM to update, then initialize images for resize
       setTimeout(() => {
         const tr = editor.state.tr;
+        let hasUpdates = false;
 
         editor.state.doc.descendants((node, pos) => {
-          if (node.type.name === "image") {
-            const { width, height, src } = node.attrs;
+          if (node.type.name === "imageResize") {
+            const { width, height, src, containerStyle, wrapperStyle } =
+              node.attrs;
 
+            // Prepare new attributes
+            const newAttrs = { ...node.attrs };
+            let needsUpdate = false;
+
+            // Add dimensions if missing
             if (!width || !height) {
               const img = new Image();
               img.onload = () => {
-                // Update the node with dimensions
-                const updatedTr = editor.state.tr.setNodeMarkup(
-                  pos,
-                  undefined,
-                  {
-                    ...node.attrs,
-                    width: img.naturalWidth,
-                    height: img.naturalHeight,
-                  }
-                );
-
-                // Dispatch the update
-                editor.view.dispatch(updatedTr);
-
-                // Force re-render
-                editor.view.updateState(editor.view.state);
+                const updateTr = editor.state.tr.setNodeMarkup(pos, undefined, {
+                  ...newAttrs,
+                  width: img.naturalWidth,
+                  height: img.naturalHeight,
+                  containerStyle:
+                    containerStyle ||
+                    `width: ${img.naturalWidth}px; height: auto; cursor: pointer; display: inline-block;`,
+                  wrapperStyle:
+                    wrapperStyle ||
+                    "display: inline-block; float: left; padding-right: 8px;",
+                });
+                editor.view.dispatch(updateTr);
               };
               img.src = src;
             }
+
+            // Add resize extension attributes if missing
+            if (!containerStyle || !wrapperStyle) {
+              newAttrs.containerStyle =
+                containerStyle ||
+                `width: ${
+                  width || "100%"
+                }px; height: auto; cursor: pointer; display: inline-block;`;
+              newAttrs.wrapperStyle =
+                wrapperStyle ||
+                "display: inline-block; float: left; padding-right: 8px;";
+              needsUpdate = true;
+            }
+
+            if (needsUpdate) {
+              tr.setNodeMarkup(pos, undefined, newAttrs);
+              hasUpdates = true;
+            }
           }
         });
-      }, 100);
+
+        if (hasUpdates) {
+          editor.view.dispatch(tr);
+
+          // Force a re-render to make sure the resize extension recognizes the changes
+          setTimeout(() => {
+            editor.view.updateState(editor.view.state);
+          }, 50);
+        }
+      }, 200); // Increased delay to ensure content is fully loaded
     }
   }, [editor, value]);
 
