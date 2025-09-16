@@ -196,7 +196,7 @@ const Autocomplete = forwardRef<any, AutocompleteProps>(
       placeholder: (provided: any) => ({
         ...provided,
         color: "#A0A0A0",
-        fontSize: "0.95em",
+        fontSize: "14px",
       }),
     };
 

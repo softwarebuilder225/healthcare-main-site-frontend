@@ -9,7 +9,7 @@ import {
 import Spin from "@/components/ui/Spin";
 import Button from "@/components/ui/Button";
 import ChipItems from "@/components/ui/ChipItems";
-import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
+import Autocomplete from "@/components/ui/Autocomplete";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 interface EditableOrgMultiSelectProps {
@@ -114,7 +114,7 @@ const OrgMultiSelect: React.FC<OrgMultiSelectProps> = ({
     >
       {!readonly && edit ? (
         <>
-          <CreatableAutocomplete
+          <Autocomplete
             isMulti
             value={orgs}
             onChange={(newValue: any) => setOrgs(newValue || [])}

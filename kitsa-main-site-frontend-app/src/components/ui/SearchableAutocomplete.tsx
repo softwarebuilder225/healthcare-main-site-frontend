@@ -216,7 +216,11 @@ const SearchableAutocomplete = forwardRef<any, SearchableAutocompleteProps>(
           onMenuOpen={handleMenuOpen}
           components={{
             NoOptionsMessage,
+            DropdownIndicator: () => null,
+            IndicatorSeparator: () => null,
           }}
+          formatCreateLabel={(inputValue) => `Search for "${inputValue}"`}
+          isValidNewOption={() => false}
           {...otherProps}
         />
         {helperText && (

@@ -889,6 +889,11 @@ export default function Table<T extends object>({
     onFilteredDataChange?.(searchedAndSortedData);
   }, [searchedAndSortedData, onFilteredDataChange]);
 
+  // Reset expanded rows when data changes (e.g., pagination, filtering)
+  useEffect(() => {
+    setExpandedRows({});
+  }, [pagination?.page]);
+
   // Calculate current page data range for display
   const getCurrentPageRange = () => {
     if (!pagination) return { start: 0, end: 0 };

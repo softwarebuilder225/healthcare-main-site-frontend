@@ -893,7 +893,6 @@ if (typeof window !== "undefined") {
 
       if (!user) throw new Error("Please log in to save favourites");
 
-      console.log("asdfasdf");
       const response = await updateSavedSite({
         user_id: user ? parseInt(JSON.parse(user).id) || 0 : 0,
         site_id: parseInt(facilityId),

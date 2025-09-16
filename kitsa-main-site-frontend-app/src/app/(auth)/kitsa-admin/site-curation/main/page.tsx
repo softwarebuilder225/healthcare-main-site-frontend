@@ -39,25 +39,6 @@ import { websiteGeneralFilterValues } from "@/app/api/common";
 import { OrganizationInfo } from "@/types/org";
 import { convertOrgFilterOptions, convertSingleOptions } from "@/utils";
 
-const actionTypes = [
-  {
-    label: "Created",
-    value: "CREATED",
-  },
-  {
-    label: "Deleted",
-    value: "DELETED",
-  },
-  {
-    label: "Merged",
-    value: "MERGED",
-  },
-  {
-    label: "Updated",
-    value: "UPDATED",
-  },
-];
-
 const verifiedStatus = [
   {
     label: "Verified",
@@ -186,9 +167,10 @@ export default function SiteCurationMainPage() {
       key: "conditions",
       label: "Conditions",
       chipLabel: "Conditions",
-      type: "creatableautocomplete" as const,
+      type: "autocomplete" as const,
       value: [],
       options: [],
+      placeholder: "Select...",
     },
     {
       key: "org_id",
@@ -951,7 +933,6 @@ export default function SiteCurationMainPage() {
                 : f.type === "checkbox" ||
                   f.type === "select" ||
                   f.type === "autocomplete" ||
-                  f.type === "creatableautocomplete" ||
                   f.type === "searchableautocomplete"
                 ? []
                 : f.type === "number"
