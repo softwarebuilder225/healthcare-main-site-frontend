@@ -17,7 +17,11 @@ export default function robots(): MetadataRoute.Robots {
           "/terms-and-conditions",
           "/data-deletion",
           "/blogs",
+          "/blogs/*",
           "/resource",
+          "/s",
+          "/register-site",
+          "/sitemap.xml",
         ],
         disallow: [
           "/api/",
@@ -37,12 +41,22 @@ export default function robots(): MetadataRoute.Robots {
           "/_next/",
           "/search?*",
           "*?*=*", // Block URLs with query parameters for sensitive areas
+          "*/private/*",
+          "*/admin/*",
+          "*/test/*",
+          "/404",
         ],
       },
       // Allow search engines to index blog content specifically
       {
         userAgent: "Googlebot",
-        allow: ["/blogs/*"],
+        allow: ["/blogs/*", "/", "/about-us", "/for-sites", "/for-sponsors"],
+        crawlDelay: 1,
+      },
+      // Optimize for Bing
+      {
+        userAgent: "Bingbot",
+        allow: ["/blogs/*", "/", "/about-us", "/for-sites", "/for-sponsors"],
         crawlDelay: 1,
       },
     ],
