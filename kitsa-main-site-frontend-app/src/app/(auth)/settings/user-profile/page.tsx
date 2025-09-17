@@ -22,8 +22,9 @@ import { InlineMessage } from "@/components/ui/InlineMessage";
 import { CountrySelect } from "@/components/ui/CountrySelect";
 import { getUserProfile, updateUserProfile } from "@/app/api/user/profile";
 import { changePassword, setPassword } from "@/app/api/user/password";
-import { PersonalInfoFormData } from "@/types/user";
+import { PersonalInfoFormData, Profile } from "@/types/user";
 import { getCountryOptions, getCountryName } from "@/utils";
+import ContactInfo from "@/components/ui/profile/ContactInfo";
 
 type FormValidationErrors = {
   [K in keyof PersonalInfoFormData]: { error: boolean; message: string };
@@ -408,11 +409,7 @@ export default function UserSettingsPage() {
       !formData.phone_primary || validatePhone(formData.phone_primary);
 
     return (
-      nameValid &&
-      emailValid &&
-      dateOfBirthValid &&
-      countryValid &&
-      phoneValid
+      nameValid && emailValid && dateOfBirthValid && countryValid && phoneValid
     );
   };
 
@@ -729,7 +726,9 @@ export default function UserSettingsPage() {
   };
 
   // Handle password form submission (when Enter is pressed)
-  const handlePasswordFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handlePasswordFormSubmit = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
     e.preventDefault();
 
     // Only submit if all requirements are met
@@ -900,18 +899,18 @@ export default function UserSettingsPage() {
   // For set password, we don't need current password validation
   const allRequirementsMet = shouldShowSetPassword
     ? passwordLength &&
-    hasLowercase &&
-    hasUppercase &&
-    hasNumber &&
-    hasSpecial &&
-    passwordsMatch
+      hasLowercase &&
+      hasUppercase &&
+      hasNumber &&
+      hasSpecial &&
+      passwordsMatch
     : passwordLength &&
-    hasLowercase &&
-    hasUppercase &&
-    hasNumber &&
-    hasSpecial &&
-    passwordsMatch &&
-    currentPassword !== "";
+      hasLowercase &&
+      hasUppercase &&
+      hasNumber &&
+      hasSpecial &&
+      passwordsMatch &&
+      currentPassword !== "";
 
   if (loading) {
     return (
@@ -934,77 +933,22 @@ export default function UserSettingsPage() {
 
       <div className="flex flex-col lg:flex-row lg:items-start gap-4 sm:gap-6">
         {/* Profile Card */}
-        <MainCard
-          className="flex flex-col items-center w-full lg:w-1/3 p-4 sm:p-6 lg:p-8"
-          border={true}
-        >
-          <img
-            src={`${user?.image || "/images/profile.png"}`}
-            alt="Profile"
-            className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover mb-3"
+        {user && (
+          <ContactInfo
+            profile={profile as Profile}
+            currentUser={user}
+            editMode={editMode}
+            getCountryNameFromCode={getCountryNameFromCode}
+            handleCancelEdit={handleCancelEdit}
+            handleEditToggle={handleEditToggle}
+            onProfilePhotoUpdate={(url: string) => {
+              setProfile((prev) => ({
+                ...prev,
+                profile_photo_medium_url: url,
+              }));
+            }}
           />
-          <div className="text-lg sm:text-xl lg:text-2xl font-semibold text-center mb-4 break-words leading-tight max-w-full overflow-hidden">
-            {profile.name}
-          </div>
-          <div className="flex flex-col gap-3 sm:gap-4 w-full mb-4 sm:mb-6">
-            {/* Email */}
-            {user?.email && (
-              <div className="flex items-start gap-3 text-gray-700">
-                <span className="bg-blue-50 rounded-[8px] w-[32px] h-[32px] sm:w-[38px] sm:h-[38px] flex items-center justify-center flex-shrink-0">
-                  <MailOutlined className="text-sm sm:text-lg text-blue-500" />
-                </span>
-                <div className="flex flex-col min-w-0 flex-1">
-                  <span className="text-xs text-gray-500 font-medium">
-                    Email
-                  </span>
-                  <span className="text-xs sm:text-sm font-medium text-link-300 break-all">
-                    {user.email}
-                  </span>
-                </div>
-              </div>
-            )}
-            {/* Phone */}
-            {profile.phone_primary && (
-              <div className="flex items-start gap-3 text-gray-700">
-                <span className="bg-blue-50 rounded-[8px] w-[32px] h-[32px] sm:w-[38px] sm:h-[38px] flex items-center justify-center flex-shrink-0">
-                  <PhoneOutlined className="text-sm sm:text-lg text-blue-500" />
-                </span>
-                <div className="flex flex-col min-w-0 flex-1">
-                  <span className="text-xs text-gray-500 font-medium">
-                    Phone
-                  </span>
-                  <span className="text-xs sm:text-sm font-medium text-link-300">
-                    {profile.phone_primary}
-                  </span>
-                </div>
-              </div>
-            )}
-            {/* Location */}
-            {profile.city && profile.state && profile.country && (
-              <div className="flex items-start gap-3 text-gray-700">
-                <span className="bg-blue-50 rounded-[8px] w-[32px] h-[32px] sm:w-[38px] sm:h-[38px] flex items-center justify-center flex-shrink-0">
-                  <EnvironmentOutlined className="text-sm sm:text-lg text-blue-500" />
-                </span>
-                <div className="flex flex-col min-w-0 flex-1">
-                  <span className="text-xs text-gray-500 font-medium">
-                    Location
-                  </span>
-                  <span className="text-xs sm:text-sm font-medium text-link-300">
-                    {profile.city}, {profile.state},{" "}
-                    {getCountryNameFromCode(profile.country)}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-          <Button
-            title={editMode ? "Cancel Edit" : "Edit Profile"}
-            variant="tertiary"
-            size="large"
-            onClick={editMode ? handleCancelEdit : handleEditToggle}
-            className="w-full sm:w-auto"
-          />
-        </MainCard>
+        )}
 
         {/* Main Content */}
         <div className="flex-1 flex flex-col gap-4 sm:gap-6">
