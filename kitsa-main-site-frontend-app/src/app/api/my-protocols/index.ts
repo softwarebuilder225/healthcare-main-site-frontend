@@ -138,15 +138,7 @@ const updateWorkflowStatusSchema = Yup.object().shape({
   protocol_id: Yup.number().required(),
   section_id: Yup.number().required(),
   content_version_id: Yup.number().required(),
-  action: Yup.string()
-    .required()
-    .oneOf([
-      "submit_for_review",
-      "submit_for_approval",
-      "request_changes",
-      "reject",
-      "approve",
-    ]),
+  workflow_action: Yup.object().required(),
   comments: Yup.string().optional(),
 });
 
