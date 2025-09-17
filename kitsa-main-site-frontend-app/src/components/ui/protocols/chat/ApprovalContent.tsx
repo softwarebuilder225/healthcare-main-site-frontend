@@ -10,6 +10,7 @@ import {
   ProtocolSectionContent,
   WorkflowStage,
   SectionComment,
+  WorkflowStageAction,
 } from "@/types/protocol-agent";
 
 import Button from "../../Button";
@@ -31,7 +32,8 @@ interface ApprovalContentProps {
   updateLockStatus: (action: string) => Promise<void>;
   updateContent: (content: string) => Promise<void>;
   updateWorkflowStatus: (
-    action: string,
+    action_type: string,
+    action: WorkflowStageAction,
     comments: string | null
   ) => Promise<void>;
   addFeedback: (feedback: string) => Promise<void>;
