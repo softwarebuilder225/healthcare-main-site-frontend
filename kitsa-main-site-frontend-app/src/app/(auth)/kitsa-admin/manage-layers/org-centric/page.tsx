@@ -25,22 +25,23 @@ export default function OrgCentricManagementPage() {
   const initializeRef = useRef(false);
   const isLoadingRef = useRef(false);
 
-  const FILTERS_STORAGE_KEY = "org-centric-management-table-filters";
+  const FILTERS_STORAGE_KEY = "org-centric-management-table-filters-v2";
   const defaultFilters: FilterField[] = [
     {
       key: "org_ids",
-      label: "Organization ID",
-      chipLabel: "Org IDs",
+      label: "Organization Name",
+      chipLabel: "Org Name",
       type: "autocomplete" as const,
       value: [],
       options: [],
     },
     {
       key: "group_id",
-      label: "Layer Group ID",
-      chipLabel: "Group ID",
-      type: "text" as const,
+      label: "Group Name",
+      chipLabel: "Group Name",
+      type: "select" as const,
       value: "",
+      options: [],
     },
   ];
 
@@ -49,7 +50,27 @@ export default function OrgCentricManagementPage() {
       const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
       if (stored) {
         try {
-          return JSON.parse(stored);
+          const storedFilters = JSON.parse(stored);
+          // Migrate old filter format to new format
+          const migratedFilters = storedFilters.map((storedFilter: FilterField) => {
+            const defaultFilter = defaultFilters.find(df => df.key === storedFilter.key);
+            if (defaultFilter) {
+              // If the stored filter type differs from default, use default structure but keep values if compatible
+              if (storedFilter.type !== defaultFilter.type) {
+                return {
+                  ...defaultFilter,
+                  value: defaultFilter.type === "autocomplete" ? [] : (defaultFilter.type === "text" || defaultFilter.type === "select" ? "" : defaultFilter.value)
+                };
+              }
+              // Keep stored filter but ensure it has all required properties
+              return {
+                ...defaultFilter,
+                ...storedFilter
+              };
+            }
+            return storedFilter;
+          });
+          return migratedFilters;
         } catch { }
       }
     }
@@ -66,6 +87,7 @@ export default function OrgCentricManagementPage() {
 
   const [data, setData] = useState<OrgWithLayerGroupsResponse[]>([]);
   const [allOrgs, setAllOrgs] = useState<any[]>([]);
+  const [allGroups, setAllGroups] = useState<any[]>([]);
 
   const columns = [
     {
@@ -202,28 +224,42 @@ export default function OrgCentricManagementPage() {
 
       const orgsData: OrganizationInfo[] = response?.organizations || [];
 
-      setFilters((prev) =>
-        prev.map((f) => {
-          switch (f.key) {
-            case "org_ids":
-              return {
-                ...f,
-                options: convertOrgFilterOptions(orgsData, "id"),
-              };
-            default:
-              return f;
-          }
-        })
-      );
       setAllOrgs(orgsData);
+      return orgsData;
     } catch (err: any) {
       console.log(err?.message || "Failed to fetch organizations.");
       throw err;
     }
   }, [activeOrganization]);
 
+  const fetchAllGroups = useCallback(async () => {
+    try {
+      const apiParams = {
+        module: "all_layer_group_list",
+      };
+      const response = await websiteGeneralFilterValues(apiParams);
+
+      const groupsData = response?.groups || [];
+
+      // Convert to the format expected by select dropdown
+      const groupOptions = groupsData.map((group: any) => ({
+        label: group.name,
+        value: group.group_id,
+      }));
+
+      setAllGroups(groupsData);
+      return groupOptions;
+    } catch (err: any) {
+      console.log(err?.message || "Failed to fetch groups.");
+      throw err;
+    }
+  }, []);
+
   const fetchOrgCentricData = useCallback(
-    async (isReset: boolean) => {
+    async (isReset: boolean, filtersToUse?: FilterField[]) => {
+      // Use passed filters or current state filters
+      const currentFilters = filtersToUse || filters;
+
       try {
         const payload = isReset
           ? {
@@ -232,15 +268,17 @@ export default function OrgCentricManagementPage() {
           }
           : {
             org_id_list:
-              filters.filter((f) => f.key === "org_ids").length > 0 &&
-                Array.isArray(filters.filter((f) => f.key === "org_ids").map((f) => f.value)[0]) &&
-                filters.filter((f) => f.key === "org_ids").map((f) => f.value)[0].length > 0
-                ? filters.filter((f) => f.key === "org_ids").map((f) => f.value)[0].map((org: any) => org.value)
+              currentFilters.filter((f) => f.key === "org_ids").length > 0 &&
+                Array.isArray(currentFilters.filter((f) => f.key === "org_ids").map((f) => f.value)[0]) &&
+                currentFilters.filter((f) => f.key === "org_ids").map((f) => f.value)[0].length > 0
+                ? currentFilters.filter((f) => f.key === "org_ids").map((f) => f.value)[0].map((org: any) => org.value)
                 : undefined,
             group_id:
-              filters
-                .filter((f) => f.key === "group_id")
-                .map((f) => f.value)[0] || undefined,
+              currentFilters.filter((f) => f.key === "group_id").length > 0 &&
+                currentFilters.filter((f) => f.key === "group_id").map((f) => f.value)[0] &&
+                currentFilters.filter((f) => f.key === "group_id").map((f) => f.value)[0] !== ""
+                ? currentFilters.filter((f) => f.key === "group_id").map((f) => f.value)[0]
+                : undefined,
           };
 
         console.log("Fetching data with payload:", payload)
@@ -274,7 +312,31 @@ export default function OrgCentricManagementPage() {
       setLoading(true);
 
       try {
-        await Promise.all([fetchOrgCentricData(false), fetchAllOrgs()]);
+        const [_, orgsData, groupOptions] = await Promise.all([
+          fetchOrgCentricData(false),
+          fetchAllOrgs(),
+          fetchAllGroups()
+        ]);
+
+        // Update filter options
+        setFilters((prev) =>
+          prev.map((f) => {
+            switch (f.key) {
+              case "org_ids":
+                return {
+                  ...f,
+                  options: convertOrgFilterOptions(orgsData, "id"),
+                };
+              case "group_id":
+                return {
+                  ...f,
+                  options: groupOptions,
+                };
+              default:
+                return f;
+            }
+          })
+        );
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -285,7 +347,7 @@ export default function OrgCentricManagementPage() {
     };
 
     initializeData();
-  }, [activeOrganization, fetchOrgCentricData, fetchAllOrgs]);
+  }, [activeOrganization, fetchOrgCentricData, fetchAllOrgs, fetchAllGroups]);
 
   // Handle pagination changes - runs only after initial load and when pagination changes
   useEffect(() => {
@@ -315,12 +377,13 @@ export default function OrgCentricManagementPage() {
   };
 
   const handleApplyFilters = async () => {
-    console.log("Applying filters:", filters, isLoadingRef.current);
-    if (isLoadingRef.current) return;
+    if (isLoadingRef.current) return; // Prevent duplicate calls
+
     isLoadingRef.current = true;
     setLoading(true);
     try {
-      await fetchOrgCentricData(false);
+      // Pass the current filters state to ensure we use the latest values
+      await fetchOrgCentricData(false, filters);
     } catch (error) {
       console.log("Error applying filters:", error);
     } finally {
@@ -330,21 +393,32 @@ export default function OrgCentricManagementPage() {
   };
 
   const handleResetFilters = async () => {
-    if (isLoadingRef.current) return;
-    setFilters(
-      defaultFilters.map((f) => ({
-        ...f,
-        options:
-          f.key === "org_ids" ? convertOrgFilterOptions(allOrgs, "id") : f.options,
-      }))
-    );
+    if (isLoadingRef.current) return; // Prevent duplicate calls
+
+    const groupOptions = allGroups.map((group: any) => ({
+      label: group.name,
+      value: group.group_id,
+    }));
+
+    const resetFilters = defaultFilters.map((f) => ({
+      ...f,
+      options:
+        f.key === "org_ids"
+          ? convertOrgFilterOptions(allOrgs, "id")
+          : f.key === "group_id"
+            ? groupOptions
+            : f.options,
+    }));
+
+    setFilters(resetFilters);
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
+
     isLoadingRef.current = true;
     setLoading(true);
     try {
-      await fetchOrgCentricData(true);
+      await fetchOrgCentricData(true, resetFilters);
     } catch (error) {
       console.log("Error resetting filters:", error);
     } finally {
@@ -361,7 +435,6 @@ export default function OrgCentricManagementPage() {
             ...f,
             value:
               f.type === "checkbox" ||
-                f.type === "select" ||
                 f.type === "autocomplete"
                 ? []
                 : "",
