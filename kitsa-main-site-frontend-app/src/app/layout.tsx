@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   creator: "Kitsa",
   publisher: "Kitsa",
   alternates: {
-    canonical: "https://kitsa.com/",
+    canonical: "https://kitsa.com",
   },
   openGraph: {
     type: "website",

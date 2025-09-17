@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { generateMetadata, generateWebPageJsonLd } from "@/utils/seo";
+import ClientMainContent from "../../../components/layout/ClientMainContent";
 
 export const metadata: Metadata = generateMetadata({
   title: "About Us | Kitsa - Clinical Trials Recruitment AI",
@@ -9,8 +10,6 @@ export const metadata: Metadata = generateMetadata({
   ogImage: "https://kitsa.com/images/AboutUs/meet-our-team-1.png",
   ogImageAlt: "Kitsa Leadership Team",
 });
-
-import ClientMainContent from "./ClientMainContent";
 
 export default function AboutUsLayout({
   children,
