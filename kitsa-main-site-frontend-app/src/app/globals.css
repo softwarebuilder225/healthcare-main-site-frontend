@@ -347,7 +347,14 @@ body {
   height: auto;
   border-radius: 4px;
   margin: 1rem 0;
-  display: block;
+}
+
+.tiptap-editor [data-node-view-wrapper] {
+  display: inline-block;
+}
+
+.tiptap-editor [data-node-view-wrapper] img {
+  margin: 0.5rem 0; /* Reduce margin for inline images */
 }
 
 /* Image selection state */

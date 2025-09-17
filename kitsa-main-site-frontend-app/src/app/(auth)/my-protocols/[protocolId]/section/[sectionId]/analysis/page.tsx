@@ -22,6 +22,7 @@ import {
   replyComment,
   editComment,
   deleteComment,
+  getFeedbacks,
 } from "@/app/api/my-protocols/comments";
 
 // Import your existing components
@@ -212,13 +213,30 @@ export default function ProtocolFeasibilityAnalysisPage({
 
     setSaving(true);
     try {
-      const { comments, feedback } = await getComments(
+      const { comments } = await getComments(
         protocolId,
         sectionId,
         sectionContent.id
       );
       setComments(comments);
-      setFeedbackItems(feedback);
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to load comments");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Loading feedbacks
+  const fetchFeedbacks = async () => {
+    setSaving(true);
+    try {
+      const { content_versions_feedbacks = [] } = await getFeedbacks(
+        protocolId,
+        sectionId
+      );
+      setFeedbackItems(
+        content_versions_feedbacks.flatMap((item: any) => item.feedbacks)
+      );
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to load comments");
     } finally {
@@ -257,6 +275,7 @@ export default function ProtocolFeasibilityAnalysisPage({
           sectionData,
           sectionContentData,
           { workflow_stages = [] },
+          { content_versions_feedbacks = [] },
         ] = await Promise.all([
           enterProtocolSectionChat({
             protocol_id: protocolId,
@@ -270,6 +289,7 @@ export default function ProtocolFeasibilityAnalysisPage({
           retrieveProtocolSection(protocolId, sectionId),
           retrieveProtocolSectionContent(protocolId, sectionId),
           retrieveWorkflowDetails(protocolId, sectionId),
+          getFeedbacks(protocolId, sectionId),
         ]);
 
         setCurrentConversation(conversation);
@@ -278,6 +298,9 @@ export default function ProtocolFeasibilityAnalysisPage({
         setSection(sectionData);
         setSectionContent(sectionContentData);
         setWorkflowStages(workflow_stages);
+        setFeedbackItems(
+          content_versions_feedbacks.flatMap((item: any) => item.feedbacks)
+        );
 
         const { events } = await retrieveWorkflowActivities(
           protocolId,
@@ -490,10 +513,14 @@ export default function ProtocolFeasibilityAnalysisPage({
           }),
         });
 
-        await fetchComments();
+        if (comment_type === "comment") {
+          await fetchComments();
 
-        setSelectedText("");
-        setSelectedRange(null);
+          setSelectedText("");
+          setSelectedRange(null);
+        } else {
+          await fetchFeedbacks();
+        }
       } catch (err: any) {
         showErrorToast(err?.message || "Failed to add comment");
       }
@@ -514,67 +541,110 @@ export default function ProtocolFeasibilityAnalysisPage({
     }
   };
 
-  const handleEditComment = async (commentId: number, comment: string) => {
-    if (!sectionContent) return;
+  const handleEditComment =
+    (comment_type: string) =>
+    async (commentId: number, content_version_id: number, comment: string) => {
+      setSaving(true);
+      try {
+        await editComment(
+          protocolId,
+          sectionId,
+          content_version_id,
+          commentId,
+          {
+            comment_text: comment,
+          }
+        );
 
-    setSaving(true);
-    try {
-      await editComment(protocolId, sectionId, sectionContent.id, commentId, {
-        comment_text: comment,
-      });
-      await fetchComments();
-    } catch (error: any) {
-      showErrorToast(error?.message || "failed to edit the comment.");
-    } finally {
-      setSaving(false);
-    }
-  };
+        if (comment_type === "comment") {
+          await fetchComments();
+        } else {
+          await fetchFeedbacks();
+        }
+      } catch (error: any) {
+        showErrorToast(error?.message || "failed to edit the comment.");
+      } finally {
+        setSaving(false);
+      }
+    };
 
-  const handleResolveComment = async (commentId: number) => {
-    if (!sectionContent) return;
+  const handleResolveComment =
+    (comment_type: string) =>
+    async (content_version_id: number, comment_id: number) => {
+      setSaving(true);
+      try {
+        await editComment(
+          protocolId,
+          sectionId,
+          content_version_id,
+          comment_id,
+          {
+            is_resolved: true,
+          }
+        );
 
-    setSaving(true);
-    try {
-      await editComment(protocolId, sectionId, sectionContent.id, commentId, {
-        is_resolved: true,
-      });
-      await fetchComments();
-    } catch (error: any) {
-      showErrorToast(error?.message || "failed to edit the comment.");
-    } finally {
-      setSaving(false);
-    }
-  };
+        if (comment_type === "comment") {
+          await fetchComments();
+        } else {
+          await fetchFeedbacks();
+        }
+      } catch (error: any) {
+        showErrorToast(error?.message || "failed to edit the comment.");
+      } finally {
+        setSaving(false);
+      }
+    };
 
-  const handleUnresolveComment = async (commentId: number) => {
-    if (!sectionContent) return;
+  const handleUnresolveComment =
+    (comment_type: string) =>
+    async (content_version_id: number, comment_id: number) => {
+      setSaving(true);
+      try {
+        await editComment(
+          protocolId,
+          sectionId,
+          content_version_id,
+          comment_id,
+          {
+            is_resolved: false,
+          }
+        );
 
-    setSaving(true);
-    try {
-      await editComment(protocolId, sectionId, sectionContent.id, commentId, {
-        is_resolved: false,
-      });
-      await fetchComments();
-    } catch (error: any) {
-      showErrorToast(error?.message || "failed to edit the comment.");
-    } finally {
-      setSaving(false);
-    }
-  };
+        if (comment_type === "comment") {
+          await fetchComments();
+        } else {
+          await fetchFeedbacks();
+        }
+      } catch (error: any) {
+        showErrorToast(error?.message || "failed to edit the comment.");
+      } finally {
+        setSaving(false);
+      }
+    };
 
-  const handleDeleteComment = async (commentId: number) => {
-    if (!sectionContent) return;
+  const handleDeleteComment =
+    (comment_type: string) =>
+    async (content_version_id: number, comment_id: number) => {
+      setSaving(true);
+      try {
+        await deleteComment(
+          protocolId,
+          sectionId,
+          content_version_id,
+          comment_id
+        );
 
-    setSaving(true);
-    try {
-      await deleteComment(protocolId, sectionId, sectionContent.id, commentId);
-      await fetchComments();
-    } catch (error: any) {
-      showErrorToast(error?.message || "failed to delete the comment.");
-    } finally {
-      setSaving(false);
-    }
-  };
+        if (comment_type === "comment") {
+          await fetchComments();
+        } else {
+          await fetchFeedbacks();
+        }
+      } catch (error: any) {
+        showErrorToast(error?.message || "failed to delete the comment.");
+      } finally {
+        setSaving(false);
+      }
+    };
 
   const handleAddFeedback = () => {
     if (!newFeedback.trim()) return;
@@ -722,9 +792,10 @@ export default function ProtocolFeasibilityAnalysisPage({
                         updateContent={handleContentUpdate}
                         updateWorkflowStatus={handleUpdateWorkflowStatus}
                         addFeedback={handleAddComment("feedback")}
-                        editFeedback={handleEditComment}
-                        resolveFeedback={handleResolveComment}
-                        deleteFeedback={handleDeleteComment}
+                        editFeedback={handleEditComment("feedback")}
+                        resolveFeedback={handleResolveComment("feedback")}
+                        unresolveFeedback={handleUnresolveComment("feedback")}
+                        deleteFeedback={handleDeleteComment("feedback")}
                         setSelectedRange={setSelectedRange}
                         setSelectedText={setSelectedText}
                         onExpand={handleExpandApproval}
@@ -746,9 +817,9 @@ export default function ProtocolFeasibilityAnalysisPage({
               currentUser={user}
               events={events}
               onAddComment={handleAddComment("comment")}
-              onDeleteComment={handleDeleteComment}
-              onResolveComment={handleResolveComment}
-              onUnresolveComment={handleUnresolveComment}
+              onDeleteComment={handleDeleteComment("comment")}
+              onResolveComment={handleResolveComment("comment")}
+              onUnresolveComment={handleUnresolveComment("comment")}
               replyToComment={replyToComment}
               onReplyComment={handleReplyComment}
               setReplyToComment={setReplyToComment}

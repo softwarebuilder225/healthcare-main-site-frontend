@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { blogPosts } from "./data";
+import { sortedBlogPosts } from "./data";
 
 const metadata: Metadata = {
   title: "Kitsa Blog",
@@ -23,7 +23,7 @@ const metadata: Metadata = {
     "Clinical Research",
   ],
   openGraph: {
-    url: "https://kitsa.com/blog",
+    url: "https://kitsa.com/blogs",
     type: "website",
     title: "Kitsa Blog",
     description:
@@ -31,7 +31,7 @@ const metadata: Metadata = {
     images: [],
   },
   alternates: {
-    canonical: "https://kitsa.com/blog",
+    canonical: "https://kitsa.com/blogs",
   },
 };
 
@@ -40,10 +40,10 @@ const BlogPage = () => {
   const [selectedTag, setSelectedTag] = useState("");
 
   // Get all unique tags from blog posts
-  const allTags = Array.from(new Set(blogPosts.flatMap((post) => post.tags)));
+  const allTags = Array.from(new Set(sortedBlogPosts.flatMap((post) => post.tags)));
 
   // Filter posts based on search term and selected tag
-  const filteredPosts = blogPosts.filter((post) => {
+  const filteredPosts = sortedBlogPosts.filter((post) => {
     const matchesSearch =
       searchTerm === "" ||
       post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||

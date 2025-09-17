@@ -19,9 +19,18 @@ interface ChatRightSidebarProps {
   setSelectedComment: (item: SectionComment) => void;
   events: SectionEvent[];
   onAddComment: (comment: string) => Promise<void>;
-  onDeleteComment: (commentId: number) => Promise<void>;
-  onResolveComment: (commentId: number) => Promise<void>;
-  onUnresolveComment: (commentId: number) => Promise<void>;
+  onDeleteComment: (
+    content_version_id: number,
+    commentId: number
+  ) => Promise<void>;
+  onResolveComment: (
+    content_version_id: number,
+    commentId: number
+  ) => Promise<void>;
+  onUnresolveComment: (
+    content_version_id: number,
+    comment_id: number
+  ) => Promise<void>;
   onReplyComment: (commentId: number, comment: string) => Promise<void>;
   replyToComment: number | null;
   setReplyToComment: (id: number | null) => void;
