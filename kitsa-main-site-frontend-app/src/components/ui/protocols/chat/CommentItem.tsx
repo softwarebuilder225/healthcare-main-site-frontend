@@ -24,9 +24,18 @@ interface CommentItemProps {
   selectedCommentId?: number | null;
   currentUser: any;
   onSelectComment: (item: SectionComment) => void;
-  onDeleteComment: (commentId: number) => Promise<void>;
-  onResolveComment: (commentId: number) => Promise<void>;
-  onUnresolveComment: (commentId: number) => Promise<void>;
+  onDeleteComment: (
+    content_version_id: number,
+    comment_id: number
+  ) => Promise<void>;
+  onResolveComment: (
+    content_version_id: number,
+    commentId: number
+  ) => Promise<void>;
+  onUnresolveComment: (
+    content_version_id: number,
+    comment_id: number
+  ) => Promise<void>;
 }
 
 export default function CommentItem({
@@ -73,16 +82,16 @@ export default function CommentItem({
   };
 
   const handleDelete = async () => {
-    await onDeleteComment(comment.id);
+    await onDeleteComment(comment.content_version_id, comment.id);
     setShowDeleteModal(false);
   };
 
   const handleResolve = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (comment.is_resolved) {
-      onUnresolveComment(comment.id);
+      onUnresolveComment(comment.content_version_id, comment.id);
     } else if (!comment.is_resolved) {
-      onResolveComment(comment.id);
+      onResolveComment(comment.content_version_id, comment.id);
     }
   };
 
