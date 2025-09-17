@@ -137,6 +137,12 @@ export interface ProtocolSectionContent {
   updated_at?: string;
 }
 
+export interface WorkflowStageAction {
+  label: string;
+  stage_id: number;
+  stage_name: string;
+}
+
 export interface WorkflowStage {
   stage_instance_id: number;
   workflow_stage_id: number;
@@ -148,6 +154,10 @@ export interface WorkflowStage {
   is_editable: boolean;
   status: string;
   member_ids: number[];
+  workflow_actions: {
+    forward_stage?: WorkflowStageAction;
+    backward_stage?: WorkflowStageAction;
+  };
   user_is_assigned: boolean;
   min_approvers: number;
   max_approvers: number;

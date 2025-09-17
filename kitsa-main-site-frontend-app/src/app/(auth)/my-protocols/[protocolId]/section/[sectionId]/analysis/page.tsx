@@ -38,6 +38,7 @@ import {
   ProtocolSectionContent,
   WorkflowStage,
   SectionEvent,
+  WorkflowStageAction,
 } from "@/types/protocol-agent";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
@@ -455,7 +456,8 @@ export default function ProtocolFeasibilityAnalysisPage({
   };
 
   const handleUpdateWorkflowStatus = async (
-    action: string,
+    action_type: string,
+    action: WorkflowStageAction,
     comments: string | null
   ) => {
     if (!sectionContent) return;
@@ -466,7 +468,9 @@ export default function ProtocolFeasibilityAnalysisPage({
         protocol_id: protocolId,
         section_id: sectionId,
         content_version_id: sectionContent.id,
-        action,
+        workflow_action: {
+          [action_type]: action,
+        },
         comments,
       });
 

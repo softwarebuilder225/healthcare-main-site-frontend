@@ -178,8 +178,9 @@ const Mapbox = ({
 
       // Add query parameters to endpoint
       if (queryParams.length > 0) {
-        tileEndpoint = `${tileEndpoint}${tileEndpoint.includes("?") ? "&" : "?"
-          }${queryParams.join("&")}`;
+        tileEndpoint = `${tileEndpoint}${
+          tileEndpoint.includes("?") ? "&" : "?"
+        }${queryParams.join("&")}`;
       }
 
       // Only reload if different URL or forced refresh
@@ -198,8 +199,8 @@ const Mapbox = ({
       const message = searchQuery
         ? `Searching for "${searchQuery}"...`
         : loadingSource === "area"
-          ? "Searching this map area..."
-          : "Loading site data...";
+        ? "Searching this map area..."
+        : "Loading site data...";
 
       onLoadingStateChange(true, loadingType, message);
       mapStateRef.current.lastLoadTime = Date.now();
@@ -245,7 +246,7 @@ const Mapbox = ({
           clearLoadingState();
 
           const status = getLayerStatus(mapRef.current as mapboxgl.Map);
-          console.log("Layer status:", status);
+
           if (status.exists && status.loaded && status.hasFeatures) {
             if (status.visibleFeatures === 0) {
               onLoadingStateChange(false, loadingType, "No Results found");
@@ -607,7 +608,8 @@ const Mapbox = ({
 
   // Memoized mobile-responsive button styles
   const searchButtonStyles = useMemo(() => {
-    const isMobileScreen = typeof window !== "undefined" && window.innerWidth < 768;
+    const isMobileScreen =
+      typeof window !== "undefined" && window.innerWidth < 768;
     return {
       top: isMobileScreen ? "16px" : "24px", // Less top spacing on mobile
       padding: isMobileScreen ? "6px 12px" : "8px 16px", // Less padding on mobile
@@ -622,7 +624,8 @@ const Mapbox = ({
       />
 
       {/* Search this area button - Mobile Optimized */}
-      {showSearchAreaButton || (loadingState.isLoading && loadingState.type === "area") ? (
+      {showSearchAreaButton ||
+      (loadingState.isLoading && loadingState.type === "area") ? (
         <button
           onClick={loadingState.isLoading ? undefined : handleSearchArea}
           disabled={loadingState.isLoading}
@@ -634,18 +637,29 @@ const Mapbox = ({
           {loadingState.isLoading && loadingState.type === "area" ? (
             <LoaderCircle
               className="animate-spin text-blue-500"
-              size={typeof window !== "undefined" && window.innerWidth < 768 ? 12 : 16}
+              size={
+                typeof window !== "undefined" && window.innerWidth < 768
+                  ? 12
+                  : 16
+              }
             />
           ) : (
             <Search
               className="text-blue-500"
-              size={typeof window !== "undefined" && window.innerWidth < 768 ? 12 : 16}
+              size={
+                typeof window !== "undefined" && window.innerWidth < 768
+                  ? 12
+                  : 16
+              }
             />
           )}
           <span
             className="font-medium ml-2"
             style={{
-              fontSize: typeof window !== "undefined" && window.innerWidth < 768 ? "12px" : "14px"
+              fontSize:
+                typeof window !== "undefined" && window.innerWidth < 768
+                  ? "12px"
+                  : "14px",
             }}
           >
             {loadingState.isLoading && loadingState.type === "area"
@@ -664,12 +678,19 @@ const Mapbox = ({
             >
               <LoaderCircle
                 className="animate-spin text-blue-500"
-                size={typeof window !== "undefined" && window.innerWidth < 768 ? 12 : 16}
+                size={
+                  typeof window !== "undefined" && window.innerWidth < 768
+                    ? 12
+                    : 16
+                }
               />
               <span
                 className="font-medium ml-2"
                 style={{
-                  fontSize: typeof window !== "undefined" && window.innerWidth < 768 ? "12px" : "14px"
+                  fontSize:
+                    typeof window !== "undefined" && window.innerWidth < 768
+                      ? "12px"
+                      : "14px",
                 }}
               >
                 Loading...
