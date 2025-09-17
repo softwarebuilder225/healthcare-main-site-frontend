@@ -1,13 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import {
-  useState,
-  useEffect,
-  useRef,
-  ReactNode,
-  useCallback,
-} from "react";
+import { useState, useEffect, useRef, ReactNode, useCallback } from "react";
 import Loader from "@/components/ui/Loader";
 import {
   LoadingState,
@@ -24,6 +18,7 @@ import {
   DEFAULT_FILTER_STATE,
   FILTERS_STORAGE_KEY,
 } from "@/constants/sites";
+import { urlParamsToFilterState, hasUrlFilters } from "@/utils/urlFilters";
 
 // Use dynamic import for Mapbox
 const Mapbox = dynamic(() => import("./Mapbox"), {
@@ -137,9 +132,20 @@ export default function SiteFinderLayout({
     },
   ];
 
-  // Initialize filterState from localStorage
+  // Initialize filterState from URL params or localStorage
   const [filterState, setFilterState] = useState<FilterState>(() => {
     if (typeof window !== "undefined") {
+      // First, check URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      if (hasUrlFilters(urlParams)) {
+        const urlFilters = urlParamsToFilterState(urlParams);
+        return {
+          ...DEFAULT_FILTER_STATE,
+          ...urlFilters,
+        };
+      }
+
+      // Fallback to localStorage
       const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
       if (stored) {
         try {
@@ -158,14 +164,14 @@ export default function SiteFinderLayout({
             locationType: stateValue
               ? "state"
               : cityValue
-                ? "city"
-                : zipValue
-                  ? "zip"
-                  : "state",
+              ? "city"
+              : zipValue
+              ? "zip"
+              : "state",
             locationValue: stateValue || cityValue || zipValue || "",
             searchQuery: "",
           };
-        } catch { }
+        } catch {}
       }
     }
     return DEFAULT_FILTER_STATE;
@@ -180,28 +186,64 @@ export default function SiteFinderLayout({
           filter.key === "condition"
             ? filterState.condition
             : filter.key === "sponsor"
-              ? filterState.sponsor
-              : filter.key === "facility_name"
-                ? filterState.facilityName
-                : filter.key === "nct_id"
-                  ? filterState.nctID
-                  : filter.key === "state"
-                    ? filterState.locationType === "state"
-                      ? filterState.locationValue
-                      : ""
-                    : filter.key === "city"
-                      ? filterState.locationType === "city"
-                        ? filterState.locationValue
-                        : ""
-                      : filter.key === "zip"
-                        ? filterState.locationType === "zip"
-                          ? filterState.locationValue
-                          : ""
-                        : "",
+            ? filterState.sponsor
+            : filter.key === "facility_name"
+            ? filterState.facilityName
+            : filter.key === "nct_id"
+            ? filterState.nctID
+            : filter.key === "state"
+            ? filterState.locationType === "state"
+              ? filterState.locationValue
+              : ""
+            : filter.key === "city"
+            ? filterState.locationType === "city"
+              ? filterState.locationValue
+              : ""
+            : filter.key === "zip"
+            ? filterState.locationType === "zip"
+              ? filterState.locationValue
+              : ""
+            : "",
       }));
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(filters));
     }
   }, [filterState]);
+
+  // Sync localStorage with URL parameters on initial load
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (hasUrlFilters(urlParams)) {
+        const urlFilters = urlParamsToFilterState(urlParams);
+        const filters = defaultFilters.map((filter) => ({
+          ...filter,
+          value:
+            filter.key === "condition"
+              ? urlFilters.condition || ""
+              : filter.key === "sponsor"
+              ? urlFilters.sponsor || ""
+              : filter.key === "facility_name"
+              ? urlFilters.facilityName || ""
+              : filter.key === "nct_id"
+              ? urlFilters.nctID || ""
+              : filter.key === "state"
+              ? filterState.locationType === "state"
+                ? filterState.locationValue
+                : ""
+              : filter.key === "city"
+              ? filterState.locationType === "city"
+                ? filterState.locationValue
+                : ""
+              : filter.key === "zip"
+              ? filterState.locationType === "zip"
+                ? filterState.locationValue
+                : ""
+              : "",
+        }));
+        localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(filters));
+      }
+    }
+  }, []); // Only run on mount
 
   // Consolidated filter state management
   const updateFilterState = useCallback((updates: Partial<FilterState>) => {

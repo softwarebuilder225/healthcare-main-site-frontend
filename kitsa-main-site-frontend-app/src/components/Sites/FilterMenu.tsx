@@ -12,6 +12,7 @@ import {
   FilterMenuProps,
 } from "@/types/sites/site-finder";
 import { FILTERS_STORAGE_KEY } from "@/constants/sites";
+import { updateUrlWithFilters } from "@/utils/urlFilters";
 
 // Constants moved outside component to prevent recreation
 const SELECT_STYLES = {
@@ -178,6 +179,13 @@ const FilterMenu = ({
     }
   }, [loadingState?.message]);
 
+  // Update URL when filters change in map view
+  useEffect(() => {
+    if (isMapView) {
+      updateUrlWithFilters(filterState, true);
+    }
+  }, [filterState, isMapView]);
+
   // Memoized calculations
   const activeFilters = useMemo(() => {
     const filters = [
@@ -307,15 +315,20 @@ const FilterMenu = ({
       // Close sidebar immediately for better UX
       setOpenFilterSidebar?.(false);
 
-      // Navigate immediately
-      const currentSearchParams = new URLSearchParams(window.location.search);
-      const searchParams = currentSearchParams.toString()
-        ? `?${currentSearchParams.toString()}`
-        : "";
-      const prefix = view === "map" ? "s" : "l";
-      router.push(`/${prefix}${searchParams}`);
+      if (view === "map") {
+        // Update URL with current filter state when switching to map view
+        updateUrlWithFilters(filterState, true);
+        const currentSearchParams = new URLSearchParams(window.location.search);
+        const searchParams = currentSearchParams.toString()
+          ? `?${currentSearchParams.toString()}`
+          : "";
+        router.push(`/s${searchParams}`);
+      } else {
+        // For list view, just navigate without URL parameters
+        router.push(`/l`);
+      }
     },
-    [router, pathname, setOpenFilterSidebar]
+    [router, pathname, setOpenFilterSidebar, filterState]
   );
 
   const [isFiltersLoading, setIsFiltersLoading] = useState(false);
