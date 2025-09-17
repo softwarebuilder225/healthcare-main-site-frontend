@@ -1540,7 +1540,7 @@ export const blogPosts: BlogPost[] = [
     date: "Sep 15, 2025",
     summary: "More than 7 million Americans aged 65 and older live with Alzheimer's disease today, and this number is projected to nearly double by 2050 (Alzheimer's Association, 2025). Yet, in the past five years, while 2,200+ sites across the U.S. have participated in Alzheimer's trials, many of the counties with the highest disease prevalence, especially rural and minority communities, remain underserved. By combining county-level Alzheimer's prevalence with existing trial infrastructure and socio-demographic insights, Kitsa reveals a hidden geography of inequity in Alzheimer's trial access and steps to course-correct.",
     image: "/images/Blogs/temp-image.jpg",
-    tags: ["clinical trial site selection [150, 0] - 10", "alzheimers trial [50, 0] - 8"],
+    tags: ["Alzheimer's Disease", "Clinical Trial Site Selection", "Data Analytics", "Healthcare Equity", "Rural Healthcare"],
     contents: [
       {
         type: "paragraph",
