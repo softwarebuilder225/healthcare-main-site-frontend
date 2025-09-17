@@ -6,9 +6,11 @@ import {
   DeleteOutlined,
   CheckCircleOutlined,
   LoadingOutlined,
+  ExclamationCircleOutlined,
 } from "@ant-design/icons";
 import { SectionComment } from "@/types/protocol-agent";
 
+import { formatDate } from "@/utils/datetime";
 import Button from "../../Button";
 import NewFeedbackModal from "./NewFeedbackModal";
 import EditFeedbackModal from "./EditFeedbackModal";
@@ -21,9 +23,23 @@ interface ContentFeedbackProps {
   activeFeedbackItems: SectionComment[];
   resolvedFeedbackItems: SectionComment[];
   addFeedback: (feedback: string) => Promise<void>;
-  editFeedback: (commentId: number, feedback: string) => Promise<void>;
-  resolveFeedback: (commentId: number) => Promise<void>;
-  deleteFeedback: (commentId: number) => Promise<void>;
+  editFeedback: (
+    commentId: number,
+    content_version_id: number,
+    feedback: string
+  ) => Promise<void>;
+  resolveFeedback: (
+    content_version_id: number,
+    commentId: number
+  ) => Promise<void>;
+  unresolveFeedback: (
+    content_version_id: number,
+    commentId: number
+  ) => Promise<void>;
+  deleteFeedback: (
+    content_version_id: number,
+    comment_id: number
+  ) => Promise<void>;
 }
 
 export default function ContentFeedback({
@@ -35,6 +51,7 @@ export default function ContentFeedback({
   addFeedback,
   editFeedback,
   resolveFeedback,
+  unresolveFeedback,
   deleteFeedback,
 }: ContentFeedbackProps) {
   const [feedbackTab, setFeedbackTab] = useState<"active" | "resolved">(
@@ -47,6 +64,7 @@ export default function ContentFeedback({
     useState<SectionComment | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showResolveModal, setShowResolveModal] = useState(false);
+  const [showUnresolveModal, setShowUnresolveModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const handleAddFeedback = async (feedback: string) => {
@@ -158,7 +176,7 @@ export default function ContentFeedback({
                     className="grid grid-cols-12 gap-4 items-start py-3 border-b border-gray-100 last:border-b-0"
                   >
                     <div className="col-span-2 text-sm text-gray-600">
-                      {feedback.updated_at}
+                      {formatDate(feedback.updated_at)}
                     </div>
                     <div className="col-span-3 flex items-center gap-2">
                       {/* <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-xs font-medium text-blue-600">
@@ -176,9 +194,18 @@ export default function ContentFeedback({
                     </div>
                     <div className="col-span-1 flex items-center gap-1">
                       {feedback.is_resolved ? (
-                        <div className="w-4 h-4 text-green-500">
-                          <CheckCircleOutlined />
-                        </div>
+                        <button
+                          className="p-1 text-red-500 transition-colors"
+                          onClick={() => {
+                            setSelectedFeedback(feedback);
+                            setShowUnresolveModal(true);
+                          }}
+                        >
+                          <ExclamationCircleOutlined
+                            title="unresolve feedback"
+                            className="text-xs"
+                          />
+                        </button>
                       ) : (
                         <>
                           <button
@@ -240,7 +267,11 @@ export default function ContentFeedback({
             onClose={() => setShowEditModal(false)}
             onSave={async (feedback: string) => {
               if (!selectedFeedback) return;
-              await editFeedback(selectedFeedback.id, feedback);
+              await editFeedback(
+                selectedFeedback.id,
+                selectedFeedback.content_version_id,
+                feedback
+              );
               setShowEditModal(false);
             }}
             loading={saving}
@@ -251,7 +282,10 @@ export default function ContentFeedback({
             onClose={() => setShowResolveModal(false)}
             onConfirm={async () => {
               if (!selectedFeedback) return;
-              await resolveFeedback(selectedFeedback.id);
+              await resolveFeedback(
+                selectedFeedback.content_version_id,
+                selectedFeedback.id
+              );
               setShowResolveModal(false);
             }}
             title="Resolve Feedback"
@@ -260,11 +294,30 @@ export default function ContentFeedback({
             confirmLoadingStartIcon={<LoadingOutlined />}
           />
           <ConfirmModal
+            isOpen={showUnresolveModal}
+            onClose={() => setShowUnresolveModal(false)}
+            onConfirm={async () => {
+              if (!selectedFeedback) return;
+              await unresolveFeedback(
+                selectedFeedback.content_version_id,
+                selectedFeedback.id
+              );
+              setShowUnresolveModal(false);
+            }}
+            title="Unresolve Feedback"
+            description="Are you sure you want to unresolve this feedback?"
+            loading={saving}
+            confirmLoadingStartIcon={<LoadingOutlined />}
+          />
+          <ConfirmModal
             isOpen={showDeleteModal}
             onClose={() => setShowDeleteModal(false)}
             onConfirm={async () => {
               if (!selectedFeedback) return;
-              await deleteFeedback(selectedFeedback.id);
+              await deleteFeedback(
+                selectedFeedback.content_version_id,
+                selectedFeedback.id
+              );
               setShowDeleteModal(false);
             }}
             title="Delete Feedback"

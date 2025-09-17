@@ -52,7 +52,7 @@ export const getComments = async (
     const responseData = response.data;
 
     if (responseData?.status === "error") {
-      throw new Error("Failed to fetch protocol details");
+      throw new Error("Failed to fetch protocol comments details");
     }
 
     return responseData?.data;
@@ -61,7 +61,7 @@ export const getComments = async (
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching protocol details"
+        "An unexpected error occurred while fetching protocol comments details"
       );
     }
   }
@@ -196,6 +196,30 @@ export const deleteComment = async (
       throw error;
     } else {
       throw new Error("An unexpected error occurred while deleting comment");
+    }
+  }
+};
+
+export const getFeedbacks = async (protocolId: number, sectionId: number) => {
+  try {
+    const response = await apbApiClient.get(
+      `/protocol/feedback/detail/${protocolId}/${sectionId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch protocol feedback details");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching protocol feedback details"
+      );
     }
   }
 };

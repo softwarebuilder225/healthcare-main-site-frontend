@@ -64,22 +64,23 @@ const ExpandedRow = ({
   const updatedRow = {
     ...row,
     is_ehr_connected: row?.is_ehr_connected ? "yes" : "no",
+    is_verified: row?.is_verified ? "verified" : "unverified",
   };
 
   return (
     <div className="flex flex-row px-16 py-5 justify-between">
       <div className="flex flex-row gap-4 w-full">
-        <div className="flex flex-col gap-2 w-1/4">
+        <div className="flex flex-col gap-2 w-1/5">
           <h3 className="text-body-sm font-semibold text-[#262626]">Site ID</h3>
           {updatedRow.site_id}
         </div>
-        <div className="flex flex-col gap-2 w-1/4">
+        <div className="flex flex-col gap-2 w-1/5">
           <h3 className="text-body-sm font-semibold text-[#262626]">
             Profile ID
           </h3>
           {updatedRow.profile_id}
         </div>
-        <div className="flex flex-col gap-2 w-1/4">
+        <div className="flex flex-col gap-2 w-1/5">
           <h3 className="text-body-sm font-semibold text-[#262626]">
             Organization Association
           </h3>
@@ -103,7 +104,24 @@ const ExpandedRow = ({
             }}
           />
         </div>
-        <div className="flex flex-col gap-2 w-1/4">
+        <div className="flex flex-col gap-2 w-1/5">
+          <h3 className="text-body-sm font-semibold text-[#262626]">
+            Verified Status
+          </h3>
+          <div className="w-[180px]">
+            <StatusCell
+              row={updatedRow}
+              api={updateSiteBadges}
+              buildPayload={(row, status) => ({
+                site_id: row.site_id,
+                is_verified: status === "verified" ? true : false,
+              })}
+              availableStatus={verifiedStatus}
+              valueKey="is_verified"
+            />
+          </div>
+        </div>
+        <div className="flex flex-col gap-2 w-1/5">
           <h3 className="text-body-sm font-semibold text-[#262626]">
             EHR Connected
           </h3>
@@ -167,15 +185,23 @@ export default function SiteCurationMainPage() {
       key: "conditions",
       label: "Conditions",
       chipLabel: "Conditions",
-      type: "autocomplete" as const,
+      type: "creatableautocomplete" as const,
       value: [],
       options: [],
-      placeholder: "Select...",
+      placeholder: "Please add a list of conditions...",
     },
     {
       key: "org_id",
       label: "Organization",
       chipLabel: "Organization",
+      type: "select" as const,
+      value: "",
+      options: [],
+    },
+    {
+      key: "site_curation_owner",
+      label: "Site Curation Owners",
+      chipLabel: "Site Curation Owners",
       type: "select" as const,
       value: "",
       options: [],
@@ -443,31 +469,21 @@ export default function SiteCurationMainPage() {
       width: "350px",
     },
     {
-      label: "Verified Status",
-      accessor: "is_verified",
-      renderCell: (row: any) => {
-        const updatedRow = {
-          ...row,
-          is_verified: row?.is_verified ? "verified" : "unverified",
-        };
-        return (
-          <StatusCell
-            row={updatedRow}
-            api={updateSiteBadges}
-            buildPayload={(row, status) => ({
-              site_id: row.site_id,
-              is_verified: status === "verified" ? true : false,
-            })}
-            availableStatus={verifiedStatus}
-            valueKey="is_verified"
-            className="min-w-[50px] w-[120px]"
-          />
-        );
-      },
-      // sortable: true,
-      // sortValue: (row: any) => {
-      //   return row.is_verified;
-      // },
+      label: "Site Curation Owners",
+      accessor: "site_curation_owners",
+      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
+        <TagCell
+          row={row}
+          readonly
+          buildPayload={(row: any, tags: any) => ({
+            kitsa_id: row.kitsa_id,
+            site_curation_owners: tags,
+          })}
+          tagOptions={[]}
+          onSave={() => {}}
+          value={row.site_curation_owners || []}
+        />
+      ),
     },
     {
       label: "Parent",

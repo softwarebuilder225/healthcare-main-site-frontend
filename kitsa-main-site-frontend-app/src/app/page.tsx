@@ -14,19 +14,19 @@ export const metadata: Metadata = {
   ],
   // OpenGraph is used by Facebook, LinkedIn (when no Twitter card), and Instagram
   openGraph: {
-    url: "https://www.kitsa.com",
+    url: "https://kitsa.com",
     type: "website",
     title: "Kitsa",
     description: "Find the best sites for your Clinical Trials",
     images: [
       {
-        url: "https://www.kitsa.com/images/Logo/logo-fb.png", // Facebook-optimized logo
+        url: "https://kitsa.com/images/Logo/logo-fb.png", // Facebook-optimized logo
         width: 1200,
         height: 630,
         alt: "Kitsa - Find the best sites for your Clinical Trials",
       },
       {
-        url: "https://www.kitsa.com/images/Logo/logo-insta.png", // Instagram-optimized logo
+        url: "https://kitsa.com/images/Logo/logo-insta.png", // Instagram-optimized logo
         width: 1080,
         height: 1080, // Square format for Instagram
         alt: "Kitsa - Find the best sites for your Clinical Trials",
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     description: "Find the best sites for your Clinical Trials",
     images: [
       {
-        url: "https://www.kitsa.com/images/Logo/logo-twitter-linkedin.png", // Twitter/LinkedIn-optimized logo
+        url: "https://kitsa.com/images/Logo/logo-twitter-linkedin.png", // Twitter/LinkedIn-optimized logo
         width: 1200,
         height: 630,
         alt: "Kitsa - Find the best sites for your Clinical Trials"
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     ]
   },
   alternates: {
-    canonical: "https://www.kitsa.com",
+    canonical: "https://kitsa.com",
   },
 };
 
