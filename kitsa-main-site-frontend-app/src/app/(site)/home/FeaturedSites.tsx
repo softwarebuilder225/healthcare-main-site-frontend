@@ -170,7 +170,7 @@ const FeaturedSites = () => {
           >
             {sites.map((site) => (
               <div key={site.id} className="h-full">
-                <Link href={`/sites`} className="block h-full pb-2">
+                <Link href={`/s`} className="block h-full pb-2">
                   <div className="bg-white overflow-hidden border border-[#F5F5F5] rounded-[12px] shadow-sm transition-shadow duration-300 cursor-pointer h-full flex flex-col mx-1 p-2">
                     <div
                       className="relative w-full"

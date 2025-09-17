@@ -23,7 +23,7 @@ const metadata: Metadata = {
     "Clinical Research",
   ],
   openGraph: {
-    url: "https://kitsa.com/blog",
+    url: "https://kitsa.com/blogs",
     type: "website",
     title: "Kitsa Blog",
     description:
@@ -31,7 +31,7 @@ const metadata: Metadata = {
     images: [],
   },
   alternates: {
-    canonical: "https://kitsa.com/blog",
+    canonical: "https://kitsa.com/blogs",
   },
 };
 
