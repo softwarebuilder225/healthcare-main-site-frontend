@@ -18,7 +18,6 @@ export default function robots(): MetadataRoute.Robots {
           "/data-deletion",
           "/blogs",
           "/blogs/*",
-          "/resource",
           "/s",
           "/register-site",
           "/sitemap.xml",
