@@ -93,3 +93,70 @@ export function generateWebPageJsonLd(
     ...additionalProperties
   };
 }
+
+export function generateArticleJsonLd(
+  title: string,
+  description: string,
+  url: string,
+  image: string,
+  datePublished: string,
+  dateModified?: string,
+  author: string = "Kitsa",
+  tags: string[] = []
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: title,
+    description,
+    url,
+    image: {
+      "@type": "ImageObject",
+      url: image,
+      width: 1200,
+      height: 630
+    },
+    datePublished,
+    dateModified: dateModified || datePublished,
+    author: {
+      "@type": "Organization",
+      name: author,
+      url: "https://kitsa.com"
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Kitsa",
+      url: "https://kitsa.com",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://kitsa.com/images/Logo/kitsa-logo-primary.png",
+        width: 400,
+        height: 100
+      }
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": url
+    },
+    keywords: tags.join(", "),
+    articleSection: "Healthcare Technology",
+    isPartOf: {
+      "@type": "WebSite",
+      name: "Kitsa",
+      url: "https://kitsa.com"
+    }
+  };
+}
+
+export function generateBreadcrumbJsonLd(breadcrumbs: { name: string; url: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbs.map((breadcrumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: breadcrumb.name,
+      item: breadcrumb.url
+    }))
+  };
+}

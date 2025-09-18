@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { generateMetadata, generateWebPageJsonLd } from "@/utils/seo";
+import { generateMetadata, generateWebPageJsonLd, generateBreadcrumbJsonLd } from "@/utils/seo";
 import ClientMainContent from "../../../components/layout/ClientMainContent";
 
 export const metadata: Metadata = generateMetadata({
@@ -43,11 +43,20 @@ export default function AboutUsLayout({
     }
   );
 
+  const breadcrumbJsonLd = generateBreadcrumbJsonLd([
+    { name: "Home", url: "https://kitsa.com" },
+    { name: "About Us", url: "https://kitsa.com/about-us" }
+  ]);
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
       <ClientMainContent>{children}</ClientMainContent>
     </>
