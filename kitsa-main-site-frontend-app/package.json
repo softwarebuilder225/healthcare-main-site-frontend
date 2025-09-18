@@ -51,6 +51,7 @@
     "react-apexcharts": "^1.7.0",
     "react-cssfx-loading": "^2.1.0",
     "react-dom": "^18",
+    "react-easy-crop": "^5.5.1",
     "react-highlight-within-textarea": "^3.2.2",
     "react-hook-form": "^7.57.0",
     "react-markdown": "^10.1.0",
