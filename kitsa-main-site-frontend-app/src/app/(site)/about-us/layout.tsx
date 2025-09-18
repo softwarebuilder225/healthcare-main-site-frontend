@@ -3,7 +3,7 @@ import { generateMetadata, generateWebPageJsonLd, generateBreadcrumbJsonLd } fro
 import ClientMainContent from "../../../components/layout/ClientMainContent";
 
 export const metadata: Metadata = generateMetadata({
-  title: "About Us | Kitsa - Clinical Trials Recruitment AI",
+  title: "About Us | Kitsa - Clinical Research Network",
   description: "Meet the Kitsa team making clinical trials accessible to everyone. Led by healthcare and AI experts revolutionizing patient-research connections.",
   keywords: ["about kitsa", "clinical trials team", "healthcare AI", "medical research", "leadership team", "advisors"],
   canonical: "https://kitsa.com/about-us",

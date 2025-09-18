@@ -16,7 +16,7 @@ export function generateMetadata({
   keywords = [],
   canonical,
   ogImage = "https://kitsa.com/images/Logo/kitsa-logo-primary.png",
-  ogImageAlt = "Kitsa - Clinical Trials Recruitment AI",
+  ogImageAlt = "Kitsa - Clinical Research Network",
 }: SEOConfig): Metadata {
   const fullTitle = title.includes("Kitsa") ? title : `${title} | Kitsa`;
   
