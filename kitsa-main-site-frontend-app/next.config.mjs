@@ -9,8 +9,30 @@ const nextConfig = {
   trailingSlash: false,
   async redirects() {
     return [
+      // Redirect trailing slash URLs to non-trailing slash
       {
         source: "/:path*/",
+        destination: "/:path*",
+        permanent: true,
+      },
+      // Redirect language-specific routes to main site (EN is default)
+      {
+        source: "/en",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/en/:path*",
+        destination: "/:path*",
+        permanent: true,
+      },
+      {
+        source: "/es",
+        destination: "/",
+        permanent: true,
+      },
+      {
+        source: "/es/:path*",
         destination: "/:path*",
         permanent: true,
       },
