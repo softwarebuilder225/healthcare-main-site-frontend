@@ -4,7 +4,7 @@ import Home from "@/app/(site)/home";
 
 export const metadata: Metadata = generateMetadata({
   title: "Kitsa | Clinical Research Network",
-  description: "Find the best sites for your Clinical Trials. Making clinical trials accessible to anyone, anywhere! Discover clinical trials near you with Kitsa's AI-powered platform.",
+  description: "World's largest Clinical Research Network. From protocol to patient - accelerate trials with optimal protocols, sites and AI-powered recruitment.",
   keywords: [
     "clinical trials",
     "medical research", 
