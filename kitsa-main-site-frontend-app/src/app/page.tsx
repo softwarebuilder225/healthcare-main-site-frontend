@@ -20,8 +20,8 @@ export const metadata: Metadata = generateMetadata({
     "get in touch",
   ],
   canonical: "https://kitsa.com",
-  ogImage: "https://kitsa.com/images/Logo/kitsa-logo-primary.png",
-  ogImageAlt: "Kitsa - Clinical Research Network",
+  ogImage: "https://kitsa.com/images/Logo/logo-primary.png",
+  ogImageAlt: "Kitsa - Clinical Trials Recruitment AI",
 });
 
 export default function HomePage() {
