@@ -89,7 +89,7 @@ const BlogPage = () => {
                       src={filteredPosts[0].image}
                       alt={filteredPosts[0].title}
                       fill
-                      style={{ objectFit: "contain" }}
+                      style={{ objectFit: "cover" }}
                       className="transition-opacity duration-300"
                       sizes="(max-width: 768px) 100vw, 50vw"
                     />
@@ -191,6 +191,7 @@ const BlogPage = () => {
                                 height={400}
                                 layout="responsive"
                                 className="transition-opacity duration-500"
+                                style={{ objectFit: "cover" }}
                                 sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                                 placeholder="blur"
                                 blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mM8e/bsfwAIAwNBzmIMUQAAAABJRU5ErkJggg=="
