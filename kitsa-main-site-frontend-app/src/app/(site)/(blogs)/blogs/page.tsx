@@ -136,7 +136,7 @@ const BlogPage = () => {
                         <p className="text-xs text-gray-600 dark:text-gray-400">{filteredPosts[0].authorRole}</p>
                       </div>
                     </div> */}
-                    <div className="flex flex-wrap gap-1 mb-3">
+                    <div className="flex flex-wrap gap-1 mb-3 items-center">
                       {filteredPosts[0].tags.slice(0, 3).map((tag, index) => (
                         <span
                           key={index}
@@ -168,7 +168,7 @@ const BlogPage = () => {
         <div className="container mx-auto px-4">
           {filteredPosts.length > 0 ? (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
                 {filteredPosts.map((post, index) => {
                   return (
                     index !== 0 && (
@@ -181,15 +181,13 @@ const BlogPage = () => {
                           className="bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden transition-transform duration-300 hover:-translate-y-1 hover:shadow-md cursor-pointer h-full flex flex-col"
                           style={{ maxHeight: "400px" }}
                         >
-                          {/* Image container with fixed height but showing full image */}
-                          <div className="bg-gray-100 dark:bg-gray-700 overflow-hidden">
-                            <div className="relative">
+                          {/* Image container with reduced height */}
+                          <div className="bg-gray-100 dark:bg-gray-700 overflow-hidden h-32">
+                            <div className="relative h-full">
                               <Image
                                 src={post.image}
                                 alt={post.title}
-                                width={600}
-                                height={400}
-                                layout="responsive"
+                                fill
                                 className="transition-opacity duration-500"
                                 style={{ objectFit: "cover" }}
                                 sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
