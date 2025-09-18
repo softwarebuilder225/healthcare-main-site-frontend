@@ -15,7 +15,7 @@ export function generateMetadata({
   description,
   keywords = [],
   canonical,
-  ogImage = "https://kitsa.com/images/Logo/kitsa-logo-primary.png",
+  ogImage = "https://kitsa.com/images/Logo/logo-primary.png",
   ogImageAlt = "Kitsa - Clinical Trials Recruitment AI",
 }: SEOConfig): Metadata {
   const fullTitle = title.includes("Kitsa") ? title : `${title} | Kitsa`;
@@ -57,7 +57,7 @@ export function generateOrganizationJsonLd() {
     "@type": "Organization",
     name: "Kitsa",
     url: "https://kitsa.com",
-    logo: "https://kitsa.com/images/Logo/kitsa-logo-primary.png",
+    logo: "https://kitsa.com/images/Logo/logo-primary.png",
     description: "Making clinical trials accessible to anyone, anywhere! AI-powered platform connecting patients with researchers.",
     foundingDate: "2023",
     industry: "Healthcare Technology",
@@ -129,7 +129,7 @@ export function generateArticleJsonLd(
       url: "https://kitsa.com",
       logo: {
         "@type": "ImageObject",
-        url: "https://kitsa.com/images/Logo/kitsa-logo-primary.png",
+        url: "https://kitsa.com/images/Logo/logo-primary.png",
         width: 400,
         height: 100
       }

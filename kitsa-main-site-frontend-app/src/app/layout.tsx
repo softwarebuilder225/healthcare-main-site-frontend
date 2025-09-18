@@ -26,6 +26,11 @@ export const metadata: Metadata = {
   authors: [{ name: "Kitsa" }],
   creator: "Kitsa",
   publisher: "Kitsa",
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
+    apple: "/images/Logo/logo-primary.png",
+  },
   alternates: {
     canonical: "https://kitsa.com",
   },
@@ -38,7 +43,7 @@ export const metadata: Metadata = {
     siteName: "Kitsa",
     images: [
       {
-        url: "https://kitsa.com/images/Logo/kitsa-logo-primary.png",
+        url: "https://kitsa.com/images/Logo/logo-primary.png",
         width: 1200,
         height: 630,
         alt: "Kitsa - Clinical Trials Recruitment AI",
@@ -49,7 +54,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Kitsa | Clinical Trials Recruitment AI",
     description: "Making clinical trials accessible to anyone, anywhere!",
-    images: ["https://kitsa.com/images/Logo/kitsa-logo-primary.png"],
+    images: ["https://kitsa.com/images/Logo/logo-primary.png"],
     creator: "@KitsaAI",
   },
   robots: {

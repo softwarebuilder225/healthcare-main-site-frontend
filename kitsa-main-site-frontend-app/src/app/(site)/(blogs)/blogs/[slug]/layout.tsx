@@ -69,7 +69,7 @@ export default function BlogPostLayout({ children, params }: { children: ReactNo
     post.title,
     post.summary,
     `https://kitsa.com/blogs/${slug}`,
-    post.image ? `https://kitsa.com${post.image}` : "https://kitsa.com/images/Logo/kitsa-logo-primary.png",
+    post.image ? `https://kitsa.com${post.image}` : "https://kitsa.com/images/Logo/logo-primary.png",
     post.date,
     post.date, // Using same date for both published and modified
     "Kitsa",
