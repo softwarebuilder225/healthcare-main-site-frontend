@@ -7,6 +7,8 @@ import {
   CameraOutlined,
 } from "@ant-design/icons";
 
+import { updateUserPhoto } from "@/app/api/user/profile";
+
 import { User } from "@/types/auth";
 import { Profile } from "@/types/user";
 
@@ -61,29 +63,15 @@ export default function ContactInfo({
       setIsUploading(true);
 
       // Create FormData for the API request
-      const formData = new FormData();
-      formData.append("avatar", croppedImageBlob, "profile-photo.jpg");
+      const { profile_photo_medium_url = "" } = await updateUserPhoto(
+        croppedImageBlob
+      );
 
-      // Upload to your FastAPI endpoint
-      const response = await fetch("/api/user/profile/photo", {
-        method: "PUT",
-        body: formData,
-      });
-
-      if (response.ok) {
-        const result = await response.json();
-        // Update the profile photo URL - adjust based on your API response structure
-        const newPhotoUrl =
-          result.profile_photo_medium_url ||
-          result.data?.profile_photo_medium_url;
-        if (newPhotoUrl) {
-          onProfilePhotoUpdate(newPhotoUrl);
-        }
-        setShowCropModal(false);
-        setSelectedImage(null);
-      } else {
-        throw new Error("Failed to upload photo");
+      if (profile_photo_medium_url) {
+        onProfilePhotoUpdate(profile_photo_medium_url);
       }
+      setShowCropModal(false);
+      setSelectedImage(null);
     } catch (error) {
       console.error("Error uploading photo:", error);
       alert("Failed to upload photo. Please try again.");

@@ -1,3 +1,4 @@
+import Header from "@/components/layout/header";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
@@ -237,15 +238,38 @@ export async function PUT(request: NextRequest) {
       searchParams.toString() ? `?${searchParams.toString()}` : ""
     }`;
 
-    // Get the request body
-    const body = await request.json();
+    const contentType = request.headers.get("content-type") || "";
 
-    // Create headers for the backend request
+    let body: any;
     const headers = new Headers({
       Accept: "*/*",
-      "Content-Type": "application/json",
       Cookie: request.headers.get("cookie") || "",
     });
+
+    // Handle different content types
+    if (contentType.includes("application/json")) {
+      // JSON content
+      body = await request.json();
+      headers.set("Content-Type", "application/json");
+      body = JSON.stringify(body);
+    } else if (contentType.includes("multipart/form-data")) {
+      // Form data with files
+      const formData = await request.formData();
+      body = formData; // Keep as FormData for fetch
+      // Don't set Content-Type header - let fetch set it with boundary
+    } else if (contentType.includes("application/x-www-form-urlencoded")) {
+      // URL-encoded form data
+      body = await request.text(); // Get raw form data as string
+      headers.set("Content-Type", "application/x-www-form-urlencoded");
+    } else if (contentType.includes("text/")) {
+      // Plain text
+      body = await request.text();
+      headers.set("Content-Type", contentType);
+    } else {
+      // Binary data (images, files, etc.)
+      body = await request.arrayBuffer();
+      headers.set("Content-Type", contentType);
+    }
 
     // Forward device fingerprinting headers to backend
     const realIp = request.headers.get("X-Real-IP");
@@ -282,7 +306,7 @@ export async function PUT(request: NextRequest) {
     const fetchOptions: RequestInit = {
       method: "PUT",
       headers,
-      body: JSON.stringify(body),
+      body: body,
       cache: "no-cache",
     };
 
