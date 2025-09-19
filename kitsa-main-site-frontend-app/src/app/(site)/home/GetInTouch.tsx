@@ -372,7 +372,7 @@ const GetInTouch = () => {
               </div>
 
               {/* Contact info section - will be positioned at bottom on small screens */}
-              <div className="mt-8 sm:mt-8 sm:flex sm:flex-col sm:items-start md:flex md:flex-col md:items-start lg:flex lg:flex-col lg:items-start hidden sm:block">
+              <div className="mt-8 sm:mt-8 sm:flex sm:flex-col sm:items-start md:flex md:flex-col md:items-start lg:flex lg:flex-col lg:items-start hidden">
                 {/* Email */}
                 <div className="flex items-center sm:flex-row mb-4">
                   <div
@@ -558,7 +558,7 @@ const GetInTouch = () => {
           </div>
 
           {/* Contact info for small screens - placed at the bottom */}
-          <div className="flex flex-row justify-center gap-8 mt-8 block sm:hidden">
+          <div className="flex flex-row justify-center gap-8 mt-8 sm:hidden">
             {/* Email for small screens */}
             <div className="flex items-center">
               <div
