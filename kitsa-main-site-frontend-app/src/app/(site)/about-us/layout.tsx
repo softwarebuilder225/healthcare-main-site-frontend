@@ -26,7 +26,7 @@ export default function AboutUsLayout({
         "@type": "Organization",
         name: "Kitsa",
         url: "https://kitsa.com",
-        logo: "https://kitsa.com/images/Logo/logo-primary.png",
+        logo: "https://kitsa.com/images/Logo/logo-twitter-linkedIn.png",
         founder: [
           {
             "@type": "Person",
