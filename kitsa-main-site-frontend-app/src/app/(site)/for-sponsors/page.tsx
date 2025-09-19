@@ -18,7 +18,7 @@ import KeyBenefits from "./key-benefits";
 
 export const metadata: Metadata = generateMetadata({
   title: "For Sponsors | Kitsa - Clinical Trials Site Selection & Protocol Feasibility",
-  description: "Ensure trial success with data-driven site decisions. Accelerate patient recruitment and optimize protocol feasibility with Kitsa's AI-powered platform for clinical trial sponsors.",
+  description: "World's largest Clinical Research Network. Protocol optimization, site selection, and pre-screening for faster trial success.",
   keywords: [
     "clinical trial sponsors",
     "site selection",

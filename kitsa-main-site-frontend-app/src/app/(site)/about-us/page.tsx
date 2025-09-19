@@ -123,14 +123,16 @@ const AboutUs: FC = () => {
                         href={member.linkedinUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-6 h-6 bg-[#133882] rounded flex items-center justify-center hover:bg-[#1a4da6] transition-colors duration-200"
+                        className={`w-6 h-6 bg-[#133882] rounded flex items-center justify-center hover:bg-[#1a4da6] transition-all duration-200 flex-shrink-0 ${
+                          hoveredCard === `leadership-${index}` ? "transform scale-95" : ""
+                        }`}
                         aria-label={`Visit ${member.name}'s LinkedIn profile`}
                       >
                         <Icon
                           icon="fa6-brands:linkedin-in"
                           color="#FFFFFF"
-                          width="18"
-                          height="18"
+                          width="14"
+                          height="14"
                         />
                       </a>
                     </div>
@@ -196,14 +198,14 @@ const AboutUs: FC = () => {
                         href={member.linkedinUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-block w-6 h-6 bg-[#133882] rounded items-center justify-center hover:bg-[#1a4da6] transition-colors duration-200"
+                        className="w-6 h-6 bg-[#133882] rounded flex items-center justify-center hover:bg-[#1a4da6] transition-colors duration-200 flex-shrink-0"
                         aria-label={`Visit ${member.name}'s LinkedIn profile`}
                       >
                         <Icon
                           icon="fa6-brands:linkedin-in"
                           color="#FFFFFF"
-                          width="18"
-                          height="18"
+                          width="14"
+                          height="14"
                         />
                       </a>
                     </div>

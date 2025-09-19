@@ -131,7 +131,7 @@ const ParagraphContent = ({ content }: { content: any }) => {
                   src={item.src}
                   alt={item.alt || "Blog image"}
                   fill
-                  style={{ objectFit: "contain" }}
+                  style={{ objectFit: "cover" }}
                   className="transition-opacity duration-300"
                   sizes="(max-width: 768px) 100vw, 800px"
                 />
@@ -492,7 +492,7 @@ const BlogDetailPage = () => {
                 src={post.image}
                 alt={post.title}
                 fill
-                style={{ objectFit: "contain" }}
+                style={{ objectFit: "cover" }}
                 className="transition-opacity duration-300"
                 sizes="(max-width: 768px) 100vw, 800px"
               />
@@ -651,6 +651,7 @@ const BlogDetailPage = () => {
                             height={400}
                             layout="responsive"
                             className="transition-opacity duration-500"
+                            style={{ objectFit: "cover" }}
                             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                             placeholder="blur"
                             blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mM8e/bsfwAIAwNBzmIMUQAAAABJRU5ErkJggg=="

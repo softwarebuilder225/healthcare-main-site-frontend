@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!siteData) {
     return {
       title: "Clinical Trial Site - Kitsa",
-      description: "Find clinical trial opportunities at this research site through Kitsa's clinical trial recruitment platform.",
+      description: "Find clinical trial opportunities at this research site through Kitsa's clinical research network.",
       alternates: {
         canonical: `https://kitsa.com/s/${profileId}`,
       },
@@ -80,9 +80,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: description,
       images: [
         {
-          url: "https://kitsa.com/images/Logo/kitsa-logo-primary.png",
-          width: 1200,
-          height: 630,
+          url: "https://kitsa.com/images/Logo/logo-twitter-linkedIn.png",
+          width: 800,
+          height: 800,
           alt: `${siteName} - Clinical Trial Site`,
         }
       ],

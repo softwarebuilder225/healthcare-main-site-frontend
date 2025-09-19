@@ -15,8 +15,8 @@ export const blogPosts: BlogPost[] = [
     title: "How AI is Transforming Clinical Trials: Revolutionizing Healthcare with Kitsa",
     slug: "how-ai-is-transforming-clinical-trials-revolutionizing-healthcare-with-kitsa",
     date: 'Sep 12, 2025',
-    summary: "The world of clinical trials is undergoing a significant transformation, thanks to the integration of Artificial Intelligence (AI) into every aspect of the process. From patient recruitment to data analysis, AI is enhancing the efficiency, accuracy, and accessibility of clinical trials, making them more effective and faster than ever before. At Kitsa, we are proud to be at the forefront of this revolution, helping rural hospitals, community centers, and physician practices simplify participation in clinical trials by leveraging AI and strategic partnerships.",
-    image: "/images/Blogs/ai-healthcare.jpg",
+    summary: "AI is revolutionizing clinical trials from patient recruitment to data analysis. Discover how Kitsa helps sites streamline trial participation.",
+    image: "/images/Blogs/ai-transforming-ct-healthcare.jpg",
     // author: "Dr. Sarah Chen",
     // authorRole: "Chief Medical Officer",
     // readTime: "6 min read",
@@ -105,8 +105,8 @@ export const blogPosts: BlogPost[] = [
     title: "How AI is Revolutionizing Patient Recruitment in Clinical Trials",
     slug: "how-ai-is-revolutionizing-patient-recruitment-in-clinical-trials",
     date: "Jun 22, 2025",
-    summary: "In the complex world of clinical trials, patient recruitment has always been a major challenge. The process of finding the right candidates for clinical studies can be time-consuming, inefficient, and costly. However, with the rise of Artificial Intelligence (AI), this challenge is being tackled head-on. AI is transforming the way clinical trials match patients to studies, making the process faster, more accurate, and more efficient. This innovation is especially important for underserved regions, including rural hospitals and community centers, where access to clinical trials has traditionally been limited.",
-    image: "/images/Blogs/revolutionizing-patient-recruitment.jpg",
+    summary: "AI transforms clinical trial patient recruitment, making it faster and more efficient. Learn how Kitsa connects underserved communities to trials.",
+    image: "/images/Blogs/how-ai-is-revolutionizing-patient-recruitment-in-ct.jpg",
     tags: ["Patient Recruitment", "AI", "Clinical Research"],
     contents: [
       {
@@ -199,7 +199,7 @@ export const blogPosts: BlogPost[] = [
     title: "Optimizing Clinical Trial Budget Management: Key Strategies",
     slug: "optimizing-clinical-trial-budget-management-key-strategies",
     date: "Apr 10, 2025",
-    summary: "Efficient budget management is crucial for the success and sustainability of clinical research sites. It ensures that clinical trials remain financially viable and maximizes return on investment (ROI), allowing research sites to allocate resources strategically, attract additional studies, and maintain long-term financial health.",
+    summary: "Master clinical trial budget management to maximize ROI and ensure sustainable research operations. Key strategies for research sites.",
     image: "/images/Blogs/optimizing-ct-budget-management.jpg",
     tags: ["Budget Management", "Clinical Trials", "Research Strategy"],
     contents: [
@@ -504,7 +504,7 @@ export const blogPosts: BlogPost[] = [
     title: "Step-by-Step Guide to Becoming a Principal Investigator in Clinical Trials",
     slug: "step-by-step-guide-to-becoming-a-principal-investigator-in-clinical-trials",
     date: "Mar 15, 2025",
-    summary: "In recent years, clinical trials have become a booming field in medical research, particularly in the USA. The demand for highly skilled Principal Investigators (PIs) has surged as pharmaceutical companies, research organizations, and academic institutions push to discover new treatments and therapies. A Principal Investigator is pivotal in overseeing clinical trials and ensuring they meet ethical and regulatory standards. If you're a medical professional considering a career as a PI, this step-by-step guide will walk you through the process of getting started. How to become a principal investigator:",
+    summary: "Step-by-step guide for medical professionals to become Principal Investigators in clinical trials. Essential requirements and career pathway.",
     image: "/images/Blogs/step-by-step-guid-principal-investigator.jpg",
     tags: ["Clinical Trials", "Career Development", "Principal Investigator", "Medical Research"],
     contents: [
@@ -714,8 +714,8 @@ export const blogPosts: BlogPost[] = [
     title: "The Future is now: AI innovations in the Pharmaceutical Industry",
     slug: "the-future-is-now-ai-innovations-in-the-pharmaceutical-industry",
     date: "Jan 20, 2025",
-    summary: "The pharmaceutical industry has always been at the forefront of scientific advancements, but we are witnessing an unprecedented transformation with the rapid rise of Artificial Intelligence (AI). AI is revolutionizing everything from drug discovery to patient care, streamlining processes and making the healthcare system more efficient and effective. But what does this mean for the future of pharmaceuticals?  How is AI shaping the industry today?",
-    image: "/images/Blogs/future-is-ai-innovations.jpg",
+    summary: "AI revolutionizes pharmaceutical industry from drug discovery to patient care. Explore how AI transforms healthcare efficiency and innovation.",
+    image: "/images/Blogs/future-is-ai-innovations-in-pharma.jpg",
     tags: ["AI", "Pharmaceutical Industry", "Drug Discovery", "Healthcare Innovation"],
     contents: [
       {
@@ -838,8 +838,8 @@ export const blogPosts: BlogPost[] = [
     title: "Unlock the Power of Clinical Trials: Transforming Your Practice for Better Outcomes",
     slug: "unlock-the-power-of-clinical-trials-transforming-your-practice-for-better-outcomes",
     date: "Oct 19, 2024",
-    summary: "Clinical trials are the cornerstone of modern medicine, driving the development of new therapies and interventions that can significantly improve patient outcomes. For patients and healthcare professionals, participating in clinical trials offers a range of benefits that extend beyond the immediate scope of the study. This blog will explore the fundamentals of clinical trials, their impact on patients and investigators, and the broader contributions to medical advancement.Clinical trials are research studies conducted with human volunteers to evaluate the safety, efficacy, and overall benefit of new medical interventions, including drugs, devices, or treatment protocols. These trials are essential for translating scientific discoveries from the laboratory to the clinic, ensuring that new therapies are safe and effective for widespread use.",
-    image: "/images/Blogs/unlock-the-power-of-clinical-trials.jpg",
+    summary: "Discover how clinical trials transform medical practice and improve patient outcomes. Essential guide for healthcare professionals.",
+    image: "/images/Blogs/unlock-the-power-of-clinical-trials-for-better-outcomes.jpg",
     tags: ["Clinical Trials", "Medical Advancement", "Patient Outcomes", "Healthcare Practice"],
     contents: [
       {
@@ -1052,8 +1052,8 @@ export const blogPosts: BlogPost[] = [
     title: "Unlocking New Treatment Options for Patients Through Clinical Trials",
     slug: "unlocking-new-treatment-options-for-patients-through-clinical-trials",
     date: "Oct 5, 2024",
-    summary: "Clinical trials are the backbone of medical advancements, offering patients access to new and potentially life-saving treatments while contributing to scientific knowledge and healthcare improvement. They play a crucial role in developing therapies and medical devices, ensuring these innovations are safe and effective before they become widely available. This blog post explores the importance of clinical trials, patient benefits, and how to get involved in these groundbreaking studies.",
-    image: "/images/Blogs/unlocking-new-treatment-options.jpg",
+    summary: "Access life-saving treatments through clinical trials. Learn about patient benefits and how to participate in groundbreaking medical research.",
+    image: "/images/Blogs/unlocking-new-treatment-options-for-patients-ct.jpg",
     tags: ["Clinical Trials", "Patient Benefits", "Treatment Options", "Medical Advancement"],
     contents: [
       {
@@ -1280,8 +1280,8 @@ export const blogPosts: BlogPost[] = [
     title: "The Recognition Gap: Why Pharma Overlooks Many U.S. Clinical Trial Sites",
     slug: "the-recognition-gap-why-pharma-overlooks-many-us-clinical-trial-sites",
     date: "Jul 13, 2025",
-    summary: "Many small and mid-sized research sites across the U.S.—community hospitals, local oncology practices, primary care clinics—find themselves overlooked by pharma sponsors and CROs. Despite being the frontline of patient care, they struggle to break into the sponsor network. One or two trials in, and many call it quits. Why? Because the economics of a single clinical trial often don't add up without a repeatable pipeline.",
-    image: "/images/Blogs/temp-image.jpg",
+    summary: "Why pharma overlooks community research sites and how small clinics can break into the clinical trial sponsor network successfully.",
+    image: "/images/Blogs/recognition-gap-ct.jpg",
     tags: ["Clinical Trial Sites", "Pharma Industry", "Site Management", "Clinical Research"],
     contents: [
       {
@@ -1538,8 +1538,8 @@ export const blogPosts: BlogPost[] = [
     title: "The Hidden Geography of Alzheimer's: Data-Driven Insights for Clinical Trial Site Selection",
     slug: "the-hidden-geography-of-alzheimers-data-driven-insights-for-clinical-trial-site-selection",
     date: "Sep 15, 2025",
-    summary: "More than 7 million Americans aged 65 and older live with Alzheimer's disease today, and this number is projected to nearly double by 2050 (Alzheimer's Association, 2025). Yet, in the past five years, while 2,200+ sites across the U.S. have participated in Alzheimer's trials, many of the counties with the highest disease prevalence, especially rural and minority communities, remain underserved. By combining county-level Alzheimer's prevalence with existing trial infrastructure and socio-demographic insights, Kitsa reveals a hidden geography of inequity in Alzheimer's trial access and steps to course-correct.",
-    image: "/images/Blogs/temp-image.jpg",
+    summary: "Data-driven insights reveal geographic inequities in Alzheimer's trial access. How to optimize site selection for better patient reach.",
+    image: "/images/Blogs/hidden-geography-of -alzhiemers.png",
     tags: ["Alzheimer's Disease", "Clinical Trial Site Selection", "Data Analytics", "Healthcare Equity", "Rural Healthcare"],
     contents: [
       {

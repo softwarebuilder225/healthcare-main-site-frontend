@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { AxiosInstance } from "axios";
 
 const getWebsiteUrl = () => {
   if (process.env.NODE_ENV === "development") {
@@ -140,6 +140,73 @@ portalClient.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+const getUrl = (type: string): string => {
+  switch (type) {
+    case "website":
+      return getWebsiteUrl();
+
+    case "apb":
+      return getAgenticPlatformUrl();
+
+    case "portal":
+      return getPortalUrl();
+
+    default:
+      console.error(`Invalid type: ${type}`);
+      return "/";
+  }
+};
+
+export const createClient = (
+  type: string,
+  contentType: string = "application/json"
+): AxiosInstance => {
+  const endpointUrl = getUrl(type);
+
+  const customClient = axios.create({
+    baseURL: endpointUrl,
+    headers: {
+      "Content-Type": contentType,
+    },
+    withCredentials: true,
+  });
+
+  customClient.interceptors.request.use(
+    async (config) => {
+      try {
+        return config;
+      } catch (error) {
+        return Promise.reject(error);
+      }
+    },
+    (error) => {
+      return Promise.reject(error);
+    }
+  );
+
+  customClient.interceptors.response.use(
+    (response) => {
+      return response;
+    },
+    (error) => {
+      if (error.response) {
+        if (error.response.status === 401) {
+          // Handle unauthorized (maybe redirect to login)
+        }
+
+        if (error.response.data?.status === "FAILED") {
+          return Promise.reject(
+            new Error(error.response.data.message || "API request failed")
+          );
+        }
+      }
+      return Promise.reject(error);
+    }
+  );
+
+  return customClient;
+};
 
 export default apiClient;
 export { apbApiClient, portalClient };

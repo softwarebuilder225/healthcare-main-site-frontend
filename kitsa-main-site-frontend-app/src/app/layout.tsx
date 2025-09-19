@@ -18,38 +18,42 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Kitsa | Clinical Trials Recruitment AI - Making Trials Accessible",
+  title: "Kitsa | Clinical Research Network",
   description: "Making clinical trials accessible to anyone, anywhere! Discover clinical trials near you with Kitsa's AI-powered platform. Connect patients with researchers for better health outcomes.",
   metadataBase: new URL("https://kitsa.com"),
-  applicationName: "Kitsa | Clinical trials recruitment AI",
+  applicationName: "Kitsa | Clinical Research Network",
   keywords: ["clinical trials", "medical research", "patient recruitment", "clinical studies", "healthcare", "AI", "trial finder"],
   authors: [{ name: "Kitsa" }],
   creator: "Kitsa",
   publisher: "Kitsa",
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon.ico",
+    apple: "/images/Logo/logo-twitter-linkedIn.png",
+  },
   alternates: {
-    canonical: "https://kitsa.com/",
+    canonical: "https://kitsa.com",
   },
   openGraph: {
     type: "website",
-    locale: "en_US",
     url: "https://kitsa.com",
-    title: "Kitsa | Clinical Trials Recruitment AI",
+    title: "Kitsa | Clinical Research Network",
     description: "Making clinical trials accessible to anyone, anywhere! Discover clinical trials near you with Kitsa's AI-powered platform.",
     siteName: "Kitsa",
     images: [
       {
-        url: "https://kitsa.com/images/Logo/kitsa-logo-primary.png",
-        width: 1200,
-        height: 630,
-        alt: "Kitsa - Clinical Trials Recruitment AI",
+        url: "https://kitsa.com/images/Logo/logo-twitter-linkedIn.png",
+        width: 800,
+        height: 800,
+        alt: "Kitsa - Clinical Research Network",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kitsa | Clinical Trials Recruitment AI",
+    title: "Kitsa | Clinical Research Network",
     description: "Making clinical trials accessible to anyone, anywhere!",
-    images: ["https://kitsa.com/images/Logo/kitsa-logo-primary.png"],
+    images: ["https://kitsa.com/images/Logo/logo-twitter-linkedIn.png"],
     creator: "@KitsaAI",
   },
   robots: {

@@ -18,7 +18,6 @@ export default function robots(): MetadataRoute.Robots {
           "/data-deletion",
           "/blogs",
           "/blogs/*",
-          "/resource",
           "/s",
           "/register-site",
           "/sitemap.xml",
@@ -45,6 +44,8 @@ export default function robots(): MetadataRoute.Robots {
           "*/admin/*",
           "*/test/*",
           "/404",
+          "/en/",
+          "/es/",
         ],
       },
       // Allow search engines to index blog content specifically

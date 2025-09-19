@@ -106,6 +106,23 @@ export interface UpdateUserData {
   country: string | null;
 }
 
+export type Profile = {
+  name: string;
+  email: string;
+  company_name: string;
+  date_of_birth: string;
+  phone_primary: string;
+  address_line1: string;
+  address_line2: string;
+  city: string;
+  state: string;
+  postal_code: string;
+  country: string;
+  profile_photo_original_url: string | null;
+  profile_photo_thumbnail_url: string | null;
+  profile_photo_medium_url: string | null;
+};
+
 // Types for form data and validation
 export type PersonalInfoFormData = {
   name: string;

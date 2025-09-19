@@ -1,0 +1,216 @@
+import React, { useState, useCallback } from "react";
+import Cropper from "react-easy-crop";
+import { LoadingOutlined } from "@ant-design/icons";
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface Area {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+interface PhotoCropModalProps {
+  image: File;
+  onCropComplete: (croppedImageBlob: Blob) => Promise<void>;
+  onCancel: () => void;
+  isUploading: boolean;
+}
+
+// Helper function to create image from file
+const createImage = (file: File): Promise<HTMLImageElement> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = event.target?.result as string;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
+// Helper function to get cropped image
+const getCroppedImg = async (
+  imageSrc: string,
+  pixelCrop: Area
+): Promise<Blob> => {
+  const image = new Image();
+  image.src = imageSrc;
+
+  return new Promise((resolve, reject) => {
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+
+      if (!ctx) {
+        reject(new Error("No 2d context"));
+        return;
+      }
+
+      // Set canvas size to desired output size (square for profile photos)
+      const outputSize = 400; // 400x400px output
+      canvas.width = outputSize;
+      canvas.height = outputSize;
+
+      // Draw cropped image
+      ctx.drawImage(
+        image,
+        pixelCrop.x,
+        pixelCrop.y,
+        pixelCrop.width,
+        pixelCrop.height,
+        0,
+        0,
+        outputSize,
+        outputSize
+      );
+
+      canvas.toBlob(
+        (blob) => {
+          if (blob) {
+            resolve(blob);
+          } else {
+            reject(new Error("Canvas toBlob failed"));
+          }
+        },
+        "image/jpeg",
+        0.95 // Quality
+      );
+    };
+    image.onerror = reject;
+  });
+};
+
+export default function PhotoCropModal({
+  image,
+  onCropComplete,
+  onCancel,
+  isUploading,
+}: PhotoCropModalProps) {
+  const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
+  const [imageSrc, setImageSrc] = useState<string>("");
+
+  // Initialize image source
+  React.useEffect(() => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      setImageSrc(reader.result as string);
+    };
+    reader.readAsDataURL(image);
+  }, [image]);
+
+  const onCropChange = useCallback((crop: Point) => {
+    setCrop(crop);
+  }, []);
+
+  const onZoomChange = useCallback((zoom: number) => {
+    setZoom(zoom);
+  }, []);
+
+  const onCropAreaChange = useCallback(
+    (croppedArea: Area, croppedAreaPixels: Area) => {
+      setCroppedAreaPixels(croppedAreaPixels);
+    },
+    []
+  );
+
+  const handleSave = useCallback(async () => {
+    try {
+      if (!croppedAreaPixels || !imageSrc) return;
+
+      const croppedImageBlob = await getCroppedImg(imageSrc, croppedAreaPixels);
+      await onCropComplete(croppedImageBlob);
+    } catch (e) {
+      console.error("Error cropping image:", e);
+      alert("Failed to crop image. Please try again.");
+    }
+  }, [croppedAreaPixels, imageSrc, onCropComplete]);
+
+  if (!imageSrc) {
+    return (
+      <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div className="bg-white rounded-lg p-6">
+          <div className="flex items-center justify-center">
+            <LoadingOutlined className="text-2xl" />
+            <span className="ml-2">Loading image...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] flex flex-col">
+        {/* Header */}
+        <div className="p-4 border-b border-gray-200">
+          <h3 className="text-lg font-semibold">Crop Profile Photo</h3>
+          <p className="text-sm text-gray-600">
+            Drag to reposition and use the slider to zoom
+          </p>
+        </div>
+
+        {/* Crop Area */}
+        <div className="relative flex-1 min-h-[300px] bg-gray-100">
+          <Cropper
+            image={imageSrc}
+            crop={crop}
+            zoom={zoom}
+            aspect={1} // Square aspect ratio for profile photos
+            onCropChange={onCropChange}
+            onZoomChange={onZoomChange}
+            onCropComplete={onCropAreaChange}
+            cropShape="round" // Circular crop shape
+            showGrid={false}
+          />
+        </div>
+
+        {/* Controls */}
+        <div className="p-4 border-t border-gray-200">
+          {/* Zoom Slider */}
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Zoom
+            </label>
+            <input
+              type="range"
+              min={1}
+              max={3}
+              step={0.1}
+              value={zoom}
+              onChange={(e) => setZoom(Number(e.target.value))}
+              className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
+            />
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex gap-3 justify-end">
+            <button
+              onClick={onCancel}
+              disabled={isUploading}
+              className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleSave}
+              disabled={isUploading}
+              className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            >
+              {isUploading && <LoadingOutlined />}
+              {isUploading ? "Uploading..." : "Save Photo"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

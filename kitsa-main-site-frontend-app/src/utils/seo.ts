@@ -15,7 +15,7 @@ export function generateMetadata({
   description,
   keywords = [],
   canonical,
-  ogImage = "https://kitsa.com/images/Logo/kitsa-logo-primary.png",
+  ogImage = "https://kitsa.com/images/Logo/logo-twitter-linkedIn.png",
   ogImageAlt = "Kitsa - Clinical Trials Recruitment AI",
 }: SEOConfig): Metadata {
   const fullTitle = title.includes("Kitsa") ? title : `${title} | Kitsa`;
@@ -27,7 +27,6 @@ export function generateMetadata({
     alternates: canonical ? { canonical } : undefined,
     openGraph: {
       type: "website",
-      locale: "en_US",
       url: canonical || "https://kitsa.com",
       title: fullTitle,
       description,
@@ -35,8 +34,8 @@ export function generateMetadata({
       images: [
         {
           url: ogImage,
-          width: 1200,
-          height: 630,
+          width: 800,
+          height: 800,
           alt: ogImageAlt,
         },
       ],
@@ -57,7 +56,7 @@ export function generateOrganizationJsonLd() {
     "@type": "Organization",
     name: "Kitsa",
     url: "https://kitsa.com",
-    logo: "https://kitsa.com/images/Logo/kitsa-logo-primary.png",
+    logo: "https://kitsa.com/images/Logo/logo-primary.png",
     description: "Making clinical trials accessible to anyone, anywhere! AI-powered platform connecting patients with researchers.",
     foundingDate: "2023",
     industry: "Healthcare Technology",
@@ -91,5 +90,72 @@ export function generateWebPageJsonLd(
       url: "https://kitsa.com"
     },
     ...additionalProperties
+  };
+}
+
+export function generateArticleJsonLd(
+  title: string,
+  description: string,
+  url: string,
+  image: string,
+  datePublished: string,
+  dateModified?: string,
+  author: string = "Kitsa",
+  tags: string[] = []
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: title,
+    description,
+    url,
+    image: {
+      "@type": "ImageObject",
+      url: image,
+      width: 1200,
+      height: 630
+    },
+    datePublished,
+    dateModified: dateModified || datePublished,
+    author: {
+      "@type": "Organization",
+      name: author,
+      url: "https://kitsa.com"
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Kitsa",
+      url: "https://kitsa.com",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://kitsa.com/images/Logo/logo-primary.png",
+        width: 400,
+        height: 100
+      }
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": url
+    },
+    keywords: tags.join(", "),
+    articleSection: "Healthcare Technology",
+    isPartOf: {
+      "@type": "WebSite",
+      name: "Kitsa",
+      url: "https://kitsa.com"
+    }
+  };
+}
+
+export function generateBreadcrumbJsonLd(breadcrumbs: { name: string; url: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbs.map((breadcrumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: breadcrumb.name,
+      item: breadcrumb.url
+    }))
   };
 }

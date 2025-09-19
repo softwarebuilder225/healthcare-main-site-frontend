@@ -1,47 +1,15 @@
-"use client";
+import { Metadata } from "next";
+import { ReactNode } from "react";
+import { generateMetadata } from "@/utils/seo";
+import ClientMainContent from "../../../components/layout/ClientMainContent";
 
-import { useEffect, useState, ReactNode } from "react";
+export const metadata: Metadata = generateMetadata({
+  title: "Register Your Clinical Trial Site | Kitsa",
+  description: "Register your clinical trial site with Kitsa to connect with sponsors and improve patient recruitment through our AI-powered platform.",
+  keywords: ["register clinical trial site", "clinical trial recruitment", "site registration", "trial site network", "patient recruitment platform"],
+  canonical: "https://kitsa.com/register-site",
+});
 
-/**
- * Client component wrapper that creates a static height for the main content area
- * based on the header height
- */
-export default function ClientMainContent({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  const [headerHeight, setHeaderHeight] = useState(0);
-
-  useEffect(() => {
-    // Get the header element and its height
-    const headerElement = document.querySelector("header");
-    if (headerElement) {
-      const height = headerElement.offsetHeight;
-      setHeaderHeight(height);
-    }
-
-    // Update on resize
-    const handleResize = () => {
-      const headerElement = document.querySelector("header");
-      if (headerElement) {
-        const height = headerElement.offsetHeight;
-        setHeaderHeight(height);
-      }
-    };
-
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  return (
-    <main
-      style={{
-        minHeight: `calc(100dvh - ${headerHeight}px)`,
-        marginTop: `${headerHeight}px`,
-      }}
-    >
-      {children}
-    </main>
-  );
+export default function RegisterSiteLayout({ children }: { children: ReactNode }) {
+  return <ClientMainContent>{children}</ClientMainContent>;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, FormEvent, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import TextField from "@/components/ui/TextField";
@@ -47,6 +47,12 @@ const GetInTouch = () => {
     role: false,
     message: false,
   });
+
+  // Clear any persisting messages when component mounts
+  useEffect(() => {
+    setMessage("");
+    setMessageType("");
+  }, []);
 
   // Clear messages when user interacts with form
   const clearMessage = () => {
@@ -284,7 +290,13 @@ const GetInTouch = () => {
 
       // Optionally redirect after a delay to let user see success message
       setTimeout(() => {
-        router.push("/");
+        // Clear message state before redirecting
+        setMessage("");
+        setMessageType("");
+        // Use replace to ensure the component resets and scroll to top
+        router.replace("/");
+        // Scroll to top of the page
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }, 3000);
     } catch (error) {
       console.error("Error sending message:", error);
@@ -360,7 +372,7 @@ const GetInTouch = () => {
               </div>
 
               {/* Contact info section - will be positioned at bottom on small screens */}
-              <div className="mt-8 sm:mt-8 sm:flex sm:flex-col sm:items-start md:flex md:flex-col md:items-start lg:flex lg:flex-col lg:items-start hidden sm:block">
+              <div className="mt-8 sm:mt-8 sm:flex sm:flex-col sm:items-start md:flex md:flex-col md:items-start lg:flex lg:flex-col lg:items-start hidden">
                 {/* Email */}
                 <div className="flex items-center sm:flex-row mb-4">
                   <div
@@ -546,7 +558,7 @@ const GetInTouch = () => {
           </div>
 
           {/* Contact info for small screens - placed at the bottom */}
-          <div className="flex flex-row justify-center gap-8 mt-8 block sm:hidden">
+          <div className="flex flex-row justify-center gap-8 mt-8 sm:hidden">
             {/* Email for small screens */}
             <div className="flex items-center">
               <div

@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { generateMetadata, generateWebPageJsonLd } from "@/utils/seo";
-import ClientMainContent from "./ClientMainContent";
+import ClientMainContent from "../../../components/layout/ClientMainContent";
 
 export const metadata: Metadata = generateMetadata({
   title: "Contact Us | Kitsa - Get in Touch for Clinical Trial Solutions",
