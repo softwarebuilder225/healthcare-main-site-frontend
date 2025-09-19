@@ -209,10 +209,6 @@ const SiteImageSlider: React.FC<{
       src: "/images/FeaturedSites/crp/crp6.webp",
       title: "6",
     },
-    {
-      src: "/images/FeaturedSites/crp/crp7.webp",
-      title: "7",
-    },
   ];
 
   const nextSlide = useCallback(() => {
@@ -756,33 +752,12 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           throw new Error(response?.message || "Failed to get site details");
         }
 
-        console.log(profileId);
+        updateState({
+          apiResponse: response.data,
+          siteId: response.data.site_id,
+          currentTrialPage: response.data.clinical_trials_page ?? page,
+        });
 
-        if (
-          String(profileId) === "clinical-resear-philadelph-pennsylvania-f7b195"
-        ) {
-          updateState({
-            apiResponse: {
-              ...response.data,
-              email: "info@phillyresearch.com",
-              website: "https://www.phillyresearch.com",
-              primary_contact_info: {
-                name: "Aneesh Vaze",
-                role: "Managing Director",
-                email: "info@phillyresearch.com",
-                phone: "(215) 676-6696",
-              },
-            },
-            siteId: response.data.site_id,
-            currentTrialPage: response.data.clinical_trials_page ?? page,
-          });
-        } else {
-          updateState({
-            apiResponse: response.data,
-            siteId: response.data.site_id,
-            currentTrialPage: response.data.clinical_trials_page ?? page,
-          });
-        }
         setIsVerified(response.data?.is_verified);
         setIsAIEnabled(response.data?.is_ehr_connected);
       } catch (error) {
@@ -1241,77 +1216,98 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                 Primary contact
                               </h2>
                               <div className="flex flex-col gap-2 mt-2">
-                                <div className="flex flex-row justify-between">
-                                  <div className="flex w-1/2">
-                                    <div className="flex items-center gap-3 text-gray-700">
-                                      <span className="w-[16px] h-[16px] flex justify-center items-center">
-                                        <UserOutlined className="text-sm text-[#4A5565]" />
-                                      </span>
-                                      <div className="flex flex-col min-w-0 flex-1">
-                                        <span className="text-xs text-[#3E3E3E]">
-                                          Contact Person
+                                <div className="flex flex-wrap">
+                                  {/* Contact Person */}
+                                  {state.apiResponse?.primary_contact_info
+                                    ?.name && (
+                                    <div className="flex w-1/2 mb-2">
+                                      <div className="flex items-center gap-3 text-gray-700">
+                                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                          <UserOutlined className="text-sm text-[#4A5565]" />
                                         </span>
-                                        <span className="text-xs text-[#101828] break-all">
-                                          {state.apiResponse
-                                            ?.primary_contact_info?.name ||
-                                            "N/A"}
-                                        </span>
+                                        <div className="flex flex-col min-w-0 flex-1">
+                                          <span className="text-xs text-[#3E3E3E]">
+                                            Contact Person
+                                          </span>
+                                          <span className="text-xs text-[#101828] break-all">
+                                            {
+                                              state.apiResponse
+                                                ?.primary_contact_info?.name
+                                            }
+                                          </span>
+                                        </div>
                                       </div>
                                     </div>
-                                  </div>
-                                  <div className="flex w-1/2">
-                                    <div className="flex items-center gap-3 text-gray-700">
-                                      <span className="w-[16px] h-[16px] flex justify-center items-center">
-                                        <MailOutlined className="text-sm text-[#4A5565]" />
-                                      </span>
-                                      <div className="flex flex-col min-w-0 flex-1">
-                                        <span className="text-xs text-[#3E3E3E]">
-                                          Email
+                                  )}
+
+                                  {/* Email */}
+                                  {state.apiResponse?.primary_contact_info
+                                    ?.email && (
+                                    <div className="flex w-1/2 mb-2">
+                                      <div className="flex items-center gap-3 text-gray-700">
+                                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                          <MailOutlined className="text-sm text-[#4A5565]" />
                                         </span>
-                                        <span className="text-xs text-[#101828] break-all">
-                                          {state.apiResponse
-                                            ?.primary_contact_info?.email ||
-                                            "N/A"}
-                                        </span>
+                                        <div className="flex flex-col min-w-0 flex-1">
+                                          <span className="text-xs text-[#3E3E3E]">
+                                            Email
+                                          </span>
+                                          <span className="text-xs text-[#101828] break-all">
+                                            {
+                                              state.apiResponse
+                                                ?.primary_contact_info?.email
+                                            }
+                                          </span>
+                                        </div>
                                       </div>
                                     </div>
-                                  </div>
-                                </div>
-                                <div className="flex flex-row justify-between">
-                                  <div className="flex w-1/2">
-                                    <div className="flex items-center gap-3">
-                                      <span className="w-[16px] h-[16px] flex justify-center items-center">
-                                        <PhoneOutlined className="text-sm text-[#4A5565]" />
-                                      </span>
-                                      <div className="flex flex-col min-w-0 flex-1">
-                                        <span className="text-xs text-[#3E3E3E]">
-                                          Phone
+                                  )}
+
+                                  {/* Phone */}
+                                  {state.apiResponse?.primary_contact_info
+                                    ?.phone && (
+                                    <div className="flex w-1/2 mb-2">
+                                      <div className="flex items-center gap-3 text-gray-700">
+                                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                          <PhoneOutlined className="text-sm text-[#4A5565]" />
                                         </span>
-                                        <span className="text-xs text-[#101828] break-all">
-                                          {state.apiResponse
-                                            ?.primary_contact_info?.phone ||
-                                            "N/A"}
-                                        </span>
+                                        <div className="flex flex-col min-w-0 flex-1">
+                                          <span className="text-xs text-[#3E3E3E]">
+                                            Phone
+                                          </span>
+                                          <span className="text-xs text-[#101828] break-all">
+                                            {
+                                              state.apiResponse
+                                                ?.primary_contact_info?.phone
+                                            }
+                                          </span>
+                                        </div>
                                       </div>
                                     </div>
-                                  </div>
-                                  <div className="flex w-1/2">
-                                    <div className="flex items-center gap-3 text-gray-700">
-                                      <span className="w-[16px] h-[16px] flex justify-center items-center">
-                                        <UserOutlined className="text-sm text-[#4A5565]" />
-                                      </span>
-                                      <div className="flex flex-col min-w-0 flex-1">
-                                        <span className="text-xs text-[#3E3E3E]">
-                                          Role
+                                  )}
+
+                                  {/* Role */}
+                                  {state.apiResponse?.primary_contact_info
+                                    ?.role && (
+                                    <div className="flex w-1/2 mb-2">
+                                      <div className="flex items-center gap-3 text-gray-700">
+                                        <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                          <UserOutlined className="text-sm text-[#4A5565]" />
                                         </span>
-                                        <span className="text-xs text-[#101828] break-all">
-                                          {state.apiResponse
-                                            ?.primary_contact_info?.role ||
-                                            "N/A"}
-                                        </span>
+                                        <div className="flex flex-col min-w-0 flex-1">
+                                          <span className="text-xs text-[#3E3E3E]">
+                                            Role
+                                          </span>
+                                          <span className="text-xs text-[#101828] break-all">
+                                            {
+                                              state.apiResponse
+                                                ?.primary_contact_info?.role
+                                            }
+                                          </span>
+                                        </div>
                                       </div>
                                     </div>
-                                  </div>
+                                  )}
                                 </div>
                               </div>
                             </div>
