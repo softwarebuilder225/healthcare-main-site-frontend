@@ -80,9 +80,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: description,
       images: [
         {
-          url: "https://kitsa.com/images/Logo/logo-primary.png",
-          width: 1200,
-          height: 630,
+          url: "https://kitsa.com/images/Logo/logo-twitter-linkedIn.png",
+          width: 800,
+          height: 800,
           alt: `${siteName} - Clinical Trial Site`,
         }
       ],
