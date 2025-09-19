@@ -11,7 +11,7 @@ import SiteSolutions from "./site-solutions";
 
 export const metadata: Metadata = generateMetadata({
   title: "For Sites | Kitsa - Clinical Research Network",
-  description: "Kitsa's AI-powered pre-screening platform connects to your EHR to identify eligible patients quickly, and kickstart your trials from day zero. Streamline patient recruitment for clinical trial sites.",
+  description: "Join the world's largest Clinical Research Network. Access new trials, connect with pharma sponsors, and AI-powered pre-screening.",
   keywords: [
     "clinical trial sites",
     "patient recruitment",
