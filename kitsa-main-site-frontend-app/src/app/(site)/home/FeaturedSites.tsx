@@ -84,7 +84,7 @@ const FeaturedSites = () => {
       name: "Care United Research",
       address: "Forney, Texas, 75126, United States",
       imgSrc: "/images/FeaturedSites/care_united.png",
-      link: "/s",
+      link: "/s/care-united-res-forney-texas-d26c7d",
       stats: {
         currentlyRecruiting: 3,
         sponsorRelationships: 13,
@@ -97,7 +97,7 @@ const FeaturedSites = () => {
       name: "Omega Research Group",
       address: "Orlando, Florida, 32810, United States",
       imgSrc: "/images/FeaturedSites/omega.png",
-      link: "/s",
+      link: "/s/omega-research-orlando-florida-30c1e3",
       stats: {
         currentlyRecruiting: 13,
         sponsorRelationships: 69,
@@ -110,7 +110,7 @@ const FeaturedSites = () => {
       name: "Arizona Kidney Disease & Hypertension Centers",
       address: "Phoenix, Arizona, 85012, United States",
       imgSrc: "/images/FeaturedSites/arizona.png",
-      link: "/s",
+      link: "/s/arizona-kidney-phoenix-arizona-384e3b",
       stats: {
         currentlyRecruiting: 3,
         sponsorRelationships: 25,

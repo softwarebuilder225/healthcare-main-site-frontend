@@ -186,38 +186,31 @@ const SiteImageSlider: React.FC<{
   // Mockup images - you can replace these with actual site images
   const images = [
     {
-      src: "https://lh3.googleusercontent.com/p/AF1QipNStiFcNNHaNUzXCdj-3R_Sw8D-eB1l6RwSq8ab=s680-w680-h510-rw",
-      alt: "1",
+      src: "/images/FeaturedSites/crp/crp1.webp",
       title: "1",
     },
     {
-      src: "https://lh3.googleusercontent.com/p/AF1QipMOgfO6W35MAn9h7JYI8JA8YBFzLR1RHZ3jnNYD=s680-w680-h510-rw",
-      alt: "2",
+      src: "/images/FeaturedSites/crp/crp2.webp",
       title: "2",
     },
     {
-      src: "https://lh3.googleusercontent.com/p/AF1QipNH8ap8IpOQu68j8Ee08pmHCk7QXnCd8B3M_1R2=s680-w680-h510-rw",
-      alt: "3",
+      src: "/images/FeaturedSites/crp/crp3.webp",
       title: "3",
     },
     {
-      src: "https://lh3.googleusercontent.com/p/AF1QipPzWl9YAwZ62hliasQxIPUd2-QbT8Ah_-H4h4di=s680-w680-h510-rw",
-      alt: "4",
+      src: "/images/FeaturedSites/crp/crp4.webp",
       title: "4",
     },
     {
-      src: "https://lh3.googleusercontent.com/p/AF1QipPJADqITPuzRByBbZYHAlOA8WuxFMMrydrisZFc=s680-w680-h510-rw",
-      alt: "5",
+      src: "/images/FeaturedSites/crp/crp5.webp",
       title: "5",
     },
     {
-      src: "https://lh3.googleusercontent.com/p/AF1QipOLlH8fYq2aTT93SlRiqoROdVbGKSszQrXzJuIO=s680-w680-h510-rw",
-      alt: "6",
+      src: "/images/FeaturedSites/crp/crp6.webp",
       title: "6",
     },
     {
-      src: "https://lh3.googleusercontent.com/p/AF1QipMApRBJsMNq5gmF79ZK46xrpk6yP8uiQXa_e0l5=s680-w680-h510-rw",
-      alt: "7",
+      src: "/images/FeaturedSites/crp/crp7.webp",
       title: "7",
     },
   ];
@@ -273,7 +266,7 @@ const SiteImageSlider: React.FC<{
       <div className="relative w-full h-full">
         <Image
           src={images[currentIndex].src}
-          alt={images[currentIndex].alt}
+          alt={""}
           fill
           className="object-cover transition-transform duration-500 ease-in-out"
           priority
@@ -281,9 +274,7 @@ const SiteImageSlider: React.FC<{
 
         {/* Overlay with site name */}
         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
-          <h3 className="text-white font-semibold text-sm">
-            {siteName || images[currentIndex].title}
-          </h3>
+          <h3 className="text-white font-semibold text-sm">{siteName}</h3>
         </div>
 
         {/* Navigation Arrows */}
@@ -720,7 +711,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
 
   const [isVerified, setIsVerified] = useState(false);
   const [isAIEnabled, setIsAIEnabled] = useState(false);
-  const [showMap, setShowMap] = useState(true); // Toggle between map and image slider
+  const [showMap, setShowMap] = useState(false); // Toggle between map and image slider
 
   const { state, updateState, resetState } = createModalStateManager();
 
@@ -765,7 +756,11 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           throw new Error(response?.message || "Failed to get site details");
         }
 
-        if (facilityId === "clinical-resear-philadelph-pennsylvania-f7b195") {
+        console.log(profileId);
+
+        if (
+          String(profileId) === "clinical-resear-philadelph-pennsylvania-f7b195"
+        ) {
           updateState({
             apiResponse: {
               ...response.data,
@@ -1099,20 +1094,6 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                     <div className="w-full sm:w-[45%] min-h-[250px]">
                       {/* Toggle Buttons */}
                       <div className="flex gap-2 mb-3">
-                        <button
-                          onClick={() => setShowMap(true)}
-                          className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                            showMap
-                              ? "bg-blue-100 text-blue-700 border border-blue-200"
-                              : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200"
-                          }`}
-                        >
-                          <Icon
-                            icon="tabler:map-pin"
-                            className="w-3 h-3 mr-1 inline"
-                          />
-                          Map
-                        </button>
                         {facilityId ===
                           "clinical-resear-philadelph-pennsylvania-f7b195" && (
                           <button
@@ -1130,19 +1111,48 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                             Gallery
                           </button>
                         )}
+                        <button
+                          onClick={() => setShowMap(true)}
+                          className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                            showMap
+                              ? "bg-blue-100 text-blue-700 border border-blue-200"
+                              : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200"
+                          }`}
+                        >
+                          <Icon
+                            icon="tabler:map-pin"
+                            className="w-3 h-3 mr-1 inline"
+                          />
+                          Map
+                        </button>
                       </div>
 
                       {/* Conditional Rendering */}
-                      {showMap ? (
+                      {facilityId ===
+                      "clinical-resear-philadelph-pennsylvania-f7b195" ? (
+                        <>
+                          {showMap ? (
+                            <SiteLocationMap
+                              latitude={
+                                state.apiResponse?.locations?.[0]?.latitude
+                              }
+                              longitude={
+                                state.apiResponse?.locations?.[0]?.longitude
+                              }
+                              siteName={state.apiResponse?.locations?.[0]?.name}
+                            />
+                          ) : (
+                            <SiteImageSlider
+                              siteName={state.apiResponse?.locations?.[0]?.name}
+                            />
+                          )}
+                        </>
+                      ) : (
                         <SiteLocationMap
                           latitude={state.apiResponse?.locations?.[0]?.latitude}
                           longitude={
                             state.apiResponse?.locations?.[0]?.longitude
                           }
-                          siteName={state.apiResponse?.locations?.[0]?.name}
-                        />
-                      ) : (
-                        <SiteImageSlider
                           siteName={state.apiResponse?.locations?.[0]?.name}
                         />
                       )}
