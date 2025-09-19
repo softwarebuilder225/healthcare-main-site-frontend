@@ -36,7 +36,6 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    locale: "en_US",
     url: "https://kitsa.com",
     title: "Kitsa | Clinical Research Network",
     description: "Making clinical trials accessible to anyone, anywhere! Discover clinical trials near you with Kitsa's AI-powered platform.",

@@ -27,7 +27,6 @@ export function generateMetadata({
     alternates: canonical ? { canonical } : undefined,
     openGraph: {
       type: "website",
-      locale: "en_US",
       url: canonical || "https://kitsa.com",
       title: fullTitle,
       description,
