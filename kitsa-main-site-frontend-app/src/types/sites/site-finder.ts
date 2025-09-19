@@ -20,6 +20,13 @@ export interface FilterState {
   searchQuery: string;
 }
 
+export interface SiteOption {
+  id: string;
+  name: string;
+  address?: string;
+  isRegister?: boolean;
+}
+
 export interface SiteState {
   currentlyRecruiting: number;
   sponsorRelationships: number;

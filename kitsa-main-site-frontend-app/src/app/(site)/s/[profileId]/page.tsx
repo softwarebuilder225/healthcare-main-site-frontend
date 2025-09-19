@@ -9,20 +9,26 @@ import {
 import SiteCardDetailModal from "../Mapbox/MapLayerControl/SiteCardDetailModal";
 import { getSiteProfileId } from "@/app/api/site/detail";
 
-function SiteFinderProfileDetail() {
-  const params = useParams<{ profileId: string }>();
+function SiteFinderProfileDetail({
+  params,
+}: {
+  params: { profileId: string };
+}) {
+  const { profileId } = params;
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const [open, setOpen] = React.useState(false);
-  const [resolvedProfileId, setResolvedProfileId] = useState<string | null>(null);
+  const [resolvedProfileId, setResolvedProfileId] = useState<string | null>(
+    null
+  );
 
   useEffect(() => {
     const fetchProfileId = async () => {
-      if (params?.profileId?.startsWith("site_id-")) {
+      if (profileId.startsWith("site_id-")) {
         // Extract site_id from the param
-        const siteIdStr = params.profileId.replace("site_id-", "");
+        const siteIdStr = profileId.replace("site_id-", "");
         const siteId = Number(siteIdStr);
         if (!isNaN(siteId)) {
           try {
@@ -35,17 +41,17 @@ function SiteFinderProfileDetail() {
         } else {
           setResolvedProfileId(null);
         }
-      } else if (params?.profileId) {
-        setResolvedProfileId(params.profileId);
+      } else if (profileId) {
+        setResolvedProfileId(profileId);
       } else {
         setResolvedProfileId(null);
       }
-      setOpen(!!params?.profileId);
+      setOpen(!!profileId);
     };
 
     fetchProfileId();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params]);
+  }, [profileId]);
 
   const onClose = () => {
     // Get the current path

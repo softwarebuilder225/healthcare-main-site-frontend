@@ -1196,7 +1196,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                             )}
 
                             {/* Website */}
-                            {state.apiResponse?.website && (
+                            {state.apiResponse?.website_url && (
                               <div className="flex w-1/2 mb-2">
                                 <div className="flex items-center gap-3 text-gray-700">
                                   <span className="w-[16px] h-[16px] flex justify-center items-center">
@@ -1207,7 +1207,12 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                       Website
                                     </span>
                                     <span className="text-xs text-[#101828] break-all">
-                                      {state.apiResponse?.website}
+                                      <a
+                                        href={state.apiResponse.website_url}
+                                        target="_blank"
+                                      >
+                                        {state.apiResponse.website_url}
+                                      </a>
                                     </span>
                                   </div>
                                 </div>
