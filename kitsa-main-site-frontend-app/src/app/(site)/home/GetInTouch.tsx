@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, FormEvent, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import TextField from "@/components/ui/TextField";
@@ -47,6 +47,12 @@ const GetInTouch = () => {
     role: false,
     message: false,
   });
+
+  // Clear any persisting messages when component mounts
+  useEffect(() => {
+    setMessage("");
+    setMessageType("");
+  }, []);
 
   // Clear messages when user interacts with form
   const clearMessage = () => {
@@ -284,7 +290,13 @@ const GetInTouch = () => {
 
       // Optionally redirect after a delay to let user see success message
       setTimeout(() => {
-        router.push("/");
+        // Clear message state before redirecting
+        setMessage("");
+        setMessageType("");
+        // Use replace to ensure the component resets and scroll to top
+        router.replace("/");
+        // Scroll to top of the page
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }, 3000);
     } catch (error) {
       console.error("Error sending message:", error);
