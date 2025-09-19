@@ -29,23 +29,22 @@ export const metadata: Metadata = {
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
-    apple: "/images/Logo/logo-primary.png",
+    apple: "/images/Logo/logo-twitter-linkedIn.png",
   },
   alternates: {
     canonical: "https://kitsa.com",
   },
   openGraph: {
     type: "website",
-    locale: "en_US",
     url: "https://kitsa.com",
     title: "Kitsa | Clinical Research Network",
     description: "Making clinical trials accessible to anyone, anywhere! Discover clinical trials near you with Kitsa's AI-powered platform.",
     siteName: "Kitsa",
     images: [
       {
-        url: "https://kitsa.com/images/Logo/logo-primary.png",
-        width: 1200,
-        height: 630,
+        url: "https://kitsa.com/images/Logo/logo-twitter-linkedIn.png",
+        width: 800,
+        height: 800,
         alt: "Kitsa - Clinical Research Network",
       },
     ],
@@ -54,7 +53,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Kitsa | Clinical Research Network",
     description: "Making clinical trials accessible to anyone, anywhere!",
-    images: ["https://kitsa.com/images/Logo/logo-primary.png"],
+    images: ["https://kitsa.com/images/Logo/logo-twitter-linkedIn.png"],
     creator: "@KitsaAI",
   },
   robots: {

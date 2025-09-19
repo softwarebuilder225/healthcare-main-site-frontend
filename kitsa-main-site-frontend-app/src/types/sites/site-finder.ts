@@ -39,6 +39,7 @@ export interface Site {
   name: string;
   address: string;
   imgSrc: string;
+  link: string;
   stats: SiteState;
 }
 

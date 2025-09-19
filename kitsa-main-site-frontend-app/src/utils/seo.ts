@@ -15,7 +15,7 @@ export function generateMetadata({
   description,
   keywords = [],
   canonical,
-  ogImage = "https://kitsa.com/images/Logo/logo-primary.png",
+  ogImage = "https://kitsa.com/images/Logo/logo-twitter-linkedIn.png",
   ogImageAlt = "Kitsa - Clinical Trials Recruitment AI",
 }: SEOConfig): Metadata {
   const fullTitle = title.includes("Kitsa") ? title : `${title} | Kitsa`;
@@ -27,7 +27,6 @@ export function generateMetadata({
     alternates: canonical ? { canonical } : undefined,
     openGraph: {
       type: "website",
-      locale: "en_US",
       url: canonical || "https://kitsa.com",
       title: fullTitle,
       description,
@@ -35,8 +34,8 @@ export function generateMetadata({
       images: [
         {
           url: ogImage,
-          width: 1200,
-          height: 630,
+          width: 800,
+          height: 800,
           alt: ogImageAlt,
         },
       ],

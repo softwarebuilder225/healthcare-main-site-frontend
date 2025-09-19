@@ -17,7 +17,11 @@ import { HeaderItem } from "@/types/header-menu";
 import { Icon } from "@iconify/react";
 import { updateSavedSite } from "@/app/api/user/saved-sites";
 import Card from "@/components/ui/site-finder/Card";
+import CapabilitiesCard from "@/components/ui/site-finder/CapabilitiesCard";
+import InfrastructureCard from "@/components/ui/site-finder/InfrastructureCard";
+import TeamCard from "@/components/ui/site-finder/TeamCard";
 import StatisticsCard from "@/components/ui/site-finder/StatisticsCard";
+import OverviewCard from "@/components/ui/site-finder/OverviewCard";
 import StatusBadge from "@/components/ui/site-finder/Badge";
 import TrialCard from "@/components/ui/site-finder/TrialCard";
 import SiteDetailsTab from "@/components/ui/site-finder/Tab";
@@ -170,6 +174,158 @@ const ErrorDisplay: React.FC<{ onClose: () => void }> = ({ onClose }) => (
     </div>
   </div>
 );
+
+// Image Slider Component for Site Gallery
+const SiteImageSlider: React.FC<{
+  siteName?: string;
+}> = ({ siteName }) => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Mockup images - you can replace these with actual site images
+  const images = [
+    {
+      src: "/images/FeaturedSites/crp/crp1.webp",
+      title: "1",
+    },
+    {
+      src: "/images/FeaturedSites/crp/crp2.webp",
+      title: "2",
+    },
+    {
+      src: "/images/FeaturedSites/crp/crp3.webp",
+      title: "3",
+    },
+    {
+      src: "/images/FeaturedSites/crp/crp4.webp",
+      title: "4",
+    },
+    {
+      src: "/images/FeaturedSites/crp/crp5.webp",
+      title: "5",
+    },
+    {
+      src: "/images/FeaturedSites/crp/crp6.webp",
+      title: "6",
+    },
+  ];
+
+  const nextSlide = useCallback(() => {
+    setCurrentIndex((prevIndex) =>
+      prevIndex === images.length - 1 ? 0 : prevIndex + 1
+    );
+  }, [images.length]);
+
+  const prevSlide = useCallback(() => {
+    setCurrentIndex((prevIndex) =>
+      prevIndex === 0 ? images.length - 1 : prevIndex - 1
+    );
+  }, [images.length]);
+
+  const goToSlide = useCallback((index: number) => {
+    setCurrentIndex(index);
+  }, []);
+
+  // Auto-play functionality
+  useEffect(() => {
+    if (isAutoPlaying) {
+      intervalRef.current = setInterval(nextSlide, 4000);
+    } else {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    }
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, [isAutoPlaying, nextSlide]);
+
+  const handleMouseEnter = () => {
+    setIsAutoPlaying(false);
+  };
+
+  const handleMouseLeave = () => {
+    setIsAutoPlaying(true);
+  };
+
+  return (
+    <div
+      className="w-full h-[250px] rounded-lg overflow-hidden border border-gray-200 relative group"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+      {/* Main Image */}
+      <div className="relative w-full h-full">
+        <Image
+          src={images[currentIndex].src}
+          alt={""}
+          fill
+          className="object-cover transition-transform duration-500 ease-in-out"
+          priority
+        />
+
+        {/* Overlay with site name */}
+        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
+          <h3 className="text-white font-semibold text-sm">{siteName}</h3>
+        </div>
+
+        {/* Navigation Arrows */}
+        <button
+          onClick={prevSlide}
+          className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+          aria-label="Previous image"
+        >
+          <Icon icon="tabler:chevron-left" className="w-4 h-4" />
+        </button>
+
+        <button
+          onClick={nextSlide}
+          className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+          aria-label="Next image"
+        >
+          <Icon icon="tabler:chevron-right" className="w-4 h-4" />
+        </button>
+
+        {/* Play/Pause Button */}
+        <button
+          onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+          className="absolute top-2 right-2 bg-white/80 hover:bg-white text-gray-800 rounded-full p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg"
+          aria-label={isAutoPlaying ? "Pause slideshow" : "Play slideshow"}
+        >
+          <Icon
+            icon={isAutoPlaying ? "tabler:player-pause" : "tabler:player-play"}
+            className="w-4 h-4"
+          />
+        </button>
+      </div>
+
+      {/* Dots Indicator */}
+      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex space-x-2">
+        {images.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => goToSlide(index)}
+            className={`w-2 h-2 rounded-full transition-all duration-200 ${
+              index === currentIndex
+                ? "bg-white scale-125"
+                : "bg-white/50 hover:bg-white/75"
+            }`}
+            aria-label={`Go to slide ${index + 1}`}
+          />
+        ))}
+      </div>
+
+      {/* Image Counter */}
+      <div className="absolute top-2 left-2 bg-black/50 text-white text-xs px-2 py-1 rounded">
+        {currentIndex + 1} / {images.length}
+      </div>
+    </div>
+  );
+};
 
 // Simple Map Component for Site Location
 const SiteLocationMap: React.FC<{
@@ -551,6 +707,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
 
   const [isVerified, setIsVerified] = useState(false);
   const [isAIEnabled, setIsAIEnabled] = useState(false);
+  const [showMap, setShowMap] = useState(false); // Toggle between map and image slider
 
   const { state, updateState, resetState } = createModalStateManager();
 
@@ -600,6 +757,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           siteId: response.data.site_id,
           currentTrialPage: response.data.clinical_trials_page ?? page,
         });
+
         setIsVerified(response.data?.is_verified);
         setIsAIEnabled(response.data?.is_ehr_connected);
       } catch (error) {
@@ -909,11 +1067,70 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                 <div className="p-5" id="site-details">
                   <div className="flex flex-col sm:flex-row gap-6 px-2 mb-6">
                     <div className="w-full sm:w-[45%] min-h-[250px]">
-                      <SiteLocationMap
-                        latitude={state.apiResponse?.locations?.[0]?.latitude}
-                        longitude={state.apiResponse?.locations?.[0]?.longitude}
-                        siteName={state.apiResponse?.locations?.[0]?.name}
-                      />
+                      {/* Toggle Buttons */}
+                      <div className="flex gap-2 mb-3">
+                        {facilityId ===
+                          "clinical-resear-philadelph-pennsylvania-f7b195" && (
+                          <button
+                            onClick={() => setShowMap(false)}
+                            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                              !showMap
+                                ? "bg-blue-100 text-blue-700 border border-blue-200"
+                                : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200"
+                            }`}
+                          >
+                            <Icon
+                              icon="tabler:photo"
+                              className="w-3 h-3 mr-1 inline"
+                            />
+                            Gallery
+                          </button>
+                        )}
+                        <button
+                          onClick={() => setShowMap(true)}
+                          className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                            showMap
+                              ? "bg-blue-100 text-blue-700 border border-blue-200"
+                              : "bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200"
+                          }`}
+                        >
+                          <Icon
+                            icon="tabler:map-pin"
+                            className="w-3 h-3 mr-1 inline"
+                          />
+                          Map
+                        </button>
+                      </div>
+
+                      {/* Conditional Rendering */}
+                      {facilityId ===
+                      "clinical-resear-philadelph-pennsylvania-f7b195" ? (
+                        <>
+                          {showMap ? (
+                            <SiteLocationMap
+                              latitude={
+                                state.apiResponse?.locations?.[0]?.latitude
+                              }
+                              longitude={
+                                state.apiResponse?.locations?.[0]?.longitude
+                              }
+                              siteName={state.apiResponse?.locations?.[0]?.name}
+                            />
+                          ) : (
+                            <SiteImageSlider
+                              siteName={state.apiResponse?.locations?.[0]?.name}
+                            />
+                          )}
+                        </>
+                      ) : (
+                        <SiteLocationMap
+                          latitude={state.apiResponse?.locations?.[0]?.latitude}
+                          longitude={
+                            state.apiResponse?.locations?.[0]?.longitude
+                          }
+                          siteName={state.apiResponse?.locations?.[0]?.name}
+                        />
+                      )}
                     </div>
                     <div
                       className={`w-full sm:w-[55%] flex flex-col ${
@@ -958,18 +1175,59 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                               />
                             )}
                           </div>
-                          {(state.apiResponse?.contact_person ||
-                            state.apiResponse?.email ||
-                            state.apiResponse?.phone ||
-                            state.apiResponse?.website) && (
+                          <div className="flex flex-wrap mt-2 mb-2">
+                            {/* Email */}
+                            {state.apiResponse?.email && (
+                              <div className="flex w-1/2 mb-2">
+                                <div className="flex items-center gap-3 text-gray-700">
+                                  <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                    <MailOutlined className="text-sm text-[#4A5565]" />
+                                  </span>
+                                  <div className="flex flex-col min-w-0 flex-1">
+                                    <span className="text-xs text-[#3E3E3E]">
+                                      Email
+                                    </span>
+                                    <span className="text-xs text-[#101828] break-all">
+                                      {state.apiResponse?.email}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Website */}
+                            {state.apiResponse?.website && (
+                              <div className="flex w-1/2 mb-2">
+                                <div className="flex items-center gap-3 text-gray-700">
+                                  <span className="w-[16px] h-[16px] flex justify-center items-center">
+                                    <GlobalOutlined className="text-sm text-[#4A5565]" />
+                                  </span>
+                                  <div className="flex flex-col min-w-0 flex-1">
+                                    <span className="text-xs text-[#3E3E3E]">
+                                      Website
+                                    </span>
+                                    <span className="text-xs text-[#101828] break-all">
+                                      {state.apiResponse?.website}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                          {(state.apiResponse?.primary_contact_info?.name ||
+                            state.apiResponse?.primary_contact_info?.email ||
+                            state.apiResponse?.primary_contact_info?.phone ||
+                            state.apiResponse?.primary_contact_info?.role) && (
                             <div className="flex flex-col">
                               <h2 className="text-base font-semibold text-[#133882] border-[#DDDDDD] border-b pb-2">
                                 Primary contact
                               </h2>
                               <div className="flex flex-col gap-2 mt-2">
-                                <div className="flex flex-row justify-between">
-                                  {state.apiResponse?.contact_person && (
-                                    <div className="flex w-1/2">
+                                <div className="flex flex-wrap">
+                                  {/* Contact Person */}
+                                  {state.apiResponse?.primary_contact_info
+                                    ?.name && (
+                                    <div className="flex w-1/2 mb-2">
                                       <div className="flex items-center gap-3 text-gray-700">
                                         <span className="w-[16px] h-[16px] flex justify-center items-center">
                                           <UserOutlined className="text-sm text-[#4A5565]" />
@@ -979,15 +1237,20 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             Contact Person
                                           </span>
                                           <span className="text-xs text-[#101828] break-all">
-                                            {state.apiResponse
-                                              ?.contact_person || ""}
+                                            {
+                                              state.apiResponse
+                                                ?.primary_contact_info?.name
+                                            }
                                           </span>
                                         </div>
                                       </div>
                                     </div>
                                   )}
-                                  {state.apiResponse?.email && (
-                                    <div className="flex w-1/2">
+
+                                  {/* Email */}
+                                  {state.apiResponse?.primary_contact_info
+                                    ?.email && (
+                                    <div className="flex w-1/2 mb-2">
                                       <div className="flex items-center gap-3 text-gray-700">
                                         <span className="w-[16px] h-[16px] flex justify-center items-center">
                                           <MailOutlined className="text-sm text-[#4A5565]" />
@@ -997,17 +1260,21 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             Email
                                           </span>
                                           <span className="text-xs text-[#101828] break-all">
-                                            {state.apiResponse?.email || ""}
+                                            {
+                                              state.apiResponse
+                                                ?.primary_contact_info?.email
+                                            }
                                           </span>
                                         </div>
                                       </div>
                                     </div>
                                   )}
-                                </div>
-                                <div className="flex flex-row justify-between">
-                                  {state.apiResponse?.phone && (
-                                    <div className="flex w-1/2">
-                                      <div className="flex items-center gap-3">
+
+                                  {/* Phone */}
+                                  {state.apiResponse?.primary_contact_info
+                                    ?.phone && (
+                                    <div className="flex w-1/2 mb-2">
+                                      <div className="flex items-center gap-3 text-gray-700">
                                         <span className="w-[16px] h-[16px] flex justify-center items-center">
                                           <PhoneOutlined className="text-sm text-[#4A5565]" />
                                         </span>
@@ -1016,24 +1283,33 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                                             Phone
                                           </span>
                                           <span className="text-xs text-[#101828] break-all">
-                                            {state.apiResponse?.phone || ""}
+                                            {
+                                              state.apiResponse
+                                                ?.primary_contact_info?.phone
+                                            }
                                           </span>
                                         </div>
                                       </div>
                                     </div>
                                   )}
-                                  {state.apiResponse?.website && (
-                                    <div className="flex w-1/2">
+
+                                  {/* Role */}
+                                  {state.apiResponse?.primary_contact_info
+                                    ?.role && (
+                                    <div className="flex w-1/2 mb-2">
                                       <div className="flex items-center gap-3 text-gray-700">
                                         <span className="w-[16px] h-[16px] flex justify-center items-center">
-                                          <GlobalOutlined className="text-sm text-[#4A5565]" />
+                                          <UserOutlined className="text-sm text-[#4A5565]" />
                                         </span>
                                         <div className="flex flex-col min-w-0 flex-1">
                                           <span className="text-xs text-[#3E3E3E]">
-                                            Website
+                                            Role
                                           </span>
                                           <span className="text-xs text-[#101828] break-all">
-                                            {state.apiResponse?.website || ""}
+                                            {
+                                              state.apiResponse
+                                                ?.primary_contact_info?.role
+                                            }
                                           </span>
                                         </div>
                                       </div>
@@ -1069,6 +1345,16 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                       )}
                     </div>
                   </div>
+
+                  {facilityId ===
+                    "clinical-resear-philadelph-pennsylvania-f7b195" && (
+                    <OverviewCard
+                      overviewInfo={{}}
+                      title="Site Overview"
+                      className="my-4"
+                      icon="/images/Sites/overview.svg"
+                    />
+                  )}
                   <h2 className="text-xl font-semibold text-[#133882] mb-2 pb-2 px-2.5">
                     Site Details
                   </h2>
@@ -1106,6 +1392,30 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                           <ChipItems items={formattedSponsors} size="small" />
                         </div>
                       </Card>
+                    )}
+
+                    {facilityId ===
+                      "clinical-resear-philadelph-pennsylvania-f7b195" && (
+                      <>
+                        <TeamCard
+                          teamInfo={{}}
+                          title="Team & Expertise"
+                          className="mt-4"
+                          icon="/images/Sites/team.svg"
+                        />
+                        <CapabilitiesCard
+                          therapeuticExps={{}}
+                          title="Capabilities & Experience"
+                          className="mt-4"
+                          icon="/images/Sites/capabilities.svg"
+                        />
+                        <InfrastructureCard
+                          infraInfo={{}}
+                          title="Infrastructure"
+                          className="mt-4"
+                          icon="/images/Sites/infrastructure.svg"
+                        />
+                      </>
                     )}
                   </div>
                 </div>
