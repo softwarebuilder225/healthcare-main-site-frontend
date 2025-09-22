@@ -15,6 +15,7 @@ import { Profile } from "@/types/user";
 import Button from "../Button";
 import MainCard from "../MainCard";
 import PhotoCropModal from "./PhotoCropModal";
+import CloudFrontImage from "../CloudFrontImage";
 
 interface ContactInfoProps {
   editMode: boolean;
@@ -92,10 +93,9 @@ export default function ContactInfo({
         border={true}
       >
         <div className="relative mb-3">
-          <img
-            src={`${
-              profile?.profile_photo_medium_url || "/images/profile.png"
-            }`}
+          <CloudFrontImage
+            src={profile?.profile_photo_medium_url || "/images/profile.png"}
+            fallbackSrc="/images/profile.png"
             alt="Profile"
             className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover transition-all duration-200 ${
               editMode ? "cursor-pointer hover:opacity-75" : ""
