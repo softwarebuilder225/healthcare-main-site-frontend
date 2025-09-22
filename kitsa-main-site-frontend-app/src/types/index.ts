@@ -12,6 +12,7 @@ export type FilterField = {
     | "number"
     | "autocomplete"
     | "creatableautocomplete"
+    | "searchableautocomplete"
     | "boolean";
   options?: { label: string; value: any }[];
   value: any;
@@ -25,4 +26,6 @@ export type FilterField = {
   placeholder?: string;
   min_date?: string;
   max_date?: string;
+  searchableOptions?: string[];
+  charLimit?: number;
 };

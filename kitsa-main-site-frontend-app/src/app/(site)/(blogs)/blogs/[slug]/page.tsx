@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import Head from "next/head";
-import { BlogPost, blogPosts } from "../data";
+import { BlogPost, sortedBlogPosts } from "../data";
 
 // Create a slug generator function
 const createSlug = (title: string): string => {
@@ -131,7 +131,7 @@ const ParagraphContent = ({ content }: { content: any }) => {
                   src={item.src}
                   alt={item.alt || "Blog image"}
                   fill
-                  style={{ objectFit: "contain" }}
+                  style={{ objectFit: "cover" }}
                   className="transition-opacity duration-300"
                   sizes="(max-width: 768px) 100vw, 800px"
                 />
@@ -310,13 +310,13 @@ const BlogDetailPage = () => {
   useEffect(() => {
     const findPost = () => {
       // Check if blogPosts exists and has data
-      if (!blogPosts || blogPosts.length === 0) {
+      if (!sortedBlogPosts || sortedBlogPosts.length === 0) {
         console.error("Blog posts data is empty or undefined");
         setLoading(false);
         return;
       }
 
-      console.log("Available blog posts:", blogPosts.length);
+      console.log("Available blog posts:", sortedBlogPosts.length);
       console.log("URL params:", params);
 
       // Find the blog post that matches the URL slug
@@ -333,7 +333,7 @@ const BlogDetailPage = () => {
       let foundPost: BlogPost | undefined;
 
       // 1. First try: Find by exact slug property match
-      foundPost = blogPosts.find((p) => p.slug === slug);
+      foundPost = sortedBlogPosts.find((p) => p.slug === slug);
       if (foundPost) {
         console.log("Found post by exact slug match");
       }
@@ -342,7 +342,7 @@ const BlogDetailPage = () => {
       if (!foundPost) {
         const postId = parseInt(slug);
         if (!isNaN(postId)) {
-          foundPost = blogPosts.find((p) => p.id === postId);
+          foundPost = sortedBlogPosts.find((p) => p.id === postId);
           if (foundPost) {
             console.log("Found post by ID match");
           }
@@ -351,7 +351,7 @@ const BlogDetailPage = () => {
 
       // 3. Third try: Find by title match (exact or processed)
       if (!foundPost) {
-        foundPost = blogPosts.find(
+        foundPost = sortedBlogPosts.find(
           (p) => p.title === slug || createSlug(p.title) === slug
         );
         if (foundPost) {
@@ -364,7 +364,7 @@ const BlogDetailPage = () => {
         setPost(foundPost);
 
         // Find related posts (posts with matching tags)
-        const related = blogPosts
+        const related = sortedBlogPosts
           .filter(
             (p) =>
               p.id !== foundPost.id &&
@@ -492,7 +492,7 @@ const BlogDetailPage = () => {
                 src={post.image}
                 alt={post.title}
                 fill
-                style={{ objectFit: "contain" }}
+                style={{ objectFit: "cover" }}
                 className="transition-opacity duration-300"
                 sizes="(max-width: 768px) 100vw, 800px"
               />
@@ -651,6 +651,7 @@ const BlogDetailPage = () => {
                             height={400}
                             layout="responsive"
                             className="transition-opacity duration-500"
+                            style={{ objectFit: "cover" }}
                             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                             placeholder="blur"
                             blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mM8e/bsfwAIAwNBzmIMUQAAAABJRU5ErkJggg=="

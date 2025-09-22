@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { generateMetadata } from "@/utils/seo";
 
 import SponsorHero from "./hero";
 import InsightsByNumbers from "./insights";
@@ -15,32 +16,50 @@ import KeyBenefits from "./key-benefits";
 // import Kitsa from "./ProtocolFeasibility/Kitsa";
 // import PartnerWithKitsa from "./PartnerWithKitsa";
 
-export const metadata: Metadata = {
-  title: "Kitsa",
-  description: "Ensure Trial Success with Data-Driven Site Decisions",
+export const metadata: Metadata = generateMetadata({
+  title: "For Sponsors | Kitsa - Clinical Trials Site Selection & Protocol Feasibility",
+  description: "World's largest Clinical Research Network. Protocol optimization, site selection, and pre-screening for faster trial success.",
   keywords: [
-    "Site Selection",
-    "Find the Right Sites, Faster",
-    "Selecting the right site",
-    "Protocol Feasibility",
-    "Day One",
-    "Partner with Kitsa",
+    "clinical trial sponsors",
+    "site selection",
+    "protocol feasibility",
+    "patient recruitment",
+    "clinical trial optimization",
+    "data-driven site decisions",
+    "trial success",
+    "sponsor solutions"
   ],
-  openGraph: {
-    url: "https://kitsa.com",
-    type: "website",
-    title: "Kitsa",
-    description: "Ensure Trial Success with Data-Driven Site Decisions",
-    images: [],
-  },
-  alternates: {
-    canonical: "https://kitsa.com",
-  },
-};
+  canonical: "https://kitsa.com/for-sponsors",
+});
 
 function Sponsors() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Clinical Trial Site Selection & Protocol Feasibility",
+    description: "Data-driven site selection and protocol feasibility services for clinical trial sponsors",
+    provider: {
+      "@type": "Organization",
+      name: "Kitsa",
+      url: "https://kitsa.com"
+    },
+    serviceType: "Clinical Trial Management",
+    audience: {
+      "@type": "Audience",
+      audienceType: "Clinical Trial Sponsors"
+    },
+    offers: {
+      "@type": "Offer",
+      description: "Site selection, protocol feasibility, and patient recruitment optimization"
+    }
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <SponsorHero />
       <InsightsByNumbers />
       <KeyFeatures />

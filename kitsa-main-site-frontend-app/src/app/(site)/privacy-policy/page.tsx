@@ -30,7 +30,7 @@ const metadata: Metadata = {
     images: [],
   },
   alternates: {
-    canonical: "https://kitsa.com",
+    canonical: "https://kitsa.com/privacy-policy",
   },
 };
 

@@ -1,6 +1,10 @@
 import React from "react";
 
-import { ProtocolSectionContent, WorkflowStage } from "@/types/protocol-agent";
+import {
+  ProtocolSectionContent,
+  WorkflowStage,
+  WorkflowStageAction,
+} from "@/types/protocol-agent";
 import { CheckCircleOutlined, LockOutlined } from "@ant-design/icons";
 import Button from "../../Button";
 import { showSuccessToast, showErrorToast } from "../../Toast";
@@ -18,7 +22,8 @@ interface ApprovalStatusBadgeProps {
   updateLockStatus: (action: string) => Promise<void>;
   updateContent: (content: string) => Promise<void>;
   updateWorkflowStatus: (
-    action: string,
+    action_type: string,
+    action: WorkflowStageAction,
     comments: string | null
   ) => Promise<void>;
   stages: WorkflowStage[];
@@ -40,12 +45,10 @@ export default function ApprovalStatusBadge({
   stages,
   currentStage,
 }: ApprovalStatusBadgeProps) {
-  const prevStage: WorkflowStage | undefined = stages.find(
-    (stage) => stage.stage_order === currentStage.stage_order - 1
-  );
-  const nextStage: WorkflowStage | undefined = stages.find(
-    (stage) => stage.stage_order === currentStage.stage_order + 1
-  );
+  const backwardAction: WorkflowStageAction | undefined =
+    currentStage.workflow_actions?.backward_stage;
+  const forwardAction: WorkflowStageAction | undefined =
+    currentStage.workflow_actions?.forward_stage;
 
   const handleEditClick = () => {
     if (!currentStage.is_editable) {
@@ -90,44 +93,7 @@ export default function ApprovalStatusBadge({
     } else {
       showErrorToast("This content is not locked yet.");
     }
-  };
-
-  const getActionName = (action: string): string | undefined => {
-    switch (action) {
-      case "submit_to_next":
-        if (!nextStage) return;
-
-        return nextStage.stage_type === "review"
-          ? "submit_for_review"
-          : nextStage.stage_type === "approve"
-          ? "submit_for_approval"
-          : undefined;
-
-      case "reject_to_prev":
-        if (!prevStage) return;
-        return prevStage.stage_type === "author"
-          ? "request_changes"
-          : prevStage.stage_type === "review"
-          ? "reject"
-          : undefined;
-
-      case "approve":
-        return "approve";
-
-      default:
-        return;
-    }
-  };
-
-  const handleSubmit = (action: string) => {
-    const actionName = getActionName(action);
-
-    if (!actionName) {
-      showErrorToast(`Invalid action: ${action}`);
-      return;
-    }
-
-    updateWorkflowStatus(actionName, "");
+    setIsEditing(false);
   };
 
   const getActionButtons = () => {
@@ -181,34 +147,26 @@ export default function ApprovalStatusBadge({
             )}
             {!sectionContent.is_locked && (
               <>
-                {prevStage && (
+                {backwardAction && (
                   <Button
                     variant="quaternary"
                     size="small"
                     disabled={saving}
-                    onClick={() => handleSubmit("reject_to_prev")}
-                    title={`Return to ${prevStage.stage_name}`}
+                    onClick={() =>
+                      updateWorkflowStatus("backward_stage", backwardAction, "")
+                    }
+                    title={backwardAction.label}
                   />
                 )}
-                {nextStage ? (
+                {forwardAction && (
                   <Button
                     variant="quaternary"
                     size="small"
                     disabled={saving}
-                    onClick={() => handleSubmit("submit_to_next")}
-                    title={`Submit for ${
-                      nextStage.stage_type === "approve"
-                        ? "Approval"
-                        : nextStage.stage_name
-                    }`}
-                  />
-                ) : (
-                  <Button
-                    variant="quaternary"
-                    size="small"
-                    disabled={saving}
-                    onClick={() => handleSubmit("approve")}
-                    title={`${currentStage.stage_name}`}
+                    onClick={() =>
+                      updateWorkflowStatus("forward_stage", forwardAction, "")
+                    }
+                    title={forwardAction.label}
                   />
                 )}
               </>

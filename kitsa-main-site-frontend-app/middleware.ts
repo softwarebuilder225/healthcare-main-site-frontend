@@ -17,6 +17,29 @@ const PROTECTED_ROUTES = [
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const redirectUrl = request.nextUrl.clone();
+
+  // Handle SEO redirects for canonical URLs
+  // Force HTTPS in production
+  if (
+    process.env.NODE_ENV === "production" &&
+    request.headers.get("x-forwarded-proto") === "http"
+  ) {
+    redirectUrl.protocol = "https:";
+    return NextResponse.redirect(redirectUrl, 301); // Permanent redirect
+  }
+
+  // Redirect www to non-www for canonical URLs
+  if (redirectUrl.hostname.startsWith("www.")) {
+    redirectUrl.hostname = redirectUrl.hostname.replace("www.", "");
+    return NextResponse.redirect(redirectUrl, 301); // Permanent redirect
+  }
+
+  // Remove trailing slashes except for root
+  if (pathname !== "/" && pathname.endsWith("/")) {
+    redirectUrl.pathname = pathname.slice(0, -1);
+    return NextResponse.redirect(redirectUrl, 301); // Permanent redirect
+  }
 
   // Get real client IP for all requests
   const forwarded = request.headers.get("x-forwarded-for");
@@ -86,39 +109,18 @@ export function middleware(request: NextRequest) {
   console.log("No auth token found, redirecting to home with requireAuth=true");
 
   // If no auth token is found, redirect to the home page with requireAuth parameter
-  const url = request.nextUrl.clone();
-  url.pathname = "/";
-  url.searchParams.set("requireAuth", "true");
-  url.searchParams.set("redirect", pathname);
+  const authRedirectUrl = request.nextUrl.clone();
+  authRedirectUrl.pathname = "/";
+  authRedirectUrl.searchParams.set("requireAuth", "true");
+  authRedirectUrl.searchParams.set("redirect", pathname);
 
-  return NextResponse.redirect(url);
+  return NextResponse.redirect(authRedirectUrl);
 }
 
 // This is critical - config must match all protected routes and API routes
 export const config = {
   matcher: [
-    // Protected frontend routes
-    "/saved-sites",
-    "/saved-sites/:path*",
-    "/account-settings",
-    "/account-settings/:path*",
-    "/my-volunteers",
-    "/my-volunteers/:path*",
-    "/my-protocols",
-    "/my-protocols/:path*",
-    "/manage-sites",
-    "/manage-sites/:path*",
-    "/site-agent",
-    "/site-agent/:path*",
-    "/trial-finder",
-    "/trial-finder/:path*",
-    "/prescreening",
-    "/prescreening/:path*",
-    "/protocol-agent",
-    "/protocol-agent/:path*",
-    "/kitsa-admin",
-    "/kitsa-admin/:path*",
-    // API routes for real client IP forwarding
-    "/api/:path*",
+    // SEO redirects - match all pages for canonical URL handling
+    "/((?!_next/static|_next/image|favicon.ico).*)",
   ],
 };

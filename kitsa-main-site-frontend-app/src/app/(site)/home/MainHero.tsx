@@ -1,6 +1,8 @@
 "use client";
 
-import GeocoderSearchbox from "@/components/ui/GeocoderSearchbox";
+import React from "react";
+
+import SiteSearchBox from "@/components/ui/SiteSearchBox";
 
 const MainHero = () => {
   return (
@@ -46,21 +48,17 @@ const MainHero = () => {
           >
             {/* Updated these heading classes to center text */}
             <h2 className="text-h2 font-semibold text-website-100 dark:text-white text-center hidden sm:block">
-              Find the best sites for your Clinical Trials
+              Powering the Largest Network of Clinical Trial Sites
             </h2>
             <h3 className="text-28 font-semibold text-website-100 dark:text-white text-center mb-5 block sm:hidden">
-              Find the best sites for your Clinical Trials
+              Powering the Largest Network of Clinical Trial Sites
             </h3>
             {/* Updated these paragraph classes to center text */}
             <p className="text-body font-normal text-website-800 dark:text-white/50 mt-4 text-center hidden sm:block">
-              Streamline site selection with our comprehensive database of trial
-              sites, featuring demographics, performance metrics, and AI-powered
-              matching.
+              Look Up Your Site – make sure your profile tells your story.
             </p>
             <p className="text-body-sm font-normal text-website-800 dark:text-white/50 text-center block sm:hidden">
-              Streamline site selection with our comprehensive database of trial
-              sites, featuring demographics, performance metrics, and AI-powered
-              matching.
+              Look Up Your Site – make sure your profile tells your story.
             </p>
 
             {/* Geocoder Search Box - now with much higher z-index */}
@@ -70,20 +68,7 @@ const MainHero = () => {
                 overflow: "visible",
               }}
             >
-              <GeocoderSearchbox
-                className="w-full"
-                placeholder="Search by address, city, or Zip Code"
-                style={{
-                  height: 58,
-                  borderRadius: 32,
-                  paddingRight: 12,
-                  paddingLeft: 24,
-                  gap: 12,
-                  fontSize: 16,
-                  position: "relative", // Ensure positioning context
-                  zIndex: 10, // Add inline z-index as backup
-                }}
-              />
+              <SiteSearchBox />
             </div>
           </div>
         </div>

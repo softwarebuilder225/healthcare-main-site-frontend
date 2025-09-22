@@ -280,6 +280,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem("protocol-feasibility-section-name");
       localStorage.removeItem("scenarioName");
       localStorage.removeItem("scenarioId");
+      localStorage.removeItem("client-favorites-cache");
 
       // Clear table filters and column visibility
       if (typeof window !== "undefined") {

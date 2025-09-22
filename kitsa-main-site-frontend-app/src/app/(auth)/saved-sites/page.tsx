@@ -67,7 +67,7 @@ const ExpandedRow = ({ row }: { row: any }) => {
 };
 
 export default function SavedSitesPage() {
-  const { user, token } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   const FILTERS_STORAGE_KEY = "saved-sites-table-filters";
   const defaultFilters: FilterField[] = [
@@ -211,7 +211,7 @@ export default function SavedSitesPage() {
   const [selectedSiteName, setSelectedSiteName] = useState<string>("");
 
   const toggleFavorite = async (row: any) => {
-    if (!token || !user) {
+    if (!isAuthenticated || !user) {
       showErrorToast("Please log in to save favourites");
       return;
     }
@@ -234,7 +234,7 @@ export default function SavedSitesPage() {
       }
 
       await updateSavedSite({
-        user_id: Number(user.id),
+        user_id: Number(user?.id),
         site_id: Number(site.id),
       });
       setData((prev) => prev.filter((item) => item.id !== row.id));

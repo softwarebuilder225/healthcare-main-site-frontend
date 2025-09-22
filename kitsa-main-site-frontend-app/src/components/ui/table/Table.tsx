@@ -22,8 +22,11 @@ import TableFooter from "@/components/ui/table/TableFooter";
 import { FilterField } from "@/types";
 import Autocomplete from "@/components/ui/Autocomplete";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
+import SearchableAutocomplete from "@/components/ui/SearchableAutocomplete";
 import Spin from "@/components/ui/Spin";
 import DateTimePicker from "@/components/ui/DateTimePicker";
+import ActionButtons from "@/components/ui/ActionButtons";
+import { MenuItem } from "@/components/ui/ActionButtons";
 
 type Column<T> = {
   label: string;
@@ -50,11 +53,17 @@ type Pagination = {
 };
 
 type ButtonProps = {
+  type?: "Button" | "ActionButton";
   icon?: React.ReactNode;
   onClick?: () => void;
   ariaLabel?: string;
   title?: string;
   variant?: "primary" | "secondary" | "tertiary" | "quaternary";
+  disabled?: boolean;
+  menuItems?: MenuItem[];
+  defaultSelected?: string;
+  isLoading?: boolean;
+  loadingButtonId?: string | null;
 };
 
 type TableProps<T> = {
@@ -230,6 +239,25 @@ export function LeftDrawer({
                       const newFilters = [...filters];
                       console.log(newValue);
                       console.log(newFilters);
+                      newFilters[idx].value = newValue;
+                      onChange(newFilters);
+                    }}
+                    placeholder={filter.placeholder}
+                    className="min-w-[200px]"
+                    isClearable={true}
+                    isSearchable={true}
+                  />
+                </div>
+              )}
+              {filter.type === "searchableautocomplete" && (
+                <div onClick={(e) => e.stopPropagation()}>
+                  <SearchableAutocomplete
+                    isMulti
+                    searchableOptions={filter.searchableOptions || []}
+                    charLimit={filter.charLimit || 3}
+                    value={filter.value}
+                    onChange={(newValue) => {
+                      const newFilters = [...filters];
                       newFilters[idx].value = newValue;
                       onChange(newFilters);
                     }}
@@ -869,6 +897,11 @@ export default function Table<T extends object>({
     onFilteredDataChange?.(searchedAndSortedData);
   }, [searchedAndSortedData, onFilteredDataChange]);
 
+  // Reset expanded rows when data changes (e.g., pagination, filtering)
+  useEffect(() => {
+    setExpandedRows({});
+  }, [pagination?.page]);
+
   // Calculate current page data range for display
   const getCurrentPageRange = () => {
     if (!pagination) return { start: 0, end: 0 };
@@ -970,6 +1003,28 @@ export default function Table<T extends object>({
               <div className="flex items-center gap-2">
                 {headerActions}
 
+                {buttons &&
+                  buttons.map((button) =>
+                    button.type === "ActionButton" ? (
+                      <ActionButtons
+                        key={button.title}
+                        menuItems={button.menuItems || []}
+                        defaultSelected={button.defaultSelected}
+                        isLoading={button.isLoading}
+                        loadingButtonId={button.loadingButtonId}
+                      />
+                    ) : (
+                      <Button
+                        key={button.title}
+                        variant={button.variant}
+                        title={button.title || ""}
+                        onClick={button.onClick}
+                        startIcon={button.icon}
+                        disabled={button.disabled}
+                      />
+                    )
+                  )}
+
                 <ColumnVisibility
                   columns={columns}
                   columnVisibility={columnVisibility}
@@ -993,7 +1048,6 @@ export default function Table<T extends object>({
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <FilterChips
                   filters={filters}
-                  buttons={buttons}
                   onApply={onApplyFilters}
                   onReset={onResetFilters}
                   onRemoveFilter={onRemoveFilter}

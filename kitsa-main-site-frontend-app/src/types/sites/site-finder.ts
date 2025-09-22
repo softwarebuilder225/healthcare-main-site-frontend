@@ -20,6 +20,13 @@ export interface FilterState {
   searchQuery: string;
 }
 
+export interface SiteOption {
+  id: string;
+  name: string;
+  address?: string;
+  isRegister?: boolean;
+}
+
 export interface SiteState {
   currentlyRecruiting: number;
   sponsorRelationships: number;
@@ -32,6 +39,7 @@ export interface Site {
   name: string;
   address: string;
   imgSrc: string;
+  link: string;
   stats: SiteState;
 }
 
@@ -47,13 +55,18 @@ export interface MapboxProps {
 }
 
 // Simplified props interface with consolidated state
-export interface OptimizedMapboxProps extends Omit<MapboxProps, 'onLoadingStateChange'> {
+export interface OptimizedMapboxProps
+  extends Omit<MapboxProps, "onLoadingStateChange"> {
   loadingState: {
     isLoading: boolean;
     type: "initial" | "search" | "filter" | "area";
     message: string;
   };
-  onLoadingStateChange: (isLoading: boolean, type?: "initial" | "search" | "filter" | "area", message?: string) => void;
+  onLoadingStateChange: (
+    isLoading: boolean,
+    type?: "initial" | "search" | "filter" | "area",
+    message?: string
+  ) => void;
   onMapLoaded: React.Dispatch<React.SetStateAction<boolean>>;
   onLayerControlsChange: (controls: any) => void;
   saveMapBounds: (mapRef: any) => void;
@@ -173,13 +186,13 @@ export interface DataField {
   value: any;
   moe: any | null;
   type:
-  | "percentage"
-  | "rate"
-  | "years"
-  | "money"
-  | "number"
-  | "text"
-  | "percentile";
+    | "percentage"
+    | "rate"
+    | "years"
+    | "money"
+    | "number"
+    | "text"
+    | "percentile";
   percentile?: number; // Percentile from map layer
   scalingMethod?: string; // The scaling method used for this field
   normalized?: boolean;
@@ -223,7 +236,7 @@ export interface FilterSidebarProps {
 
 /****
  * FilterMenuProps interface defines the properties for the FilterMenu component.
-****/
+ ****/
 // Define interface for select options
 export interface SelectOption {
   value: string;
@@ -251,7 +264,7 @@ export interface FilterMenuProps {
 
 /****
  * InitMapLayerProps interface defines the properties for the InitMapLayer component.
-****/
+ ****/
 
 export interface MapRef {
   current: mapboxgl.Map | null;
@@ -268,7 +281,7 @@ export interface InitMapOptions {
 
 /****
  * NQLFilterProps interface defines the properties for the NQLFilter component.
-****/
+ ****/
 export interface NLQFilterProps {
   searchQuery: string;
   setSearchQuery: (query: string) => void;

@@ -25,6 +25,11 @@ import {
   DEFAULT_FILTERS,
   DEFAULT_FILTER_STATE,
 } from "@/constants/sites";
+import {
+  urlParamsToFilterState,
+  hasUrlFilters,
+  updateUrlWithFilters,
+} from "@/utils/urlFilters";
 import { createSiteRegisterRequest } from "@/app/api/kitsa-admin/claim-request-site/register-site";
 import { RegisterSiteRequestForm } from "@/types/managed_sites/site_register";
 
@@ -88,7 +93,7 @@ const ExpandedRow = ({ row }: { row: any }) => {
 };
 
 export default function ListViewPage() {
-  const { user, token } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   // Helper function to convert FilterField[] to FilterState (for reading from localStorage only)
   const convertFiltersToState = useCallback(
@@ -152,6 +157,17 @@ export default function ListViewPage() {
   // Primary state - using FilterState directly
   const [filterState, setFilterState] = useState<FilterState>(() => {
     if (typeof window !== "undefined") {
+      // First, check URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      if (hasUrlFilters(urlParams)) {
+        const urlFilters = urlParamsToFilterState(urlParams);
+        return {
+          ...DEFAULT_FILTER_STATE,
+          ...urlFilters,
+        };
+      }
+
+      // Fallback to localStorage
       const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
       if (stored) {
         try {
@@ -170,6 +186,42 @@ export default function ListViewPage() {
 
   // Ref to prevent infinite loops when updating from localStorage
   const isUpdatingFromStorage = useRef(false);
+
+  // Sync localStorage with URL parameters on initial load
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const urlParams = new URLSearchParams(window.location.search);
+      if (hasUrlFilters(urlParams)) {
+        const urlFilters = urlParamsToFilterState(urlParams);
+        const filters = defaultFilters.map((filter) => ({
+          ...filter,
+          value:
+            filter.key === "condition"
+              ? urlFilters.condition || ""
+              : filter.key === "sponsor"
+              ? urlFilters.sponsor || ""
+              : filter.key === "facility_name"
+              ? urlFilters.facilityName || ""
+              : filter.key === "nct_id"
+              ? urlFilters.nctID || ""
+              : filter.key === "state"
+              ? filterState.locationType === "state"
+                ? filterState.locationValue
+                : ""
+              : filter.key === "city"
+              ? filterState.locationType === "city"
+                ? filterState.locationValue
+                : ""
+              : filter.key === "zip"
+              ? filterState.locationType === "zip"
+                ? filterState.locationValue
+                : ""
+              : "",
+        }));
+        localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(filters));
+      }
+    }
+  }, []); // Only run on mount
 
   // Listen for localStorage changes from other components/tabs
   useEffect(() => {
@@ -383,7 +435,7 @@ export default function ListViewPage() {
   ];
 
   const toggleFavorite = async (row: any, isSaved: boolean) => {
-    if (!token || !user) {
+    if (!isAuthenticated || !user) {
       showErrorToast("Please log in to save favourites");
       return;
     }
@@ -404,7 +456,7 @@ export default function ListViewPage() {
       }
 
       await updateSavedSite({
-        user_id: Number(user.id),
+        user_id: Number(user?.id),
         site_id: Number(row.id),
       });
 
@@ -593,13 +645,17 @@ export default function ListViewPage() {
 
   const handleToggleView = useCallback(
     (view: "map" | "list") => {
-      const currentSearchParams = new URLSearchParams(window.location.search);
-      const searchParams = currentSearchParams.toString()
-        ? `?${currentSearchParams.toString()}`
-        : "";
-      router.push(`/s${searchParams}`);
+      if (view === "map") {
+        // Update URL with current filter state when switching to map view
+        updateUrlWithFilters(filterState, true);
+        const currentSearchParams = new URLSearchParams(window.location.search);
+        const searchParams = currentSearchParams.toString()
+          ? `?${currentSearchParams.toString()}`
+          : "";
+        router.push(`/s${searchParams}`);
+      }
     },
-    [router]
+    [router, filterState]
   );
 
   const toggleButton = () => (

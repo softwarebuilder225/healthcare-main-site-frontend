@@ -1,9 +1,10 @@
 "use client";
 
 import React, { FC, useState } from "react";
-import { Metadata } from "next";
 import Image from "next/image";
 import { Icon } from "@iconify/react";
+
+// Note: Metadata is exported separately to avoid client/server conflicts
 
 const LeadershipTeamsData: {
   name: string;
@@ -57,33 +58,6 @@ const AdvisoryTeamsData: {
     linkedinUrl: "https://www.linkedin.com/in/kashinath-yadalam-4b983630/",
   },
 ];
-
-const metadata: Metadata = {
-  title: "Kitsa",
-  description:
-    "Meet the Kitsa team. Learn about our experienced leadership and advisory teams bringing decades of expertise in clinical trials, digital health, and medical research to advance patient-trial matching.",
-  keywords: [
-    "Meet Our Team",
-    "Leadership",
-    "Ajay Nyamati",
-    "Rohit Banga",
-    "Advisory",
-    "Tracy Harman Blumenfeld",
-    "Kashinath Yadalam",
-    "Deepak Behera",
-  ],
-  openGraph: {
-    url: "https://kitsa.com",
-    type: "website",
-    title: "Kitsa",
-    description:
-      "Meet the Kitsa team. Learn about our experienced leadership and advisory teams bringing decades of expertise in clinical trials, digital health, and medical research to advance patient-trial matching.",
-    images: [],
-  },
-  alternates: {
-    canonical: "https://kitsa.com",
-  },
-};
 
 const AboutUs: FC = () => {
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
@@ -149,14 +123,16 @@ const AboutUs: FC = () => {
                         href={member.linkedinUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-6 h-6 bg-[#133882] rounded flex items-center justify-center hover:bg-[#1a4da6] transition-colors duration-200"
+                        className={`w-6 h-6 bg-[#133882] rounded flex items-center justify-center hover:bg-[#1a4da6] transition-all duration-200 flex-shrink-0 ${
+                          hoveredCard === `leadership-${index}` ? "transform scale-95" : ""
+                        }`}
                         aria-label={`Visit ${member.name}'s LinkedIn profile`}
                       >
                         <Icon
                           icon="fa6-brands:linkedin-in"
                           color="#FFFFFF"
-                          width="18"
-                          height="18"
+                          width="14"
+                          height="14"
                         />
                       </a>
                     </div>
@@ -222,14 +198,14 @@ const AboutUs: FC = () => {
                         href={member.linkedinUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-block w-6 h-6 bg-[#133882] rounded items-center justify-center hover:bg-[#1a4da6] transition-colors duration-200"
+                        className="w-6 h-6 bg-[#133882] rounded flex items-center justify-center hover:bg-[#1a4da6] transition-colors duration-200 flex-shrink-0"
                         aria-label={`Visit ${member.name}'s LinkedIn profile`}
                       >
                         <Icon
                           icon="fa6-brands:linkedin-in"
                           color="#FFFFFF"
-                          width="18"
-                          height="18"
+                          width="14"
+                          height="14"
                         />
                       </a>
                     </div>

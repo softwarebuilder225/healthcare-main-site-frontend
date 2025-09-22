@@ -241,7 +241,7 @@ export default function LayerGroupCentricManagementPage() {
   const fetchAllGroups = useCallback(async () => {
     try {
       const apiParams = {
-        module: "all_group_list",
+        module: "all_layer_group_list",
       };
       const response = await websiteGeneralFilterValues(apiParams);
 
@@ -249,9 +249,8 @@ export default function LayerGroupCentricManagementPage() {
 
       // Convert to the format expected by select dropdown
       const groupOptions = groupsData.map((group: any) => ({
-        label: `${group.group_id} - ${group.name}`,
+        label: group.name,
         value: group.group_id,
-        name: group.name,
       }));
 
       setAllGroups(groupsData);
@@ -358,9 +357,8 @@ export default function LayerGroupCentricManagementPage() {
     if (isLoadingRef.current) return; // Prevent duplicate calls
 
     const groupOptions = allGroups.map((group: any) => ({
-      label: `${group.group_id} - ${group.name}`,
+      label: group.name,
       value: group.group_id,
-      name: group.name,
     }));
 
     const resetFilters = defaultFilters.map((f) => ({

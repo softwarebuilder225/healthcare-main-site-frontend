@@ -2,10 +2,7 @@ import React, { useState, useEffect } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import { format } from "date-fns";
 
-import Button from "@/components/ui/Button";
 import { FilterField } from "@/types";
-import ActionButtons from "../ActionButtons";
-import { MenuItem } from "../ActionButtons";
 
 // Helper function to format datetime range
 const formatDateTimeRange = (startDateTime: string, endDateTime: string) => {
@@ -22,23 +19,8 @@ const formatDateTimeRange = (startDateTime: string, endDateTime: string) => {
   }
 };
 
-type ButtonProps = {
-  type?: "Button" | "ActionButton";
-  icon?: React.ReactNode;
-  onClick?: () => void;
-  ariaLabel?: string;
-  title?: string;
-  variant?: "primary" | "secondary" | "tertiary" | "quaternary";
-  disabled?: boolean;
-  menuItems?: MenuItem[];
-  defaultSelected?: string;
-  isLoading?: boolean;
-  loadingButtonId?: string | null;
-};
-
 type FilterChipsProps = {
   filters: FilterField[];
-  buttons?: ButtonProps[];
   onApply: () => void;
   onReset: () => void;
   onRemoveFilter: (key: string) => void;
@@ -49,7 +31,6 @@ type FilterChipsProps = {
 
 export default function FilterChips({
   filters,
-  buttons,
   onApply,
   onReset,
   onRemoveFilter,
@@ -92,7 +73,13 @@ export default function FilterChips({
       !(f.showNot && f.value === "" && f.type === "text") &&
       !(
         f.type === "datetimerange" &&
-        (!f.value.start_date_time || !f.value.end_date_time)
+        !f.value.start_date_time &&
+        !f.value.end_date_time
+      ) &&
+      !(
+        f.type === "searchableautocomplete" &&
+        Array.isArray(f.value) &&
+        f.value.length === 0
       )
   );
 
@@ -103,7 +90,7 @@ export default function FilterChips({
 
   return (
     <div className="flex justify-between items-center mb-2 w-full">
-      {/* Left: Filters and actions */}
+      {/* Filters and actions */}
       <div className="flex items-center gap-2 text-sm">
         {(activeFilters.length > 0 ||
           (showMapBounds && mapBoundsExist) ||
@@ -151,6 +138,14 @@ export default function FilterChips({
               ? `: ${f.value.map((v) => v.label).join(", ")}`
               : ""}
 
+            {/*********************************************** for searchableautocomplete type ************************************************/}
+            {f.value &&
+            f.type === "searchableautocomplete" &&
+            Array.isArray(f.value) &&
+            f.value.length > 0
+              ? `: ${f.value.map((v) => v.label).join(", ")}`
+              : ""}
+
             {/*********************************************** for range type ************************************************/}
             {f.value &&
             f.type === "range" &&
@@ -187,12 +182,36 @@ export default function FilterChips({
             {/*********************************************** for datetimerange type ************************************************/}
             {f.type === "datetimerange" &&
             f.value &&
-            f.value.start_date_time &&
-            f.value.end_date_time
-              ? `: (${formatDateTimeRange(
-                  f.value.start_date_time,
-                  f.value.end_date_time
-                )})`
+            (f.value.start_date_time || f.value.end_date_time)
+              ? `: (${(() => {
+                  const start = f.value.start_date_time;
+                  const end = f.value.end_date_time;
+
+                  if (start && end) {
+                    return formatDateTimeRange(start, end);
+                  } else if (start) {
+                    try {
+                      const startFormatted = format(
+                        new Date(start),
+                        "dd MMM yyyy hh:mm a"
+                      );
+                      return `${startFormatted} - `;
+                    } catch (error) {
+                      return `${start} - `;
+                    }
+                  } else if (end) {
+                    try {
+                      const endFormatted = format(
+                        new Date(end),
+                        "dd MMM yyyy hh:mm a"
+                      );
+                      return ` - ${endFormatted}`;
+                    } catch (error) {
+                      return ` - ${end}`;
+                    }
+                  }
+                  return "";
+                })()})`
               : ""}
 
             <button
@@ -257,30 +276,6 @@ export default function FilterChips({
             </button>
           </>
         )}
-      </div>
-      {/* Right: Buttons */}
-      <div className="flex items-center gap-2">
-        {buttons &&
-          buttons.map((button) =>
-            button.type === "ActionButton" ? (
-              <ActionButtons
-                key={button.title}
-                menuItems={button.menuItems || []}
-                defaultSelected={button.defaultSelected}
-                isLoading={button.isLoading}
-                loadingButtonId={button.loadingButtonId}
-              />
-            ) : (
-              <Button
-                key={button.title}
-                variant={button.variant}
-                title={button.title || ""}
-                onClick={button.onClick}
-                startIcon={button.icon}
-                disabled={button.disabled}
-              />
-            )
-          )}
       </div>
     </div>
   );

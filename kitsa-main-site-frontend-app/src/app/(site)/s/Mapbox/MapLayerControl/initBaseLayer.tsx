@@ -890,11 +890,9 @@ if (typeof window !== "undefined") {
 
     try {
       const user = localStorage.getItem("user-data");
-      const token = localStorage.getItem("auth-token");
 
-      if (!token) throw new Error("Please log in to save favourites");
+      if (!user) throw new Error("Please log in to save favourites");
 
-      console.log("asdfasdfasdf");
       const response = await updateSavedSite({
         user_id: user ? parseInt(JSON.parse(user).id) || 0 : 0,
         site_id: parseInt(facilityId),

@@ -39,25 +39,6 @@ import { websiteGeneralFilterValues } from "@/app/api/common";
 import { OrganizationInfo } from "@/types/org";
 import { convertOrgFilterOptions, convertSingleOptions } from "@/utils";
 
-const actionTypes = [
-  {
-    label: "Created",
-    value: "CREATED",
-  },
-  {
-    label: "Deleted",
-    value: "DELETED",
-  },
-  {
-    label: "Merged",
-    value: "MERGED",
-  },
-  {
-    label: "Updated",
-    value: "UPDATED",
-  },
-];
-
 const verifiedStatus = [
   {
     label: "Verified",
@@ -83,22 +64,23 @@ const ExpandedRow = ({
   const updatedRow = {
     ...row,
     is_ehr_connected: row?.is_ehr_connected ? "yes" : "no",
+    is_verified: row?.is_verified ? "verified" : "unverified",
   };
 
   return (
     <div className="flex flex-row px-16 py-5 justify-between">
       <div className="flex flex-row gap-4 w-full">
-        <div className="flex flex-col gap-2 w-1/4">
+        <div className="flex flex-col gap-2 w-1/5">
           <h3 className="text-body-sm font-semibold text-[#262626]">Site ID</h3>
           {updatedRow.site_id}
         </div>
-        <div className="flex flex-col gap-2 w-1/4">
+        <div className="flex flex-col gap-2 w-1/5">
           <h3 className="text-body-sm font-semibold text-[#262626]">
             Profile ID
           </h3>
           {updatedRow.profile_id}
         </div>
-        <div className="flex flex-col gap-2 w-1/4">
+        <div className="flex flex-col gap-2 w-1/5">
           <h3 className="text-body-sm font-semibold text-[#262626]">
             Organization Association
           </h3>
@@ -122,7 +104,24 @@ const ExpandedRow = ({
             }}
           />
         </div>
-        <div className="flex flex-col gap-2 w-1/4">
+        <div className="flex flex-col gap-2 w-1/5">
+          <h3 className="text-body-sm font-semibold text-[#262626]">
+            Verified Status
+          </h3>
+          <div className="w-[180px]">
+            <StatusCell
+              row={updatedRow}
+              api={updateSiteBadges}
+              buildPayload={(row, status) => ({
+                site_id: row.site_id,
+                is_verified: status === "verified" ? true : false,
+              })}
+              availableStatus={verifiedStatus}
+              valueKey="is_verified"
+            />
+          </div>
+        </div>
+        <div className="flex flex-col gap-2 w-1/5">
           <h3 className="text-body-sm font-semibold text-[#262626]">
             EHR Connected
           </h3>
@@ -189,6 +188,7 @@ export default function SiteCurationMainPage() {
       type: "creatableautocomplete" as const,
       value: [],
       options: [],
+      placeholder: "Please add a list of conditions...",
     },
     {
       key: "org_id",
@@ -199,33 +199,48 @@ export default function SiteCurationMainPage() {
       options: [],
     },
     {
+      key: "site_curation_owner",
+      label: "Site Curation Owners",
+      chipLabel: "Site Curation Owners",
+      type: "select" as const,
+      value: "",
+      options: [],
+    },
+    {
       key: "state",
       label: "State",
       chipLabel: "State",
-      type: "text" as const,
-      value: "",
+      type: "searchableautocomplete" as const,
+      value: [],
+      searchableOptions: [],
+      charLimit: 2,
     },
     {
       key: "city",
       label: "City",
       chipLabel: "City",
-      type: "text" as const,
-      value: "",
+      type: "searchableautocomplete" as const,
+      value: [],
+      searchableOptions: [],
+      charLimit: 3,
     },
     {
       key: "zip",
       label: "Zip",
       chipLabel: "Zip",
-      type: "text" as const,
-      value: "",
+      type: "searchableautocomplete" as const,
+      value: [],
+      searchableOptions: [],
+      charLimit: 3,
     },
     {
       key: "country",
       label: "Country",
       chipLabel: "Country",
-      type: "select" as const,
-      value: "",
-      options: convertSingleOptions(countryOptions.map((o) => o.label) || []),
+      type: "searchableautocomplete" as const,
+      value: [],
+      searchableOptions: [],
+      charLimit: 2,
     },
     {
       key: "action_type",
@@ -369,6 +384,10 @@ export default function SiteCurationMainPage() {
   const [filteredData, setFilteredData] = useState<any[]>([]);
   const [allOrgs, setAllOrgs] = useState<any[]>([]);
   const [availableTags, setAvailableTags] = useState<string[]>([]);
+  const [availableStates, setAvailableStates] = useState<string[]>([]);
+  const [availableCities, setAvailableCities] = useState<string[]>([]);
+  const [availableZips, setAvailableZips] = useState<string[]>([]);
+  const [availableCountries, setAvailableCountries] = useState<string[]>([]);
 
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
 
@@ -450,31 +469,21 @@ export default function SiteCurationMainPage() {
       width: "350px",
     },
     {
-      label: "Verified Status",
-      accessor: "is_verified",
-      renderCell: (row: any) => {
-        const updatedRow = {
-          ...row,
-          is_verified: row?.is_verified ? "verified" : "unverified",
-        };
-        return (
-          <StatusCell
-            row={updatedRow}
-            api={updateSiteBadges}
-            buildPayload={(row, status) => ({
-              site_id: row.site_id,
-              is_verified: status === "verified" ? true : false,
-            })}
-            availableStatus={verifiedStatus}
-            valueKey="is_verified"
-            className="min-w-[50px] w-[120px]"
-          />
-        );
-      },
-      // sortable: true,
-      // sortValue: (row: any) => {
-      //   return row.is_verified;
-      // },
+      label: "Site Curation Owners",
+      accessor: "site_curation_owners",
+      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
+        <TagCell
+          row={row}
+          readonly
+          buildPayload={(row: any, tags: any) => ({
+            kitsa_id: row.kitsa_id,
+            site_curation_owners: tags,
+          })}
+          tagOptions={[]}
+          onSave={() => {}}
+          value={row.site_curation_owners || []}
+        />
+      ),
     },
     {
       label: "Parent",
@@ -682,18 +691,25 @@ export default function SiteCurationMainPage() {
                 .filter((f) => f.key === "site_name")
                 .map((f) => f.value)[0] || undefined,
             state:
-              filters.filter((f) => f.key === "state").map((f) => f.value)[0] ||
-              undefined,
+              filters
+                .filter((f) => f.key === "state")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
             city:
-              filters.filter((f) => f.key === "city").map((f) => f.value)[0] ||
-              undefined,
+              filters
+                .filter((f) => f.key === "city")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
             zip:
-              filters.filter((f) => f.key === "zip").map((f) => f.value)[0] ||
-              undefined,
+              filters
+                .filter((f) => f.key === "zip")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
             country:
               filters
                 .filter((f) => f.key === "country")
-                .map((f) => f.value)[0] || undefined,
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
             org_id:
               filters
                 .filter((f) => f.key === "org_id")
@@ -818,6 +834,10 @@ export default function SiteCurationMainPage() {
       });
 
       setAvailableTags(responseData?.tags);
+      setAvailableStates(responseData?.states);
+      setAvailableCities(responseData?.cities);
+      setAvailableZips(responseData?.zips);
+      setAvailableCountries(responseData?.countries);
 
       setFilters((prev) =>
         prev.map((f) => {
@@ -826,6 +846,26 @@ export default function SiteCurationMainPage() {
               return {
                 ...f,
                 options: convertSingleOptions(responseData?.tags || []),
+              };
+            case "state":
+              return {
+                ...f,
+                searchableOptions: responseData?.states || [],
+              };
+            case "city":
+              return {
+                ...f,
+                searchableOptions: responseData?.cities || [],
+              };
+            case "zip":
+              return {
+                ...f,
+                searchableOptions: responseData?.zips || [],
+              };
+            case "country":
+              return {
+                ...f,
+                searchableOptions: responseData?.countries || [],
               };
             default:
               return f;
@@ -852,17 +892,41 @@ export default function SiteCurationMainPage() {
 
   const handleResetFilters = async () => {
     setFilters(
-      defaultFilters.map((f) => ({
-        ...f,
-        options:
-          f.key === "org_id"
-            ? convertOrgFilterOptions(allOrgs, "id")
-            : f.key === "tags"
-            ? convertSingleOptions(availableTags || [])
-            : f.key === "country"
-            ? convertSingleOptions(countryOptions.map((o) => o.label) || [])
-            : f.options,
-      }))
+      defaultFilters.map((f) => {
+        if (f.key === "zip") {
+          return {
+            ...f,
+            searchableOptions: availableZips || [],
+          };
+        }
+        if (f.key === "state") {
+          return {
+            ...f,
+            searchableOptions: availableStates || [],
+          };
+        }
+        if (f.key === "city") {
+          return {
+            ...f,
+            searchableOptions: availableCities || [],
+          };
+        }
+        if (f.key === "country") {
+          return {
+            ...f,
+            searchableOptions: availableCountries || [],
+          };
+        }
+        return {
+          ...f,
+          options:
+            f.key === "org_id"
+              ? convertOrgFilterOptions(allOrgs, "id")
+              : f.key === "tags"
+              ? convertSingleOptions(availableTags || [])
+              : f.options,
+        };
+      })
     );
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
@@ -884,7 +948,8 @@ export default function SiteCurationMainPage() {
                 ? { start_date_time: "", end_date_time: "" }
                 : f.type === "checkbox" ||
                   f.type === "select" ||
-                  f.type === "autocomplete"
+                  f.type === "autocomplete" ||
+                  f.type === "searchableautocomplete"
                 ? []
                 : f.type === "number"
                 ? 0
@@ -936,17 +1001,25 @@ export default function SiteCurationMainPage() {
           filters.filter((f) => f.key === "site_name").map((f) => f.value)[0] ||
           undefined,
         state:
-          filters.filter((f) => f.key === "state").map((f) => f.value)[0] ||
-          undefined,
+          filters
+            .filter((f) => f.key === "state")
+            .map((f) => f.value)[0]
+            ?.map((v: any) => v.value) || undefined,
         city:
-          filters.filter((f) => f.key === "city").map((f) => f.value)[0] ||
-          undefined,
+          filters
+            .filter((f) => f.key === "city")
+            .map((f) => f.value)[0]
+            ?.map((v: any) => v.value) || undefined,
         zip:
-          filters.filter((f) => f.key === "zip").map((f) => f.value)[0] ||
-          undefined,
+          filters
+            .filter((f) => f.key === "zip")
+            .map((f) => f.value)[0]
+            ?.map((v: any) => v.value) || undefined,
         country:
-          filters.filter((f) => f.key === "country").map((f) => f.value)[0] ||
-          undefined,
+          filters
+            .filter((f) => f.key === "country")
+            .map((f) => f.value)[0]
+            ?.map((v: any) => v.value) || undefined,
         org_id:
           filters.filter((f) => f.key === "org_id").map((f) => f.value)[0] ||
           undefined,

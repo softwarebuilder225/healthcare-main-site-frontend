@@ -1,13 +1,14 @@
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import ImageResize from "tiptap-extension-resize-image";
 import Highlight from "@tiptap/extension-highlight";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Extension } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { SectionComment } from "@/types/protocol-agent";
 
-// Types for commenting system
+// --- Types ---
 interface SelectionRange {
   index: number;
   length: number;
@@ -23,12 +24,11 @@ interface TiptapEditorProps {
   setSelectedRange: (value: SelectionRange | null) => void;
   title?: string;
   headerIcon?: React.ReactNode;
-  // Commenting system props
-  comments: SectionComment[];
   selectedComment: SectionComment | null;
+  onImageUpload?: (file: File) => Promise<string>;
 }
 
-// Comment highlighting extension using decorations
+// --- Extensions ---
 const CommentHighlight = Extension.create({
   name: "commentHighlight",
 
@@ -41,14 +41,10 @@ const CommentHighlight = Extension.create({
             return DecorationSet.empty;
           },
           apply(tr, decorationSet) {
-            // Get the selected comment from the transaction metadata
             const selectedComment = tr.getMeta("selectedComment");
-
             if (selectedComment) {
               const { absolute_start, absolute_end } =
                 selectedComment.anchor_data;
-
-              // Create decoration for the selected comment
               const decoration = Decoration.inline(
                 absolute_start,
                 absolute_end,
@@ -56,17 +52,14 @@ const CommentHighlight = Extension.create({
                   class: "comment-highlight-decoration",
                 }
               );
-
               return DecorationSet.create(tr.doc, [decoration]);
             }
-
-            // If no selected comment, return empty decoration set
             return DecorationSet.empty;
           },
         },
         props: {
           decorations(state) {
-            return this.getState(state);
+            return (this as any).getState(state);
           },
         },
       }),
@@ -74,7 +67,221 @@ const CommentHighlight = Extension.create({
   },
 });
 
-// Toolbar Button Component
+const ImageUpload = Extension.create<{
+  onImageUpload: (file: File) => Promise<string>;
+}>({
+  name: "imageUpload",
+
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        key: new PluginKey("imageUpload"),
+        props: {
+          handleDOMEvents: {
+            drop: (view, event) => {
+              const files = Array.from(event.dataTransfer?.files || []);
+              const imageFiles = files.filter((file) =>
+                file.type.startsWith("image/")
+              );
+
+              if (!imageFiles.length) return false;
+
+              event.preventDefault();
+              const pos =
+                view.posAtCoords({ left: event.clientX, top: event.clientY })
+                  ?.pos ?? view.state.selection.from;
+
+              imageFiles.forEach(async (file) => {
+                try {
+                  const url = await ImageUpload.options.onImageUpload?.(file);
+                  view.dispatch(
+                    view.state.tr.insert(
+                      pos,
+                      view.state.schema.nodes.image.create({
+                        src: url,
+                        // Add these attributes to make images resizable from the start
+                        width: null,
+                        height: null,
+                      })
+                    )
+                  );
+                } catch (e) {
+                  console.error("Image upload failed:", e);
+                }
+              });
+
+              return true;
+            },
+
+            paste: (view, event) => {
+              const items = Array.from(event.clipboardData?.items || []);
+              const imageItems = items.filter((item) =>
+                item.type.startsWith("image/")
+              );
+
+              if (!imageItems.length) return false;
+
+              event.preventDefault();
+
+              imageItems.forEach(async (item) => {
+                const file = item.getAsFile();
+                if (file) {
+                  try {
+                    const url = await ImageUpload.options.onImageUpload?.(file);
+                    const { from } = view.state.selection;
+                    view.dispatch(
+                      view.state.tr.insert(
+                        from,
+                        view.state.schema.nodes.image.create({
+                          src: url,
+                          width: null,
+                          height: null,
+                        })
+                      )
+                    );
+                  } catch (e) {
+                    console.error("Image upload failed:", e);
+                  }
+                }
+              });
+
+              return true;
+            },
+          },
+        },
+      }),
+    ];
+  },
+});
+
+// Add this extension following the same pattern as CommentHighlight and ImageUpload
+const InitializeImages = Extension.create({
+  name: "initializeImages",
+
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        key: new PluginKey("initializeImages"),
+        state: {
+          init() {
+            return { initialized: false };
+          },
+          apply(tr, value) {
+            // Check if we need to initialize images
+            const meta = tr.getMeta("initializeImages");
+            if (meta === "trigger") {
+              return { initialized: false };
+            }
+            return value;
+          },
+        },
+        view(editorView) {
+          return {
+            update: (view, prevState) => {
+              const pluginState = this.getState(view.state);
+
+              if (!pluginState.initialized) {
+                // Small delay to ensure the DOM is ready
+                setTimeout(() => {
+                  let hasChanges = false;
+                  const tr = view.state.tr;
+
+                  view.state.doc.descendants((node, pos) => {
+                    if (node.type.name === "image") {
+                      const { containerStyle, wrapperStyle, width, height } =
+                        node.attrs;
+
+                      // Check if the node needs initialization for the resize extension
+                      if (!containerStyle || !wrapperStyle) {
+                        const newAttrs = {
+                          ...node.attrs,
+                          containerStyle:
+                            containerStyle ||
+                            "width: 100%; height: auto; cursor: pointer; display: inline-block;",
+                          wrapperStyle:
+                            wrapperStyle ||
+                            "display: inline-block; float: left; padding-right: 8px;",
+                        };
+
+                        tr.setNodeMarkup(pos, undefined, newAttrs);
+                        hasChanges = true;
+                      }
+                    }
+                  });
+
+                  if (hasChanges) {
+                    // Mark as initialized
+                    tr.setMeta("initializeImages", "initialized");
+                    view.dispatch(tr);
+                  }
+
+                  // Update the plugin state
+                  const newTr = view.state.tr;
+                  newTr.setMeta("initializeImagesState", { initialized: true });
+                  view.dispatch(newTr);
+                }, 100);
+              }
+            },
+          };
+        },
+      }),
+    ];
+  },
+});
+
+const resizeImage = (
+  file: File,
+  maxWidth = 1024,
+  maxHeight = 768
+): Promise<File> => {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+      if (!e.target?.result) return reject("Invalid image file");
+      img.src = e.target.result as string;
+    };
+
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      let { width, height } = img;
+
+      if (width > maxWidth || height > maxHeight) {
+        const ratio = Math.min(maxWidth / width, maxHeight / height);
+        width = width * ratio;
+        height = height * ratio;
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return reject("Failed to get canvas context");
+
+      ctx.drawImage(img, 0, 0, width, height);
+
+      canvas.toBlob((blob) => {
+        if (!blob) return reject("Canvas blob creation failed");
+        resolve(new File([blob], file.name, { type: file.type }));
+      }, file.type);
+    };
+
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+};
+
+const convertToBase64 = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+};
+
+// --- Toolbar Components ---
 const ToolbarButton = ({
   onClick,
   isActive = false,
@@ -92,8 +299,7 @@ const ToolbarButton = ({
     onClick={onClick}
     disabled={disabled}
     title={title}
-    className={`
-      px-2 py-1.5 rounded text-sm font-medium transition-all duration-150
+    className={`px-2 py-1.5 rounded text-sm font-medium transition-all duration-150
       ${
         isActive
           ? "bg-blue-100 text-blue-700 border border-blue-200"
@@ -104,201 +310,283 @@ const ToolbarButton = ({
           ? "opacity-50 cursor-not-allowed"
           : "cursor-pointer active:scale-95"
       }
-      flex items-center justify-center min-w-[32px] h-8
-    `}
+      flex items-center justify-center min-w-[32px] h-8`}
   >
     {children}
   </button>
 );
 
-// Toolbar Separator
 const Separator = () => <div className="w-px h-6 bg-gray-300 mx-1" />;
 
+// --- Main Component ---
 export default function TiptapEditor({
   value,
   onChange,
   readOnly = false,
   setSelectedText,
   setSelectedRange,
-  comments,
   selectedComment,
   title,
   headerIcon,
+  onImageUpload,
 }: TiptapEditorProps) {
   const [currentSelection, setCurrentSelection] =
     useState<SelectionRange | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<Error | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const defaultImageUpload = async (file: File): Promise<string> => {
+    setIsUploading(true);
+    try {
+      const resized = await resizeImage(file);
+      return await convertToBase64(resized);
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleImageUpload = onImageUpload || defaultImageUpload;
 
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({
-        // Configure built-in extensions
-        heading: {
-          levels: [1, 2, 3, 4, 5, 6],
-        },
-        codeBlock: {
-          HTMLAttributes: {
-            class: "code-block",
-          },
-        },
-        blockquote: {
-          HTMLAttributes: {
-            class: "blockquote",
-          },
-        },
-      }),
-      Highlight.configure({
+      StarterKit,
+      ImageResize.configure({
+        inline: true,
+        allowBase64: true,
+        // Improved configuration for better resize handling
         HTMLAttributes: {
-          class: "highlight",
+          class: "editor-image",
+          style: "max-width: 100%; height: auto;",
         },
       }),
-      CommentHighlight, // Add our custom comment highlighting extension
+      Highlight.configure({ HTMLAttributes: { class: "highlight" } }),
+      ImageUpload.configure({ onImageUpload: handleImageUpload }),
+      CommentHighlight,
     ],
     content: value,
+    editable: !readOnly,
+    immediatelyRender: false,
     onUpdate: ({ editor }) => {
-      const html = editor.getHTML();
-      onChange(html);
+      onChange(editor.getHTML());
+      if (uploadError) setUploadError(null);
     },
     onSelectionUpdate: ({ editor }) => {
       const { from, to } = editor.state.selection;
       const selectedText = editor.state.doc.textBetween(from, to, "");
 
-      if (selectedText.trim() && selectedText.length > 0) {
+      if (selectedText.trim()) {
         const range: SelectionRange = {
           index: from,
           length: to - from,
           text: selectedText.trim(),
-          id: `selection-${Date.now()}-${Math.random()
-            .toString(36)
-            .substr(2, 9)}`,
+          id: `sel-${Date.now()}-${Math.random().toString(36).slice(2)}`,
         };
-
         setCurrentSelection(range);
-        setSelectedText(selectedText.trim());
+        setSelectedText(range.text);
         setSelectedRange(range);
-      } else {
-        if (currentSelection) {
-          setCurrentSelection(null);
-          setSelectedText("");
-          setSelectedRange(null);
-        }
+      } else if (currentSelection) {
+        setCurrentSelection(null);
+        setSelectedText("");
+        setSelectedRange(null);
       }
     },
-    editable: !readOnly,
-    immediatelyRender: false,
   });
 
-  // Update editor's editable state when readOnly prop changes
   useEffect(() => {
     if (editor) {
       editor.setEditable(!readOnly);
     }
   }, [editor, readOnly]);
 
-  // Update editor content when value prop changes
+  // Replace your current useEffect with this enhanced version
   useEffect(() => {
     if (editor && value !== editor.getHTML()) {
       editor.commands.setContent(value);
+
+      // Wait for the DOM to update, then initialize images for resize
+      setTimeout(() => {
+        const tr = editor.state.tr;
+        let hasUpdates = false;
+
+        editor.state.doc.descendants((node, pos) => {
+          if (node.type.name === "imageResize") {
+            const { width, height, src, containerStyle, wrapperStyle } =
+              node.attrs;
+
+            // Prepare new attributes
+            const newAttrs = { ...node.attrs };
+            let needsUpdate = false;
+
+            // Add dimensions if missing
+            if (!width || !height) {
+              const img = new Image();
+              img.onload = () => {
+                const updateTr = editor.state.tr.setNodeMarkup(pos, undefined, {
+                  ...newAttrs,
+                  width: img.naturalWidth,
+                  height: img.naturalHeight,
+                  containerStyle:
+                    containerStyle ||
+                    `width: ${img.naturalWidth}px; height: auto; cursor: pointer; display: inline-block;`,
+                  wrapperStyle:
+                    wrapperStyle ||
+                    "display: inline-block; float: left; padding-right: 8px;",
+                });
+                editor.view.dispatch(updateTr);
+              };
+              img.src = src;
+            }
+
+            // Add resize extension attributes if missing
+            if (!containerStyle || !wrapperStyle) {
+              newAttrs.containerStyle =
+                containerStyle ||
+                `width: ${
+                  width || "100%"
+                }px; height: auto; cursor: pointer; display: inline-block;`;
+              newAttrs.wrapperStyle =
+                wrapperStyle ||
+                "display: inline-block; float: left; padding-right: 8px;";
+              needsUpdate = true;
+            }
+
+            if (needsUpdate) {
+              tr.setNodeMarkup(pos, undefined, newAttrs);
+              hasUpdates = true;
+            }
+          }
+        });
+
+        if (hasUpdates) {
+          editor.view.dispatch(tr);
+
+          // Force a re-render to make sure the resize extension recognizes the changes
+          setTimeout(() => {
+            editor.view.updateState(editor.view.state);
+          }, 50);
+        }
+      }, 200); // Increased delay to ensure content is fully loaded
     }
   }, [editor, value]);
 
-  // Handle comment highlighting when selectedComment changes
   useEffect(() => {
-    if (!editor) return;
-
-    // Use transaction to update comment highlighting without modifying content
-    const tr = editor.state.tr;
-    tr.setMeta("selectedComment", selectedComment);
-    editor.view.dispatch(tr);
+    if (editor) {
+      const tr = editor.state.tr;
+      tr.setMeta("selectedComment", selectedComment);
+      editor.view.dispatch(tr);
+    }
   }, [editor, selectedComment]);
 
+  const handleFileSelect = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const files = event.target.files;
+    if (!files || !editor) return;
+
+    for (const file of Array.from(files)) {
+      if (file.type.startsWith("image/")) {
+        try {
+          const url = await handleImageUpload(file);
+          editor
+            .chain()
+            .focus()
+            .setImage({
+              src: url,
+            })
+            .run();
+        } catch (e) {
+          console.error("Upload failed", e);
+        }
+      }
+    }
+
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const insertImageFromUrl = () => {
+    const url = prompt("Enter image URL:");
+    if (url && editor) {
+      editor
+        .chain()
+        .focus()
+        .setImage({
+          src: url,
+        })
+        .run();
+    }
+  };
+
   if (!editor) {
-    return (
-      <div className="border border-gray-300 rounded-lg overflow-hidden bg-white shadow-sm">
-        <div className="animate-pulse bg-gray-200 h-96"></div>
-      </div>
-    );
+    return <div className="animate-pulse bg-gray-200 h-96 rounded-lg" />;
   }
 
   return (
     <div className="w-full relative">
-      {/* Header */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        onChange={handleFileSelect}
+        className="hidden"
+      />
+
       {title && (
-        <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-gradient-to-r from-white to-gray-50 rounded-t-lg shadow-sm">
+        <div className="flex items-center justify-between p-4 border-b bg-gradient-to-r from-white to-gray-50 rounded-t-lg shadow-sm">
           <div className="flex items-center space-x-4">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
-              {headerIcon ? (
-                headerIcon
-              ) : (
-                <span className="text-white text-sm font-bold">📝</span>
-              )}
+            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white text-sm font-bold">
+              {headerIcon || "📝"}
             </div>
-            <div>
-              <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
-            </div>
+            <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
           </div>
         </div>
       )}
 
-      {/* Toolbar */}
       {!readOnly && (
         <div className="flex items-center flex-wrap gap-1 p-3 bg-gray-50 border-b border-gray-200">
-          {/* Undo/Redo */}
           <ToolbarButton
             onClick={() => editor.chain().focus().undo().run()}
             disabled={!editor.can().undo()}
-            title="Undo (Ctrl+Z)"
+            title="Undo"
           >
             ↶
           </ToolbarButton>
           <ToolbarButton
             onClick={() => editor.chain().focus().redo().run()}
             disabled={!editor.can().redo()}
-            title="Redo (Ctrl+Y)"
+            title="Redo"
           >
             ↷
           </ToolbarButton>
-
           <Separator />
-
-          {/* Text Formatting */}
           <ToolbarButton
             onClick={() => editor.chain().focus().toggleBold().run()}
             isActive={editor.isActive("bold")}
-            title="Bold (Ctrl+B)"
+            title="Bold"
           >
             <strong>B</strong>
           </ToolbarButton>
           <ToolbarButton
             onClick={() => editor.chain().focus().toggleItalic().run()}
             isActive={editor.isActive("italic")}
-            title="Italic (Ctrl+I)"
+            title="Italic"
           >
             <em>I</em>
           </ToolbarButton>
           <ToolbarButton
             onClick={() => editor.chain().focus().toggleStrike().run()}
             isActive={editor.isActive("strike")}
-            title="Strikethrough"
+            title="Strike"
           >
             <span className="line-through">S</span>
           </ToolbarButton>
-          <ToolbarButton
-            onClick={() => editor.chain().focus().toggleCode().run()}
-            isActive={editor.isActive("code")}
-            title="Inline Code"
-          >
-            {"<>"}
-          </ToolbarButton>
-
           <Separator />
-
-          {/* Headings */}
           <ToolbarButton
             onClick={() =>
               editor.chain().focus().toggleHeading({ level: 1 }).run()
             }
             isActive={editor.isActive("heading", { level: 1 })}
-            title="Heading 1"
           >
             H1
           </ToolbarButton>
@@ -307,7 +595,6 @@ export default function TiptapEditor({
               editor.chain().focus().toggleHeading({ level: 2 }).run()
             }
             isActive={editor.isActive("heading", { level: 2 })}
-            title="Heading 2"
           >
             H2
           </ToolbarButton>
@@ -316,82 +603,57 @@ export default function TiptapEditor({
               editor.chain().focus().toggleHeading({ level: 3 }).run()
             }
             isActive={editor.isActive("heading", { level: 3 })}
-            title="Heading 3"
           >
             H3
           </ToolbarButton>
-
           <Separator />
-
-          {/* Lists */}
           <ToolbarButton
             onClick={() => editor.chain().focus().toggleBulletList().run()}
             isActive={editor.isActive("bulletList")}
-            title="Bullet List"
           >
             • List
           </ToolbarButton>
           <ToolbarButton
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
             isActive={editor.isActive("orderedList")}
-            title="Numbered List"
           >
             1. List
           </ToolbarButton>
-
           <Separator />
-
-          {/* Block Elements */}
           <ToolbarButton
-            onClick={() => editor.chain().focus().toggleBlockquote().run()}
-            isActive={editor.isActive("blockquote")}
-            title="Blockquote"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isUploading}
           >
-            " Quote
+            {isUploading ? "⏳" : "📷"}
           </ToolbarButton>
-          <ToolbarButton
-            onClick={() => editor.chain().focus().toggleCodeBlock().run()}
-            isActive={editor.isActive("codeBlock")}
-            title="Code Block"
-          >
-            {"{ }"}
-          </ToolbarButton>
-
+          <ToolbarButton onClick={insertImageFromUrl}>🌐</ToolbarButton>
           <Separator />
-
-          {/* Highlight */}
           <ToolbarButton
             onClick={() => editor.chain().focus().toggleHighlight().run()}
             isActive={editor.isActive("highlight")}
-            title="Highlight"
           >
             🖍️
           </ToolbarButton>
-
-          <Separator />
-
-          {/* Clear Formatting */}
-          <ToolbarButton
-            onClick={() => editor.chain().focus().unsetAllMarks().run()}
-            title="Clear Formatting"
-          >
-            Clear
-          </ToolbarButton>
-
-          {/* Hard Break */}
           <ToolbarButton
             onClick={() => editor.chain().focus().setHardBreak().run()}
-            title="Line Break"
           >
             ↵
           </ToolbarButton>
         </div>
       )}
 
-      {/* Editor Container */}
       <div className="bg-white border border-t-0 border-gray-200 shadow-lg overflow-hidden relative rounded-b-lg">
         <EditorContent editor={editor} className="tiptap-editor" />
       </div>
+
+      {isUploading && (
+        <div className="absolute inset-0 bg-black bg-opacity-10 flex items-center justify-center rounded-lg">
+          <div className="bg-white p-4 rounded-lg shadow-lg flex items-center space-x-2">
+            <div className="animate-spin w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full" />
+            <span>Uploading image...</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

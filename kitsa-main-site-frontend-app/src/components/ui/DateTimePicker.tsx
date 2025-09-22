@@ -46,6 +46,13 @@ export default function DateTimePicker({
         pickerRef.current &&
         !pickerRef.current.contains(event.target as Node)
       ) {
+        // Trigger onChange when clicking outside if we have both date and time
+        if (selectedDate && selectedTime) {
+          const [hours, minutes] = selectedTime.split(":");
+          const finalDate = new Date(selectedDate);
+          finalDate.setHours(parseInt(hours), parseInt(minutes));
+          onChange?.(finalDate.toISOString());
+        }
         setIsOpen(false);
       }
     }
@@ -54,7 +61,7 @@ export default function DateTimePicker({
       document.addEventListener("mousedown", handleClickOutside);
     }
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isOpen]);
+  }, [isOpen, selectedDate, selectedTime, onChange]);
 
   const getDaysInMonth = (date: Date) => {
     const year = date.getFullYear();
@@ -78,22 +85,24 @@ export default function DateTimePicker({
 
   const handleDateSelect = (date: Date) => {
     setSelectedDate(date);
-    // Don't call onChange here - wait for Accept button
+    // Trigger onChange immediately when date is selected
+    // if (selectedTime) {
+    //   const [hours, minutes] = selectedTime.split(":");
+    //   const finalDate = new Date(date);
+    //   finalDate.setHours(parseInt(hours), parseInt(minutes));
+    //   onChange?.(finalDate.toISOString());
+    // }
   };
 
   const handleTimeChange = (time: string) => {
     setSelectedTime(time);
-    // Don't call onChange here - wait for Accept button
-  };
-
-  const handleAccept = () => {
-    if (selectedDate && selectedTime) {
-      const [hours, minutes] = selectedTime.split(":");
-      const finalDate = new Date(selectedDate);
-      finalDate.setHours(parseInt(hours), parseInt(minutes));
-      onChange?.(finalDate.toISOString());
-    }
-    setIsOpen(false);
+    // Trigger onChange immediately when time is changed
+    // if (selectedDate) {
+    //   const [hours, minutes] = time.split(":");
+    //   const finalDate = new Date(selectedDate);
+    //   finalDate.setHours(parseInt(hours), parseInt(minutes));
+    //   onChange?.(finalDate.toISOString());
+    // }
   };
 
   const isDateDisabled = (date: Date) => {
@@ -213,22 +222,6 @@ export default function DateTimePicker({
               onChange={(e) => handleTimeChange(e.target.value)}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             />
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex justify-end gap-2 mt-4 pt-4 border-t">
-            <button
-              onClick={() => setIsOpen(false)}
-              className="px-3 py-1 text-sm text-gray-600 hover:text-gray-800"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handleAccept}
-              className="px-3 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600"
-            >
-              Accept
-            </button>
           </div>
         </div>
       )}

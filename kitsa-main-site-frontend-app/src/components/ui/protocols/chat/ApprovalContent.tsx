@@ -10,6 +10,7 @@ import {
   ProtocolSectionContent,
   WorkflowStage,
   SectionComment,
+  WorkflowStageAction,
 } from "@/types/protocol-agent";
 
 import Button from "../../Button";
@@ -31,13 +32,28 @@ interface ApprovalContentProps {
   updateLockStatus: (action: string) => Promise<void>;
   updateContent: (content: string) => Promise<void>;
   updateWorkflowStatus: (
-    action: string,
+    action_type: string,
+    action: WorkflowStageAction,
     comments: string | null
   ) => Promise<void>;
   addFeedback: (feedback: string) => Promise<void>;
-  editFeedback: (commentId: number, feedback: string) => Promise<void>;
-  resolveFeedback: (commentId: number) => Promise<void>;
-  deleteFeedback: (commentId: number) => Promise<void>;
+  editFeedback: (
+    commentId: number,
+    content_version_id: number,
+    feedback: string
+  ) => Promise<void>;
+  resolveFeedback: (
+    content_version_id: number,
+    comment_id: number
+  ) => Promise<void>;
+  unresolveFeedback: (
+    content_version_id: number,
+    comment_id: number
+  ) => Promise<void>;
+  deleteFeedback: (
+    content_version_id: number,
+    comment_id: number
+  ) => Promise<void>;
   stages: WorkflowStage[];
   currentStage: WorkflowStage;
   setSelectedText: (value: string) => void;
@@ -59,6 +75,7 @@ export default function ApprovalContent({
   addFeedback,
   editFeedback,
   resolveFeedback,
+  unresolveFeedback,
   deleteFeedback,
   updateLockStatus,
   updateContent,
@@ -239,7 +256,6 @@ export default function ApprovalContent({
             setSelectedRange={setSelectedRange}
             setSelectedText={setSelectedText}
             selectedComment={selectedComment}
-            comments={comments}
           />
         </div>
 
@@ -252,6 +268,7 @@ export default function ApprovalContent({
           saving={saving}
           addFeedback={addFeedback}
           editFeedback={editFeedback}
+          unresolveFeedback={unresolveFeedback}
           resolveFeedback={resolveFeedback}
           deleteFeedback={deleteFeedback}
         />

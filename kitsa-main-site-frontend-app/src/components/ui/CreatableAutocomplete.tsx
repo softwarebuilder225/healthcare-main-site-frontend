@@ -101,11 +101,15 @@ const baseStyles = {
     padding: "8px 12px",
     cursor: "pointer",
   }),
-  menu: (provided: any) => ({
+  menu: (provided: any, state: any) => ({
     ...provided,
     borderRadius: "10px",
     boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
     zIndex: 20,
+    display:
+      state.selectProps.options?.length === 0 && !state.inputValue
+        ? "none"
+        : "block",
   }),
   menuList: (provided: any) => ({
     ...provided,
@@ -162,6 +166,12 @@ const CreatableAutocomplete = forwardRef<any, CreatableAutocompleteProps>(
           inputValue={inputValue}
           isClearable={isClearable}
           isSearchable={isSearchable}
+          components={{
+            DropdownIndicator: () => null,
+            IndicatorSeparator: () => null,
+            NoOptionsMessage: () => null,
+          }}
+          formatCreateLabel={(inputValue) => inputValue}
           {...otherProps}
         />
         {helperText && (

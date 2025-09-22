@@ -21,19 +21,37 @@ const Select: React.FC<SelectProps> = ({ styles, ...otherProps }) => {
     }),
     option: (provided: any, state: any) => ({
       ...provided,
-      color: "#111111",
-      fontWeight: 500,
+      color: state.isSelected ? "#1677ff" : "#212121",
+      backgroundColor: state.isSelected
+        ? "#E0F2FE"
+        : state.isFocused
+        ? "#F0F7FF"
+        : "#fff",
+      fontWeight: 400,
+      borderRadius: "8px",
+      padding: "8px 12px",
+      cursor: "pointer",
     }),
     singleValue: (provided: any, state: any) => ({
       ...provided,
       color: "#111111",
-      fontWeight: 500,
+      fontWeight: 400,
     }),
     placeholder: (provided: any, state: any) => ({
       ...provided,
       color: "#A0A0A0",
       fontWeight: 400,
       fontSize: "14px",
+    }),
+    menu: (provided: any) => ({
+      ...provided,
+      borderRadius: "10px",
+      boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+      zIndex: 20,
+    }),
+    menuList: (provided: any) => ({
+      ...provided,
+      padding: "4px",
     }),
   };
 
@@ -66,6 +84,16 @@ const Select: React.FC<SelectProps> = ({ styles, ...otherProps }) => {
           const userPlaceholderStyles =
             styles.placeholder?.(provided, state) || {};
           return { ...basePlaceholderStyles, ...userPlaceholderStyles };
+        },
+        menu: (provided: any, state: any) => {
+          const baseMenuStyles = baseStyles.menu?.(provided, state) || {};
+          const userMenuStyles = styles.menu?.(provided, state) || {};
+          return { ...baseMenuStyles, ...userMenuStyles };
+        },
+        menuList: (provided: any, state: any) => {
+          const baseMenuListStyles = baseStyles.menuList?.(provided, state) || {};
+          const userMenuListStyles = styles.menuList?.(provided, state) || {};
+          return { ...baseMenuListStyles, ...userMenuListStyles };
         },
       }
     : baseStyles;

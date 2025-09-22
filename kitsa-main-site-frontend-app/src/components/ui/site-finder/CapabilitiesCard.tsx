@@ -1,0 +1,125 @@
+import React, { ReactNode } from "react";
+import Image from "next/image";
+
+import ChipItems from "@/components/ui/ChipItems";
+
+interface CapabilitiesCardProps {
+  therapeuticExps: any;
+  className?: string;
+  title: string;
+  onClick?: () => void;
+  icon?: string;
+}
+
+const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
+  therapeuticExps,
+  className = "",
+  onClick,
+  title,
+  icon,
+}) => {
+  const baseStyles =
+    "flex flex-col gap-4 rounded-[12px] p-4 bg-white relative border border-solid border-[#DDDDDD]";
+
+  const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
+
+  return (
+    <div
+      className={`${baseStyles} ${interactiveStyles} ${className}`}
+      onClick={onClick}
+    >
+      <h3 className="flex text-base font-medium text-[#133882] hover:text-[#0056D2] w-full sm:w-[30%] flex items-center">
+        {icon && (
+          <div
+            className="mr-2"
+            style={{
+              width: "14px",
+              height: "14px",
+              flexShrink: 0,
+            }}
+          >
+            <Image src={icon} width={14} height={14} alt={title} />
+          </div>
+        )}
+        {title}
+      </h3>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
+          Phase Capabilities
+        </h3>
+        <div className="flex-1 text-left">
+          <ChipItems
+            items={[
+              "Phase I",
+              "Phase II",
+              "Phase III",
+              "Phase IV",
+              "First-in-Human",
+              "Medical Device",
+              "Observational",
+            ]}
+            size="small"
+          />
+        </div>
+      </div>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
+          Additional Capabilities
+        </h3>
+        <div className="flex-1 text-left">
+          <ChipItems
+            items={[
+              "24/7 Emergency Support",
+              "Multi-language Support",
+              "Biomaker Laboratory",
+              "Advanced Imaging Suite",
+              "Patient Transportation Services",
+            ]}
+            size="small"
+          />
+        </div>
+      </div>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
+          Essential Capabilities
+        </h3>
+        <div className="flex-1 text-left">
+          <div className="flex flex-wrap">
+            {[
+              "GcP Certified Staff",
+              "Dedicated Research Space",
+              "Onsite Pharmacy",
+              "Electronic Medical Records",
+              "Irb Access",
+              "Clinical Laboratory",
+            ].map((item, index) => (
+              <div
+                className="flex text-sm text-[#3E3E3E] w-full md:w-1/2 lg:w-1/3 flex items-center gap-1 my-1"
+                key={index}
+              >
+                <div
+                  className="mr-2"
+                  style={{
+                    width: "14px",
+                    height: "14px",
+                    flexShrink: 0,
+                  }}
+                >
+                  <Image
+                    src={"/images/Sites/checkmark.svg"}
+                    width={14}
+                    height={14}
+                    alt={title}
+                  />
+                </div>
+                {item}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CapabilitiesCard;

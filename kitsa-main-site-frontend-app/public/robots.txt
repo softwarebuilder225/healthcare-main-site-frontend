@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://kitsa.com/sitemap.xml
+
+# Block admin and auth routes
+Disallow: /kitsa-admin/
+Disallow: /auth/
+Disallow: /api/
+
+# Block dynamic routes that shouldn't be indexed
+Disallow: /claim/
+Disallow: /register-site/
+
+# Block data deletion page (privacy related)
+Disallow: /data-deletion/

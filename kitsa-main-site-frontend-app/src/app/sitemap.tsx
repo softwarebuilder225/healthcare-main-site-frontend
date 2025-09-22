@@ -1,59 +1,160 @@
 import { MetadataRoute } from "next";
+import { blogPosts } from "./(site)/(blogs)/blogs/data";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://kitsa.com";
+
+// Function to fetch verified clinical trial sites
+// TODO: Implement this when API is ready
+async function getVerifiedSites() {
+  try {
+    // TODO: Replace with your actual API endpoint when ready
+    // const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_APB_API_URL}/api/site/verified`, {
+    //   next: { revalidate: 3600 }, // Cache for 1 hour
+    // });
+    // 
+    // if (!response.ok) {
+    //   console.warn('Failed to fetch verified sites for sitemap');
+    //   return [];
+    // }
+    // 
+    // const sites = await response.json();
+    // return Array.isArray(sites) ? sites : [];
+    
+    // For now, return empty array until API is implemented
+    console.log('Verified sites API not implemented yet - skipping in sitemap');
+    return [];
+  } catch (error) {
+    console.error('Error fetching verified sites for sitemap:', error);
+    return [];
+  }
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const defaultPages = [
+  // Base static pages with improved priorities and frequencies
+  const staticPages = [
     {
-      url: "https://kitsa.com",
+      url: `${SITE_URL}`,
       lastModified: new Date(),
       changeFrequency: "daily" as const,
-      priority: 1,
+      priority: 1.0,
     },
     {
-      url: "https://kitsa.com/about-us",
+      url: `${SITE_URL}/about-us`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.9,
     },
     {
-      url: "https://kitsa.com/contact",
+      url: `${SITE_URL}/for-sponsors`,
       lastModified: new Date(),
-      changeFrequency: "monthly" as const,
+      changeFrequency: "weekly" as const,
       priority: 0.9,
     },
     {
-      url: "https://kitsa.com/for-sites",
+      url: `${SITE_URL}/for-sites`,
       lastModified: new Date(),
-      changeFrequency: "monthly" as const,
+      changeFrequency: "weekly" as const,
       priority: 0.9,
     },
     {
-      url: "https://kitsa.com/for-sponsors",
+      url: `${SITE_URL}/contact`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
-      priority: 0.9,
+      priority: 0.8,
     },
     {
-      url: "https://kitsa.com/sites",
+      url: `${SITE_URL}/s`,
       lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.9,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
     },
     {
-      url: "https://kitsa.com/privacy-policy",
+      url: `${SITE_URL}/register-site`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
-      priority: 0.9,
+      priority: 0.8,
     },
     {
-      url: "https://kitsa.com/terms-and-conditions",
+      url: `${SITE_URL}/blogs`,
       lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.9,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
     },
-    // other pages
+    {
+      url: `${SITE_URL}/privacy-policy`,
+      lastModified: new Date(),
+      changeFrequency: "yearly" as const,
+      priority: 0.5,
+    },
+    {
+      url: `${SITE_URL}/terms-and-conditions`,
+      lastModified: new Date(),
+      changeFrequency: "yearly" as const,
+      priority: 0.5,
+    },
+    {
+      url: `${SITE_URL}/data-deletion`,
+      lastModified: new Date(),
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    },
   ];
 
-  const sitemap = [...defaultPages];
+  // Resource pages
+  const resourcePages = [
+    {
+      url: `${SITE_URL}/resource/ai-powered-clinical-trial-software`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    },
+    {
+      url: `${SITE_URL}/resource/clinical-trial-recruitment-software-for-screening-success`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    },
+    {
+      url: `${SITE_URL}/resource/clinical-trial-software-to-reduce-manual-work`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    },
+    {
+      url: `${SITE_URL}/resource/clinical-trial-solutions-for-patient-recruitment`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    },
+    {
+      url: `${SITE_URL}/resource/faster-clinical-trial-site-selection`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    },
+  ];
+
+  // Generate blog post URLs from the blog data with better date handling
+  const blogPages = blogPosts
+    .filter((post) => post.slug && post.date) // Only include posts that have slugs and dates
+    .map((post) => ({
+      url: `${SITE_URL}/blogs/${post.slug}`,
+      lastModified: new Date(post.date),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    }));
+
+  // Generate verified clinical trial site URLs
+  const verifiedSites = await getVerifiedSites();
+  const sitePages = verifiedSites.map((site: any) => ({
+    url: `${SITE_URL}/s/${site.profile_id || site.id}`,
+    lastModified: new Date(site.updated_at || site.created_at || new Date()),
+    changeFrequency: "weekly" as const,
+    priority: 0.7, // High priority for individual site pages
+  }));
+
+  // Combine all pages and sort by priority (highest first)
+  const sitemap = [...staticPages, ...resourcePages, ...blogPages, ...sitePages].sort((a, b) => b.priority - a.priority);
 
   return sitemap;
 }
