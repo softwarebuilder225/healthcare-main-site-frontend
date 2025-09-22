@@ -309,7 +309,6 @@ export default function Table<T extends object>({
         <div className="flex mb-2 pl-[10px]">
           <FilterChips
             filters={filters}
-            buttons={buttons}
             onApply={onApplyFilters}
             onReset={onResetFilters}
             onRemoveFilter={onRemoveFilter}
