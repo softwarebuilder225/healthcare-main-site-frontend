@@ -2,10 +2,7 @@ import React, { useState, useEffect } from "react";
 import { CloseOutlined } from "@ant-design/icons";
 import { format } from "date-fns";
 
-import Button from "@/components/ui/Button";
 import { FilterField } from "@/types";
-import ActionButtons from "../ActionButtons";
-import { MenuItem } from "../ActionButtons";
 
 // Helper function to format datetime range
 const formatDateTimeRange = (startDateTime: string, endDateTime: string) => {
@@ -22,23 +19,8 @@ const formatDateTimeRange = (startDateTime: string, endDateTime: string) => {
   }
 };
 
-type ButtonProps = {
-  type?: "Button" | "ActionButton";
-  icon?: React.ReactNode;
-  onClick?: () => void;
-  ariaLabel?: string;
-  title?: string;
-  variant?: "primary" | "secondary" | "tertiary" | "quaternary";
-  disabled?: boolean;
-  menuItems?: MenuItem[];
-  defaultSelected?: string;
-  isLoading?: boolean;
-  loadingButtonId?: string | null;
-};
-
 type FilterChipsProps = {
   filters: FilterField[];
-  buttons?: ButtonProps[];
   onApply: () => void;
   onReset: () => void;
   onRemoveFilter: (key: string) => void;
@@ -49,7 +31,6 @@ type FilterChipsProps = {
 
 export default function FilterChips({
   filters,
-  buttons,
   onApply,
   onReset,
   onRemoveFilter,
@@ -109,7 +90,7 @@ export default function FilterChips({
 
   return (
     <div className="flex justify-between items-center mb-2 w-full">
-      {/* Left: Filters and actions */}
+      {/* Filters and actions */}
       <div className="flex items-center gap-2 text-sm">
         {(activeFilters.length > 0 ||
           (showMapBounds && mapBoundsExist) ||
@@ -295,30 +276,6 @@ export default function FilterChips({
             </button>
           </>
         )}
-      </div>
-      {/* Right: Buttons */}
-      <div className="flex items-center gap-2">
-        {buttons &&
-          buttons.map((button) =>
-            button.type === "ActionButton" ? (
-              <ActionButtons
-                key={button.title}
-                menuItems={button.menuItems || []}
-                defaultSelected={button.defaultSelected}
-                isLoading={button.isLoading}
-                loadingButtonId={button.loadingButtonId}
-              />
-            ) : (
-              <Button
-                key={button.title}
-                variant={button.variant}
-                title={button.title || ""}
-                onClick={button.onClick}
-                startIcon={button.icon}
-                disabled={button.disabled}
-              />
-            )
-          )}
       </div>
     </div>
   );
