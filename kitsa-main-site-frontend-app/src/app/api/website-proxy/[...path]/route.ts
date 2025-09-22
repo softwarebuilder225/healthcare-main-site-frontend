@@ -83,7 +83,29 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Get the response data
+    // Check content type to handle binary responses (images, files)
+    const contentType = response.headers.get('content-type') || '';
+    
+    if (contentType.startsWith('image/') || contentType.startsWith('application/octet-stream')) {
+      // Handle binary responses - stream directly without JSON parsing
+      const clientResponse = new NextResponse(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers: {
+          'Content-Type': contentType,
+          'Cache-Control': response.headers.get('cache-control') || 'private, max-age=3600',
+        }
+      });
+      
+      const setCookie = response.headers.get("set-cookie");
+      if (setCookie) {
+        clientResponse.headers.set("set-cookie", setCookie);
+      }
+      
+      return clientResponse;
+    }
+
+    // Handle JSON responses (API endpoints)
     const data = await response.json();
 
     // Return the response
