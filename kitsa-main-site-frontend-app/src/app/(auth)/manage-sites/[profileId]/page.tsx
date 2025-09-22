@@ -347,7 +347,7 @@ export default function SiteDetailPage() {
       label: "Title",
       accessor: "title",
       sortable: true,
-      width: "400px",
+      width: "500px",
     },
     {
       label: "Trial Identifier",
@@ -431,6 +431,8 @@ export default function SiteDetailPage() {
           })}
           availableStatus={RECRUITMENT_STATUS}
           valueKey="recruitment_status"
+          className="min-w-[200px]"
+          defaultValue="Unknown"
         />
       ),
       sortable: true,
