@@ -193,13 +193,13 @@ export default function ConfirmModal({
             type="button"
             onClick={handleCancel}
             disabled={loading}
-            variant="quaternary"
+            variant="tertiary"
             title={cancelText}
           />
           <Button
             type="button"
-            variant="quaternary"
-            startIcon={loading ? confirmLoadingStartIcon : null}
+            variant="secondary"
+            endIcon={loading ? confirmLoadingStartIcon : null}
             title={confirmText}
             {...getConfirmButtonProps()}
           />
