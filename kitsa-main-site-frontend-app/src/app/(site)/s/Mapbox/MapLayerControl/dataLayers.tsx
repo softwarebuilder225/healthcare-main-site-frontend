@@ -12,6 +12,13 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import LegendControl from "mapboxgl-legend";
 import "mapboxgl-legend/dist/style.css";
 import { MutableRefObject, Dispatch, SetStateAction } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
+import {
+  X,
+  MapPin,
+  Info,
+} from "lucide-react";
 
 // Function to build URLs
 const buildLayerUrl = (layerId: string): string => {
@@ -19,6 +26,223 @@ const buildLayerUrl = (layerId: string): string => {
   const url = `${backendUrl?.replace(/\/+$/, "")}/layers/map/${layerId}.geojson`;
   return url;
 };
+
+// Utility function to render lucide-react icons to HTML strings
+const renderIcon = (IconComponent: any, props: any = {}) => {
+  const iconProps = {
+    size: 16,
+    strokeWidth: 2,
+    ...props,
+  };
+
+  const iconElement = createElement(IconComponent, iconProps);
+  return renderToStaticMarkup(iconElement);
+};
+
+// Utility functions for safe data encoding/decoding
+const encodeDataForAttribute = (data: any): string => {
+  try {
+    return btoa(JSON.stringify(data));
+  } catch (error) {
+    console.warn("Error encoding data:", error);
+    return "";
+  }
+};
+
+const decodeDataFromAttribute = (encodedData: string): any => {
+  try {
+    return encodedData ? JSON.parse(atob(encodedData)) : {};
+  } catch (error) {
+    console.warn("Error decoding data:", error);
+    return {};
+  }
+};
+
+// Function to remove all existing popups
+const removeAllPopups = () => {
+  document
+    .querySelectorAll(".mapboxgl-popup")
+    .forEach((popup) => popup.remove());
+};
+
+// Popup content creation functions
+const createDataLayerPopupHeader = (title: string): string => {
+  const closeIcon = renderIcon(X, { size: 16, color: "#ffffff" });
+
+  return `
+    <div class="relative w-full h-auto overflow-hidden rounded-t-xl bg-blue-500">
+      <div class="absolute top-2 right-2 flex gap-2 items-center h-6">
+        <button class="bg-white bg-opacity-20 border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer transition-all hover:bg-opacity-30 close-data-popup-button">
+          ${closeIcon}
+        </button>
+      </div>
+      <div class="px-4 py-3 text-white">
+        <h2 class="text-base font-semibold pr-8">${title}</h2>
+      </div>
+    </div>
+  `;
+};
+
+const createDataLayerInfoSection = (fields: Record<string, any>): string => {
+  const fieldRows = Object.entries(fields || {})
+    .filter(([key, value]) => key && !key.startsWith('_') && key !== 'geometry' && value != null)
+    .map(([key, value]) => {
+      const displayKey = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+      let displayValue = value;
+      if (typeof value === 'number') {
+        displayValue = value.toLocaleString('en-US', {
+          maximumFractionDigits: 2,
+        });
+      }
+
+      return `
+        <div class="flex justify-between items-start py-1 border-b border-gray-100 last:border-b-0">
+          <span class="text-xs text-gray-600 font-normal pr-4">${displayKey}</span>
+          <span class="text-xs text-gray-900 font-medium text-right">${displayValue}</span>
+        </div>
+      `;
+    })
+    .join("");
+
+  return `
+    <div class="px-4 py-3">
+      <div class="space-y-0">
+        ${fieldRows}
+      </div>
+    </div>
+  `;
+};
+
+const createDataLayerPopupContent = (
+  title: string,
+  fields: Record<string, any>
+): string => {
+  // Safely encode feature properties using base64
+  const encodedProps = encodeDataForAttribute(fields);
+
+  // Store data in data attributes
+  return `
+    <div class="flex flex-col rounded-xl overflow-hidden bg-white shadow-lg border border-gray-200 data-layer-popup-content" 
+         data-layer-title="${title}" 
+         data-layer-props="${encodedProps}">
+
+      ${createDataLayerPopupHeader(title)}
+      ${createDataLayerInfoSection(fields)}
+    </div>
+  `;
+};
+
+// Event delegation handler for data layer popup interactions
+const handleDataLayerPopupClick = (event: Event) => {
+  const target = event.target as HTMLElement;
+
+  // Handle close button clicks
+  const closeButton = target.closest(".close-data-popup-button");
+  if (closeButton) {
+    event.stopPropagation();
+    event.preventDefault();
+    window.closeDataLayerPopup?.(event);
+    return;
+  }
+
+  // Handle popup content clicks (could be used for opening detailed view)
+  const popupContent = target.closest(".data-layer-popup-content");
+  if (popupContent) {
+    const layerTitle = popupContent.getAttribute("data-layer-title");
+    const encodedProps = popupContent.getAttribute("data-layer-props");
+
+    if (layerTitle && encodedProps) {
+      const parsedProps = decodeDataFromAttribute(encodedProps);
+      // Could open a detailed view here if needed
+      console.log("Data layer popup clicked:", layerTitle, parsedProps);
+    }
+    return;
+  }
+};
+
+// Setup popup event listeners for data layers
+const setupDataLayerPopupEventListeners = () => {
+  // Remove existing listener if it exists
+  document.removeEventListener("click", handleDataLayerPopupClick);
+
+  // Add event delegation for popup clicks
+  document.addEventListener("click", handleDataLayerPopupClick);
+};
+
+// Initialize global functions for data layer popups
+if (typeof window !== "undefined") {
+  // Setup popup event listeners
+  setupDataLayerPopupEventListeners();
+
+  // Global function to close data layer popup
+  window.closeDataLayerPopup = (event: Event) => {
+    event?.stopPropagation();
+    removeAllPopups();
+    return false;
+  };
+
+  // Add popup styles for data layers
+  const addDataLayerPopupStyles = () => {
+    const styleId = "data-layer-popup-styles";
+    if (document.getElementById(styleId)) return;
+
+    const styleElement = document.createElement("style");
+    styleElement.id = styleId;
+    styleElement.textContent = `
+      .data-layer-popup { 
+        max-width: 320px !important; 
+        z-index: 999 !important; 
+        pointer-events: auto !important; 
+      }
+      .data-layer-popup .mapboxgl-popup-content { 
+        padding: 0 !important; 
+        border-radius: 12px !important; 
+        overflow: hidden !important; 
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important; 
+        pointer-events: auto !important;
+        border: 1px solid #e5e7eb !important;
+      }
+      .data-layer-popup .mapboxgl-popup-tip { 
+        border-width: 8px !important; 
+        z-index: 999 !important; 
+      }
+      .data-layer-popup .mapboxgl-popup-anchor-top .mapboxgl-popup-tip, 
+      .data-layer-popup .mapboxgl-popup-anchor-top-left .mapboxgl-popup-tip, 
+      .data-layer-popup .mapboxgl-popup-anchor-top-right .mapboxgl-popup-tip { 
+        border-bottom-color: #e5e7eb !important; 
+      }
+      .data-layer-popup .mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip, 
+      .data-layer-popup .mapboxgl-popup-anchor-bottom-left .mapboxgl-popup-tip, 
+      .data-layer-popup .mapboxgl-popup-anchor-bottom-right .mapboxgl-popup-tip { 
+        border-top-color: #e5e7eb !important; 
+      }
+      .data-layer-popup .mapboxgl-popup-anchor-left .mapboxgl-popup-tip { 
+        border-right-color: #e5e7eb !important; 
+      }
+      .data-layer-popup .mapboxgl-popup-anchor-right .mapboxgl-popup-tip { 
+        border-left-color: #e5e7eb !important; 
+      }
+      .data-layer-popup-content {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      }
+      .data-layer-popup-content .close-data-popup-button:hover {
+        background-color: rgba(255, 255, 255, 0.3) !important;
+        transform: scale(1.05) !important;
+      }
+    `;
+    document.head.appendChild(styleElement);
+  };
+
+  addDataLayerPopupStyles();
+}
+
+// Type declarations for global window functions
+declare global {
+  interface Window {
+    closeDataLayerPopup?: (event: Event) => boolean;
+  }
+}
 
 const dataLayers = (
   map: MutableRefObject<mapboxgl.Map | null>,
@@ -115,61 +339,35 @@ const dataLayers = (
     removeExistingPopup();
 
     const popupInfo = JSON.parse(feature?.properties?.popup) || {};
+    const title = popupInfo["title"] || layer.name || "Layer Information";
+    const fields = popupInfo["fields"] || {};
 
-    console.log("Creating popup with info:", popupInfo);
+    console.log("Creating custom popup with info:", popupInfo);
 
-    let popupContent = '<div style="color: #000000; max-width: 300px;">';
-
-    popupContent += `<strong style="font-size: 16px; margin-bottom: 8px; display: block;">${popupInfo["title"]}</strong>`;
-
-    // Add all properties to popup
-    Object.entries(popupInfo["fields"] || {}).forEach(([key, value]) => {
-      if (key && !key.startsWith('_') && key !== 'geometry' && value != null) {
-        const displayKey = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-
-        let displayValue = value;
-        if (typeof value === 'number') {
-          displayValue = value.toLocaleString('en-US', {
-            maximumFractionDigits: 2,
-          });
-        }
-
-        popupContent += `
-          <div style="margin: 4px 0; border-bottom: 1px solid #eee; padding-bottom: 2px;">
-            <span style="font-weight: 500; color: #555;">${displayKey}:</span> 
-            <span style="color: #000;">${displayValue}</span>
-          </div>
-        `;
-      }
-    });
-
-    popupContent += '</div>';
+    // Create custom popup content
+    const content = createDataLayerPopupContent(title, fields);
 
     // Create a NEW popup instance with proper settings
     const newPopup = new mapboxgl.Popup({
-      closeButton: true,
-      closeOnClick: true, // Fixed: Allow closing by clicking outside
-      className: 'high-z-popup',
-      maxWidth: '320px', // Optional: set max width
+      closeButton: false, // We handle our own close button
+      closeOnClick: false, // We handle clicks manually
+      className: 'data-layer-popup',
+      maxWidth: '320px',
+      offset: 8,
+      focusAfterOpen: false,
     })
       .setLngLat(lngLat)
-      .setHTML(popupContent)
+      .setHTML(content)
       .addTo(map.current);
 
-    // Handle z-index more carefully
+    // Handle z-index and ensure proper interaction
     const popupElement = newPopup.getElement();
     if (popupElement) {
       // Set z-index on the popup element
       popupElement.style.zIndex = '10000';
+      popupElement.style.pointerEvents = 'auto';
 
-      // Ensure the close button is clickable
-      const closeButton = popupElement.querySelector('.mapboxgl-popup-close-button');
-      if (closeButton) {
-        (closeButton as HTMLElement).style.pointerEvents = 'auto';
-        (closeButton as HTMLElement).style.zIndex = '10001'; // Higher than popup
-      }
-
-      // Ensure popup content is interactive but allow click-through for close functionality
+      // Ensure popup content is interactive
       const popupContent = popupElement.querySelector('.mapboxgl-popup-content');
       if (popupContent) {
         (popupContent as HTMLElement).style.pointerEvents = 'auto';
@@ -181,7 +379,7 @@ const dataLayers = (
 
     // Set up the close event handler
     newPopup.on("close", () => {
-      console.log("Popup close event triggered");
+      console.log("Data layer popup close event triggered");
       if (popupRef.current === newPopup) {
         popupRef.current = null;
       }
@@ -189,7 +387,7 @@ const dataLayers = (
 
     // Additional event listeners for debugging
     newPopup.on("open", () => {
-      console.log("Popup opened");
+      console.log("Data layer popup opened");
     });
 
     setLayerName(layer.name);
