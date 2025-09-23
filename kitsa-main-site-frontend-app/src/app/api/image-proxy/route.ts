@@ -26,60 +26,60 @@ export async function GET(request: NextRequest) {
 
     console.log("🚀 [IMAGE-PROXY] Processing:", imageUrl);
 
-    // STEP 1: Try CloudFront first (with Lambda proxy authentication) - COMMENTED OUT FOR BACKLOG
-    // console.log('🚀 [IMAGE-PROXY] Trying CloudFront first:', imageUrl);
+    // STEP 1: Try CloudFront first (with Lambda proxy authentication)
+    console.log('🚀 [IMAGE-PROXY] Trying CloudFront first:', imageUrl);
 
-    // try {
-    //   const cloudFrontHeaders: Record<string, string> = {
-    //     'Accept': 'image/*',
-    //     'Cookie': request.headers.get('cookie') || '',
-    //   };
+    try {
+      const cloudFrontHeaders: Record<string, string> = {
+        'Accept': 'image/*',
+        'Cookie': request.headers.get('cookie') || '',
+      };
 
-    //   // Forward critical headers for device fingerprinting
-    //   const criticalHeaders = ['user-agent', 'accept-language', 'accept-encoding', 'referer', 'origin'];
-    //   criticalHeaders.forEach(headerName => {
-    //     const headerValue = request.headers.get(headerName);
-    //     if (headerValue) {
-    //       cloudFrontHeaders[headerName] = headerValue;
-    //     }
-    //   });
+      // Forward critical headers for device fingerprinting
+      const criticalHeaders = ['user-agent', 'accept-language', 'accept-encoding', 'referer', 'origin'];
+      criticalHeaders.forEach(headerName => {
+        const headerValue = request.headers.get(headerName);
+        if (headerValue) {
+          cloudFrontHeaders[headerName] = headerValue;
+        }
+      });
 
-    //   // Set IP headers for device fingerprinting
-    //   const clientIP = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    //                   request.headers.get('x-real-ip') || '127.0.0.1';
+      // Set IP headers for device fingerprinting
+      const clientIP = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+                      request.headers.get('x-real-ip') || '127.0.0.1';
 
-    //   cloudFrontHeaders['X-Real-IP'] = clientIP;
-    //   cloudFrontHeaders['X-Client-IP'] = clientIP;
-    //   cloudFrontHeaders['X-Forwarded-For'] = clientIP;
-    //   cloudFrontHeaders['X-Forwarded-Proto'] = 'https';
-    //   cloudFrontHeaders['X-Forwarded-Host'] = request.headers.get('host') || 'localhost:3000';
+      cloudFrontHeaders['X-Real-IP'] = clientIP;
+      cloudFrontHeaders['X-Client-IP'] = clientIP;
+      cloudFrontHeaders['X-Forwarded-For'] = clientIP;
+      cloudFrontHeaders['X-Forwarded-Proto'] = 'https';
+      cloudFrontHeaders['X-Forwarded-Host'] = request.headers.get('host') || 'localhost:3000';
 
-    //   const cloudFrontResponse = await fetch(imageUrl, {
-    //     method: 'GET',
-    //     headers: cloudFrontHeaders,
-    //   });
+      const cloudFrontResponse = await fetch(imageUrl, {
+        method: 'GET',
+        headers: cloudFrontHeaders,
+      });
 
-    //   if (cloudFrontResponse.ok) {
-    //     console.log('✅ [IMAGE-PROXY] CloudFront success!');
-    //     const contentType = cloudFrontResponse.headers.get('content-type') || 'image/jpeg';
-    //     const arrayBuffer = await cloudFrontResponse.arrayBuffer();
+      if (cloudFrontResponse.ok) {
+        console.log('✅ [IMAGE-PROXY] CloudFront success!');
+        const contentType = cloudFrontResponse.headers.get('content-type') || 'image/jpeg';
+        const arrayBuffer = await cloudFrontResponse.arrayBuffer();
 
-    //     return new Response(arrayBuffer, {
-    //       status: cloudFrontResponse.status,
-    //       statusText: cloudFrontResponse.statusText,
-    //       headers: {
-    //         'Content-Type': contentType,
-    //         'Cache-Control': 'private, max-age=3600',
-    //       },
-    //     });
-    //   } else {
-    //     console.log(`⚠️ [IMAGE-PROXY] CloudFront failed with ${cloudFrontResponse.status}, trying fallback...`);
-    //   }
-    // } catch (cloudFrontError) {
-    //   console.log('⚠️ [IMAGE-PROXY] CloudFront error, trying fallback:', cloudFrontError);
-    // }
+        return new Response(arrayBuffer, {
+          status: cloudFrontResponse.status,
+          statusText: cloudFrontResponse.statusText,
+          headers: {
+            'Content-Type': contentType,
+            'Cache-Control': 'private, max-age=3600',
+          },
+        });
+      } else {
+        console.log(`⚠️ [IMAGE-PROXY] CloudFront failed with ${cloudFrontResponse.status}, trying fallback...`);
+      }
+    } catch (cloudFrontError) {
+      console.log('⚠️ [IMAGE-PROXY] CloudFront error, trying fallback:', cloudFrontError);
+    }
 
-    // STEP 2: Direct backend call (current working solution)
+    // STEP 2: Direct backend call (fallback solution)
     console.log("🔄 [IMAGE-PROXY] Using direct backend method");
 
     // Extract the path from CloudFront URL for direct backend call
