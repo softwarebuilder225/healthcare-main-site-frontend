@@ -53,6 +53,12 @@ const getAnimationClass = (
   }
 };
 
+// #################### FOR MOCKUP LAYERS ####################
+import {
+  MOCK_CANCER_TYPES,
+} from "@/constants/sites";
+// ###########################################################
+
 export default function SiteFinderLayout({
   children,
 }: {

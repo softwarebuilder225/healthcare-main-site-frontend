@@ -1,4 +1,4 @@
-import { Layer, FilterState } from "@/types/sites/site-finder";
+import { FilterState } from "@/types/sites/site-finder";
 import { FilterField } from "@/types";
 
 // ========================================
@@ -72,3 +72,17 @@ export const DEFAULT_FILTERS: FilterField[] = [
     value: "",
   },
 ];
+
+
+// ================ MOCK LAYER DATA ================
+export const MOCK_DEFAULT_LAYERS = [
+  { id: "2015-2019-acs-counties", name: "US County-Level Demographic" },
+  { id: "2016-2020-county-cancer-profile", name: "2016 - 2020 County Cancer Profile" },
+];
+
+export const MOCK_CANCER_TYPES = [
+  "Breast", "Bladder", "Brain", "Cervix", "Childhood", "Colon",
+  "Esophagus", "Kidney", "Leukemia", "Liver", "Lung", "Skin",
+  "Oral", "Ovary", "Pancreas", "Prostate", "Stomach", "Thyroid", "Uterus",
+];
+// =================================================
