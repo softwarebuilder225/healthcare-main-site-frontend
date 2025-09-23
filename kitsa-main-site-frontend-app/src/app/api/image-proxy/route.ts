@@ -96,13 +96,26 @@ export async function GET(request: NextRequest) {
         if (arrayBuffer.byteLength === 0) {
           console.log('⚠️ [IMAGE-PROXY] CloudFront returned empty response, trying fallback...');
         } else {
+          // Preserve original cache headers from CloudFront for proper caching
+          const responseHeaders: Record<string, string> = {
+            'Content-Type': contentType,
+            'Cache-Control': cloudFrontResponse.headers.get('cache-control') || 'private, max-age=3600',
+            'ETag': cloudFrontResponse.headers.get('etag') || '',
+            'Vary': cloudFrontResponse.headers.get('vary') || '',
+            'Expires': cloudFrontResponse.headers.get('expires') || '',
+          };
+
+          // Remove empty headers
+          Object.keys(responseHeaders).forEach(key => {
+            if (!responseHeaders[key]) delete responseHeaders[key];
+          });
+
+          console.log('🎯 [IMAGE-PROXY] Preserving CloudFront cache headers:', responseHeaders);
+
           return new Response(arrayBuffer, {
             status: cloudFrontResponse.status,
             statusText: cloudFrontResponse.statusText,
-            headers: {
-              'Content-Type': contentType,
-              'Cache-Control': 'private, max-age=3600',
-            },
+            headers: responseHeaders,
           });
         }
       } else {
