@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
       };
 
       // Forward critical headers for device fingerprinting
-      const criticalHeaders = ['user-agent', 'accept-language', 'accept-encoding', 'referer', 'origin'];
+      const criticalHeaders = ['user-agent', 'accept-language', 'accept-encoding', 'referer', 'origin', 'authorization'];
       criticalHeaders.forEach(headerName => {
         const headerValue = request.headers.get(headerName);
         if (headerValue) {
@@ -54,24 +54,47 @@ export async function GET(request: NextRequest) {
       cloudFrontHeaders['X-Forwarded-Proto'] = 'https';
       cloudFrontHeaders['X-Forwarded-Host'] = request.headers.get('host') || 'localhost:3000';
 
+      console.log('📤 [IMAGE-PROXY] CloudFront request headers:', {
+        ...cloudFrontHeaders,
+        Cookie: cloudFrontHeaders.Cookie ? '[REDACTED]' : 'none',
+      });
+
       const cloudFrontResponse = await fetch(imageUrl, {
         method: 'GET',
         headers: cloudFrontHeaders,
+        // Add credentials and other fetch options that might help
+        credentials: 'include',
+        mode: 'cors',
+        cache: 'no-cache',
       });
 
       if (cloudFrontResponse.ok) {
         console.log('✅ [IMAGE-PROXY] CloudFront success!');
         const contentType = cloudFrontResponse.headers.get('content-type') || 'image/jpeg';
+        const contentLength = cloudFrontResponse.headers.get('content-length');
         const arrayBuffer = await cloudFrontResponse.arrayBuffer();
 
-        return new Response(arrayBuffer, {
+        console.log('📊 [IMAGE-PROXY] CloudFront response details:', {
+          contentType,
+          contentLength,
+          actualSize: arrayBuffer.byteLength,
           status: cloudFrontResponse.status,
-          statusText: cloudFrontResponse.statusText,
-          headers: {
-            'Content-Type': contentType,
-            'Cache-Control': 'private, max-age=3600',
-          },
+          headers: Object.fromEntries(cloudFrontResponse.headers.entries())
         });
+
+        // Check if we actually got image data
+        if (arrayBuffer.byteLength === 0) {
+          console.log('⚠️ [IMAGE-PROXY] CloudFront returned empty response, trying fallback...');
+        } else {
+          return new Response(arrayBuffer, {
+            status: cloudFrontResponse.status,
+            statusText: cloudFrontResponse.statusText,
+            headers: {
+              'Content-Type': contentType,
+              'Cache-Control': 'private, max-age=3600',
+            },
+          });
+        }
       } else {
         console.log(`⚠️ [IMAGE-PROXY] CloudFront failed with ${cloudFrontResponse.status}, trying fallback...`);
       }
@@ -190,9 +213,18 @@ export async function GET(request: NextRequest) {
 
     const contentType =
       backendResponse.headers.get("content-type") || "image/jpeg";
+    const contentLength = backendResponse.headers.get("content-length");
 
     // Get the response as an ArrayBuffer to ensure we have the complete body
     const arrayBuffer = await backendResponse.arrayBuffer();
+
+    console.log('📊 [IMAGE-PROXY] Backend response details:', {
+      contentType,
+      contentLength,
+      actualSize: arrayBuffer.byteLength,
+      status: backendResponse.status,
+      headers: Object.fromEntries(backendResponse.headers.entries())
+    });
 
     // Create response headers - let Next.js handle Content-Length automatically
     const responseHeaders: Record<string, string> = {

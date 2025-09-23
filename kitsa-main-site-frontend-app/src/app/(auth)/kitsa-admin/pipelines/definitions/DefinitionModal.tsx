@@ -17,6 +17,7 @@ import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import {
+  AutocompleteOption,
   PipelineDefinition,
   PipelineDefinitionForm,
   PipelineStageDefinition,
@@ -25,6 +26,8 @@ import {
 import FargateResourceSelector from "@/components/ui/FargateResourceSelector";
 import DraggableStagesTable from "./StageTable";
 import StageModal from "./StageModal";
+import { PipelineTemplate } from "@/types/pipeline_templates";
+import Autocomplete from "@/components/ui/Autocomplete";
 
 // Initialize the countries library
 countries.registerLocale(en);
@@ -68,12 +71,14 @@ export default function PipelineDefinitionModal({
   definition,
   onSave,
   mode = "edit",
+  templates,
 }: {
   isOpen: boolean;
   onClose: () => void;
   definition?: PipelineDefinition | null;
   onSave: (data: PipelineDefinitionForm) => Promise<void>;
   mode?: "add" | "edit";
+  templates: PipelineTemplate[];
 }) {
   const [loading, setLoading] = useState(false);
   const [selectedStage, setSelectedStage] =
@@ -81,6 +86,11 @@ export default function PipelineDefinitionModal({
   const [showStageModal, setShowStageModal] = useState(false);
   const [stageEditMode, setStageEditMode] = useState(false);
   const [stages, setStages] = useState<PipelineStageDefinition[]>([]);
+  const [templateOptions, setTemplateOptions] = useState<AutocompleteOption[]>(
+    []
+  );
+  const [selectedTemplate, setSelectedTemplate] =
+    useState<AutocompleteOption | null>(null);
 
   // Message state
   const [message, setMessage] = useState<string>("");
@@ -94,8 +104,10 @@ export default function PipelineDefinitionModal({
     handleSubmit,
     reset,
     control,
+    setValue,
     formState: { errors, isDirty },
     clearErrors,
+    watch,
   } = useForm<pipelineDefinitionFormValues>({
     resolver: yupResolver(pipelineDefinitionSchema),
     defaultValues: {
@@ -118,7 +130,86 @@ export default function PipelineDefinitionModal({
     }
   };
 
-  // Populate form when organization changes or mode changes
+  // Function to convert template stages to pipeline stage definitions
+  const convertTemplateStages = (
+    templateStages: any[],
+    pipelineId: string
+  ): PipelineStageDefinition[] => {
+    return templateStages.map((stage, index) => ({
+      id: undefined, // New stage, no ID yet
+      pipeline_id: pipelineId,
+      stage_id: stage.stage_id,
+      stage_name: stage.stage_name,
+      stage_description: stage.stage_description || "",
+      display_order: index + 1,
+      stage_run_config: stage.parameters || {},
+    }));
+  };
+
+  // Function to apply template to form
+  const applyTemplateToForm = (template: PipelineTemplate) => {
+    try {
+      // Update form values using setValue
+      setValue("pipeline_id", template.pipeline_id);
+      setValue("pipeline_name", template.pipeline_name);
+
+      // Keep existing resource config or use defaults
+      const currentResourceConfig = watch("resource_config");
+      setValue(
+        "resource_config",
+        currentResourceConfig || {
+          cpu: 1024,
+          memory: 2048,
+        }
+      );
+
+      // Apply template parameters
+      setValue("parameters", template.parameters ? [template.parameters] : []);
+
+      // Convert and set stages
+      const templateStages = convertTemplateStages(
+        template.stages || [],
+        template.pipeline_id
+      );
+      console.log(templateStages);
+      setStages(templateStages);
+      setValue("stages", templateStages);
+
+      // Clear any existing errors
+      clearErrors();
+      clearMessage();
+
+      // Show success message
+      setMessage(`Template "${template.pipeline_name}" applied successfully!`);
+      setMessageType("success");
+    } catch (error) {
+      console.error("Error applying template:", error);
+      setMessage("Failed to apply template. Please try again.");
+      setMessageType("error");
+    }
+  };
+
+  // Reset form to default values
+  const resetFormToDefaults = () => {
+    const defaultValues = {
+      pipeline_id: "",
+      pipeline_name: "",
+      resource_config: {
+        cpu: 1024,
+        memory: 2048,
+      },
+      stages: [],
+      parameters: [],
+    };
+
+    reset(defaultValues);
+    setStages([]);
+    setSelectedTemplate(null);
+    clearMessage();
+    clearErrors();
+  };
+
+  // Populate form when definition changes or mode changes
   useEffect(() => {
     if (mode === "edit" && definition) {
       reset({
@@ -131,18 +222,10 @@ export default function PipelineDefinitionModal({
         stages: definition.stages || [],
         parameters: definition.parameters || [],
       });
+      setStages(definition.stages || []);
     } else {
       // Reset form for add mode
-      reset({
-        pipeline_id: "",
-        pipeline_name: "",
-        resource_config: {
-          cpu: 1024,
-          memory: 2048,
-        },
-        stages: [],
-        parameters: [],
-      });
+      resetFormToDefaults();
     }
 
     // Clear messages when modal opens/closes or mode changes
@@ -150,9 +233,28 @@ export default function PipelineDefinitionModal({
     clearErrors();
   }, [definition, mode, reset, clearErrors]);
 
+  // Update template options when templates change
   useEffect(() => {
-    setStages(definition?.stages || []);
-  }, [definition]);
+    setTemplateOptions(
+      templates.map((template) => ({
+        label: template.pipeline_name,
+        value: template.pipeline_id,
+      }))
+    );
+  }, [templates]);
+
+  // Handle template selection - this is the key functionality
+  useEffect(() => {
+    if (!selectedTemplate || mode !== "add") return;
+
+    const template = templates.find(
+      (item) => item.pipeline_id === selectedTemplate.value
+    );
+
+    if (template) {
+      applyTemplateToForm(template);
+    }
+  }, [selectedTemplate, templates, mode]);
 
   const onSubmit = async (data: pipelineDefinitionFormValues) => {
     setLoading(true);
@@ -175,16 +277,7 @@ export default function PipelineDefinitionModal({
       // Success will be handled by parent component
       // Clear form and close modal
       if (mode === "add") {
-        reset({
-          pipeline_id: "",
-          pipeline_name: "",
-          resource_config: {
-            cpu: 1024,
-            memory: 2048,
-          },
-          stages: [],
-          parameters: [],
-        });
+        resetFormToDefaults();
       }
       clearErrors();
       onClose();
@@ -206,8 +299,7 @@ export default function PipelineDefinitionModal({
           errorMessage =
             "Please check your pipeline definition information and try again.";
         } else if (error.message.toLowerCase().includes("duplicate")) {
-          errorMessage =
-            "An pipeline definition with this name already exists.";
+          errorMessage = "A pipeline definition with this name already exists.";
         } else if (error.message.toLowerCase().includes("permission")) {
           errorMessage = "You don't have permission to perform this action.";
         } else if (error.message) {
@@ -229,16 +321,7 @@ export default function PipelineDefinitionModal({
   const handleClose = () => {
     // Reset form when closing
     if (mode === "add") {
-      reset({
-        pipeline_id: "",
-        pipeline_name: "",
-        resource_config: {
-          cpu: 1024,
-          memory: 2048,
-        },
-        stages: [],
-        parameters: [],
-      });
+      resetFormToDefaults();
     }
     clearErrors();
     clearMessage();
@@ -252,20 +335,42 @@ export default function PipelineDefinitionModal({
   };
 
   const onStageRemoveClick = (row: PipelineStageDefinition) => {
-    setStages(stages.filter((stage) => stage.stage_id !== row.stage_id));
+    const updatedStages = stages.filter(
+      (stage) => stage.stage_id !== row.stage_id
+    );
+    setStages(updatedStages);
+    setValue("stages", updatedStages);
   };
 
   const onStageAddClick = () => {
+    const currentPipelineId = watch("pipeline_id");
     setSelectedStage({
-      pipeline_id: definition ? definition.pipeline_id : "",
+      pipeline_id: currentPipelineId || "",
       stage_id: "",
       stage_name: "",
       stage_description: "",
-      display_order: 1,
+      display_order: stages.length + 1,
       stage_run_config: {},
     });
     setStageEditMode(false);
     setShowStageModal(true);
+  };
+
+  // Handle template selection change
+  const handleTemplateChange = (option: AutocompleteOption | null) => {
+    setSelectedTemplate(option);
+
+    if (!option) {
+      // If template is cleared, show confirmation
+      if (stages.length > 0 || watch("pipeline_id") || watch("pipeline_name")) {
+        const shouldReset = window.confirm(
+          "Clearing the template will reset all form data. Are you sure?"
+        );
+        if (shouldReset) {
+          resetFormToDefaults();
+        }
+      }
+    }
   };
 
   // Render message
@@ -304,46 +409,17 @@ export default function PipelineDefinitionModal({
     mode === "add" ? "Add New Pipeline Definition" : "Save Changes";
   const loadingText = mode === "add" ? "Creating..." : "Saving...";
 
-  const stageColumns = [
-    { label: "id", accessor: "stage_id", sortable: true },
-    {
-      label: "Name",
-      accessor: "stage_name",
-      sortable: true,
-      renderCell: (row: PipelineStageDefinition, value: string) => (
-        <div title={row.stage_description}>{value}</div>
-      ),
-    },
-    {
-      label: "Actions",
-      accessor: "action",
-      sortable: false,
-      renderCell: (row: PipelineStageDefinition) => (
-        <ActionCell
-          buttons={[
-            {
-              icon: <EditOutlined className="text-blue-500" />,
-              onClick: () => onStageEditClick(row),
-              ariaLabel: "edit-pipeline-definition",
-            },
-            {
-              icon: <DeleteOutlined className="text-red-500" />,
-              onClick: () => onStageRemoveClick(row),
-              ariaLabel: "delete-pipeline-definition",
-            },
-          ]}
-        />
-      ),
-    },
-  ];
-
   const stageModalSaveHandler = (data: PipelineStageDefinitionForm) => {
     if (stageEditMode) {
-      setStages(
-        stages.map((stage) => (stage.stage_id == data.stage_id ? data : stage))
+      const updatedStages = stages.map((stage) =>
+        stage.stage_id === data.stage_id ? { ...data } : stage
       );
+      setStages(updatedStages);
+      setValue("stages", updatedStages);
     } else {
-      setStages([...stages, data]);
+      const newStages = [...stages, data];
+      setStages(newStages);
+      setValue("stages", newStages);
     }
   };
 
@@ -374,16 +450,35 @@ export default function PipelineDefinitionModal({
                 Pipeline Information
               </div>
 
+              {mode === "add" && (
+                <div className="mb-6">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Pipeline Template
+                  </label>
+                  <Autocomplete
+                    options={templateOptions}
+                    value={selectedTemplate}
+                    onChange={handleTemplateChange}
+                    placeholder="Select a pipeline template (optional)"
+                    isDisabled={loading}
+                  />
+                  <div className="text-xs text-gray-500 mt-1">
+                    Selecting a template will populate the form with predefined
+                    values
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="col-span-2">
                   <TextField
                     label="Pipeline ID"
                     fullWidth
                     required
-                    readOnly={mode === "edit"}
+                    readOnly={true}
                     error={!!errors.pipeline_id}
                     helperText={errors.pipeline_id?.message}
-                    placeholder="Enter organization pipeline_id"
+                    placeholder="Enter pipeline ID"
                     disabled={loading}
                     {...register("pipeline_id")}
                     onChange={(e) => {
@@ -399,7 +494,7 @@ export default function PipelineDefinitionModal({
                     required
                     error={!!errors.pipeline_name}
                     helperText={errors.pipeline_name?.message}
-                    placeholder="Enter organization pipeline_name"
+                    placeholder="Enter pipeline name"
                     disabled={loading}
                     {...register("pipeline_name")}
                     onChange={(e) => {
@@ -430,13 +525,22 @@ export default function PipelineDefinitionModal({
               </div>
             </MainCard>
           </form>
+
           <MainCard className="p-6 mt-3" border={true}>
-            <div className="text-lg font-semibold mb-6">Stage definitions</div>
+            <div className="flex items-center justify-between mb-6">
+              <div className="text-lg font-semibold">Stage definitions</div>
+              <div className="text-sm text-gray-500">
+                {stages.length} stage{stages.length !== 1 ? "s" : ""}
+              </div>
+            </div>
 
             <div>
               <DraggableStagesTable
                 stages={stages}
-                onReorder={setStages}
+                onReorder={(reorderedStages) => {
+                  setStages(reorderedStages);
+                  setValue("stages", reorderedStages);
+                }}
                 onEdit={onStageEditClick}
                 onRemove={onStageRemoveClick}
               />
@@ -446,6 +550,7 @@ export default function PipelineDefinitionModal({
                 variant="primary"
                 onClick={onStageAddClick}
                 className="mt-4 ml-3"
+                disabled={loading}
               />
             </div>
           </MainCard>
@@ -465,10 +570,11 @@ export default function PipelineDefinitionModal({
             variant="secondary"
             size="large"
             onClick={handleSubmit(onSubmit, onFormError)}
-            disabled={loading}
+            disabled={loading || (!isDirty && mode === "edit")}
           />
         </div>
       </div>
+
       <StageModal
         definition={selectedStage}
         mode={stageEditMode ? "edit" : "add"}

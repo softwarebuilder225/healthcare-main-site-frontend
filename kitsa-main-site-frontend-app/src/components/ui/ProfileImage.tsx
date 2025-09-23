@@ -34,13 +34,27 @@ export default function ProfileImage({
         credentials: 'include', // Include cookies for authentication
       })
         .then(response => {
+          console.log(`[ProfileImage] Proxy response:`, {
+            status: response.status,
+            contentType: response.headers.get('content-type'),
+            contentLength: response.headers.get('content-length'),
+            url: proxyUrl
+          });
+          
           if (response.ok) {
             return response.blob();
           }
           throw new Error(`Failed to load image: ${response.status}`);
         })
         .then(blob => {
+          console.log(`[ProfileImage] Blob created:`, {
+            size: blob.size,
+            type: blob.type,
+            originalSrc: src
+          });
+          
           const imageUrl = URL.createObjectURL(blob);
+          console.log(`[ProfileImage] Blob URL created:`, imageUrl);
           setImageSrc(imageUrl);
         })
         .catch(error => {
@@ -80,7 +94,21 @@ export default function ProfileImage({
       alt={alt}
       className={className}
       onClick={onClick}
-      onError={() => {
+      onLoad={(e) => {
+        console.log(`[ProfileImage] Image loaded successfully:`, {
+          src: imageSrc,
+          naturalWidth: (e.target as HTMLImageElement).naturalWidth,
+          naturalHeight: (e.target as HTMLImageElement).naturalHeight,
+          originalSrc: src
+        });
+      }}
+      onError={(e) => {
+        console.error(`[ProfileImage] Image load error:`, {
+          src: imageSrc,
+          error: (e.target as HTMLImageElement).src,
+          originalSrc: src
+        });
+        
         if (imageSrc !== fallbackSrc) {
           setImageSrc(fallbackSrc);
         }
