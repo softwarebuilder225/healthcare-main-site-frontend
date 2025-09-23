@@ -1,8 +1,8 @@
 // app/api/image-proxy/route.ts
 import { NextRequest, NextResponse } from "next/server";
 
-// Remove force-dynamic to prevent NextJS from adding RSC headers
-// export const dynamic = "force-dynamic";
+// Use edge runtime to bypass NextJS automatic header injection
+export const runtime = 'edge';
 
 export async function GET(request: NextRequest) {
   try {
