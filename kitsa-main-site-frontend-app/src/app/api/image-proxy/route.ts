@@ -1,8 +1,8 @@
 // app/api/image-proxy/route.ts
 import { NextRequest, NextResponse } from "next/server";
 
-// Force dynamic rendering - prevents static generation errors
-export const dynamic = "force-dynamic";
+// Remove force-dynamic to prevent NextJS from adding RSC headers
+// export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   try {
@@ -125,14 +125,24 @@ export async function GET(request: NextRequest) {
 
           console.log('📤 [IMAGE-PROXY] CloudFront response headers:', responseHeaders);
 
-          const response = new Response(arrayBuffer, {
+          // Use NextResponse with explicit header control to prevent NextJS from adding RSC headers
+          const response = new NextResponse(arrayBuffer, {
             status: cloudFrontResponse.status,
             statusText: cloudFrontResponse.statusText,
-            headers: responseHeaders,
           });
           
-          // Force override NextJS automatic Vary headers
-          response.headers.set('Vary', responseHeaders['Vary'] || 'Cookie,Accept-Encoding');
+          // Manually set each header to have full control
+          response.headers.set('Content-Type', contentType);
+          response.headers.set('Cache-Control', responseHeaders['Cache-Control'] || 'private, max-age=3600');
+          if (responseHeaders['Etag']) {
+            response.headers.set('ETag', responseHeaders['Etag']);
+          }
+          if (responseHeaders['Expires']) {
+            response.headers.set('Expires', responseHeaders['Expires']);
+          }
+          
+          // Only set the Vary header we want, nothing else
+          response.headers.set('Vary', 'Cookie,Accept-Encoding');
           
           return response;
         }
@@ -284,14 +294,17 @@ export async function GET(request: NextRequest) {
       "Cache-Control": "private, max-age=3600", // Cache for 1 hour
     };
 
-    // Return the response - Next.js will set the correct Content-Length automatically
+    // Create response with explicit header control to prevent NextJS from adding RSC headers
     const response = new NextResponse(arrayBuffer, {
       status: backendResponse.status,
       statusText: backendResponse.statusText,
-      headers: responseHeaders,
     });
     
-    // Force override NextJS automatic Vary headers for consistent caching
+    // Manually set each header to have full control
+    response.headers.set('Content-Type', contentType);
+    response.headers.set('Cache-Control', 'private, max-age=3600');
+    
+    // Only set the Vary header we want, nothing else
     response.headers.set('Vary', 'Cookie,Accept-Encoding');
     
     return response;
