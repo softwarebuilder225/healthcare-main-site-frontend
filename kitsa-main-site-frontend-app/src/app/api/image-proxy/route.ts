@@ -50,16 +50,14 @@ export async function GET(request: NextRequest) {
       if (cloudFrontResponse.ok) {
         console.log('✅ [IMAGE-PROXY] CloudFront success!');
         const contentType = cloudFrontResponse.headers.get('content-type') || 'image/jpeg';
+        const arrayBuffer = await cloudFrontResponse.arrayBuffer();
         
-        return new NextResponse(cloudFrontResponse.body, {
-          status: 200,
+        return new Response(arrayBuffer, {
+          status: cloudFrontResponse.status,
+          statusText: cloudFrontResponse.statusText,
           headers: {
             'Content-Type': contentType,
             'Cache-Control': 'private, max-age=3600',
-            'Access-Control-Allow-Origin': '*',
-            'Access-Control-Allow-Methods': 'GET',
-            'Access-Control-Allow-Headers': 'Authorization, Content-Type, Cookie',
-            'X-Image-Source': 'cloudfront',
           },
         });
       } else {
@@ -124,18 +122,14 @@ export async function GET(request: NextRequest) {
 
     console.log('✅ [IMAGE-PROXY] Fallback success!');
     
-    // Stream the image response back to the client
     const contentType = proxyResponse.headers.get('content-type') || 'image/jpeg';
     
     return new NextResponse(proxyResponse.body, {
-      status: 200,
+      status: proxyResponse.status,
+      statusText: proxyResponse.statusText,
       headers: {
         'Content-Type': contentType,
         'Cache-Control': 'private, max-age=3600',
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET',
-        'Access-Control-Allow-Headers': 'Authorization, Content-Type, Cookie',
-        'X-Image-Source': 'fallback',
       },
     });
 
