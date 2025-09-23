@@ -1,6 +1,9 @@
 // app/api/image-proxy/route.ts
 import { NextRequest, NextResponse } from "next/server";
 
+// Force dynamic rendering - prevents static generation errors
+export const dynamic = "force-dynamic";
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
