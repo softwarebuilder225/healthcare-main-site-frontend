@@ -18,6 +18,7 @@ interface EditableStatusCellProps {
   availableStatus: StatusOption[];
   className?: string;
   onSave?: (status: string) => void;
+  defaultValue?: string;
 }
 
 interface ReadOnlyStatusCellProps {
@@ -29,6 +30,7 @@ interface ReadOnlyStatusCellProps {
   availableStatus: StatusOption[];
   className?: string;
   onSave?: (status: string) => void;
+  defaultValue?: string;
 }
 
 type StatusCellProps = EditableStatusCellProps | ReadOnlyStatusCellProps;
@@ -42,6 +44,7 @@ const StatusCell: React.FC<StatusCellProps> = ({
   valueKey = "status",
   className,
   onSave,
+  defaultValue = "Draft",
 }) => {
   const initialStatus = row[valueKey] || "";
   const [status, setStatus] = useState(initialStatus);
@@ -53,6 +56,7 @@ const StatusCell: React.FC<StatusCellProps> = ({
     () => (availableStatus || []).find((s) => s.value === status),
     [status, availableStatus]
   );
+
   // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -97,8 +101,8 @@ const StatusCell: React.FC<StatusCellProps> = ({
 
   const displayChip = (
     <Chip
-      status={status || "draft"}
-      label={currentStatus?.label || "Draft"}
+      status={status || defaultValue}
+      label={currentStatus?.label || defaultValue}
       className={
         !status ? "bg-gray-100 text-gray-500 border border-gray-200" : ""
       }
