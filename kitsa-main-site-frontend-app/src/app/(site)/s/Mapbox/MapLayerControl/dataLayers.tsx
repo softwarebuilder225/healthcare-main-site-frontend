@@ -3,6 +3,8 @@
 import {
   Layer,
   Feature,
+  ValuePropertyMap,
+  TitlePropertyMap,
   LegendControlOptions,
 } from "@/types/sites/site-finder";
 
@@ -12,250 +14,67 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import LegendControl from "mapboxgl-legend";
 import "mapboxgl-legend/dist/style.css";
 import { MutableRefObject, Dispatch, SetStateAction } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { createElement } from "react";
+
+// Import shared scaling utilities
 import {
-  X,
-  MapPin,
-  Info,
-} from "lucide-react";
+  COLORS,
+  FIXED_BREAKS,
+  findMinMaxValues,
+  determineOptimalScalingMethod,
+  applyScaling,
+} from "./scaling";
 
-// Function to build URLs
-const buildLayerUrl = (layerId: string): string => {
-  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL;
-  const url = `${backendUrl?.replace(/\/+$/, "")}/layers/map/${layerId}.geojson`;
-  return url;
+// Cache for loaded GeoJSON data
+const dataCache = new Map<string, any>();
+// Cache for min/max values
+const valueRangeCache = new Map<string, { min: number; max: number }>();
+
+// Property name mapping
+const VALUE_PROPERTIES: ValuePropertyMap = {
+  // "us-states_provinces": "density",
+  // "2023-world-bank-indicators": "Population",
+  // "2015-2019-acs-cbsa": "Pop per Square Mile",
+  "2015-2019-acs-counties": "Pop per Square Mile",
+  "2016-2020-county-cancer-profile": (cancerType = "Breast") =>
+    `${cancerType} per 100k`,
+  // "2021-nvss-mortality": "Deaths",
+  // "2022-nvss-natality": "Births",
 };
 
-// Utility function to render lucide-react icons to HTML strings
-const renderIcon = (IconComponent: any, props: any = {}) => {
-  const iconProps = {
-    size: 16,
-    strokeWidth: 2,
-    ...props,
-  };
-
-  const iconElement = createElement(IconComponent, iconProps);
-  return renderToStaticMarkup(iconElement);
+// Title property mapping
+const TITLE_PROPERTIES: TitlePropertyMap = {
+  // "us-states_provinces": "name",
+  // "2023-world-bank-indicators": "Country Name",
+  // "2015-2019-acs-cbsa": "Name",
+  "2015-2019-acs-counties": "Name",
+  "2016-2020-county-cancer-profile": "NAME",
+  // "2021-nvss-mortality": "County",
+  // "2022-nvss-natality": "County of Residence",
 };
-
-// Utility functions for safe data encoding/decoding
-const encodeDataForAttribute = (data: any): string => {
-  try {
-    return btoa(JSON.stringify(data));
-  } catch (error) {
-    console.warn("Error encoding data:", error);
-    return "";
-  }
-};
-
-const decodeDataFromAttribute = (encodedData: string): any => {
-  try {
-    return encodedData ? JSON.parse(atob(encodedData)) : {};
-  } catch (error) {
-    console.warn("Error decoding data:", error);
-    return {};
-  }
-};
-
-// Function to remove all existing popups
-const removeAllPopups = () => {
-  document
-    .querySelectorAll(".mapboxgl-popup")
-    .forEach((popup) => popup.remove());
-};
-
-// Popup content creation functions
-const createDataLayerPopupHeader = (title: string): string => {
-  const closeIcon = renderIcon(X, { size: 16, color: "#ffffff" });
-
-  return `
-    <div class="relative w-full h-auto overflow-hidden rounded-t-xl bg-blue-500">
-      <div class="absolute top-2 right-2 flex gap-2 items-center h-6">
-        <button class="bg-white bg-opacity-20 border-0 rounded-full w-6 h-6 flex items-center justify-center cursor-pointer transition-all hover:bg-opacity-30 close-data-popup-button">
-          ${closeIcon}
-        </button>
-      </div>
-      <div class="px-4 py-3 text-white">
-        <h2 class="text-base font-semibold pr-8">${title}</h2>
-      </div>
-    </div>
-  `;
-};
-
-const createDataLayerInfoSection = (fields: Record<string, any>): string => {
-  const fieldRows = Object.entries(fields || {})
-    .filter(([key, value]) => key && !key.startsWith('_') && key !== 'geometry' && value != null)
-    .map(([key, value]) => {
-      const displayKey = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-
-      let displayValue = value;
-      if (typeof value === 'number') {
-        displayValue = value.toLocaleString('en-US', {
-          maximumFractionDigits: 2,
-        });
-      }
-
-      return `
-        <div class="flex justify-between items-start py-1 border-b border-gray-100 last:border-b-0">
-          <span class="text-xs text-gray-600 font-normal pr-4">${displayKey}</span>
-          <span class="text-xs text-gray-900 font-medium text-right">${displayValue}</span>
-        </div>
-      `;
-    })
-    .join("");
-
-  return `
-    <div class="px-4 py-3">
-      <div class="space-y-0">
-        ${fieldRows}
-      </div>
-    </div>
-  `;
-};
-
-const createDataLayerPopupContent = (
-  title: string,
-  fields: Record<string, any>
-): string => {
-  // Safely encode feature properties using base64
-  const encodedProps = encodeDataForAttribute(fields);
-
-  // Store data in data attributes
-  return `
-    <div class="flex flex-col rounded-xl overflow-hidden bg-white shadow-lg border border-gray-200 data-layer-popup-content" 
-         data-layer-title="${title}" 
-         data-layer-props="${encodedProps}">
-
-      ${createDataLayerPopupHeader(title)}
-      ${createDataLayerInfoSection(fields)}
-    </div>
-  `;
-};
-
-// Event delegation handler for data layer popup interactions
-const handleDataLayerPopupClick = (event: Event) => {
-  const target = event.target as HTMLElement;
-
-  // Handle close button clicks
-  const closeButton = target.closest(".close-data-popup-button");
-  if (closeButton) {
-    event.stopPropagation();
-    event.preventDefault();
-    window.closeDataLayerPopup?.(event);
-    return;
-  }
-
-  // Handle popup content clicks (could be used for opening detailed view)
-  const popupContent = target.closest(".data-layer-popup-content");
-  if (popupContent) {
-    const layerTitle = popupContent.getAttribute("data-layer-title");
-    const encodedProps = popupContent.getAttribute("data-layer-props");
-
-    if (layerTitle && encodedProps) {
-      const parsedProps = decodeDataFromAttribute(encodedProps);
-      // Could open a detailed view here if needed
-      console.log("Data layer popup clicked:", layerTitle, parsedProps);
-    }
-    return;
-  }
-};
-
-// Setup popup event listeners for data layers
-const setupDataLayerPopupEventListeners = () => {
-  // Remove existing listener if it exists
-  document.removeEventListener("click", handleDataLayerPopupClick);
-
-  // Add event delegation for popup clicks
-  document.addEventListener("click", handleDataLayerPopupClick);
-};
-
-// Initialize global functions for data layer popups
-if (typeof window !== "undefined") {
-  // Setup popup event listeners
-  setupDataLayerPopupEventListeners();
-
-  // Global function to close data layer popup
-  window.closeDataLayerPopup = (event: Event) => {
-    event?.stopPropagation();
-    removeAllPopups();
-    return false;
-  };
-
-  // Add popup styles for data layers
-  const addDataLayerPopupStyles = () => {
-    const styleId = "data-layer-popup-styles";
-    if (document.getElementById(styleId)) return;
-
-    const styleElement = document.createElement("style");
-    styleElement.id = styleId;
-    styleElement.textContent = `
-      .data-layer-popup { 
-        max-width: 320px !important; 
-        z-index: 999 !important; 
-        pointer-events: auto !important; 
-      }
-      .data-layer-popup .mapboxgl-popup-content { 
-        padding: 0 !important; 
-        border-radius: 12px !important; 
-        overflow: hidden !important; 
-        box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important; 
-        pointer-events: auto !important;
-        border: 1px solid #e5e7eb !important;
-      }
-      .data-layer-popup .mapboxgl-popup-tip { 
-        border-width: 8px !important; 
-        z-index: 999 !important; 
-      }
-      .data-layer-popup .mapboxgl-popup-anchor-top .mapboxgl-popup-tip, 
-      .data-layer-popup .mapboxgl-popup-anchor-top-left .mapboxgl-popup-tip, 
-      .data-layer-popup .mapboxgl-popup-anchor-top-right .mapboxgl-popup-tip { 
-        border-bottom-color: #e5e7eb !important; 
-      }
-      .data-layer-popup .mapboxgl-popup-anchor-bottom .mapboxgl-popup-tip, 
-      .data-layer-popup .mapboxgl-popup-anchor-bottom-left .mapboxgl-popup-tip, 
-      .data-layer-popup .mapboxgl-popup-anchor-bottom-right .mapboxgl-popup-tip { 
-        border-top-color: #e5e7eb !important; 
-      }
-      .data-layer-popup .mapboxgl-popup-anchor-left .mapboxgl-popup-tip { 
-        border-right-color: #e5e7eb !important; 
-      }
-      .data-layer-popup .mapboxgl-popup-anchor-right .mapboxgl-popup-tip { 
-        border-left-color: #e5e7eb !important; 
-      }
-      .data-layer-popup-content {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
-      }
-      .data-layer-popup-content .close-data-popup-button:hover {
-        background-color: rgba(255, 255, 255, 0.3) !important;
-        transform: scale(1.05) !important;
-      }
-    `;
-    document.head.appendChild(styleElement);
-  };
-
-  addDataLayerPopupStyles();
-}
-
-// Type declarations for global window functions
-declare global {
-  interface Window {
-    closeDataLayerPopup?: (event: Event) => boolean;
-  }
-}
 
 const dataLayers = (
   map: MutableRefObject<mapboxgl.Map | null>,
+  layers: Layer[],
   setMapLoaded: Dispatch<SetStateAction<boolean>>,
   popupRef: MutableRefObject<mapboxgl.Popup | null>,
   setLayerName: Dispatch<SetStateAction<string | undefined>>,
   setData: Dispatch<SetStateAction<Record<string, any>>>,
   setLayerFullData: Dispatch<SetStateAction<Record<string, any>>>,
   handleOpenDrawer: () => void,
+  initialCancerType: string | undefined
 ) => {
   const loadedSources = new Set<string>();
-  const loadingLayers = new Set<string>(); // Track layers currently being loaded
   let currentLegendControl: any = null;
+  let isLoadingLayer = false;
+  // Keep track of the current cancer type
+  const currentCancerType = { current: initialCancerType };
+
+  const getValueProperty = (layerId: string, cancerType?: string): string => {
+    // Use the provided cancer type or the current one
+    const effectiveCancerType = cancerType || currentCancerType.current;
+    const prop = VALUE_PROPERTIES[layerId];
+    return typeof prop === "function" ? prop(effectiveCancerType) : prop;
+  };
 
   const removeExistingPopup = (): void => {
     if (popupRef.current) {
@@ -275,8 +94,10 @@ const dataLayers = (
   const ensureFacilityLayerOnTop = (): void => {
     if (!map.current) return;
 
+    // Check if base_layer exists
     if (map.current.getLayer("base_layer")) {
       try {
+        // Move facilities layer to the top
         map.current.moveLayer("base_layer");
       } catch (error) {
         console.warn("Error moving base_layer to top:", error);
@@ -284,49 +105,38 @@ const dataLayers = (
     }
   };
 
-  // Updated legend function to handle choropleth
-  const updateLegend = (layerId: string, layerName?: string, choropleth?: any): void => {
+  const updateLegend = (layerId: string): void => {
+    // Remove previous legend if exists
     removeLegend();
 
     if (!map.current) return;
 
-    let legendItems;
+    // Create legend items based on the breaks and colors
+    // Only showing the actual color ranges, without null values
+    const legendItems = [
+      {
+        type: "gradient",
+        colors: COLORS,
+      },
+    ];
 
-    // Create choropleth legend if available
-    if (choropleth?.enabled && choropleth.colors && choropleth.breaks) {
-      // Create gradient legend for choropleth
-      legendItems = [
-        {
-          type: "gradient",
-          colors: choropleth.colors,
-          title: layerName,
-          min: choropleth.min_value,
-          max: choropleth.max_value,
-          breaks: choropleth.breaks
-        }
-      ];
-      console.log('Created choropleth legend with gradient');
-    } else {
-      // Single color legend for default styling
-      legendItems = [
-        {
-          type: "fill",
-          color: "#3388ff",
-          title: layerName,
-        },
-      ];
-      console.log('Created default single-color legend');
-    }
-
+    // Create and add the new legend control
     currentLegendControl = new LegendControl({
       legends: legendItems,
       layers: [layerId],
       highlight: true,
+      // Exclude null values from the legend
+      nullValueColor: undefined,
       showNullValues: false,
     } as LegendControlOptions);
 
     map.current.addControl(currentLegendControl, "bottom-right");
   };
+
+  const popup = new mapboxgl.Popup({
+    closeButton: true,
+    closeOnClick: false,
+  });
 
   const createPopup = (
     feature: Feature,
@@ -335,59 +145,46 @@ const dataLayers = (
   ): void => {
     if (!map.current) return;
 
-    // Remove any existing popup first
-    removeExistingPopup();
+    const titleProperty = TITLE_PROPERTIES[layer.id];
+    const title = feature.properties[titleProperty];
 
-    const popupInfo = JSON.parse(feature?.properties?.popup) || {};
-    const title = popupInfo["title"] || layer.name || "Layer Information";
-    const fields = popupInfo["fields"] || {};
+    // Get value information to display in popup - use the current cancer type
+    const propertyName = getValueProperty(layer.id, currentCancerType.current);
+    const originalValue = feature.properties[propertyName];
+    const normalizedValue = feature.properties[`${propertyName}_percentile`];
 
-    console.log("Creating custom popup with info:", popupInfo);
+    // Remove the scaling method variable, we won't be using it
+    // const scalingMethod = feature.properties[`${propertyName}_scaling`];
 
-    // Create custom popup content
-    const content = createDataLayerPopupContent(title, fields);
+    // Format the popup to include both original and normalized values
+    // Remove the scaling method information from the popup
+    const content = `
+      <div style="color: #000000;">
+        <strong>${title}</strong>
+        <br>
+        <span>Original value: ${originalValue !== undefined
+        ? parseFloat(originalValue).toLocaleString("en-US", {
+          maximumFractionDigits: 2,
+        })
+        : "N/A"
+      }</span>
+        <br>
+        <span>Percentile: ${normalizedValue !== undefined
+        ? parseFloat(normalizedValue).toFixed(1) + "%"
+        : "N/A"
+      }</span>
+      </div>
+    `;
 
-    // Create a NEW popup instance with proper settings
-    const newPopup = new mapboxgl.Popup({
-      closeButton: false, // We handle our own close button
-      closeOnClick: false, // We handle clicks manually
-      className: 'data-layer-popup',
-      maxWidth: '320px',
-      offset: 8,
-      focusAfterOpen: false,
-    })
+    const newPopup = popup
       .setLngLat(lngLat)
       .setHTML(content)
       .addTo(map.current);
 
-    // Handle z-index and ensure proper interaction
-    const popupElement = newPopup.getElement();
-    if (popupElement) {
-      // Set z-index on the popup element
-      popupElement.style.zIndex = '10000';
-      popupElement.style.pointerEvents = 'auto';
-
-      // Ensure popup content is interactive
-      const popupContent = popupElement.querySelector('.mapboxgl-popup-content');
-      if (popupContent) {
-        (popupContent as HTMLElement).style.pointerEvents = 'auto';
-      }
-    }
-
-    // Store the new popup in the ref
     popupRef.current = newPopup;
 
-    // Set up the close event handler
     newPopup.on("close", () => {
-      console.log("Data layer popup close event triggered");
-      if (popupRef.current === newPopup) {
-        popupRef.current = null;
-      }
-    });
-
-    // Additional event listeners for debugging
-    newPopup.on("open", () => {
-      console.log("Data layer popup opened");
+      popupRef.current = null;
     });
 
     setLayerName(layer.name);
@@ -398,41 +195,55 @@ const dataLayers = (
   const setupClickHandler = (layer: Layer, layerId: string): void => {
     if (!map.current) return;
 
-    console.log("Setting up click handler for layer ID:", layerId);
-
     map.current.on("click", layerId, (e) => {
-      console.log(`Click detected on layer ${layerId}:`, e);
+      // Check if click hit a facility point first
+      if (map.current) {
+        // First check if we hit a cluster - BUT ONLY IF THESE LAYERS EXIST
+        const clusterFeatures: mapboxgl.MapboxGeoJSONFeature[] = [];
 
-      if (!map.current) return;
-
-      // Prevent event bubbling
-      e.preventDefault();
-      e.originalEvent?.stopPropagation();
-
-      try {
-        if (map.current.getLayer("base_layer")) {
-          const baseResults = map.current.queryRenderedFeatures(e.point, {
-            layers: ["base_layer"],
-          });
-          if (baseResults.length > 0) {
-            console.log('Facility features found:', baseResults);
-            return; // Ignore clicks on facility features
+        // Safely check if cluster layers exist before querying them
+        try {
+          if (map.current.getLayer("base_layer_clusters")) {
+            const clusterResults = map.current.queryRenderedFeatures(e.point, {
+              layers: ["base_layer_clusters"],
+            });
+            clusterFeatures.push(...clusterResults);
           }
+
+          if (map.current.getLayer("base_layer_cluster_count")) {
+            const countResults = map.current.queryRenderedFeatures(e.point, {
+              layers: ["base_layer_cluster_count"],
+            });
+            clusterFeatures.push(...countResults);
+          }
+        } catch (error) {
+          console.warn("Error querying cluster layers:", error);
+          // Continue execution even if there's an error
         }
-      } catch (error) {
-        console.warn("Error querying facility layers:", error);
+
+        // Check for facility features
+        let facilityFeatures: mapboxgl.MapboxGeoJSONFeature[] = [];
+        try {
+          if (map.current.getLayer("base_layer")) {
+            facilityFeatures = map.current.queryRenderedFeatures(e.point, {
+              layers: ["base_layer"],
+            });
+          }
+        } catch (error) {
+          console.warn("Error querying facility layer:", error);
+          // Continue execution even if there's an error
+        }
+
+        // If we clicked on a facility or cluster, don't show popup for data layer
+        if (clusterFeatures.length > 0 || facilityFeatures.length > 0) {
+          return;
+        }
       }
 
-      // Check if we have GeoJSON layer features
-      const dataLayerFeatures = e.features || [];
-      console.log('Data layer features:', dataLayerFeatures);
+      removeExistingPopup();
 
-      // Handle data layer click
-      if (dataLayerFeatures.length > 0) {
-        console.log('Creating popup for data layer feature:', dataLayerFeatures[0]);
-        createPopup(dataLayerFeatures[0] as Feature, e.lngLat, layer);
-      } else {
-        console.log('No data layer features found at click point');
+      if (e.features && e.features.length > 0) {
+        createPopup(e.features[0] as Feature, e.lngLat, layer);
       }
     });
   };
@@ -442,22 +253,21 @@ const dataLayers = (
 
     map.current.on("mouseenter", layerId, (e) => {
       if (map.current) {
-        try {
-          const facilityFeatures = map.current.queryRenderedFeatures(e.point, {
-            layers: ["base_layer"],
-          });
+        // Check if mouse is over a facility first
+        const facilityFeatures = map.current.queryRenderedFeatures(e.point, {
+          layers: ["base_layer"],
+        });
 
-          if (facilityFeatures.length === 0) {
-            map.current.getCanvas().style.cursor = "pointer";
-          }
-        } catch (error) {
-          // Ignore errors
+        // Only change cursor if not over a facility
+        if (facilityFeatures.length === 0) {
+          map.current.getCanvas().style.cursor = "pointer";
         }
       }
     });
 
     map.current.on("mouseleave", layerId, () => {
       if (map.current) {
+        // Only reset cursor if not over another interactive element
         const canvas = map.current.getCanvas();
         if (canvas.style.cursor === "pointer") {
           canvas.style.cursor = "";
@@ -466,159 +276,160 @@ const dataLayers = (
     });
   };
 
-  // Updated function to fetch and add GeoJSON layer with proper choropleth handling
-  const addGeoJsonLayerToMap = async (
-    layerId: string,
-    layer: Layer,
-    geoJsonUrl: string
-  ): Promise<void> => {
-    if (!map.current) return;
+  // Async function to fetch layer data
+  const fetchLayerData = async (
+    layer: Layer
+  ): Promise<GeoJSON.FeatureCollection | null> => {
+    if (!layer.dataPath) return null;
+
+    // Return cached data if available
+    if (dataCache.has(layer.id)) {
+      return dataCache.get(layer.id);
+    }
 
     try {
-      // Add authentication headers
-      const headers: HeadersInit = {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-      };
-
-      if (typeof window !== 'undefined') {
-        const authToken = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
-        if (authToken) {
-          headers['Authorization'] = `Bearer ${authToken}`;
-        }
-      }
-
-      // Fetch the GeoJSON data
-      const response = await fetch(geoJsonUrl, {
-        method: 'GET',
-        headers,
-        cache: 'no-cache',
-      });
-
+      const response = await fetch(layer.dataPath);
       if (!response.ok) {
-        throw new Error(`Failed to fetch GeoJSON: ${response.status} ${response.statusText}`);
+        throw new Error(`Failed to load data: ${response.statusText}`);
       }
 
-      const geoJsonData = await response.json();
-      console.log('Fetched GeoJSON data:', geoJsonData);
-
-      if (!geoJsonData.features || geoJsonData.features.length === 0) {
-        console.warn(`No features found for layer ${layerId}`);
-        return;
-      }
-
-      // Add the GeoJSON source
-      map.current.addSource(layerId, {
-        type: 'geojson',
-        data: geoJsonData
-      });
-
-      const choropleth = geoJsonData.metadata?.choropleth;
-      let layerStyle: mapboxgl.FillPaint;
-
-      // Check if choropleth is enabled and has all required properties
-      if (choropleth?.enabled &&
-        choropleth.property_name &&
-        choropleth.colors &&
-        choropleth.breaks &&
-        choropleth.colors.length === 6 &&
-        choropleth.breaks.length === 5) {
-
-        console.log('Using choropleth styling:', choropleth);
-
-        // Debug: Check if features have the required property
-        if (geoJsonData.features.length > 0) {
-          const sampleFeature = geoJsonData.features[0];
-          const hasProperty = sampleFeature.properties &&
-            sampleFeature.properties.hasOwnProperty(choropleth.property_name);
-
-          console.log(`Sample feature properties:`, sampleFeature.properties);
-          console.log(`Looking for property: ${choropleth.property_name}`);
-          console.log(`Property exists: ${hasProperty}`);
-
-          if (hasProperty) {
-            console.log(`Sample value: ${sampleFeature.properties[choropleth.property_name]}`);
-          }
-        }
-
-        try {
-          // Use choropleth styling with raw property values
-          layerStyle = {
-            "fill-color": [
-              "step",
-              ["get", choropleth.property_name],
-              choropleth.colors[0], // Default color (< first break)
-              choropleth.breaks[0], choropleth.colors[1],
-              choropleth.breaks[1], choropleth.colors[2],
-              choropleth.breaks[2], choropleth.colors[3],
-              choropleth.breaks[3], choropleth.colors[4],
-              choropleth.breaks[4], choropleth.colors[5]  // Highest color (>= last break)
-            ],
-            'fill-opacity': 0.6
-          };
-
-          console.log(`Successfully configured choropleth for ${choropleth.property_name}`);
-          console.log(`Using breaks:`, choropleth.breaks);
-
-        } catch (error) {
-          console.error('Error configuring choropleth styling:', error);
-          // Fall back to default styling
-          layerStyle = {
-            "fill-color": "#3388ff",
-            'fill-opacity': 0.6
-          };
-        }
-      } else {
-        console.log(`No valid choropleth configuration for layer ${layerId}, using default styling`);
-        if (choropleth?.enabled === false) {
-          console.log('Choropleth explicitly disabled:', choropleth.message);
-        }
-
-        // Use default color styling
-        layerStyle = {
-          "fill-color": "#3388ff",
-          'fill-opacity': 0.6
-        };
-      }
-
-      let legendTitle = geoJsonData.metadata?.layer_name || layer.name;
-
-      // Add fill layer with the determined styling
-      map.current.addLayer({
-        id: layerId,
-        type: "fill",
-        source: layerId,
-        paint: layerStyle,
-        metadata: {
-          name: legendTitle,
-          // unit: geoJsonData.metadata?.unit || '',
-          // labels: {}
-        }
-      });
-
-      // Add outline layer on top
-      map.current.addLayer({
-        id: `${layerId}-outline`,
-        type: "line",
-        source: layerId,
-        paint: {
-          'line-color': '#ffffff',
-          'line-width': 1.5,
-          'line-opacity': 0.9
-        },
-      });
-
-      // Update legend based on styling type
-      updateLegend(layerId, legendTitle, choropleth);
-
-      // IMPORTANT: Move facility layer to top AFTER adding our layers
-      ensureFacilityLayerOnTop();
-
-      console.log(`Successfully added layer ${layerId} to map`);
-
+      const data = await response.json();
+      // Cache the fetched data
+      dataCache.set(layer.id, data);
+      return data;
     } catch (error) {
-      console.error(`Error loading GeoJSON for layer ${layerId}:`, error);
+      console.error(`Error loading layer data for ${layer.id}:`, error);
+      return null;
     }
+  };
+
+  const addLayerToMap = (
+    layerKey: string,
+    layer: Layer,
+    data: GeoJSON.FeatureCollection,
+    propertyName: string
+  ): void => {
+    if (!map.current) return;
+
+    // Find min and max values for normalization
+    const { min, max } = findMinMaxValues(
+      data.features as Feature[],
+      propertyName
+    );
+
+    // Store min/max values in cache
+    valueRangeCache.set(`${layerKey}-${propertyName}`, { min, max });
+
+    // Extract and sort all values for quantile calculation if needed
+    const allValues = data.features
+      .map((feature) => feature.properties?.[propertyName])
+      .filter((val) => val != null)
+      .map((val) => parseFloat(val))
+      .filter((val) => !isNaN(val))
+      .sort((a, b) => a - b);
+
+    // Choose the scaling method based on data characteristics
+    const scalingMethod = determineOptimalScalingMethod(min, max, allValues);
+    console.log(
+      `Using ${scalingMethod} scaling for layer ${layerKey} with min: ${min}, max: ${max}`
+    );
+
+    // Create a normalized version of the data with percentage values (0-100%)
+    const normalizedData = {
+      ...data,
+      features: data.features
+        .map((feature) => {
+          if (feature.properties && feature.properties[propertyName] != null) {
+            const originalValue = parseFloat(feature.properties[propertyName]);
+            if (!isNaN(originalValue)) {
+              // Apply the selected scaling method using shared utility
+              const normalizedPercentage = applyScaling(
+                originalValue,
+                min,
+                max,
+                scalingMethod,
+                allValues
+              );
+
+              // Store both the original and normalized values
+              return {
+                ...feature,
+                properties: {
+                  ...feature.properties,
+                  // Add a new property with the normalized percentage value
+                  [`${propertyName}_percentile`]: normalizedPercentage,
+                  // Also store which scaling method was used
+                  [`${propertyName}_scaling`]: scalingMethod,
+                },
+              };
+            }
+          }
+          return feature;
+        })
+        .filter(
+          (feature) =>
+            feature.properties &&
+            feature.properties[`${propertyName}_percentile`] !== undefined
+        ),
+    };
+
+    // Add the source with normalized data
+    map.current.addSource(layerKey, {
+      type: "geojson",
+      data: normalizedData,
+    });
+
+    // Add fill layer using the normalized percentage values
+    map.current.addLayer({
+      id: layerKey,
+      type: layer.type || "fill",
+      source: layerKey,
+      paint: {
+        "fill-color": [
+          "step",
+          ["get", `${propertyName}_percentile`], // Use the normalized property
+          COLORS[0],
+          FIXED_BREAKS[0],
+          COLORS[1],
+          FIXED_BREAKS[1],
+          COLORS[2],
+          FIXED_BREAKS[2],
+          COLORS[3],
+          FIXED_BREAKS[3],
+          COLORS[4],
+          FIXED_BREAKS[4],
+          COLORS[5],
+          FIXED_BREAKS[5],
+          COLORS[6],
+          FIXED_BREAKS[6],
+          COLORS[7],
+        ],
+        "fill-opacity": 0.3,
+      },
+      metadata: {
+        name: propertyName,
+        unit: "%",
+        originalProperty: propertyName,
+        normalizedProperty: `${propertyName}_percentile`,
+        scalingMethod: scalingMethod,
+        minValue: min,
+        maxValue: max,
+      },
+    });
+
+    // Add outline layer
+    map.current.addLayer({
+      id: `${layerKey}-outline`,
+      type: "line",
+      source: layerKey,
+      paint: {
+        "line-color": "#B42222",
+        "line-width": 1,
+      },
+    });
+
+    // Ensure facility layer stays on top
+    ensureFacilityLayerOnTop();
   };
 
   // Initialize map handlers on load
@@ -630,168 +441,117 @@ const dataLayers = (
 
   // API for controlling layers
   return {
-    loadLayer: async (layers: any[], layerId: string): Promise<void> => {
-      if (!map.current) return;
+    loadLayer: async (layerId: string, cancerType?: string): Promise<void> => {
+      if (!map.current || isLoadingLayer) return;
 
-      console.log("Request to load layer:", layers);
+      isLoadingLayer = true;
 
-      // Prevent concurrent loading of the same layer
-      if (loadingLayers.has(layerId)) {
-        console.warn(`Layer ${layerId} is already being loaded, skipping duplicate request`);
-        return;
+      // Update the current cancer type if provided
+      if (cancerType) {
+        currentCancerType.current = cancerType;
       }
 
-      console.log(`Loading layer: ${layerId}`);
-      // Dispatch loading start event
-      window.dispatchEvent(new CustomEvent('layer-loading-start', {
-        detail: {
-          layerId,
-          timestamp: Date.now()
-        }
-      }));
-
-      loadingLayers.add(layerId); // Mark as being loaded
-
       try {
-        // Find the layer configuration in the hierarchical structure
-        let layer: any = null;
-        let layerName = `Layer ${layerId}`;
-
-        // Search through the hierarchical structure
-        for (const l1Item of layers) {
-          if (l1Item.l2_levels && Array.isArray(l1Item.l2_levels)) {
-            const foundL2 = l1Item.l2_levels.find((l2: any) =>
-              l2.layer_id?.toString() === layerId.toString()
-            );
-
-            if (foundL2) {
-              layer = {
-                id: layerId,
-                name: foundL2.l2_v_label || foundL2.l2_name || `Layer ${layerId}`,
-                type: 'fill' as const,
-                l1_info: {
-                  id: l1Item.l1_id,
-                  name: l1Item.l1_name,
-                  value: l1Item.l1_v_value,
-                  label: l1Item.l1_v_label
-                },
-                l2_info: foundL2
-              };
-              layerName = layer.name;
-              break;
-            }
-          }
-        }
-
-        // Fallback if not found in hierarchical structure
+        const layer = layers.find((l) => l.id === layerId);
         if (!layer) {
-          layer = {
-            id: layerId,
-            name: layerName,
-            type: 'fill' as const
-          };
-        }
-
-        // Hide all existing layers
-        loadedSources.forEach((existingLayerId) => {
-          if (map.current?.getLayer(existingLayerId)) {
-            map.current.setLayoutProperty(existingLayerId, "visibility", "none");
-          }
-          if (map.current?.getLayer(`${existingLayerId}-outline`)) {
-            map.current.setLayoutProperty(`${existingLayerId}-outline`, "visibility", "none");
-          }
-        });
-
-        // Check if layer already loaded
-        if (loadedSources.has(layerId)) {
-          if (map.current.getLayer(layerId)) {
-            map.current.setLayoutProperty(layerId, "visibility", "visible");
-          }
-          if (map.current.getLayer(`${layerId}-outline`)) {
-            map.current.setLayoutProperty(`${layerId}-outline`, "visibility", "visible");
-          }
-
-          // Re-update legend for already loaded layer
-          updateLegend(layerId, layer.name);
-          ensureFacilityLayerOnTop();
-
-          console.log("Layer already loaded, made visible:", layerId);
-
+          isLoadingLayer = false;
           return;
         }
 
-        // Remove existing layer if it exists
-        try {
-          if (map.current.getLayer(layerId)) {
-            map.current.removeLayer(layerId);
+        // Use the current cancer type for the layer key
+        const effectiveCancerType = cancerType || currentCancerType.current;
+        const layerKey =
+          layerId === "2016-2020-county-cancer-profile"
+            ? `${layerId}-${effectiveCancerType}`
+            : layerId;
+
+        const propertyName = getValueProperty(layerId, effectiveCancerType);
+
+        // First, hide all existing layers
+        loadedSources.forEach((existingLayerKey) => {
+          if (map.current?.getLayer(existingLayerKey)) {
+            map.current.setLayoutProperty(
+              existingLayerKey,
+              "visibility",
+              "none"
+            );
           }
-          if (map.current.getLayer(`${layerId}-outline`)) {
-            map.current.removeLayer(`${layerId}-outline`);
+          if (map.current?.getLayer(`${existingLayerKey}-outline`)) {
+            map.current.setLayoutProperty(
+              `${existingLayerKey}-outline`,
+              "visibility",
+              "none"
+            );
           }
-          if (map.current.getSource(layerId)) {
-            map.current.removeSource(layerId);
+        });
+
+        // Check if we already have this layer loaded
+        if (loadedSources.has(layerKey)) {
+          // Just update visibility
+          if (map.current.getLayer(layerKey)) {
+            map.current.setLayoutProperty(layerKey, "visibility", "visible");
           }
-          loadedSources.delete(layerId);
-        } catch (error) {
-          console.warn(`Error removing existing layer ${layerId}:`, error);
+          if (map.current.getLayer(`${layerKey}-outline`)) {
+            map.current.setLayoutProperty(
+              `${layerKey}-outline`,
+              "visibility",
+              "visible"
+            );
+          }
+
+          // Update legend
+          updateLegend(layerKey);
+
+          // Ensure facility layer is on top
+          ensureFacilityLayerOnTop();
+
+          isLoadingLayer = false;
+          return;
         }
 
-        // Always use direct GeoJSON with choropleth or default styling
-        const geoJsonUrl = buildLayerUrl(layerId);
-        await addGeoJsonLayerToMap(layerId, layer, geoJsonUrl);
+        // Fetch the layer data
+        const data = await fetchLayerData(layer);
+        if (!data || !map.current) {
+          isLoadingLayer = false;
+          return;
+        }
 
-        // Track as loaded
-        loadedSources.add(layerId);
+        setLayerFullData(data);
 
-        // Set up event handlers
-        setupClickHandler(layer, layerId);
-        setupCursorHandlers(layerId);
-        setupCursorHandlers(`${layerId}-outline`);
+        // Add source and layers with normalized data
+        if (!map.current.getSource(layerKey)) {
+          addLayerToMap(layerKey, layer, data, propertyName);
+          updateLegend(layerKey);
+          loadedSources.add(layerKey);
 
-        ensureFacilityLayerOnTop();
+          // Set up event handlers
+          setupClickHandler(
+            { ...layer, data }, // Attach the loaded data
+            layerKey
+          );
+          setupCursorHandlers(layerKey);
+          setupCursorHandlers(`${layerKey}-outline`);
 
-        console.log(`Successfully loaded layer: ${layerId}`);
-
+          // Ensure facility layer stays on top
+          ensureFacilityLayerOnTop();
+        }
       } catch (error) {
         console.error("Error loading layer:", error);
-        // Remove from loaded sources if it failed
-        loadedSources.delete(layerId);
       } finally {
-        // Always remove from loading set when done
-        loadingLayers.delete(layerId);
-
-        // Dispatch loading end event
-        window.dispatchEvent(new CustomEvent('layer-loading-end', {
-          detail: {
-            layerId,
-            timestamp: Date.now()
-          }
-        }));
+        isLoadingLayer = false;
       }
+    },
+
+    // Method to update the current cancer type
+    updateCancerType: (cancerType: string): void => {
+      currentCancerType.current = cancerType;
     },
 
     removeLegend,
     ensureFacilityLayerOnTop,
-    removeExistingPopup, // Expose this method for external use
 
-    // Additional utility methods
-    getLoadedLayers: () => Array.from(loadedSources),
-    removeLayer: (layerId: string) => {
-      try {
-        if (map.current?.getLayer(layerId)) {
-          map.current.removeLayer(layerId);
-        }
-        if (map.current?.getLayer(`${layerId}-outline`)) {
-          map.current.removeLayer(`${layerId}-outline`);
-        }
-        if (map.current?.getSource(layerId)) {
-          map.current.removeSource(layerId);
-        }
-        loadedSources.delete(layerId);
-      } catch (error) {
-        console.warn(`Error removing layer ${layerId}:`, error);
-      }
-    }
+    // Helper to get the current cancer type (for debugging)
+    getCurrentCancerType: () => currentCancerType.current,
   };
 };
 

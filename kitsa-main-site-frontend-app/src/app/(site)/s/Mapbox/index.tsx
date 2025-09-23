@@ -5,12 +5,18 @@ import mapboxgl from "mapbox-gl";
 import { LoaderCircle, Search } from "lucide-react";
 
 // project imports
-import { OptimizedMapboxProps, Feature } from "@/types/sites/site-finder";
+import { OptimizedMapboxProps as BaseOptimizedMapboxProps, Feature } from "@/types/sites/site-finder";
+import useCustomLayers from "./MockupLayers";
 import initMap from "./InitMap";
 import dataLayers from "./MapLayerControl/dataLayers";
 import initBaseLayer from "./MapLayerControl/initBaseLayer";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { useRouter } from "next/navigation";
+
+// Extended OptimizedMapboxProps interface with additional properties used in this component
+interface OptimizedMapboxProps extends BaseOptimizedMapboxProps {
+  selectedCancerType?: string;
+}
 
 const Mapbox = ({
   setLayerName,
@@ -23,10 +29,12 @@ const Mapbox = ({
   onLoadingStateChange,
   onMapLoaded,
   onLayerControlsChange,
+  selectedCancerType,
   fetchFilterMetadata,
   saveMapBounds,
 }: OptimizedMapboxProps) => {
   const { user, token } = useAuth();
+  const customLayers = useCustomLayers();
   const router = useRouter();
 
   // Refs
@@ -65,8 +73,7 @@ const Mapbox = ({
 
   // Handler callbacks
   const handleOpenDrawer = useCallback(() => {
-    // setDrawerOpen(true);
-    setDrawerOpen(false);  // temporary set to false
+    setDrawerOpen(true);
   }, [setDrawerOpen]);
 
   // Safety function to clear loading states
@@ -244,6 +251,7 @@ const Mapbox = ({
           clearLoadingState();
 
           const status = getLayerStatus(mapRef.current as mapboxgl.Map);
+
           if (status.exists && status.loaded && status.hasFeatures) {
             if (status.visibleFeatures === 0) {
               onLoadingStateChange(false, loadingType, "No Results found");
@@ -304,12 +312,14 @@ const Mapbox = ({
       // Initialize layer controls
       layerControlsRef.current = dataLayers(
         mapRef,
+        customLayers,
         onMapLoaded,
         popupRef,
         setLayerName,
         setLayerData,
         setLayerFullData,
         handleOpenDrawer,
+        selectedCancerType
       );
 
       onLayerControlsChange(layerControlsRef.current);
@@ -329,10 +339,13 @@ const Mapbox = ({
       if (loadingTimeoutRef.current) clearTimeout(loadingTimeoutRef.current);
     };
   }, [
+    customLayers,
     handleOpenDrawer,
     isMobile,
     setLayerData,
     setLayerName,
+    setLayerFullData,
+    selectedCancerType,
     onMapLoaded,
     onLayerControlsChange,
     onLoadingStateChange,
@@ -463,14 +476,13 @@ const Mapbox = ({
 
     // Handle layer toggle
     const handleLayerToggle = (event: CustomEvent) => {
-      const { layers, layerId, isActive } = event.detail;
+      const { layerId, isActive } = event.detail;
 
       if (layerControlsRef.current?.loadLayer) {
-        layerControlsRef.current.removeLegend();
-        layerControlsRef.current.removeExistingPopup();
         if (isActive) {
-          layerControlsRef.current.loadLayer(layers, layerId);
+          layerControlsRef.current.loadLayer(layerId, selectedCancerType);
         } else {
+          layerControlsRef.current.removeLegend();
           if (mapRef.current) {
             const map = mapRef.current as mapboxgl.Map;
             try {
@@ -547,7 +559,7 @@ const Mapbox = ({
         handleSetMapLocation as EventListener
       );
     };
-  }, [loadFacilityData]);
+  }, [loadFacilityData, selectedCancerType]);
 
   // Initial data load when map first loads
   useEffect(() => {
@@ -586,6 +598,18 @@ const Mapbox = ({
   useEffect(() => {
     selectedFeatureRef.current = selectedFeature;
   }, [selectedFeature]);
+
+  // Close drawer when cancer type changes
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [selectedCancerType, setDrawerOpen]);
+
+  // Update cancer type in layer controls
+  useEffect(() => {
+    if (layerControlsRef.current?.updateCancerType) {
+      layerControlsRef.current.updateCancerType(selectedCancerType);
+    }
+  }, [selectedCancerType]);
 
   // Memoized mobile-responsive button styles
   const searchButtonStyles = useMemo(() => {
