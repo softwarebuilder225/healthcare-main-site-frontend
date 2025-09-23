@@ -5,13 +5,18 @@ import mapboxgl from "mapbox-gl";
 import { LoaderCircle, Search } from "lucide-react";
 
 // project imports
-import { OptimizedMapboxProps, Feature } from "@/types/sites/site-finder";
+import { OptimizedMapboxProps as BaseOptimizedMapboxProps, Feature } from "@/types/sites/site-finder";
 import useCustomLayers from "./MockupLayers";
 import initMap from "./InitMap";
 import dataLayers from "./MapLayerControl/dataLayers";
 import initBaseLayer from "./MapLayerControl/initBaseLayer";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { useRouter } from "next/navigation";
+
+// Extended OptimizedMapboxProps interface with additional properties used in this component
+interface OptimizedMapboxProps extends BaseOptimizedMapboxProps {
+  selectedCancerType?: string;
+}
 
 const Mapbox = ({
   setLayerName,

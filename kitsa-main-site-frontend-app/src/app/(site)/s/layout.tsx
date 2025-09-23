@@ -11,7 +11,7 @@ import {
 import FilterSidebar from "@/components/Sites/FilterSidebar";
 import InfoPanel from "@/components/Sites/InfoPanel";
 import NLQFilter from "@/components/Sites/NLQFilter";
-import FilterMenu from "@/components/Sites/FilterMenu";
+import FilterMenu from "@/components/Sites/_FilterMenu";
 import {
   DEFAULT_LAYERS,
   CANCER_TYPES,

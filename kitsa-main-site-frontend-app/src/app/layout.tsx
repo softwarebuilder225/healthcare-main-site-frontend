@@ -5,7 +5,7 @@ import { generateOrganizationJsonLd } from "@/utils/seo";
 import "react-toastify/dist/ReactToastify.css";
 
 import "./globals.css";
-import "../Style/style.css";
+import "../style/style.css";
 
 import Header from "@/components/layout/header";
 import FooterWrapper from "@/components/layout/footer/FooterWrapper";

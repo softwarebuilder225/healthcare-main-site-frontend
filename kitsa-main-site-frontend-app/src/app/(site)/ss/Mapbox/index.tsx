@@ -1,0 +1,687 @@
+"use client";
+
+import { useRef, useEffect, useState, useCallback, useMemo } from "react";
+import mapboxgl from "mapbox-gl";
+import { LoaderCircle, Search } from "lucide-react";
+
+// project imports
+import { OptimizedMapboxProps, Feature } from "@/types/sites/site-finder";
+import initMap from "./InitMap";
+import dataLayers from "./MapLayerControl/dataLayers";
+import initBaseLayer from "./MapLayerControl/initBaseLayer";
+import { useAuth } from "@/components/contexts/AuthContext";
+import { useRouter } from "next/navigation";
+
+const Mapbox = ({
+  setLayerName,
+  setLayerData,
+  setLayerFullData,
+  setDrawerOpen,
+  isMobile,
+  mapRef,
+  loadingState,
+  onLoadingStateChange,
+  onMapLoaded,
+  onLayerControlsChange,
+  fetchFilterMetadata,
+  saveMapBounds,
+}: OptimizedMapboxProps) => {
+  const { user, token } = useAuth();
+  const router = useRouter();
+
+  // Refs
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const popupRef = useRef<mapboxgl.Popup | null>(null);
+  const selectedFeatureRef = useRef<Feature | null>(null);
+  const layerControlsRef = useRef<any>(null);
+  const locationMarkerRef = useRef<mapboxgl.Marker | null>(null);
+  const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Simplified map state tracking
+  const mapStateRef = useRef({
+    facilityDataLoaded: false,
+    initialLoadCompleted: false,
+    mapMoved: false,
+    currentTileUrl: null as string | null,
+    activeRequests: 0,
+    lastLoadTime: 0,
+    justSearchedArea: false, // New flag to prevent button reappearing immediately
+  });
+
+  // Local state
+  const [selectedFeature, setSelectedFeature] = useState<Feature | null>(null);
+  const [showSearchAreaButton, setShowSearchAreaButton] =
+    useState<boolean>(false);
+
+  // Memoized vector tile endpoint
+  const vectorTileEndpoint = useMemo(() => {
+    if (typeof window !== "undefined") {
+      return `${window.location.origin}/api/site/site_list_map/{z}/{x}/{y}.pbf`;
+    }
+    return `/api/site/site_list_map/{z}/{x}/{y}.pbf`;
+  }, []);
+
+  const vectorTileSourceLayer = "sites";
+
+  // Handler callbacks
+  const handleOpenDrawer = useCallback(() => {
+    // setDrawerOpen(true);
+    setDrawerOpen(false);  // temporary set to false
+  }, [setDrawerOpen]);
+
+  // Safety function to clear loading states
+  const clearLoadingState = useCallback(() => {
+    onLoadingStateChange(false);
+    mapStateRef.current.facilityDataLoaded = true;
+
+    // Show search button if map has moved and we haven't just searched
+    if (
+      mapStateRef.current.mapMoved &&
+      mapStateRef.current.initialLoadCompleted &&
+      !mapStateRef.current.justSearchedArea
+    ) {
+      setShowSearchAreaButton(true);
+    }
+  }, [onLoadingStateChange]);
+
+  const getLayerStatus = (map: mapboxgl.Map) => {
+    const source = map.getSource("base_layer");
+    const layer = map.getLayer("base_layer");
+
+    if (!source || !layer) {
+      return {
+        exists: false,
+        loaded: false,
+        hasFeatures: false,
+        visibleFeatures: 0,
+      };
+    }
+
+    const isLoaded = map.isSourceLoaded("base_layer");
+    const renderedFeatures = map.queryRenderedFeatures({
+      layers: ["base_layer"],
+    });
+
+    return {
+      exists: true,
+      loaded: isLoaded,
+      hasFeatures: renderedFeatures.length > 0,
+      visibleFeatures: renderedFeatures.length,
+      source: source,
+      layer: layer,
+    };
+  };
+
+  // Main function for loading facility data
+  const loadFacilityData = useCallback(
+    async (
+      searchQuery?: string,
+      forceRefresh: boolean = false,
+      loadingSource?: string
+    ) => {
+      if (!mapRef.current) return;
+
+      // Create the tile endpoint with query parameters
+      let tileEndpoint = vectorTileEndpoint;
+      const queryParams: string[] = [];
+
+      // Add search query if provided
+      if (searchQuery) {
+        queryParams.push(`nlq=${encodeURIComponent(searchQuery)}`);
+      }
+
+      // Get filter values from localStorage
+      if (typeof window !== "undefined") {
+        const stored = localStorage.getItem("list-view-table-filters");
+        if (stored) {
+          try {
+            const filters = JSON.parse(stored);
+
+            // Add filter parameters
+            const filterParams = [
+              ["condition", "conditions"],
+              ["sponsor", "sponsors"],
+              ["facility_name", "facility_name"],
+              ["nct_id", "nct_id"],
+            ] as const;
+
+            filterParams.forEach(([filterKey, apiParam]) => {
+              const filter = filters.find((f: any) => f.key === filterKey);
+              if (filter?.value) {
+                queryParams.push(
+                  `${apiParam}=${encodeURIComponent(filter.value)}`
+                );
+              }
+            });
+
+            // Handle location parameters
+            const stateValue = filters.find(
+              (f: any) => f.key === "state"
+            )?.value;
+            const cityValue = filters.find((f: any) => f.key === "city")?.value;
+            const zipValue = filters.find((f: any) => f.key === "zip")?.value;
+
+            if (stateValue) {
+              queryParams.push(`state=${encodeURIComponent(stateValue)}`);
+            } else if (cityValue) {
+              queryParams.push(`city=${encodeURIComponent(cityValue)}`);
+            } else if (zipValue) {
+              queryParams.push(`zip=${encodeURIComponent(zipValue)}`);
+            }
+          } catch (err) {
+            console.error("Error parsing filters from localStorage:", err);
+          }
+        }
+      }
+
+      // Add query parameters to endpoint
+      if (queryParams.length > 0) {
+        tileEndpoint = `${tileEndpoint}${
+          tileEndpoint.includes("?") ? "&" : "?"
+        }${queryParams.join("&")}`;
+      }
+
+      // Only reload if different URL or forced refresh
+      if (
+        !forceRefresh &&
+        tileEndpoint === mapStateRef.current.currentTileUrl &&
+        mapStateRef.current.facilityDataLoaded
+      ) {
+        return;
+      }
+
+      // Set loading state
+      const loadingType =
+        (loadingSource as "initial" | "search" | "filter" | "area") ||
+        (searchQuery ? "search" : "initial");
+      const message = searchQuery
+        ? `Searching for "${searchQuery}"...`
+        : loadingSource === "area"
+        ? "Searching this map area..."
+        : "Loading site data...";
+
+      onLoadingStateChange(true, loadingType, message);
+      mapStateRef.current.lastLoadTime = Date.now();
+      mapStateRef.current.facilityDataLoaded = false;
+
+      try {
+        if (!mapRef.current) {
+          throw new Error("Map reference lost during facility data loading");
+        }
+
+        // Store the current tile URL
+        mapStateRef.current.currentTileUrl = tileEndpoint;
+
+        // Add the facility data layer
+        await initBaseLayer(
+          mapRef,
+          router,
+          selectedFeatureRef,
+          setSelectedFeature,
+          tileEndpoint,
+          vectorTileSourceLayer,
+          user?.id,
+          token,
+          forceRefresh
+        );
+
+        // Fetch filter metadata
+        await fetchFilterMetadata?.(tileEndpoint);
+
+        // Mark facility data as loaded
+        setTimeout(() => {
+          if (mapRef.current) {
+            mapStateRef.current.facilityDataLoaded = true;
+            mapStateRef.current.initialLoadCompleted = true;
+          }
+        }, 1000);
+
+        // Safety timeout
+        if (loadingTimeoutRef.current) {
+          clearTimeout(loadingTimeoutRef.current);
+        }
+        loadingTimeoutRef.current = setTimeout(() => {
+          clearLoadingState();
+
+          const status = getLayerStatus(mapRef.current as mapboxgl.Map);
+          if (status.exists && status.loaded && status.hasFeatures) {
+            if (status.visibleFeatures === 0) {
+              onLoadingStateChange(false, loadingType, "No Results found");
+            }
+          } else if (status.exists && status.loaded && !status.hasFeatures) {
+            onLoadingStateChange(false, loadingType, "No Results found");
+          }
+        }, 4000);
+      } catch (error) {
+        console.error("Error in loadFacilityData:", error);
+        mapStateRef.current.facilityDataLoaded = true;
+        mapStateRef.current.initialLoadCompleted = true;
+        clearLoadingState();
+      }
+    },
+    [
+      vectorTileEndpoint,
+      user,
+      token,
+      fetchFilterMetadata,
+      clearLoadingState,
+      onLoadingStateChange,
+    ]
+  );
+
+  // Handler for searching the current map area
+  const handleSearchArea = useCallback(() => {
+    if (!mapRef.current) return;
+
+    setShowSearchAreaButton(false);
+    mapStateRef.current.currentTileUrl = null;
+    mapStateRef.current.mapMoved = false;
+    mapStateRef.current.facilityDataLoaded = false;
+    mapStateRef.current.justSearchedArea = true; // Prevent immediate reappearance
+
+    onLoadingStateChange(true, "area", "Searching this map area...");
+    loadFacilityData(undefined, true, "area");
+    saveMapBounds(mapRef);
+
+    // Allow button to appear again after 2 seconds
+    setTimeout(() => {
+      mapStateRef.current.justSearchedArea = false;
+    }, 2000);
+  }, [loadFacilityData, onLoadingStateChange]);
+
+  // Initialize map
+  useEffect(() => {
+    if (!mapRef.current) {
+      onLoadingStateChange(true, "initial", "Initializing map...");
+      mapStateRef.current.lastLoadTime = Date.now();
+
+      // Initialize map
+      initMap(mapRef, mapContainerRef, {
+        isMobile,
+        mapStateRef: mapStateRef,
+      });
+
+      // Initialize layer controls
+      layerControlsRef.current = dataLayers(
+        mapRef,
+        onMapLoaded,
+        popupRef,
+        setLayerName,
+        setLayerData,
+        setLayerFullData,
+        handleOpenDrawer,
+      );
+
+      onLayerControlsChange(layerControlsRef.current);
+
+      // Add event listeners when map is loaded
+      if (mapRef.current) {
+        (mapRef.current as mapboxgl.Map).on("load", () => {
+          console.log("Map loaded");
+          onMapLoaded(true);
+        });
+      }
+    }
+
+    return () => {
+      if (popupRef.current) popupRef.current.remove();
+      if (locationMarkerRef.current) locationMarkerRef.current.remove();
+      if (loadingTimeoutRef.current) clearTimeout(loadingTimeoutRef.current);
+    };
+  }, [
+    handleOpenDrawer,
+    isMobile,
+    setLayerData,
+    setLayerName,
+    onMapLoaded,
+    onLayerControlsChange,
+    onLoadingStateChange,
+  ]);
+
+  // Track map movement for "Search this area" button
+  useEffect(() => {
+    if (!mapRef.current) return;
+
+    const handleMapMoved = () => {
+      // Skip if loading or initial load not completed
+      if (loadingState.isLoading || !mapStateRef.current.initialLoadCompleted) {
+        return;
+      }
+
+      mapStateRef.current.mapMoved = true;
+      setShowSearchAreaButton(true);
+    };
+
+    (mapRef.current as mapboxgl.Map).on("moveend", handleMapMoved);
+
+    return () => {
+      if (mapRef.current) {
+        (mapRef.current as mapboxgl.Map).off("moveend", handleMapMoved);
+      }
+    };
+  }, [loadingState.isLoading]);
+
+  // Track source data loading/loaded events - FIXED VERSION
+  useEffect(() => {
+    if (!mapRef.current) return;
+
+    const map = mapRef.current as mapboxgl.Map;
+    let tileLoadTimeout: NodeJS.Timeout;
+
+    const handleSourceDataLoading = (e: any) => {
+      if (e.sourceId === "base_layer" && e.isSourceLoaded === false) {
+        clearTimeout(tileLoadTimeout);
+        mapStateRef.current.activeRequests += 1;
+      }
+    };
+
+    const handleSourceDataLoaded = (e: any) => {
+      if (e.sourceId === "base_layer" && e.isSourceLoaded === true) {
+        clearTimeout(tileLoadTimeout);
+
+        tileLoadTimeout = setTimeout(() => {
+          mapStateRef.current.activeRequests = Math.max(
+            0,
+            mapStateRef.current.activeRequests - 1
+          );
+
+          if (mapStateRef.current.activeRequests <= 0) {
+            // Dispatch event when search loading completes
+            if (loadingState.type === "search") {
+              window.dispatchEvent(new CustomEvent("search-results-loaded"));
+            }
+
+            clearLoadingState();
+
+            // Restore search button if needed - FIXED: Added justSearchedArea check
+            if (
+              mapStateRef.current.mapMoved &&
+              mapStateRef.current.initialLoadCompleted &&
+              !mapStateRef.current.justSearchedArea
+            ) {
+              setShowSearchAreaButton(true);
+            }
+          }
+        }, 200);
+      }
+    };
+
+    const handleError = () => {
+      clearLoadingState();
+      // FIXED: Added justSearchedArea check here too
+      if (
+        mapStateRef.current.mapMoved &&
+        mapStateRef.current.initialLoadCompleted &&
+        !mapStateRef.current.justSearchedArea
+      ) {
+        setShowSearchAreaButton(true);
+      }
+    };
+
+    map.on("sourcedataloading", handleSourceDataLoading);
+    map.on("sourcedata", handleSourceDataLoaded);
+    map.on("error", handleError);
+
+    return () => {
+      clearTimeout(tileLoadTimeout);
+      map.off("sourcedataloading", handleSourceDataLoading);
+      map.off("sourcedata", handleSourceDataLoaded);
+      map.off("error", handleError);
+    };
+  }, [clearLoadingState, loadingState.type]);
+
+  // Listen for consolidated search events
+  useEffect(() => {
+    const handleMapSearch = (event: CustomEvent) => {
+      const { query, type, filters } = event.detail;
+
+      if (type === "nlq") {
+        mapStateRef.current.facilityDataLoaded = false;
+        mapStateRef.current.lastLoadTime = Date.now();
+        mapStateRef.current.justSearchedArea = false; // Reset flag for new searches
+        loadFacilityData(query, true, "search");
+        mapStateRef.current.mapMoved = false;
+        setShowSearchAreaButton(false);
+      } else if (type === "filter") {
+        mapStateRef.current.facilityDataLoaded = false;
+        mapStateRef.current.lastLoadTime = Date.now();
+        mapStateRef.current.currentTileUrl = null;
+        mapStateRef.current.justSearchedArea = false; // Reset flag for new searches
+        loadFacilityData(undefined, true, "filter");
+        mapStateRef.current.mapMoved = false;
+        setShowSearchAreaButton(false);
+      } else if (type === "reset") {
+        mapStateRef.current.facilityDataLoaded = false;
+        mapStateRef.current.lastLoadTime = Date.now();
+        mapStateRef.current.currentTileUrl = null;
+        mapStateRef.current.justSearchedArea = false; // Reset flag for resets
+        loadFacilityData(undefined, true, "filter");
+        mapStateRef.current.mapMoved = false;
+        setShowSearchAreaButton(false);
+      }
+    };
+
+    // Handle layer toggle
+    const handleLayerToggle = (event: CustomEvent) => {
+      const { layers, layerId, isActive } = event.detail;
+
+      if (layerControlsRef.current?.loadLayer) {
+        layerControlsRef.current.removeLegend();
+        layerControlsRef.current.removeExistingPopup();
+        if (isActive) {
+          layerControlsRef.current.loadLayer(layers, layerId);
+        } else {
+          if (mapRef.current) {
+            const map = mapRef.current as mapboxgl.Map;
+            try {
+              [layerId, `${layerId}-outline`].forEach((id) => {
+                if (map.getLayer(id)) {
+                  map.setLayoutProperty(id, "visibility", "none");
+                }
+              });
+            } catch (error) {
+              console.warn("Error hiding layer:", error);
+            }
+          }
+        }
+      }
+    };
+
+    // Handle location setting
+    const handleSetMapLocation = (event: CustomEvent) => {
+      const { lng, lat, zoom = 8 } = event.detail;
+
+      if (!mapRef.current) {
+        const storedCoords = { lng, lat, zoom };
+        sessionStorage.setItem(
+          "pending-map-location",
+          JSON.stringify(storedCoords)
+        );
+        return;
+      }
+
+      try {
+        mapRef.current.flyTo({
+          center: [lng, lat],
+          zoom: zoom,
+          essential: true,
+        });
+
+        if (locationMarkerRef.current) {
+          locationMarkerRef.current.remove();
+        }
+
+        locationMarkerRef.current = new mapboxgl.Marker()
+          .setLngLat([lng, lat])
+          .addTo(mapRef.current);
+
+        mapStateRef.current.mapMoved = false;
+        mapStateRef.current.justSearchedArea = false; // Reset flag for location changes
+        setShowSearchAreaButton(false);
+        mapStateRef.current.facilityDataLoaded = false;
+        mapStateRef.current.currentTileUrl = null;
+        loadFacilityData(undefined, true, "area");
+      } catch (error) {
+        console.error("Error setting map location:", error);
+      }
+    };
+
+    window.addEventListener("map-search", handleMapSearch as EventListener);
+    window.addEventListener("layer-toggle", handleLayerToggle as EventListener);
+    window.addEventListener(
+      "set-map-location",
+      handleSetMapLocation as EventListener
+    );
+
+    return () => {
+      window.removeEventListener(
+        "map-search",
+        handleMapSearch as EventListener
+      );
+      window.removeEventListener(
+        "layer-toggle",
+        handleLayerToggle as EventListener
+      );
+      window.removeEventListener(
+        "set-map-location",
+        handleSetMapLocation as EventListener
+      );
+    };
+  }, [loadFacilityData]);
+
+  // Initial data load when map first loads
+  useEffect(() => {
+    if (mapRef.current && !mapStateRef.current.facilityDataLoaded) {
+      const onMapLoad = () => {
+        loadFacilityData();
+      };
+
+      if ((mapRef.current as mapboxgl.Map).loaded()) {
+        onMapLoad();
+      } else {
+        (mapRef.current as mapboxgl.Map).on("load", onMapLoad);
+      }
+    }
+  }, [loadFacilityData]);
+
+  // Handle pending location from session storage
+  useEffect(() => {
+    if (mapRef.current) {
+      const pendingLocationStr = localStorage.getItem("pending-map-location");
+      if (pendingLocationStr) {
+        try {
+          const pendingLocation = JSON.parse(pendingLocationStr);
+          localStorage.removeItem("pending-map-location");
+          window.dispatchEvent(
+            new CustomEvent("set-map-location", { detail: pendingLocation })
+          );
+        } catch (error) {
+          console.error("Error processing stored map location:", error);
+        }
+      }
+    }
+  }, []);
+
+  // Keep selectedFeatureRef in sync
+  useEffect(() => {
+    selectedFeatureRef.current = selectedFeature;
+  }, [selectedFeature]);
+
+  // Memoized mobile-responsive button styles
+  const searchButtonStyles = useMemo(() => {
+    const isMobileScreen =
+      typeof window !== "undefined" && window.innerWidth < 768;
+    return {
+      top: isMobileScreen ? "16px" : "24px", // Less top spacing on mobile
+      padding: isMobileScreen ? "6px 12px" : "8px 16px", // Less padding on mobile
+    };
+  }, []);
+
+  return (
+    <div className="relative h-full">
+      <div
+        ref={mapContainerRef}
+        className="map-container absolute top-0 w-full"
+      />
+
+      {/* Search this area button - Mobile Optimized */}
+      {showSearchAreaButton ||
+      (loadingState.isLoading && loadingState.type === "area") ? (
+        <button
+          onClick={loadingState.isLoading ? undefined : handleSearchArea}
+          disabled={loadingState.isLoading}
+          className="absolute left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
+            rounded-full shadow-lg z-10 flex items-center
+            transition-all duration-400 ease-in-out opacity-100 scale-100"
+          style={searchButtonStyles}
+        >
+          {loadingState.isLoading && loadingState.type === "area" ? (
+            <LoaderCircle
+              className="animate-spin text-blue-500"
+              size={
+                typeof window !== "undefined" && window.innerWidth < 768
+                  ? 12
+                  : 16
+              }
+            />
+          ) : (
+            <Search
+              className="text-blue-500"
+              size={
+                typeof window !== "undefined" && window.innerWidth < 768
+                  ? 12
+                  : 16
+              }
+            />
+          )}
+          <span
+            className="font-medium ml-2"
+            style={{
+              fontSize:
+                typeof window !== "undefined" && window.innerWidth < 768
+                  ? "12px"
+                  : "14px",
+            }}
+          >
+            {loadingState.isLoading && loadingState.type === "area"
+              ? "Searching..."
+              : "Search this area"}
+          </span>
+        </button>
+      ) : (
+        <>
+          {loadingState.isLoading && (
+            <div
+              className="absolute left-1/2 transform -translate-x-1/2 bg-white dark:bg-gray-800 
+              rounded-full shadow-lg z-10 flex items-center
+              transition-all duration-400 ease-in-out opacity-100 scale-100"
+              style={searchButtonStyles}
+            >
+              <LoaderCircle
+                className="animate-spin text-blue-500"
+                size={
+                  typeof window !== "undefined" && window.innerWidth < 768
+                    ? 12
+                    : 16
+                }
+              />
+              <span
+                className="font-medium ml-2"
+                style={{
+                  fontSize:
+                    typeof window !== "undefined" && window.innerWidth < 768
+                      ? "12px"
+                      : "14px",
+                }}
+              >
+                Loading...
+              </span>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+
+export default Mapbox;

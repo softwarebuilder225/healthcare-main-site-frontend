@@ -4,7 +4,7 @@ import React, { useEffect, useState, useCallback, useRef } from "react";
 import { Icon } from "@iconify/react";
 import { useRouter } from "next/navigation";
 
-import SiteCardDetailModal from "@/app/(site)/s/Mapbox/MapLayerControl/SiteCardDetailModal";
+import SiteCardDetailModal from "@/app/(site)/ss/Mapbox/MapLayerControl/SiteCardDetailModal";
 import { useAuth } from "@/components/contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/ListViewTable";
@@ -22,7 +22,7 @@ import { Site } from "@/types/sites/list";
 import { LeftDrawer } from "./LeftDrawer";
 import {
   FILTERS_STORAGE_KEY,
-  defaultFilters,
+  DEFAULT_FILTERS,
   DEFAULT_FILTER_STATE,
 } from "@/constants/sites";
 import {
@@ -125,7 +125,7 @@ export default function ListViewPage() {
   // Helper function to convert FilterState to FilterField[] (for backward compatibility with Table component)
   const convertStateToFilters = useCallback(
     (state: FilterState): FilterField[] => {
-      return defaultFilters.map((filter) => ({
+      return DEFAULT_FILTERS.map((filter) => ({
         ...filter,
         value:
           filter.key === "condition"
@@ -601,7 +601,7 @@ export default function ListViewPage() {
         new CustomEvent("localStorageChange", {
           detail: {
             key: FILTERS_STORAGE_KEY,
-            value: JSON.stringify(defaultFilters),
+            value: JSON.stringify(DEFAULT_FILTERS),
           },
         })
       );
