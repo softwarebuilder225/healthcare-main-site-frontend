@@ -193,7 +193,7 @@ export default function ListViewPage() {
       const urlParams = new URLSearchParams(window.location.search);
       if (hasUrlFilters(urlParams)) {
         const urlFilters = urlParamsToFilterState(urlParams);
-        const filters = defaultFilters.map((filter) => ({
+        const filters = DEFAULT_FILTERS.map((filter) => ({
           ...filter,
           value:
             filter.key === "condition"
