@@ -65,7 +65,6 @@ export async function GET(request: NextRequest) {
         // Add credentials and other fetch options that might help
         credentials: 'include',
         mode: 'cors',
-        cache: 'no-cache',
       });
 
       if (cloudFrontResponse.ok) {
