@@ -7,22 +7,21 @@ function forwardHeaders(request: NextRequest): Headers {
     Cookie: request.headers.get("cookie") || "",
   });
 
-  // Forward device fingerprinting and proxy headers
-  const headersToForward = [
-    "X-Real-IP",
-    "X-Client-IP",
-    "X-Forwarded-For",
-    "X-Forwarded-Proto",
-    "X-Forwarded-Host",
-    "User-Agent",
-  ];
+  // Forward ALL headers from client to backend, excluding only problematic ones
+  const headersToExclude = new Set([
+    'host', // Will be set by fetch automatically to backend host
+    'content-length', // Not needed for most requests
+    'connection', // HTTP transport level
+    'upgrade', // HTTP transport level
+    'accept', // We're setting this explicitly above
+    'cookie', // We're setting this explicitly above
+  ]);
 
-  headersToForward.forEach((headerName) => {
-    const value = request.headers.get(headerName);
-    if (value) {
+  request.headers.forEach((value, key) => {
+    const lowerKey = key.toLowerCase();
+    if (!headersToExclude.has(lowerKey)) {
       // Forward User-Agent as X-User-Agent to avoid conflicts
-      const targetHeader =
-        headerName === "User-Agent" ? "X-User-Agent" : headerName;
+      const targetHeader = lowerKey === "user-agent" ? "X-User-Agent" : key;
       headers.set(targetHeader, value);
     }
   });
@@ -118,12 +117,19 @@ async function handleResponse(response: Response): Promise<NextResponse> {
     clientResponse = new NextResponse(data);
   }
 
-  // Forward cookies and other important headers
-  const headersToForward = ["set-cookie", "cache-control", "expires", "etag"];
-  headersToForward.forEach((headerName) => {
-    const value = response.headers.get(headerName);
-    if (value) {
-      clientResponse.headers.set(headerName, value);
+  // Forward ALL headers from backend, excluding only problematic ones
+  const headersToExclude = new Set([
+    'content-length', // Let Next.js handle this
+    'transfer-encoding', // Let Next.js handle this
+    'connection', // Let Next.js handle this
+    'keep-alive', // Let Next.js handle this
+    'upgrade', // Let Next.js handle this
+  ]);
+  
+  response.headers.forEach((value, key) => {
+    const lowerKey = key.toLowerCase();
+    if (!headersToExclude.has(lowerKey)) {
+      clientResponse.headers.set(key, value);
     }
   });
 

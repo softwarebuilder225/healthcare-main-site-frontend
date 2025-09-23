@@ -108,41 +108,20 @@ export async function GET(request: NextRequest) {
       Cookie: request.headers.get("cookie") || "",
     };
 
-    // Forward critical headers for authentication and device fingerprinting
-    const criticalHeaders = [
-      "user-agent",
-      "accept-language",
-      "accept-encoding",
-      "sec-ch-ua-platform",
-      "sec-ch-ua",
-      "referer",
-      "origin",
-      "authorization", // Important for authentication
-    ];
+    // Forward ALL headers from client to backend, excluding only problematic ones
+    const requestHeadersToExclude = new Set([
+      'host', // Will be set by fetch automatically to backend host
+      'content-length', // Not needed for GET requests
+      'connection', // HTTP transport level
+      'upgrade', // HTTP transport level
+    ]);
 
-    criticalHeaders.forEach((headerName) => {
-      const headerValue = request.headers.get(headerName);
-      if (headerValue) {
-        backendHeaders[headerName] = headerValue;
+    request.headers.forEach((value, key) => {
+      const lowerKey = key.toLowerCase();
+      if (!requestHeadersToExclude.has(lowerKey)) {
+        backendHeaders[key] = value;
       }
     });
-
-    // Set IP and forwarding headers for device fingerprinting
-    const clientIP =
-      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      request.headers.get("x-real-ip") ||
-      request.ip ||
-      "127.0.0.1";
-
-    backendHeaders["X-Real-IP"] = clientIP;
-    backendHeaders["X-Client-IP"] = clientIP;
-    backendHeaders["X-Forwarded-For"] = clientIP;
-    backendHeaders["X-Forwarded-Proto"] =
-      request.headers.get("x-forwarded-proto") || "https";
-    backendHeaders["X-Forwarded-Host"] =
-      request.headers.get("x-forwarded-host") ||
-      request.headers.get("host") ||
-      "localhost:3000";
 
     console.log("📤 [IMAGE-PROXY] Request headers:", {
       ...backendHeaders,
@@ -190,17 +169,29 @@ export async function GET(request: NextRequest) {
 
     const contentType =
       backendResponse.headers.get("content-type") || "image/jpeg";
-    const contentLength = backendResponse.headers.get("content-length");
 
-    // Create response headers
+    // Create response headers - let Next.js handle Content-Length automatically
     const responseHeaders: Record<string, string> = {
       "Content-Type": contentType,
       "Cache-Control": "private, max-age=3600", // Cache for 1 hour
     };
 
-    if (contentLength) {
-      responseHeaders["Content-Length"] = contentLength;
-    }
+    // Forward other important headers from backend, excluding problematic ones
+    const headersToExclude = new Set([
+      'content-length', // Let Next.js handle this to avoid mismatch
+      'content-type', // We're setting this explicitly above
+      'transfer-encoding', // Let Next.js handle this
+      'connection', // Let Next.js handle this
+      'keep-alive', // Let Next.js handle this
+      'upgrade', // Let Next.js handle this
+    ]);
+    
+    backendResponse.headers.forEach((value, key) => {
+      const lowerKey = key.toLowerCase();
+      if (!headersToExclude.has(lowerKey)) {
+        responseHeaders[key] = value;
+      }
+    });
 
     // Stream the response body directly
     return new NextResponse(backendResponse.body, {
