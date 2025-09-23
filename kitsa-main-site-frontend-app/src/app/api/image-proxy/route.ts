@@ -96,21 +96,34 @@ export async function GET(request: NextRequest) {
         if (arrayBuffer.byteLength === 0) {
           console.log('⚠️ [IMAGE-PROXY] CloudFront returned empty response, trying fallback...');
         } else {
-          // Preserve original cache headers from CloudFront for proper caching
+          // Preserve CloudFront cache headers for better caching behavior
           const responseHeaders: Record<string, string> = {
             'Content-Type': contentType,
-            'Cache-Control': cloudFrontResponse.headers.get('cache-control') || 'private, max-age=3600',
-            'ETag': cloudFrontResponse.headers.get('etag') || '',
-            'Vary': cloudFrontResponse.headers.get('vary') || '',
-            'Expires': cloudFrontResponse.headers.get('expires') || '',
           };
 
-          // Remove empty headers
-          Object.keys(responseHeaders).forEach(key => {
-            if (!responseHeaders[key]) delete responseHeaders[key];
+          // Preserve cache-related headers from CloudFront (but filter out NextJS-specific ones)
+          const cacheHeaders = ['cache-control', 'etag', 'last-modified', 'expires', 'age'];
+          cacheHeaders.forEach(header => {
+            const value = cloudFrontResponse.headers.get(header);
+            if (value) {
+              responseHeaders[header.split('-').map(word => 
+                word.charAt(0).toUpperCase() + word.slice(1)
+              ).join('-')] = value;
+            }
           });
 
-          console.log('🎯 [IMAGE-PROXY] Preserving CloudFront cache headers:', responseHeaders);
+          // Preserve backend's Vary header (but not NextJS ones)
+          const backendVary = cloudFrontResponse.headers.get('vary');
+          if (backendVary && !backendVary.includes('RSC')) {
+            responseHeaders['Vary'] = backendVary;
+          }
+
+          // If no cache-control from CloudFront, set a default
+          if (!responseHeaders['Cache-Control']) {
+            responseHeaders['Cache-Control'] = 'private, max-age=3600';
+          }
+
+          console.log('📤 [IMAGE-PROXY] CloudFront response headers:', responseHeaders);
 
           return new Response(arrayBuffer, {
             status: cloudFrontResponse.status,
