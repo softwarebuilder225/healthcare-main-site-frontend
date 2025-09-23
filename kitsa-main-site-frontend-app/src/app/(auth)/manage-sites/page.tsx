@@ -65,18 +65,22 @@ export default function ManageSitesPage() {
   const FILTERS_STORAGE_KEY = "manage-sites-table-filters";
   const defaultFilters: FilterField[] = [
     {
-      key: "condition",
-      label: "Condition",
-      chipLabel: "Condition",
-      type: "text" as const,
-      value: "",
+      key: "conditions",
+      label: "Conditions",
+      chipLabel: "Conditions",
+      type: "creatableautocomplete" as const,
+      value: [],
+      options: [],
+      placeholder: "Please add a list of conditions...",
     },
     {
-      key: "sponsor",
-      label: "Sponsor",
-      chipLabel: "Sponsor",
-      type: "text" as const,
-      value: "",
+      key: "sponsors",
+      label: "Sponsors",
+      chipLabel: "Sponsors",
+      type: "creatableautocomplete" as const,
+      value: [],
+      options: [],
+      placeholder: "Please add a list of sponsors...",
     },
     {
       key: "facility_name",
@@ -84,6 +88,7 @@ export default function ManageSitesPage() {
       chipLabel: "Facility Name",
       type: "text" as const,
       value: "",
+      placeholder: "Filter Facility Name",
     },
     {
       key: "nct_id",
@@ -91,6 +96,7 @@ export default function ManageSitesPage() {
       chipLabel: "NCT ID",
       type: "text" as const,
       value: "",
+      placeholder: "Filter NCT ID",
     },
     {
       key: "state",
@@ -98,6 +104,7 @@ export default function ManageSitesPage() {
       chipLabel: "State",
       type: "text" as const,
       value: "",
+      placeholder: "Filter State",
     },
     {
       key: "city",
@@ -105,6 +112,7 @@ export default function ManageSitesPage() {
       chipLabel: "City",
       type: "text" as const,
       value: "",
+      placeholder: "Filter City",
     },
     {
       key: "zip",
@@ -112,6 +120,7 @@ export default function ManageSitesPage() {
       chipLabel: "Zip",
       type: "text" as const,
       value: "",
+      placeholder: "Filter Zip",
     },
   ];
 
@@ -226,12 +235,14 @@ export default function ManageSitesPage() {
         : {
             conditions:
               filters
-                .filter((f) => f.key === "condition")
-                .map((f) => f.value)[0] || "",
+                .filter((f) => f.key === "conditions")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
             sponsors:
               filters
-                .filter((f) => f.key === "sponsor")
-                .map((f) => f.value)[0] || "",
+                .filter((f) => f.key === "sponsors")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
             facility_name:
               filters
                 .filter((f) => f.key === "facility_name")
