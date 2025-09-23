@@ -125,11 +125,16 @@ export async function GET(request: NextRequest) {
 
           console.log('📤 [IMAGE-PROXY] CloudFront response headers:', responseHeaders);
 
-          return new Response(arrayBuffer, {
+          const response = new Response(arrayBuffer, {
             status: cloudFrontResponse.status,
             statusText: cloudFrontResponse.statusText,
             headers: responseHeaders,
           });
+          
+          // Force override NextJS automatic Vary headers
+          response.headers.set('Vary', responseHeaders['Vary'] || 'Cookie,Accept-Encoding');
+          
+          return response;
         }
       } else {
         console.log(`⚠️ [IMAGE-PROXY] CloudFront failed with ${cloudFrontResponse.status}, trying fallback...`);
@@ -280,11 +285,16 @@ export async function GET(request: NextRequest) {
     };
 
     // Return the response - Next.js will set the correct Content-Length automatically
-    return new NextResponse(arrayBuffer, {
+    const response = new NextResponse(arrayBuffer, {
       status: backendResponse.status,
       statusText: backendResponse.statusText,
       headers: responseHeaders,
     });
+    
+    // Force override NextJS automatic Vary headers for consistent caching
+    response.headers.set('Vary', 'Cookie,Accept-Encoding');
+    
+    return response;
   } catch (error) {
     console.error("💥 [IMAGE-PROXY] Fatal error:", error);
 
