@@ -10,14 +10,8 @@ import { Search, X } from "lucide-react";
 import { showErrorToast } from "@/components/ui/Toast";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 
-interface TrialData {
-  name: string;
-  formatted_address: string;
-  site_id: number;
-}
-
 interface TrialSearchAutocompleteProps {
-  onTrialSelect: (trial: TrialData) => Promise<void>;
+  onTrialSelect: (trial: string) => Promise<void>;
   placeholder?: string;
   className?: string;
   minSearchLength?: number;
@@ -38,7 +32,7 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
     : null;
 
   const [query, setQuery] = useState<string>("");
-  const [results, setResults] = useState<TrialData[]>([]);
+  const [results, setResults] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
@@ -124,12 +118,12 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
 
       const apiParams = {
         kitsa_admin: ["admin", "superadmin"].includes(activeOrganization.role),
-        module: "site_locations",
+        module: "search_trials",
         text_filter: searchQuery,
       };
       const response = await websiteGeneralFilterValues(apiParams);
       console.log(response);
-      setResults(response?.sites);
+      setResults(response?.nct_ids);
       setIsOpen(true);
       setSelectedIndex(-1);
     } catch (err) {
@@ -153,12 +147,12 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
     }
   };
 
-  const handleResultSelect = async (trial: TrialData): Promise<void> => {
+  const handleResultSelect = async (trial: string): Promise<void> => {
     try {
       // Set flags to prevent further searching and dropdown opening
       setPreventSearch(true);
       setHasSelectedResult(true);
-      setQuery(trial.name);
+      setQuery(trial);
       setIsOpen(false);
       setSelectedIndex(-1);
 
@@ -220,33 +214,19 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
     inputRef.current?.focus();
   };
 
-  const renderResultItem = (trial: TrialData, index: number) => {
+  const renderResultItem = (trial: string, index: number) => {
     return (
       <div
-        key={trial.site_id}
+        key={trial}
         onClick={() => handleResultSelect(trial)}
-        className={`flex items-start px-3 py-3 cursor-pointer transition-colors ${
+        className={`flex items-start px-3 py-2 cursor-pointer transition-colors ${
           index === selectedIndex
             ? "bg-blue-50 border-l-4 border-blue-500"
             : "hover:bg-gray-50"
         }`}
       >
         <div className="flex-1 min-w-0">
-          <div className="font-medium text-gray-900 text-sm mb-1">
-            {trial.name}
-          </div>
-          <div className="text-xs text-gray-500 space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="font-medium">Site ID:</span>
-              <span>{trial.site_id}</span>
-            </div>
-            {trial.formatted_address && (
-              <div className="flex items-center gap-2">
-                <span className="font-medium">Formatted Address:</span>
-                <span>{trial.formatted_address}</span>
-              </div>
-            )}
-          </div>
+          <div className="font-medium text-gray-900 text-sm">{trial}</div>
         </div>
       </div>
     );
@@ -268,15 +248,15 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
           onFocus={handleInputFocus}
-          placeholder={placeholder}
-          className="w-full focus:outline-none focus:border-transparent"
+          placeholder={`Add Trial (Type at least ${minSearchLength} characters to search)`}
+          className="w-full focus:outline-none focus:border-transparent [&::placeholder]:text-[0.875rem]"
           style={{
             height: 58,
             borderRadius: 32,
             paddingRight: 28,
             paddingLeft: 24,
             gap: 12,
-            fontSize: 16,
+            fontSize: "0.875rem",
             position: "relative",
             zIndex: 10,
             border: "1px solid #DDDDDD",
@@ -304,7 +284,7 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
               <X size={14} color="#4B679F" />
             </button>
           ) : (
-            <Search size={20} color="#4B679F" />
+            <Search size={14} color="#4B679F" />
           )}
         </div>
       </div>
@@ -313,7 +293,7 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
       {isOpen && results.length > 0 && (
         <div
           ref={resultsRef}
-          className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg max-h-120 overflow-y-auto z-50"
+          className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg max-h-80 overflow-y-auto z-50"
         >
           {results.map((trial, index) => renderResultItem(trial, index))}
         </div>
@@ -329,13 +309,6 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
             No trials found for "{query}"
           </div>
         )}
-
-      {/* Search hint */}
-      {query.length > 0 && query.length < minSearchLength && (
-        <div className="mt-1 text-xs text-gray-500">
-          Type at least {minSearchLength} characters to search
-        </div>
-      )}
     </div>
   );
 };

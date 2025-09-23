@@ -14,6 +14,7 @@ import { Profile } from "@/types/user";
 
 import Button from "../Button";
 import MainCard from "../MainCard";
+import ProfileImage from "../ProfileImage";
 import PhotoCropModal from "./PhotoCropModal";
 import CloudFrontImage from "../CloudFrontImage";
 

@@ -14,6 +14,7 @@ const statusStyles: Record<string, string> = {
   archived: "bg-red-100 text-red-800",
 
   draft: "bg-gray-400 text-white",
+  Draft: "bg-gray-400 text-white",
   in_progress: "bg-yellow-100 text-yellow-900",
   in_review: "bg-yellow-100 text-yellow-900",
   approved: "bg-green-100 text-green-800",
@@ -28,7 +29,9 @@ const statusStyles: Record<string, string> = {
   verified: "bg-green-100 text-green-800",
   unverified: "bg-red-100 text-red-800",
   yes: "bg-green-100 text-green-800",
+  Yes: "bg-green-100 text-green-800",
   no: "bg-red-100 text-red-800",
+  No: "bg-red-100 text-red-800",
 
   CREATED: "bg-gray-400 text-white",
   DELETED: "bg-red-100 text-red-800",

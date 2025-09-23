@@ -27,6 +27,7 @@ import Spin from "@/components/ui/Spin";
 import DateTimePicker from "@/components/ui/DateTimePicker";
 import ActionButtons from "@/components/ui/ActionButtons";
 import { MenuItem } from "@/components/ui/ActionButtons";
+import TrialSearchAutocomplete from "@/app/(auth)/manage-sites/[profileId]/TrialSearchAutocomplete";
 
 type Column<T> = {
   label: string;
@@ -53,7 +54,7 @@ type Pagination = {
 };
 
 type ButtonProps = {
-  type?: "Button" | "ActionButton";
+  type?: "Button" | "ActionButton" | string;
   icon?: React.ReactNode;
   onClick?: () => void;
   ariaLabel?: string;
@@ -95,6 +96,14 @@ type TableProps<T> = {
   clearAdvancedFilterQuery?: () => void;
   advancedFilterQuery?: string;
   isBasicTable?: boolean;
+  trialSearchAutocomplete?: {
+    onTrialSelect: (trial: any) => Promise<void>;
+    placeholder?: string;
+    className?: string;
+    minSearchLength?: number;
+    debounceMs?: number;
+    style?: React.CSSProperties;
+  };
 };
 
 type LeftDrawerProps = {
@@ -626,6 +635,7 @@ export default function Table<T extends object>({
   clearAdvancedFilterQuery,
   advancedFilterQuery,
   isBasicTable = false,
+  trialSearchAutocomplete,
 }: TableProps<T>) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expandedRows, setExpandedRows] = useState<Record<number, boolean>>({});
@@ -1024,6 +1034,17 @@ export default function Table<T extends object>({
                       />
                     )
                   )}
+
+                {trialSearchAutocomplete && (
+                  <TrialSearchAutocomplete
+                    onTrialSelect={trialSearchAutocomplete.onTrialSelect}
+                    placeholder={trialSearchAutocomplete.placeholder}
+                    className={trialSearchAutocomplete.className}
+                    minSearchLength={trialSearchAutocomplete.minSearchLength}
+                    debounceMs={trialSearchAutocomplete.debounceMs}
+                    style={trialSearchAutocomplete.style}
+                  />
+                )}
 
                 <ColumnVisibility
                   columns={columns}

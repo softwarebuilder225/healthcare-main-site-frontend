@@ -8,7 +8,7 @@ export interface MenuItem {
   id: string;
   label: string;
   buttonType?: "primary" | "secondary" | "tertiary" | "quaternary";
-  onClick: () => void;
+  onClick: (...args: any[]) => void;
   disabled?: boolean;
   customIcon?: React.ReactNode;
 }

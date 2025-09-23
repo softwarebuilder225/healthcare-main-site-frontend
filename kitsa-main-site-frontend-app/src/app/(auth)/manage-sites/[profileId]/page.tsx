@@ -5,36 +5,40 @@ import { useParams } from "next/navigation";
 import {
   EditOutlined,
   DeleteOutlined,
-  PlusOutlined,
   MailOutlined,
   PhoneOutlined,
   UserOutlined,
   GlobalOutlined,
+  LoadingOutlined,
 } from "@ant-design/icons";
-import Image from "next/image";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import StatusCell from "@/components/ui/table/cell/StatusCell";
 import Chip from "@/components/ui/Chip";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { EditSiteNameModal } from "./EditSiteNameModal";
 import { EditSiteLocationModal } from "./EditSiteLocationModal";
 import { EditSiteCoordsModal } from "./EditSiteCoordsModal";
 import SiteInformationModal from "./SiteInformationModal";
 import PrimaryContactModal from "./PrimaryContactModal";
-import TrialSearchAutocomplete from "./TrialSearchAutocomplete";
+import ConfirmModal from "@/components/ui/ConfirmModal";
 
 import { FilterField } from "@/types";
 import { getSiteDetails } from "@/app/api/site/detail";
+import {
+  ListTrialsFromSite,
+  DeleteSiteTrial,
+  AddSiteTrial,
+} from "@/app/api/manage-sites";
 import {
   submitSitesForRename,
   submitSitesForLocationUpdate,
   submitSitesForCoordinatesUpdate,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { UpdateSiteContact } from "@/app/api/manage-sites/index";
-import Button from "@/components/ui/Button";
 
 // Map imports
 import mapboxgl from "mapbox-gl";
@@ -212,6 +216,88 @@ const SiteLocationMap: React.FC<{
 //   );
 // }
 
+const RECRUITMENT_STATUS = [
+  {
+    label: "Terminated",
+    value: "Terminated",
+  },
+  {
+    label: "Withdrawn",
+    value: "Withdrawn",
+  },
+  {
+    label: "Enrolling by Invitation",
+    value: "Enrolling by Invitation",
+  },
+  {
+    label: "Recruiting",
+    value: "Recruiting",
+  },
+  {
+    label: "Active, Not Recruiting",
+    value: "Active, Not Recruiting",
+  },
+  {
+    label: "Suspended",
+    value: "Suspended",
+  },
+  {
+    label: "Completed",
+    value: "Completed",
+  },
+  {
+    label: "Available",
+    value: "Available",
+  },
+  {
+    label: "Not Yet Recruiting",
+    value: "Not Yet Recruiting",
+  },
+];
+
+// Reverse mapping - maps display text to database values
+const DISPLAY_TO_STATUS_MAP: Record<string, string> = {
+  Terminated: "TERMINATED",
+  Withdrawn: "WITHDRAWN",
+  "Enrolling by Invitation": "ENROLLING_BY_INVITATION",
+  Recruiting: "RECRUITING",
+  "Active, Not Recruiting": "ACTIVE_NOT_RECRUITING",
+  Suspended: "SUSPENDED",
+  Completed: "COMPLETED",
+  Available: "AVAILABLE",
+  "Not Yet Recruiting": "NOT_YET_RECRUITING",
+};
+
+// Function to convert display text back to database status value
+const getStatusValueFromDisplay = (displayText: string): string => {
+  if (!displayText) {
+    return displayText;
+  }
+
+  // Try exact match first
+  if (displayText in DISPLAY_TO_STATUS_MAP) {
+    return DISPLAY_TO_STATUS_MAP[displayText];
+  }
+
+  // Try case-insensitive match
+  const displayTextLower = displayText.toLowerCase();
+  for (const [display, status] of Object.entries(DISPLAY_TO_STATUS_MAP)) {
+    if (display.toLowerCase() === displayTextLower) {
+      return status;
+    }
+  }
+
+  // For unknown statuses, try to convert back to database format
+  // Convert spaces to underscores and make uppercase
+  if (displayText.includes(" ")) {
+    const converted = displayText.replace(/\s+/g, "_").toUpperCase();
+    return converted;
+  }
+
+  // If no spaces, just make uppercase
+  return displayText.toUpperCase();
+};
+
 export default function SiteDetailPage() {
   const { profileId } = useParams();
 
@@ -259,9 +345,9 @@ export default function SiteDetailPage() {
     },
     {
       label: "Title",
-      accessor: "brief_title",
+      accessor: "title",
       sortable: true,
-      width: "400px",
+      width: "500px",
     },
     {
       label: "Trial Identifier",
@@ -281,11 +367,7 @@ export default function SiteDetailPage() {
       sortable: true,
     },
     { label: "Phase", accessor: "phase", sortable: true },
-    // {
-    //   label: "Lead Sponsor",
-    //   accessor: "lead_sponsor",
-    //   sortable: true,
-    // },
+
     {
       label: "Sponsors",
       accessor: "sponsors",
@@ -303,6 +385,59 @@ export default function SiteDetailPage() {
       ),
     },
     {
+      label: "Visible",
+      accessor: "is_visible",
+      renderCell: (row: any) => {
+        const updatedRow = {
+          ...row,
+          is_visible: row.is_visible === false ? "no" : "yes",
+        };
+
+        return (
+          <StatusCell
+            row={updatedRow}
+            api={AddSiteTrial}
+            buildPayload={(row, status) => ({
+              site_id: siteDetails?.site_id,
+              nct_id: row.nct_id,
+              is_visible: status === "yes" ? true : false,
+            })}
+            availableStatus={[
+              {
+                label: "Yes",
+                value: "yes",
+              },
+              {
+                label: "No",
+                value: "no",
+              },
+            ]}
+            valueKey="is_visible"
+          />
+        );
+      },
+    },
+    {
+      label: "Recruitment Status",
+      accessor: "recruitment_status",
+      renderCell: (row: any) => (
+        <StatusCell
+          row={row}
+          api={AddSiteTrial}
+          buildPayload={(row, status) => ({
+            site_id: siteDetails?.site_id,
+            nct_id: row.nct_id,
+            recruitment_status: getStatusValueFromDisplay(status),
+          })}
+          availableStatus={RECRUITMENT_STATUS}
+          valueKey="recruitment_status"
+          className="min-w-[200px]"
+          defaultValue="Unknown"
+        />
+      ),
+      sortable: true,
+    },
+    {
       label: "Actions",
       accessor: "action",
       renderCell: (row: any) => (
@@ -310,7 +445,7 @@ export default function SiteDetailPage() {
           buttons={[
             {
               icon: <DeleteOutlined className="text-red-500" />,
-              onClick: () => {},
+              onClick: () => handleDeleteTrial(row),
               ariaLabel: "delete-trial",
               title: "Delete the trial",
             },
@@ -320,7 +455,8 @@ export default function SiteDetailPage() {
     },
   ];
 
-  const [loading, setLoading] = useState(false);
+  const [trialsLoading, setTrialsLoading] = useState(false);
+  const [siteDetailLoading, setSiteDetailLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [pagination, setPagination] = useState({
     page: 1,
@@ -336,22 +472,24 @@ export default function SiteDetailPage() {
   const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [isCoordinatesModalOpen, setIsCoordinatesModalOpen] = useState(false);
-  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [isSiteInfoModalOpen, setIsSiteInfoModalOpen] = useState(false);
   const [isPrimaryContactModalOpen, setIsPrimaryContactModalOpen] =
     useState(false);
+  const [isDeleteTrialModalOpen, setIsDeleteTrialModalOpen] = useState(false);
+  const [trialToDelete, setTrialToDelete] = useState<any>(null);
   const [modalLoading, setModalLoading] = useState(false);
 
   // Initialize data
   useEffect(() => {
     const initializeData = async () => {
-      setLoading(true);
+      setSiteDetailLoading(true);
+      setTrialsLoading(true);
       try {
-        await Promise.all([fetchSiteDetails(false)]);
+        await Promise.all([fetchSiteDetails()]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
-        setLoading(false);
+        setSiteDetailLoading(false);
         setIsInitialLoad(false);
       }
     };
@@ -363,17 +501,29 @@ export default function SiteDetailPage() {
     if (isInitialLoad) return;
 
     const fetchData = async () => {
-      setLoading(true);
-      await fetchSiteDetails(false);
-      setLoading(false);
+      setTrialsLoading(true);
+      await fetchTrials(false);
+      setTrialsLoading(false);
     };
 
-    if (loading) return;
+    if (trialsLoading) return;
 
     fetchData();
   }, [pagination.page, pagination.pageSize]);
 
-  const fetchSiteDetails = async (isReset: boolean) => {
+  useEffect(() => {
+    const fetchData = async () => {
+      if (siteDetails?.site_id) {
+        setTrialsLoading(true);
+        await fetchTrials(false);
+        setTrialsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [siteDetails?.site_id]);
+
+  const fetchTrials = async (isReset: boolean) => {
     try {
       const payload = isReset
         ? {}
@@ -384,25 +534,38 @@ export default function SiteDetailPage() {
                 .map((f) => f.value)[0] || "",
           };
 
-      const responseData = await getSiteDetails({
-        trials_page: pagination.page - 1,
-        trials_limit: pagination.pageSize,
-        profile_id: String(profileId),
+      const responseData = await ListTrialsFromSite({
+        page: pagination.page - 1,
+        limit: pagination.pageSize,
+        site_id: siteDetails?.site_id,
         ...payload,
       });
 
-      const { clinical_trials, clinical_trials_total } = responseData.data;
+      const { data } = responseData;
 
-      setSiteDetails(responseData.data);
-      setData(clinical_trials || []);
+      setData(data?.trials || []);
       setPagination((p) => ({
         ...p,
-        total: clinical_trials_total || 0,
+        total: data?.pagination?.total_items || 0,
       }));
     } catch (err: any) {
       showErrorToast(
         err?.message || "Failed to fetch manage sites clinical trials."
       );
+    }
+  };
+
+  const fetchSiteDetails = async () => {
+    try {
+      const responseData = await getSiteDetails({
+        trials_page: pagination.page - 1,
+        trials_limit: pagination.pageSize,
+        profile_id: String(profileId),
+      });
+
+      setSiteDetails(responseData.data);
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to fetch site details.");
     }
   };
 
@@ -414,9 +577,9 @@ export default function SiteDetailPage() {
   };
 
   const handleApplyFilters = async () => {
-    setLoading(true);
-    await fetchSiteDetails(false);
-    setLoading(false);
+    setTrialsLoading(true);
+    await fetchTrials(false);
+    setTrialsLoading(false);
   };
 
   const handleResetFilters = async () => {
@@ -424,9 +587,9 @@ export default function SiteDetailPage() {
     if (typeof window !== "undefined") {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
-    setLoading(true);
-    await fetchSiteDetails(true);
-    setLoading(false);
+    setTrialsLoading(true);
+    await fetchTrials(true);
+    setTrialsLoading(false);
   };
 
   const handleRemoveFilter = (key: string) => {
@@ -466,7 +629,6 @@ export default function SiteDetailPage() {
         setIsRenameModalOpen(false);
       }
     } catch (err: any) {
-      console.log("asdfasdfasdf");
       throw new Error(err.message || "Failed to submit sites for rename");
     } finally {
       setModalLoading(false);
@@ -632,38 +794,60 @@ export default function SiteDetailPage() {
   // Add trial to site handler
   const handleAddTrialToSite = async (trial: any) => {
     try {
-      // TODO: Implement API call to add trial to site
-      console.log("Adding trial to site:", trial);
+      const response = await AddSiteTrial({
+        site_id: siteDetails.site_id,
+        nct_id: trial,
+      });
 
-      // Example API call structure:
-      // const response = await addTrialToSite({
-      //   profileId: profileId,
-      //   trialId: trial.nct_id,
-      //   // other necessary data
-      // });
-
-      showSuccessToast(
-        `Trial "${trial.brief_title}" added to site successfully`
-      );
+      if (response?.status === "success") {
+        showSuccessToast(
+          response?.message || "Trial added to site successfully"
+        );
+        setTrialsLoading(true);
+        await fetchTrials(false);
+        setTrialsLoading(false);
+      } else {
+        throw new Error(response?.message || "Failed to add trial to site");
+      }
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to add trial to site");
-      throw error; // Re-throw so the autocomplete can handle the error
+    }
+  };
+
+  // Delete trial handler
+  const handleDeleteTrial = (trial: any) => {
+    setTrialToDelete(trial);
+    setIsDeleteTrialModalOpen(true);
+  };
+
+  const handleConfirmDeleteTrial = async () => {
+    if (!trialToDelete || !siteDetails?.site_id) return;
+
+    setModalLoading(true);
+    try {
+      const response = await DeleteSiteTrial({
+        site_id: siteDetails.site_id,
+        nct_id: trialToDelete.nct_id,
+      });
+
+      if (response?.status === "success") {
+        showSuccessToast(response?.message || "Trial deleted successfully");
+        setIsDeleteTrialModalOpen(false);
+        setData((prev) =>
+          prev.filter((t) => t.nct_id !== trialToDelete.nct_id)
+        );
+        setTrialToDelete(null);
+      }
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to delete trial");
+    } finally {
+      setModalLoading(false);
     }
   };
 
   const breadcrumbLinks = [
     { title: "Manage Sites", to: "/manage-sites" },
     { title: siteDetails?.locations?.[0]?.name || siteDetails?.profile_id },
-  ];
-
-  const tableButtons = [
-    {
-      icon: <PlusOutlined />,
-      onClick: () => {},
-      ariaLabel: "add-trial",
-      title: "Add Trial",
-      variant: "primary" as const,
-    },
   ];
 
   return (
@@ -883,48 +1067,37 @@ export default function SiteDetailPage() {
         <h2 className="text-lg font-semibold text-gray-800 mb-4">
           Trial Information
         </h2>
-        {/* <div
-          className="w-[500px] my-4 relative mx-auto flex justify-center z-[50]"
-          style={{
-            overflow: "visible",
-          }}
-        >
-          <TrialSearchAutocomplete
-            onTrialSelect={handleAddTrialToSite}
-            placeholder="Add Trial"
-            className="w-full"
-            minSearchLength={3}
-            debounceMs={300}
-            style={{
-              height: 58,
-              borderRadius: 32,
-              paddingRight: 28,
-              paddingLeft: 24,
-              gap: 12,
-              fontSize: 16,
-              position: "relative",
-              zIndex: 10,
-            }}
-          />
-          <Button title="Add Title" variant="primary" onClick={() => {}} />
-        </div> */}
 
         <Table
           id={"manage-sites-clinical-trials-table"}
           columns={columns}
           data={data}
-          loading={loading}
+          loading={trialsLoading}
           searchValue={search}
           onSearch={setSearch}
           pagination={pagination}
           filters={filters}
-          buttons={tableButtons}
           onFilterChange={handleFilterChange}
           onApplyFilters={handleApplyFilters}
           onResetFilters={handleResetFilters}
           onRemoveFilter={handleRemoveFilter}
-          // expandableRows={true}
-          // renderExpandedRow={(row) => <ExpandedRow row={row} />}
+          trialSearchAutocomplete={{
+            onTrialSelect: handleAddTrialToSite,
+            placeholder: "Add Trial",
+            className: "w-[500px]",
+            minSearchLength: 3,
+            debounceMs: 300,
+            style: {
+              height: 37,
+              borderRadius: 32,
+              paddingRight: 28,
+              paddingLeft: 24,
+              gap: 12,
+              fontSize: 14,
+              position: "relative",
+              zIndex: 10,
+            },
+          }}
         />
       </MainCard>
 
@@ -984,6 +1157,20 @@ export default function SiteDetailPage() {
           primary_contact_info: siteDetails?.primary_contact_info,
         }}
         loading={modalLoading}
+      />
+
+      <ConfirmModal
+        isOpen={isDeleteTrialModalOpen}
+        onClose={() => {
+          setIsDeleteTrialModalOpen(false);
+          setTrialToDelete(null);
+        }}
+        onConfirm={handleConfirmDeleteTrial}
+        title="Delete Trial"
+        description="Are you sure you want to delete this trial?"
+        confirmText="Delete"
+        loading={modalLoading}
+        confirmLoadingStartIcon={<LoadingOutlined />}
       />
     </div>
   );
