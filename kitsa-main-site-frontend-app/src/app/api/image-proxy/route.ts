@@ -72,15 +72,26 @@ export async function GET(request: NextRequest) {
         console.log('✅ [IMAGE-PROXY] CloudFront success!');
         const contentType = cloudFrontResponse.headers.get('content-type') || 'image/jpeg';
         const contentLength = cloudFrontResponse.headers.get('content-length');
+        const contentEncoding = cloudFrontResponse.headers.get('content-encoding');
         const arrayBuffer = await cloudFrontResponse.arrayBuffer();
-
+        const dataPreview = Array.from(new Uint8Array(arrayBuffer.slice(0, 16))).map(b => b.toString(16).padStart(2, '0')).join(' ');
+        
         console.log('📊 [IMAGE-PROXY] CloudFront response details:', {
           contentType,
           contentLength,
+          contentEncoding,
           actualSize: arrayBuffer.byteLength,
           status: cloudFrontResponse.status,
+          isCompressed: !!contentEncoding,
+          dataPreview,
+          isValidWebP: dataPreview.startsWith('52 49 46 46'), // 'RIFF' signature
           headers: Object.fromEntries(cloudFrontResponse.headers.entries())
         });
+        
+        // Check for double compression indicators
+        if (contentEncoding && contentEncoding.includes('gzip')) {
+          console.warn('⚠️ [IMAGE-PROXY] CloudFront response is GZIP compressed - potential double compression!');
+        }
 
         // Check if we actually got image data
         if (arrayBuffer.byteLength === 0) {
@@ -214,17 +225,28 @@ export async function GET(request: NextRequest) {
     const contentType =
       backendResponse.headers.get("content-type") || "image/jpeg";
     const contentLength = backendResponse.headers.get("content-length");
+    const contentEncoding = backendResponse.headers.get("content-encoding");
 
     // Get the response as an ArrayBuffer to ensure we have the complete body
     const arrayBuffer = await backendResponse.arrayBuffer();
+    const dataPreview = Array.from(new Uint8Array(arrayBuffer.slice(0, 16))).map(b => b.toString(16).padStart(2, '0')).join(' ');
 
     console.log('📊 [IMAGE-PROXY] Backend response details:', {
       contentType,
       contentLength,
+      contentEncoding,
       actualSize: arrayBuffer.byteLength,
       status: backendResponse.status,
+      isCompressed: !!contentEncoding,
+      dataPreview,
+      isValidWebP: dataPreview.startsWith('52 49 46 46'), // 'RIFF' signature
       headers: Object.fromEntries(backendResponse.headers.entries())
     });
+    
+    // Check for compression indicators
+    if (contentEncoding && contentEncoding.includes('gzip')) {
+      console.warn('⚠️ [IMAGE-PROXY] Backend response is GZIP compressed - this should not happen for images!');
+    }
 
     // Create response headers - let Next.js handle Content-Length automatically
     const responseHeaders: Record<string, string> = {
