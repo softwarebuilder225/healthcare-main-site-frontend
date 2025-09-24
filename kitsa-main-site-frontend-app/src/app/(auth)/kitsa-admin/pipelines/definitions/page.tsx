@@ -270,13 +270,28 @@ export default function PipelineDefinitionsPage() {
 
   const columns = [
     { label: "ID", accessor: "pipeline_id", sortable: true },
-    { label: "Name", accessor: "pipeline_name", sortable: true },
+    {
+      label: "Name",
+      accessor: "pipeline_name",
+      sortable: true,
+      renderCell: (row: PipelineDefinition, value: string) => (
+        <span className="w-40 truncate line-clamp-2" title={value}>
+          {value}
+        </span>
+      ),
+    },
     {
       label: "Stages",
       accessor: "stages",
       sortable: false,
-      renderCell: (row: Object, value: Array<PipelineStageDefinition>) =>
-        value.map(({ stage_id }) => stage_id).join(","),
+      renderCell: (row: Object, value: Array<PipelineStageDefinition>) => (
+        <span
+          className="w-80 truncate line-clamp-2"
+          title={value.map(({ stage_id }) => stage_id).join(",")}
+        >
+          {value.map(({ stage_id }) => stage_id).join(",")}
+        </span>
+      ),
     },
     {
       label: "Resource",
