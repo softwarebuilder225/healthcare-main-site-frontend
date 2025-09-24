@@ -8,6 +8,7 @@ interface ChipItemsProps {
   truncate?: boolean; // Add option to control text truncation
   onChipClick?: (item: string, index: number) => void; // Optional click handler
   maxVisible?: number; // Add option to control max visible items
+  showCloseIcon?: boolean; // Add option to show close icon on chips
 }
 
 const ChipItems = ({
@@ -17,6 +18,7 @@ const ChipItems = ({
   truncate = false, // Default to showing full text
   onChipClick, // Optional click handler
   maxVisible = 8, // Default to showing 8 items
+  showCloseIcon = false, // Default to not showing close icon
 }: ChipItemsProps) => {
   const [expanded, setExpanded] = useState(false);
 
@@ -100,7 +102,7 @@ const ChipItems = ({
           className={`${bgColor} ${textColor} rounded-[16px] ${
             sizeStyles[size]
           } 
-                     flex items-center ${
+                     flex items-center gap-1 ${
                        truncate
                          ? "whitespace-nowrap overflow-hidden text-ellipsis"
                          : "break-words"
@@ -115,12 +117,36 @@ const ChipItems = ({
                          : ""
                      }
                      ${
-                       isClickable
+                       isClickable || showCloseIcon
                          ? `${hoverBgColor} cursor-pointer transition-colors duration-150 select-none`
                          : ""
                      }`}
         >
           <span className={truncate ? "truncate" : ""}>{item}</span>
+          {showCloseIcon && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                handleChipClick(item, index);
+              }}
+              className="ml-1 hover:bg-black hover:bg-opacity-10 rounded-full p-0.5 transition-colors"
+              aria-label={`Remove ${item}`}
+            >
+              <svg
+                className="w-3 h-3"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          )}
         </div>
       ))}
 
