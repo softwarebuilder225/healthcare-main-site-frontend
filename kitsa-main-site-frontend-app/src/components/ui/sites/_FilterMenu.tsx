@@ -238,9 +238,6 @@ const FilterMenu = ({
 
   const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
   const filters = stored ? JSON.parse(stored) : null;
-  const facilityNameValue: string | undefined = filters?.find(
-    (item: { key: string; value: string }) => item.key === "facility_name"
-  )?.value;
 
   // Memoized dropdown position calculation
   const dropdownPosition = useMemo(() => {

@@ -242,7 +242,7 @@ const HierarchicalLayerButton = ({
           </div>
 
           {/* L2 Selection */}
-          {selectedL1 && l2Options.length > 0 && (
+          {selectedL1 && l2Options.length > 0 && !layer.l1_levels?.find(l1 => l1.l1_v_value === selectedL1)?.layer_id && (
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">
                 Select {l2LevelName}
@@ -541,17 +541,41 @@ const FilterMenu = ({
 
   // Handler for L1 selection - now takes layerKey parameter
   const handleL1Change = useCallback(
-    (l1Value: string, layer?: LayerInfo) => {
+    async (l1Value: string, layer?: LayerInfo) => {
       if (!layer) return;
       const layerKey = layer.layer_table_name;
       
-      updateLayerState(layerKey, {
-        selectedL1: l1Value,
-        selectedL2: "", // Reset L2 when L1 changes
-        currentLayerId: null, // Reset current layer ID
-      });
+      // Find the selected L1 level
+      const selectedL1Level = layer.l1_levels?.find(l1 => l1.l1_v_value === l1Value);
+      
+      // Check if this L1 level has a layer_id
+      if (selectedL1Level?.layer_id) {
+        // L1 has layer_id, load the layer immediately
+        updateLayerState(layerKey, {
+          selectedL1: l1Value,
+          selectedL2: "", // No L2 needed
+          currentLayerId: selectedL1Level.layer_id,
+        });
+
+        // Load the layer
+        if (map && layerControls) {
+          try {
+            const layerIdStr = selectedL1Level.layer_id.toString();
+            handleToggleLayer(layers, layerIdStr);
+          } catch (error) {
+            console.error('Error loading L1 layer:', error);
+          }
+        }
+      } else {
+        // L1 doesn't have layer_id, just update state and wait for L2 selection
+        updateLayerState(layerKey, {
+          selectedL1: l1Value,
+          selectedL2: "", // Reset L2 when L1 changes
+          currentLayerId: null, // Reset current layer ID
+        });
+      }
     },
-    [updateLayerState]
+    [updateLayerState, map, layerControls, handleToggleLayer, layers]
   );
 
   // Handler for L2 selection - now takes layerKey parameter
