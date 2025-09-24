@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { EditOutlined } from "@ant-design/icons";
+import { EditOutlined, PlusOutlined } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
 import ChipItems from "@/components/ui/ChipItems";
@@ -83,6 +83,8 @@ export default function OrgCentricManagementPage() {
   const [selectedOrgName, setSelectedOrgName] = useState<string>("");
   const [isLayerGroupDetailModalOpen, setIsLayerGroupDetailModalOpen] = useState(false);
   const [isOrgLayerGroupsModalOpen, setIsOrgLayerGroupsModalOpen] = useState(false);
+  const [isAddMode, setIsAddMode] = useState(false);
+  const [selectedOrgForAdd, setSelectedOrgForAdd] = useState<any>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   const [data, setData] = useState<OrgWithLayerGroupsResponse[]>([]);
@@ -166,6 +168,7 @@ export default function OrgCentricManagementPage() {
             {
               icon: <EditOutlined className="text-[#1890ff]" />,
               onClick: () => {
+                setIsAddMode(false); // Ensure we're in edit mode
                 setSelectedOrganization(row);
                 setIsOrgLayerGroupsModalOpen(true);
               },
@@ -469,18 +472,51 @@ export default function OrgCentricManagementPage() {
     setSelectedOrgName("");
   };
 
+  const handleAddNew = () => {
+    // Open the modal in add mode - this will show organization dropdown
+    setIsAddMode(true);
+    setSelectedOrgForAdd(null);
+    setSelectedOrganization(null); // Clear any existing selection
+    setIsOrgLayerGroupsModalOpen(true);
+  };
+
+  // Define the Add buttons for the table
+  const tableButtons = [
+    {
+      icon: <PlusOutlined />,
+      onClick: handleAddNew,
+      ariaLabel: "add-new",
+      title: "Add New",
+      variant: "primary" as const,
+      disabled:
+        !["admin", "superadmin"].includes(activeOrganization?.role) ||
+        !activeOrganization?.org_uq_id,
+    },
+  ];
+
   const closeOrgLayerGroupsModal = () => {
     setIsOrgLayerGroupsModalOpen(false);
     setSelectedOrganization(null);
+    setIsAddMode(false);
+    setSelectedOrgForAdd(null);
   };
 
   const handleUpdateOrgLayerGroupsAccess = async (selectedLayerGroups: any[]) => {
     setIsSaving(true);
     try {
+      // Determine which organization to use - either selected for edit or selected for add
+      const targetOrg = isAddMode ? selectedOrgForAdd : selectedOrganization;
+      
+      if (!targetOrg) {
+        console.error("No organization selected");
+        return;
+      }
+
       const responseData = await updateOrgLayerAccess({
         target_group_ids: selectedLayerGroups.map((group) => group.id),
-        target_org_id: selectedOrganization.org_id,
+        target_org_id: targetOrg.org_id || targetOrg.id, // Handle both formats
       });
+      
       if (responseData?.status === "success") {
         showSuccessToast(responseData?.message);
         // Refresh the data after successful update
@@ -515,6 +551,7 @@ export default function OrgCentricManagementPage() {
           onSearch={handleSearch}
           pagination={pagination}
           filters={filters}
+          buttons={tableButtons}
           onFilterChange={handleFilterChange}
           onApplyFilters={handleApplyFilters}
           onResetFilters={handleResetFilters}
@@ -533,7 +570,11 @@ export default function OrgCentricManagementPage() {
         isOpen={isOrgLayerGroupsModalOpen}
         onClose={closeOrgLayerGroupsModal}
         onSave={handleUpdateOrgLayerGroupsAccess}
-        organization={selectedOrganization}
+        organization={isAddMode ? selectedOrgForAdd : selectedOrganization}
+        isAddMode={isAddMode}
+        availableOrgs={allOrgs}
+        tableData={data}
+        onOrgSelect={setSelectedOrgForAdd}
         isSaving={isSaving}
       />
     </div>
