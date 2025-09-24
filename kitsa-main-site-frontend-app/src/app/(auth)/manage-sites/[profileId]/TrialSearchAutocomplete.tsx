@@ -271,7 +271,7 @@ const TrialSearchAutocomplete: React.FC<TrialSearchAutocompleteProps> = ({
         />
 
         {/* Icons */}
-        <div className="absolute inset-y-0 right-0 flex items-center pr-2 z-10 top-[1px]">
+        <div className="absolute inset-y-0 right-0 flex items-center pr-4 z-10 top-[1px]">
           {isLoading && (
             <div className="animate-spin rounded-full h-4 w-4 border-2 border-[#4B679F] border-t-transparent mr-2" />
           )}

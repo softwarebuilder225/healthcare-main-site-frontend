@@ -1,19 +1,21 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
 
-import { DeleteOutlined, EyeOutlined, PlusOutlined } from "@ant-design/icons";
-import { formatDate } from "date-fns";
+import {
+  DeleteOutlined,
+  LoadingOutlined,
+  PlusOutlined,
+} from "@ant-design/icons";
 
 import Chip from "@/components/ui/Chip";
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import Spin from "@/components/ui/Spin";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 import { listApps, addApp, deleteApp } from "@/app/api/kitsa-admin/apps/index";
 import { FilterField } from "@/types";
-// @ts-ignore
 import AddNewAppModal, { AddNewAppFormData } from "./AddNewAppModal";
 
 export default function ManageAppsListPage() {
@@ -38,17 +40,19 @@ export default function ManageAppsListPage() {
       key: "category",
       label: "Category",
       chipLabel: "Category",
-      type: "autocomplete" as const,
+      type: "creatableautocomplete" as const,
       value: [],
       options: [],
+      placeholder: "Please add a list of categories...",
     },
     {
       key: "type",
       label: "Type",
       chipLabel: "Type",
-      type: "autocomplete" as const,
+      type: "creatableautocomplete" as const,
       value: [],
       options: [],
+      placeholder: "Please add a list of types...",
     },
     {
       key: "vendor",
@@ -123,6 +127,7 @@ export default function ManageAppsListPage() {
   });
 
   const [data, setData] = useState<any[]>([]);
+  const [totalCount, setTotalCount] = useState<number>(0);
 
   const columns = [
     {
@@ -180,11 +185,7 @@ export default function ManageAppsListPage() {
         <ActionCell
           buttons={[
             {
-              icon: (
-                <DeleteOutlined
-                  style={{ fontSize: "16px", color: "#1890ff" }}
-                />
-              ),
+              icon: <DeleteOutlined className="text-red-500" />,
               onClick: () => {
                 setSelectedApp(row);
                 setShowConfirmDeleteModal(true);
@@ -212,6 +213,7 @@ export default function ManageAppsListPage() {
   const [showConfirmDeleteModal, setShowConfirmDeleteModal] = useState(false);
   const [showAddNewModal, setShowAddNewModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
 
   // Initialize data
   useEffect(() => {
@@ -247,14 +249,14 @@ export default function ManageAppsListPage() {
     try {
       const payload = isReset
         ? {
-            name: "",
-            description: "",
-            category: [],
-            type: [],
-            vendor: "",
-            is_featured: false,
-            is_active: false,
-            is_verified: false,
+            name: undefined,
+            description: undefined,
+            category: undefined,
+            type: undefined,
+            vendor: undefined,
+            is_featured: undefined,
+            is_active: undefined,
+            is_verified: undefined,
           }
         : {
             name:
@@ -322,6 +324,7 @@ export default function ManageAppsListPage() {
           ...p,
           total: response?.data?.pagination?.total_items || 0,
         }));
+        setTotalCount(response?.data?.pagination?.total_items || 0);
       }
     } catch (err: any) {
       console.log(err?.message || "Failed to fetch apps");
@@ -360,7 +363,8 @@ export default function ManageAppsListPage() {
               value:
                 f.type === "checkbox" ||
                 f.type === "select" ||
-                f.type === "autocomplete"
+                f.type === "autocomplete" ||
+                f.type === "creatableautocomplete"
                   ? []
                   : "",
             }
@@ -378,6 +382,11 @@ export default function ManageAppsListPage() {
       setData((prevData) =>
         prevData.filter((item: any) => item.id !== selectedApp.id)
       );
+      setPagination((p) => ({
+        ...p,
+        total: totalCount - 1,
+      }));
+      setTotalCount(totalCount - 1);
       showSuccessToast("App deleted successfully");
       setShowConfirmDeleteModal(false);
     } catch (err: any) {
@@ -388,6 +397,7 @@ export default function ManageAppsListPage() {
   };
 
   const handleAddNewApp = async (appData: AddNewAppFormData) => {
+    setIsAdding(true);
     try {
       const response = await addApp(appData);
       showSuccessToast("App created successfully");
@@ -398,6 +408,8 @@ export default function ManageAppsListPage() {
       setLoading(false);
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to create app");
+    } finally {
+      setIsAdding(false);
     }
   };
 
@@ -435,23 +447,10 @@ export default function ManageAppsListPage() {
           onClose={() => setShowConfirmDeleteModal(false)}
           onConfirm={handleDeleteApp}
           title="Delete App"
-          description={
-            <div>
-              <p className="mb-3">
-                Are you sure you want to delete the app{" "}
-                <strong>"{selectedApp.name}"</strong>?
-              </p>
-              <p className="text-sm text-gray-600">
-                Please type the app name <strong>"{selectedApp.name}"</strong>{" "}
-                to confirm deletion.
-              </p>
-              <p className="text-red-600 font-semibold mt-2">
-                This action cannot be undone.
-              </p>
-            </div>
-          }
-          confirmText="Delete App"
+          description="Are you sure you want to delete this app?"
+          confirmText="Delete"
           loading={isDeleting}
+          confirmLoadingStartIcon={<Spin size="small" color="white" />}
         />
       )}
 
@@ -460,6 +459,7 @@ export default function ManageAppsListPage() {
         isOpen={showAddNewModal}
         onClose={() => setShowAddNewModal(false)}
         onSave={handleAddNewApp}
+        loading={isAdding}
       />
     </div>
   );

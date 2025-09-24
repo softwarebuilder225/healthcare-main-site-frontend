@@ -121,10 +121,10 @@ export const mobileAuthMenu: HeaderItem[] = [
         label: "Manage Orgs & Users",
         href: "/kitsa-admin/manage-orgs-users/manage-users",
       },
-      // {
-      //   label: "Manage Apps",
-      //   href: "/kitsa-admin/manage-apps/org-management",
-      // },
+      {
+        label: "Manage Apps",
+        href: "/kitsa-admin/manage-apps/org-management",
+      },
       {
         label: "Manage Site Requests",
         href: "/kitsa-admin/claim-request-site/claim-site",
@@ -207,10 +207,10 @@ export const desktopAuthMenu: HeaderItem[] = [
         label: "Manage Orgs & Users",
         href: "/kitsa-admin/manage-orgs-users/manage-users",
       },
-      // {
-      //   label: "Manage Apps",
-      //   href: "/kitsa-admin/manage-apps/org-management",
-      // },
+      {
+        label: "Manage Apps",
+        href: "/kitsa-admin/manage-apps/org-management",
+      },
       {
         label: "Manage Site Requests",
         href: "/kitsa-admin/claim-request-site/claim-site",

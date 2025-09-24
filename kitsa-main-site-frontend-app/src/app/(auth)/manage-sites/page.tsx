@@ -312,7 +312,8 @@ export default function ManageSitesPage() {
               value:
                 f.type === "checkbox" ||
                 f.type === "select" ||
-                f.type === "autocomplete"
+                f.type === "autocomplete" ||
+                f.type === "creatableautocomplete"
                   ? []
                   : "",
             }

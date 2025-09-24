@@ -1,100 +1,38 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
 
 import { DeleteOutlined, EyeOutlined, PlusOutlined } from "@ant-design/icons";
-import { formatDate } from "date-fns";
 
 import Chip from "@/components/ui/Chip";
 import Table from "@/components/ui/table/Table";
+import TagCell from "@/components/ui/table/cell/TagCell";
+import NoteCell from "@/components/ui/table/cell/NoteCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
-import { listApps, addApp, deleteApp } from "@/app/api/kitsa-admin/apps/index";
+import {
+  listOrgAppAccess,
+  addOrgAppAccess,
+  removeOrgAppAccess,
+} from "@/app/api/kitsa-admin/apps/index";
 import { FilterField } from "@/types";
-
-import AddNewAppModal, { AddNewAppFormData } from "../apps-list/AddNewAppModal";
 
 export default function ManageAppsListPage() {
   const FILTERS_STORAGE_KEY = "manage-apps-list-table-filters";
 
   const defaultFilters: FilterField[] = [
     {
-      key: "name",
-      label: "Name",
-      chipLabel: "Name",
+      key: "access_level",
+      label: "Access Level",
+      chipLabel: "Access Level",
       type: "text" as const,
       value: "",
-    },
-    {
-      key: "description",
-      label: "Description",
-      chipLabel: "Description",
-      type: "text" as const,
-      value: "",
-    },
-    {
-      key: "category",
-      label: "Category",
-      chipLabel: "Category",
-      type: "autocomplete" as const,
-      value: [],
-      options: [],
-    },
-    {
-      key: "type",
-      label: "Type",
-      chipLabel: "Type",
-      type: "autocomplete" as const,
-      value: [],
-      options: [],
-    },
-    {
-      key: "vendor",
-      label: "Vendor",
-      chipLabel: "Vendor",
-      type: "text" as const,
-      value: "",
-    },
-    {
-      key: "is_featured",
-      label: "Featured",
-      chipLabel: "Featured",
-      type: "select" as const,
-      value: "",
-      options: [
-        {
-          label: "Yes",
-          value: "true",
-        },
-        {
-          label: "No",
-          value: "false",
-        },
-      ],
     },
     {
       key: "is_active",
       label: "Active",
       chipLabel: "Active",
-      type: "select" as const,
-      value: "",
-      options: [
-        {
-          label: "Yes",
-          value: "true",
-        },
-        {
-          label: "No",
-          value: "false",
-        },
-      ],
-    },
-    {
-      key: "is_verified",
-      label: "Verified",
-      chipLabel: "Verified",
       type: "select" as const,
       value: "",
       options: [
@@ -126,8 +64,8 @@ export default function ManageAppsListPage() {
 
   const columns = [
     {
-      label: "Name",
-      accessor: "name",
+      label: "Organization",
+      accessor: "org_name",
       sortable: true,
     },
     {
@@ -136,19 +74,18 @@ export default function ManageAppsListPage() {
       sortable: true,
     },
     {
-      label: "Vendor",
-      accessor: "vendor",
+      label: "Access Level",
+      accessor: "access_level",
       sortable: true,
     },
     {
-      label: "Featured",
-      accessor: "is_featured",
-      renderCell: (row: any) => (
-        <Chip
-          label={row?.is_featured ? "Yes" : "No"}
-          status={row?.is_featured ? "yes" : "no"}
-        />
-      ),
+      label: "Subscription Start",
+      accessor: "subscription_start",
+      sortable: true,
+    },
+    {
+      label: "Subscription End",
+      accessor: "subscription_end",
       sortable: true,
     },
     {
@@ -163,38 +100,22 @@ export default function ManageAppsListPage() {
       sortable: true,
     },
     {
-      label: "Verified",
-      accessor: "is_verified",
-      renderCell: (row: any) => (
-        <Chip
-          label={row?.is_verified ? "Yes" : "No"}
-          status={row?.is_verified ? "yes" : "no"}
-        />
-      ),
+      label: "Tags",
+      accessor: "tags",
       sortable: true,
+      renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
+        <TagCell readonly row={row} value={row.tags} />
+      ),
     },
     {
-      label: "Actions",
-      accessor: "action",
-      renderCell: (row: any) => (
-        <ActionCell
-          buttons={[
-            {
-              icon: (
-                <DeleteOutlined
-                  style={{ fontSize: "16px", color: "#1890ff" }}
-                />
-              ),
-              onClick: () => {
-                setSelectedApp(row);
-                setShowConfirmDeleteModal(true);
-              },
-              ariaLabel: "delete-app",
-              title: "Delete the app",
-            },
-          ]}
-        />
+      label: "Notes",
+      accessor: "notes",
+      editable: true,
+      renderCell: (row: any, value: any) => (
+        <NoteCell row={row} value={value} readonly />
       ),
+      sortable: true,
+      width: "200px",
     },
   ];
   const [loading, setLoading] = useState(false);
@@ -208,17 +129,12 @@ export default function ManageAppsListPage() {
       setPagination((p) => ({ ...p, pageSize })),
   });
 
-  const [selectedApp, setSelectedApp] = useState<any | null>(null);
-  const [showConfirmDeleteModal, setShowConfirmDeleteModal] = useState(false);
-  const [showAddNewModal, setShowAddNewModal] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-
   // Initialize data
   useEffect(() => {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchApps(false)]);
+        await Promise.all([fetchOrgApps(false)]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -236,58 +152,25 @@ export default function ManageAppsListPage() {
 
     const fetchData = async () => {
       setLoading(true);
-      await fetchApps(false);
+      await fetchOrgApps(false);
       setLoading(false);
     };
 
     fetchData();
   }, [pagination.page, pagination.pageSize]);
 
-  const fetchApps = async (isReset: boolean) => {
+  const fetchOrgApps = async (isReset: boolean) => {
     try {
       const payload = isReset
         ? {
-            name: "",
-            description: "",
-            category: [],
-            type: [],
-            vendor: "",
-            is_featured: false,
-            is_active: false,
-            is_verified: false,
+            access_level: "",
+            is_active: undefined,
           }
         : {
-            name:
-              filters.filter((f) => f.key === "name").map((f) => f.value)[0] ||
-              "",
-            description:
+            access_level:
               filters
-                .filter((f) => f.key === "description")
+                .filter((f) => f.key === "access_level")
                 .map((f) => f.value)[0] || "",
-            category:
-              filters
-                .filter((f) => f.key === "category")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || undefined,
-            type:
-              filters
-                .filter((f) => f.key === "type")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || undefined,
-            vendor:
-              filters
-                .filter((f) => f.key === "vendor")
-                .map((f) => f.value)[0] || "",
-            is_featured: (() => {
-              const value = filters
-                .filter((f) => f.key === "is_featured")
-                .map((f) => f.value)[0];
-              return value === "true"
-                ? true
-                : value === "false"
-                ? false
-                : undefined;
-            })(),
             is_active: (() => {
               const value = filters
                 .filter((f) => f.key === "is_active")
@@ -298,26 +181,16 @@ export default function ManageAppsListPage() {
                 ? false
                 : undefined;
             })(),
-            is_verified: (() => {
-              const value = filters
-                .filter((f) => f.key === "is_verified")
-                .map((f) => f.value)[0];
-              return value === "true"
-                ? true
-                : value === "false"
-                ? false
-                : undefined;
-            })(),
           };
 
-      const response = await listApps({
+      const response = await listOrgAppAccess({
         page: pagination.page - 1,
         limit: pagination.pageSize,
         ...payload,
       });
 
       if (response?.status === "success") {
-        setData(response?.data?.items);
+        setData(response?.data?.orgs);
         setPagination((p) => ({
           ...p,
           total: response?.data?.pagination?.total_items || 0,
@@ -337,7 +210,7 @@ export default function ManageAppsListPage() {
 
   const handleApplyFilters = async () => {
     setLoading(true);
-    await fetchApps(false);
+    await fetchOrgApps(false);
     setLoading(false);
   };
 
@@ -347,7 +220,7 @@ export default function ManageAppsListPage() {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
     setLoading(true);
-    await fetchApps(true);
+    await fetchOrgApps(true);
     setLoading(false);
   };
 
@@ -360,7 +233,8 @@ export default function ManageAppsListPage() {
               value:
                 f.type === "checkbox" ||
                 f.type === "select" ||
-                f.type === "autocomplete"
+                f.type === "autocomplete" ||
+                f.type === "creatableautocomplete"
                   ? []
                   : "",
             }
@@ -368,48 +242,6 @@ export default function ManageAppsListPage() {
       )
     );
   };
-
-  const handleDeleteApp = async () => {
-    if (!selectedApp) return;
-
-    setIsDeleting(true);
-    try {
-      await deleteApp({ app_id: selectedApp.id });
-      setData((prevData) =>
-        prevData.filter((item: any) => item.id !== selectedApp.id)
-      );
-      showSuccessToast("App deleted successfully");
-      setShowConfirmDeleteModal(false);
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to delete app");
-    } finally {
-      setIsDeleting(false);
-    }
-  };
-
-  const handleAddNewApp = async (appData: AddNewAppFormData) => {
-    try {
-      const response = await addApp(appData);
-      showSuccessToast("App created successfully");
-      setShowAddNewModal(false);
-      // Refresh the data
-      setLoading(true);
-      await fetchApps(false);
-      setLoading(false);
-    } catch (err: any) {
-      showErrorToast(err?.message || "Failed to create app");
-    }
-  };
-
-  const tableButtons = [
-    {
-      icon: <PlusOutlined />,
-      onClick: () => setShowAddNewModal(true),
-      ariaLabel: "add-app",
-      title: "Add New App",
-      variant: "primary" as const,
-    },
-  ];
 
   return (
     <div className="flex-1 min-h-0">
@@ -420,46 +252,11 @@ export default function ManageAppsListPage() {
         loading={loading}
         filters={filters}
         pagination={pagination}
-        buttons={tableButtons}
         searchPlaceholder="Search..."
         onFilterChange={handleFilterChange}
         onApplyFilters={handleApplyFilters}
         onResetFilters={handleResetFilters}
         onRemoveFilter={handleRemoveFilter}
-      />
-
-      {/* Delete Confirmation Modal */}
-      {selectedApp && (
-        <ConfirmModal
-          isOpen={showConfirmDeleteModal}
-          onClose={() => setShowConfirmDeleteModal(false)}
-          onConfirm={handleDeleteApp}
-          title="Delete App"
-          description={
-            <div>
-              <p className="mb-3">
-                Are you sure you want to delete the app{" "}
-                <strong>"{selectedApp.name}"</strong>?
-              </p>
-              <p className="text-sm text-gray-600">
-                Please type the app name <strong>"{selectedApp.name}"</strong>{" "}
-                to confirm deletion.
-              </p>
-              <p className="text-red-600 font-semibold mt-2">
-                This action cannot be undone.
-              </p>
-            </div>
-          }
-          confirmText="Delete App"
-          loading={isDeleting}
-        />
-      )}
-
-      {/* Add New App Modal */}
-      <AddNewAppModal
-        isOpen={showAddNewModal}
-        onClose={() => setShowAddNewModal(false)}
-        onSave={handleAddNewApp}
       />
     </div>
   );
