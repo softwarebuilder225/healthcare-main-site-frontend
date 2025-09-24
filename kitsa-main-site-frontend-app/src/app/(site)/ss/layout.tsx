@@ -8,10 +8,10 @@ import {
   FilterState,
   LayerData,
 } from "@/types/sites/site-finder";
-import FilterSidebar from "@/components/Sites/FilterSidebar";
-import InfoPanel from "@/components/Sites/InfoPanel";
-import NLQFilter from "@/components/Sites/NLQFilter";
-import FilterMenu from "@/components/Sites/FilterMenu";
+import FilterSidebar from "@/components/sites/FilterSidebar";
+import InfoPanel from "@/components/sites/InfoPanel";
+import NLQFilter from "@/components/sites/NLQFilter";
+import FilterMenu from "@/components/sites/FilterMenu";
 import {
   DEFAULT_FILTER_STATE,
   FILTERS_STORAGE_KEY,
