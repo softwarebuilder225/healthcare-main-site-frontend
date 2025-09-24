@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { ModalState } from "@/types/sites/site-finder";
 import ChipItems from "@/components/ui/ChipItems";
-import { getSiteDetails } from "@/app/api/site/detail";
+import { getSiteDetailInfo, getSiteDetailTrials } from "@/app/api/site/detail";
 import { SiteCardDetailModalProps } from "@/types/sites/details";
 import { HeaderItem } from "@/types/header-menu";
 import { Icon } from "@iconify/react";
@@ -742,24 +742,46 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       updateState({ isLoading: true, error: null });
 
       try {
-        const response = await getSiteDetails({
-          profile_id: String(profileId),
-          trials_page: page,
-          trials_limit: pageSize,
-        });
+        const [siteInfoResponse, trialsResponse] = await Promise.all([
+          getSiteDetailInfo({
+            profile_id: String(profileId),
+          }),
+          getSiteDetailTrials({
+            profile_id: String(profileId),
+            page: page,
+            limit: pageSize,
+          }),
+        ]);
 
-        if (response.status !== "success") {
-          throw new Error(response?.message || "Failed to get site details");
+        if (siteInfoResponse.status !== "success") {
+          throw new Error(
+            siteInfoResponse?.message || "Failed to get site details"
+          );
         }
 
+        if (trialsResponse.status !== "success") {
+          throw new Error(
+            trialsResponse?.message || "Failed to get site trials"
+          );
+        }
+
+        // Combine the responses to match the expected structure
+        const combinedResponse = {
+          ...siteInfoResponse.data,
+          clinical_trials: trialsResponse.data.trials || [],
+          clinical_trials_page: trialsResponse.data.pagination?.page || page,
+          clinical_trials_total:
+            trialsResponse.data.pagination?.total_items || 0,
+        };
+
         updateState({
-          apiResponse: response.data,
-          siteId: response.data.site_id,
-          currentTrialPage: response.data.clinical_trials_page ?? page,
+          apiResponse: combinedResponse,
+          siteId: combinedResponse.site_id,
+          currentTrialPage: combinedResponse.clinical_trials_page ?? page,
         });
 
-        setIsVerified(response.data?.is_verified);
-        setIsAIEnabled(response.data?.is_ehr_connected);
+        setIsVerified(combinedResponse?.is_verified);
+        setIsAIEnabled(combinedResponse?.is_ehr_connected);
       } catch (error) {
         showErrorToast(error instanceof Error ? error.message : String(error));
       } finally {

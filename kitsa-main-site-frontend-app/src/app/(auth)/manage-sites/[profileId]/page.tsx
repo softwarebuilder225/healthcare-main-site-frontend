@@ -27,12 +27,8 @@ import PrimaryContactModal from "./PrimaryContactModal";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 
 import { FilterField } from "@/types";
-import { getSiteDetails } from "@/app/api/site/detail";
-import {
-  ListTrialsFromSite,
-  DeleteSiteTrial,
-  AddSiteTrial,
-} from "@/app/api/manage-sites";
+import { getSiteDetailInfo, getSiteDetailTrials } from "@/app/api/site/detail";
+import { deleteSiteTrial, addSiteTrial } from "@/app/api/manage-sites";
 import {
   submitSitesForRename,
   submitSitesForLocationUpdate,
@@ -396,7 +392,7 @@ export default function SiteDetailPage() {
         return (
           <StatusCell
             row={updatedRow}
-            api={AddSiteTrial}
+            api={addSiteTrial}
             buildPayload={(row, status) => ({
               site_id: siteDetails?.site_id,
               nct_id: row.nct_id,
@@ -423,7 +419,7 @@ export default function SiteDetailPage() {
       renderCell: (row: any) => (
         <StatusCell
           row={row}
-          api={AddSiteTrial}
+          api={addSiteTrial}
           buildPayload={(row, status) => ({
             site_id: siteDetails?.site_id,
             nct_id: row.nct_id,
@@ -485,11 +481,12 @@ export default function SiteDetailPage() {
       setSiteDetailLoading(true);
       setTrialsLoading(true);
       try {
-        await Promise.all([fetchSiteDetails()]);
+        await Promise.all([fetchSiteDetails(), fetchTrials(false)]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
         setSiteDetailLoading(false);
+        setTrialsLoading(false);
         setIsInitialLoad(false);
       }
     };
@@ -511,34 +508,14 @@ export default function SiteDetailPage() {
     fetchData();
   }, [pagination.page, pagination.pageSize]);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      if (siteDetails?.site_id) {
-        setTrialsLoading(true);
-        await fetchTrials(false);
-        setTrialsLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [siteDetails?.site_id]);
-
   const fetchTrials = async (isReset: boolean) => {
     try {
-      const payload = isReset
-        ? {}
-        : {
-            nct_id:
-              filters
-                .filter((f) => f.key === "nct_id")
-                .map((f) => f.value)[0] || "",
-          };
-
-      const responseData = await ListTrialsFromSite({
+      const responseData = await getSiteDetailTrials({
+        profile_id: String(profileId),
         page: pagination.page - 1,
         limit: pagination.pageSize,
-        site_id: siteDetails?.site_id,
-        ...payload,
+        sort_by: "start_date",
+        sort_dir: "desc",
       });
 
       const { data } = responseData;
@@ -557,12 +534,9 @@ export default function SiteDetailPage() {
 
   const fetchSiteDetails = async () => {
     try {
-      const responseData = await getSiteDetails({
-        trials_page: pagination.page - 1,
-        trials_limit: pagination.pageSize,
+      const responseData = await getSiteDetailInfo({
         profile_id: String(profileId),
       });
-
       setSiteDetails(responseData.data);
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch site details.");
@@ -794,7 +768,7 @@ export default function SiteDetailPage() {
   // Add trial to site handler
   const handleAddTrialToSite = async (trial: any) => {
     try {
-      const response = await AddSiteTrial({
+      const response = await addSiteTrial({
         site_id: siteDetails.site_id,
         nct_id: trial,
       });
@@ -825,7 +799,7 @@ export default function SiteDetailPage() {
 
     setModalLoading(true);
     try {
-      const response = await DeleteSiteTrial({
+      const response = await deleteSiteTrial({
         site_id: siteDetails.site_id,
         nct_id: trialToDelete.nct_id,
       });

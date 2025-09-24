@@ -118,7 +118,7 @@ export const FilterManagedSites = async (data: ManageSiteFilter = {}) => {
 };
 
 // Trial management functions
-export const AddSiteTrial = async (data: any) => {
+export const addSiteTrial = async (data: any) => {
   try {
     await AddSiteTrialSchema.validate(data);
     const response = await apiClient.post("/manage-sites/trials/add", data);
@@ -141,7 +141,7 @@ export const AddSiteTrial = async (data: any) => {
   }
 };
 
-export const DeleteSiteTrial = async (data: any) => {
+export const deleteSiteTrial = async (data: any) => {
   try {
     await DeleteSiteTrialSchema.validate(data);
     const response = await apiClient.post("/manage-sites/trials/delete", data);
