@@ -1,8 +1,8 @@
 // app/api/image-proxy/route.ts
 import { NextRequest, NextResponse } from "next/server";
 
-// Force dynamic rendering - prevents static generation errors
-export const dynamic = "force-dynamic";
+// Use edge runtime for better performance
+export const runtime = 'edge';
 
 export async function GET(request: NextRequest) {
   try {
@@ -62,38 +62,58 @@ export async function GET(request: NextRequest) {
       const cloudFrontResponse = await fetch(imageUrl, {
         method: 'GET',
         headers: cloudFrontHeaders,
-        // Add credentials and other fetch options that might help
         credentials: 'include',
         mode: 'cors',
-        cache: 'no-cache',
       });
 
       if (cloudFrontResponse.ok) {
         console.log('✅ [IMAGE-PROXY] CloudFront success!');
         const contentType = cloudFrontResponse.headers.get('content-type') || 'image/jpeg';
-        const contentLength = cloudFrontResponse.headers.get('content-length');
         const arrayBuffer = await cloudFrontResponse.arrayBuffer();
-
-        console.log('📊 [IMAGE-PROXY] CloudFront response details:', {
-          contentType,
-          contentLength,
-          actualSize: arrayBuffer.byteLength,
-          status: cloudFrontResponse.status,
-          headers: Object.fromEntries(cloudFrontResponse.headers.entries())
-        });
-
-        // Check if we actually got image data
+        
+        // Check if we got valid image data
         if (arrayBuffer.byteLength === 0) {
           console.log('⚠️ [IMAGE-PROXY] CloudFront returned empty response, trying fallback...');
         } else {
-          return new Response(arrayBuffer, {
+          // Get original cache headers from CloudFront
+          const originalCacheControl = cloudFrontResponse.headers.get('cache-control') || '';
+          const etag = cloudFrontResponse.headers.get('etag') || '';
+          const expires = cloudFrontResponse.headers.get('expires') || '';
+          
+          // Convert "private" to "public" to allow CloudFront caching
+          // Keep the max-age value but make it cacheable
+          let cacheControl = 'public, max-age=3600, s-maxage=7200'; // Default
+          
+          if (originalCacheControl.includes('max-age=')) {
+            const maxAgeMatch = originalCacheControl.match(/max-age=(\d+)/);
+            if (maxAgeMatch) {
+              const maxAge = maxAgeMatch[1];
+              cacheControl = `public, max-age=${maxAge}, s-maxage=7200`;
+            }
+          }
+
+          console.log('📤 [IMAGE-PROXY] Converting cache-control from:', originalCacheControl, 'to:', cacheControl);
+
+          // Create response without any Vary headers to prevent cache fragmentation
+          const response = new NextResponse(arrayBuffer, {
             status: cloudFrontResponse.status,
             statusText: cloudFrontResponse.statusText,
-            headers: {
-              'Content-Type': contentType,
-              'Cache-Control': 'private, max-age=3600',
-            },
           });
+          
+          // Set only the headers we need for caching
+          response.headers.set('Content-Type', contentType);
+          response.headers.set('Cache-Control', cacheControl);
+          
+          if (etag) {
+            response.headers.set('ETag', etag);
+          }
+          if (expires) {
+            response.headers.set('Expires', expires);
+          }
+          
+          // Do NOT set any Vary headers - let CloudFront handle caching by cookie only
+          
+          return response;
         }
       } else {
         console.log(`⚠️ [IMAGE-PROXY] CloudFront failed with ${cloudFrontResponse.status}, trying fallback...`);
@@ -106,7 +126,7 @@ export async function GET(request: NextRequest) {
     console.log("🔄 [IMAGE-PROXY] Using direct backend method");
 
     // Extract the path from CloudFront URL for direct backend call
-    const pathPart = imageUrl.split("cloudfront.net")[1]; // e.g., "/authenticated/user_profile/47/..."
+    const pathPart = imageUrl.split("cloudfront.net")[1];
 
     // Get backend URL from environment
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL;
@@ -119,10 +139,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Construct direct backend URL
-    const directBackendUrl = `${backendUrl.replace(
-      /\/+$/,
-      ""
-    )}/media${pathPart}`;
+    const directBackendUrl = `${backendUrl.replace(/\/+$/, "")}/media${pathPart}`;
     console.log("🎯 [IMAGE-PROXY] Direct backend URL:", directBackendUrl);
 
     // Prepare headers for backend request
@@ -134,13 +151,13 @@ export async function GET(request: NextRequest) {
     // Forward critical headers for authentication and device fingerprinting
     const criticalHeaders = [
       "user-agent",
-      "accept-language",
+      "accept-language", 
       "accept-encoding",
       "sec-ch-ua-platform",
       "sec-ch-ua",
       "referer",
       "origin",
-      "authorization", // Important for authentication
+      "authorization",
     ];
 
     criticalHeaders.forEach((headerName) => {
@@ -160,7 +177,7 @@ export async function GET(request: NextRequest) {
     backendHeaders["X-Real-IP"] = clientIP;
     backendHeaders["X-Client-IP"] = clientIP;
     backendHeaders["X-Forwarded-For"] = clientIP;
-    backendHeaders["X-Forwarded-Proto"] =
+    backendHeaders["X-Forwarded-Proto"] = 
       request.headers.get("x-forwarded-proto") || "https";
     backendHeaders["X-Forwarded-Host"] =
       request.headers.get("x-forwarded-host") ||
@@ -176,7 +193,6 @@ export async function GET(request: NextRequest) {
     const backendResponse = await fetch(directBackendUrl, {
       method: "GET",
       headers: backendHeaders,
-      // Add timeout to prevent hanging
       signal: AbortSignal.timeout(30000), // 30 seconds
     });
 
@@ -211,43 +227,33 @@ export async function GET(request: NextRequest) {
 
     console.log("✅ [IMAGE-PROXY] Success! Processing image...");
 
-    const contentType =
-      backendResponse.headers.get("content-type") || "image/jpeg";
-    const contentLength = backendResponse.headers.get("content-length");
-
-    // Get the response as an ArrayBuffer to ensure we have the complete body
+    const contentType = backendResponse.headers.get("content-type") || "image/jpeg";
     const arrayBuffer = await backendResponse.arrayBuffer();
 
-    console.log('📊 [IMAGE-PROXY] Backend response details:', {
-      contentType,
-      contentLength,
-      actualSize: arrayBuffer.byteLength,
-      status: backendResponse.status,
-      headers: Object.fromEntries(backendResponse.headers.entries())
-    });
-
-    // Create response headers - let Next.js handle Content-Length automatically
-    const responseHeaders: Record<string, string> = {
-      "Content-Type": contentType,
-      "Cache-Control": "private, max-age=3600", // Cache for 1 hour
-    };
-
-    // Return the response - Next.js will set the correct Content-Length automatically
-    return new NextResponse(arrayBuffer, {
+    // Create CloudFront-cacheable response
+    const response = new NextResponse(arrayBuffer, {
       status: backendResponse.status,
       statusText: backendResponse.statusText,
-      headers: responseHeaders,
     });
+
+    // Set cacheable headers - convert private to public
+    response.headers.set("Content-Type", contentType);
+    response.headers.set("Cache-Control", "public, max-age=3600, s-maxage=7200");
+    
+    // Do NOT set Vary headers - let CloudFront cache by cookie only
+    
+    return response;
+
   } catch (error) {
     console.error("💥 [IMAGE-PROXY] Fatal error:", error);
 
-    // Provide detailed error info for debugging
-    const errorInfo = {
-      error: "Image proxy failed",
-      message: error instanceof Error ? error.message : String(error),
-      type: error instanceof Error ? error.constructor.name : typeof error,
-    };
-
-    return NextResponse.json(errorInfo, { status: 500 });
+    return NextResponse.json(
+      {
+        error: "Image proxy failed",
+        message: error instanceof Error ? error.message : String(error),
+        type: error instanceof Error ? error.constructor.name : typeof error,
+      },
+      { status: 500 }
+    );
   }
 }

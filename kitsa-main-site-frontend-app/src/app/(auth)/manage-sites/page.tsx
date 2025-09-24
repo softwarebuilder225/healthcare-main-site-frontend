@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MailOutlined, PhoneOutlined } from "@ant-design/icons";
 
-// import ManagedSiteDetailModal from "@/app/(site)/s/Mapbox/MapLayerControl/ManagedSiteDetailModal";
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Table from "@/components/ui/table/Table";
@@ -312,7 +311,8 @@ export default function ManageSitesPage() {
               value:
                 f.type === "checkbox" ||
                 f.type === "select" ||
-                f.type === "autocomplete"
+                f.type === "autocomplete" ||
+                f.type === "creatableautocomplete"
                   ? []
                   : "",
             }
@@ -350,12 +350,6 @@ export default function ManageSitesPage() {
           renderExpandedRow={(row) => <ExpandedRow row={row} />}
         />
       </MainCard>
-      {/* <ManagedSiteDetailModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        facilityId={selectedSiteId || undefined}
-        facilityName={selectedSiteName}
-      /> */}
     </div>
   );
 }

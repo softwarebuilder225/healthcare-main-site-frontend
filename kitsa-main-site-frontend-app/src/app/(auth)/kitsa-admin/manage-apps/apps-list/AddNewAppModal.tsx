@@ -212,9 +212,8 @@ export default function AddNewAppModal({
       };
 
       await onSave(appFormData);
-      handleClose();
     } catch (error) {
-      // Error handling is done in parent component
+      console.error("Error submitting form:", error);
     }
   };
 
@@ -289,7 +288,7 @@ export default function AddNewAppModal({
 
               {/* Category */}
               <div>
-                <label className="block text-sm font-medium text-gray-900 mb-2">
+                <label className="block text-sm text-link-100 mb-2">
                   Category
                 </label>
                 <CreatableAutocomplete
@@ -312,9 +311,7 @@ export default function AddNewAppModal({
 
               {/* Type */}
               <div>
-                <label className="block text-sm font-medium text-gray-900 mb-2">
-                  Type
-                </label>
+                <label className="block text-sm text-link-100 mb-2">Type</label>
                 <CreatableAutocomplete
                   isMulti
                   options={[]}

@@ -7,19 +7,9 @@ const TrialCard: React.FC<{
   <div className="bg-white relative rounded-[16px] border border-[#DDDDDD]">
     <div className="p-4">
       <div
-        className={`absolute top-[10px] right-0 rounded-br-none rounded-tr-none p-[4px] md:p-[10px] rounded-[8px] text-xs font-medium ${
-          trial.overall_status === "RECRUITING"
-            ? "bg-[#DEEFED] text-[#005C4B]"
-            : trial.overall_status === "COMPLETED"
-            ? "bg-[#F1F1F1] text-[#133882]"
-            : trial.overall_status === "ACTIVE_NOT_RECRUITING"
-            ? "bg-[#F1F1F1] text-[#005C4B]"
-            : "bg-gray-100 text-gray-800"
-        }`}
+        className={`absolute top-[10px] right-0 rounded-br-none rounded-tr-none p-[4px] md:p-[10px] rounded-[8px] text-xs font-medium bg-[#F1F1F1] text-[#005C4B]`}
       >
-        {trial.overall_status?.toLowerCase() === "recruiting"
-          ? "Actively Recruiting"
-          : trial.overall_status}
+        {trial.recruitment_status}
       </div>
 
       <h3 className="mb-2 pr-24">

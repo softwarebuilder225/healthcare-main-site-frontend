@@ -1,19 +1,19 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
-import {
-  GetSiteDetailsData,
-  GetSiteSimplifiedDetailsData,
-} from "@/types/sites/details";
+import { GetSiteSimplifiedDetailsData } from "@/types/sites/details";
 
-// GET Site Details - Retrieve site details with pagination and sorting
-const GetSiteDetailsSchema = Yup.object().shape({
+// GET Site Detail Info - Retrieve site details without trials
+const GetSiteDetailInfoSchema = Yup.object().shape({
   profile_id: Yup.string().required("Profile ID is required"),
-  trials_page: Yup.number().min(0).optional(),
-  trials_limit: Yup.number().min(1).max(100).optional(),
-  trials_sort_by: Yup.string()
-    .oneOf(["start_date", "completion_date", "phase", "overall_status"])
-    .optional(),
-  trials_sort_dir: Yup.string().oneOf(["asc", "desc"]).optional(),
+});
+
+// GET Site Detail Trials - Retrieve site trials with pagination and sorting
+const GetSiteDetailTrialsSchema = Yup.object().shape({
+  profile_id: Yup.string().required("Profile ID is required"),
+  page: Yup.number().min(0).optional(),
+  limit: Yup.number().min(1).max(100).optional(),
+  sort_by: Yup.string().optional(),
+  sort_dir: Yup.string().optional(),
 });
 
 const GetSiteSimplifiedDetailsSchema = Yup.object().shape({
@@ -24,34 +24,71 @@ const GetSiteProfileIdSchema = Yup.object().shape({
   site_id: Yup.number().required("Site ID is required"),
 });
 
-export const getSiteDetails = async (data: GetSiteDetailsData) => {
+export const getSiteDetailInfo = async (data: { profile_id: string }) => {
   try {
-    await GetSiteDetailsSchema.validate(data);
+    await GetSiteDetailInfoSchema.validate(data);
 
-    // Build query parameters exactly as the backend expects them
-    const params: Record<string, string | number> = {
+    const params: Record<string, string> = {
       profile_id: data.profile_id,
-      trials_page: data.trials_page ?? 0,
-      trials_limit: data.trials_limit ?? 10,
-      trials_sort_by: data.trials_sort_by ?? "start_date",
-      trials_sort_dir: data.trials_sort_dir ?? "desc",
     };
 
-    const response = await apiClient.get("/site/detail", {
+    const response = await apiClient.get("/site/detail/info", {
       params,
     });
 
     if (response.status === 200) {
       return response.data;
     } else {
-      throw new Error(response.data.message || "Failed to fetch site details");
+      throw new Error(
+        response.data.message || "Failed to fetch site detail info"
+      );
     }
   } catch (error) {
     if (error instanceof Error) {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while fetching site details"
+        "An unexpected error occurred while fetching site detail info"
+      );
+    }
+  }
+};
+
+export const getSiteDetailTrials = async (data: {
+  profile_id: string;
+  page?: number;
+  limit?: number;
+  sort_by?: string;
+  sort_dir?: string;
+}) => {
+  try {
+    await GetSiteDetailTrialsSchema.validate(data);
+
+    const params: Record<string, string | number> = {
+      profile_id: data.profile_id,
+      page: data.page ?? 0,
+      limit: data.limit ?? 10,
+      sort_by: data.sort_by ?? "start_date",
+      sort_dir: data.sort_dir ?? "desc",
+    };
+
+    const response = await apiClient.get("/site/detail/trials", {
+      params,
+    });
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(
+        response.data.message || "Failed to fetch site detail trials"
+      );
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching site detail trials"
       );
     }
   }
@@ -101,7 +138,9 @@ export const getSiteProfileId = async (site_id: number): Promise<any> => {
     if (response.status === 200) {
       return response.data;
     } else {
-      throw new Error(response.data.message || "Failed to fetch site profile ID");
+      throw new Error(
+        response.data.message || "Failed to fetch site profile ID"
+      );
     }
   } catch (error) {
     if (error instanceof Error) {

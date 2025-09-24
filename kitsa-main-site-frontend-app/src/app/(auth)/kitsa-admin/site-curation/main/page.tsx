@@ -949,6 +949,7 @@ export default function SiteCurationMainPage() {
                 : f.type === "checkbox" ||
                   f.type === "select" ||
                   f.type === "autocomplete" ||
+                  f.type === "creatableautocomplete" ||
                   f.type === "searchableautocomplete"
                 ? []
                 : f.type === "number"
