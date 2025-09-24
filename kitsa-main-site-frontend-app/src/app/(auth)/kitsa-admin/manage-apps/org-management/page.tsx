@@ -1,11 +1,12 @@
 "use client";
 import React, { useEffect, useState } from "react";
 
-import { DeleteOutlined, EyeOutlined, PlusOutlined } from "@ant-design/icons";
+import { EditOutlined } from "@ant-design/icons";
 
 import Chip from "@/components/ui/Chip";
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
+import ChipItems from "@/components/ui/ChipItems";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -13,13 +14,14 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 
 import {
   listOrgAppAccess,
-  addOrgAppAccess,
-  removeOrgAppAccess,
+  updateOrgAppAccess,
 } from "@/app/api/kitsa-admin/apps/index";
+import { websiteGeneralFilterValues } from "@/app/api/common";
 import { FilterField } from "@/types";
+import UpdateOrgAppAccessModal from "./UpdateOrgAppAccess";
 
 export default function ManageAppsListPage() {
-  const FILTERS_STORAGE_KEY = "manage-apps-list-table-filters";
+  const FILTERS_STORAGE_KEY = "manage-apps-org-app-table-filters";
 
   const defaultFilters: FilterField[] = [
     {
@@ -61,17 +63,34 @@ export default function ManageAppsListPage() {
   });
 
   const [data, setData] = useState<any[]>([]);
+  const [allApps, setAllApps] = useState<any[]>([]);
+  const [selectedOrg, setSelectedOrg] = useState<any>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const columns = [
     {
-      label: "Organization",
+      label: "Org Name",
       accessor: "org_name",
       sortable: true,
     },
     {
-      label: "Description",
-      accessor: "description",
+      label: "Org Type",
+      accessor: "org_type",
       sortable: true,
+      renderCell: (row: any) => (
+        <span
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+            row.org_type === "kitsa"
+              ? "bg-orange-100 text-orange-800"
+              : row.org_type === "company"
+              ? "bg-blue-100 text-blue-800"
+              : "bg-green-100 text-green-800"
+          }`}
+        >
+          {row.org_type || "Unknown"}
+        </span>
+      ),
     },
     {
       label: "Access Level",
@@ -117,6 +136,45 @@ export default function ManageAppsListPage() {
       sortable: true,
       width: "200px",
     },
+    {
+      label: "Accessible Apps",
+      accessor: "accessible_apps",
+      sortable: true,
+      renderCell: (row: any) => (
+        <div className="flex flex-col">
+          {row.accessible_apps && row.accessible_apps.length > 0 && (
+            <div className="mt-1">
+              <ChipItems
+                size="small"
+                items={row.accessible_apps.map((app: any) => `${app.app_name}`)}
+              />
+            </div>
+          )}
+          {row.org_app_count === 0 && (
+            <span className="text-xs text-gray-500 mt-1">
+              No apps accessible
+            </span>
+          )}
+        </div>
+      ),
+      width: "400px",
+    },
+    {
+      label: "Actions",
+      accessor: "actions",
+      sortable: false,
+      renderCell: (row: any) => (
+        <ActionCell
+          buttons={[
+            {
+              icon: <EditOutlined className="text-[#1890ff]" />,
+              onClick: () => handleEditOrg(row),
+              ariaLabel: "org-app-edit",
+            },
+          ]}
+        />
+      ),
+    },
   ];
   const [loading, setLoading] = useState(false);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
@@ -134,7 +192,7 @@ export default function ManageAppsListPage() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchOrgApps(false)]);
+        await Promise.all([fetchOrgApps(false), fetchAllApps()]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -158,6 +216,18 @@ export default function ManageAppsListPage() {
 
     fetchData();
   }, [pagination.page, pagination.pageSize]);
+
+  const fetchAllApps = async () => {
+    try {
+      const apiParams = {
+        module: "all_app_list",
+      };
+      const response = await websiteGeneralFilterValues(apiParams);
+      setAllApps(response?.apps);
+    } catch (err: any) {
+      console.log(err?.message || "Failed to fetch groups.");
+    }
+  };
 
   const fetchOrgApps = async (isReset: boolean) => {
     try {
@@ -243,10 +313,53 @@ export default function ManageAppsListPage() {
     );
   };
 
+  const handleEditOrg = (org: any) => {
+    setSelectedOrg(org);
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedOrg(null);
+  };
+
+  const handleSaveApps = async (selectedApps: any[]) => {
+    if (!selectedOrg) return;
+
+    setIsSaving(true);
+    try {
+      const response = await updateOrgAppAccess({
+        target_org_id: selectedOrg.org_id,
+        target_app_ids: selectedApps.map((app) => app.id),
+        // access_level: selectedOrg.access_level,
+        // subscription_start: selectedOrg.subscription_start || '',
+        // subscription_end: selectedOrg.subscription_end || '',
+        // tags: selectedOrg.tags,
+        // notes: selectedOrg.notes || ''
+      });
+
+      if (response?.status === "success") {
+        // Refresh the data to show updated accessible apps
+        await fetchOrgApps(false);
+        showSuccessToast("Organization app access updated successfully");
+        handleCloseModal();
+      } else {
+        showErrorToast(
+          response?.message || "Failed to update organization app access"
+        );
+      }
+    } catch (error) {
+      console.error("Error updating organization app access:", error);
+      showErrorToast("Failed to update organization app access");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   return (
     <div className="flex-1 min-h-0">
       <Table
-        id={"manage-apps-list-table"}
+        id={"manage-apps-org-app-table"}
         columns={columns}
         data={data}
         loading={loading}
@@ -257,6 +370,15 @@ export default function ManageAppsListPage() {
         onApplyFilters={handleApplyFilters}
         onResetFilters={handleResetFilters}
         onRemoveFilter={handleRemoveFilter}
+      />
+
+      <UpdateOrgAppAccessModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        organization={selectedOrg}
+        allApps={allApps}
+        onSave={handleSaveApps}
+        isSaving={isSaving}
       />
     </div>
   );

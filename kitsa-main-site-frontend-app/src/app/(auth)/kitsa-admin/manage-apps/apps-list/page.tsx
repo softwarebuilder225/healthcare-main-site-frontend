@@ -19,7 +19,7 @@ import { FilterField } from "@/types";
 import AddNewAppModal, { AddNewAppFormData } from "./AddNewAppModal";
 
 export default function ManageAppsListPage() {
-  const FILTERS_STORAGE_KEY = "manage-apps-list-table-filters";
+  const FILTERS_STORAGE_KEY = "manage-apps-app-list-table-filters";
 
   const defaultFilters: FilterField[] = [
     {
@@ -426,7 +426,7 @@ export default function ManageAppsListPage() {
   return (
     <div className="flex-1 min-h-0">
       <Table
-        id={"manage-apps-list-table"}
+        id={"manage-apps-app-list-table"}
         columns={columns}
         data={data}
         loading={loading}

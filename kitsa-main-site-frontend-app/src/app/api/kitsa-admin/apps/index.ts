@@ -52,9 +52,9 @@ const listOrgAppAccessSchema = Yup.object().shape({
   sort_dir: Yup.string().optional(),
 });
 
-const addOrgAppAccessSchema = Yup.object().shape({
-  app_id: Yup.number().required(),
-  org_ids: Yup.array().of(Yup.number()).min(1).required(),
+const updateOrgAppAccessSchema = Yup.object().shape({
+  target_org_id: Yup.number().required(),
+  target_app_ids: Yup.array().of(Yup.number()).required(),
   access_level: Yup.string().optional(),
   subscription_start: Yup.string().optional(),
   subscription_end: Yup.string().optional(),
@@ -62,11 +62,6 @@ const addOrgAppAccessSchema = Yup.object().shape({
   notes: Yup.string().optional(),
   additional_config: Yup.object().optional(),
   usage_metrics: Yup.object().optional(),
-});
-
-const removeOrgAppAccessSchema = Yup.object().shape({
-  app_id: Yup.number().required(),
-  org_ids: Yup.array().of(Yup.number()).min(1).required(),
 });
 
 // List apps with filtering and pagination
@@ -176,38 +171,12 @@ export const listOrgAppAccess = async (data: any) => {
   }
 };
 
-// Add organization app access
-export const addOrgAppAccess = async (data: any) => {
+// Update organization app access
+export const updateOrgAppAccess = async (data: any) => {
   try {
-    await addOrgAppAccessSchema.validate(data);
-    const response = await apiClient.post(`/manage/apps/org-access/add`, data);
-
-    const responseData = response.data;
-
-    if (responseData?.status === "error") {
-      throw new Error(
-        responseData?.message || "Failed to add organization app access"
-      );
-    }
-
-    return responseData;
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    } else {
-      throw new Error(
-        "An unexpected error occurred while adding organization app access"
-      );
-    }
-  }
-};
-
-// Remove organization app access
-export const removeOrgAppAccess = async (data: any) => {
-  try {
-    await removeOrgAppAccessSchema.validate(data);
+    await updateOrgAppAccessSchema.validate(data);
     const response = await apiClient.post(
-      `/manage/apps/org-access/remove`,
+      `/manage/apps/org-access/update`,
       data
     );
 
@@ -215,7 +184,7 @@ export const removeOrgAppAccess = async (data: any) => {
 
     if (responseData?.status === "error") {
       throw new Error(
-        responseData?.message || "Failed to remove organization app access"
+        responseData?.message || "Failed to update organization app access"
       );
     }
 
@@ -225,7 +194,7 @@ export const removeOrgAppAccess = async (data: any) => {
       throw error;
     } else {
       throw new Error(
-        "An unexpected error occurred while removing organization app access"
+        "An unexpected error occurred while updating organization app access"
       );
     }
   }
