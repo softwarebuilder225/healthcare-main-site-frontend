@@ -9,6 +9,7 @@ import {
 
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
+import Select from "@/components/ui/Select";
 import {
   LayerGroupInfo,
   OrgWithLayerGroupsResponse,
@@ -18,8 +19,12 @@ import {
 interface OrgLayerGroupsAccessModalProps {
   isOpen: boolean;
   onClose: () => void;
-  organization: OrgWithLayerGroupsResponse | null;
+  organization: OrgWithLayerGroupsResponse | any | null; // Allow any for add mode with different org format
   onSave?: (selectedLayerGroups: LayerGroupInfo[]) => void;
+  isAddMode?: boolean;
+  availableOrgs?: any[];
+  tableData?: OrgWithLayerGroupsResponse[]; // Add table data to get existing layer groups
+  onOrgSelect?: (org: any) => void;
   isSaving?: boolean;
 }
 
@@ -28,6 +33,10 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
   onClose,
   organization,
   onSave,
+  isAddMode = false,
+  availableOrgs = [],
+  tableData = [],
+  onOrgSelect,
   isSaving,
 }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -39,9 +48,44 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
   const [selectedAvailableIndex, setSelectedAvailableIndex] = useState<number>(-1);
   const [selectedSelectedIndex, setSelectedSelectedIndex] = useState<number>(-1);
 
+  // Handle organization selection for add mode
+  const handleOrgSelection = (selectedOption: any) => {
+    const selectedOrg = availableOrgs.find(org => 
+      (org.id || org.org_id || org.org_uq_id) === selectedOption?.value
+    );
+    
+    if (selectedOrg && onOrgSelect) {
+      // Find the organization in table data to get existing layer groups
+      const orgWithLayerGroups = tableData.find(tableOrg => 
+        tableOrg.org_id === (selectedOrg.id || selectedOrg.org_id) ||
+        tableOrg.org_uq_id === selectedOrg.org_uq_id
+      );
+      
+      // Create an enhanced organization object with layer groups
+      const enhancedOrg = {
+        ...selectedOrg,
+        org_id: selectedOrg.id || selectedOrg.org_id,
+        layer_groups: orgWithLayerGroups?.layer_groups || [],
+        layer_group_count: orgWithLayerGroups?.layer_group_count || 0,
+        org_name: selectedOrg.name || orgWithLayerGroups?.org_name,
+        org_type: selectedOrg.org_type || orgWithLayerGroups?.org_type
+      };
+      
+      onOrgSelect(enhancedOrg);
+    }
+  };
+
+  // Convert organizations to select options
+  const orgOptions = availableOrgs.map(org => ({
+    value: org.id || org.org_id || org.org_uq_id,
+    label: org.name || `Organization ${org.id || org.org_id || org.org_uq_id}`,
+  }));
+
   useEffect(() => {
     if (allLayerGroups.length > 0) {
-      const currentSelectedGroups = organization?.layer_groups || [];
+      // For add mode, start with no selected groups if no organization is selected yet
+      // For edit mode, use the organization's existing layer groups
+      const currentSelectedGroups = (isAddMode && !organization) ? [] : (organization?.layer_groups || []);
       const currentAvailableGroups = allLayerGroups.filter(
         (group) =>
           !currentSelectedGroups.find(
@@ -53,13 +97,13 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
       setAvailableLayerGroups(currentAvailableGroups);
       setInitialSelectedLayerGroups(currentSelectedGroups);
     }
-  }, [allLayerGroups, organization]);
+  }, [allLayerGroups, organization, isAddMode]);
 
   useEffect(() => {
-    if (isOpen && organization) {
+    if (isOpen && (organization || isAddMode)) {
       fetchAllLayerGroups();
     }
-  }, [isOpen, organization]);
+  }, [isOpen, organization, isAddMode]);
 
   const fetchAllLayerGroups = async () => {
     setIsLoading(true);
@@ -157,7 +201,8 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
     return initialIds.some((id, idx) => id !== selectedIds[idx]);
   };
 
-  if (!isOpen || !organization) return null;
+  // Don't render if not open, or if in edit mode without organization
+  if (!isOpen || (!isAddMode && !organization)) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -173,12 +218,19 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
         <div className="sticky top-0 z-10 bg-white rounded-t-lg border-b border-gray-200 flex items-center justify-between p-6">
           <div>
             <h3 className="text-lg font-semibold text-gray-900">
-              Manage Organization Layer Groups
+              {isAddMode ? "Add Organization Layer Groups" : "Manage Organization Layer Groups"}
             </h3>
-            <p className="text-sm text-gray-600 mt-1">
-              {organization.org_name || `Organization ${organization.org_id}`} •{" "}
-              {organization.layer_group_count} layer groups
-            </p>
+            {!isAddMode && organization && (
+              <p className="text-sm text-gray-600 mt-1">
+                {organization.org_name || `Organization ${organization.org_id}`} •{" "}
+                {organization.layer_group_count} layer groups
+              </p>
+            )}
+            {isAddMode && (
+              <p className="text-sm text-gray-600 mt-1">
+                Select an organization and assign layer groups
+              </p>
+            )}
           </div>
           <button
             onClick={onClose}
@@ -209,31 +261,71 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
                 <label className="block text-sm font-medium text-blue-900 mb-1">
                   Organization Name
                 </label>
-                <p className="text-blue-800">
-                  {organization.org_name || "N/A"}
-                </p>
+                {isAddMode ? (
+                  <Select
+                    value={orgOptions.find(opt => opt.value === (organization?.id || organization?.org_id || organization?.org_uq_id)) || null}
+                    onChange={handleOrgSelection}
+                    options={orgOptions}
+                    placeholder="Select an organization"
+                    className="w-full"
+                    isClearable
+                  />
+                ) : (
+                  <p className="text-blue-800">
+                    {organization?.org_name || "N/A"}
+                  </p>
+                )}
               </div>
-              <div>
-                <label className="block text-sm font-medium text-blue-900 mb-1">
-                  Organization ID
-                </label>
-                <p className="text-blue-800">{organization.org_id}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-blue-900 mb-1">
-                  Type
-                </label>
-                <span
-                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${organization.org_type === "kitsa"
-                    ? "bg-orange-100 text-orange-800"
-                    : organization.org_type === "company"
-                      ? "bg-blue-100 text-blue-800"
-                      : "bg-green-100 text-green-800"
-                    }`}
-                >
-                  {organization.org_type || "Unknown"}
-                </span>
-              </div>
+              {!isAddMode && organization && (
+                <>
+                  <div>
+                    <label className="block text-sm font-medium text-blue-900 mb-1">
+                      Organization ID
+                    </label>
+                    <p className="text-blue-800">{organization.org_id}</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-blue-900 mb-1">
+                      Type
+                    </label>
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${organization.org_type === "kitsa"
+                        ? "bg-orange-100 text-orange-800"
+                        : organization.org_type === "company"
+                          ? "bg-blue-100 text-blue-800"
+                          : "bg-green-100 text-green-800"
+                        }`}
+                    >
+                      {organization.org_type || "Unknown"}
+                    </span>
+                  </div>
+                </>
+              )}
+              {isAddMode && organization && (
+                <>
+                  <div>
+                    <label className="block text-sm font-medium text-blue-900 mb-1">
+                      Organization ID
+                    </label>
+                    <p className="text-blue-800">{organization?.id || organization?.org_id || organization?.org_uq_id}</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-blue-900 mb-1">
+                      Type
+                    </label>
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${organization.org_type === "kitsa"
+                        ? "bg-orange-100 text-orange-800"
+                        : organization.org_type === "company"
+                          ? "bg-blue-100 text-blue-800"
+                          : "bg-green-100 text-green-800"
+                        }`}
+                    >
+                      {organization.org_type || "Unknown"}
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
@@ -359,10 +451,10 @@ const OrgLayerGroupsAccessModal: React.FC<OrgLayerGroupsAccessModalProps> = ({
         <div className="sticky bottom-0 z-10 bg-gray-50 rounded-b-lg border-t border-gray-200 px-6 py-4 flex justify-end gap-3">
           <Button title="Cancel" onClick={onClose} variant="primary" />
           <Button
-            title="Save Changes"
+            title={isAddMode ? "Add Organization" : "Save Changes"}
             onClick={handleSave}
             variant="secondary"
-            disabled={isSaving || !isSelectionChanged()}
+            disabled={isSaving || (!isAddMode && !isSelectionChanged()) || (isAddMode && !organization)}
             endIcon={isSaving ? <Spin size="small" color="white" /> : undefined}
           />
         </div>
