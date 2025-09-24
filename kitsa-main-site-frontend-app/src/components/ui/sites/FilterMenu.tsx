@@ -197,8 +197,9 @@ const HierarchicalLayerButton = ({
         }}
       >
         <div className="flex items-center gap-2 w-full">
+          {/* Changed to radio button icons for exclusive selection */}
           <Icon
-            icon={isSelected ? "mdi:checkbox-marked" : "mdi:checkbox-blank-outline"}
+            icon={isSelected ? "mdi:radiobox-marked" : "mdi:radiobox-blank"}
             color={isSelected ? "#1677ff" : "#3E3E3E"}
             width="16"
             height="16"
@@ -539,11 +540,40 @@ const FilterMenu = ({
     });
   }, []);
 
+  // Helper function to clear all layers except the specified one
+  const clearAllLayersExcept = useCallback((keepLayerKey: string) => {
+    setLayerStates(prev => {
+      const newMap = new Map();
+      // Keep only the specified layer's state, clear all others
+      prev.forEach((state, key) => {
+        if (key === keepLayerKey) {
+          newMap.set(key, state);
+        } else {
+          // Clear other layers and remove them from the map if they were active
+          if (state.currentLayerId !== null && layerControls) {
+            const layerIdStr = state.currentLayerId.toString();
+            layerControls.removeLayer(layerIdStr);
+          }
+          // Set cleared state
+          newMap.set(key, {
+            selectedL1: "",
+            selectedL2: "",
+            currentLayerId: null,
+          });
+        }
+      });
+      return newMap;
+    });
+  }, [layerControls]);
+
   // Handler for L1 selection - now takes layerKey parameter
   const handleL1Change = useCallback(
     async (l1Value: string, layer?: LayerInfo) => {
       if (!layer) return;
       const layerKey = layer.layer_table_name;
+      
+      // Clear all other layers first (exclusive selection)
+      clearAllLayersExcept(layerKey);
       
       // Find the selected L1 level
       const selectedL1Level = layer.l1_levels?.find(l1 => l1.l1_v_value === l1Value);
@@ -575,7 +605,7 @@ const FilterMenu = ({
         });
       }
     },
-    [updateLayerState, map, layerControls, handleToggleLayer, layers]
+    [updateLayerState, clearAllLayersExcept, map, layerControls, handleToggleLayer, layers]
   );
 
   // Handler for L2 selection - now takes layerKey parameter
@@ -583,6 +613,9 @@ const FilterMenu = ({
     async (l2Value: string, layerId: number, layer?: LayerInfo) => {
       if (!layer) return;
       const layerKey = layer.layer_table_name;
+      
+      // Clear all other layers first (exclusive selection)
+      clearAllLayersExcept(layerKey);
       
       updateLayerState(layerKey, {
         selectedL2: l2Value,
@@ -604,7 +637,7 @@ const FilterMenu = ({
         console.warn('Missing dependencies:', { map: !!map, layerControls: !!layerControls });
       }
     },
-    [map, layerControls, updateLayerState, handleToggleLayer, layers]
+    [map, layerControls, updateLayerState, clearAllLayersExcept, handleToggleLayer, layers]
   );
 
   // Layer toggle handler for hierarchical layers - now takes layerKey parameter
@@ -626,9 +659,12 @@ const FilterMenu = ({
           selectedL2: "",
           currentLayerId: null,
         });
+      } else {
+        // When selecting a new layer, clear all other layers first
+        clearAllLayersExcept(layerKey);
       }
     },
-    [layerControls, layers, getLayerState, updateLayerState, handleToggleLayer]
+    [layerControls, layers, getLayerState, updateLayerState, handleToggleLayer, clearAllLayersExcept]
   );
 
   // Cancel requests immediately and navigate without waiting
