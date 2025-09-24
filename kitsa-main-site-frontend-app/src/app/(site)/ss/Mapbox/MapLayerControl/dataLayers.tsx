@@ -16,14 +16,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import {
   X,
-  MapPin,
-  Info,
 } from "lucide-react";
+import apiClient from "@/app/api/client";
 
 // Function to build URLs
 const buildLayerUrl = (layerId: string): string => {
-  const backendUrl = process.env.NEXT_PUBLIC_BACKEND_WEBSITE_API_URL;
-  const url = `${backendUrl?.replace(/\/+$/, "")}/layers/map/${layerId}.geojson`;
+  const url = `/layers/map/${layerId}.geojson`;
   return url;
 };
 
@@ -243,6 +241,8 @@ declare global {
     closeDataLayerPopup?: (event: Event) => boolean;
   }
 }
+
+// ###################### MAIN COMPONENT ########################
 
 const dataLayers = (
   map: MutableRefObject<mapboxgl.Map | null>,
@@ -475,31 +475,9 @@ const dataLayers = (
     if (!map.current) return;
 
     try {
-      // Add authentication headers
-      const headers: HeadersInit = {
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-      };
-
-      if (typeof window !== 'undefined') {
-        const authToken = localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token');
-        if (authToken) {
-          headers['Authorization'] = `Bearer ${authToken}`;
-        }
-      }
-
-      // Fetch the GeoJSON data
-      const response = await fetch(geoJsonUrl, {
-        method: 'GET',
-        headers,
-        cache: 'no-cache',
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch GeoJSON: ${response.status} ${response.statusText}`);
-      }
-
-      const geoJsonData = await response.json();
+      // Fetch the GeoJSON data using apiClient
+      const response = await apiClient.get(geoJsonUrl);
+      const geoJsonData = response.data;
       console.log('Fetched GeoJSON data:', geoJsonData);
 
       if (!geoJsonData.features || geoJsonData.features.length === 0) {
