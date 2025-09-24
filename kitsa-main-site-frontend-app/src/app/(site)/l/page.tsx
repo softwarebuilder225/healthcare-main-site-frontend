@@ -12,7 +12,7 @@ import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import ChipItems from "@/components/ui/ChipItems";
 import Spin from "@/components/ui/Spin";
-import FilterMenu from "@/components/Sites/FilterMenu";
+import FilterMenu from "@/components/ui/sites/FilterMenu";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { FilterState, LoadingState } from "@/types/sites/site-finder";

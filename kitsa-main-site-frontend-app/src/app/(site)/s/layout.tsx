@@ -8,10 +8,10 @@ import {
   FilterState,
   LayerData,
 } from "@/types/sites/site-finder";
-import FilterSidebar from "@/components/Sites/FilterSidebar";
-import InfoPanel from "@/components/Sites/InfoPanel";
-import NLQFilter from "@/components/Sites/NLQFilter";
-import FilterMenu from "@/components/Sites/_FilterMenu";
+import FilterSidebar from "@/components/ui/sites/FilterSidebar";
+import InfoPanel from "@/components/ui/sites/InfoPanel";
+import NLQFilter from "@/components/ui/sites/NLQFilter";
+import FilterMenu from "@/components/ui/sites/_FilterMenu";
 import {
   DEFAULT_LAYERS,
   CANCER_TYPES,

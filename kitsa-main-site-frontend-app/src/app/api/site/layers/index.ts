@@ -19,6 +19,7 @@ export interface L2Level {
 }
 
 export interface L1Level {
+  layer_id?: number;
   l1_id?: string | null;
   l1_name?: string | null;
   l1_v_value?: string | null;
