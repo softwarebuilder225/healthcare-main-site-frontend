@@ -1,20 +1,9 @@
-import { Layer, FilterState } from "@/types/sites/site-finder";
+import { FilterState } from "@/types/sites/site-finder";
 import { FilterField } from "@/types";
 
 // ========================================
 // CONSTANTS
 // ========================================
-
-export const DEFAULT_LAYERS: Layer[] = [
-  { id: "2015-2019-acs-counties", name: "US County-Level Demographic" },
-  { id: "2016-2020-county-cancer-profile", name: "2016 - 2020 County Cancer Profile" },
-];
-
-export const CANCER_TYPES = [
-  "Breast", "Bladder", "Brain", "Cervix", "Childhood", "Colon",
-  "Esophagus", "Kidney", "Leukemia", "Liver", "Lung", "Skin",
-  "Oral", "Ovary", "Pancreas", "Prostate", "Stomach", "Thyroid", "Uterus",
-];
 
 export const DEFAULT_FILTER_STATE: FilterState = {
   condition: "",
@@ -28,7 +17,7 @@ export const DEFAULT_FILTER_STATE: FilterState = {
 
 export const FILTERS_STORAGE_KEY = "list-view-table-filters";
 
-export const defaultFilters: FilterField[] = [
+export const DEFAULT_FILTERS: FilterField[] = [
   {
     key: "condition" as keyof FilterState,
     label: "Condition",
@@ -83,3 +72,17 @@ export const defaultFilters: FilterField[] = [
     value: "",
   },
 ];
+
+
+// ================ MOCK LAYER DATA ================
+export const DEFAULT_LAYERS = [
+  { id: "2015-2019-acs-counties", name: "US County-Level Demographic" },
+  { id: "2016-2020-county-cancer-profile", name: "2016 - 2020 County Cancer Profile" },
+];
+
+export const CANCER_TYPES = [
+  "Breast", "Bladder", "Brain", "Cervix", "Childhood", "Colon",
+  "Esophagus", "Kidney", "Leukemia", "Liver", "Lung", "Skin",
+  "Oral", "Ovary", "Pancreas", "Prostate", "Stomach", "Thyroid", "Uterus",
+];
+// =================================================

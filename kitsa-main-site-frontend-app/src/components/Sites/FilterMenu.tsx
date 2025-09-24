@@ -7,11 +7,10 @@ import { createPortal } from "react-dom";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import Select from "react-select";
 import {
-  Layer,
   SelectOption,
   FilterMenuProps,
 } from "@/types/sites/site-finder";
-import { FILTERS_STORAGE_KEY } from "@/constants/sites";
+import { LayerInfo } from "@/app/api/site/layers";
 import { updateUrlWithFilters } from "@/utils/urlFilters";
 
 // Constants moved outside component to prevent recreation
@@ -42,8 +41,8 @@ const SELECT_STYLES = {
     backgroundColor: state.isSelected
       ? "#EFF6FF"
       : state.isFocused
-      ? "#F9FAFB"
-      : "white",
+        ? "#F9FAFB"
+        : "white",
     color: state.isSelected ? "#1E40AF" : "#4B5563",
     "&:active": {
       backgroundColor: "#EFF6FF",
@@ -69,14 +68,16 @@ const SELECT_STYLES = {
 };
 
 const DROPDOWN_PANEL_STYLES = {
-  width: "280px",
+  width: "350px",
   borderRadius: "16px",
   boxShadow: "0px 1px 2px 0px #0000000F, 0px 1px 3px 0px #0000001A",
   border: "1px solid #DDDDDD",
-  padding: "16px 8px",
+  padding: "8px 8px",
   fontFamily: "Inter, sans-serif",
   overflow: "hidden" as const,
   zIndex: 1000,
+  maxHeight: "450px",
+  overflowY: "auto" as const,
 };
 
 const LOADING_OVERLAY_STYLES = {
@@ -89,48 +90,187 @@ const LOADING_OVERLAY_STYLES = {
   zIndex: 50,
 };
 
-// Memoized sub-components
-const LayerButton = ({
+// Updated LayerButton for simplified 2-level structure
+const HierarchicalLayerButton = ({
   layer,
   isSelected,
   isLoading,
   onToggle,
+  selectedL1,
+  selectedL2,
+  onL1Change,
+  onL2Change,
 }: {
-  layer: Layer;
+  layer: LayerInfo;
   isSelected: boolean;
   isLoading: boolean;
-  onToggle: (layer: Layer) => void;
-}) => (
-  <button
-    onClick={() => onToggle(layer)}
-    className={`flex items-center w-full text-left transition-colors duration-200 ${
-      isLoading ? "opacity-60 cursor-wait" : ""
-    }`}
-    disabled={isLoading}
-    style={{
-      height: "auto",
-      padding: "12px 8px",
-      borderRadius: "8px",
-      width: "100%",
-    }}
-  >
-    <div className="flex items-start gap-2 w-full">
-      <Icon
-        icon={isSelected ? "mdi:checkbox-marked" : "mdi:checkbox-blank-outline"}
-        color={isSelected ? "#1677ff" : "#3E3E3E"}
-        width="16"
-        height="16"
-      />
-      <span
-        className={`text-xs md:text-sm font-normal leading-[18px] ${
-          isSelected ? "text-[#1677ff]" : "text-gray-700"
-        }`}
+  onToggle: (layerId: number | null) => void;
+  selectedL1?: string;
+  selectedL2?: string;
+  onL1Change?: (l1Value: string, layer?: LayerInfo) => void;
+  onL2Change?: (l2Value: string, layerId: number, layer?: LayerInfo) => void;
+}) => {
+  const [isExpanded, setIsExpanded] = useState(isSelected);
+
+  useEffect(() => {
+    setIsExpanded(isSelected);
+  }, [isSelected]);
+
+  // Generate L1 options
+  const l1Options = useMemo((): SelectOption[] => {
+    if (!layer.l1_levels || !Array.isArray(layer.l1_levels)) {
+      return [];
+    }
+    return layer.l1_levels
+      .filter(l1 => l1.l1_v_value && l1.l1_v_label)
+      .map((l1) => ({
+        value: l1.l1_v_value!,
+        label: l1.l1_v_label!,
+      }));
+  }, [layer.l1_levels]);
+
+  // Generate L2 options based on selected L1
+  const l2Options = useMemo((): SelectOption[] => {
+    if (!selectedL1 || !layer.l1_levels || !Array.isArray(layer.l1_levels)) {
+      return [];
+    }
+    const l1Level = layer.l1_levels.find(l1 => l1.l1_v_value === selectedL1);
+    if (!l1Level || !l1Level.l2_levels || !Array.isArray(l1Level.l2_levels)) return [];
+
+    return l1Level.l2_levels
+      .filter(l2 => l2.l2_v_value && l2.l2_v_label && l2.layer_id)
+      .map((l2) => ({
+        value: l2.l2_v_value!,
+        label: l2.l2_v_label!,
+        layerId: l2.layer_id!, // Store the layer_id for this specific combination
+      }));
+  }, [layer.l1_levels, selectedL1]);
+
+  // Get dynamic level names
+  const l1LevelName = useMemo(() => {
+    if (!layer.l1_levels || !Array.isArray(layer.l1_levels) || layer.l1_levels.length === 0) {
+      return "Level 1";
+    }
+    const firstL1 = layer.l1_levels[0];
+    return firstL1.l1_name || "Level 1";
+  }, [layer.l1_levels]);
+
+  const l2LevelName = useMemo(() => {
+    if (!selectedL1 || !layer.l1_levels || !Array.isArray(layer.l1_levels)) {
+      return "Level 2";
+    }
+    const l1Level = layer.l1_levels.find(l1 => l1.l1_v_value === selectedL1);
+    if (!l1Level || !l1Level.l2_levels || !Array.isArray(l1Level.l2_levels) || l1Level.l2_levels.length === 0) {
+      return "Level 2";
+    }
+    const firstL2 = l1Level.l2_levels[0];
+    return firstL2.l2_name || "Level 2";
+  }, [layer.l1_levels, selectedL1]);
+
+  const selectedL1Option = useMemo(
+    () => l1Options.find((option) => option.value === selectedL1) || null,
+    [l1Options, selectedL1]
+  );
+
+  const selectedL2Option = useMemo(
+    () => l2Options.find((option) => option.value === selectedL2) || null,
+    [l2Options, selectedL2]
+  );
+
+  return (
+    <div className="w-full">
+      <button
+        onClick={() => {
+          if (isSelected) {
+            onToggle(null);
+          }
+          setIsExpanded(!isExpanded);
+        }}
+        className={`flex items-center w-full text-left transition-colors duration-200 ${isLoading ? "opacity-60 cursor-wait" : ""
+          }`}
+        disabled={isLoading}
+        style={{
+          height: "40px",
+          padding: "0px 8px",
+          borderRadius: "8px",
+          width: "100%",
+        }}
       >
-        {layer.name}
-      </span>
+        <div className="flex items-center gap-2 w-full">
+          <Icon
+            icon={isSelected ? "mdi:checkbox-marked" : "mdi:checkbox-blank-outline"}
+            color={isSelected ? "#1677ff" : "#3E3E3E"}
+            width="16"
+            height="16"
+          />
+          <div className="flex-1">
+            <span
+              className={`text-xs md:text-sm font-normal leading-[18px] ${isSelected ? "text-[#1677ff]" : "text-gray-700"
+                }`}
+            >
+              {layer.name}
+            </span>
+          </div>
+          {layer.l1_levels && Array.isArray(layer.l1_levels) && layer.l1_levels.length > 0 && (
+            <Icon
+              icon={isExpanded ? "mingcute:up-line" : "mingcute:down-line"}
+              color="#3E3E3E"
+              width="14"
+              height="14"
+            />
+          )}
+        </div>
+      </button>
+
+      {/* 2-Level Hierarchical Selection Panel */}
+      {isExpanded && layer.l1_levels && Array.isArray(layer.l1_levels) && layer.l1_levels.length > 0 && (
+        <div className="ml-6 mr-3 mt-2 space-y-3 pb-2">
+          {/* L1 Selection */}
+          <div>
+            <label className="block text-xs font-medium text-gray-600 mb-1">
+              Select {l1LevelName}
+            </label>
+            <Select<SelectOption, false>
+              value={selectedL1Option}
+              onChange={(option) => onL1Change?.(option?.value || "", layer)}
+              options={l1Options}
+              styles={SELECT_STYLES}
+              isDisabled={isLoading}
+              placeholder={`Select ${l1LevelName.toLowerCase()}...`}
+              menuPortalTarget={document.body}
+            />
+          </div>
+
+          {/* L2 Selection */}
+          {selectedL1 && l2Options.length > 0 && (
+            <div>
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                Select {l2LevelName}
+              </label>
+              <Select<SelectOption, false>
+                value={selectedL2Option}
+                onChange={(option: any) => {
+                  if (option && option.layerId) {
+                    onL2Change?.(option.value, option.layerId, layer);
+                  } else {
+                    console.warn('Invalid option or missing layerId:', option); // Debug log
+                  }
+                }}
+                options={l2Options}
+                styles={SELECT_STYLES}
+                isDisabled={isLoading}
+                placeholder={`Select ${l2LevelName.toLowerCase()}...`}
+                menuPortalTarget={document.body}
+                isSearchable={true}
+                maxMenuHeight={200}
+              />
+            </div>
+          )}
+        </div>
+      )}
     </div>
-  </button>
-);
+  );
+};
 
 const LoadingIndicator = () => (
   <div style={LOADING_OVERLAY_STYLES}>
@@ -147,13 +287,9 @@ const FilterMenu = ({
   mapLoaded = false,
   map = null,
   layers = [],
-  selectedLayer,
-  onToggleLayer,
+  layersLoading,
   filterState,
   updateFilterState,
-  cancerTypes = [],
-  selectedCancerType,
-  setSelectedCancerType,
   layerControls,
   loadingState,
   openFilterSidebar,
@@ -168,9 +304,46 @@ const FilterMenu = ({
   const [isLayerLoading, setIsLayerLoading] = useState(false);
   const [showNotification, setShowNotification] = useState(true);
 
+  // Changed: Use Map to store independent state for each layer
+  const [layerStates, setLayerStates] = useState<Map<string, {
+    selectedL1: string;
+    selectedL2: string;
+    currentLayerId: number | null;
+  }>>(new Map());
+
   // References for click-outside detection
   const filterDropdownRef = useRef<HTMLDivElement>(null);
   const dataLayersDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Helper function to check if a layer is hierarchical
+  const isHierarchicalLayer = (layer: any): layer is LayerInfo => {
+    return 'layer_table_name' in layer && 'l1_levels' in layer;
+  };
+
+  // Add event listeners for layer loading events
+  useEffect(() => {
+    const handleLayerLoadingStart = (event: Event) => {
+      const customEvent = event as CustomEvent;
+      console.log('Layer loading started:', customEvent.detail);
+      setIsLayerLoading(true);
+    };
+
+    const handleLayerLoadingEnd = (event: Event) => {
+      const customEvent = event as CustomEvent;
+      console.log('Layer loading ended:', customEvent.detail);
+      setIsLayerLoading(false);
+    };
+
+    // Add event listeners
+    window.addEventListener('layer-loading-start', handleLayerLoadingStart);
+    window.addEventListener('layer-loading-end', handleLayerLoadingEnd);
+
+    // Cleanup function to remove event listeners
+    return () => {
+      window.removeEventListener('layer-loading-start', handleLayerLoadingStart);
+      window.removeEventListener('layer-loading-end', handleLayerLoadingEnd);
+    };
+  }, [])
 
   // Reset notification visibility when loading state changes
   useEffect(() => {
@@ -208,30 +381,6 @@ const FilterMenu = ({
     filterState.locationValue,
   ]);
 
-  // Memoized cancer type options
-  const cancerTypeOptions = useMemo(
-    (): SelectOption[] =>
-      cancerTypes.map((cancer) => ({
-        value: cancer,
-        label: cancer,
-      })),
-    [cancerTypes]
-  );
-
-  // Memoized selected cancer option
-  const selectedCancerOption = useMemo(
-    () =>
-      cancerTypeOptions.find((option) => option.value === selectedCancerType) ||
-      null,
-    [cancerTypeOptions, selectedCancerType]
-  );
-
-  const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
-  const filters = stored ? JSON.parse(stored) : null;
-  const facilityNameValue: string | undefined = filters?.find(
-    (item: { key: string; value: string }) => item.key === "facility_name"
-  )?.value;
-
   // Memoized dropdown position calculation
   const dropdownPosition = useMemo(() => {
     if (!dataLayersDropdownRef.current || !isDataLayersOpen)
@@ -248,24 +397,29 @@ const FilterMenu = ({
   const filterButtonStyles = useMemo(
     () => ({
       border: `1px solid ${activeFilters.hasActive ? "#3E3E3E" : "#DDDDDD"}`,
-      height: window.innerWidth < 768 ? "32px" : "40px", // Smaller on mobile
-      paddingLeft: window.innerWidth < 768 ? "8px" : "12px", // Less padding on mobile
+      height: window.innerWidth < 768 ? "32px" : "40px",
+      paddingLeft: window.innerWidth < 768 ? "8px" : "12px",
       paddingRight: window.innerWidth < 768 ? "8px" : "12px",
-      gap: window.innerWidth < 768 ? "4px" : "8px", // Smaller gap on mobile
+      gap: window.innerWidth < 768 ? "4px" : "8px",
     }),
     [activeFilters.hasActive]
   );
 
   // Updated Map Layer button styles with mobile optimization
   const mapLayerButtonStyles = useMemo(
-    () => ({
-      height: window.innerWidth < 768 ? "32px" : "40px", // Smaller on mobile
-      paddingLeft: window.innerWidth < 768 ? "8px" : "14px", // Less padding on mobile
-      paddingRight: window.innerWidth < 768 ? "8px" : "14px",
-      border: `1px solid ${selectedLayer ? "#3E3E3E" : "#DDDDDD"}`,
-      gap: window.innerWidth < 768 ? "4px" : "8px", // Smaller gap on mobile
-    }),
-    [selectedLayer]
+    () => {
+      // Check if any layer is currently selected
+      const hasActiveLayer = Array.from(layerStates.values()).some(state => state.currentLayerId !== null);
+      
+      return {
+        height: window.innerWidth < 768 ? "32px" : "40px",
+        paddingLeft: window.innerWidth < 768 ? "8px" : "14px",
+        paddingRight: window.innerWidth < 768 ? "8px" : "14px",
+        border: `1px solid ${hasActiveLayer ? "#3E3E3E" : "#DDDDDD"}`,
+        gap: window.innerWidth < 768 ? "4px" : "8px",
+      };
+    },
+    [layerStates]
   );
 
   // Filter change handlers
@@ -303,7 +457,6 @@ const FilterMenu = ({
       // Check if we're already in the target view
       const targetPrefix = view === "map" ? "/s" : "/l";
       if (pathname?.startsWith(targetPrefix)) {
-        // Already in the target view, don't navigate
         return;
       }
 
@@ -351,114 +504,110 @@ const FilterMenu = ({
     setShowNotification(false);
   }, []);
 
-  const removeCancerLayers = useCallback(() => {
-    if (!map) return;
+  const handleToggleLayer = useCallback((layers: any[], layerId: string | null) => {
+    window.dispatchEvent(
+      new CustomEvent("layer-toggle", {
+        detail: { layers, layerId, isActive: layerId !== null },
+      })
+    );
+  }, []);
 
-    cancerTypes.forEach((cancer) => {
-      const lId = `2016-2020-county-cancer-profile-${cancer}`;
-      const lOutlineId = `${lId}-outline`;
-      try {
-        if (map.getLayer(lId)) {
-          map.setLayoutProperty(lId, "visibility", "none");
-        }
-        if (map.getLayer(lOutlineId)) {
-          map.setLayoutProperty(lOutlineId, "visibility", "none");
-        }
-      } catch (error) {
-        console.warn(
-          `Error change cancer layer visibility: ${
-            error instanceof Error ? error.message : "Unknown error"
-          }`
-        );
-      }
+  // Helper function to get layer state
+  const getLayerState = useCallback((layerKey: string) => {
+    return layerStates.get(layerKey) || {
+      selectedL1: "",
+      selectedL2: "",
+      currentLayerId: null,
+    };
+  }, [layerStates]);
+
+  // Helper function to update layer state
+  const updateLayerState = useCallback((layerKey: string, updates: Partial<{
+    selectedL1: string;
+    selectedL2: string;
+    currentLayerId: number | null;
+  }>) => {
+    setLayerStates(prev => {
+      const newMap = new Map(prev);
+      const currentState = newMap.get(layerKey) || {
+        selectedL1: "",
+        selectedL2: "",
+        currentLayerId: null,
+      };
+      newMap.set(layerKey, { ...currentState, ...updates });
+      return newMap;
     });
-  }, [map, cancerTypes]);
+  }, []);
 
-  const handleLayerToggle = useCallback(
-    async (layer: Layer) => {
-      if (!map || !layerControls) return;
+  // Handler for L1 selection - now takes layerKey parameter
+  const handleL1Change = useCallback(
+    (l1Value: string, layer?: LayerInfo) => {
+      if (!layer) return;
+      const layerKey = layer.layer_table_name;
+      
+      updateLayerState(layerKey, {
+        selectedL1: l1Value,
+        selectedL2: "", // Reset L2 when L1 changes
+        currentLayerId: null, // Reset current layer ID
+      });
+    },
+    [updateLayerState]
+  );
 
-      setIsLayerLoading(true);
-
-      // Hide all layers first
-      layers.forEach((l) => {
-        const lId = l.id;
-        const lOutlineId = `${l.id}-outline`;
-        try {
-          if (map.getLayer(lId)) {
-            map.setLayoutProperty(lId, "visibility", "none");
-          }
-          if (map.getLayer(lOutlineId)) {
-            map.setLayoutProperty(lOutlineId, "visibility", "none");
-          }
-        } catch (error) {
-          // Ignore errors for layers that might not exist yet
-        }
+  // Handler for L2 selection - now takes layerKey parameter
+  const handleL2Change = useCallback(
+    async (l2Value: string, layerId: number, layer?: LayerInfo) => {
+      if (!layer) return;
+      const layerKey = layer.layer_table_name;
+      
+      updateLayerState(layerKey, {
+        selectedL2: l2Value,
+        currentLayerId: layerId,
       });
 
-      removeCancerLayers();
+      // Load the specific layer using the layer_id
+      if (map && layerControls) {
+        try {
+          // Convert layerId to string for consistency
+          const layerIdStr = layerId.toString();
 
-      try {
-        if (selectedLayer === layer.id) {
-          onToggleLayer?.(null);
-          layerControls.removeLegend();
-        } else {
-          onToggleLayer?.(layer.id);
-
-          if (layer.id === "2016-2020-county-cancer-profile") {
-            await layerControls.loadLayer(layer.id, selectedCancerType);
-          } else {
-            await layerControls.loadLayer(layer.id);
-          }
+          // Only call onToggleLayer - this prevents the duplicate loading issue
+          handleToggleLayer(layers, layerIdStr);
+        } catch (error) {
+          console.error('Error loading layer:', error);
         }
-      } finally {
-        setIsLayerLoading(false);
+      } else {
+        console.warn('Missing dependencies:', { map: !!map, layerControls: !!layerControls });
       }
     },
-    [
-      map,
-      layerControls,
-      layers,
-      removeCancerLayers,
-      selectedLayer,
-      onToggleLayer,
-      selectedCancerType,
-    ]
+    [map, layerControls, updateLayerState, handleToggleLayer, layers]
   );
 
-  const handleChangeCancerType = useCallback(
-    async (option: SelectOption | null) => {
-      if (!option || !setSelectedCancerType) return;
-
-      const newCancerType = option.value;
-      setSelectedCancerType(newCancerType);
-
-      if (!map || !layerControls) return;
-
-      setIsLayerLoading(true);
-      removeCancerLayers();
-
-      try {
-        if (
-          selectedLayer &&
-          selectedLayer === "2016-2020-county-cancer-profile"
-        ) {
-          await layerControls.loadLayer(selectedLayer, newCancerType);
+  // Layer toggle handler for hierarchical layers - now takes layerKey parameter
+  const handleHierarchicalLayerToggle = useCallback(
+    (layerId: number | null, layerKey: string) => {
+      const currentState = getLayerState(layerKey);
+      
+      if (layerId === null) {
+        // Deselect layer - remove it from the map
+        if (currentState.currentLayerId !== null && layerControls) {
+          const layerIdStr = currentState.currentLayerId.toString();
+          layerControls.removeLayer(layerIdStr);
         }
-      } finally {
-        setIsLayerLoading(false);
+        handleToggleLayer(layers, null);
+        layerControls?.removeLegend();
+        
+        updateLayerState(layerKey, {
+          selectedL1: "",
+          selectedL2: "",
+          currentLayerId: null,
+        });
       }
     },
-    [
-      setSelectedCancerType,
-      map,
-      layerControls,
-      removeCancerLayers,
-      selectedLayer,
-    ]
+    [layerControls, layers, getLayerState, updateLayerState, handleToggleLayer]
   );
 
-  // OPTIMIZED: Cancel requests immediately and navigate without waiting
+  // Cancel requests immediately and navigate without waiting
   const handleListViewToggle = useCallback(() => {
     // Cancel all pending tile requests immediately
     if (typeof window !== "undefined" && window.cancelMapRequests) {
@@ -495,7 +644,7 @@ const FilterMenu = ({
     }
   }, [isDataLayersOpen]);
 
-  // Memoized dropdown panel
+  // Memoized dropdown panel with support for 2-level hierarchical layers
   const dropdownPanel = useMemo(() => {
     if (!isDataLayersOpen) return null;
 
@@ -509,48 +658,36 @@ const FilterMenu = ({
         }}
       >
         <div className="space-y-0">
-          {layers.map((layer, index) => (
-            <div
-              key={layer.id}
-              className={`transition-all duration-200`}
-              style={{
-                borderBottom:
-                  index < layers.length - 1 ? "1px solid #DDDDDD" : "none",
-                paddingBottom: "2px",
-                margin: "2px 0",
-              }}
-            >
-              <LayerButton
-                layer={layer}
-                isSelected={selectedLayer === layer.id}
-                isLoading={isLayerLoading}
-                onToggle={handleLayerToggle}
-              />
-
-              {selectedLayer === layer.id &&
-                selectedLayer === "2016-2020-county-cancer-profile" && (
-                  <div className="pb-2 mx-8">
-                    <label
-                      htmlFor="cancer-type-select"
-                      className="block text-xs font-medium text-gray-600 mb-2"
-                    >
-                      Cancer Type
-                    </label>
-                    <Select<SelectOption, false>
-                      id="cancer-type-select"
-                      name="cancerType"
-                      value={selectedCancerOption}
-                      onChange={handleChangeCancerType}
-                      options={cancerTypeOptions}
-                      styles={SELECT_STYLES}
-                      isDisabled={isLayerLoading}
-                      placeholder="Select cancer type..."
-                      menuPortalTarget={document.body}
-                    />
-                  </div>
-                )}
-            </div>
-          ))}
+          {layers.map((layer: any, index: number) => {
+            if (!isHierarchicalLayer(layer)) return null;
+            
+            const layerKey = layer.layer_table_name;
+            const layerState = getLayerState(layerKey);
+            
+            return (
+              <div
+                key={layerKey}
+                className="transition-all duration-200"
+                style={{
+                  borderBottom:
+                    index < layers.length - 1 ? "1px solid #DDDDDD" : "none",
+                  paddingBottom: "2px",
+                  margin: "2px 0",
+                }}
+              >
+                <HierarchicalLayerButton
+                  layer={layer}
+                  isSelected={layerState.currentLayerId !== null}
+                  isLoading={isLayerLoading}
+                  onToggle={(layerId) => handleHierarchicalLayerToggle(layerId, layerKey)}
+                  selectedL1={layerState.selectedL1}
+                  selectedL2={layerState.selectedL2}
+                  onL1Change={handleL1Change}
+                  onL2Change={handleL2Change}
+                />
+              </div>
+            );
+          })}
         </div>
       </div>,
       document.body
@@ -559,12 +696,11 @@ const FilterMenu = ({
     isDataLayersOpen,
     dropdownPosition,
     layers,
-    selectedLayer,
     isLayerLoading,
-    handleLayerToggle,
-    selectedCancerOption,
-    handleChangeCancerType,
-    cancerTypeOptions,
+    handleHierarchicalLayerToggle,
+    handleL1Change,
+    handleL2Change,
+    getLayerState,
   ]);
 
   return (
@@ -582,13 +718,11 @@ const FilterMenu = ({
                 <button
                   onClick={isFiltersLoading ? undefined : toggleFilters}
                   disabled={isFiltersLoading}
-                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
-                    isFiltersLoading ? "opacity-80 cursor-wait" : ""
-                  } ${
-                    activeFilters.hasActive
+                  className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${isFiltersLoading ? "opacity-80 cursor-wait" : ""
+                    } ${activeFilters.hasActive
                       ? "border-blue-500"
                       : "border-gray-300"
-                  }`}
+                    }`}
                   style={filterButtonStyles}
                   id="filters-toggle"
                   name="filtersToggle"
@@ -711,9 +845,8 @@ const FilterMenu = ({
             <button
               onClick={isFiltersLoading ? undefined : onApply}
               disabled={isFiltersLoading}
-              className={`hidden md:block py-3 px-2 rounded-full text-[#1677FF] font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${
-                isFiltersLoading ? "cursor-wait" : ""
-              }`}
+              className={`hidden md:block py-3 px-2 rounded-full text-[#1677FF] font-inter font-medium text-[14px] leading-[1] text-center transition-colors duration-200 ease-in-out hover:text-blue-700 hover:font-semibold focus:outline-none ${isFiltersLoading ? "cursor-wait" : ""
+                }`}
               style={{
                 letterSpacing: 0,
                 height: window.innerWidth < 768 ? "32px" : "40px",
@@ -748,7 +881,7 @@ const FilterMenu = ({
             <div
               className="bg-[#FFF1F2] flex items-center justify-between"
               style={{
-                padding: window.innerWidth < 768 ? "6px 8px" : "8px 16px", // Less padding on mobile
+                padding: window.innerWidth < 768 ? "6px 8px" : "8px 16px",
               }}
             >
               <div className="flex items-center justify-center flex-1">
@@ -785,9 +918,8 @@ const FilterMenu = ({
             <div ref={dataLayersDropdownRef} className="relative">
               <button
                 onClick={toggleDataLayers}
-                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${
-                  !mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
-                } ${selectedLayer ? "border-blue-500" : "border-gray-300"}`}
+                className={`flex items-center bg-white rounded-full hover:bg-gray-50 transition-colors ${!mapLoaded || isLayerLoading ? "opacity-75 cursor-wait" : ""
+                  }`}
                 style={mapLayerButtonStyles}
                 disabled={!mapLoaded || isLayerLoading}
                 id="map-layers-toggle"
@@ -804,12 +936,20 @@ const FilterMenu = ({
                   <span className="md:hidden">Layers</span>
                   <span className="hidden md:inline">Map Layers</span>
                 </span>
-                <Icon
-                  icon="mingcute:down-line"
-                  color="#3E3E3E"
-                  width={window.innerWidth < 768 ? "12" : "16"}
-                  height={window.innerWidth < 768 ? "12" : "16"}
-                />
+                {layersLoading ? (
+                  <Icon
+                    icon="eos-icons:bubble-loading"
+                    color="#3E3E3E"
+                    width={window.innerWidth < 768 ? "12" : "16"}
+                    height={window.innerWidth < 768 ? "12" : "16"}
+                  />
+                ) : (
+                  <Icon
+                    icon="mingcute:down-line"
+                    color="#3E3E3E"
+                    width={window.innerWidth < 768 ? "12" : "16"}
+                  />
+                )}
               </button>
 
               {dropdownPanel}
@@ -821,10 +961,10 @@ const FilterMenu = ({
               <div
                 className="flex bg-white rounded-full overflow-hidden z-20"
                 style={{
-                  height: window.innerWidth < 768 ? "32px" : "40px", // Smaller on mobile
-                  width: window.innerWidth < 768 ? "85px" : "133px", // Narrower on mobile
+                  height: window.innerWidth < 768 ? "32px" : "40px",
+                  width: window.innerWidth < 768 ? "85px" : "133px",
                   border: "1px solid #DDDDDD",
-                  padding: window.innerWidth < 768 ? "2px 1px" : "4px 2px", // Less padding on mobile
+                  padding: window.innerWidth < 768 ? "2px 1px" : "4px 2px",
                 }}
               >
                 <button
@@ -845,7 +985,7 @@ const FilterMenu = ({
                 <div
                   style={{
                     width: "1px",
-                    height: window.innerWidth < 768 ? "18px" : "24px", // Shorter divider on mobile
+                    height: window.innerWidth < 768 ? "18px" : "24px",
                     backgroundColor: "#DDDDDD",
                     alignSelf: "center",
                   }}

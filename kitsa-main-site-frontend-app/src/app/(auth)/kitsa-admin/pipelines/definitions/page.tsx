@@ -12,6 +12,7 @@ import {
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { FilterField } from "@/types";
+import { websiteGeneralFilterValues } from "@/app/api/common";
 import {
   createPipelineDefinition,
   deletePipelineDefinition,
@@ -34,6 +35,7 @@ import PipelineDefinitionModal from "./DefinitionModal";
 import { DeletePipelineConfirmModal } from "./DeleteModal";
 import PipelineParameterModal from "./ParameterModal";
 import StartModal from "./StartModal";
+import { PipelineTemplate } from "@/types/pipeline_templates";
 
 export default function PipelineDefinitionsPage() {
   const [data, setData] = useState<PipelineDefinition[]>([]);
@@ -55,6 +57,7 @@ export default function PipelineDefinitionsPage() {
       value: "",
     },
   ];
+  const [templates, setTemplates] = useState<PipelineTemplate[]>([]);
 
   const [filters, setFilters] = useState<FilterField[]>(() => {
     if (typeof window !== "undefined") {
@@ -165,6 +168,13 @@ export default function PipelineDefinitionsPage() {
 
   useEffect(() => {
     fetchPipelines(false);
+    websiteGeneralFilterValues({ module: "kitsa_admin_manage_pipelines" })
+      .then(({ pipelines }) => {
+        setTemplates(pipelines);
+      })
+      .catch((error: any) => {
+        console.error(error?.message || "Failed to fetch pipeline templates");
+      });
   }, []);
 
   const tableButtons = [
@@ -347,6 +357,7 @@ export default function PipelineDefinitionsPage() {
         definition={selectedDefinition}
         onSave={onSave}
         mode={editMode ? "edit" : "add"}
+        templates={templates}
       />
       <DeletePipelineConfirmModal
         isOpen={showDeleteModal}
