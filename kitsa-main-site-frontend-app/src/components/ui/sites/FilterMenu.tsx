@@ -204,12 +204,29 @@ const HierarchicalLayerButton = ({
             width="16"
             height="16"
           />
-          <div className="flex-1">
+          <div className="flex-1 flex items-center gap-2">
             <span
               className={`text-xs md:text-sm font-normal leading-[18px] ${isSelected ? "text-[#1677ff]" : "text-gray-700"
                 }`}
             >
               {layer.name}
+            </span>
+            {/* Public/Private Status Badge */}
+            <span
+              className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                layer.is_public
+                  ? "bg-green-100 text-green-800 border border-green-200"
+                  : "bg-amber-100 text-amber-800 border border-amber-200"
+              }`}
+              title={layer.is_public ? "Public layer" : "Private layer"}
+            >
+              <Icon
+                icon={layer.is_public ? "mdi:earth" : "mdi:lock"}
+                width="10"
+                height="10"
+                className="mr-1"
+              />
+              {layer.is_public ? "Public" : "Private"}
             </span>
           </div>
           {layer.l1_levels && Array.isArray(layer.l1_levels) && layer.l1_levels.length > 0 && (
@@ -748,6 +765,11 @@ const FilterMenu = ({
               </div>
             );
           })}
+          {layers.length === 0 && (
+            <div className="py-4 px-4 text-center">
+              <p className="text-sm text-gray-500">No layers available</p>
+            </div>
+          )}
         </div>
       </div>,
       document.body
