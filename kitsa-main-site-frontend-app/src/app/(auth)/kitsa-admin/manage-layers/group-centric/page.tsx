@@ -131,7 +131,7 @@ export default function LayerGroupCentricManagementPage() {
         <ActionCell
           buttons={[
             {
-              icon: <EyeOutlined className="text-[#52c41a]" />,
+              icon: <EyeOutlined className="text-green-500" />,
               onClick: () => {
                 setSelectedGroup(row);
                 setIsGroupDetailModalOpen(true);

@@ -96,7 +96,7 @@ const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                   {tab.label}
                   {tab.count !== null && (
                     <span className="ml-2 bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">
-                      {tab.count}
+                      {tab.count || 0}
                     </span>
                   )}
                 </button>
