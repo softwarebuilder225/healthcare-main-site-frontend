@@ -265,7 +265,7 @@ export default function StageModal({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="col-span-2">
                   <TextField
-                    label="Pipeline ID"
+                    label="Stage ID"
                     fullWidth
                     required
                     readOnly={mode === "edit"}
@@ -282,7 +282,7 @@ export default function StageModal({
                 </div>
                 <div className="col-span-2">
                   <TextField
-                    label="Pipeline Name"
+                    label="Stage Name"
                     fullWidth
                     required
                     error={!!errors.stage_name}
@@ -297,22 +297,6 @@ export default function StageModal({
                   />
                 </div>
 
-                {/* <div className="col-span-2">
-                  <TextField
-                    label="Stage Description"
-                    fullWidth
-                    required
-                    error={!!errors.stage_description}
-                    helperText={errors.stage_description?.message}
-                    placeholder="Enter pipeline stage_description"
-                    disabled={loading}
-                    {...register("stage_description")}
-                    onChange={(e) => {
-                      clearMessage();
-                      register("stage_description").onChange(e);
-                    }}
-                  />
-                </div> */}
               </div>
             </MainCard>
           </form>

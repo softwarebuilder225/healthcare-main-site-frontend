@@ -76,6 +76,7 @@ export type PipelineDefinitionForm = {
   pipeline_name: string;
   resource_config: ResourceOption;
   stages: PipelineStageDefinitionForm[];
+  parameters: ParameterForm[];
 };
 
 export type PipelineParameterForm = {
