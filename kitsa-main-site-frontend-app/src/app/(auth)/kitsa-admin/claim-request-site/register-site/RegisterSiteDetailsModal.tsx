@@ -3,7 +3,6 @@ import { CloseOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
 import { RegisterSiteRequest } from "@/types/managed_sites/site_register";
 import { OrganizationInfo } from "@/types/org";
 import ApproveRequestModal from "./ApprovalConfirmModal";
@@ -41,6 +40,26 @@ export interface SiteRegistrationDetailsModalProps {
   /** Hide approve/reject buttons (for viewing only) */
   viewOnly?: boolean;
 }
+
+/**
+ * Component for displaying a field with label and value
+ */
+const InfoField = ({
+  label,
+  value,
+  className = "",
+}: {
+  label: string;
+  value: string | number | null | undefined;
+  className?: string;
+}) => (
+  <div className={`${className}`}>
+    <dt className="text-sm font-medium text-gray-500 mb-1">{label}</dt>
+    <dd className="text-sm text-gray-900 break-words">
+      {value || "Not provided"}
+    </dd>
+  </div>
+);
 
 /**
  * Modal component for displaying site registration request details
@@ -168,15 +187,18 @@ export default function RegisterSiteDetailsModal({
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden">
         {/* Modal Header */}
-        <div className="flex items-center justify-between p-6 border-b">
+        <div className="flex items-center justify-between p-6 border-b bg-gray-50">
           <div>
-            <h2 className="text-xl font-semibold">{modalTitle}</h2>
+            <h2 className="text-xl font-semibold text-gray-900">
+              {modalTitle}
+            </h2>
             <div className="flex items-center mt-2 space-x-4">
               <span className="text-sm text-gray-600">
-                Request ID: <span className="font-mono">{request.id}</span>
+                Request ID:{" "}
+                <span className="font-mono font-medium">{request.id}</span>
               </span>
               <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${
                   request.status === "approved"
                     ? "bg-green-100 text-green-800"
                     : request.status === "rejected"
@@ -192,7 +214,7 @@ export default function RegisterSiteDetailsModal({
           </div>
           <button
             onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
+            className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100"
             disabled={loading}
           >
             <CloseOutlined className="text-lg" />
@@ -206,184 +228,101 @@ export default function RegisterSiteDetailsModal({
 
           <div className="space-y-6">
             {/* Contact Information */}
-            <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">
-                Contact Information
+            <MainCard className="p-0" border={true}>
+              <div className="px-6 py-4 border-b bg-gray-50 rounded-t-[20px]">
+                <h3 className="text-lg font-semibold text-gray-900">
+                  Contact Information
+                </h3>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="col-span-1">
-                  <TextField
-                    label="Contact Name"
-                    fullWidth
-                    readOnly
-                    value={request.contact_name || ""}
-                    className="bg-gray-50"
-                  />
-                </div>
-                <div className="col-span-1">
-                  <TextField
-                    label="Contact Email"
-                    fullWidth
-                    readOnly
-                    value={request.contact_email || ""}
-                    className="bg-gray-50"
-                  />
-                </div>
-                <div className="col-span-1">
-                  <TextField
-                    label="Contact Phone"
-                    fullWidth
-                    readOnly
-                    value={request.contact_phone || "Not provided"}
-                    className="bg-gray-50"
-                  />
-                </div>
-                <div className="col-span-1">
-                  <TextField
-                    label="Role"
-                    fullWidth
-                    readOnly
-                    value={request.role || "Not specified"}
-                    className="bg-gray-50"
-                  />
-                </div>
+              <div className="p-6">
+                <dl className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <InfoField label="Contact Name" value={request.contact_name} />
+                  <InfoField label="Contact Email" value={request.contact_email} />
+                  <InfoField label="Contact Phone" value={request.contact_phone} />
+                  <InfoField label="Role" value={request.role} />
+                </dl>
               </div>
             </MainCard>
 
             {/* Site Information */}
-            <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">Site Information</div>
+            <MainCard className="p-0" border={true}>
+              <div className="px-6 py-4 border-b bg-gray-50 rounded-t-[20px]">
+                <h3 className="text-lg font-semibold text-gray-900">
+                  Site Information
+                </h3>
+              </div>
+              <div className="p-6">
+                <dl className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <InfoField label="Site Name" value={request.site_name} />
+                  <InfoField label="Address" value={request.site_address} />
+                  <InfoField label="City" value={request.site_city} />
+                  <InfoField label="State" value={request.site_state} />
+                  <InfoField label="Zip Code" value={request.site_zip_code} />
+                  <InfoField label="Country" value={request.site_country} />
 
-              <div className="grid grid-cols-1 gap-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="col-span-1">
-                    <TextField
-                      label="Site Name"
-                      fullWidth
-                      readOnly
-                      value={request.site_name || ""}
-                      className="bg-gray-50"
+                  {/* Coordinates - only show if available */}
+                  {request.site_latitude && (
+                    <InfoField
+                      label="Latitude"
+                      value={request.site_latitude?.toString()}
                     />
-                  </div>
-                  <div className="col-span-1">
-                    <TextField
-                      label="Address"
-                      fullWidth
-                      readOnly
-                      value={request.site_address || ""}
-                      className="bg-gray-50"
+                  )}
+                  {request.site_longitude && (
+                    <InfoField
+                      label="Longitude"
+                      value={request.site_longitude?.toString()}
                     />
-                  </div>
-                  <div className="col-span-1">
-                    <TextField
-                      label="City"
-                      fullWidth
-                      readOnly
-                      value={request.site_city || ""}
-                      className="bg-gray-50"
-                    />
-                  </div>
-                  <div className="col-span-1">
-                    <TextField
-                      label="State"
-                      fullWidth
-                      readOnly
-                      value={request.site_state || ""}
-                      className="bg-gray-50"
-                    />
-                  </div>
-                  <div className="col-span-1">
-                    <TextField
-                      label="Zip Code"
-                      fullWidth
-                      readOnly
-                      value={request.site_zip_code || ""}
-                      className="bg-gray-50"
-                    />
-                  </div>
-                  <div className="col-span-1">
-                    <TextField
-                      label="Country"
-                      fullWidth
-                      readOnly
-                      value={request.site_country || ""}
-                      className="bg-gray-50"
-                    />
-                  </div>
-                </div>
-
-                {/* Coordinates */}
-                {(request.site_latitude || request.site_longitude) && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="col-span-1">
-                      <TextField
-                        label="Latitude"
-                        fullWidth
-                        readOnly
-                        value={request.site_latitude?.toString() || ""}
-                        className="bg-gray-50"
-                      />
-                    </div>
-                    <div className="col-span-1">
-                      <TextField
-                        label="Longitude"
-                        fullWidth
-                        readOnly
-                        value={request.site_longitude?.toString() || ""}
-                        className="bg-gray-50"
-                      />
-                    </div>
-                  </div>
-                )}
+                  )}
+                </dl>
               </div>
             </MainCard>
 
             {/* Additional Information */}
             {(request.tags?.length > 0 || request.notes || request.comment) && (
-              <MainCard className="p-6" border={true}>
-                <div className="text-lg font-semibold mb-6">
-                  Additional Information
+              <MainCard className="p-0" border={true}>
+                <div className="px-6 py-4 border-b bg-gray-50 rounded-t-[20px]">
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    Additional Information
+                  </h3>
                 </div>
-
-                <div className="space-y-4">
+                <div className="p-6 space-y-6">
                   {request.comment && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <dt className="text-sm font-medium text-gray-500 mb-2">
                         Comment
-                      </label>
-                      <div className="p-3 bg-gray-50 rounded-md border text-sm text-gray-700">
+                      </dt>
+                      <dd className="text-sm text-gray-900 p-4 bg-gray-50 rounded-lg border leading-relaxed">
                         {request.comment}
-                      </div>
+                      </dd>
                     </div>
                   )}
 
                   {request.notes && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <dt className="text-sm font-medium text-gray-500 mb-2">
                         Notes
-                      </label>
-                      <div className="p-3 bg-gray-50 rounded-md border text-sm text-gray-700">
+                      </dt>
+                      <dd className="text-sm text-gray-900 p-4 bg-gray-50 rounded-lg border leading-relaxed">
                         {request.notes}
-                      </div>
+                      </dd>
                     </div>
                   )}
 
                   {request.tags && request.tags.length > 0 && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <dt className="text-sm font-medium text-gray-500 mb-2">
                         Tags
-                      </label>
-                      <div className="flex flex-wrap gap-2">
+                      </dt>
+                      <dd className="flex flex-wrap gap-2">
                         {request.tags.map((tag, index) => (
                           <span
                             key={index}
-                            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
+                            className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 border border-blue-200"
                           >
                             {tag}
                           </span>
                         ))}
-                      </div>
+                      </dd>
                     </div>
                   )}
                 </div>
@@ -396,8 +335,11 @@ export default function RegisterSiteDetailsModal({
         <div className="flex items-center justify-between p-6 border-t bg-gray-50">
           <div className="text-sm text-gray-500">
             {request.created_at && (
-              <span>
-                Submitted: {new Date(request.created_at).toLocaleDateString()}
+              <span className="flex items-center">
+                <span className="font-medium">Submitted:</span>
+                <span className="ml-1">
+                  {new Date(request.created_at).toLocaleDateString()}
+                </span>
               </span>
             )}
           </div>
@@ -407,7 +349,7 @@ export default function RegisterSiteDetailsModal({
               type="button"
               onClick={handleClose}
               disabled={loading}
-              className="px-6 py-2"
+              className="px-6 py-2 bg-white border-gray-300 text-gray-700 hover:bg-gray-50"
               title="Close"
             />
 
@@ -419,7 +361,7 @@ export default function RegisterSiteDetailsModal({
                     setShowRejectModal(true);
                   }}
                   disabled={loading}
-                  className="px-6 py-2 text-red-600 border-red-300 hover:bg-red-50"
+                  className="px-6 py-2 text-red-600 border-red-300 hover:bg-red-50 bg-white"
                   title={loading ? "Processing..." : "Reject"}
                 />
 
@@ -430,7 +372,7 @@ export default function RegisterSiteDetailsModal({
                       setShowApproveModal(true);
                     }}
                     disabled={loading}
-                    className="px-6 py-2 bg-green-600 hover:bg-green-700 border-green-600"
+                    className="px-6 py-2 bg-green-600 hover:bg-green-700 border-green-600 text-white"
                     title={loading ? "Processing..." : "Approve"}
                   />
                 ) : (
@@ -438,7 +380,7 @@ export default function RegisterSiteDetailsModal({
                     type="button"
                     onClick={handleCreateSite}
                     disabled={loading}
-                    className="px-6 py-2 bg-green-600 hover:bg-green-700 border-green-600"
+                    className="px-6 py-2 bg-green-600 hover:bg-green-700 border-green-600 text-white"
                     title={loading ? "Creating site..." : "Create Site"}
                   />
                 )}
@@ -447,6 +389,7 @@ export default function RegisterSiteDetailsModal({
           </div>
         </div>
       </div>
+
       <ApproveRequestModal
         isOpen={showApproveModal}
         onClose={() => setShowApproveModal(false)}

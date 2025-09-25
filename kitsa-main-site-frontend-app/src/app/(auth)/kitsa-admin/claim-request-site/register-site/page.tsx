@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   DeleteOutlined,
   PlusOutlined,
-  InfoCircleOutlined,
+  EyeOutlined,
 } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
@@ -224,9 +224,9 @@ export default function KitsaAdminRegisterSitePage() {
       renderCell: (row: RegisterSiteRequest) => (
         <ActionCell
           buttons={[
-            // Approve button - only show if status is not already approved
+            // Review button - changed from InfoCircleOutlined to EyeOutlined
             {
-              icon: <InfoCircleOutlined className="text-green-500" />,
+              icon: <EyeOutlined className="text-blue-500" />,
               onClick: () => {
                 setSelectedRequest(row);
                 setShowDetailsModal(true);
