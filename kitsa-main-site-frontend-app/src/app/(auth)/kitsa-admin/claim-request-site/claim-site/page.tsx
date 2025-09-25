@@ -152,7 +152,7 @@ export default function KitsaAdminClaimSitePage() {
           <ActionCell
             buttons={[
               {
-                icon: <EyeOutlined className="text-blue-500" />,
+                icon: <EyeOutlined className="text-green-500" />,
                 onClick: () => {
                   setSelectedClaimData(row);
                   setShowRequestDetailModal(true);

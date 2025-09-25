@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { CloseOutlined } from "@ant-design/icons";
+import { CloseOutlined, EnvironmentOutlined, MailOutlined, PhoneOutlined, UserOutlined, HomeOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
@@ -48,15 +48,18 @@ const InfoField = ({
   label,
   value,
   className = "",
+  icon,
 }: {
   label: string;
   value: string | number | null | undefined;
   className?: string;
+  icon?: React.ReactNode;
 }) => (
   <div className={`${className}`}>
     <dt className="text-sm font-medium text-gray-500 mb-1">{label}</dt>
-    <dd className="text-sm text-gray-900 break-words">
-      {value || "Not provided"}
+    <dd className="text-sm text-gray-900 break-words flex items-start gap-2">
+      {icon && <span className="text-gray-400 flex-shrink-0">{icon}</span>}
+      <span>{value || "Not provided"}</span>
     </dd>
   </div>
 );
@@ -183,6 +186,17 @@ export default function RegisterSiteDetailsModal({
   const showApproveReject =
     !viewOnly && request.status !== "approved" && request.status !== "rejected";
 
+  // Build full address
+  const fullAddress = [
+    request.site_address,
+    [
+      request.site_city,
+      request.site_state,
+      request.site_zip_code,
+    ].filter(Boolean).join(", "),
+    request.site_country,
+  ].filter(Boolean).join(", ");
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg max-w-4xl w-full overflow-hidden">
@@ -236,10 +250,25 @@ export default function RegisterSiteDetailsModal({
               </div>
               <div className="p-6">
                 <dl className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <InfoField label="Contact Name" value={request.contact_name} />
-                  <InfoField label="Contact Email" value={request.contact_email} />
-                  <InfoField label="Contact Phone" value={request.contact_phone} />
-                  <InfoField label="Role" value={request.role} />
+                  <InfoField 
+                    label="Contact Name" 
+                    value={request.contact_name}
+                    icon={<UserOutlined />}
+                  />
+                  <InfoField 
+                    label="Contact Email" 
+                    value={request.contact_email}
+                    icon={<MailOutlined />}
+                  />
+                  <InfoField 
+                    label="Contact Phone" 
+                    value={request.contact_phone}
+                    icon={<PhoneOutlined />}
+                  />
+                  <InfoField 
+                    label="Role" 
+                    value={request.role} 
+                  />
                 </dl>
               </div>
             </MainCard>
@@ -253,12 +282,17 @@ export default function RegisterSiteDetailsModal({
               </div>
               <div className="p-6">
                 <dl className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <InfoField label="Site Name" value={request.site_name} />
-                  <InfoField label="Address" value={request.site_address} />
-                  <InfoField label="City" value={request.site_city} />
-                  <InfoField label="State" value={request.site_state} />
-                  <InfoField label="Zip Code" value={request.site_zip_code} />
-                  <InfoField label="Country" value={request.site_country} />
+                  <InfoField 
+                    label="Site Name" 
+                    value={request.site_name}
+                    icon={<HomeOutlined />}
+                  />
+                  <InfoField 
+                    label="Address" 
+                    value={fullAddress}
+                    className="md:col-span-2"
+                    icon={<EnvironmentOutlined />}
+                  />
 
                   {/* Coordinates - only show if available */}
                   {request.site_latitude && (

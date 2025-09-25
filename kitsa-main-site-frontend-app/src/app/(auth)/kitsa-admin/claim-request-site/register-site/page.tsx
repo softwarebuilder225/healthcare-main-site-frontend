@@ -226,7 +226,7 @@ export default function KitsaAdminRegisterSitePage() {
           buttons={[
             // Review button - changed from InfoCircleOutlined to EyeOutlined
             {
-              icon: <EyeOutlined className="text-blue-500" />,
+              icon: <EyeOutlined className="text-green-500" />,
               onClick: () => {
                 setSelectedRequest(row);
                 setShowDetailsModal(true);

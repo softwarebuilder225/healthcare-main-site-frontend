@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
-import { CloseOutlined } from "@ant-design/icons";
+import { CloseOutlined, EnvironmentOutlined, MailOutlined, PhoneOutlined, LinkOutlined, HomeOutlined, UserOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
@@ -33,15 +33,31 @@ const InfoField = ({
   label,
   value,
   className = "",
+  icon,
+  isLink = false,
 }: {
   label: string;
   value: string | number | null | undefined;
   className?: string;
+  icon?: React.ReactNode;
+  isLink?: boolean;
 }) => (
   <div className={`${className}`}>
     <dt className="text-sm font-medium text-gray-500 mb-1">{label}</dt>
-    <dd className="text-sm text-gray-900 break-words">
-      {value || "Not provided"}
+    <dd className="text-sm text-gray-900 break-words flex items-start gap-2">
+      {icon && <span className="text-gray-400 flex-shrink-0">{icon}</span>}
+      {isLink ? (
+        <a
+          href={value as string}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-600 hover:text-blue-800 underline hover:no-underline transition-colors"
+        >
+          {value || "Not provided"}
+        </a>
+      ) : (
+        <span>{value || "Not provided"}</span>
+      )}
     </dd>
   </div>
 );
@@ -146,14 +162,7 @@ export default function RequestDetailsModal({
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b bg-gray-50">
-          <div>
-            <h2 className="text-xl font-semibold text-gray-900">Request Details</h2>
-            <div className="flex items-center mt-2">
-              <span className="text-sm text-gray-600">
-                Site Claim Request
-              </span>
-            </div>
-          </div>
+          <h2 className="text-xl font-semibold text-gray-900">Site Claim Request Details</h2>
           <button
             onClick={onClose}
             className="text-gray-400 hover:text-gray-600 transition-colors p-1 rounded-md hover:bg-gray-100"
@@ -177,16 +186,20 @@ export default function RequestDetailsModal({
                 <dl className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <InfoField 
                     label="Site Name" 
-                    value={claimData?.site_info?.locations?.[0]?.name} 
+                    value={claimData?.site_info?.locations?.[0]?.name}
+                    icon={<HomeOutlined />}
                   />
                   <InfoField 
                     label="Kitsa Profile URL" 
-                    value={kitsaProfileUrl} 
+                    value={kitsaProfileUrl}
+                    icon={<LinkOutlined />}
+                    isLink={true}
                   />
                   <InfoField 
                     label="Address" 
                     value={fullAddress} 
                     className="md:col-span-2"
+                    icon={<EnvironmentOutlined />}
                   />
                 </dl>
               </div>
@@ -203,15 +216,18 @@ export default function RequestDetailsModal({
                 <dl className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                   <InfoField 
                     label="Name" 
-                    value={claimData?.name} 
+                    value={claimData?.name}
+                    icon={<UserOutlined />}
                   />
                   <InfoField 
                     label="Contact Email" 
-                    value={claimData?.contact_email} 
+                    value={claimData?.contact_email}
+                    icon={<MailOutlined />}
                   />
                   <InfoField 
                     label="Contact Phone" 
-                    value={claimData?.contact_phone} 
+                    value={claimData?.contact_phone}
+                    icon={<PhoneOutlined />}
                   />
                   <InfoField 
                     label="Role" 
