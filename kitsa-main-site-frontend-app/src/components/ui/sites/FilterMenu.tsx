@@ -765,6 +765,11 @@ const FilterMenu = ({
               </div>
             );
           })}
+          {layers.length === 0 && (
+            <div className="py-4 px-4 text-center">
+              <p className="text-sm text-gray-500">No layers available</p>
+            </div>
+          )}
         </div>
       </div>,
       document.body
