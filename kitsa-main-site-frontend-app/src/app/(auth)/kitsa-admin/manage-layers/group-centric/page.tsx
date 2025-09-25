@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { EditOutlined } from "@ant-design/icons";
+import { EditOutlined, EyeOutlined } from "@ant-design/icons";
 
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import Table from "@/components/ui/table/Table";
@@ -15,6 +15,7 @@ import {
 } from "@/app/api/kitsa-admin/layer";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import GroupOrgsAccessModal from "./GroupOrgsAccessModal";
+import GroupDetailModal from "./GroupDetailModal";
 import { convertOrgFilterOptions } from "@/utils";
 
 export default function LayerGroupCentricManagementPage() {
@@ -81,6 +82,12 @@ export default function LayerGroupCentricManagementPage() {
   const [allOrgs, setAllOrgs] = useState<any[]>([]);
   const [allGroups, setAllGroups] = useState<any[]>([]);
 
+  // Modal states
+  const [isGroupOrgsModalOpen, setIsGroupOrgsModalOpen] = useState(false);
+  const [isGroupDetailModalOpen, setIsGroupDetailModalOpen] = useState(false);
+  const [selectedGroup, setSelectedGroup] = useState<GroupWithOrgsResponse | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
   const columns = [
     {
       label: "Group ID",
@@ -124,6 +131,14 @@ export default function LayerGroupCentricManagementPage() {
         <ActionCell
           buttons={[
             {
+              icon: <EyeOutlined className="text-[#52c41a]" />,
+              onClick: () => {
+                setSelectedGroup(row);
+                setIsGroupDetailModalOpen(true);
+              },
+              ariaLabel: "group-view",
+            },
+            {
               icon: <EditOutlined className="text-[#1890ff]" />,
               onClick: () => {
                 setSelectedGroup(row);
@@ -148,10 +163,6 @@ export default function LayerGroupCentricManagementPage() {
       setPagination((p) => ({ ...p, pageSize })),
   });
   const [search, setSearch] = useState("");
-
-  const [isGroupOrgsModalOpen, setIsGroupOrgsModalOpen] = useState(false);
-  const [selectedGroup, setSelectedGroup] = useState<GroupWithOrgsResponse | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
 
   // Initialize activeOrganization from localStorage
   useEffect(() => {
@@ -414,6 +425,11 @@ export default function LayerGroupCentricManagementPage() {
     setSelectedGroup(null);
   };
 
+  const closeGroupDetailModal = () => {
+    setIsGroupDetailModalOpen(false);
+    setSelectedGroup(null);
+  };
+
   const handleUpdateGroupOrgAccess = async (selectedOrgs: any[]) => {
     if (!selectedGroup) return;
 
@@ -474,6 +490,14 @@ export default function LayerGroupCentricManagementPage() {
           searchPlaceholder="Search layer groups..."
         />
       </div>
+
+      {/* Group Detail Modal (Eye button) */}
+      <GroupDetailModal
+        isOpen={isGroupDetailModalOpen}
+        onClose={closeGroupDetailModal}
+        group={selectedGroup}
+      />
+
       <GroupOrgsAccessModal
         isOpen={isGroupOrgsModalOpen}
         onClose={closeGroupOrgsModal}
