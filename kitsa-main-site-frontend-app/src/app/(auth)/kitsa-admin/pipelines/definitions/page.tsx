@@ -187,26 +187,24 @@ export default function PipelineDefinitionsPage() {
     },
   ];
 
-  const onSave = async (data: PipelineDefinitionForm) => {
+  const onSave = async (data: any) => {
     setLoading(true);
 
-    if (editMode) {
-      return updatePipelineDefinition(data)
-        .then(() => {
-          fetchPipelines(false);
-        })
-        .catch(() => {
-          setLoading(false);
-        });
-    } else {
-      return createPipelineDefinition(data)
-        .then(() => {
-          fetchPipelines(false);
-        })
-        .catch(() => {
-          setLoading(false);
-        });
-    }
+    const apiCall = editMode
+      ? updatePipelineDefinition(data)
+      : createPipelineDefinition(data);
+
+    return apiCall
+      .then(() => {
+        return fetchPipelines(false);
+      })
+      .then(() => {
+        setLoading(false); // ✅ Reset loading on success
+      })
+      .catch((error) => {
+        setLoading(false); // ✅ Reset loading on error
+        throw error; // ✅ Re-throw so modal can handle it
+      });
   };
 
   const onSaveParameters = async (data: Parameter[]) => {

@@ -50,12 +50,14 @@ export type PipelineStageDefinition = {
   stage_description?: string;
   stage_run_config: Object;
   details?: Object;
+  parameters?: Parameter[];
 };
 
 export type PipelineDefinition = {
   id: number;
   pipeline_id: string;
   pipeline_name: string;
+  ecs_params: string;
   resource_config: ResourceOption;
   created_at: string;
   updated_at: string;
@@ -74,8 +76,10 @@ export type PipelineStageDefinitionForm = {
 export type PipelineDefinitionForm = {
   pipeline_id: string;
   pipeline_name: string;
+  ecs_params: string;
   resource_config: ResourceOption;
   stages: PipelineStageDefinitionForm[];
+  parameters: ParameterForm[];
 };
 
 export type PipelineParameterForm = {

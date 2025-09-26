@@ -10,10 +10,15 @@ import en from "i18n-iso-countries/langs/en.json";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
+import PipelineParameter from "@/components/ui/kitsa-admin/pipelines/PipelineParamter";
 import {
   PipelineStageDefinition,
   PipelineStageDefinitionForm,
 } from "@/types/pipelines";
+import {
+  ParameterTemplate,
+  PipelineStageTemplate,
+} from "@/types/pipeline_templates";
 
 // Initialize the countries library
 countries.registerLocale(en);
@@ -26,13 +31,15 @@ export default function StageModal({
   onSave,
   mode = "edit",
   existingStages,
+  parameterTemplates = [],
 }: {
   isOpen: boolean;
   onClose: () => void;
-  definition?: PipelineStageDefinition | null;
+  definition?: PipelineStageDefinition | PipelineStageTemplate | null;
   onSave: (data: PipelineStageDefinitionForm) => void;
   mode?: "add" | "edit";
   existingStages: PipelineStageDefinition[];
+  parameterTemplates?: ParameterTemplate[];
 }) {
   const [loading, setLoading] = useState(false);
   useState<PipelineStageDefinition | null>(null);
@@ -42,6 +49,19 @@ export default function StageModal({
   const [messageType, setMessageType] = useState<
     "success" | "error" | "info" | ""
   >("");
+
+  const [parameters, setParameters] = useState<ParameterTemplate[]>([]);
+
+  useEffect(() => {
+    if (parameterTemplates.length === 0) return;
+
+    setParameters(
+      parameterTemplates.map((param) => ({
+        ...param,
+        default: param.default.toString(),
+      }))
+    );
+  }, [parameterTemplates]);
 
   // Validation schema
   const pipelineStageDefinitionSchema = Yup.object({
@@ -62,6 +82,15 @@ export default function StageModal({
     // stage_description: Yup.string().optional(),
     display_order: Yup.number().required().min(1),
     stage_run_config: Yup.object().required(),
+    parameters: Yup.array(
+      Yup.object().shape({
+        id: Yup.number().nullable(),
+        name: Yup.string().required("Parameter name is required"),
+        param_type: Yup.string().required("Parameter type is required"),
+        default: Yup.string().required("Default value is required"),
+        choices: Yup.array(Yup.string()).notRequired(),
+      })
+    ).required(),
   });
 
   type pipelineStageDefinitionFormValues = Yup.InferType<
@@ -74,6 +103,7 @@ export default function StageModal({
     handleSubmit,
     reset,
     control,
+    setValue,
     formState: { errors, isDirty },
     clearErrors,
   } = useForm<pipelineStageDefinitionFormValues>({
@@ -127,12 +157,13 @@ export default function StageModal({
 
     try {
       // Convert form data to the expected format
-      const formData: PipelineStageDefinitionForm = {
+      const formData = {
         stage_id: data.stage_id,
         stage_name: data.stage_name,
         // stage_description: data.stage_description,
         stage_run_config: data.stage_run_config,
         display_order: data.display_order,
+        parameters: data.parameters,
       };
 
       onSave(formData);
@@ -265,7 +296,7 @@ export default function StageModal({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="col-span-2">
                   <TextField
-                    label="Pipeline ID"
+                    label="Stage ID"
                     fullWidth
                     required
                     readOnly={mode === "edit"}
@@ -282,7 +313,7 @@ export default function StageModal({
                 </div>
                 <div className="col-span-2">
                   <TextField
-                    label="Pipeline Name"
+                    label="Stage Name"
                     fullWidth
                     required
                     error={!!errors.stage_name}
@@ -297,22 +328,30 @@ export default function StageModal({
                   />
                 </div>
 
-                {/* <div className="col-span-2">
-                  <TextField
-                    label="Stage Description"
-                    fullWidth
-                    required
-                    error={!!errors.stage_description}
-                    helperText={errors.stage_description?.message}
-                    placeholder="Enter pipeline stage_description"
-                    disabled={loading}
-                    {...register("stage_description")}
-                    onChange={(e) => {
-                      clearMessage();
-                      register("stage_description").onChange(e);
-                    }}
-                  />
-                </div> */}
+                {parameters.length > 0 && (
+                  <>
+                    {parameters.map((param, index) => (
+                      <div className="col-span-2" key={index}>
+                        <PipelineParameter
+                          parameter={param}
+                          value={param.default}
+                          onChange={(newValue) => {
+                            const updatedParameters = parameters.map(
+                              (param, idx) =>
+                                idx === index
+                                  ? { ...param, default: newValue.toString() }
+                                  : param
+                            );
+                            setParameters(updatedParameters);
+                            setValue("parameters", updatedParameters, {
+                              shouldDirty: true,
+                            });
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </>
+                )}
               </div>
             </MainCard>
           </form>
@@ -332,7 +371,7 @@ export default function StageModal({
             variant="secondary"
             size="large"
             onClick={handleSubmit(onSubmit)}
-            disabled={loading}
+            disabled={loading || (!isDirty && mode === "edit")}
           />
         </div>
       </div>
