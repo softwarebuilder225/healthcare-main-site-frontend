@@ -110,7 +110,6 @@ export default function PipelineDefinitionModal({
     reset,
     control,
     setValue,
-    getValues,
     formState: { errors, isDirty },
     clearErrors,
     watch,
@@ -149,6 +148,10 @@ export default function PipelineDefinitionModal({
       stage_description: stage.stage_description || "",
       display_order: index + 1,
       stage_run_config: stage.stage_run_config || {},
+      parameters: stage.parameters.map((param) => ({
+        ...param,
+        stages: [],
+      })),
     }));
   };
 
@@ -208,6 +211,7 @@ export default function PipelineDefinitionModal({
 
     reset(defaultValues);
     setStages([]);
+    setParameters([]);
     setSelectedTemplateOption(null);
     clearMessage();
     clearErrors();
@@ -571,14 +575,14 @@ export default function PipelineDefinitionModal({
                 onEdit={onStageEditClick}
                 onRemove={onStageRemoveClick}
               />
-              <Button
+              {/* <Button
                 startIcon={<PlusOutlined />}
                 title="Add New Stage"
                 variant="primary"
                 onClick={onStageAddClick}
                 className="mt-4 ml-3"
                 disabled={loading}
-              />
+              /> */}
             </div>
           </MainCard>
         </div>
@@ -611,6 +615,7 @@ export default function PipelineDefinitionModal({
           stageModalSaveHandler(data);
         }}
         existingStages={stages}
+        parameterTemplates={selectedStage?.parameters}
       />
     </div>
   );

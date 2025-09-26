@@ -50,6 +50,7 @@ export type PipelineStageDefinition = {
   stage_description?: string;
   stage_run_config: Object;
   details?: Object;
+  parameters?: Parameter[];
 };
 
 export type PipelineDefinition = {
