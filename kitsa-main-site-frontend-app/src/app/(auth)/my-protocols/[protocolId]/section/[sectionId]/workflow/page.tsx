@@ -13,6 +13,8 @@ import {
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import Button from "@/components/ui/Button";
+import WorkflowStageItem from "@/components/ui/protocols/workflow/WorkflowStageItem";
 import {
   ProtocolSection,
   ProtocolTeamMember,
@@ -22,7 +24,6 @@ import Spin from "@/components/ui/Spin";
 import { UserOrg } from "@/types/auth";
 import { ActiveOrgUser } from "@/types/user";
 import { AutocompleteOption } from "@/types/pipelines";
-import WorkflowStageItem from "@/components/ui/protocols/workflow/WorkflowStageItem";
 
 export default function SectionWorkflowPage({
   params,
@@ -225,22 +226,20 @@ export default function SectionWorkflowPage({
               Workflow Stages
             </h2>
             <div className="flex gap-3">
-              <button
+              <Button
                 type="button"
                 onClick={handleResetWorkflow}
+                variant="primary"
                 disabled={!changed || saving}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Reset
-              </button>
-              <button
+                title={"Reset"}
+              />
+              <Button
                 type="button"
                 onClick={handleSaveWorkflow}
+                variant="secondary"
                 disabled={!changed || saving}
-                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {saving ? "Saving..." : "Save Changes"}
-              </button>
+                title={saving ? "Saving..." : "Save Changes"}
+              />
             </div>
           </div>
 
