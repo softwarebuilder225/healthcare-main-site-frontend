@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { DeleteOutlined, LoadingOutlined } from "@ant-design/icons";
+import { DeleteOutlined, LoadingOutlined, ArrowLeftOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -215,16 +215,14 @@ export default function ProtocolFeasibilityTrialPage() {
             {/* Header Actions */}
             <div className="flex justify-between items-center mb-4">
               <Button
-                variant="quaternary"
-                size="small"
                 title="Back"
+                startIcon={<ArrowLeftOutlined />}
                 onClick={handleBack}
               />
               <div className="flex gap-2">
                 <Button
-                  variant="quaternary"
+                  variant="secondary"
                   title={isAddMode ? "Save" : "Update"}
-                  size="small"
                   onClick={handleSave}
                   disabled={isSaving}
                   endIcon={isSaving ? <LoadingOutlined /> : null}
@@ -407,7 +405,6 @@ export default function ProtocolFeasibilityTrialPage() {
                       </div>
                     ))} */}
                     <Button
-                      variant="quaternary"
                       title="Add New Row"
                       size="small"
                       onClick={handleAddTargetDemographicForm}
@@ -451,7 +448,6 @@ export default function ProtocolFeasibilityTrialPage() {
                       </div>
                     ))}
                     <Button
-                      variant="quaternary"
                       title="Add New Row"
                       size="small"
                       onClick={handleAddFileUploader}

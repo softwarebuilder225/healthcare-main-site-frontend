@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { EditOutlined, TeamOutlined } from "@ant-design/icons";
+import { Tooltip } from "antd";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
@@ -132,13 +133,21 @@ export default function MyProtocolsPage() {
           <ActionCell
             buttons={[
               {
-                icon: <EditOutlined className="text-[#1890ff]" />,
+                icon: (
+                  <Tooltip title="Edit Protocol">
+                    <EditOutlined className="text-[#1890ff]" />
+                  </Tooltip>
+                ),
                 onClick: () => handleEditProtocol(row.id),
                 ariaLabel: "protocol-edit",
                 disabled: isDeleting,
               },
               {
-                icon: <TeamOutlined className="text-[#1890ff]" />,
+                icon: (
+                  <Tooltip title="Manage Protocol Members">
+                    <TeamOutlined className="text-[#1890ff]" />
+                  </Tooltip>
+                ),
                 onClick: () => {
                   router.push(`/my-protocols/${row.id}/members`);
                 },
