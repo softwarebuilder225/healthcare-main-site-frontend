@@ -30,6 +30,7 @@
     "@tiptap/react": "^3.4.1",
     "@tiptap/starter-kit": "^3.4.1",
     "@types/yup": "^0.29.14",
+    "antd": "^5.27.4",
     "aos": "^2.3.4",
     "apexcharts": "^4.7.0",
     "axios": "^1.7.2",
