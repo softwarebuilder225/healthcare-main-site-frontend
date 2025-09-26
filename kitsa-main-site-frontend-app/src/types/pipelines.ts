@@ -57,6 +57,7 @@ export type PipelineDefinition = {
   id: number;
   pipeline_id: string;
   pipeline_name: string;
+  ssm_parameter: string;
   resource_config: ResourceOption;
   created_at: string;
   updated_at: string;
@@ -75,6 +76,7 @@ export type PipelineStageDefinitionForm = {
 export type PipelineDefinitionForm = {
   pipeline_id: string;
   pipeline_name: string;
+  ssm_parameter: string;
   resource_config: ResourceOption;
   stages: PipelineStageDefinitionForm[];
   parameters: ParameterForm[];

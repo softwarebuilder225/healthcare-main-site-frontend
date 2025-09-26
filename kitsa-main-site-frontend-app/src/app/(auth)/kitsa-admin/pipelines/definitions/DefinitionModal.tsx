@@ -42,6 +42,7 @@ const pipelineDefinitionSchema = Yup.object({
     .min(2, "Name must be at least 2 characters")
     .max(255, "Name must not exceed 255 characters")
     .trim(),
+  ssm_parameter: Yup.string().required("SSM Parameter is required").trim(),
   resource_config: Yup.object({
     cpu: Yup.number().required(),
     memory: Yup.number().required(),
@@ -118,6 +119,7 @@ export default function PipelineDefinitionModal({
     defaultValues: {
       pipeline_id: "",
       pipeline_name: "",
+      ssm_parameter: "",
       resource_config: {
         cpu: 1024,
         memory: 2048,
@@ -160,6 +162,7 @@ export default function PipelineDefinitionModal({
     try {
       // Update form values using setValue
       setValue("pipeline_name", template.pipeline_name);
+      setValue("ssm_parameter", template.ssm_parameter);
 
       // Keep existing resource config or use defaults
       const currentResourceConfig = watch("resource_config");
@@ -201,6 +204,7 @@ export default function PipelineDefinitionModal({
     const defaultValues = {
       pipeline_id: "",
       pipeline_name: "",
+      ssm_parameter: "",
       resource_config: {
         cpu: 1024,
         memory: 2048,
@@ -223,6 +227,7 @@ export default function PipelineDefinitionModal({
       reset({
         pipeline_id: definition.pipeline_id || "",
         pipeline_name: definition.pipeline_name || "",
+        ssm_parameter: definition.ssm_parameter || "",
         resource_config: definition.resource_config || {
           cpu: 1024,
           memory: 2048,
@@ -275,6 +280,7 @@ export default function PipelineDefinitionModal({
       const formData = {
         pipeline_id: data.pipeline_id,
         pipeline_name: data.pipeline_name,
+        ssm_parameter: data.ssm_parameter,
         resource_config: data.resource_config,
         stages: stages.map((stage, idx) => ({
           ...stage,
@@ -515,6 +521,23 @@ export default function PipelineDefinitionModal({
                   />
                 </div>
                 <div className="col-span-2">
+                  <TextField
+                    label="SSM Parameter for Task definitions"
+                    fullWidth
+                    required
+                    readOnly={mode === "edit"}
+                    error={!!errors.ssm_parameter}
+                    helperText={errors.ssm_parameter?.message}
+                    placeholder="SSM Parameter name"
+                    disabled={loading}
+                    {...register("ssm_parameter")}
+                    onChange={(e) => {
+                      clearMessage();
+                      register("ssm_parameter").onChange(e);
+                    }}
+                  />
+                </div>
+                <div className="col-span-2">
                   <Controller
                     name="resource_config"
                     control={control}
@@ -533,33 +556,44 @@ export default function PipelineDefinitionModal({
                     )}
                   />
                 </div>
-                {parameters.length > 0 && (
-                  <>
-                    {parameters.map((param, index) => (
-                      <div className="col-span-2" key={index}>
-                        <PipelineParameter
-                          parameter={param}
-                          value={param.default}
-                          onChange={(newValue) => {
-                            const updatedParameters = parameters.map(
-                              (param, idx) =>
-                                idx === index
-                                  ? { ...param, default: newValue }
-                                  : param
-                            );
-                            setParameters(updatedParameters);
-                            setValue("parameters", updatedParameters, {
-                              shouldDirty: true,
-                            });
-                          }}
-                        />
-                      </div>
-                    ))}
-                  </>
-                )}
               </div>
             </MainCard>
           </form>
+
+          {parameters.length > 0 && (
+            <MainCard className="p-6 mt-3" border={true}>
+              <div className="text-lg font-semibold mb-6">
+                Parameters
+                {mode === "edit" && (
+                  <h6 className="text-sm font-normal">
+                    Please edit the parameters in parameter settings
+                  </h6>
+                )}
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {parameters.map((param, index) => (
+                  <div className="col-span-1" key={index}>
+                    <PipelineParameter
+                      parameter={param}
+                      value={param.default}
+                      readonly={mode === "edit"}
+                      onChange={(newValue) => {
+                        const updatedParameters = parameters.map((param, idx) =>
+                          idx === index
+                            ? { ...param, default: newValue }
+                            : param
+                        );
+                        setParameters(updatedParameters);
+                        setValue("parameters", updatedParameters, {
+                          shouldDirty: true,
+                        });
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </MainCard>
+          )}
 
           <MainCard className="p-6 mt-3" border={true}>
             <div className="flex items-center justify-between mb-6">
