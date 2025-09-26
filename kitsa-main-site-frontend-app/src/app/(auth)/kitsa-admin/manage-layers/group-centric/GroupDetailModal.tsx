@@ -41,7 +41,7 @@ const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
       {/* Modal */}
       <div className="relative bg-white rounded-lg shadow-xl max-w-6xl w-full mx-4 max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="bg-white rounded-t-lg border-b border-gray-200">
+        <div className="bg-gray-50 rounded-t-lg border-b border-gray-200">
           <div className="flex items-center justify-between p-6">
             <div className="flex items-center gap-3">
               <h3 className="text-xl font-semibold text-gray-900">

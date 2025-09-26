@@ -139,7 +139,7 @@ const GroupOrgsAccessModal: React.FC<GroupOrgsAccessModalProps> = ({
       {/* Modal */}
       <div className="relative bg-white rounded-lg shadow-xl max-w-6xl w-full mx-4 max-h-[90vh] flex flex-col">
         {/* Sticky Header */}
-        <div className="sticky top-0 z-10 bg-white rounded-t-lg border-b border-gray-200 flex items-center justify-between p-6">
+        <div className="sticky top-0 z-10 bg-gray-50 rounded-t-lg border-b border-gray-200 flex items-center justify-between p-6">
           <div>
             <h3 className="text-lg font-semibold text-gray-900">
               Manage Layer Group Organizations
