@@ -55,7 +55,12 @@ export default function StageModal({
   useEffect(() => {
     if (parameterTemplates.length === 0) return;
 
-    setParameters(parameterTemplates);
+    setParameters(
+      parameterTemplates.map((param) => ({
+        ...param,
+        default: param.default.toString(),
+      }))
+    );
   }, [parameterTemplates]);
 
   // Validation schema
@@ -334,7 +339,7 @@ export default function StageModal({
                             const updatedParameters = parameters.map(
                               (param, idx) =>
                                 idx === index
-                                  ? { ...param, default: newValue }
+                                  ? { ...param, default: newValue.toString() }
                                   : param
                             );
                             setParameters(updatedParameters);

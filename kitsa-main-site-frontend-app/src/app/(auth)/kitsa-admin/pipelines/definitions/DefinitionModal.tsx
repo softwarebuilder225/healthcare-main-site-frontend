@@ -153,6 +153,7 @@ export default function PipelineDefinitionModal({
       parameters: stage.parameters.map((param) => ({
         ...param,
         stages: [],
+        default: param.default.toString(),
       })),
     }));
   };
@@ -236,7 +237,12 @@ export default function PipelineDefinitionModal({
         parameters: definition.parameters || [],
       });
       setStages(definition.stages || []);
-      setParameters(definition.parameters || []);
+      setParameters(
+        (definition.parameters || []).map((item) => ({
+          ...item,
+          default: item.default.toString(),
+        }))
+      );
     } else {
       // Reset form for add mode
       resetFormToDefaults();
@@ -267,7 +273,12 @@ export default function PipelineDefinitionModal({
 
     if (template) {
       applyTemplateToForm(template);
-      setParameters(template.parameters);
+      setParameters(
+        template.parameters.map((item) => ({
+          ...item,
+          default: item.default.toString(),
+        }))
+      );
     }
   }, [selectedTemplateOption, templates, mode]);
 
@@ -580,7 +591,7 @@ export default function PipelineDefinitionModal({
                       onChange={(newValue) => {
                         const updatedParameters = parameters.map((param, idx) =>
                           idx === index
-                            ? { ...param, default: newValue }
+                            ? { ...param, default: newValue.toString() }
                             : param
                         );
                         setParameters(updatedParameters);
