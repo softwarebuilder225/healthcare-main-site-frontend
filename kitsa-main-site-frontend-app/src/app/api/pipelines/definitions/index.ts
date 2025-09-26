@@ -16,7 +16,7 @@ const pipelineDefinitionDashboardSchema = Yup.object().shape({
 const pipelineDefinitionCreateSchema = Yup.object().shape({
   pipeline_id: Yup.string().required(),
   pipeline_name: Yup.string().required(),
-  ssm_parameter: Yup.string().required(),
+  ecs_params: Yup.string().required(),
   resource_config: Yup.object().shape({
     cpu: Yup.number().required(),
     memory: Yup.number().required(),
@@ -119,7 +119,7 @@ export const createPipelineDefinition = async (
     const response = await apiClient.post(`/pipelines/definitions`, {
       pipeline_id: data.pipeline_id,
       pipeline_name: data.pipeline_name,
-      ssm_parameter: data.ssm_parameter,
+      ecs_params: data.ecs_params,
       resource_config: data.resource_config,
       stages: data.stages,
       parameters: data.parameters,

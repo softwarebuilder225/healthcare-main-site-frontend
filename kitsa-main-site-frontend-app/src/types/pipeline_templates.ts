@@ -19,5 +19,5 @@ export interface PipelineTemplate {
   pipeline_description: string;
   stages: PipelineStageTemplate[];
   parameters: ParameterTemplate[];
-  ssm_parameter: string;
+  ecs_params: string;
 }

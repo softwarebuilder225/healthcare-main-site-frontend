@@ -42,7 +42,7 @@ const pipelineDefinitionSchema = Yup.object({
     .min(2, "Name must be at least 2 characters")
     .max(255, "Name must not exceed 255 characters")
     .trim(),
-  ssm_parameter: Yup.string().required("SSM Parameter is required").trim(),
+  ecs_params: Yup.string().required("SSM Parameter is required").trim(),
   resource_config: Yup.object({
     cpu: Yup.number().required(),
     memory: Yup.number().required(),
@@ -119,7 +119,7 @@ export default function PipelineDefinitionModal({
     defaultValues: {
       pipeline_id: "",
       pipeline_name: "",
-      ssm_parameter: "",
+      ecs_params: "",
       resource_config: {
         cpu: 1024,
         memory: 2048,
@@ -162,7 +162,7 @@ export default function PipelineDefinitionModal({
     try {
       // Update form values using setValue
       setValue("pipeline_name", template.pipeline_name);
-      setValue("ssm_parameter", template.ssm_parameter);
+      setValue("ecs_params", template.ecs_params);
 
       // Keep existing resource config or use defaults
       const currentResourceConfig = watch("resource_config");
@@ -204,7 +204,7 @@ export default function PipelineDefinitionModal({
     const defaultValues = {
       pipeline_id: "",
       pipeline_name: "",
-      ssm_parameter: "",
+      ecs_params: "",
       resource_config: {
         cpu: 1024,
         memory: 2048,
@@ -227,7 +227,7 @@ export default function PipelineDefinitionModal({
       reset({
         pipeline_id: definition.pipeline_id || "",
         pipeline_name: definition.pipeline_name || "",
-        ssm_parameter: definition.ssm_parameter || "",
+        ecs_params: definition.ecs_params || "",
         resource_config: definition.resource_config || {
           cpu: 1024,
           memory: 2048,
@@ -280,7 +280,7 @@ export default function PipelineDefinitionModal({
       const formData = {
         pipeline_id: data.pipeline_id,
         pipeline_name: data.pipeline_name,
-        ssm_parameter: data.ssm_parameter,
+        ecs_params: data.ecs_params,
         resource_config: data.resource_config,
         stages: stages.map((stage, idx) => ({
           ...stage,
@@ -526,14 +526,14 @@ export default function PipelineDefinitionModal({
                     fullWidth
                     required
                     readOnly={mode === "edit"}
-                    error={!!errors.ssm_parameter}
-                    helperText={errors.ssm_parameter?.message}
+                    error={!!errors.ecs_params}
+                    helperText={errors.ecs_params?.message}
                     placeholder="SSM Parameter name"
                     disabled={loading}
-                    {...register("ssm_parameter")}
+                    {...register("ecs_params")}
                     onChange={(e) => {
                       clearMessage();
-                      register("ssm_parameter").onChange(e);
+                      register("ecs_params").onChange(e);
                     }}
                   />
                 </div>
