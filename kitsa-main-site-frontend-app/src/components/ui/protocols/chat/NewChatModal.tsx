@@ -102,15 +102,13 @@ export default function NewChatModal({
           <Button
             type="button"
             onClick={handleCancel}
-            variant="secondary"
-            size="small"
+            variant="tertiary"
             disabled={loading}
             title={"Cancel"}
           />
           <Button
             type="button"
             onClick={onCreate}
-            variant="quaternary"
             startIcon={
               loading ? (
                 <LoadingOutlined className="text-sm" />
@@ -118,7 +116,6 @@ export default function NewChatModal({
                 <MessageOutlined className="text-sm" />
               )
             }
-            size="small"
             disabled={loading}
             title={loading ? "Creating..." : "Start New Chat"}
           />

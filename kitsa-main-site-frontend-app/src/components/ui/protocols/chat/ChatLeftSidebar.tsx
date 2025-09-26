@@ -173,7 +173,7 @@ export default function ConversationSidebar({
               <div className="p-4 border-b border-gray-200 flex-shrink-0">
                 <Button
                   startIcon={<PlusOutlined className="text-sm" />}
-                  variant="quaternary"
+                  variant="secondary"
                   title="New Chat"
                   size="small"
                   className="w-full"
