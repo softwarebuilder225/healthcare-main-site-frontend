@@ -208,11 +208,12 @@ export default function ProtocolFeasibilityTrialPage() {
                   <div className="flex gap-3">
                     <Button
                       title="Back"
+                      variant="tertiary"
                       startIcon={<ArrowLeftOutlined />}
                       onClick={handleBack}
                     />
                     <Button
-                      variant="secondary"
+                      variant="primary"
                       title={isAddMode ? "Save Protocol" : "Update Protocol"}
                       onClick={handleSave}
                       disabled={isSaving}

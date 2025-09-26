@@ -294,10 +294,46 @@ export default function SectionDetailsPage() {
         <Breadcrumbs links={breadcrumbLinks} />
 
         {loading ? (
-          <Spin size="large" />
+          <div className="flex justify-center items-center py-20">
+            <Spin size="large" />
+          </div>
         ) : (
           <>
-            {/* Header Actions */}
+            {/* Header */}
+            <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 rounded-xl p-6 mb-8 border border-blue-100">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div className="flex-1">
+                  <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                    {isAddMode ? "Add New Section" : "Edit Section"}
+                  </h1>
+                  <p className="text-gray-600 text-base leading-relaxed">
+                    {isAddMode
+                      ? "Create a new protocol section with detailed information and assign team members"
+                      : "Update your existing section details and maintain accurate workflow assignments"
+                    }
+                  </p>
+                </div>
+                <div className="flex gap-3 flex-shrink-0">
+                  <Button
+                    title="Back"
+                    variant="tertiary"
+                    onClick={handleBack}
+                    className="px-4"
+                  />
+                  <Button
+                    variant="primary"
+                    title={isAddMode ? "Save Section" : "Update Section"}
+                    onClick={handleSave}
+                    disabled={isSaving}
+                    endIcon={isSaving ? <LoadingOutlined className="animate-spin" /> : null}
+                    className="px-6"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Remove the old header elements */}
+            {/* Old code to remove:
             <div className="flex justify-between items-center mb-4">
               <Button
                 variant="quaternary"
@@ -317,12 +353,12 @@ export default function SectionDetailsPage() {
               </div>
             </div>
 
-            {/* Page Title */}
             <div className="flex justify-between items-center mb-4">
               <h1 className="text-xl font-semibold text-gray-900">
                 {isAddMode ? "Add New Section" : "Edit Section"}
               </h1>
             </div>
+            */}
 
             {/* Form */}
             <div className="max-w-[83%] mx-auto">
@@ -344,30 +380,81 @@ export default function SectionDetailsPage() {
                         className="w-[250px]"
                         isDisabled={!isAddMode}
                         styles={{
-                          control: (provided: any) => ({
+                          control: (provided: any, state: any) => ({
                             ...provided,
-                            backgroundColor: "#faf4e6",
-                            borderRadius: "26px",
-                            border: "none",
-                            boxShadow: "none",
+                            backgroundColor: state.isDisabled ? "#f5f5f5" : "#ffffff",
+                            borderRadius: "8px",
+                            border: state.isFocused 
+                              ? "2px solid #3b82f6" 
+                              : state.isDisabled 
+                                ? "1px solid #e5e7eb" 
+                                : "1px solid #d1d5db",
+                            boxShadow: state.isFocused ? "0 0 0 3px rgba(59, 130, 246, 0.1)" : "none",
                             minHeight: "48px",
+                            transition: "all 0.2s ease-in-out",
+                            cursor: state.isDisabled ? "not-allowed" : "pointer",
+                            "&:hover": {
+                              borderColor: state.isDisabled ? "#e5e7eb" : "#9ca3af",
+                            },
                           }),
-                          singleValue: (provided: any) => ({
+                          singleValue: (provided: any, state: any) => ({
                             ...provided,
-                            color: "#8b7355",
+                            color: state.isDisabled ? "#9ca3af" : "#374151",
                             fontSize: "14px",
+                            fontWeight: "500",
                           }),
                           placeholder: (provided: any) => ({
                             ...provided,
-                            color: "#8b7355",
+                            color: "#6b7280",
                             fontSize: "14px",
+                            fontWeight: "400",
                           }),
                           indicatorSeparator: () => ({
                             display: "none",
                           }),
-                          dropdownIndicator: (provided: any) => ({
+                          dropdownIndicator: (provided: any, state: any) => ({
                             ...provided,
-                            color: "#8b7355",
+                            color: state.isDisabled ? "#d1d5db" : "#6b7280",
+                            padding: "8px 12px",
+                            transition: "all 0.2s ease-in-out",
+                            "&:hover": {
+                              color: state.isDisabled ? "#d1d5db" : "#374151",
+                            },
+                          }),
+                          menu: (provided: any) => ({
+                            ...provided,
+                            borderRadius: "8px",
+                            boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+                            border: "1px solid #e5e7eb",
+                            overflow: "hidden",
+                          }),
+                          menuList: (provided: any) => ({
+                            ...provided,
+                            padding: "4px",
+                            maxHeight: "200px",
+                          }),
+                          option: (provided: any, state: any) => ({
+                            ...provided,
+                            backgroundColor: state.isSelected 
+                              ? "#3b82f6" 
+                              : state.isFocused 
+                                ? "#f3f4f6" 
+                                : "transparent",
+                            color: state.isSelected ? "#ffffff" : "#374151",
+                            padding: "10px 12px",
+                            borderRadius: "6px",
+                            margin: "2px 0",
+                            cursor: "pointer",
+                            fontSize: "14px",
+                            fontWeight: state.isSelected ? "500" : "400",
+                            transition: "all 0.15s ease-in-out",
+                            "&:active": {
+                              backgroundColor: state.isSelected ? "#2563eb" : "#e5e7eb",
+                            },
+                          }),
+                          valueContainer: (provided: any) => ({
+                            ...provided,
+                            padding: "0 16px",
                           }),
                         }}
                       />
@@ -431,7 +518,6 @@ export default function SectionDetailsPage() {
                       </div>
                     ))}
                     <Button
-                      variant="quaternary"
                       title="Add Another File"
                       size="small"
                       onClick={handleAddFileUploader}

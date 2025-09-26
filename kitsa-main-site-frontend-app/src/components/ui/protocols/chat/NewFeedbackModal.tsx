@@ -113,15 +113,13 @@ export default function NewFeedbackModal({
           <Button
             type="button"
             onClick={handleCancel}
-            variant="quaternary"
-            size="small"
+            variant="tertiary"
             disabled={loading}
             title={"Cancel"}
           />
           <Button
             type="button"
             onClick={handleCreate}
-            variant="quaternary"
             startIcon={
               loading ? (
                 <LoadingOutlined className="text-sm" />
@@ -129,7 +127,6 @@ export default function NewFeedbackModal({
                 <MessageOutlined className="text-sm" />
               )
             }
-            size="small"
             disabled={loading}
             title={loading ? "Creating..." : "Create Feedback"}
           />
