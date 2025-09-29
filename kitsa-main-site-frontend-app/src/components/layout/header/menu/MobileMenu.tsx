@@ -18,6 +18,11 @@ import { UserAvatar } from "@/components/ui/Avatar";
 import GeocoderSearchbox from "@/components/ui/GeocoderSearchbox";
 import Button from "@/components/ui/Button";
 import { MobileGeoSearchProps } from "@/types/header-menu";
+import {
+  filterMenuByApps,
+  getActiveOrgType,
+  getAccessibleApps,
+} from "@/utils/appPermissions";
 
 export const MobileMenu: React.FC<MobileMenuProps> = ({
   navbarOpen,
@@ -49,6 +54,15 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
     setSelectedOrg(orgUqId);
     handleOrganizationSelect(orgUqId);
   };
+
+  // Get filtered menus based on app permissions
+  const orgType = getActiveOrgType();
+  const accessibleApps = getAccessibleApps();
+  const filteredMobileAuthMenu = filterMenuByApps(
+    mobileAuthMenu,
+    orgType,
+    accessibleApps
+  );
 
   useEffect(() => {
     if (!updatingActiveOrg) {
@@ -252,25 +266,15 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
                   )}
 
                   {isAuthenticated &&
-                    activeOrganization?.org_type === "kitsa" &&
-                    mobileAuthMenu.map((item: HeaderItem, index: number) => (
-                      <MobileHeaderLink
-                        key={index}
-                        item={item}
-                        closeMenu={closeMenu}
-                      />
-                    ))}
-                  {isAuthenticated &&
-                    activeOrganization?.org_type !== "kitsa" &&
-                    mobileAuthMenu
-                      .filter((item: HeaderItem) => item.isNonKitsa)
-                      .map((item: HeaderItem, index: number) => (
+                    filteredMobileAuthMenu.map(
+                      (item: HeaderItem, index: number) => (
                         <MobileHeaderLink
                           key={index}
                           item={item}
                           closeMenu={closeMenu}
                         />
-                      ))}
+                      )
+                    )}
                 </div>
 
                 {/* Login/Logout Button */}

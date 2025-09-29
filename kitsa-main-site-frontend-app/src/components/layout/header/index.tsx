@@ -2,7 +2,6 @@
 
 import { useRef, useState, useCallback, useMemo, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { House } from "lucide-react";
 
 import { HeaderItem } from "@/types/header-menu";
 import { UserOrg } from "@/types/auth";
@@ -22,6 +21,11 @@ import HeaderLink from "./navigation/HeaderLink";
 import { useAuth } from "@/components/contexts/AuthContext";
 import Button from "@/components/ui/Button";
 import { FILTERS_STORAGE_KEY } from "@/constants/sites";
+import {
+  filterMenuByApps,
+  getActiveOrgType,
+  getAccessibleApps,
+} from "@/utils/appPermissions";
 
 interface ModalMessage {
   message: string;
@@ -31,14 +35,7 @@ interface ModalMessage {
 const usePageDetection = (pathname: string | null) => {
   return useMemo(
     () => ({
-      isMapView: pathname === "/s",
       isSiteFinder: pathname === "/s" || pathname === "/l",
-      isSiteAgent: pathname === "/site-agent",
-      isProtocolAgent: pathname === "/protocol-agent",
-      isSavedSites: pathname === "/saved-sites",
-      isAccountSettings: pathname
-        ? pathname.includes("account-settings")
-        : false,
     }),
     [pathname]
   );
@@ -59,6 +56,15 @@ const Header: React.FC = () => {
 
   const pageDetection = usePageDetection(pathname);
   const modalState = useModalState();
+
+  // Get filtered menus based on app permissions
+  const orgType = getActiveOrgType();
+  const accessibleApps = getAccessibleApps();
+  const filteredDesktopAuthMenu = filterMenuByApps(
+    desktopAuthMenu,
+    orgType,
+    accessibleApps
+  );
 
   if (!pageDetection.isSiteFinder) {
     localStorage.removeItem(FILTERS_STORAGE_KEY);
@@ -254,20 +260,13 @@ const Header: React.FC = () => {
                   />
                 </div>
               )}
-              {isAuthenticated && activeOrganization?.org_type === "kitsa" && (
+              {isAuthenticated && (
                 <>
-                  {desktopAuthMenu.map((item: HeaderItem, index: number) => (
-                    <HeaderLink key={index} item={item} />
-                  ))}
-                </>
-              )}
-              {isAuthenticated && activeOrganization?.org_type !== "kitsa" && (
-                <>
-                  {desktopAuthMenu
-                    .filter((item: HeaderItem) => item.isNonKitsa)
-                    .map((item: HeaderItem, index: number) => (
+                  {filteredDesktopAuthMenu.map(
+                    (item: HeaderItem, index: number) => (
                       <HeaderLink key={index} item={item} />
-                    ))}
+                    )
+                  )}
                 </>
               )}
             </div>
