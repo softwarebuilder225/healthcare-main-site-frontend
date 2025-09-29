@@ -20,43 +20,61 @@ const RequireAuth = ({ children }: RequireAuthProps) => {
   const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {
-    // Wait for AuthContext to finish initialization
-    if (loading) {
-      return;
-    }
-
-    if (!isAuthenticated) {
-      // Store the current path for redirect after login
-      const currentPath = pathname || "/";
-      const encodedRedirect = encodeURIComponent(currentPath);
-
-      // Store redirect path in localStorage for after login
-      localStorage.setItem("login-redirect", currentPath);
-
-      // Open the sign-in modal
-      openSignInModal();
-
-      // Redirect to sign-in page with the redirect parameter
-      router.push(`/?redirect=${encodedRedirect}`);
-    } else {
-      // User is authenticated, check route access using app-based permissions
-      const orgType = getActiveOrgType();
-      const accessibleApps = getAccessibleApps();
-
-      if (!isRouteAccessible(pathname, orgType, accessibleApps)) {
-        console.log("Route not accessible based on app permissions:", pathname);
-
-        // Redirect to home with access denied message
-        const accessDeniedUrl = new URL("/", window.location.origin);
-        // accessDeniedUrl.searchParams.set("accessDenied", "true");
-        // accessDeniedUrl.searchParams.set("redirect", pathname);
-
-        router.replace(accessDeniedUrl.toString());
+    const checkAuthAndPermissions = async () => {
+      // Wait for AuthContext to finish initialization
+      if (loading) {
         return;
       }
-    }
 
-    setIsChecking(false);
+      if (!isAuthenticated) {
+        // Store the current path for redirect after login
+        const currentPath = pathname || "/";
+        const encodedRedirect = encodeURIComponent(currentPath);
+
+        // Store redirect path in localStorage for after login
+        localStorage.setItem("login-redirect", currentPath);
+
+        // Open the sign-in modal
+        openSignInModal();
+
+        // Redirect to sign-in page with the redirect parameter
+        router.push(`/?redirect=${encodedRedirect}`);
+      } else {
+        // User is authenticated, check route access using app-based permissions
+        try {
+          const orgType = getActiveOrgType();
+          const accessibleApps = await getAccessibleApps();
+
+          const isAccessible = await isRouteAccessible(
+            pathname,
+            orgType,
+            accessibleApps
+          );
+
+          if (!isAccessible) {
+            console.log(
+              "Route not accessible based on app permissions:",
+              pathname
+            );
+
+            // Redirect to home with access denied message
+            const accessDeniedUrl = new URL("/", window.location.origin);
+            // accessDeniedUrl.searchParams.set("accessDenied", "true");
+            // accessDeniedUrl.searchParams.set("redirect", pathname);
+
+            router.replace(accessDeniedUrl.toString());
+            return;
+          }
+        } catch (error) {
+          console.error("Error checking route permissions:", error);
+          // On error, allow access to prevent blocking users
+        }
+      }
+
+      setIsChecking(false);
+    };
+
+    checkAuthAndPermissions();
   }, [isAuthenticated, loading, openSignInModal, router, pathname]);
 
   // Show loader while checking authentication

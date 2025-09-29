@@ -4,152 +4,49 @@ import { HeaderItem } from "@/types/header-menu";
 const ALWAYS_ACCESSIBLE_APPS = ["site-finder", "saved-sites", "settings"];
 
 /**
- * Get accessible apps from localStorage
+ * Get accessible apps from JWT token via API
  */
-export const getAccessibleApps = (): string[] => {
+export const getAccessibleApps = async (): Promise<string[]> => {
   if (typeof window === "undefined") return [];
 
   try {
-    const apps = localStorage.getItem("apps");
-    return apps ? JSON.parse(apps) : [];
+    const response = await fetch("/api/auth/user-data");
+    const data = await response.json();
+
+    if (data.success) {
+      return data.accessibleApps || [];
+    }
+
+    return [];
   } catch (error) {
-    console.error("Error parsing apps from localStorage:", error);
+    console.error("Error getting apps from API:", error);
     return [];
   }
 };
 
 /**
- * Check if a specific app is accessible
+ * Get the active organization type from localStorage
  */
-export const isAppAccessible = (
-  appId: string,
-  orgType?: string,
-  accessibleApps?: string[]
-): boolean => {
-  // Always accessible apps
-  if (ALWAYS_ACCESSIBLE_APPS.includes(appId)) {
-    return true;
+export const getActiveOrgType = (): string | undefined => {
+  if (typeof window === "undefined") return undefined;
+
+  try {
+    const activeOrg = localStorage.getItem("active-org");
+    return activeOrg ? JSON.parse(activeOrg)?.org_type : undefined;
+  } catch (error) {
+    console.error("Error parsing active-org from localStorage:", error);
+    return undefined;
   }
-
-  // Kitsa orgs can access everything
-  if (orgType === "kitsa") {
-    return true;
-  }
-
-  // For non-kitsa orgs, check if app is in accessible apps
-  const apps = accessibleApps || getAccessibleApps();
-  const isAccessible = apps.includes(appId);
-  return isAccessible;
-};
-
-/**
- * Filter menu items based on app permissions
- */
-export const filterMenuByApps = (
-  menuItems: HeaderItem[],
-  orgType?: string,
-  accessibleApps?: string[]
-): HeaderItem[] => {
-  const apps = accessibleApps || getAccessibleApps();
-
-  return menuItems
-    .map((item) => {
-      // Always show items without an id (like separators)
-      if (!item.id) return item;
-
-      // Check if item is accessible
-      if (isAppAccessible(item.id, orgType, apps)) {
-        // Item is accessible, filter its submenu if it has one
-        if (item.submenu) {
-          return {
-            ...item,
-            submenu: filterSubmenuByApps(item.submenu, orgType, apps),
-          };
-        }
-        return item;
-      }
-
-      // Item is not accessible, check if any submenu items are accessible
-      if (item.submenu) {
-        const filteredSubmenu = filterSubmenuByApps(
-          item.submenu,
-          orgType,
-          apps
-        );
-        if (filteredSubmenu && filteredSubmenu.length > 0) {
-          // Some submenu items are accessible, show the item with filtered submenu
-          return {
-            ...item,
-            submenu: filteredSubmenu,
-          };
-        }
-      }
-
-      // Item and its submenu are not accessible, return null to filter it out
-      return null;
-    })
-    .filter((item): item is HeaderItem => item !== null);
-};
-
-/**
- * Filter submenu items based on app permissions
- */
-const filterSubmenuByApps = (
-  submenuItems: HeaderItem["submenu"],
-  orgType?: string,
-  accessibleApps?: string[]
-): HeaderItem["submenu"] => {
-  if (!submenuItems) return undefined;
-
-  const apps = accessibleApps || getAccessibleApps();
-
-  return submenuItems
-    .filter((item) => {
-      // Always show items without an id (like separators)
-      if (!item.id) return true;
-
-      // Check if item is accessible
-      if (isAppAccessible(item.id, orgType, apps)) {
-        return true;
-      }
-
-      // Check nested submenu items
-      if (item.submenu) {
-        const filteredSubmenu = filterSubmenuByApps(
-          item.submenu,
-          orgType,
-          apps
-        );
-        if (filteredSubmenu && filteredSubmenu.length > 0) {
-          return {
-            ...item,
-            submenu: filteredSubmenu,
-          };
-        }
-      }
-
-      return false;
-    })
-    .map((item) => {
-      // Recursively filter nested submenus
-      if (item.submenu) {
-        return {
-          ...item,
-          submenu: filterSubmenuByApps(item.submenu, orgType, apps),
-        };
-      }
-      return item;
-    });
 };
 
 /**
  * Check if a route is accessible based on app permissions
  */
-export const isRouteAccessible = (
+export const isRouteAccessible = async (
   pathname: string,
   orgType?: string,
   accessibleApps?: string[]
-): boolean => {
+): Promise<boolean> => {
   // Non-authenticated routes are always accessible
   const nonAuthRoutes = [
     "/",
@@ -218,20 +115,139 @@ export const isRouteAccessible = (
   }
 
   // Check if the app is accessible
-  return isAppAccessible(appId, orgType, accessibleApps);
+  return await isAppAccessible(appId, orgType, accessibleApps);
 };
 
 /**
- * Get the active organization type from localStorage
+ * Check if a specific app is accessible
  */
-export const getActiveOrgType = (): string | undefined => {
-  if (typeof window === "undefined") return undefined;
-
-  try {
-    const activeOrg = localStorage.getItem("active-org");
-    return activeOrg ? JSON.parse(activeOrg)?.org_type : undefined;
-  } catch (error) {
-    console.error("Error parsing active-org from localStorage:", error);
-    return undefined;
+export const isAppAccessible = async (
+  appId: string,
+  orgType?: string,
+  accessibleApps?: string[]
+): Promise<boolean> => {
+  // Always accessible apps
+  if (ALWAYS_ACCESSIBLE_APPS.includes(appId)) {
+    return true;
   }
+
+  // Kitsa orgs can access everything
+  if (orgType === "kitsa") {
+    return true;
+  }
+
+  // For non-kitsa orgs, check if app is in accessible apps
+  const apps = accessibleApps || (await getAccessibleApps());
+  const isAccessible = apps.includes(appId);
+  return isAccessible;
+};
+
+/**
+ * Filter menu items based on app permissions
+ */
+export const filterMenuByApps = async (
+  menuItems: HeaderItem[],
+  orgType?: string,
+  accessibleApps?: string[]
+): Promise<HeaderItem[]> => {
+  const apps = accessibleApps || (await getAccessibleApps());
+
+  const filteredItems = await Promise.all(
+    menuItems.map(async (item) => {
+      // Always show items without an id (like separators)
+      if (!item.id) return item;
+
+      // Check if item is accessible
+      if (await isAppAccessible(item.id, orgType, apps)) {
+        // Item is accessible, filter its submenu if it has one
+        if (item.submenu) {
+          return {
+            ...item,
+            submenu: await filterSubmenuByApps(item.submenu, orgType, apps),
+          };
+        }
+        return item;
+      }
+
+      // Item is not accessible, check if any submenu items are accessible
+      if (item.submenu) {
+        const filteredSubmenu = await filterSubmenuByApps(
+          item.submenu,
+          orgType,
+          apps
+        );
+        if (filteredSubmenu && filteredSubmenu.length > 0) {
+          // Some submenu items are accessible, show the item with filtered submenu
+          return {
+            ...item,
+            submenu: filteredSubmenu,
+          };
+        }
+      }
+
+      // Item and its submenu are not accessible, return null to filter it out
+      return null;
+    })
+  );
+
+  return filteredItems.filter((item): item is HeaderItem => item !== null);
+};
+
+/**
+ * Filter submenu items based on app permissions
+ */
+const filterSubmenuByApps = async (
+  submenuItems: HeaderItem["submenu"],
+  orgType?: string,
+  accessibleApps?: string[]
+): Promise<HeaderItem["submenu"]> => {
+  if (!submenuItems) return undefined;
+
+  const apps = accessibleApps || (await getAccessibleApps());
+
+  const filteredItems = await Promise.all(
+    submenuItems.map(async (item) => {
+      // Always show items without an id (like separators)
+      if (!item.id) return item;
+
+      // Check if item is accessible
+      if (await isAppAccessible(item.id, orgType, apps)) {
+        return item;
+      }
+
+      // Check nested submenu items
+      if (item.submenu) {
+        const filteredSubmenu = await filterSubmenuByApps(
+          item.submenu,
+          orgType,
+          apps
+        );
+        if (filteredSubmenu && filteredSubmenu.length > 0) {
+          return {
+            ...item,
+            submenu: filteredSubmenu,
+          };
+        }
+      }
+
+      return null;
+    })
+  );
+
+  const finalItems = await Promise.all(
+    filteredItems
+      .filter((item): item is HeaderItem => item !== null)
+      .map(async (item) => {
+        // Recursively filter nested submenus
+        if (item.submenu) {
+          return {
+            ...item,
+            submenu: await filterSubmenuByApps(item.submenu, orgType, apps),
+          };
+        }
+        return item;
+      })
+  );
+
+  return finalItems;
 };

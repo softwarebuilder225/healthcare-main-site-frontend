@@ -55,14 +55,36 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
     handleOrganizationSelect(orgUqId);
   };
 
+  // State for filtered menus based on app permissions
+  const [filteredMobileAuthMenu, setFilteredMobileAuthMenu] = useState<
+    HeaderItem[]
+  >([]);
+
   // Get filtered menus based on app permissions
-  const orgType = getActiveOrgType();
-  const accessibleApps = getAccessibleApps();
-  const filteredMobileAuthMenu = filterMenuByApps(
-    mobileAuthMenu,
-    orgType,
-    accessibleApps
-  );
+  useEffect(() => {
+    const loadFilteredMenus = async () => {
+      if (!isAuthenticated) {
+        setFilteredMobileAuthMenu([]);
+        return;
+      }
+
+      try {
+        const orgType = getActiveOrgType();
+        const accessibleApps = await getAccessibleApps();
+        const filtered = await filterMenuByApps(
+          mobileAuthMenu,
+          orgType,
+          accessibleApps
+        );
+        setFilteredMobileAuthMenu(filtered);
+      } catch (error) {
+        console.error("Error loading filtered mobile menus:", error);
+        setFilteredMobileAuthMenu(mobileAuthMenu);
+      }
+    };
+
+    loadFilteredMenus();
+  }, [isAuthenticated]);
 
   useEffect(() => {
     if (!updatingActiveOrg) {
