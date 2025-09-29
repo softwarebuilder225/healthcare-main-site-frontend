@@ -89,8 +89,6 @@ export default function ProtocolFeasibilityPage() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const [protocolTitle, setProtocolTitle] = useState("");
-
   const [statusOptions, setStatusOptions] = useState<AutocompleteOption[]>([]);
 
   const [loading, setLoading] = useState(false);
@@ -114,8 +112,7 @@ export default function ProtocolFeasibilityPage() {
 
         return (
           <Button
-            variant="quaternary"
-            size="small"
+            variant="tertiary"
             title={row.title}
             onClick={() => {
               localStorage.setItem(
@@ -329,7 +326,6 @@ export default function ProtocolFeasibilityPage() {
         ...payload,
       });
 
-      setProtocolTitle(responseData?.protocol_title || "No title");
       setSections(responseData?.sections || []);
       setPagination((p) => ({
         ...p,
@@ -459,13 +455,13 @@ export default function ProtocolFeasibilityPage() {
       {
         id: "add-new-section-button",
         label: "Add Section",
-        buttonType: "quaternary" as const,
+        buttonType: "primary" as const,
         onClick: () => router.push(`/my-protocols/${protocolId}/section/new`),
       },
       {
         id: "edit-trial-button",
         label: "Edit Trial",
-        buttonType: "quaternary" as const,
+        buttonType: "primary" as const,
         onClick: () => router.push(`/my-protocols/${protocolId}`),
       },
     ],
@@ -504,8 +500,7 @@ export default function ProtocolFeasibilityPage() {
               <div className="flex items-center gap-2 flex-wrap">
                 {protocolDetails?.trial_id && (
                   <Button
-                    variant="quaternary"
-                    size="small"
+                    variant="primary"
                     title="Generate Protocol"
                     onClick={() =>
                       handleGoTrialDetail(protocolDetails.trial_id)
@@ -527,9 +522,8 @@ export default function ProtocolFeasibilityPage() {
           {/* Right Section - Actions */}
           <div className="col-span-12 md:col-span-4 lg:col-span-4 flex justify-end items-center gap-2">
             <Button
-              variant="quaternary"
+              variant="secondary"
               title="Knowledge Base"
-              size="small"
               onClick={() => {
                 router.push(`/my-protocols/${protocolId}/knowledge_base`);
               }}
@@ -546,18 +540,16 @@ export default function ProtocolFeasibilityPage() {
           </div>
 
           {/* Conditions Section */}
-          <div className="col-span-12 md:col-span-9 lg:col-span-9">
+          <div className="col-span-12 lg:col-span-9">
             {protocolDetails?.conditions &&
               Array.isArray(protocolDetails?.conditions) && (
-                <div className="grid grid-cols-12 items-center">
-                  <div className="col-span-12 sm:col-span-2 lg:col-span-1 pr-1">
-                    {" "}
-                    {/* Add right padding */}
-                    <h6 className="text-sm font-medium text-gray-900">
+                <div className="flex items-start gap-2">
+                  <div className="flex-shrink-0">
+                    <h6 className="text-sm font-medium text-gray-900 whitespace-nowrap">
                       Conditions:
                     </h6>
                   </div>
-                  <div className="col-span-12 sm:col-span-10 lg:col-span-11">
+                  <div className="flex-1">
                     <div className="flex flex-wrap gap-1">
                       {protocolDetails.conditions
                         .slice(0, 15)
@@ -581,7 +573,7 @@ export default function ProtocolFeasibilityPage() {
           </div>
 
           {/* Notes Section */}
-          <div className="col-span-12 md:col-span-3 lg:col-span-3 flex justify-end">
+          <div className="col-span-12 lg:col-span-3 flex justify-end">
             <div className="flex items-center gap-2 w-full max-w-[400px]">
               <div className="flex-1">
                 <TextField

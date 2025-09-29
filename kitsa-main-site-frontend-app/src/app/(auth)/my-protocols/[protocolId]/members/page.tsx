@@ -93,14 +93,14 @@ export default function ProtocolMembersPage() {
     const keywordFilterResult =
       keywordFilter && !!keywordFilter.value
         ? protocolMembers.filter(
-            (member) =>
-              member.role
-                .toLowerCase()
-                .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
-              (member.created_at || "")
-                .toLowerCase()
-                .indexOf(keywordFilter.value.toLowerCase()) >= 0
-          )
+          (member) =>
+            member.role
+              .toLowerCase()
+              .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
+            (member.created_at || "")
+              .toLowerCase()
+              .indexOf(keywordFilter.value.toLowerCase()) >= 0
+        )
         : protocolMembers;
     if (roleFilter && !!roleFilter.value.length) {
       setFilteredProtocolMembers(
@@ -146,14 +146,14 @@ export default function ProtocolMembersPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );
@@ -195,7 +195,7 @@ export default function ProtocolMembersPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -208,7 +208,6 @@ export default function ProtocolMembersPage() {
       },
       ariaLabel: "add-protocol-member",
       title: "Add New Member",
-      variant: "quaternary" as const,
     },
   ];
 
@@ -391,8 +390,8 @@ export default function ProtocolMembersPage() {
               .map((item: any) => item?.user_id)
               .includes(member.user_id)
               ? updatedMembers.find(
-                  (item: any) => item?.user_id === member.user_id
-                )
+                (item: any) => item?.user_id === member.user_id
+              )
               : member
           )
         );

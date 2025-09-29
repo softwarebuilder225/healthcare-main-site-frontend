@@ -1,10 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-  CloseOutlined,
-  DeleteOutlined,
-  EditOutlined,
-  PlusOutlined,
-} from "@ant-design/icons";
+import { CloseOutlined, PlusOutlined } from "@ant-design/icons";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
@@ -15,19 +10,22 @@ import en from "i18n-iso-countries/langs/en.json";
 import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
 import TextField from "@/components/ui/TextField";
-import ActionCell from "@/components/ui/table/cell/ActionCell";
 import {
   AutocompleteOption,
   PipelineDefinition,
-  PipelineDefinitionForm,
   PipelineStageDefinition,
   PipelineStageDefinitionForm,
 } from "@/types/pipelines";
 import FargateResourceSelector from "@/components/ui/FargateResourceSelector";
-import DraggableStagesTable from "./StageTable";
+import StageTable from "./StageTable";
 import StageModal from "./StageModal";
-import { PipelineTemplate } from "@/types/pipeline_templates";
+import {
+  ParameterTemplate,
+  PipelineStageTemplate,
+  PipelineTemplate,
+} from "@/types/pipeline_templates";
 import Autocomplete from "@/components/ui/Autocomplete";
+import PipelineParameter from "@/components/ui/kitsa-admin/pipelines/PipelineParamter";
 
 // Initialize the countries library
 countries.registerLocale(en);
@@ -44,6 +42,7 @@ const pipelineDefinitionSchema = Yup.object({
     .min(2, "Name must be at least 2 characters")
     .max(255, "Name must not exceed 255 characters")
     .trim(),
+  ecs_params: Yup.string().required("SSM Parameter is required").trim(),
   resource_config: Yup.object({
     cpu: Yup.number().required(),
     memory: Yup.number().required(),
@@ -54,10 +53,16 @@ const pipelineDefinitionSchema = Yup.object({
       stage_id: Yup.string().required(),
       stage_name: Yup.string().required(),
       display_order: Yup.number().required(),
-      stage_run_config: Yup.object().required(),
     })
   ).required(),
-  parameters: Yup.array(Yup.object()).required(),
+  parameters: Yup.array(
+    Yup.object().shape({
+      name: Yup.string().required("Parameter name is required"),
+      param_type: Yup.string().required("Parameter type is required"),
+      default: Yup.string().required("Default value is required"),
+      choices: Yup.array(Yup.string()).notRequired(),
+    })
+  ).required(),
 });
 
 type pipelineDefinitionFormValues = Yup.InferType<
@@ -76,7 +81,7 @@ export default function PipelineDefinitionModal({
   isOpen: boolean;
   onClose: () => void;
   definition?: PipelineDefinition | null;
-  onSave: (data: PipelineDefinitionForm) => Promise<void>;
+  onSave: (data: any) => Promise<void>;
   mode?: "add" | "edit";
   templates: PipelineTemplate[];
 }) {
@@ -89,8 +94,9 @@ export default function PipelineDefinitionModal({
   const [templateOptions, setTemplateOptions] = useState<AutocompleteOption[]>(
     []
   );
-  const [selectedTemplate, setSelectedTemplate] =
+  const [selectedTemplateOption, setSelectedTemplateOption] =
     useState<AutocompleteOption | null>(null);
+  const [parameters, setParameters] = useState<ParameterTemplate[]>([]);
 
   // Message state
   const [message, setMessage] = useState<string>("");
@@ -113,6 +119,7 @@ export default function PipelineDefinitionModal({
     defaultValues: {
       pipeline_id: "",
       pipeline_name: "",
+      ecs_params: "",
       resource_config: {
         cpu: 1024,
         memory: 2048,
@@ -132,7 +139,7 @@ export default function PipelineDefinitionModal({
 
   // Function to convert template stages to pipeline stage definitions
   const convertTemplateStages = (
-    templateStages: any[],
+    templateStages: PipelineStageTemplate[],
     pipelineId: string
   ): PipelineStageDefinition[] => {
     return templateStages.map((stage, index) => ({
@@ -142,7 +149,12 @@ export default function PipelineDefinitionModal({
       stage_name: stage.stage_name,
       stage_description: stage.stage_description || "",
       display_order: index + 1,
-      stage_run_config: stage.parameters || {},
+      stage_run_config: stage.stage_run_config || {},
+      parameters: stage.parameters.map((param) => ({
+        ...param,
+        stages: [],
+        default: param.default.toString(),
+      })),
     }));
   };
 
@@ -150,8 +162,8 @@ export default function PipelineDefinitionModal({
   const applyTemplateToForm = (template: PipelineTemplate) => {
     try {
       // Update form values using setValue
-      setValue("pipeline_id", template.pipeline_id);
       setValue("pipeline_name", template.pipeline_name);
+      setValue("ecs_params", template.ecs_params);
 
       // Keep existing resource config or use defaults
       const currentResourceConfig = watch("resource_config");
@@ -164,14 +176,13 @@ export default function PipelineDefinitionModal({
       );
 
       // Apply template parameters
-      setValue("parameters", template.parameters ? [template.parameters] : []);
+      setValue("parameters", template.parameters ? template.parameters : []);
 
       // Convert and set stages
       const templateStages = convertTemplateStages(
         template.stages || [],
         template.pipeline_id
       );
-      console.log(templateStages);
       setStages(templateStages);
       setValue("stages", templateStages);
 
@@ -194,6 +205,7 @@ export default function PipelineDefinitionModal({
     const defaultValues = {
       pipeline_id: "",
       pipeline_name: "",
+      ecs_params: "",
       resource_config: {
         cpu: 1024,
         memory: 2048,
@@ -204,7 +216,8 @@ export default function PipelineDefinitionModal({
 
     reset(defaultValues);
     setStages([]);
-    setSelectedTemplate(null);
+    setParameters([]);
+    setSelectedTemplateOption(null);
     clearMessage();
     clearErrors();
   };
@@ -215,6 +228,7 @@ export default function PipelineDefinitionModal({
       reset({
         pipeline_id: definition.pipeline_id || "",
         pipeline_name: definition.pipeline_name || "",
+        ecs_params: definition.ecs_params || "",
         resource_config: definition.resource_config || {
           cpu: 1024,
           memory: 2048,
@@ -223,6 +237,12 @@ export default function PipelineDefinitionModal({
         parameters: definition.parameters || [],
       });
       setStages(definition.stages || []);
+      setParameters(
+        (definition.parameters || []).map((item) => ({
+          ...item,
+          default: item.default.toString(),
+        }))
+      );
     } else {
       // Reset form for add mode
       resetFormToDefaults();
@@ -245,16 +265,22 @@ export default function PipelineDefinitionModal({
 
   // Handle template selection - this is the key functionality
   useEffect(() => {
-    if (!selectedTemplate || mode !== "add") return;
+    if (!selectedTemplateOption || mode !== "add") return;
 
     const template = templates.find(
-      (item) => item.pipeline_id === selectedTemplate.value
+      (item) => item.pipeline_id === selectedTemplateOption.value
     );
 
     if (template) {
       applyTemplateToForm(template);
+      setParameters(
+        template.parameters.map((item) => ({
+          ...item,
+          default: item.default.toString(),
+        }))
+      );
     }
-  }, [selectedTemplate, templates, mode]);
+  }, [selectedTemplateOption, templates, mode]);
 
   const onSubmit = async (data: pipelineDefinitionFormValues) => {
     setLoading(true);
@@ -262,14 +288,16 @@ export default function PipelineDefinitionModal({
 
     try {
       // Convert form data to the expected format
-      const formData: PipelineDefinitionForm = {
+      const formData = {
         pipeline_id: data.pipeline_id,
         pipeline_name: data.pipeline_name,
+        ecs_params: data.ecs_params,
         resource_config: data.resource_config,
         stages: stages.map((stage, idx) => ({
           ...stage,
           display_order: idx + 1,
         })),
+        parameters: parameters.map((item) => ({ ...item, stages: [] })),
       };
 
       await onSave(formData);
@@ -358,7 +386,7 @@ export default function PipelineDefinitionModal({
 
   // Handle template selection change
   const handleTemplateChange = (option: AutocompleteOption | null) => {
-    setSelectedTemplate(option);
+    setSelectedTemplateOption(option);
 
     if (!option) {
       // If template is cleared, show confirmation
@@ -457,7 +485,7 @@ export default function PipelineDefinitionModal({
                   </label>
                   <Autocomplete
                     options={templateOptions}
-                    value={selectedTemplate}
+                    value={selectedTemplateOption}
                     onChange={handleTemplateChange}
                     placeholder="Select a pipeline template (optional)"
                     isDisabled={loading}
@@ -475,7 +503,7 @@ export default function PipelineDefinitionModal({
                     label="Pipeline ID"
                     fullWidth
                     required
-                    readOnly={true}
+                    readOnly={mode === "edit"}
                     error={!!errors.pipeline_id}
                     helperText={errors.pipeline_id?.message}
                     placeholder="Enter pipeline ID"
@@ -504,6 +532,23 @@ export default function PipelineDefinitionModal({
                   />
                 </div>
                 <div className="col-span-2">
+                  <TextField
+                    label="SSM Parameter for Task definitions"
+                    fullWidth
+                    required
+                    readOnly={mode === "edit"}
+                    error={!!errors.ecs_params}
+                    helperText={errors.ecs_params?.message}
+                    placeholder="SSM Parameter name"
+                    disabled={loading}
+                    {...register("ecs_params")}
+                    onChange={(e) => {
+                      clearMessage();
+                      register("ecs_params").onChange(e);
+                    }}
+                  />
+                </div>
+                <div className="col-span-2">
                   <Controller
                     name="resource_config"
                     control={control}
@@ -526,6 +571,41 @@ export default function PipelineDefinitionModal({
             </MainCard>
           </form>
 
+          {parameters.length > 0 && (
+            <MainCard className="p-6 mt-3" border={true}>
+              <div className="text-lg font-semibold mb-6">
+                Parameters
+                {mode === "edit" && (
+                  <h6 className="text-sm font-normal">
+                    Please edit the parameters in parameter settings
+                  </h6>
+                )}
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {parameters.map((param, index) => (
+                  <div className="col-span-1" key={index}>
+                    <PipelineParameter
+                      parameter={param}
+                      value={param.default}
+                      readonly={mode === "edit"}
+                      onChange={(newValue) => {
+                        const updatedParameters = parameters.map((param, idx) =>
+                          idx === index
+                            ? { ...param, default: newValue.toString() }
+                            : param
+                        );
+                        setParameters(updatedParameters);
+                        setValue("parameters", updatedParameters, {
+                          shouldDirty: true,
+                        });
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+            </MainCard>
+          )}
+
           <MainCard className="p-6 mt-3" border={true}>
             <div className="flex items-center justify-between mb-6">
               <div className="text-lg font-semibold">Stage definitions</div>
@@ -535,23 +615,19 @@ export default function PipelineDefinitionModal({
             </div>
 
             <div>
-              <DraggableStagesTable
+              <StageTable
                 stages={stages}
-                onReorder={(reorderedStages) => {
-                  setStages(reorderedStages);
-                  setValue("stages", reorderedStages);
-                }}
                 onEdit={onStageEditClick}
                 onRemove={onStageRemoveClick}
               />
-              <Button
+              {/* <Button
                 startIcon={<PlusOutlined />}
                 title="Add New Stage"
                 variant="primary"
                 onClick={onStageAddClick}
                 className="mt-4 ml-3"
                 disabled={loading}
-              />
+              /> */}
             </div>
           </MainCard>
         </div>
@@ -584,6 +660,7 @@ export default function PipelineDefinitionModal({
           stageModalSaveHandler(data);
         }}
         existingStages={stages}
+        parameterTemplates={selectedStage?.parameters}
       />
     </div>
   );

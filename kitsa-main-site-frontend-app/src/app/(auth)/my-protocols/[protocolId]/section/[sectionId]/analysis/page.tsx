@@ -893,14 +893,12 @@ export default function ProtocolFeasibilityAnalysisPage({
               />
               <div className="flex justify-end gap-3 mt-4">
                 <Button
-                  variant="quaternary"
-                  size="small"
+                  variant="tertiary"
                   title="Cancel"
                   onClick={() => setShowFeedbackModal(false)}
                 />
                 <Button
-                  variant="quaternary"
-                  size="small"
+                  variant="primary"
                   title="Add Feedback"
                   onClick={handleAddFeedback}
                   disabled={!newFeedback.trim()}

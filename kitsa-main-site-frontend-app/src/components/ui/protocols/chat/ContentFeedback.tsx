@@ -137,7 +137,6 @@ export default function ContentFeedback({
               </div>
               <Button
                 size="small"
-                variant="quaternary"
                 title="Add Feedback"
                 onClick={() => setShowFeedbackModal(true)}
               />

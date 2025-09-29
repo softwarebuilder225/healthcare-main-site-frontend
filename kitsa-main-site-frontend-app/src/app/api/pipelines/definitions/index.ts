@@ -16,10 +16,21 @@ const pipelineDefinitionDashboardSchema = Yup.object().shape({
 const pipelineDefinitionCreateSchema = Yup.object().shape({
   pipeline_id: Yup.string().required(),
   pipeline_name: Yup.string().required(),
+  ecs_params: Yup.string().required(),
   resource_config: Yup.object().shape({
     cpu: Yup.number().required(),
     memory: Yup.number().required(),
   }),
+  parameters: Yup.array()
+    .of(
+      Yup.object().shape({
+        name: Yup.string().required(),
+        param_type: Yup.string().oneOf(["text", "number", "select"]).required(),
+        default: Yup.string().required(),
+        choices: Yup.array(Yup.string()).notRequired(),
+      })
+    )
+    .required(),
 });
 
 const pipelineDefinitionUpdateSchema = Yup.object().shape({
@@ -28,6 +39,17 @@ const pipelineDefinitionUpdateSchema = Yup.object().shape({
     cpu: Yup.number().required(),
     memory: Yup.number().required(),
   }),
+  parameters: Yup.array()
+    .of(
+      Yup.object().shape({
+        id: Yup.number().nullable(),
+        name: Yup.string().required(),
+        param_type: Yup.string().oneOf(["text", "number", "select"]).required(),
+        default: Yup.string().required(),
+        choices: Yup.array(Yup.string()).notRequired(),
+      })
+    )
+    .required(),
 });
 
 const pipelineParameterSchema = Yup.object().shape({
@@ -97,8 +119,10 @@ export const createPipelineDefinition = async (
     const response = await apiClient.post(`/pipelines/definitions`, {
       pipeline_id: data.pipeline_id,
       pipeline_name: data.pipeline_name,
+      ecs_params: data.ecs_params,
       resource_config: data.resource_config,
       stages: data.stages,
+      parameters: data.parameters,
     });
 
     if (response.status === 200) {
@@ -178,6 +202,7 @@ export const updatePipelineDefinition = async (
         pipeline_name: data.pipeline_name,
         resource_config: data.resource_config,
         stages: data.stages,
+        parameters: data.parameters,
       }
     );
 
