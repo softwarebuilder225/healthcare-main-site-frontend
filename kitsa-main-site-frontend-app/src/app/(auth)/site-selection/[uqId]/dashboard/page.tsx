@@ -23,12 +23,12 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 import { AutocompleteOption } from "@/types/pipelines";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 
-export default function ProtocolFeasibilityPage() {
+export default function SiteSelectionDashboardPage() {
   const router = useRouter();
   const params = useParams();
-  const protocolId = params.protocolId as string;
+  const siteSelectionId = params.uqId as string;
 
-  const FILTERS_STORAGE_KEY = "protocol-feasibility-table-filters";
+  const FILTERS_STORAGE_KEY = "site-selection-dashboard-table-filters";
 
   const defaultFilters: FilterField[] = [
     {
@@ -120,7 +120,7 @@ export default function ProtocolFeasibilityPage() {
                 sectionDetail
               );
               router.push(
-                `/site-selection/${protocolId}/section/${row.id}/analysis`
+                `/site-selection/${siteSelectionId}/section/${row.id}/analysis`
               );
             }}
           />
@@ -196,7 +196,7 @@ export default function ProtocolFeasibilityPage() {
             size="small"
             onClick={() => {
               router.push(
-                `/site-selection/${protocolId}/section/${row.id}/feasibility`
+                `/site-selection/${siteSelectionId}/section/${row.id}/feasibility`
               );
             }}
           />
@@ -242,7 +242,7 @@ export default function ProtocolFeasibilityPage() {
   const fetchProtocolSponsorTrialDetail = async () => {
     try {
       const responseData = await myProtocolsDetail({
-        protocol_id: protocolId,
+        protocol_id: siteSelectionId,
       });
       setProtocolDetails(responseData);
     } catch (err: any) {
@@ -257,7 +257,7 @@ export default function ProtocolFeasibilityPage() {
       const { tags = [], status = [] } =
         await agenticPlatformGeneralFilterValues({
           module: "sections_dashboard",
-          protocol_id: parseInt(protocolId),
+          protocol_id: parseInt(siteSelectionId),
         });
 
       setFilters((prev) =>
@@ -305,7 +305,7 @@ export default function ProtocolFeasibilityPage() {
       const responseData = await filterProtocolSections({
         page: pagination.page - 1,
         limit: pagination.pageSize,
-        protocol_id: protocolId,
+        protocol_id: siteSelectionId,
         ...payload,
       });
 
@@ -319,14 +319,14 @@ export default function ProtocolFeasibilityPage() {
       const sectionsData = responseData?.sections || [];
       const stats = {
         totalSites: sectionsData.length,
-        inProgress: sectionsData.filter((section: ProtocolSection) => 
-          section.status?.toLowerCase() === 'in progress' || 
+        inProgress: sectionsData.filter((section: ProtocolSection) =>
+          section.status?.toLowerCase() === 'in progress' ||
           section.status?.toLowerCase() === 'in_progress'
         ).length,
-        qualified: sectionsData.filter((section: ProtocolSection) => 
+        qualified: sectionsData.filter((section: ProtocolSection) =>
           section.status?.toLowerCase() === 'qualified'
         ).length,
-        disqualified: sectionsData.filter((section: ProtocolSection) => 
+        disqualified: sectionsData.filter((section: ProtocolSection) =>
           section.status?.toLowerCase() === 'disqualified'
         ).length,
       };
@@ -382,7 +382,7 @@ export default function ProtocolFeasibilityPage() {
     if (!selectedSection) return;
 
     setIsDeleting(true);
-    deleteProtocolSection(parseInt(protocolId), selectedSection.id)
+    deleteProtocolSection(parseInt(siteSelectionId), selectedSection.id)
       .then(
         ({
           deleted_section_id: sectionId,
@@ -420,14 +420,14 @@ export default function ProtocolFeasibilityPage() {
       id: "add-site",
       label: "Add Site",
       buttonType: "primary" as const,
-      onClick: () => router.push(`/site-selection/${protocolId}/section/new`),
+      onClick: () => router.push(`/site-selection/${siteSelectionId}/section/new`),
       disabled: Object.keys(selectedRows).length < 2,
     },
     {
       id: "edit-trial",
       label: "Edit Trial",
       buttonType: "primary" as const,
-      onClick: () => router.push(`/site-selection/${protocolId}`),
+      onClick: () => router.push(`/site-selection/${siteSelectionId}`),
       disabled: Object.keys(selectedRows).length !== 1,
     },
     {
@@ -502,7 +502,7 @@ export default function ProtocolFeasibilityPage() {
                   Total Sites
                 </div>
               </div>
-              
+
               <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center">
                 <div className="text-2xl font-bold text-yellow-600">
                   {statistics.inProgress}
@@ -511,7 +511,7 @@ export default function ProtocolFeasibilityPage() {
                   In Progress
                 </div>
               </div>
-              
+
               <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
                 <div className="text-2xl font-bold text-green-600">
                   {statistics.qualified}
@@ -520,7 +520,7 @@ export default function ProtocolFeasibilityPage() {
                   Qualified
                 </div>
               </div>
-              
+
               <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-center">
                 <div className="text-2xl font-bold text-red-600">
                   {statistics.disqualified}

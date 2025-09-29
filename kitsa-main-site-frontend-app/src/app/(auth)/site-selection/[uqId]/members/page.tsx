@@ -34,9 +34,8 @@ import EditProtocolMemberModal from "./EditMemberModal";
 import { UserOrg } from "@/types/auth";
 
 export default function ProtocolMembersPage() {
-  const params = useParams();
-  const FILTERS_STORAGE_KEY = "my-protocol-members-table-filters";
-  const { protocolId } = params;
+  const FILTERS_STORAGE_KEY = "site-selection-members-table-filters";
+  const { uqId: siteSelectionId } = useParams();
 
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -159,7 +158,7 @@ export default function ProtocolMembersPage() {
 
     setIsDeleting(true);
     deleteProtocolMember({
-      protocol_id: protocolId,
+      protocol_id: siteSelectionId,
       user_ids: [curMember.user_id],
     })
       .then(({ deleted_members: deletedMembers }) => {
@@ -245,7 +244,7 @@ export default function ProtocolMembersPage() {
 
   const retrieveProtocolDetails = useCallback(() => {
     setLoading(true);
-    myProtocolsDetail({ protocol_id: protocolId })
+    myProtocolsDetail({ protocol_id: siteSelectionId })
       .then((response) => {
         setProtocolMembers(response?.team_members || []);
       })
@@ -256,11 +255,11 @@ export default function ProtocolMembersPage() {
       .finally(() => {
         setLoading(false);
       });
-  }, [protocolId]);
+  }, [siteSelectionId]);
 
   useEffect(() => {
     retrieveProtocolDetails();
-  }, [protocolId]);
+  }, [siteSelectionId]);
 
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
@@ -351,7 +350,7 @@ export default function ProtocolMembersPage() {
     data: NewProtocolMemberFormData
   ) => {
     setIsSaving(true);
-    createProtocolMember({ protocol_id: protocolId, team_members: [data] })
+    createProtocolMember({ protocol_id: siteSelectionId, team_members: [data] })
       .then(({ added_members: newMembers }) => {
         setProtocolMembers((prev) => [...prev, ...newMembers]);
         setShowNewModal(false);
@@ -372,7 +371,7 @@ export default function ProtocolMembersPage() {
     setIsSaving(true);
 
     updateProtocolMember({
-      protocol_id: protocolId,
+      protocol_id: siteSelectionId,
       team_members: [{ user_id: curMember.user_id, ...data }],
     })
       .then((response) => {
