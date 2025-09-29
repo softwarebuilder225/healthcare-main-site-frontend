@@ -277,9 +277,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem("login-redirect");
       localStorage.removeItem("active-org");
       localStorage.removeItem("available-orgs");
-      localStorage.removeItem("protocol-feasibility-section-name");
-      localStorage.removeItem("scenarioName");
-      localStorage.removeItem("scenarioId");
+      localStorage.removeItem("map-bounds");
+      localStorage.removeItem("protocol-feasibility-section-name"); // temporary as per Rohit's need
       localStorage.removeItem("client-favorites-cache");
 
       // Clear table filters and column visibility

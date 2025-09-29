@@ -94,27 +94,25 @@ export function middleware(request: NextRequest) {
   const accessToken = request.cookies.get("kitsa_access_token")?.value;
   const refreshToken = request.cookies.get("kitsa_refresh_token")?.value;
 
-  // If user is already authenticated, continue with modified headers
-  if (
-    (accessToken && accessToken.trim() !== "") ||
-    (refreshToken && refreshToken.trim() !== "")
-  ) {
-    return NextResponse.next({
-      request: {
-        headers: requestHeaders,
-      },
-    });
+  // If user is not authenticated, redirect to home
+  if (!accessToken || accessToken.trim() === "") {
+    if (!refreshToken || refreshToken.trim() === "") {
+      console.log(
+        "No auth token found, redirecting to home with requireAuth=true"
+      );
+
+      const authRedirectUrl = request.nextUrl.clone();
+      authRedirectUrl.pathname = "/";
+
+      return NextResponse.redirect(authRedirectUrl);
+    }
   }
 
-  console.log("No auth token found, redirecting to home with requireAuth=true");
-
-  // If no auth token is found, redirect to the home page with requireAuth parameter
-  const authRedirectUrl = request.nextUrl.clone();
-  authRedirectUrl.pathname = "/";
-  authRedirectUrl.searchParams.set("requireAuth", "true");
-  authRedirectUrl.searchParams.set("redirect", pathname);
-
-  return NextResponse.redirect(authRedirectUrl);
+  return NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
 }
 
 // This is critical - config must match all protected routes and API routes

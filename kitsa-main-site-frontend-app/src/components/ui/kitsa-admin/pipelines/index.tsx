@@ -134,7 +134,7 @@ export function ParameterConfigurator({
                   {parameter.stages && parameter.stages.length > 0 ? (
                     renderStagesColumn(parameter.stages)
                   ) : (
-                    <span className="text-gray-400 text-sm">—</span>
+                    <span className="text-gray-400 text-sm">common</span>
                   )}
                 </td>
                 <td className="border border-gray-300 px-4 py-2">

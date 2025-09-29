@@ -3,33 +3,21 @@
 import { useEffect, ReactNode, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "./AuthContext";
-import { useUserPermissions } from "@/hooks/useUserPermissions";
+import {
+  isRouteAccessible,
+  getActiveOrgType,
+  getAccessibleApps,
+} from "@/utils/appPermissions";
 
 interface RequireAuthProps {
   children: ReactNode;
 }
 
 const RequireAuth = ({ children }: RequireAuthProps) => {
-  const { isAuthenticated, openSignInModal, loading, user } = useAuth();
+  const { isAuthenticated, openSignInModal, loading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [isChecking, setIsChecking] = useState(true);
-  const permissions = useUserPermissions();
-
-  // Check if user has access to the current route
-  const hasRouteAccess = () => {
-    // If user is a Kitsa user, they have access to all routes
-    if (permissions.isKitsaUser) {
-      return true;
-    }
-
-    // For non-Kitsa users, check if the current path is in allowed routes
-    const isAllowedRoute = permissions.allowedRoutes.some(
-      (route) => pathname === route || pathname.startsWith(`${route}/`)
-    );
-
-    return isAllowedRoute;
-  };
 
   useEffect(() => {
     // Wait for AuthContext to finish initialization
@@ -51,23 +39,25 @@ const RequireAuth = ({ children }: RequireAuthProps) => {
       // Redirect to sign-in page with the redirect parameter
       router.push(`/?redirect=${encodedRedirect}`);
     } else {
-      // User is authenticated, check route access
-      if (!hasRouteAccess()) {
-        // Redirect non-Kitsa users to homepage if they try to access restricted routes
-        router.push("/s");
+      // User is authenticated, check route access using app-based permissions
+      const orgType = getActiveOrgType();
+      const accessibleApps = getAccessibleApps();
+
+      if (!isRouteAccessible(pathname, orgType, accessibleApps)) {
+        console.log("Route not accessible based on app permissions:", pathname);
+
+        // Redirect to home with access denied message
+        const accessDeniedUrl = new URL("/", window.location.origin);
+        // accessDeniedUrl.searchParams.set("accessDenied", "true");
+        // accessDeniedUrl.searchParams.set("redirect", pathname);
+
+        router.replace(accessDeniedUrl.toString());
         return;
       }
     }
 
     setIsChecking(false);
-  }, [
-    isAuthenticated,
-    loading,
-    openSignInModal,
-    router,
-    pathname,
-    permissions,
-  ]);
+  }, [isAuthenticated, loading, openSignInModal, router, pathname]);
 
   // Show loader while checking authentication
   if (loading || isChecking) {
@@ -78,7 +68,7 @@ const RequireAuth = ({ children }: RequireAuthProps) => {
     );
   }
 
-  // Only render children if authenticated and has route access
+  // Only render children if authenticated
   return isAuthenticated ? <>{children}</> : null;
 };
 
