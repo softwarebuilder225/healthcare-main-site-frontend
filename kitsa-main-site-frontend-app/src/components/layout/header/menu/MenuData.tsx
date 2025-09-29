@@ -113,6 +113,13 @@ export const mobileAuthMenu: HeaderItem[] = [
     appId: "trial-finder",
   },
   {
+    label: "Site Selection",
+    href: "/site-selection",
+    id: "site-selection",
+    path: "/site-selection",
+    appId: "site-selection",
+  },
+  {
     label: "Kitsa Management",
     href: "#",
     id: "kitsa-admin",
@@ -281,6 +288,13 @@ export const desktopAuthMenu: HeaderItem[] = [
     id: "trial-finder",
     path: "/trial-finder/dashboard",
     appId: "trial-finder",
+  },
+  {
+    label: "Site Selection",
+    href: "/site-selection",
+    id: "site-selection",
+    path: "/site-selection",
+    appId: "site-selection",
   },
   {
     label: "Kitsa Management",

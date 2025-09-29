@@ -5,6 +5,7 @@ import {
   CloseCircleOutlined,
   SaveOutlined,
 } from "@ant-design/icons";
+import { Tooltip } from "antd";
 
 import Spin from "@/components/ui/Spin";
 import Button from "@/components/ui/Button";
@@ -22,6 +23,7 @@ interface EditableTagCellProps {
   value: string[];
   maxVisible?: number;
   className?: string;
+  editTooltip?: string;
 }
 
 interface ReadOnlyTagCellProps {
@@ -34,6 +36,7 @@ interface ReadOnlyTagCellProps {
   value: string[];
   maxVisible?: number;
   className?: string;
+  editTooltip?: string;
 }
 
 type TagCellProps = EditableTagCellProps | ReadOnlyTagCellProps;
@@ -48,6 +51,7 @@ const TagCell: React.FC<TagCellProps> = ({
   readonly = false,
   maxVisible = 2,
   className = "",
+  editTooltip = "Edit Tags",
 }) => {
   const initialTags = useMemo(
     () =>
@@ -153,42 +157,46 @@ const TagCell: React.FC<TagCellProps> = ({
             onInputChange={handleInputChange}
             inputValue={inputValue}
           />
-          <Button
-            variant="tertiary"
-            size="small"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleCancel();
-            }}
-            title=""
-            endIcon={
-              <CloseCircleOutlined
-                style={{ fontSize: "16px", color: "#1890ff" }}
-              />
-            }
-            noGap
-            disabled={saving}
-            className="border-none px-[0px]"
-          />
-          <Button
-            variant="primary"
-            size="small"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleSave();
-            }}
-            title=""
-            endIcon={
-              saving ? (
-                <Spin size="small" />
-              ) : (
-                <SaveOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
-              )
-            }
-            disabled={saving}
-            noGap
-            className="border-none px-[0px]"
-          />
+          <Tooltip title="Cancel">
+            <Button
+              variant="tertiary"
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleCancel();
+              }}
+              title=""
+              endIcon={
+                <CloseCircleOutlined
+                  style={{ fontSize: "16px", color: "#1890ff" }}
+                />
+              }
+              noGap
+              disabled={saving}
+              className="border-none px-[0px]"
+            />
+          </Tooltip>
+          <Tooltip title="Save Tags">
+            <Button
+              variant="primary"
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleSave();
+              }}
+              title=""
+              endIcon={
+                saving ? (
+                  <Spin size="small" />
+                ) : (
+                  <SaveOutlined style={{ fontSize: "16px", color: "#22c55e" }} />
+                )
+              }
+              disabled={saving}
+              noGap
+              className="border-none px-[0px]"
+            />
+          </Tooltip>
         </>
       ) : (
         <>
@@ -199,20 +207,22 @@ const TagCell: React.FC<TagCellProps> = ({
             size="small"
           />
           {!readonly && (
-            <Button
-              variant="primary"
-              size="small"
-              onClick={(e) => {
-                e.stopPropagation();
-                setEdit(true);
-              }}
-              title=""
-              endIcon={
-                <EditOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
-              }
-              noGap
-              className="border-none px-[0px]"
-            />
+            <Tooltip title={editTooltip}>
+              <Button
+                variant="primary"
+                size="small"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setEdit(true);
+                }}
+                title=""
+                endIcon={
+                  <EditOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
+                }
+                noGap
+                className="border-none px-[0px]"
+              />
+            </Tooltip>
           )}
         </>
       )}
