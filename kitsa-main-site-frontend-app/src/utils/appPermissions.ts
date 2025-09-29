@@ -98,6 +98,7 @@ export const isRouteAccessible = async (
     "/kitsa-admin": "kitsa-admin",
     "/settings": "settings",
     "/account-settings": "settings",
+    "/site-selection": "site-selection",
   };
 
   // Find the app ID for this path

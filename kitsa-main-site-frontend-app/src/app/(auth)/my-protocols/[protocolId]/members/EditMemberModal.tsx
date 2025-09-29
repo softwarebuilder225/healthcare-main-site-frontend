@@ -107,22 +107,7 @@ export default function EditProtocolMemberModal({
     } catch (error) {
       console.error("Error updating member:", error);
 
-      let errorMessage = "Failed to update member. Please try again.";
-
-      if (error instanceof Error) {
-        if (error.message.toLowerCase().includes("network")) {
-          errorMessage =
-            "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes("validation")) {
-          errorMessage = "Please check your member information and try again.";
-        } else if (error.message.toLowerCase().includes("duplicate")) {
-          errorMessage = "This user is already a member of this protocol.";
-        } else if (error.message.toLowerCase().includes("permission")) {
-          errorMessage = "You don't have permission to perform this action.";
-        } else if (error.message) {
-          errorMessage = error.message;
-        }
-      }
+      const errorMessage = (error as Error)?.message || "Failed to update member. Please try again.";
 
       setMessage(errorMessage);
       setMessageType("error");

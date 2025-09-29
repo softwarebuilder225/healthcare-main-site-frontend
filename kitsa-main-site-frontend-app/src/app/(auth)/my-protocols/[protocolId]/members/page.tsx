@@ -343,7 +343,7 @@ export default function ProtocolMembersPage() {
                   setCurMember(row);
                   setShowDeleteModal(true);
                 },
-                ariaLabel: "protocol-delete",
+                ariaLabel: "member-delete",
                 disabled: loading,
               },
             ]}

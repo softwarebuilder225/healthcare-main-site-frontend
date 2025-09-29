@@ -4,6 +4,7 @@ import {
   CloseCircleOutlined,
   SaveOutlined,
 } from "@ant-design/icons";
+import { Tooltip } from "antd";
 
 import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
@@ -17,6 +18,7 @@ interface ReadonlyNoteCellProps {
   api?: any;
   buildPayload?: (row: any, notes: string) => any;
   onSave?: (notes: string) => void;
+  editTooltip?: string;
 }
 
 interface EditableNoteCellProps {
@@ -26,6 +28,7 @@ interface EditableNoteCellProps {
   api: any;
   buildPayload: (row: any, notes: string) => any;
   onSave?: (notes: string) => void;
+  editTooltip?: string;
 }
 
 export default function NoteCell({
@@ -35,6 +38,7 @@ export default function NoteCell({
   api,
   buildPayload,
   onSave,
+  editTooltip = "Edit Notes",
 }: ReadonlyNoteCellProps | EditableNoteCellProps) {
   const initialData = value ?? row.notes ?? "";
   const [edit, setEdit] = useState(false);
@@ -91,61 +95,67 @@ export default function NoteCell({
             onKeyPress={handleKeyPress}
             fullWidth
           />
-          <Button
-            variant="tertiary"
-            size="small"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleCancel();
-            }}
-            title=""
-            endIcon={
-              <CloseCircleOutlined
-                style={{ fontSize: "16px", color: "#1890ff" }}
-              />
-            }
-            noGap
-            className="border-none px-[0px]"
-            disabled={saving}
-          />
-          <Button
-            variant="primary"
-            size="small"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleSave();
-            }}
-            title=""
-            endIcon={
-              saving ? (
-                <Spin size="small" />
-              ) : (
-                <SaveOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
-              )
-            }
-            disabled={saving}
-            noGap
-            className="border-none px-[0px]"
-          />
-        </>
-      ) : (
-        <>
-          <TextField readOnly={readonly} value={notes} disabled fullWidth />
-          {!readonly && (
+          <Tooltip title="Cancel">
+            <Button
+              variant="tertiary"
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleCancel();
+              }}
+              title=""
+              endIcon={
+                <CloseCircleOutlined
+                  style={{ fontSize: "16px", color: "#1890ff" }}
+                />
+              }
+              noGap
+              className="border-none px-[0px]"
+              disabled={saving}
+            />
+          </Tooltip>
+          <Tooltip title="Save Notes">
             <Button
               variant="primary"
               size="small"
               onClick={(e) => {
                 e.stopPropagation();
-                setEdit(true);
+                handleSave();
               }}
               title=""
               endIcon={
-                <EditOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
+                saving ? (
+                  <Spin size="small" />
+                ) : (
+                  <SaveOutlined style={{ fontSize: "16px", color: "#22c55e" }} />
+                )
               }
+              disabled={saving}
               noGap
               className="border-none px-[0px]"
             />
+          </Tooltip>
+        </>
+      ) : (
+        <>
+          <TextField readOnly={readonly} value={notes} disabled fullWidth />
+          {!readonly && (
+            <Tooltip title={editTooltip}>
+              <Button
+                variant="primary"
+                size="small"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setEdit(true);
+                }}
+                title=""
+                endIcon={
+                  <EditOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
+                }
+                noGap
+                className="border-none px-[0px]"
+              />
+            </Tooltip>
           )}
         </>
       )}
