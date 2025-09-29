@@ -104,6 +104,7 @@ type TableProps<T> = {
     debounceMs?: number;
     style?: React.CSSProperties;
   };
+  isColumnVisibilityEnabled?: boolean;
 };
 
 type LeftDrawerProps = {
@@ -636,6 +637,7 @@ export default function Table<T extends object>({
   advancedFilterQuery,
   isBasicTable = false,
   trialSearchAutocomplete,
+  isColumnVisibilityEnabled = true,
 }: TableProps<T>) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expandedRows, setExpandedRows] = useState<Record<number, boolean>>({});
@@ -1046,23 +1048,25 @@ export default function Table<T extends object>({
                   />
                 )}
 
-                <ColumnVisibility
-                  columns={columns}
-                  columnVisibility={columnVisibility}
-                  onColumnVisibilityChange={(colKey, visible) => {
-                    setColumnVisibility((prev) => {
-                      // Build a new visibility map for all columns
-                      const newVisibility = { ...prev, [colKey]: visible };
-                      columns.forEach((col) => {
-                        const key = String(col.accessor);
-                        if (!(key in newVisibility)) {
-                          newVisibility[key] = visible;
-                        }
+                {isColumnVisibilityEnabled && (
+                  <ColumnVisibility
+                    columns={columns}
+                    columnVisibility={columnVisibility}
+                    onColumnVisibilityChange={(colKey, visible) => {
+                      setColumnVisibility((prev) => {
+                        // Build a new visibility map for all columns
+                        const newVisibility = { ...prev, [colKey]: visible };
+                        columns.forEach((col) => {
+                          const key = String(col.accessor);
+                          if (!(key in newVisibility)) {
+                            newVisibility[key] = visible;
+                          }
+                        });
+                        return newVisibility;
                       });
-                      return newVisibility;
-                    });
-                  }}
-                />
+                    }}
+                  />
+                )}
               </div>
             </div>
             {filters.length > 0 && (

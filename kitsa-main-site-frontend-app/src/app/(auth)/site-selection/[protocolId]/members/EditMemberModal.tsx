@@ -107,22 +107,7 @@ export default function EditProtocolMemberModal({
     } catch (error) {
       console.error("Error updating member:", error);
 
-      let errorMessage = "Failed to update member. Please try again.";
-
-      if (error instanceof Error) {
-        if (error.message.toLowerCase().includes("network")) {
-          errorMessage =
-            "Network error. Please check your connection and try again.";
-        } else if (error.message.toLowerCase().includes("validation")) {
-          errorMessage = "Please check your member information and try again.";
-        } else if (error.message.toLowerCase().includes("duplicate")) {
-          errorMessage = "This user is already a member of this protocol.";
-        } else if (error.message.toLowerCase().includes("permission")) {
-          errorMessage = "You don't have permission to perform this action.";
-        } else if (error.message) {
-          errorMessage = error.message;
-        }
-      }
+      const errorMessage = (error as Error)?.message || "Failed to update member. Please try again.";
 
       setMessage(errorMessage);
       setMessageType("error");
@@ -186,7 +171,7 @@ export default function EditProtocolMemberModal({
       <div className="bg-white rounded-lg max-w-2xl w-full overflow-hidden">
         {/* Modal Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Edit Protocol Member</h2>
+          <h2 className="text-xl font-semibold">Edit Member</h2>
           <button
             onClick={handleClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -261,7 +246,7 @@ export default function EditProtocolMemberModal({
                         htmlFor="can_edit"
                         className="ml-2 text-sm text-gray-700"
                       >
-                        Can Edit Protocol Content
+                        Can Edit Site Content
                       </label>
                     </div>
 

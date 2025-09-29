@@ -1,29 +1,17 @@
 "use client";
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import {
-  DeleteOutlined,
-  SaveOutlined,
-  LoadingOutlined,
-  EditOutlined,
-  SettingOutlined,
-} from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
-import ActionButtons from "@/components/ui/ActionButtons";
 import Table from "@/components/ui/table/Table";
 import TagCell from "@/components/ui/table/cell/TagCell";
-import ActionCell from "@/components/ui/table/cell/ActionCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
-import Chip from "@/components/ui/Chip";
-import TextField from "@/components/ui/TextField";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
-  myProtocolsUpdate,
   filterProtocolSections,
   myProtocolsDetail,
   updateProtocolSection,
@@ -73,7 +61,7 @@ export default function ProtocolFeasibilityPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -81,15 +69,19 @@ export default function ProtocolFeasibilityPage() {
 
   const [protocolDetails, setProtocolDetails] =
     useState<ProtocolDetails | null>(null);
-  const [notes, setNotes] = useState("");
-  const [isNoteUpdating, setIsNoteUpdating] = useState(false);
   const [sections, setSections] = useState<ProtocolSection[]>([]);
   const [selectedSection, setSelectedSection] =
     useState<ProtocolSection | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const [protocolTitle, setProtocolTitle] = useState("");
+  // Add statistics state
+  const [statistics, setStatistics] = useState({
+    totalSites: 0,
+    inProgress: 0,
+    qualified: 0,
+    disqualified: 0,
+  });
 
   const [statusOptions, setStatusOptions] = useState<AutocompleteOption[]>([]);
 
@@ -107,23 +99,28 @@ export default function ProtocolFeasibilityPage() {
 
   const columns = [
     {
-      label: "Section",
-      accessor: "title",
+      label: "Site Name",
+      accessor: "name",
+      sortable: true,
+      renderCell: (row: any) => row.name || "",
+    },
+    {
+      label: "Site Detail",
+      accessor: "detail",
       renderCell: (row: any) => {
-        const sectionName = row.scenario_name;
+        const sectionDetail = row.site_detail;
 
         return (
           <Button
-            variant="quaternary"
-            size="small"
+            variant="tertiary"
             title={row.title}
             onClick={() => {
               localStorage.setItem(
-                "protocol-feasibility-section-name",
-                sectionName
+                "site-detail-info",
+                sectionDetail
               );
               router.push(
-                `/my-protocols/${protocolId}/section/${row.id}/analysis`
+                `/site-selection/${protocolId}/section/${row.id}/analysis`
               );
             }}
           />
@@ -140,29 +137,6 @@ export default function ProtocolFeasibilityPage() {
         );
       },
       sortable: true,
-    },
-    {
-      label: "Notes",
-      accessor: "notes",
-      editable: true,
-      renderCell: (
-        row: ProtocolSection,
-        value: any,
-        onEdit: (val: any) => void
-      ) => (
-        <NoteCell
-          row={row}
-          value={value}
-          api={updateProtocolSection}
-          buildPayload={(row: ProtocolSection, notes) => ({
-            protocol_id: row.protocol_id,
-            section_id: row.id,
-            notes,
-          })}
-        />
-      ),
-      sortable: true,
-      width: "500px",
     },
     {
       label: "Tags",
@@ -189,38 +163,45 @@ export default function ProtocolFeasibilityPage() {
       width: "300px",
     },
     {
-      label: "Action",
-      accessor: "action",
-      renderCell: (row: ProtocolSection) => (
-        <ActionCell
-          buttons={[
-            {
-              icon: <EditOutlined className="text-[#1890ff]" />,
-              onClick: () => {
-                router.push(`/my-protocols/${protocolId}/section/${row.id}`);
-              },
-              ariaLabel: "section-edit",
-            },
-            {
-              icon: <SettingOutlined className="text-[#1890ff]" />,
-              onClick: () => {
-                router.push(
-                  `/my-protocols/${protocolId}/section/${row.id}/workflow`
-                );
-              },
-              ariaLabel: "workflow-edit",
-            },
-            {
-              icon: <DeleteOutlined className="text-[#EF4444]" />,
-              onClick: () => {
-                setSelectedSection(row);
-                setShowDeleteModal(true);
-              },
-              ariaLabel: "section-delete",
-            },
-          ]}
+      label: "Notes",
+      accessor: "notes",
+      editable: true,
+      renderCell: (
+        row: ProtocolSection,
+        value: any,
+        onEdit: (val: any) => void
+      ) => (
+        <NoteCell
+          row={row}
+          value={value}
+          api={updateProtocolSection}
+          buildPayload={(row: ProtocolSection, notes) => ({
+            protocol_id: row.protocol_id,
+            section_id: row.id,
+            notes,
+          })}
         />
       ),
+      sortable: true,
+      width: "500px",
+    },
+    {
+      label: "Action",
+      accessor: "action",
+      renderCell: (row: any) => {
+        return (
+          <Button
+            variant="primary"
+            title="Feasibility"
+            size="small"
+            onClick={() => {
+              router.push(
+                `/site-selection/${protocolId}/section/${row.id}/feasibility`
+              );
+            }}
+          />
+        );
+      },
     },
   ];
 
@@ -264,7 +245,6 @@ export default function ProtocolFeasibilityPage() {
         protocol_id: protocolId,
       });
       setProtocolDetails(responseData);
-      setNotes(responseData?.notes || "");
     } catch (err: any) {
       showErrorToast(
         err?.message || "Failed to fetch protocol sponsor trial detail"
@@ -303,24 +283,24 @@ export default function ProtocolFeasibilityPage() {
     try {
       const payload = isReset
         ? {
-            scenario_name: "",
-            tags: [],
-            notes: "",
-          }
+          scenario_name: "",
+          tags: [],
+          notes: "",
+        }
         : {
-            scenario_name:
-              filters
-                .filter((f) => f.key === "scenario_name")
-                .map((f) => f.value)[0] || "",
-            tags:
-              filters
-                .filter((f) => f.key === "tags")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-            notes:
-              filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
-              "",
-          };
+          scenario_name:
+            filters
+              .filter((f) => f.key === "scenario_name")
+              .map((f) => f.value)[0] || "",
+          tags:
+            filters
+              .filter((f) => f.key === "tags")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+          notes:
+            filters.filter((f) => f.key === "notes").map((f) => f.value)[0] ||
+            "",
+        };
 
       const responseData = await filterProtocolSections({
         page: pagination.page - 1,
@@ -329,12 +309,29 @@ export default function ProtocolFeasibilityPage() {
         ...payload,
       });
 
-      setProtocolTitle(responseData?.protocol_title || "No title");
       setSections(responseData?.sections || []);
       setPagination((p) => ({
         ...p,
         total: responseData.pagination.total_items,
       }));
+
+      // Calculate statistics from the sections data
+      const sectionsData = responseData?.sections || [];
+      const stats = {
+        totalSites: sectionsData.length,
+        inProgress: sectionsData.filter((section: ProtocolSection) => 
+          section.status?.toLowerCase() === 'in progress' || 
+          section.status?.toLowerCase() === 'in_progress'
+        ).length,
+        qualified: sectionsData.filter((section: ProtocolSection) => 
+          section.status?.toLowerCase() === 'qualified'
+        ).length,
+        disqualified: sectionsData.filter((section: ProtocolSection) => 
+          section.status?.toLowerCase() === 'disqualified'
+        ).length,
+      };
+      setStatistics(stats);
+
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch my protocols");
     }
@@ -368,42 +365,17 @@ export default function ProtocolFeasibilityPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );
-  };
-
-  const handleChangeNotes = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    setNotes(e.target.value);
-  };
-
-  const handleUpdateNotes = async () => {
-    setIsNoteUpdating(true);
-    try {
-      const responseData = await myProtocolsUpdate({
-        protocol_id: protocolId,
-        notes: notes,
-      });
-      showSuccessToast("Notes updated successfully");
-    } catch (err: any) {
-      showErrorToast(err.message || "Failed to update notes");
-    } finally {
-      setIsNoteUpdating(false);
-    }
-  };
-
-  const handleGoTrialDetail = (trialId: string) => {
-    router.push(`/trial-finder/details/${trialId}`);
   };
 
   const handleDeleteSection = async () => {
@@ -431,51 +403,72 @@ export default function ProtocolFeasibilityPage() {
       });
   };
 
-  const downloadProtocolFile = async () => {
-    try {
-      const response = await fetch("/data/Protocol_Template.docx");
-      if (!response.ok) {
-        throw new Error("Failed to fetch the protocol file");
-      }
+  const [actionLoading, setActionLoading] = useState(false);
+  const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
+  const [loadingActionId, setLoadingActionId] = useState<string | null>(null);
 
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${protocolId}_Protocol_Template.docx`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
+  const handleDeleteSite = () => {
+    const selectedSiteIds = Object.keys(selectedRows).filter(
+      (key) => selectedRows[Number(key)]
+    );
 
-      showSuccessToast("Protocol file downloaded successfully");
-    } catch (error: any) {
-      showErrorToast("Failed to download protocol file: " + error.message);
-    }
+    if (selectedSiteIds.length === 0) return;
   };
 
-  const menuItems = useMemo(
-    () => [
-      {
-        id: "add-new-section-button",
-        label: "Add Section",
-        buttonType: "quaternary" as const,
-        onClick: () => router.push(`/my-protocols/${protocolId}/section/new`),
-      },
-      {
-        id: "edit-trial-button",
-        label: "Edit Trial",
-        buttonType: "quaternary" as const,
-        onClick: () => router.push(`/my-protocols/${protocolId}`),
-      },
-    ],
-    [protocolId, protocolDetails, router]
-  );
+  const menuItems = [
+    {
+      id: "add-site",
+      label: "Add Site",
+      buttonType: "primary" as const,
+      onClick: () => router.push(`/site-selection/${protocolId}/section/new`),
+      disabled: Object.keys(selectedRows).length < 2,
+    },
+    {
+      id: "edit-trial",
+      label: "Edit Trial",
+      buttonType: "primary" as const,
+      onClick: () => router.push(`/site-selection/${protocolId}`),
+      disabled: Object.keys(selectedRows).length !== 1,
+    },
+    {
+      id: "delete-site",
+      label: "Delete Site",
+      buttonType: "primary" as const,
+      onClick: handleDeleteSite,
+      disabled: Object.keys(selectedRows).length < 1,
+    },
+  ];
+
+  const tableButtons = [
+    {
+      onClick: () => { },
+      ariaLabel: "site-agent",
+      title: "Site Agent",
+      variant: "secondary" as const,
+    },
+    {
+      type: "ActionButton",
+      title: "Actions",
+      menuItems: menuItems,
+      defaultSelected: "edit-site",
+      isLoading: actionLoading,
+      loadingButtonId: loadingActionId,
+    },
+  ];
+
+  const handleRowSelectionChange = (
+    newSelectedRows: Record<number, boolean>
+  ) => {
+    const cleanedSelectedRows = Object.fromEntries(
+      Object.entries(newSelectedRows).filter(([_, value]) => value === true)
+    );
+    setSelectedRows(cleanedSelectedRows);
+  };
 
   const breadcrumbLinks = [
-    { title: "My Protocols", to: "/my-protocols" },
+    { title: "Site Selection", to: "/site-selection" },
     {
-      title: "Section Dashboard",
+      title: "Dashboard",
     },
   ];
 
@@ -491,123 +484,57 @@ export default function ProtocolFeasibilityPage() {
             !protocolDetails
               ? undefined
               : protocolDetails.trial_title
-              ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
-              : protocolDetails.trial_id
+                ? `${protocolDetails.trial_id}: ${protocolDetails.trial_title}`
+                : protocolDetails.trial_id
           }
         />
 
-        {/* Trial Header Section */}
+        {/* Trial Header Section with Statistics */}
         <div className="grid grid-cols-12 gap-4 mb-6">
-          {/* Left Section - Trial Info */}
-          <div className="col-span-12 md:col-span-8 lg:col-span-8">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 flex-wrap">
-                {protocolDetails?.trial_id && (
-                  <Button
-                    variant="quaternary"
-                    size="small"
-                    title="Generate Protocol"
-                    onClick={() =>
-                      handleGoTrialDetail(protocolDetails.trial_id)
-                    }
-                  />
-                )}
-                {protocolDetails?.tags?.map((tag: string, index: number) => (
-                  <Chip
-                    key={index}
-                    label={tag}
-                    status="tag"
-                    className="text-xs"
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Right Section - Actions */}
-          <div className="col-span-12 md:col-span-4 lg:col-span-4 flex justify-end items-center gap-2">
-            <Button
-              variant="quaternary"
-              title="Knowledge Base"
-              size="small"
-              onClick={() => {
-                router.push(`/my-protocols/${protocolId}/knowledge_base`);
-              }}
-            />
-            <ActionButtons
-              menuItems={menuItems}
-              defaultSelected="add-new-section-button"
-            />
-          </div>
-
-          {/* Divider */}
+          {/* Statistics Cards */}
           <div className="col-span-12">
-            <hr className="border-gray-300 my-3" />
-          </div>
-
-          {/* Conditions Section */}
-          <div className="col-span-12 md:col-span-9 lg:col-span-9">
-            {protocolDetails?.conditions &&
-              Array.isArray(protocolDetails?.conditions) && (
-                <div className="grid grid-cols-12 items-center">
-                  <div className="col-span-12 sm:col-span-2 lg:col-span-1 pr-1">
-                    {" "}
-                    {/* Add right padding */}
-                    <h6 className="text-sm font-medium text-gray-900">
-                      Conditions:
-                    </h6>
-                  </div>
-                  <div className="col-span-12 sm:col-span-10 lg:col-span-11">
-                    <div className="flex flex-wrap gap-1">
-                      {protocolDetails.conditions
-                        .slice(0, 15)
-                        .map((condition: string, index: number) => (
-                          <Chip
-                            key={index}
-                            label={condition}
-                            status="tag"
-                            className="text-xs"
-                          />
-                        ))}
-                      {protocolDetails.conditions.length > 15 && (
-                        <span className="text-xs text-gray-500">
-                          +{protocolDetails.conditions.length - 15} more
-                        </span>
-                      )}
-                    </div>
-                  </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
+                <div className="text-2xl font-bold text-blue-600">
+                  {statistics.totalSites}
                 </div>
-              )}
-          </div>
-
-          {/* Notes Section */}
-          <div className="col-span-12 md:col-span-3 lg:col-span-3 flex justify-end">
-            <div className="flex items-center gap-2 w-full max-w-[400px]">
-              <div className="flex-1">
-                <TextField
-                  multiple
-                  rows={2}
-                  placeholder="Notes"
-                  value={notes}
-                  onChange={handleChangeNotes}
-                  variant="primary"
-                  className="w-full"
-                />
+                <div className="text-sm text-blue-600 font-medium">
+                  Total Sites
+                </div>
               </div>
-              <button
-                onClick={handleUpdateNotes}
-                disabled={!notes.trim()}
-                className="p-2 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
-                aria-label="save-notes"
-              >
-                {isNoteUpdating ? <LoadingOutlined /> : <SaveOutlined />}
-              </button>
+              
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center">
+                <div className="text-2xl font-bold text-yellow-600">
+                  {statistics.inProgress}
+                </div>
+                <div className="text-sm text-yellow-600 font-medium">
+                  In Progress
+                </div>
+              </div>
+              
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
+                <div className="text-2xl font-bold text-green-600">
+                  {statistics.qualified}
+                </div>
+                <div className="text-sm text-green-600 font-medium">
+                  Qualified
+                </div>
+              </div>
+              
+              <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-center">
+                <div className="text-2xl font-bold text-red-600">
+                  {statistics.disqualified}
+                </div>
+                <div className="text-sm text-red-600 font-medium">
+                  Disqualified
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
         <Table
-          id={"protocol-feasibility-table"}
+          id={"site-selection-dashboard-table"}
           columns={columns}
           data={sections}
           loading={loading}
@@ -615,10 +542,15 @@ export default function ProtocolFeasibilityPage() {
           onSearch={setSearch}
           pagination={pagination}
           filters={filters}
+          buttons={tableButtons}
           onFilterChange={handleFilterChange}
           onApplyFilters={handleApplyFilters}
           onResetFilters={handleResetFilters}
           onRemoveFilter={handleRemoveFilter}
+          selectableRows={true}
+          selectedRows={selectedRows}
+          onRowSelectionChange={handleRowSelectionChange}
+          isColumnVisibilityEnabled={false}
         />
       </MainCard>
       {selectedSection && (

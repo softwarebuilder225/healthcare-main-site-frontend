@@ -1,6 +1,6 @@
 "use client";
 import React, { useCallback, useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import {
   DeleteOutlined,
   EditOutlined,
@@ -19,7 +19,6 @@ import { ActiveOrgUser } from "@/types/user";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import {
   NewProtocolMemberFormData,
-  ProtocolDetails,
   ProtocolTeamMember,
   UpdateProtocolMemberFormData,
 } from "@/types/protocol-agent";
@@ -42,10 +41,6 @@ export default function ProtocolMembersPage() {
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  const [protocolInfo, setProtocolInfo] = useState<ProtocolDetails | null>(
-    null
-  );
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showNewModal, setShowNewModal] = useState(false);
@@ -206,7 +201,7 @@ export default function ProtocolMembersPage() {
       onClick: () => {
         setShowNewModal(true);
       },
-      ariaLabel: "add-protocol-member",
+      ariaLabel: "add-site-selection-member",
       title: "Add New Member",
     },
   ];
@@ -252,7 +247,6 @@ export default function ProtocolMembersPage() {
     setLoading(true);
     myProtocolsDetail({ protocol_id: protocolId })
       .then((response) => {
-        setProtocolInfo(response);
         setProtocolMembers(response?.team_members || []);
       })
       .catch((err) => {
@@ -269,9 +263,9 @@ export default function ProtocolMembersPage() {
   }, [protocolId]);
 
   const breadcrumbLinks = [
-    { title: "My Protocols", to: "/my-protocols" },
+    { title: "Site Selection", to: "/site-selection" },
     {
-      title: `Manage Protocol Members`,
+      title: `Manage Site Selection Members`,
     },
   ];
 
@@ -343,7 +337,7 @@ export default function ProtocolMembersPage() {
                   setCurMember(row);
                   setShowDeleteModal(true);
                 },
-                ariaLabel: "protocol-delete",
+                ariaLabel: "member-delete",
                 disabled: loading,
               },
             ]}
@@ -363,7 +357,7 @@ export default function ProtocolMembersPage() {
         setShowNewModal(false);
       })
       .catch((err) => {
-        showErrorToast(err?.message || "Failed to create protocol Member");
+        showErrorToast(err?.message || "Failed to create site-selection member");
       })
       .finally(() => {
         setIsSaving(false);
@@ -398,7 +392,7 @@ export default function ProtocolMembersPage() {
         showSuccessToast("Successfully updated.");
       })
       .catch((err) => {
-        showErrorToast(err?.message || "Failed to update protocol member.");
+        showErrorToast(err?.message || "Failed to update site-selection member.");
       })
       .finally(() => {
         setIsSaving(false);
@@ -415,7 +409,7 @@ export default function ProtocolMembersPage() {
         <Breadcrumbs links={breadcrumbLinks} />
 
         <Table
-          id={"my-protocol-members-table"}
+          id={"site-selection-members-table"}
           columns={columns}
           data={filteredProtocolMembers}
           loading={loading}

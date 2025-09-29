@@ -1761,7 +1761,7 @@ export default function ProtocolFeasibilityAnalysisStaticPage() {
                             </div>
                           </div>
                           {chat.isUser && (
-                            <div className="w-8 h-8 rounded rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-medium">
+                            <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-medium">
                               U
                             </div>
                           )}

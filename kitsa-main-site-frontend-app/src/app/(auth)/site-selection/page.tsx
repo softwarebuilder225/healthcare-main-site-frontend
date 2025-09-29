@@ -67,7 +67,7 @@ export default function SiteSelectionPage() {
       accessor: "trial_id",
       renderCell: (row: Protocol) => (
         <Link
-          href={`/my-protocols/${row.id}/section`}
+          href={`/site-selection/${row.id}/section`}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
           {row.trial_id}
@@ -147,14 +147,14 @@ export default function SiteSelectionPage() {
             buttons={[
               {
                 icon: (
-                  <Tooltip title="Edit Protocol">
+                  <Tooltip title="Edit Trial Information">
                     <EditOutlined className="text-[#1890ff]" />
                   </Tooltip>
                 ),
                 onClick: () => {
-                  router.push(`/my-protocols/${row.id}`);
+                  router.push(`/site-selection/${row.id}`);
                 },
-                ariaLabel: "protocol-edit",
+                ariaLabel: "site-selection-edit",
               },
               {
                 icon: (
@@ -163,9 +163,9 @@ export default function SiteSelectionPage() {
                   </Tooltip>
                 ),
                 onClick: () => {
-                  router.push(`/my-protocols/${row.id}/members`);
+                  router.push(`/site-selection/${row.id}/members`);
                 },
-                ariaLabel: "protocol-members",
+                ariaLabel: "site-selection-members",
               },
             ]}
           />
@@ -339,7 +339,7 @@ export default function SiteSelectionPage() {
         border={true}
       >
         <Table
-          id={"my-protocols-table"}
+          id={"site-selection-table"}
           columns={columns}
           data={data}
           loading={loading}
