@@ -1,16 +1,14 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Icon } from "@iconify/react";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Button from "@/components/ui/Button";
 import Table from "@/components/ui/table/Table";
 import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
-import ActionCell from "@/components/ui/table/cell/ActionCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
-import ChipItems from "@/components/ui/ChipItems";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
@@ -25,37 +23,6 @@ import StatusCell from "@/components/ui/table/cell/StatusCell";
 
 // Import the JSON data
 import siteSelectionData from "./my_site_selection_sites.json";
-
-const ExpandedRow = ({ row }: { row: any }) => {
-  const { site } = row;
-  const { statistics } = site;
-  return (
-    <div className="flex flex-row px-16 py-5 justify-between">
-      <div className="flex flex-row gap-4 w-full">
-        {statistics.conditions && statistics.conditions.length > 0 && (
-          <div className="flex flex-col gap-2 w-1/2">
-            <h3 className="text-body-sm font-semibold text-secondary-900">
-              Conditions
-            </h3>
-            <ChipItems items={statistics.conditions} size="small" />
-          </div>
-        )}
-        {statistics.sponsors && statistics.sponsors.length > 0 && (
-          <div className="flex flex-col gap-2 w-1/3">
-            <h3 className="text-body-sm font-semibold text-secondary-900">
-              Sponsors
-            </h3>
-            <ChipItems
-              items={statistics.sponsors}
-              size="small"
-              chipColor="warning"
-            />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
 
 export default function SiteSelectionDashboardPage() {
   const router = useRouter();
@@ -168,14 +135,15 @@ export default function SiteSelectionDashboardPage() {
         <SiteDetailCell
           row={row}
           onViewDetails={() => {
-            router.push(
-              `/s/${row.site.profile_id || row.site.id}`
+            window.open(
+              `/s/${row.site.profile_id || row.site.id}`,
+              '_blank'
             );
           }}
         />
       ),
       sortable: true,
-      width: "40%",
+      width: "35%",
       searchable_columns: [
         "site.name",
         "site.profile_id",
@@ -255,23 +223,34 @@ export default function SiteSelectionDashboardPage() {
     {
       label: "Action",
       accessor: "action",
-      renderCell: (row: any) => (
-        <ActionCell
-          buttons={[
-            {
-              icon: <Icon icon="mdi:chart-line" width="20" height="20" />,
-              onClick: () => {
-                // router.push(
-                //   `/site-selection/${siteSelectionId}/section/${row.id}/feasibility`
-                // );
-                console.log("Feasibility clicked");
-              },
-              ariaLabel: "feasibility-analysis",
-              title: "Feasibility",
-            },
-          ]}
-        />
-      ),
+      renderCell: (row: any) => {
+        const siteName = row.site.name;
+        const siteAddr = [row.site.location.city, row.site.location.state, row.site.location.zip]
+              .filter(Boolean)
+              .join(", ")
+        const siteData = {
+          name: siteName,
+          address: siteAddr,
+        }
+        return (
+          <Button
+            variant="primary"
+            title={"Site Feasibility"}
+            size="small"
+            onClick={() => {
+              // Temporarily store section name in localStorage for use in feasibility page
+              localStorage.setItem(
+                "site-feasibility-data",
+                JSON.stringify(siteData)
+              );
+              window.open(
+                `/site-selection/${siteSelectionId}/dashboard/${row.id}/feasibility`,
+                '_blank'
+              );
+            }}
+          />
+        );
+      },
     },
   ];
 
@@ -686,8 +665,6 @@ export default function SiteSelectionDashboardPage() {
           selectedRows={selectedRows}
           onRowSelectionChange={handleRowSelectionChange}
           onEditCell={handleRowEdit}
-          expandableRows={true}
-          renderExpandedRow={(row) => <ExpandedRow row={row} />}
         />
       </MainCard>
 

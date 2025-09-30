@@ -8,10 +8,11 @@ export type BreadcrumbLink = {
 
 type BreadcrumbsProps = {
   heading?: string;
+  subheading?: React.ReactNode;
   links: BreadcrumbLink[];
 };
 
-const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ heading, links }) => {
+const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ heading, subheading, links }) => {
   return (
     <div className="flex flex-col gap-1 mb-4">
       {/* Breadcrumb Navigation */}
@@ -46,6 +47,13 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ heading, links }) => {
       {/* Heading */}
       {heading && (
         <h2 className="text-xl font-medium text-[#262626]">{heading}</h2>
+      )}
+
+      {/* Subheading */}
+      {subheading && (
+        <div className="text-sm text-secondary">
+          {subheading}
+        </div>
       )}
     </div>
   );
