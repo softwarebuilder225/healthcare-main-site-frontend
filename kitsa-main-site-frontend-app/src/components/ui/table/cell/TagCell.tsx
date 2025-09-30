@@ -5,7 +5,6 @@ import {
   CloseCircleOutlined,
   SaveOutlined,
 } from "@ant-design/icons";
-import { Tooltip } from "antd";
 
 import Spin from "@/components/ui/Spin";
 import Button from "@/components/ui/Button";
@@ -157,7 +156,7 @@ const TagCell: React.FC<TagCellProps> = ({
             onInputChange={handleInputChange}
             inputValue={inputValue}
           />
-          <Tooltip title="Cancel">
+          <div className="group relative">
             <Button
               variant="tertiary"
               size="small"
@@ -175,8 +174,11 @@ const TagCell: React.FC<TagCellProps> = ({
               disabled={saving}
               className="border-none px-[0px]"
             />
-          </Tooltip>
-          <Tooltip title="Save Tags">
+            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+              Cancel
+            </div>
+          </div>
+          <div className="group relative">
             <Button
               variant="primary"
               size="small"
@@ -196,7 +198,10 @@ const TagCell: React.FC<TagCellProps> = ({
               noGap
               className="border-none px-[0px]"
             />
-          </Tooltip>
+            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+              Save Tags
+            </div>
+          </div>
         </>
       ) : (
         <>
@@ -207,7 +212,7 @@ const TagCell: React.FC<TagCellProps> = ({
             size="small"
           />
           {!readonly && (
-            <Tooltip title={editTooltip}>
+            <div className="group relative">
               <Button
                 variant="primary"
                 size="small"
@@ -222,7 +227,10 @@ const TagCell: React.FC<TagCellProps> = ({
                 noGap
                 className="border-none px-[0px]"
               />
-            </Tooltip>
+              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+                {editTooltip}
+              </div>
+            </div>
           )}
         </>
       )}

@@ -4,7 +4,6 @@ import {
   CloseCircleOutlined,
   SaveOutlined,
 } from "@ant-design/icons";
-import { Tooltip } from "antd";
 
 import TextField from "@/components/ui/TextField";
 import Button from "@/components/ui/Button";
@@ -95,7 +94,7 @@ export default function NoteCell({
             onKeyPress={handleKeyPress}
             fullWidth
           />
-          <Tooltip title="Cancel">
+          <div className="group relative">
             <Button
               variant="tertiary"
               size="small"
@@ -113,8 +112,11 @@ export default function NoteCell({
               className="border-none px-[0px]"
               disabled={saving}
             />
-          </Tooltip>
-          <Tooltip title="Save Notes">
+            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+              Cancel
+            </div>
+          </div>
+          <div className="group relative">
             <Button
               variant="primary"
               size="small"
@@ -134,13 +136,16 @@ export default function NoteCell({
               noGap
               className="border-none px-[0px]"
             />
-          </Tooltip>
+            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+              Save Notes
+            </div>
+          </div>
         </>
       ) : (
         <>
           <TextField readOnly={readonly} value={notes} disabled fullWidth />
           {!readonly && (
-            <Tooltip title={editTooltip}>
+            <div className="group relative">
               <Button
                 variant="primary"
                 size="small"
@@ -155,7 +160,10 @@ export default function NoteCell({
                 noGap
                 className="border-none px-[0px]"
               />
-            </Tooltip>
+              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+                {editTooltip}
+              </div>
+            </div>
           )}
         </>
       )}

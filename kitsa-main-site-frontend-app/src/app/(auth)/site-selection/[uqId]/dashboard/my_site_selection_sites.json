@@ -1,0 +1,175 @@
+{
+   "sites":[
+      {
+         "id":4,
+         "site_id":4082,
+         "site":{
+            "id":4082,
+            "name":"Adult & Pediatric Urology",
+            "profile_id":"adult-pediatr-sartell-minnesota-7a3d66",
+            "location":{
+               "name":"Adult & Pediatric Urology",
+               "address":"None",
+               "city":"Sartell",
+               "state":"Minnesota",
+               "zip":"56377",
+               "country":"United States",
+               "latitude":45.62163,
+               "longitude":-94.20694
+            },
+            "statistics":{
+               "recruiting_trials_count":0,
+               "total_trials_count":1,
+               "unique_sponsors_count":1,
+               "unique_conditions_count":1,
+               "conditions":[
+                  "Overactive Bladder"
+               ],
+               "sponsors":[
+                  "Urovant Sciences GmbH"
+               ]
+            }
+         },
+         "status":"in_progress",
+         "tags":[
+            
+         ],
+         "notes":"Potential site for enrollment",
+         "created_at":"2025-09-29T18:07:43.317935+00:00",
+         "updated_at":"2025-09-29T18:07:43.317935+00:00"
+      },
+      {
+         "id":3,
+         "site_id":2265,
+         "site":{
+            "id":2265,
+            "name":"311 Chandlee Laboratory",
+            "profile_id":"311-chandlee-la-university-pennsylvania-2b374b",
+            "location":{
+               "name":"311 Chandlee Laboratory",
+               "address":"None",
+               "city":"University Park",
+               "state":"Pennsylvania",
+               "zip":"16802",
+               "country":"United States",
+               "latitude":40.80201,
+               "longitude":-77.85639
+            },
+            "statistics":{
+               "recruiting_trials_count":0,
+               "total_trials_count":1,
+               "unique_sponsors_count":1,
+               "unique_conditions_count":1,
+               "conditions":[
+                  "Eating Behavior"
+               ],
+               "sponsors":[
+                  "Penn State University"
+               ]
+            }
+         },
+         "status":"disqualified",
+         "tags":[
+            
+         ],
+         "notes":"Potential site for enrollment",
+         "created_at":"2025-09-29T18:07:23.856733+00:00",
+         "updated_at":"2025-09-29T18:07:23.856733+00:00"
+      },
+      {
+         "id":2,
+         "site_id":21602,
+         "site":{
+            "id":21602,
+            "name":"Bagan Strinden Vision /ID# 234898",
+            "profile_id":"bagan-strinden-fargo-north-dakota-f94a96",
+            "location":{
+               "name":"Bagan Strinden Vision /ID# 234898",
+               "address":"None",
+               "city":"Fargo",
+               "state":"North Dakota",
+               "zip":"58103",
+               "country":"United States",
+               "latitude":46.87719,
+               "longitude":-96.7898
+            },
+            "statistics":{
+               "recruiting_trials_count":0,
+               "total_trials_count":1,
+               "unique_sponsors_count":1,
+               "unique_conditions_count":2,
+               "conditions":[
+                  "Glaucoma, Open-Angle",
+                  "Ocular Hypertension"
+               ],
+               "sponsors":[
+                  "AbbVie"
+               ]
+            }
+         },
+         "status":"in_progress",
+         "tags":[
+            
+         ],
+         "notes":"Potential site for enrollment",
+         "created_at":"2025-09-29T18:06:59.271542+00:00",
+         "updated_at":"2025-09-29T18:06:59.271542+00:00"
+      },
+      {
+         "id":1,
+         "site_id":3197,
+         "site":{
+            "id":3197,
+            "name":"AC Clinical Research /ID# 227356",
+            "profile_id":"ac-clinical-res-tiffin-ohio-6f0a9c",
+            "location":{
+               "name":"AC Clinical Research /ID# 227356",
+               "address":"None",
+               "city":"Tiffin",
+               "state":"Ohio",
+               "zip":"44883",
+               "country":"United States",
+               "latitude":41.1145,
+               "longitude":-83.17797
+            },
+            "statistics":{
+               "recruiting_trials_count":0,
+               "total_trials_count":1,
+               "unique_sponsors_count":1,
+               "unique_conditions_count":1,
+               "conditions":[
+                  "Endometriosis"
+               ],
+               "sponsors":[
+                  "AbbVie"
+               ]
+            }
+         },
+         "status":"qualified",
+         "tags":[
+            "phase-3",
+            "oncology"
+         ],
+         "notes":"Potential site for enrollment",
+         "created_at":"2025-09-29T17:30:12.538523+00:00",
+         "updated_at":"2025-09-29T17:30:12.538523+00:00"
+      }
+   ],
+   "filters":{
+      
+   },
+   "statistics":{
+      "total_sites":4,
+      "inprogress_sites":2,
+      "qualified_sites":1,
+      "disqualified_sites":1
+   },
+   "pagination":{
+      "total_items":4,
+      "total_pages":1,
+      "current_page":0,
+      "page_size":10,
+      "has_next":false,
+      "has_previous":false
+   }
+}
