@@ -118,8 +118,6 @@ export default function SiteSelectionDashboardPage() {
 
   const [sites, setSites] = useState<any[]>([]);
   const [siteSelectionDetails, setSiteSelectionDetails] = useState<any>(null);
-  const [showDeleteMultipleModal, setShowDeleteMultipleModal] = useState(false);
-  const [isDeletingMultiple, setIsDeletingMultiple] = useState(false);
 
   // Statistics
   const [statistics, setStatistics] = useState({
@@ -474,18 +472,13 @@ export default function SiteSelectionDashboardPage() {
     setLoading(false);
   };
 
-  const [actionLoading, setActionLoading] = useState(false);
-  const [loadingActionId, setLoadingActionId] = useState<string | null>(null);
-
   const menuItems = [
     {
       id: "add-site",
       label: "Add Site",
       buttonType: "primary" as const,
       onClick: () => {
-        setLoadingActionId("add-site");
-        setActionLoading(true);
-        router.push(`/site-selection/${siteSelectionId}/add-site`);
+        router.push(`/site-selection/${siteSelectionId}/dashboard/new`);
       },
     },
     {
@@ -493,8 +486,6 @@ export default function SiteSelectionDashboardPage() {
       label: "Edit Trial",
       buttonType: "primary" as const,
       onClick: () => {
-        setLoadingActionId("edit-trial");
-        setActionLoading(true);
         router.push(`/site-selection/${siteSelectionId}`);
       },
     },
@@ -512,8 +503,6 @@ export default function SiteSelectionDashboardPage() {
       title: "Actions",
       menuItems: menuItems,
       defaultSelected: "add-site",
-      isLoading: actionLoading,
-      loadingButtonId: loadingActionId,
     },
   ];
 
