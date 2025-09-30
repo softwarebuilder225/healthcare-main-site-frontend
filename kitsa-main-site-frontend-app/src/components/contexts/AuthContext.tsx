@@ -41,7 +41,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    console.log("🔄 Starting fetchUserOrgData for user:", userId);
     setIsLoadingUserData(true);
 
     try {
@@ -50,25 +49,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         getUserOrgs({ user_id: userId }),
       ]);
 
-      console.log("✅ Org data responses received:", {
-        activeOrg: activeOrgResponse?.active_org,
-        orgsCount: userOrgsResponse?.orgs?.length || 0,
-      });
-
       const activeOrg = activeOrgResponse?.active_org || null;
       const orgs = userOrgsResponse?.orgs || [];
 
       localStorage.setItem("active-org", JSON.stringify(activeOrg));
       localStorage.setItem("available-orgs", JSON.stringify(orgs));
-
-      console.log("✅ Organization state updated successfully");
     } catch (error) {
       console.error("❌ Error fetching user organization data:", error);
       localStorage.removeItem("active-org");
       localStorage.removeItem("available-orgs");
     } finally {
       setIsLoadingUserData(false);
-      console.log("✅ fetchUserOrgData completed");
     }
   };
 
@@ -200,11 +191,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Store user data (token is in httpOnly cookie)
       localStorage.setItem("user-data", JSON.stringify(userData));
 
+      await fetchUserOrgData(userData.id);
+
       // Update state
       setIsAuthenticated(true);
       setUser(userData);
-
-      await fetchUserOrgData(userData.id);
 
       // Close all Signin modals
       const event = new CustomEvent("closeSignInModal");

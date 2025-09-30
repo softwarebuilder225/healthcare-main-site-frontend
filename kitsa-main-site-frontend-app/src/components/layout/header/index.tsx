@@ -57,14 +57,39 @@ const Header: React.FC = () => {
   const pageDetection = usePageDetection(pathname);
   const modalState = useModalState();
 
+  // State for filtered menus based on app permissions
+  const [filteredDesktopAuthMenu, setFilteredDesktopAuthMenu] = useState<
+    HeaderItem[]
+  >([]);
+  const [isLoadingMenus, setIsLoadingMenus] = useState(true);
+
   // Get filtered menus based on app permissions
-  const orgType = getActiveOrgType();
-  const accessibleApps = getAccessibleApps();
-  const filteredDesktopAuthMenu = filterMenuByApps(
-    desktopAuthMenu,
-    orgType,
-    accessibleApps
-  );
+  useEffect(() => {
+    const loadFilteredMenus = async () => {
+      if (!isAuthenticated) {
+        setFilteredDesktopAuthMenu([]);
+        setIsLoadingMenus(false);
+        return;
+      }
+
+      try {
+        const orgType = getActiveOrgType();
+        const accessibleApps = await getAccessibleApps();
+        const filtered = await filterMenuByApps(
+          desktopAuthMenu,
+          orgType,
+          accessibleApps
+        );
+        setFilteredDesktopAuthMenu(filtered);
+      } catch (error) {
+        setFilteredDesktopAuthMenu(desktopAuthMenu);
+      } finally {
+        setIsLoadingMenus(false);
+      }
+    };
+
+    loadFilteredMenus();
+  }, [isAuthenticated]);
 
   if (!pageDetection.isSiteFinder) {
     localStorage.removeItem(FILTERS_STORAGE_KEY);
