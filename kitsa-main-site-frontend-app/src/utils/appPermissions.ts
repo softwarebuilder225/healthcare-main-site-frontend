@@ -87,18 +87,13 @@ export const isRouteAccessible = async (
 
   // Map paths to app IDs
   const pathToAppId: Record<string, string> = {
-    "/saved-sites": "saved-sites",
     "/manage-sites": "masi",
     "/site-agent": "site-agent",
     "/my-protocols": "mypr",
-    "/my-volunteers": "my-volunteers",
+    "/my-volunteers": "myvo",
     "/trial-finder": "trfi",
-    "/prescreening": "my-volunteers",
-    "/protocol-agent": "my-protocols",
-    "/kitsa-admin": "kitsa-admin",
-    "/settings": "settings",
-    "/account-settings": "settings",
-    "/site-selection": "site-selection",
+    "/kitsa-admin": "ksad",
+    "/site-selection": "sise",
   };
 
   // Find the app ID for this path

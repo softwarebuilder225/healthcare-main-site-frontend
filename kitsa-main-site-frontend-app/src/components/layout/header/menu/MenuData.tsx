@@ -97,7 +97,7 @@ export const mobileAuthMenu: HeaderItem[] = [
   {
     label: "My Volunteers",
     href: "/my-volunteers",
-    id: "my-volunteers",
+    id: "myvo",
     path: "/my-volunteers",
   },
   {
@@ -109,13 +109,13 @@ export const mobileAuthMenu: HeaderItem[] = [
   {
     label: "Site Selection",
     href: "/site-selection",
-    id: "site-selection",
+    id: "sise",
     path: "/site-selection",
   },
   {
     label: "Kitsa Management",
     href: "#",
-    id: "kitsa-admin",
+    id: "ksad",
     path: "#",
     submenu: [
       {
@@ -258,7 +258,7 @@ export const desktopAuthMenu: HeaderItem[] = [
   {
     label: "My Volunteers",
     href: "/my-volunteers",
-    id: "my-volunteers",
+    id: "myvo",
     path: "/my-volunteers",
   },
   {
@@ -270,13 +270,13 @@ export const desktopAuthMenu: HeaderItem[] = [
   {
     label: "Site Selection",
     href: "/site-selection",
-    id: "site-selection",
+    id: "sise",
     path: "/site-selection",
   },
   {
     label: "Kitsa Management",
     href: "#",
-    id: "kitsa-admin",
+    id: "ksad",
     path: "#",
     submenu: [
       {
