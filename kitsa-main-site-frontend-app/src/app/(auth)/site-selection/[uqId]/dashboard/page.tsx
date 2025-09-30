@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { DeleteOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -13,16 +14,14 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
-  // TODO: Replace these with site selection APIs when ready
-  updateProtocolSection as updateSiteSelectionSite,
-  deleteProtocolSection as deleteSiteSelectionSite,
-} from "@/app/api/my-protocols";
+  getSiteSelectionSites,
+  updateSiteSelectionSite,
+  deleteSiteFromSiteSelection,
+  getSiteSelectionDetail,
+} from "@/app/api/site-selection";
 import { convertSingleOptions } from "@/utils";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
-
-// Import the JSON data
-import siteSelectionData from "./my_site_selection_sites.json";
 
 export default function SiteSelectionDashboardPage() {
   const router = useRouter();
@@ -67,9 +66,23 @@ export default function SiteSelectionDashboardPage() {
       value: "",
     },
     {
-      key: "location",
-      label: "Location",
-      chipLabel: "Location",
+      key: "city",
+      label: "City",
+      chipLabel: "City",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "state",
+      label: "State",
+      chipLabel: "State",
+      type: "text" as const,
+      value: "",
+    },
+    {
+      key: "country",
+      label: "Country",
+      chipLabel: "Country",
       type: "text" as const,
       value: "",
     },
@@ -104,10 +117,9 @@ export default function SiteSelectionDashboardPage() {
   });
 
   const [sites, setSites] = useState<any[]>([]);
-  const [showDeleteMultipleModal, setShowDeleteMultipleModal] = useState(false);
-  const [isDeletingMultiple, setIsDeletingMultiple] = useState(false);
+  const [siteSelectionDetails, setSiteSelectionDetails] = useState<any>(null);
 
-  // Statistics from JSON data
+  // Statistics
   const [statistics, setStatistics] = useState({
     totalSites: 0,
     inProgress: 0,
@@ -164,7 +176,12 @@ export default function SiteSelectionDashboardPage() {
               { label: "Disqualified", value: "disqualified" },
             ]}
             row={row}
-            readonly={true}
+            api={updateSiteSelectionSite}
+            buildPayload={(row, status) => ({
+              site_selection_id: parseInt(siteSelectionId),
+              site_selection_site_id: row.id,
+              status,
+            })}
           />
         );
       },
@@ -183,9 +200,8 @@ export default function SiteSelectionDashboardPage() {
           row={row}
           api={updateSiteSelectionSite}
           buildPayload={(row: any, tags: any) => ({
-            // TODO: Update payload structure for site selection API
-            protocol_id: siteSelectionId,
-            section_id: row.id,
+            site_selection_id: parseInt(siteSelectionId),
+            site_selection_site_id: row.id,
             tags: tags,
           })}
           tagOptions={filters.find(f => f.key === 'tags')?.options?.map(option => option.value) || []}
@@ -209,9 +225,8 @@ export default function SiteSelectionDashboardPage() {
           value={value}
           api={updateSiteSelectionSite}
           buildPayload={(row: any, notes) => ({
-            // TODO: Update payload structure for site selection API
-            protocol_id: siteSelectionId,
-            section_id: row.id,
+            site_selection_id: parseInt(siteSelectionId),
+            site_selection_site_id: row.id,
             notes,
           })}
           onSave={onEdit}
@@ -224,31 +239,42 @@ export default function SiteSelectionDashboardPage() {
       label: "Action",
       accessor: "action",
       renderCell: (row: any) => {
-        const siteName = row.site.name;
-        const siteAddr = [row.site.location.city, row.site.location.state, row.site.location.zip]
-              .filter(Boolean)
-              .join(", ")
+        const siteName = row.site?.name || '';
+        const siteAddr = [row.site?.location?.city, row.site?.location?.state, row.site?.location?.zip]
+          .filter(Boolean)
+          .join(", ")
         const siteData = {
           name: siteName,
           address: siteAddr,
         }
         return (
-          <Button
-            variant="primary"
-            title={"Site Feasibility"}
-            size="small"
-            onClick={() => {
-              // Temporarily store section name in localStorage for use in feasibility page
-              localStorage.setItem(
-                "site-feasibility-data",
-                JSON.stringify(siteData)
-              );
-              window.open(
-                `/site-selection/${siteSelectionId}/dashboard/${row.id}/feasibility`,
-                '_blank'
-              );
-            }}
-          />
+          <div className="flex gap-2 items-center">
+            <Button
+              variant="primary"
+              title={"Site Feasibility"}
+              size="small"
+              onClick={() => {
+                // Temporarily store section name in localStorage for use in feasibility page
+                localStorage.setItem(
+                  "site-feasibility-data",
+                  JSON.stringify(siteData)
+                );
+                window.open(
+                  `/site-selection/${siteSelectionId}/dashboard/${row.id}/feasibility`,
+                  '_blank'
+                );
+              }}
+            />
+            <div className="group relative">
+              <DeleteOutlined
+                className="text-red-500 hover:text-red-700 cursor-pointer text-lg p-1 hover:bg-red-50 rounded transition-colors"
+                onClick={() => handleDeleteIconClick(row)}
+              />
+              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+                Delete Site
+              </div>
+            </div>
+          </div>
         );
       },
     },
@@ -260,7 +286,7 @@ export default function SiteSelectionDashboardPage() {
       setLoading(true);
       try {
         await Promise.all([
-          loadSiteSelectionData(),
+          fetchSiteSelectionSites(),
           fetchSiteSelectionDetails(),
           fetchFilterValues(),
         ]);
@@ -281,24 +307,24 @@ export default function SiteSelectionDashboardPage() {
 
     const fetchData = async () => {
       setLoading(true);
-      await loadSiteSelectionData();
+      await fetchSiteSelectionSites();
       setLoading(false);
     };
 
     fetchData();
-  }, [pagination.page, pagination.pageSize, search]);
+  }, [pagination.page, pagination.pageSize]);
 
   const buildFilterParams = () => {
     const params: any = {
-      page: pagination.page,
-      page_size: pagination.pageSize,
-      search,
+      site_selection_id: parseInt(siteSelectionId),
+      page: pagination.page - 1, // Backend expects 0-based pagination
+      limit: pagination.pageSize,
     };
 
     filters.forEach((filter) => {
       if (filter.value) {
         if (Array.isArray(filter.value) && filter.value.length > 0) {
-          params[filter.key] = filter.value.map((v: any) => v.value || v).join(',');
+          params[filter.key] = filter.value.map((v: any) => v.value || v);
         } else if (typeof filter.value === 'string' && filter.value.trim()) {
           params[filter.key] = filter.value.trim();
         }
@@ -308,78 +334,52 @@ export default function SiteSelectionDashboardPage() {
     return params;
   };
 
-  const loadSiteSelectionData = async () => {
+  const fetchSiteSelectionSites = async () => {
     try {
-      // TODO: Replace with actual site selection API call when ready
-      // const responseData = await filterSiteSelectionSites(buildFilterParams());
+      const responseData = await getSiteSelectionSites(buildFilterParams());
 
-      // Using JSON data for now
-      const responseData = siteSelectionData;
-
-      // Apply client-side filtering for demonstration
-      let filteredSites = responseData.sites || [];
-
-      // Apply search filter
-      if (search) {
-        const searchLower = search.toLowerCase();
-        filteredSites = filteredSites.filter((site: any) =>
-          site.site?.name?.toLowerCase().includes(searchLower) ||
-          site.site?.profile_id?.toLowerCase().includes(searchLower) ||
-          site.site?.location?.city?.toLowerCase().includes(searchLower) ||
-          site.site?.location?.state?.toLowerCase().includes(searchLower) ||
-          site.site?.location?.zip?.toLowerCase().includes(searchLower)
-        );
-      }
-
-      // Apply filters
-      filters.forEach((filter) => {
-        if (filter.value) {
-          if (filter.key === 'facility_name' && typeof filter.value === 'string' && filter.value.trim()) {
-            const searchValue = filter.value.toLowerCase();
-            filteredSites = filteredSites.filter((site: any) =>
-              site.site?.name?.toLowerCase().includes(searchValue)
-            );
-          } else if (filter.key === 'status' && Array.isArray(filter.value) && filter.value.length > 0) {
-            const statusValues = filter.value.map((v: any) => v.value || v);
-            filteredSites = filteredSites.filter((site: any) =>
-              statusValues.includes(site.status)
-            );
-          } else if (filter.key === 'location' && typeof filter.value === 'string' && filter.value.trim()) {
-            const locationValue = filter.value.toLowerCase();
-            filteredSites = filteredSites.filter((site: any) =>
-              site.site?.location?.city?.toLowerCase().includes(locationValue) ||
-              site.site?.location?.state?.toLowerCase().includes(locationValue) ||
-              site.site?.location?.zip?.toLowerCase().includes(locationValue)
-            );
-          }
-          // Add more filter logic as needed
-        }
-      });
-
-      setSites(filteredSites);
+      setSites(responseData?.sites || []);
       setPagination((p) => ({
         ...p,
-        total: filteredSites.length,
+        total: responseData?.pagination?.total_items || 0,
       }));
 
-      // Set statistics from JSON data
-      setStatistics({
-        totalSites: responseData.statistics.total_sites,
-        inProgress: responseData.statistics.inprogress_sites,
-        qualified: responseData.statistics.qualified_sites,
-        disqualified: responseData.statistics.disqualified_sites,
+      // Calculate statistics from the data
+      const sitesData = responseData?.sites || [];
+      const stats = sitesData.reduce((acc: any, site: any) => {
+        acc.totalSites++;
+        switch (site.status) {
+          case 'in_progress':
+            acc.inProgress++;
+            break;
+          case 'qualified':
+            acc.qualified++;
+            break;
+          case 'disqualified':
+            acc.disqualified++;
+            break;
+        }
+        return acc;
+      }, {
+        totalSites: 0,
+        inProgress: 0,
+        qualified: 0,
+        disqualified: 0,
       });
 
+      setStatistics(stats);
+
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to load site selection data");
+      showErrorToast(err?.message || "Failed to load site selection sites");
     }
   };
 
   const fetchSiteSelectionDetails = async () => {
     try {
-      // TODO: Replace with actual site selection detail API when ready
-      // const details = await siteSelectionDetail(parseInt(siteSelectionId));
-      // setSiteSelectionDetails(details);
+      const details = await getSiteSelectionDetail({
+        site_selection_id: parseInt(siteSelectionId)
+      });
+      setSiteSelectionDetails(details);
     } catch (err: any) {
       console.log("Error fetching site selection details:", err?.message);
     }
@@ -387,11 +387,10 @@ export default function SiteSelectionDashboardPage() {
 
   const fetchFilterValues = async () => {
     try {
-      // TODO: Update module name for site selection when API is ready
-      const { tags = [], status = [], sponsors = [], conditions = [] } =
+      const { tags = [], sponsors = [], conditions = [] } =
         await agenticPlatformGeneralFilterValues({
-          module: "site_selection_dashboard", // Updated module name
-          protocol_id: parseInt(siteSelectionId),
+          module: "site_selection_sites",
+          site_selection_id: parseInt(siteSelectionId),
         });
 
       setFilters((prev) =>
@@ -432,7 +431,7 @@ export default function SiteSelectionDashboardPage() {
   const handleApplyFilters = async () => {
     setPagination(p => ({ ...p, page: 1 })); // Reset to first page
     setLoading(true);
-    await loadSiteSelectionData();
+    await fetchSiteSelectionSites();
     setLoading(false);
   };
 
@@ -444,7 +443,7 @@ export default function SiteSelectionDashboardPage() {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
     setLoading(true);
-    await loadSiteSelectionData();
+    await fetchSiteSelectionSites();
     setLoading(false);
   };
 
@@ -469,60 +468,9 @@ export default function SiteSelectionDashboardPage() {
 
     // Auto-apply filter changes
     setLoading(true);
-    await loadSiteSelectionData();
+    await fetchSiteSelectionSites();
     setLoading(false);
   };
-
-  const [actionLoading, setActionLoading] = useState(false);
-  const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
-  const [loadingActionId, setLoadingActionId] = useState<string | null>(null);
-
-  const confirmDeleteMultipleSites = async () => {
-    const selectedSiteIds = Object.keys(selectedRows)
-      .filter((key) => selectedRows[Number(key)])
-      .map(id => parseInt(id));
-
-    if (selectedSiteIds.length === 0) return;
-
-    setIsDeletingMultiple(true);
-    try {
-      // TODO: Replace with batch delete API when ready
-      await Promise.all(
-        selectedSiteIds.map(siteId =>
-          deleteSiteSelectionSite(parseInt(siteSelectionId), siteId)
-        )
-      );
-
-      const deletedSites = sites.filter(site => selectedSiteIds.includes(site.id));
-
-      setSites((prev) =>
-        prev.filter((site: any) => !selectedSiteIds.includes(site.id))
-      );
-
-      // Update statistics
-      const statusCounts = deletedSites.reduce((acc, site) => {
-        acc[site.status] = (acc[site.status] || 0) + 1;
-        return acc;
-      }, {} as Record<string, number>);
-
-      setStatistics(prev => ({
-        totalSites: prev.totalSites - selectedSiteIds.length,
-        inProgress: prev.inProgress - (statusCounts.in_progress || 0),
-        qualified: prev.qualified - (statusCounts.qualified || 0),
-        disqualified: prev.disqualified - (statusCounts.disqualified || 0),
-      }));
-
-      setSelectedRows({});
-      showSuccessToast(`Successfully deleted ${selectedSiteIds.length} site(s).`);
-    } catch (error: any) {
-      showErrorToast(error?.message || "Failed to delete sites.");
-    } finally {
-      setIsDeletingMultiple(false);
-      setShowDeleteMultipleModal(false);
-    }
-  };
-
-  const selectedSiteCount = Object.values(selectedRows).filter(Boolean).length;
 
   const menuItems = [
     {
@@ -530,9 +478,7 @@ export default function SiteSelectionDashboardPage() {
       label: "Add Site",
       buttonType: "primary" as const,
       onClick: () => {
-        setLoadingActionId("add-site");
-        setActionLoading(true);
-        // router.push(`/site-selection/${siteSelectionId}/section/new`);
+        router.push(`/site-selection/${siteSelectionId}/dashboard/new`);
       },
     },
     {
@@ -540,17 +486,8 @@ export default function SiteSelectionDashboardPage() {
       label: "Edit Trial",
       buttonType: "primary" as const,
       onClick: () => {
-        setLoadingActionId("edit-trial");
-        setActionLoading(true);
         router.push(`/site-selection/${siteSelectionId}`);
       },
-    },
-    {
-      id: "delete-sites",
-      label: `Delete Sites (${selectedSiteCount})`,
-      buttonType: "primary" as const,
-      onClick: () => setShowDeleteMultipleModal(true),
-      disabled: selectedSiteCount < 1,
     },
   ];
 
@@ -566,31 +503,50 @@ export default function SiteSelectionDashboardPage() {
       title: "Actions",
       menuItems: menuItems,
       defaultSelected: "add-site",
-      isLoading: actionLoading,
-      loadingButtonId: loadingActionId,
     },
   ];
-
-  const handleRowSelectionChange = (
-    newSelectedRows: Record<number, boolean>
-  ) => {
-    setSelectedRows(newSelectedRows);
-  };
-
-  const handleRowEdit = (editedRow: any) => {
-    setSites(prev =>
-      prev.map(site =>
-        site.id === editedRow.id ? { ...site, ...editedRow } : site
-      )
-    );
-  };
 
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
     {
-      title: "Dashboard",
+      title: siteSelectionDetails?.trial_id || "Dashboard",
     },
   ];
+
+  // Add state for single site deletion
+  const [showDeleteSingleModal, setShowDeleteSingleModal] = useState(false);
+  const [siteToDelete, setSiteToDelete] = useState<any>(null);
+  const [isDeletingSingle, setIsDeletingSingle] = useState(false);
+
+  // Add function to handle delete icon click
+  const handleDeleteIconClick = (site: any) => {
+    setSiteToDelete(site);
+    setShowDeleteSingleModal(true);
+  };
+
+  // Add function to confirm single site deletion
+  const confirmDeleteSingleSite = async () => {
+    if (!siteToDelete) return;
+
+    setIsDeletingSingle(true);
+    try {
+      await deleteSiteFromSiteSelection({
+        site_selection_id: parseInt(siteSelectionId),
+        site_selection_site_id: siteToDelete.id
+      });
+
+      // Refresh the data after deletion
+      await fetchSiteSelectionSites();
+
+      showSuccessToast(`Successfully deleted site "${siteToDelete.site?.name || 'Unknown Site'}".`);
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to delete site.");
+    } finally {
+      setIsDeletingSingle(false);
+      setShowDeleteSingleModal(false);
+      setSiteToDelete(null);
+    }
+  };
 
   return (
     <div className="px-2 py-1 md:px-10 md:py-4 flex-1 font-roboto">
@@ -600,7 +556,7 @@ export default function SiteSelectionDashboardPage() {
       >
         <Breadcrumbs
           links={breadcrumbLinks}
-          heading="Site Selection Dashboard"
+          heading={`Site Selection Dashboard - ${siteSelectionDetails?.trial_info?.trial_title || 'Loading...'}`}
         />
 
         {/* Trial Header Section with Statistics */}
@@ -661,25 +617,26 @@ export default function SiteSelectionDashboardPage() {
           onApplyFilters={handleApplyFilters}
           onResetFilters={handleResetFilters}
           onRemoveFilter={handleRemoveFilter}
-          selectableRows={true}
-          selectedRows={selectedRows}
-          onRowSelectionChange={handleRowSelectionChange}
-          onEditCell={handleRowEdit}
         />
       </MainCard>
 
-      {/* Delete Multiple Sites Modal */}
+      {/* Delete Single Site Modal */}
       <ConfirmModal
-        isOpen={showDeleteMultipleModal}
-        onClose={() => setShowDeleteMultipleModal(false)}
+        isOpen={showDeleteSingleModal}
+        onClose={() => {
+          setShowDeleteSingleModal(false);
+          setSiteToDelete(null);
+        }}
         title="Confirm Site Deletion"
         description={
-          selectedSiteCount === 1
-            ? `Are you sure you want to delete 1 selected site? This action cannot be undone.`
-            : `Are you sure you want to delete ${selectedSiteCount} selected sites? This action cannot be undone.`
+          siteToDelete
+            ? `Are you sure you want to delete "${siteToDelete.site?.name || 'this site'}" from the site selection? This action cannot be undone.`
+            : "Are you sure you want to delete this site? This action cannot be undone."
         }
-        loading={isDeletingMultiple}
-        onConfirm={confirmDeleteMultipleSites}
+        loading={isDeletingSingle}
+        onConfirm={confirmDeleteSingleSite}
+        confirmText="Delete Site"
+        cancelText="Cancel"
       />
     </div>
   );

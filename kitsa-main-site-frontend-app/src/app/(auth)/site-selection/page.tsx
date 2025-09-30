@@ -13,12 +13,12 @@ import NoteCell from "@/components/ui/table/cell/NoteCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import { showErrorToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { Protocol } from "@/types/protocol-agent";
+import { SiteSelection } from "@/types/site-agent";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import {
-  myProtocolsDashboard,
-  myProtocolsUpdate,
-} from "@/app/api/my-protocols";
+  getSiteSelections,
+  updateSiteSelection,
+} from "@/app/api/site-selection";
 import { convertSingleOptions, convertStatusFilterOptions } from "@/utils";
 
 export default function SiteSelectionPage() {
@@ -53,18 +53,18 @@ export default function SiteSelectionPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
   });
 
-  const [data, setData] = useState<Protocol[]>([]);
+  const [data, setData] = useState<SiteSelection[]>([]);
   const columns = [
     {
       label: "Trial ID",
       accessor: "trial_id",
-      renderCell: (row: Protocol) => (
+      renderCell: (row: SiteSelection) => (
         <Link
           href={`/site-selection/${row.id}/dashboard`}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
@@ -79,7 +79,7 @@ export default function SiteSelectionPage() {
       label: "Trial Title",
       accessor: "trial_info",
       sortable: true,
-      renderCell: (row: Protocol) => row.trial_info?.trial_title || "",
+      renderCell: (row: SiteSelection) => row.trial_info?.trial_title || "",
     },
     {
       label: "Status",
@@ -87,9 +87,9 @@ export default function SiteSelectionPage() {
       renderCell: (row: any) => (
         <StatusCell
           row={row}
-          api={myProtocolsUpdate}
+          api={updateSiteSelection}
           buildPayload={(row, status) => ({
-            protocol_id: row.id,
+            site_selection_id: row.id,
             status,
           })}
           availableStatus={
@@ -108,9 +108,9 @@ export default function SiteSelectionPage() {
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => (
         <TagCell
           row={row}
-          api={myProtocolsUpdate}
+          api={updateSiteSelection}
           buildPayload={(row: any, tags: any) => ({
-            protocol_id: row.id,
+            site_selection_id: row.id,
             tags: tags,
           })}
           tagOptions={[]}
@@ -127,9 +127,9 @@ export default function SiteSelectionPage() {
         <NoteCell
           row={row}
           value={value}
-          api={() => {}}
+          api={updateSiteSelection}
           buildPayload={(row, notes) => ({
-            request_id: row.id,
+            site_selection_id: row.id,
             notes: notes,
           })}
         />
@@ -195,8 +195,7 @@ export default function SiteSelectionPage() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        await Promise.all([fetchFilterValues(), fetchMyTrialsDashboard(false)]);
-        // await Promise.all([fetchMyTrialsDashboard(false)]);
+        await Promise.all([fetchFilterValues(), fetchSiteSelectionDashboard(false)]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -214,7 +213,7 @@ export default function SiteSelectionPage() {
 
     const fetchData = async () => {
       setLoading(true);
-      await fetchMyTrialsDashboard(false);
+      await fetchSiteSelectionDashboard(false);
       setLoading(false);
     };
 
@@ -224,7 +223,7 @@ export default function SiteSelectionPage() {
   const fetchFilterValues = async () => {
     try {
       const responseData = await agenticPlatformGeneralFilterValues({
-        module: "my_protocol_dashboard",
+        module: "site_selection_dashboard",
       });
 
       setFilters((prev) =>
@@ -252,40 +251,39 @@ export default function SiteSelectionPage() {
     }
   };
 
-  const fetchMyTrialsDashboard = async (isReset: boolean) => {
+  const fetchSiteSelectionDashboard = async (isReset: boolean) => {
     try {
       const payload = isReset
         ? {
-            status: [],
-            tags: [],
-          }
+          status: [],
+          tags: [],
+        }
         : {
-            status:
-              filters
-                .filter((f) => f.key === "status")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-            tags:
-              filters
-                .filter((f) => f.key === "tags")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-          };
+          status:
+            filters
+              .filter((f) => f.key === "status")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+          tags:
+            filters
+              .filter((f) => f.key === "tags")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+        };
 
-      const responseData = await myProtocolsDashboard({
+      const responseData = await getSiteSelections({
         page: pagination.page - 1,
         limit: pagination.pageSize,
         ...payload,
       });
 
-      setData(responseData?.protocols || []);
+      setData(responseData?.site_selections || []);
       setPagination((p) => ({
         ...p,
         total: responseData?.pagination?.total_items || 0,
       }));
     } catch (err: any) {
-      // showErrorToast(err?.message || "Failed to fetch my protocols");
-      console.log(err?.message || "Failed to fetch my protocols");
+      console.log(err?.message || "Failed to fetch site selections");
     }
   };
 
@@ -299,7 +297,7 @@ export default function SiteSelectionPage() {
 
   const handleApplyFilters = async () => {
     setLoading(true);
-    await fetchMyTrialsDashboard(false);
+    await fetchSiteSelectionDashboard(false);
     setLoading(false);
   };
 
@@ -315,7 +313,7 @@ export default function SiteSelectionPage() {
       localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
     setLoading(true);
-    await fetchMyTrialsDashboard(true);
+    await fetchSiteSelectionDashboard(true);
     setLoading(false);
   };
 
@@ -324,14 +322,14 @@ export default function SiteSelectionPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );
