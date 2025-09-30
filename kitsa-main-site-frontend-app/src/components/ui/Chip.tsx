@@ -16,6 +16,8 @@ const statusStyles: Record<string, string> = {
   draft: "bg-gray-400 text-white",
   Draft: "bg-gray-400 text-white",
   in_progress: "bg-yellow-100 text-yellow-900",
+  qualified: "bg-green-100 text-green-800",
+  disqualified: "bg-red-100 text-red-800",
   in_review: "bg-yellow-100 text-yellow-900",
   approved: "bg-green-100 text-green-800",
   APPROVED: "bg-green-100 text-green-800",
