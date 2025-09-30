@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { EditOutlined, TeamOutlined } from "@ant-design/icons";
-import { Tooltip } from "antd";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
@@ -53,7 +52,7 @@ export default function MyProtocolsPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch {}
+        } catch { }
       }
     }
     return defaultFilters;
@@ -134,9 +133,12 @@ export default function MyProtocolsPage() {
             buttons={[
               {
                 icon: (
-                  <Tooltip title="Edit Protocol">
+                  <div className="group relative">
                     <EditOutlined className="text-[#1890ff]" />
-                  </Tooltip>
+                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+                      Edit Protocol
+                    </div>
+                  </div>
                 ),
                 onClick: () => handleEditProtocol(row.id),
                 ariaLabel: "protocol-edit",
@@ -144,9 +146,12 @@ export default function MyProtocolsPage() {
               },
               {
                 icon: (
-                  <Tooltip title="Manage Protocol Members">
+                  <div className="group relative">
                     <TeamOutlined className="text-[#1890ff]" />
-                  </Tooltip>
+                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+                      Manage Protocol Members
+                    </div>
+                  </div>
                 ),
                 onClick: () => {
                   router.push(`/my-protocols/${row.id}/members`);
@@ -237,21 +242,21 @@ export default function MyProtocolsPage() {
     try {
       const payload = isReset
         ? {
-            status: [],
-            tags: [],
-          }
+          status: [],
+          tags: [],
+        }
         : {
-            status:
-              filters
-                .filter((f) => f.key === "status")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-            tags:
-              filters
-                .filter((f) => f.key === "tags")
-                .map((f) => f.value)[0]
-                ?.map((v: any) => v.value) || [],
-          };
+          status:
+            filters
+              .filter((f) => f.key === "status")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+          tags:
+            filters
+              .filter((f) => f.key === "tags")
+              .map((f) => f.value)[0]
+              ?.map((v: any) => v.value) || [],
+        };
 
       const responseData = await myProtocolsDashboard({
         page: pagination.page - 1,
@@ -305,14 +310,14 @@ export default function MyProtocolsPage() {
       prev.map((f) =>
         f.key === key
           ? {
-              ...f,
-              value:
-                f.type === "checkbox" ||
+            ...f,
+            value:
+              f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                  ? []
-                  : "",
-            }
+                ? []
+                : "",
+          }
           : f
       )
     );

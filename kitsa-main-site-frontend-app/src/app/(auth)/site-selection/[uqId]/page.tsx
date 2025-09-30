@@ -24,11 +24,10 @@ interface SponsorTrial {
   trial_documentation: any[];
 }
 
-export default function ProtocolFeasibilityTrialPage() {
+export default function SiteSelectionTrialPage() {
   const router = useRouter();
 
-  const params = useParams();
-  const { protocolId } = params;
+  const { uqId: siteSelectionId } = useParams();
 
   const [loading, setLoading] = useState(true);
   const [isAddMode, setIsAddMode] = useState(true);
@@ -51,10 +50,10 @@ export default function ProtocolFeasibilityTrialPage() {
 
   useEffect(() => {
     setLoading(true);
-    if (protocolId && protocolId !== "add") {
+    if (siteSelectionId && siteSelectionId !== "add") {
       setIsAddMode(false);
       myProtocolsDetail({
-        protocol_id: protocolId,
+        protocol_id: siteSelectionId,
       })
         .then((responseData: any) => {
           setSponsorTrial({
@@ -72,14 +71,14 @@ export default function ProtocolFeasibilityTrialPage() {
       setIsAddMode(true);
       setLoading(false);
     }
-  }, [protocolId]);
+  }, [siteSelectionId]);
 
   const handleSave = async () => {
     try {
       setIsSaving(true);
 
       const payload = {
-        protocol_id: parseInt(protocolId as string),
+        protocol_id: parseInt(siteSelectionId as string),
         trial_id: sponsorTrial.trial_id,
         trial_title: sponsorTrial.trial_title,
         protocol_version_name: sponsorTrial.protocol_version_name,
@@ -133,7 +132,7 @@ export default function ProtocolFeasibilityTrialPage() {
   };
 
   const breadcrumbLinks =
-    protocolId && protocolId !== "add"
+    siteSelectionId && siteSelectionId !== "add"
       ? [
         { title: "Site Selection", to: "/site-selection" },
         { title: "Edit Trial Information" },

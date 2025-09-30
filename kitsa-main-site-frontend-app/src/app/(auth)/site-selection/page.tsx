@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { EditOutlined, TeamOutlined } from "@ant-design/icons";
-import { Tooltip } from "antd";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
@@ -67,7 +66,7 @@ export default function SiteSelectionPage() {
       accessor: "trial_id",
       renderCell: (row: Protocol) => (
         <Link
-          href={`/site-selection/${row.id}/section`}
+          href={`/site-selection/${row.id}/dashboard`}
           className="text-[#1677FF] hover:underline cursor-pointer font-normal"
         >
           {row.trial_id}
@@ -147,9 +146,12 @@ export default function SiteSelectionPage() {
             buttons={[
               {
                 icon: (
-                  <Tooltip title="Edit Trial Information">
+                  <div className="group relative">
                     <EditOutlined className="text-[#1890ff]" />
-                  </Tooltip>
+                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+                      Edit Trial Information
+                    </div>
+                  </div>
                 ),
                 onClick: () => {
                   router.push(`/site-selection/${row.id}`);
@@ -158,9 +160,12 @@ export default function SiteSelectionPage() {
               },
               {
                 icon: (
-                  <Tooltip title="Manage Protocol Members">
+                  <div className="group relative">
                     <TeamOutlined className="text-[#1890ff]" />
-                  </Tooltip>
+                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+                      Manage Site Selection Members
+                    </div>
+                  </div>
                 ),
                 onClick: () => {
                   router.push(`/site-selection/${row.id}/members`);
