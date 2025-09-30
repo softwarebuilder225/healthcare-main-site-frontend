@@ -17,6 +17,7 @@ const GeneralFilterValuesSchema = Yup.object().shape({
     otherwise: (schema) => schema.optional(),
   }),
   kitsa_admin: Yup.boolean().optional().default(false),
+  site_selection_id: Yup.number().optional(),
 });
 
 interface GeneralFilterValuesData {
@@ -28,6 +29,7 @@ interface GeneralFilterValuesData {
   active_org_type?: string;
   text_filter?: string;
   kitsa_admin?: boolean;
+  site_selection_id?: number;
 }
 
 export const websiteGeneralFilterValues = async (

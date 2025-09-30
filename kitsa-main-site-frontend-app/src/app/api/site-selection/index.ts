@@ -1,0 +1,533 @@
+import * as Yup from "yup";
+import { apbApiClient } from "../client";
+
+// Schema definitions
+const siteSelectionListSchema = Yup.object().shape({
+  org_id: Yup.number().optional(),
+  trial_id: Yup.string().optional(),
+  status: Yup.array().of(Yup.string()).optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+  page: Yup.number().required(),
+  limit: Yup.number().required(),
+  sort_by: Yup.string().optional(),
+  sort_dir: Yup.string().optional(),
+});
+
+const siteSelectionDetailSchema = Yup.object().shape({
+  site_selection_id: Yup.number().required(),
+});
+
+const siteSelectionEditSchema = Yup.object().shape({
+  site_selection_id: Yup.number().required(),
+  trial_id: Yup.string().nullable(),
+  protocol_version_name: Yup.string().nullable(),
+  status: Yup.string().nullable(),
+  tags: Yup.array().of(Yup.string()).nullable(),
+  notes: Yup.string().nullable(),
+  trial_title: Yup.string().nullable(),
+  conditions: Yup.array().of(Yup.string()).nullable(),
+  background_scientific: Yup.string().nullable(),
+  trial_rationale: Yup.string().nullable(),
+  trial_constraints: Yup.string().nullable(),
+  target_demographic: Yup.object().nullable(),
+  primary_indication: Yup.string().nullable(),
+  study_phase: Yup.string().nullable(),
+  study_type: Yup.string().nullable(),
+  intervention_model: Yup.string().nullable(),
+  primary_purpose: Yup.string().nullable(),
+  study_design: Yup.object().nullable(),
+});
+
+const siteSelectionUpdateSchema = Yup.object().shape({
+  site_selection_id: Yup.number().required(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+  status: Yup.string().optional(),
+});
+
+const siteSelectionTeamMemberSchema = Yup.object().shape({
+  site_selection_id: Yup.number().required(),
+  team_members: Yup.array()
+    .of(
+      Yup.object()
+        .shape({
+          user_id: Yup.number().required(),
+          role: Yup.string().required(),
+          can_edit: Yup.boolean().required(),
+          can_manage_team: Yup.boolean().required(),
+        })
+        .required()
+    )
+    .required(),
+});
+
+const deleteSiteSelectionTeamMemberSchema = Yup.object().shape({
+  site_selection_id: Yup.number().required(),
+  user_ids: Yup.array().of(Yup.number().required()),
+});
+
+const addSiteToSiteSelectionSchema = Yup.object().shape({
+  site_selection_id: Yup.number().required(),
+  site_id: Yup.number().required(),
+  status: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+});
+
+const siteSelectionSitesListSchema = Yup.object().shape({
+  site_selection_id: Yup.number().required(),
+  status: Yup.array().of(Yup.string()).optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+  city: Yup.string().optional(),
+  state: Yup.string().optional(),
+  country: Yup.string().optional(),
+  conditions: Yup.array().of(Yup.string()).optional(),
+  sponsors: Yup.array().of(Yup.string()).optional(),
+  facility_name: Yup.string().optional(),
+  page: Yup.number().required(),
+  limit: Yup.number().required(),
+  sort_by: Yup.string().optional(),
+  sort_dir: Yup.string().optional(),
+});
+
+const updateSiteSelectionSiteSchema = Yup.object().shape({
+  site_selection_id: Yup.number().required(),
+  site_selection_site_id: Yup.number().required(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  status: Yup.string().optional(),
+  notes: Yup.string().optional(),
+});
+
+const deleteSiteSelectionSiteSchema = Yup.object().shape({
+  site_selection_id: Yup.number().required(),
+  site_selection_site_id: Yup.number().required(),
+});
+
+// Interface definitions
+interface SiteSelectionListData {
+  org_id?: number;
+  trial_id?: string;
+  status?: string[];
+  tags?: string[];
+  notes?: string;
+  page: number;
+  limit: number;
+  sort_by?: string;
+  sort_dir?: string;
+}
+
+interface SiteSelectionDetailData {
+  site_selection_id: number;
+}
+
+interface SiteSelectionEditData {
+  site_selection_id: number;
+  trial_id?: string;
+  protocol_version_name?: string;
+  status?: string;
+  tags?: string[];
+  notes?: string;
+  trial_title?: string;
+  conditions?: string[];
+  background_scientific?: string;
+  trial_rationale?: string;
+  trial_constraints?: string;
+  target_demographic?: Record<string, any>;
+  primary_indication?: string;
+  study_phase?: string;
+  study_type?: string;
+  intervention_model?: string;
+  primary_purpose?: string;
+  study_design?: Record<string, any>;
+}
+
+interface SiteSelectionUpdateData {
+  site_selection_id: number;
+  tags?: string[];
+  notes?: string;
+  status?: string;
+}
+
+interface SiteSelectionTeamMemberData {
+  site_selection_id: number;
+  team_members: {
+    user_id: number;
+    role: string;
+    can_edit: boolean;
+    can_manage_team: boolean;
+  }[];
+}
+
+interface DeleteSiteSelectionTeamMemberData {
+  site_selection_id: number;
+  user_ids: number[];
+}
+
+interface AddSiteToSiteSelectionData {
+  site_selection_id: number;
+  site_id: number;
+  status?: string;
+  tags?: string[];
+  notes?: string;
+}
+
+interface SiteSelectionSitesListData {
+  site_selection_id: number;
+  status?: string[];
+  tags?: string[];
+  notes?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  conditions?: string[];
+  sponsors?: string[];
+  facility_name?: string;
+  page: number;
+  limit: number;
+  sort_by?: string;
+  sort_dir?: string;
+}
+
+interface UpdateSiteSelectionSiteData {
+  site_selection_id: number;
+  site_selection_site_id: number;
+  tags?: string[];
+  status?: string;
+  notes?: string;
+}
+
+interface DeleteSiteSelectionSiteData {
+  site_selection_id: number;
+  site_selection_site_id: number;
+}
+
+// API functions
+export const getSiteSelections = async (data: SiteSelectionListData) => {
+  try {
+    await siteSelectionListSchema.validate(data);
+    const { ...queryParams } = data;
+    const response = await apbApiClient.get('/site-selection/list', {
+      params: {
+        ...queryParams,
+        sort_by: queryParams.sort_by || "created_at",
+        sort_dir: queryParams.sort_dir || "desc",
+      },
+    });
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch site selections");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while fetching site selections");
+    }
+  }
+};
+
+export const getSiteSelectionDetail = async (data: SiteSelectionDetailData) => {
+  try {
+    await siteSelectionDetailSchema.validate(data);
+    const { site_selection_id } = data;
+    const response = await apbApiClient.get(`/site-selection/detail/${site_selection_id}`);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch site selection details");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while fetching site selection details");
+    }
+  }
+};
+
+export const editSiteSelection = async (data: SiteSelectionEditData) => {
+  try {
+    await siteSelectionEditSchema.validate(data);
+    const { site_selection_id, ...editData } = data;
+    const response = await apbApiClient.put(
+      `/site-selection/edit/${site_selection_id}`,
+      editData
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to edit site selection");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while editing site selection");
+    }
+  }
+};
+
+export const updateSiteSelection = async (data: SiteSelectionUpdateData) => {
+  try {
+    await siteSelectionUpdateSchema.validate(data);
+    const { site_selection_id, ...updateData } = data;
+    const response = await apbApiClient.patch(
+      `/site-selection/update/${site_selection_id}`,
+      updateData
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to update site selection");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while updating site selection");
+    }
+  }
+};
+
+// Team Management APIs
+export const getSiteSelectionTeamMembers = async (siteSelectionId: number) => {
+  try {
+    const response = await apbApiClient.get(`/site-selection/team/${siteSelectionId}`);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch site selection team members");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while fetching site selection team members");
+    }
+  }
+};
+
+export const addSiteSelectionTeamMembers = async (data: SiteSelectionTeamMemberData) => {
+  try {
+    await siteSelectionTeamMemberSchema.validate(data);
+    const { site_selection_id } = data;
+    const response = await apbApiClient.post(
+      `/site-selection/team/${site_selection_id}/add`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to add team members to site selection");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while adding team members to site selection");
+    }
+  }
+};
+
+export const updateSiteSelectionTeamMembers = async (data: SiteSelectionTeamMemberData) => {
+  try {
+    await siteSelectionTeamMemberSchema.validate(data);
+    const { site_selection_id } = data;
+    const response = await apbApiClient.put(
+      `/site-selection/team/${site_selection_id}/update`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to update team members for site selection");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while updating team members for site selection");
+    }
+  }
+};
+
+export const deleteSiteSelectionTeamMembers = async (data: DeleteSiteSelectionTeamMemberData) => {
+  try {
+    await deleteSiteSelectionTeamMemberSchema.validate(data);
+    const { site_selection_id } = data;
+    const response = await apbApiClient.put(
+      `/site-selection/team/${site_selection_id}/delete`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to delete team members from site selection");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while deleting team members from site selection");
+    }
+  }
+};
+
+export const deleteSingleSiteSelectionTeamMember = async (
+  siteSelectionId: number,
+  userIdToDelete: number
+) => {
+  try {
+    const response = await apbApiClient.delete(
+      `/site-selection/team/${siteSelectionId}/members/${userIdToDelete}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to delete team member from site selection");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while deleting team member from site selection");
+    }
+  }
+};
+
+// Site Management APIs
+export const addSiteToSiteSelection = async (data: AddSiteToSiteSelectionData) => {
+  try {
+    await addSiteToSiteSelectionSchema.validate(data);
+    const { site_selection_id, ...addData } = data;
+    const response = await apbApiClient.post(
+      `/site-selection/sites/add/${site_selection_id}`,
+      addData
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to add site to site selection");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while adding site to site selection");
+    }
+  }
+};
+
+export const getSiteSelectionSites = async (data: SiteSelectionSitesListData) => {
+  try {
+    await siteSelectionSitesListSchema.validate(data);
+    const { site_selection_id, ...queryParams } = data;
+    const response = await apbApiClient.get(`/site-selection/sites/list/${site_selection_id}`, {
+      params: {
+        ...queryParams,
+        sort_by: queryParams.sort_by || "created_at",
+        sort_dir: queryParams.sort_dir || "desc",
+      },
+    });
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch site selection sites");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while fetching site selection sites");
+    }
+  }
+};
+
+export const updateSiteSelectionSite = async (data: UpdateSiteSelectionSiteData) => {
+  try {
+    await updateSiteSelectionSiteSchema.validate(data);
+    const { site_selection_id, site_selection_site_id, ...updateData } = data;
+    const response = await apbApiClient.patch(
+      `/site-selection/sites/update/${site_selection_id}/${site_selection_site_id}`,
+      {
+        site_selection_id,
+        site_selection_site_id,
+        ...updateData
+      }
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to update site selection site");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while updating site selection site");
+    }
+  }
+};
+
+export const deleteSiteFromSiteSelection = async (data: DeleteSiteSelectionSiteData) => {
+  try {
+    await deleteSiteSelectionSiteSchema.validate(data);
+    const { site_selection_id, site_selection_site_id } = data;
+    const response = await apbApiClient.delete(
+      `/site-selection/delete/${site_selection_id}/${site_selection_site_id}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to delete site from site selection");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while deleting site from site selection");
+    }
+  }
+};

@@ -61,3 +61,29 @@ export type ConversationStep =
   | "waiting_for_sites_confirmation"
   | "showing_sites"
   | "completed";
+
+export interface SiteSelection {
+  id: number;
+  trial_id?: string;
+  protocol_version_name?: string;
+  status?: string;
+  tags?: string[];
+  notes?: string;
+  trial_title?: string;
+  conditions?: string[];
+  background_scientific?: string;
+  trial_rationale?: string;
+  trial_constraints?: string;
+  target_demographic?: Record<string, any>;
+  primary_indication?: string;
+  study_phase?: string;
+  study_type?: string;
+  intervention_model?: string;
+  primary_purpose?: string;
+  study_design?: Record<string, any>;
+  trial_info?: {
+    trial_title?: string;
+  };
+  created_at?: string;
+  updated_at?: string;
+}

@@ -19,9 +19,8 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
 
     // Create the backend URL with query parameters
-    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${
-      searchParams.toString() ? `?${searchParams.toString()}` : ""
-    }`;
+    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${searchParams.toString() ? `?${searchParams.toString()}` : ""
+      }`;
 
     // Create headers for the backend request
     const headers = new Headers({
@@ -116,9 +115,8 @@ export async function POST(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
 
     // Create the backend URL with query parameters
-    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${
-      searchParams.toString() ? `?${searchParams.toString()}` : ""
-    }`;
+    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${searchParams.toString() ? `?${searchParams.toString()}` : ""
+      }`;
 
     // Get the request body
     const body = await request.json();
@@ -218,9 +216,8 @@ export async function PUT(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
 
     // Create the backend URL with query parameters
-    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${
-      searchParams.toString() ? `?${searchParams.toString()}` : ""
-    }`;
+    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${searchParams.toString() ? `?${searchParams.toString()}` : ""
+      }`;
 
     // Get the request body
     const body = await request.json();
@@ -320,9 +317,8 @@ export async function DELETE(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
 
     // Create the backend URL with query parameters
-    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${
-      searchParams.toString() ? `?${searchParams.toString()}` : ""
-    }`;
+    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${searchParams.toString() ? `?${searchParams.toString()}` : ""
+      }`;
 
     // Create headers for the backend request
     const headers = new Headers({
@@ -396,3 +392,104 @@ export async function DELETE(request: NextRequest) {
     );
   }
 }
+
+// Handle PATCH requests
+export async function PATCH(request: NextRequest) {
+  try {
+    // Get the path from the URL
+    const path = request.nextUrl.pathname.replace("/api/apb-proxy/", "");
+
+    // Get backend URL from environment variables
+    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_APB_API_URL;
+
+    if (!backendUrl) {
+      return NextResponse.json(
+        { error: "Backend API URL not configured" },
+        { status: 500 }
+      );
+    }
+
+    // Get all query parameters
+    const searchParams = request.nextUrl.searchParams;
+
+    // Create the backend URL with query parameters
+    const backendPath = `${backendUrl.replace(/\/+$/, "")}/${path}${searchParams.toString() ? `?${searchParams.toString()}` : ""
+      }`;
+
+    // Get the request body
+    const body = await request.json();
+
+    // Create headers for the backend request
+    const headers = new Headers({
+      Accept: "*/*",
+      "Content-Type": "application/json",
+      Cookie: request.headers.get("cookie") || "",
+    });
+
+    // Forward device fingerprinting headers to backend
+    const realIp = request.headers.get("X-Real-IP");
+    if (realIp) {
+      headers.set("X-Real-IP", realIp);
+    }
+
+    const clientIp = request.headers.get("X-Client-IP");
+    if (clientIp) {
+      headers.set("X-Client-IP", clientIp);
+    }
+
+    const forwardedFor = request.headers.get("X-Forwarded-For");
+    if (forwardedFor) {
+      headers.set("X-Forwarded-For", forwardedFor);
+    }
+
+    const userAgent = request.headers.get("User-Agent");
+    if (userAgent) {
+      headers.set("X-User-Agent", userAgent);
+    }
+
+    const forwardedProto = request.headers.get("X-Forwarded-Proto");
+    if (forwardedProto) {
+      headers.set("X-Forwarded-Proto", forwardedProto);
+    }
+
+    const forwardedHost = request.headers.get("X-Forwarded-Host");
+    if (forwardedHost) {
+      headers.set("X-Forwarded-Host", forwardedHost);
+    }
+
+    // Create fetch options
+    const fetchOptions: RequestInit = {
+      method: "PATCH",
+      headers,
+      body: JSON.stringify(body),
+      cache: "no-cache",
+    };
+
+    console.log(`Proxying request to: ${backendPath}`);
+
+    // Make the fetch request to the backend
+    const response = await fetch(backendPath, fetchOptions);
+
+    // If the response is not OK, return an error
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      console.error(`Backend error (${response.status}):`, errorData);
+      return NextResponse.json(
+        { error: `Backend returned ${response.status}`, details: errorData },
+        { status: response.status }
+      );
+    }
+
+    // Get the response data
+    const data = await response.json();
+
+    // Return the response
+    return NextResponse.json(data);
+  } catch (error) {
+    console.error("Proxy error:", error);
+    return NextResponse.json(
+      { error: "Failed to proxy request" },
+      { status: 500 }
+    );
+  }
+};
