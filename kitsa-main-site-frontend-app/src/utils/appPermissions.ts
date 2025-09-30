@@ -88,11 +88,11 @@ export const isRouteAccessible = async (
   // Map paths to app IDs
   const pathToAppId: Record<string, string> = {
     "/saved-sites": "saved-sites",
-    "/manage-sites": "manage-sites",
+    "/manage-sites": "masi",
     "/site-agent": "site-agent",
-    "/my-protocols": "my-protocols",
+    "/my-protocols": "mypr",
     "/my-volunteers": "my-volunteers",
-    "/trial-finder": "trial-finder",
+    "/trial-finder": "trfi",
     "/prescreening": "my-volunteers",
     "/protocol-agent": "my-protocols",
     "/kitsa-admin": "kitsa-admin",
@@ -160,95 +160,11 @@ export const filterMenuByApps = async (
 
       // Check if item is accessible
       if (await isAppAccessible(item.id, orgType, apps)) {
-        // Item is accessible, filter its submenu if it has one
-        if (item.submenu) {
-          return {
-            ...item,
-            submenu: await filterSubmenuByApps(item.submenu, orgType, apps),
-          };
-        }
         return item;
       }
-
-      // Item is not accessible, check if any submenu items are accessible
-      if (item.submenu) {
-        const filteredSubmenu = await filterSubmenuByApps(
-          item.submenu,
-          orgType,
-          apps
-        );
-        if (filteredSubmenu && filteredSubmenu.length > 0) {
-          // Some submenu items are accessible, show the item with filtered submenu
-          return {
-            ...item,
-            submenu: filteredSubmenu,
-          };
-        }
-      }
-
-      // Item and its submenu are not accessible, return null to filter it out
       return null;
     })
   );
 
   return filteredItems.filter((item): item is HeaderItem => item !== null);
-};
-
-/**
- * Filter submenu items based on app permissions
- */
-const filterSubmenuByApps = async (
-  submenuItems: HeaderItem["submenu"],
-  orgType?: string,
-  accessibleApps?: string[]
-): Promise<HeaderItem["submenu"]> => {
-  if (!submenuItems) return undefined;
-
-  const apps = accessibleApps || (await getAccessibleApps());
-
-  const filteredItems = await Promise.all(
-    submenuItems.map(async (item) => {
-      // Always show items without an id (like separators)
-      if (!item.id) return item;
-
-      // Check if item is accessible
-      if (await isAppAccessible(item.id, orgType, apps)) {
-        return item;
-      }
-
-      // Check nested submenu items
-      if (item.submenu) {
-        const filteredSubmenu = await filterSubmenuByApps(
-          item.submenu,
-          orgType,
-          apps
-        );
-        if (filteredSubmenu && filteredSubmenu.length > 0) {
-          return {
-            ...item,
-            submenu: filteredSubmenu,
-          };
-        }
-      }
-
-      return null;
-    })
-  );
-
-  const finalItems = await Promise.all(
-    filteredItems
-      .filter((item): item is HeaderItem => item !== null)
-      .map(async (item) => {
-        // Recursively filter nested submenus
-        if (item.submenu) {
-          return {
-            ...item,
-            submenu: await filterSubmenuByApps(item.submenu, orgType, apps),
-          };
-        }
-        return item;
-      })
-  );
-
-  return finalItems;
 };

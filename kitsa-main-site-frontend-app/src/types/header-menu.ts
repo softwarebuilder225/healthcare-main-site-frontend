@@ -5,7 +5,6 @@ export type SubmenuItem = {
   href: string;
   id?: string;
   path?: string;
-  appId?: string;
   submenu?: SubmenuItem[];
 };
 
@@ -15,7 +14,6 @@ export type HeaderItem = {
   id: string;
   path: string;
   submenu?: SubmenuItem[];
-  appId?: string;
 };
 
 export interface AccountDropdownProps {
