@@ -10,19 +10,9 @@ import TextField from "@/components/ui/TextField";
 import FileUploader from "@/components/ui/FileUploader";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-import { myProtocolsDetail, myProtocolsEdit } from "@/app/api/my-protocols";
+import { getSiteSelectionDetail, editSiteSelection } from "@/app/api/site-selection";
+import { SiteSelectionTrial } from "@/types/site-agent";
 
-interface SponsorTrial {
-  trial_id: string;
-  trial_title?: string;
-  protocol_version_name?: string;
-  conditions: string[];
-  background_scientific?: string;
-  trial_rationale?: string;
-  trial_constraints?: string | null | undefined;
-  target_demographic?: object;
-  trial_documentation: any[];
-}
 
 export default function SiteSelectionTrialPage() {
   const router = useRouter();
@@ -33,10 +23,10 @@ export default function SiteSelectionTrialPage() {
   const [isAddMode, setIsAddMode] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
-  const [sponsorTrial, setSponsorTrial] = useState<SponsorTrial>({
+  const [siteSelectionTrial, setSiteSelectionTrial] = useState<SiteSelectionTrial>({
     trial_id: "",
     trial_title: "",
-    protocol_version_name: "",
+    version_name: "",
     conditions: [],
     background_scientific: "",
     trial_rationale: "",
@@ -52,17 +42,24 @@ export default function SiteSelectionTrialPage() {
     setLoading(true);
     if (siteSelectionId && siteSelectionId !== "add") {
       setIsAddMode(false);
-      myProtocolsDetail({
-        protocol_id: siteSelectionId,
+      getSiteSelectionDetail({
+        site_selection_id: parseInt(siteSelectionId as string),
       })
         .then((responseData: any) => {
-          setSponsorTrial({
-            ...responseData,
-            target_demographic: responseData?.target_demographic,
+          setSiteSelectionTrial({
+            trial_id: responseData?.trial_id || "",
+            trial_title: responseData?.trial_title || "",
+            version_name: responseData?.version_name || "",
+            conditions: responseData?.conditions || [],
+            background_scientific: responseData?.background_scientific || "",
+            trial_rationale: responseData?.trial_rationale || "",
+            trial_constraints: responseData?.trial_constraints || "",
+            target_demographic: responseData?.target_demographic || {},
+            trial_documentation: responseData?.trial_documentation || [],
           });
         })
         .catch((err: any) => {
-          showErrorToast(err?.message || "Failed to fetch existing trial");
+          showErrorToast(err?.message || "Failed to fetch existing site selection");
         })
         .finally(() => {
           setLoading(false);
@@ -78,26 +75,26 @@ export default function SiteSelectionTrialPage() {
       setIsSaving(true);
 
       const payload = {
-        protocol_id: parseInt(siteSelectionId as string),
-        trial_id: sponsorTrial.trial_id,
-        trial_title: sponsorTrial.trial_title,
-        protocol_version_name: sponsorTrial.protocol_version_name,
-        conditions: sponsorTrial.conditions,
-        background_scientific: sponsorTrial.background_scientific,
-        trial_rationale: sponsorTrial.trial_rationale,
-        trial_constraints: sponsorTrial.trial_constraints,
-        target_demographic: {},
+        site_selection_id: parseInt(siteSelectionId as string),
+        trial_id: siteSelectionTrial.trial_id,
+        trial_title: siteSelectionTrial.trial_title,
+        version_name: siteSelectionTrial.version_name,
+        conditions: siteSelectionTrial.conditions,
+        background_scientific: siteSelectionTrial.background_scientific,
+        trial_rationale: siteSelectionTrial.trial_rationale,
+        trial_constraints: siteSelectionTrial.trial_constraints || undefined,
+        target_demographic: siteSelectionTrial.target_demographic || {},
       };
 
       if (isAddMode) {
-        showErrorToast("Can't create protocol.");
+        showErrorToast("Can't create site selection.");
       } else {
-        await myProtocolsEdit(payload);
+        await editSiteSelection(payload);
         showSuccessToast("Successfully updated");
       }
       router.push(`/site-selection`);
     } catch (err: any) {
-      showErrorToast(err?.message || "Failed to save trial");
+      showErrorToast(err?.message || "Failed to save site selection");
     } finally {
       setIsSaving(false);
     }
@@ -107,10 +104,10 @@ export default function SiteSelectionTrialPage() {
     router.back();
   };
 
-  const handleSponsorTrialChange =
+  const handleSiteSelectionTrialChange =
     (field: string) =>
       (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        setSponsorTrial((prevTrial) => ({
+        setSiteSelectionTrial((prevTrial) => ({
           ...prevTrial,
           [field]: e.target?.value ?? e,
         }));
@@ -196,7 +193,7 @@ export default function SiteSelectionTrialPage() {
               {/* Form Sections */}
               <div className="max-w-[83%] mx-auto">
                 <div className="grid grid-cols-12 gap-6">
-                  {/* Protocol ID */}
+                  {/* Trial ID */}
                   <div className="col-span-3">
                     <label className="block text-sm font-medium text-gray-900 mb-2">
                       Trial ID <span className="text-red-500">*</span>
@@ -204,50 +201,50 @@ export default function SiteSelectionTrialPage() {
                   </div>
                   <div className="col-span-9">
                     <TextField
-                      placeholder="Enter your Protocol ID here"
-                      value={sponsorTrial.trial_id}
-                      onChange={handleSponsorTrialChange("trial_id")}
+                      placeholder="Enter your Trial ID here"
+                      value={siteSelectionTrial.trial_id}
+                      onChange={handleSiteSelectionTrialChange("trial_id")}
                       disabled={!isAddMode}
                       variant="primary"
                     />
                   </div>
 
-                  {/* Protocol Title */}
+                  {/* Trial Title */}
                   <div className="col-span-3">
                     <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Protocol Title
+                      Trial Title
                     </label>
                   </div>
                   <div className="col-span-9">
                     <TextField
-                      placeholder="Enter your Protocol Title here"
-                      value={sponsorTrial.trial_title || ""}
-                      onChange={handleSponsorTrialChange("trial_title")}
+                      placeholder="Enter your Trial Title here"
+                      value={siteSelectionTrial.trial_title || ""}
+                      onChange={handleSiteSelectionTrialChange("trial_title")}
                       variant="primary"
                       className="w-full"
                     />
                   </div>
 
-                  {/* Protocol Version Name */}
+                  {/* Trial Version Name */}
                   <div className="col-span-3">
                     <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Protocol Version Name
+                      Trial Version Name
                     </label>
                   </div>
                   <div className="col-span-9">
                     <TextField
-                      placeholder="Enter your Protocol Version Name here"
-                      value={sponsorTrial.protocol_version_name}
-                      onChange={handleSponsorTrialChange("protocol_version_name")}
+                      placeholder="Enter your Trial Version Name here"
+                      value={siteSelectionTrial.version_name}
+                      onChange={handleSiteSelectionTrialChange("version_name")}
                       variant="primary"
                       className="w-full"
                     />
                   </div>
 
-                  {/* Upload Protocol */}
+                  {/* Upload Trial */}
                   <div className="col-span-3">
                     <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Upload Protocol
+                      Upload Trial
                     </label>
                   </div>
                   <div className="col-span-9">
@@ -286,6 +283,18 @@ export default function SiteSelectionTrialPage() {
                       />
                     </div>
                   </div>
+                </div>
+
+                {/* Bottom Update Button */}
+                <div className="flex justify-end mt-8 pt-6 border-t border-gray-200">
+                  <Button
+                    variant="secondary"
+                    title={isAddMode ? "Save Trial" : "Update Trial"}
+                    onClick={handleSave}
+                    disabled={isSaving}
+                    endIcon={isSaving ? <LoadingOutlined /> : null}
+                    className="px-8 py-2"
+                  />
                 </div>
               </div>
             </>

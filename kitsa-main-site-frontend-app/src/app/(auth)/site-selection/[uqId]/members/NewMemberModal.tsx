@@ -1,16 +1,21 @@
+"use client";
 import React, { useEffect, useState } from "react";
-import { CloseOutlined } from "@ant-design/icons";
-import { useForm, Controller } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
+import { CloseOutlined } from "@ant-design/icons";
 
-import MainCard from "@/components/ui/MainCard";
 import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
-import { ActiveOrgUser } from "@/types/user";
-import { AutocompleteOption } from "@/types/pipelines";
-import { NewProtocolMemberFormData } from "@/types/protocol-agent";
 import Autocomplete from "@/components/ui/Autocomplete";
+import Spin from "@/components/ui/Spin";
+import { ActiveOrgUser } from "@/types/user";
+import { NewSiteSelectionMemberFormData } from "@/types/site-agent";
+
+// Define AutocompleteOption type
+interface AutocompleteOption {
+  label: string;
+  value: string;
+}
 
 // Validation schema
 const protocolMemberSchema = Yup.object({
@@ -34,11 +39,9 @@ export default function NewProtocolMemberModal({
   loading: boolean;
   onClose: () => void;
   orgUsers: ActiveOrgUser[];
-  onSave: (data: NewProtocolMemberFormData) => Promise<void>;
+  onSave: (data: NewSiteSelectionMemberFormData) => Promise<void>;
 }) {
-  const [selectedUser, setSelectedUser] = useState<AutocompleteOption | null>(
-    null
-  );
+  const [selectedUser, setSelectedUser] = useState<AutocompleteOption | null>(null);
 
   // Message state
   const [message, setMessage] = useState<string>("");
@@ -51,8 +54,7 @@ export default function NewProtocolMemberModal({
     register,
     handleSubmit,
     reset,
-    control,
-    watch,
+    setValue,
     formState: { errors },
     clearErrors,
   } = useForm<ProtocolMemberFormValues>({
@@ -89,17 +91,19 @@ export default function NewProtocolMemberModal({
       clearMessage();
       clearErrors();
     }
-  }, [isOpen, orgUsers, reset, clearErrors]);
+  }, [isOpen, reset, clearErrors]);
 
   const onSubmit = async (data: ProtocolMemberFormValues) => {
     if (!selectedUser) {
+      setMessage("Please select a user");
+      setMessageType("error");
       return;
     }
     clearMessage(); // Clear any existing messages
 
     try {
       // Convert form data to the expected format
-      const formData: NewProtocolMemberFormData = {
+      const formData: NewSiteSelectionMemberFormData = {
         user_id: parseInt(selectedUser.value),
         role: data.role,
         can_edit: data.can_edit,
@@ -116,7 +120,9 @@ export default function NewProtocolMemberModal({
         can_edit: false,
         can_manage_team: false,
       });
+      setSelectedUser(null);
       clearErrors();
+      onClose();
     } catch (error) {
       console.error("Error adding new member:", error);
 
@@ -139,15 +145,16 @@ export default function NewProtocolMemberModal({
       can_edit: false,
       can_manage_team: false,
     });
+    setSelectedUser(null);
     clearErrors();
     clearMessage();
     onClose();
   };
 
   // Create user options for dropdown
-  const userOptions = orgUsers.map((user) => ({
+  const userOptions: AutocompleteOption[] = orgUsers.map((user) => ({
     label: `${user.name} (${user.email})`,
-    value: user.user_id,
+    value: user.user_id.toString(),
   }));
 
   // Render message
@@ -180,158 +187,131 @@ export default function NewProtocolMemberModal({
 
   if (!isOpen) return null;
 
-  const submitButtonText = "Add";
-  const loadingText = "Adding...";
+  const submitButtonText = loading ? "Adding..." : "Add";
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg max-w-2xl w-full overflow-hidden">
-        {/* Modal Header */}
+        {/* Header */}
         <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold">Add New Member</h2>
+          <h2 className="text-xl font-semibold text-gray-900">
+            Add New Team Member
+          </h2>
           <button
             onClick={handleClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
-            disabled={loading}
+            aria-label="Close modal"
           >
-            <CloseOutlined className="text-lg" />
+            <CloseOutlined className="text-xl" />
           </button>
         </div>
 
-        {/* Modal Content */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
-          {/* Display message */}
+        {/* Form */}
+        <form onSubmit={handleSubmit(onSubmit, onFormError)} className="p-6">
           {renderMessage()}
 
-          <form
-            onSubmit={handleSubmit(onSubmit, onFormError)}
-            className="space-y-6"
-          >
-            <MainCard className="p-6" border={true}>
-              <div className="text-lg font-semibold mb-6">
-                Member Information
-              </div>
+          <div className="space-y-6">
+            {/* User Selection */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                User <span className="text-red-500">*</span>
+              </label>
+              <Autocomplete
+                options={userOptions}
+                value={selectedUser}
+                onChange={(option: AutocompleteOption | null) => {
+                  setSelectedUser(option);
+                  setValue("user_id", option ? parseInt(option.value) : 0);
+                  clearMessage();
+                }}
+                placeholder="Select a user"
+                isDisabled={loading}
+              />
+              {errors.user_id && (
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.user_id.message}
+                </p>
+              )}
+            </div>
 
-              <div className="space-y-6">
-                {/* User Selection */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Select User <span className="text-red-500">*</span>
-                  </label>
-                  <Autocomplete
-                    options={userOptions}
-                    value={selectedUser}
-                    onChange={setSelectedUser}
-                  />
-                  {errors.user_id && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.user_id.message}
-                    </p>
-                  )}
-                </div>
+            {/* Role */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Role <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                {...register("role")}
+                onChange={(e) => {
+                  register("role").onChange(e);
+                  clearMessage();
+                }}
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Enter role"
+                disabled={loading}
+              />
+              {errors.role && (
+                <p className="mt-1 text-sm text-red-600">
+                  {errors.role.message}
+                </p>
+              )}
+            </div>
 
-                {/* Role Selection */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Role <span className="text-red-500">*</span>
-                  </label>
-                  <Controller
-                    name="role"
-                    control={control}
-                    render={({ field }) => (
-                      <TextField
-                        id="role"
-                        type="text"
-                        value={field.value}
-                        required
-                        error={!!errors.role}
-                        {...register("role")}
-                      />
-                    )}
+            {/* Permissions */}
+            <div className="space-y-3">
+              <label className="block text-sm font-medium text-gray-700">
+                Permissions
+              </label>
+              <div className="space-y-2">
+                <label className="flex items-center space-x-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    {...register("can_edit")}
+                    onChange={(e) => {
+                      register("can_edit").onChange(e);
+                      clearMessage();
+                    }}
+                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                     disabled={loading}
                   />
-                </div>
-
-                {/* Permissions */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">
-                    Permissions
-                  </label>
-                  <div className="space-y-3">
-                    {/* Can Edit Checkbox */}
-                    <div className="flex items-center">
-                      <Controller
-                        name="can_edit"
-                        control={control}
-                        render={({ field }) => (
-                          <input
-                            type="checkbox"
-                            id="can_edit"
-                            checked={field.value}
-                            onChange={(e) => {
-                              field.onChange(e.target.checked);
-                              clearMessage();
-                            }}
-                            className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 disabled:opacity-50"
-                          />
-                        )}
-                      />
-                      <label
-                        htmlFor="can_edit"
-                        className="ml-2 text-sm text-gray-700"
-                      >
-                        Can Edit Site Content
-                      </label>
-                    </div>
-
-                    {/* Can Manage Team Checkbox */}
-                    <div className="flex items-center">
-                      <Controller
-                        name="can_manage_team"
-                        control={control}
-                        render={({ field }) => (
-                          <input
-                            type="checkbox"
-                            id="can_manage_team"
-                            checked={field.value}
-                            onChange={(e) => {
-                              field.onChange(e.target.checked);
-                              clearMessage();
-                            }}
-                            disabled={loading}
-                            className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 disabled:opacity-50"
-                          />
-                        )}
-                      />
-                      <label
-                        htmlFor="can_manage_team"
-                        className="ml-2 text-sm text-gray-700"
-                      >
-                        Can Manage Team Members
-                      </label>
-                    </div>
-                  </div>
-                </div>
+                  <span className="text-sm text-gray-700">Can Edit</span>
+                </label>
+                <label className="flex items-center space-x-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    {...register("can_manage_team")}
+                    onChange={(e) => {
+                      register("can_manage_team").onChange(e);
+                      clearMessage();
+                    }}
+                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                    disabled={loading}
+                  />
+                  <span className="text-sm text-gray-700">
+                    Can Manage Team
+                  </span>
+                </label>
               </div>
-            </MainCard>
-          </form>
-        </div>
+            </div>
+          </div>
 
-        {/* Modal Footer */}
-        <div className="flex justify-end gap-3 p-4 border-t bg-gray-50">
-          <Button
-            title="Cancel"
-            variant="tertiary"
-            onClick={handleClose}
-            disabled={loading}
-          />
-          <Button
-            title={loading ? loadingText : submitButtonText}
-            variant="secondary"
-            onClick={handleSubmit(onSubmit, onFormError)}
-            disabled={loading || !selectedUser}
-          />
-        </div>
+          {/* Footer */}
+          <div className="flex justify-end gap-3 mt-8 pt-6 border-t">
+            <Button
+              variant="tertiary"
+              title="Cancel"
+              onClick={handleClose}
+              disabled={loading}
+            />
+            <Button
+              variant="secondary"
+              title={submitButtonText}
+              type="submit"
+              disabled={loading}
+              endIcon={loading ? <Spin size="small" color="white" /> : undefined}
+            />
+          </div>
+        </form>
       </div>
     </div>
   );
