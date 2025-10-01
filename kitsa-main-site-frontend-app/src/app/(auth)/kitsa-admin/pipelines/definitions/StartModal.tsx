@@ -170,7 +170,7 @@ export default function StartModal({
 
                   {/* Stages */}
                   <div className="col-span-4 text-gray-500">
-                    {getStageNames(param.stages) || "None"}
+                    {getStageNames(param.stages) || "common"}
                   </div>
 
                   {/* Input */}

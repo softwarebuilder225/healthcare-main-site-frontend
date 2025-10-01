@@ -10,11 +10,13 @@ import AppTable from "./AppTable";
 interface App {
   id: number;
   app_name: string;
-}
-
-interface AccessibleApp {
-  id: number;
-  app_name: string;
+  app_uq_name_id: string;
+  is_active: boolean;
+  access_level: string;
+  subscription_start: string;
+  subscription_end: string;
+  tags: string[];
+  notes: string;
 }
 
 interface Organization {
@@ -22,13 +24,7 @@ interface Organization {
   org_uq_id: string;
   org_name: string;
   org_type: string;
-  is_active: boolean;
-  access_level: string;
-  subscription_start: string | null;
-  subscription_end: string | null;
-  tags: string[];
-  notes: string | null;
-  accessible_apps: AccessibleApp[];
+  apps: App[];
   org_app_count: number;
 }
 
@@ -37,7 +33,7 @@ interface UpdateOrgAppAccessModalProps {
   onClose: () => void;
   organization: Organization | null;
   allApps: App[];
-  onSave: (selectedApps: AccessibleApp[]) => void;
+  onSave: (selectedApps: App[]) => void;
   isSaving: boolean;
 }
 
@@ -49,26 +45,19 @@ const UpdateOrgAppAccessModal: React.FC<UpdateOrgAppAccessModalProps> = ({
   onSave,
   isSaving,
 }) => {
-  const [selectedApps, setSelectedApps] = useState<AccessibleApp[]>([]);
-  const [initialSelectedApps, setInitialSelectedApps] = useState<
-    AccessibleApp[]
-  >([]);
+  const [selectedApps, setSelectedApps] = useState<App[]>([]);
+  const [initialSelectedApps, setInitialSelectedApps] = useState<App[]>([]);
 
   useEffect(() => {
     if (isOpen && organization) {
-      setSelectedApps(organization.accessible_apps || []);
-      setInitialSelectedApps(organization.accessible_apps || []);
+      setSelectedApps(organization.apps || []);
+      setInitialSelectedApps(organization.apps || []);
     }
   }, [isOpen, organization]);
 
   const handleAddApp = (app: App) => {
-    const newApp: AccessibleApp = {
-      id: app.id,
-      app_name: app.app_name,
-    };
-
     if (!selectedApps.find((selectedApp) => selectedApp.id === app.id)) {
-      setSelectedApps((prev) => [...prev, newApp]);
+      setSelectedApps((prev) => [...prev, app]);
     }
   };
 

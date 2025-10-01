@@ -8,11 +8,12 @@ const VerifyEmailSchema = Yup.object().shape({
   email: Yup.string()
     .email("Please enter a valid email address")
     .required("Email is required"),
-  token: Yup.string()
-    .required("Verification token is required"),
+  token: Yup.string().required("Verification token is required"),
 });
 
-export const verifyEmail = async (data: VerifyEmailData): Promise<VerifyEmailResponse> => {
+export const verifyEmail = async (
+  data: VerifyEmailData
+): Promise<VerifyEmailResponse> => {
   try {
     await VerifyEmailSchema.validate(data);
     let payload: { email: string; token: string; password?: string } = {
@@ -39,9 +40,15 @@ export const verifyEmail = async (data: VerifyEmailData): Promise<VerifyEmailRes
     }
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(error.response?.data?.details.detail || "Invalid or Expired token");
+      throw new Error(
+        error.response?.data?.details?.detail || "Invalid or Expired token"
+      );
     } else {
-      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred during email verification");
+      throw new Error(
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred during email verification"
+      );
     }
   }
 };

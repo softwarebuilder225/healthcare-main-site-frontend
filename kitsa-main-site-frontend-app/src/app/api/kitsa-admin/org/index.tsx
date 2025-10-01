@@ -128,7 +128,7 @@ export const addOrg = async (data: OrganizationFormData) => {
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
-        error.response?.data?.details.detail ||
+        error.response?.data?.details?.detail ||
           "Invalid request data for adding organization"
       );
     } else {
@@ -156,7 +156,7 @@ export const getOrgs = async (data: GetOrgsData) => {
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
-        error.response?.data?.details.detail ||
+        error.response?.data?.details?.detail ||
           "Invalid request data for fetching user orgs"
       );
     } else {
@@ -193,7 +193,7 @@ export const updateOrg = async (
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
-        error.response?.data?.details.detail ||
+        error.response?.data?.details?.detail ||
           "Invalid request data for updating organization"
       );
     } else {
@@ -221,7 +221,7 @@ export const deleteOrg = async (org_uq_id: string) => {
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
-        error.response?.data?.details.detail ||
+        error.response?.data?.details?.detail ||
           "Invalid request data for deleting organization"
       );
     } else {

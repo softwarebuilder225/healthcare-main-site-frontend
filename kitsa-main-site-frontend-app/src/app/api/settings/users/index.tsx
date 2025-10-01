@@ -70,7 +70,7 @@ export const getAvailableRoles = async (org_uq_id?: string) => {
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
-        error.response?.data?.details.detail ||
+        error.response?.data?.details?.detail ||
           "Invalid request data for fetching available roles"
       );
     } else {
@@ -99,7 +99,7 @@ export const addOrgUser = async (data: AddUserForm) => {
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
-        error.response?.data?.details.detail ||
+        error.response?.data?.details?.detail ||
           "Invalid request data for adding user to organization"
       );
     } else {
@@ -127,7 +127,7 @@ export const getOrgUsers = async (data: GetOrgUsersData) => {
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
-        error.response?.data?.details.detail ||
+        error.response?.data?.details?.detail ||
           "Invalid request data for fetching org users"
       );
     } else {
@@ -152,7 +152,7 @@ export const getActiveOrgUsers = async () => {
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
-        error.response?.data?.details.detail ||
+        error.response?.data?.details?.detail ||
           "Invalid request data for fetching org users"
       );
     } else {
@@ -183,7 +183,7 @@ export const getOrgUserProfile = async (target_user_id: string | number) => {
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
-        error.response?.data?.details.detail ||
+        error.response?.data?.details?.detail ||
           "Invalid request data for fetching user profile"
       );
     } else {
@@ -281,7 +281,7 @@ export const deleteOrgUser = async (target_user_id: string | number) => {
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
-        error.response?.data?.details.detail ||
+        error.response?.data?.details?.detail ||
           "Invalid request data for deleting user"
       );
     } else {

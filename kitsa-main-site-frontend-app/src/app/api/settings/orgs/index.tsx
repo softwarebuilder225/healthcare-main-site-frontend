@@ -2,10 +2,7 @@ import * as Yup from "yup";
 import apiClient from "../../client";
 import { AxiosError } from "axios";
 import { validateEmail } from "@/utils/validateEmail";
-import {
-  GetOrgsData,
-  OrganizationAPIData,
-} from "@/types/org";
+import { GetOrgsData, OrganizationAPIData } from "@/types/org";
 
 const GetOrgsDataSchema = Yup.object().shape({
   page: Yup.number().required(),
@@ -116,8 +113,8 @@ export const getOrgs = async (data: GetOrgsData) => {
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
-        error.response?.data?.details.detail ||
-        "Invalid request data for fetching user orgs"
+        error.response?.data?.details?.detail ||
+          "Invalid request data for fetching user orgs"
       );
     } else {
       throw new Error(
@@ -129,16 +126,11 @@ export const getOrgs = async (data: GetOrgsData) => {
   }
 };
 
-export const updateOrg = async (
-  data: OrganizationAPIData
-) => {
+export const updateOrg = async (data: OrganizationAPIData) => {
   try {
     await OrganizationUpdateFormDataSchema.validate(data);
 
-    const response = await apiClient.put(
-      `/organization/update_org`,
-      data
-    );
+    const response = await apiClient.put(`/organization/update_org`, data);
 
     if (response.status === 200) {
       return response.data;
@@ -150,8 +142,8 @@ export const updateOrg = async (
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
-        error.response?.data?.details.detail ||
-        "Invalid request data for updating organization"
+        error.response?.data?.details?.detail ||
+          "Invalid request data for updating organization"
       );
     } else {
       throw new Error(

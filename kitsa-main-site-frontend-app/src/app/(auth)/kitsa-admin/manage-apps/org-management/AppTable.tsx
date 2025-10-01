@@ -8,16 +8,18 @@ import TableFooter from "@/components/ui/table/TableFooter";
 interface App {
   id: number;
   app_name: string;
-}
-
-interface AccessibleApp {
-  id: number;
-  app_name: string;
+  app_uq_name_id: string;
+  is_active: boolean;
+  access_level: string;
+  subscription_start: string;
+  subscription_end: string;
+  tags: string[];
+  notes: string;
 }
 
 interface AppTableProps {
   apps: App[];
-  selectedApps: AccessibleApp[];
+  selectedApps: App[];
   onAddApp: (app: App) => void;
   isAppSelected: (appId: number) => boolean;
 }
@@ -118,15 +120,19 @@ const AppTable: React.FC<AppTableProps> = ({
                   {app.app_name}
                 </td>
                 <td className="px-4 py-2 border-b border-[#E0E0E0]">
-                  <Button
-                    variant="primary"
-                    title=""
-                    onClick={() => onAddApp(app)}
-                    disabled={isAppSelected(app.id)}
-                    startIcon={<PlusOutlined />}
-                    className="h-8 px-3 text-xs"
-                    noGap={true}
-                  />
+                  {isAppSelected(app.id) ? (
+                    <></>
+                  ) : (
+                    <Button
+                      variant="primary"
+                      title=""
+                      onClick={() => onAddApp(app)}
+                      disabled={isAppSelected(app.id)}
+                      startIcon={<PlusOutlined />}
+                      className="h-8 px-3 text-xs"
+                      noGap={true}
+                    />
+                  )}
                 </td>
               </tr>
             ))

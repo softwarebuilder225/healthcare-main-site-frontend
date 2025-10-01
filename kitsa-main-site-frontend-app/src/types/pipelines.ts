@@ -129,6 +129,9 @@ export interface PipelineRunStage {
   pipeline_stage_name: string;
   stage_status: string;
   run_count: number;
+  stage_order: number;
+  started_at?: string;
+  completed_at?: string;
 }
 
 export interface PipelineRun {

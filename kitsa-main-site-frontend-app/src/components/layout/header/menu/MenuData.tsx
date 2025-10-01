@@ -76,6 +76,7 @@ export const mobileAuthMenu: HeaderItem[] = [
     id: "saved-sites",
     path: "/saved-sites",
   },
+
   {
     label: "Manage Sites",
     href: "/manage-sites",
@@ -111,6 +112,19 @@ export const mobileAuthMenu: HeaderItem[] = [
     href: "/site-selection",
     id: "sise",
     path: "/site-selection",
+  },
+  {
+    label: "For Sites",
+    href: "#",
+    id: "for-sites",
+    path: "#",
+    submenu: [
+      {
+        label: "Prescreener",
+        id: "prescreener",
+        href: "/for-sites/prescreener",
+      },
+    ],
   },
   {
     label: "Kitsa Management",
@@ -272,6 +286,19 @@ export const desktopAuthMenu: HeaderItem[] = [
     href: "/site-selection",
     id: "sise",
     path: "/site-selection",
+  },
+  {
+    label: "For Sites",
+    href: "#",
+    id: "for-sites",
+    path: "#",
+    submenu: [
+      {
+        label: "Prescreener",
+        id: "prescreener",
+        href: "/for-sites/prescreener",
+      },
+    ],
   },
   {
     label: "Kitsa Management",

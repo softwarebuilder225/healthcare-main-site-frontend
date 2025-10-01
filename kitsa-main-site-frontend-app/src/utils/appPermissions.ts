@@ -61,6 +61,7 @@ export const isRouteAccessible = async (
     "/data-deletion",
     "/register-site",
     "/claim",
+    "/prescreening",
     "/s", // Site Finder
     "/l", // Site List
     "/ss", // Site Search
@@ -94,6 +95,8 @@ export const isRouteAccessible = async (
     "/trial-finder": "trfi",
     "/kitsa-admin": "ksad",
     "/site-selection": "sise",
+    "/settings": "settings",
+    "/saved-sites": "saved-sites",
   };
 
   // Find the app ID for this path

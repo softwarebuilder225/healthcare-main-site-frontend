@@ -37,7 +37,7 @@ export default function MyProtocolsPage() {
     {
       key: "org_id",
       label: "Organization",
-      chipLabel: "org",
+      chipLabel: "Organization",
       type: "select" as const,
       value: "",
       options: [],
@@ -45,7 +45,7 @@ export default function MyProtocolsPage() {
     {
       key: "trial_id",
       label: "Trial",
-      chipLabel: "trial",
+      chipLabel: "Trial",
       type: "text" as const,
       value: "",
     },

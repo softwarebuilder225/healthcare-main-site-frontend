@@ -35,7 +35,7 @@ export const login = async (data: LoginData): Promise<LoginResponse> => {
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
-        error.response?.data?.details.detail || "Invalid Username or Password"
+        error.response?.data?.details?.detail || "Invalid Username or Password"
       );
     } else {
       throw new Error(

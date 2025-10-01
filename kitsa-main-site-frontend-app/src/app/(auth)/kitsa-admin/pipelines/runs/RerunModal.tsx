@@ -146,7 +146,6 @@ export default function RerunModal({
               <FargateResourceSelector
                 value={selectedResource}
                 onChange={setSelectedResource}
-                helperText={"Please select a valid CPU/Memory pair."}
               />
             </div>
           </div>
@@ -172,7 +171,7 @@ export default function RerunModal({
 
               {/* Stages */}
               <div className="col-span-4 text-gray-500">
-                {getStageNames(param.stages) || "None"}
+                {getStageNames(param.stages) || "common"}
               </div>
 
               {/* Input */}
