@@ -94,6 +94,8 @@ export const isRouteAccessible = async (
     "/trial-finder": "trfi",
     "/kitsa-admin": "ksad",
     "/site-selection": "sise",
+    "/settings": "settings",
+    "/saved-sites": "saved-sites",
   };
 
   // Find the app ID for this path
