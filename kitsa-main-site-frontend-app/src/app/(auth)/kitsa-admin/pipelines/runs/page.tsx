@@ -16,6 +16,8 @@ import {
   PipelineRunForm,
 } from "@/types/pipelines";
 import RerunModal from "./RerunModal";
+import RunDetailsModal from "./RunDetailsModal";
+import { formatDate } from "@/utils/datetime";
 
 export default function PipelineRunsPage() {
   const [data, setData] = useState<PipelineRun[]>([]);
@@ -23,6 +25,7 @@ export default function PipelineRunsPage() {
   const FILTERS_STORAGE_KEY = "pipeline-runs-table-filters";
   const [selectedRun, setSelectedRun] = useState<PipelineRun | null>(null);
   const [showRerunModal, setShowRerunModal] = useState(false);
+  const [viewRunId, setViewRunId] = useState<number | null>(null);
 
   const defaultFilters: FilterField[] = [
     {
@@ -32,35 +35,11 @@ export default function PipelineRunsPage() {
       type: "text" as const,
       value: "",
     },
-    // {
-    //   key: "status",
-    //   label: "status",
-    //   chipLabel: "status",
-    //   type: "select" as const,
-    //   value: "",
-    //   options: [
-    //     { label: "All", value: "" },
-    //     { label: "Initiated", value: "initiated" },
-    //     { label: "Queued", value: "queued" },
-    //     { label: "Running", value: "running" },
-    //     { label: "Completed", value: "completed" },
-    //     { label: "Failed", value: "failed" },
-    //     { label: "Cancelled", value: "cancelled" },
-    //     { label: "Timeout", value: "timeout" },
-    //   ],
-    // },
-    // {
-    //   key: "pipeline_id",
-    //   label: "pipeline",
-    //   chipLabel: "pipeline",
-    //   type: "text" as const,
-    //   value: "",
-    // },
   ];
 
   const [filters, setFilters] = useState<FilterField[]>(() => {
     if (typeof window !== "undefined") {
-      const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
+      const stored = window.localStorage.getItem(FILTERS_STORAGE_KEY);
       if (stored) {
         try {
           return JSON.parse(stored);
@@ -78,6 +57,38 @@ export default function PipelineRunsPage() {
     onPageSizeChange: (pageSize: number) =>
       setPagination((p) => ({ ...p, pageSize })),
   });
+
+  // Handle URL hash changes
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash;
+      if (hash.startsWith("#run-")) {
+        const runId = hash.replace("#run-", "");
+        setViewRunId(parseInt(runId));
+      } else {
+        setViewRunId(null);
+      }
+    };
+
+    // Check hash on mount
+    handleHashChange();
+
+    // Listen for hash changes
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (!viewRunId) return;
+
+    const run = data.find((r) => r.id === viewRunId);
+    if (run) {
+      setSelectedRun(run);
+    } else {
+      // If run not found in current data, clear selection
+      setSelectedRun(null);
+    }
+  }, [viewRunId]);
 
   const fetchRuns = async (isReset: boolean) => {
     const { page, pageSize } = pagination;
@@ -110,7 +121,10 @@ export default function PipelineRunsPage() {
   const handleFilterChange = (newFilters: FilterField[]) => {
     setFilters(newFilters);
     if (typeof window !== "undefined") {
-      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
+      window.localStorage.setItem(
+        FILTERS_STORAGE_KEY,
+        JSON.stringify(newFilters)
+      );
     }
   };
 
@@ -122,7 +136,7 @@ export default function PipelineRunsPage() {
   const handleResetFilters = async () => {
     setFilters(defaultFilters);
     if (typeof window !== "undefined") {
-      localStorage.removeItem(FILTERS_STORAGE_KEY);
+      window.localStorage.removeItem(FILTERS_STORAGE_KEY);
     }
     setPagination((p) => ({ ...p, page: 1 }));
     await fetchRuns(true);
@@ -142,8 +156,18 @@ export default function PipelineRunsPage() {
   };
 
   const handleViewDetails = (row: PipelineRun) => {
-    // TODO: Navigate to run details page or open details modal
-    console.log("View details for run:", row.id);
+    // Update URL hash instead of navigating
+    window.location.hash = `run-${row.id}`;
+  };
+
+  const handleCloseDetailsModal = () => {
+    // Clear the hash to close modal
+    window.history.pushState(
+      "",
+      document.title,
+      window.location.pathname + window.location.search
+    );
+    setViewRunId(null);
   };
 
   const handleCancelRun = async (row: PipelineRun) => {
@@ -284,7 +308,7 @@ export default function PipelineRunsPage() {
       sortable: true,
       renderCell: (row: PipelineRun) => {
         if (!row.started_at) return "Not started";
-        return new Date(row.started_at).toLocaleString();
+        return formatDate(row.started_at);
       },
     },
     {
@@ -361,6 +385,13 @@ export default function PipelineRunsPage() {
           loading={loading}
           setLoading={setLoading}
           onRerun={handleRetryRun}
+        />
+      )}
+      {selectedRun && (
+        <RunDetailsModal
+          runDetails={selectedRun}
+          isOpen={!!viewRunId}
+          onClose={handleCloseDetailsModal}
         />
       )}
     </div>
