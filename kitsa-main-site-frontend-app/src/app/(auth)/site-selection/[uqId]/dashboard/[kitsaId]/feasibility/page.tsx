@@ -8,12 +8,12 @@ import { EnvironmentOutlined } from "@ant-design/icons";
 
 export default function SiteSelectionDashboardPage() {
   const router = useRouter();
-  const { siteId } = useParams();
+  const { kitsaId } = useParams();
 
   const [siteFeasibilityData, setSiteFeasibilityData] = useState<any>(null);
 
   useEffect(() => {
-    if (!siteId) {
+    if (!kitsaId) {
       router.push("/site-selection");
     } else {
       const siteData = localStorage.getItem(
@@ -21,12 +21,12 @@ export default function SiteSelectionDashboardPage() {
       );
       setSiteFeasibilityData(siteData ? JSON.parse(siteData) : null);
     }
-  }, [siteId, router]);
+  }, [kitsaId, router]);
 
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
     {
-      title: `Site Feasibility (${siteId})`,
+      title: `Site Feasibility (${kitsaId})`,
     },
   ];
 

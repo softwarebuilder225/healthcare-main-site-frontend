@@ -13,8 +13,12 @@ import { Search, X, Plus } from "lucide-react";
 import { SiteOption } from "@/types/sites/site-finder";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 
-interface SiteSearchBoxProps {}
-export default function SiteSearchBox({}: SiteSearchBoxProps) {
+interface SiteSearchBoxProps {
+  onSiteSelect?: (site: { id: number; name: string; address?: string }) => void;
+  selectedSite?: { id: number; name: string; address?: string } | null;
+}
+
+export default function SiteSearchBox({ onSiteSelect, selectedSite }: SiteSearchBoxProps) {
   const router = useRouter();
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -37,6 +41,17 @@ export default function SiteSearchBox({}: SiteSearchBoxProps) {
     isRegister: true,
   };
 
+  // Update query when selectedSite changes
+  useEffect(() => {
+    if (selectedSite) {
+      setQuery(selectedSite.name);
+      setHasSelectedResult(true);
+    } else {
+      setQuery("");
+      setHasSelectedResult(false);
+    }
+  }, [selectedSite]);
+
   const clearSearch = (): void => {
     setQuery("");
     setResults([]);
@@ -45,6 +60,12 @@ export default function SiteSearchBox({}: SiteSearchBoxProps) {
     setError(null);
     setPreventSearch(false);
     setHasSelectedResult(false);
+    
+    // Clear the selected site in the parent component
+    if (onSiteSelect) {
+      onSiteSelect(null as any);
+    }
+    
     inputRef.current?.focus();
   };
 
@@ -52,10 +73,13 @@ export default function SiteSearchBox({}: SiteSearchBoxProps) {
     const newValue = e.target.value;
     setQuery(newValue);
 
-    // If user is manually typing, reset the selection state
-    if (hasSelectedResult) {
-      setHasSelectedResult(false);
-      setPreventSearch(false);
+    // Reset selection state when user starts typing
+    setHasSelectedResult(false);
+    setPreventSearch(false);
+    
+    // Clear the selected site if user is typing
+    if (onSiteSelect && selectedSite) {
+      onSiteSelect(null as any);
     }
   };
 
@@ -78,25 +102,51 @@ export default function SiteSearchBox({}: SiteSearchBoxProps) {
 
   const handleResultSelect = (result: SiteOption): void => {
     if (result.isRegister) {
+      if (onSiteSelect) {
+        // If we're in modal mode, don't navigate to register
+        setIsOpen(false);
+        return;
+      }
       router.push(`/register-site`);
       setIsOpen(false);
     } else {
-      // Set flags to prevent further searching
+      // If onSiteSelect prop is provided, use it instead of navigation
+      if (onSiteSelect) {
+        onSiteSelect({
+          id: Number(result.id),
+          name: result.name,
+          address: result.address,
+        });
+        // Set the selected state
+        setQuery(result.name);
+        setHasSelectedResult(true);
+        setIsOpen(false);
+        setSelectedIndex(-1);
+        return;
+      }
+
+      // For normal site search (not in modal), navigate to site page
       setPreventSearch(true);
       setHasSelectedResult(true);
       setQuery(result.name);
       setIsOpen(false);
       setSelectedIndex(-1);
-
-      // Navigate to site page
       router.push(`/s/site_id-${result.id}`);
     }
   };
 
   const handleInputFocus = (): void => {
-    // Only open dropdown if no result has been selected and we have results
-    if (!hasSelectedResult && results.length > 0) {
+    // Always allow opening dropdown when focused
+    if (query.length >= 3) {
       setIsOpen(true);
+    }
+  };
+
+  const handleInputClick = (): void => {
+    // If a result was selected, allow editing
+    if (hasSelectedResult || selectedSite) {
+      // Don't clear immediately, just allow editing
+      inputRef.current?.setSelectionRange(0, query.length);
     }
   };
 
@@ -132,11 +182,10 @@ export default function SiteSearchBox({}: SiteSearchBoxProps) {
       <div
         key={result.id}
         onClick={() => handleResultSelect(result)}
-        className={`flex items-center px-3 py-2 cursor-pointer transition-colors ${
-          index === selectedIndex
-            ? "bg-blue-50 border-l-4 border-blue-500"
-            : "hover:bg-gray-50"
-        }`}
+        className={`flex items-center px-3 py-2 cursor-pointer transition-colors ${index === selectedIndex
+          ? "bg-blue-50 border-l-4 border-blue-500"
+          : "hover:bg-gray-50"
+          }`}
       >
         {result.isRegister && (
           <Plus size={14} className="text-blue-600 mr-2 flex-shrink-0" />
@@ -148,9 +197,8 @@ export default function SiteSearchBox({}: SiteSearchBoxProps) {
             </div>
           )}
           <div
-            className={`font-medium flex text-start ${
-              result.isRegister ? "text-blue-600" : "text-gray-900"
-            }`}
+            className={`font-medium flex text-start ${result.isRegister ? "text-blue-600" : "text-gray-900"
+              }`}
           >
             {result.name}
           </div>
@@ -170,8 +218,11 @@ export default function SiteSearchBox({}: SiteSearchBoxProps) {
       clearTimeout(debounceRef.current);
     }
 
-    // Don't search if we have a selected result, are preventing search, or query is too short
-    if (hasSelectedResult || preventSearch || query.trim().length < 3) {
+    // For modal mode (onSiteSelect provided), always allow searching
+    // For regular mode, respect the preventSearch flag
+    const shouldPreventSearch = onSiteSelect ? false : preventSearch;
+
+    if (shouldPreventSearch || query.trim().length < 3) {
       if (preventSearch) {
         setPreventSearch(false);
       }
@@ -191,7 +242,7 @@ export default function SiteSearchBox({}: SiteSearchBoxProps) {
         clearTimeout(debounceRef.current);
       }
     };
-  }, [query, preventSearch, hasSelectedResult]);
+  }, [query, preventSearch, onSiteSelect]);
 
   const searchSites = async (searchQuery: string): Promise<void> => {
     setIsLoading(true);
@@ -203,7 +254,7 @@ export default function SiteSearchBox({}: SiteSearchBoxProps) {
         text_filter: searchQuery,
       });
 
-      // Process site options - FIXED: Use formatted_address instead of address
+      // Process site options
       let siteOptions: SiteOption[] = [];
       if (Array.isArray(data?.sites)) {
         siteOptions = data.sites
@@ -211,18 +262,22 @@ export default function SiteSearchBox({}: SiteSearchBoxProps) {
           .map((site: any) => ({
             id: site.site_id,
             name: site.name,
-            address: site.formatted_address, // FIXED: Changed from site.address to site.formatted_address
+            address: site.formatted_address,
           }));
       }
 
-      // Always include register option at the top
-      const allResults = [...siteOptions, registerOption];
+      // Include register option only if not in modal mode
+      const allResults = onSiteSelect
+        ? siteOptions
+        : [...siteOptions, registerOption];
+
       setResults(allResults);
       setIsOpen(true);
       setSelectedIndex(-1);
     } catch (err) {
       setError("Failed to search sites");
-      setResults([registerOption]);
+      const fallbackResults = onSiteSelect ? [] : [registerOption];
+      setResults(fallbackResults);
       setIsOpen(true);
     } finally {
       setIsLoading(false);
@@ -273,7 +328,8 @@ export default function SiteSearchBox({}: SiteSearchBoxProps) {
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
             onFocus={handleInputFocus}
-            placeholder="Enter your site name or address..."
+            onClick={handleInputClick}
+            placeholder={hasSelectedResult || selectedSite ? "Click to search for a different site..." : "Enter your site name or address..."}
             className="site-search-input rounded-full focus:outline-none focus:border-transparent"
             style={getInputStyling()}
           />
@@ -316,22 +372,14 @@ export default function SiteSearchBox({}: SiteSearchBoxProps) {
         {/* No results message */}
         {isOpen &&
           query.length >= 3 &&
-          results.length === 1 && // Only register option
-          results[0].isRegister &&
+          results.length === 0 &&
           !isLoading &&
           !error && (
-            <>
-              <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg z-50">
-                <div className="text-gray-400 font-normal py-4">
-                  No results found
-                </div>
-                <div className="">
-                  {results.map((result, index) =>
-                    renderResultItem(result, index)
-                  )}
-                </div>
+            <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-2xl shadow-lg z-50">
+              <div className="text-gray-400 font-normal py-4">
+                No results found
               </div>
-            </>
+            </div>
           )}
       </div>
     </div>

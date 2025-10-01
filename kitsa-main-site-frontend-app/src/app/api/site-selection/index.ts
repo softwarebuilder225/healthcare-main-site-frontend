@@ -73,6 +73,8 @@ const addSiteToSiteSelectionSchema = Yup.object().shape({
   status: Yup.string().optional(),
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
+  org_id: Yup.number().optional(), // Added
+  user_id: Yup.number().optional(), // Added
 });
 
 const siteSelectionSitesListSchema = Yup.object().shape({
@@ -171,6 +173,8 @@ interface AddSiteToSiteSelectionData {
   status?: string;
   tags?: string[];
   notes?: string;
+  org_id?: number;
+  user_id?: number;
 }
 
 interface SiteSelectionSitesListData {
@@ -432,7 +436,13 @@ export const addSiteToSiteSelection = async (data: AddSiteToSiteSelectionData) =
     const { site_selection_id, ...addData } = data;
     const response = await apbApiClient.post(
       `/site-selection/sites/add/${site_selection_id}`,
-      addData
+      {
+        ...addData,
+        site_selection_id,
+        // The backend expects these fields in the body even though they're set server-side
+        org_id: 0, // Will be overridden by backend
+        user_id: 0, // Will be overridden by backend
+      }
     );
 
     const responseData = response.data;
