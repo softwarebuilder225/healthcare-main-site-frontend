@@ -60,6 +60,8 @@ const siteSelectionTeamMemberSchema = Yup.object().shape({
         .required()
     )
     .required(),
+  org_id: Yup.number().optional(), // Added - set server-side
+  user_id: Yup.number().optional(), // Added - set server-side
 });
 
 const deleteSiteSelectionTeamMemberSchema = Yup.object().shape({
@@ -160,6 +162,8 @@ interface SiteSelectionTeamMemberData {
     can_edit: boolean;
     can_manage_team: boolean;
   }[];
+  org_id?: number; // Added - set server-side
+  user_id?: number; // Added - set server-side
 }
 
 interface DeleteSiteSelectionTeamMemberData {
@@ -332,10 +336,16 @@ export const getSiteSelectionTeamMembers = async (siteSelectionId: number) => {
 export const addSiteSelectionTeamMembers = async (data: SiteSelectionTeamMemberData) => {
   try {
     await siteSelectionTeamMemberSchema.validate(data);
-    const { site_selection_id } = data;
+    const { site_selection_id, team_members } = data;
     const response = await apbApiClient.post(
       `/site-selection/team/${site_selection_id}/add`,
-      data
+      {
+        site_selection_id,
+        team_members,
+        // These will be overridden by backend from user_context
+        org_id: 0,
+        user_id: 0,
+      }
     );
 
     const responseData = response.data;
@@ -357,10 +367,16 @@ export const addSiteSelectionTeamMembers = async (data: SiteSelectionTeamMemberD
 export const updateSiteSelectionTeamMembers = async (data: SiteSelectionTeamMemberData) => {
   try {
     await siteSelectionTeamMemberSchema.validate(data);
-    const { site_selection_id } = data;
+    const { site_selection_id, team_members } = data;
     const response = await apbApiClient.put(
       `/site-selection/team/${site_selection_id}/update`,
-      data
+      {
+        site_selection_id,
+        team_members,
+        // These will be overridden by backend from user_context
+        org_id: 0,
+        user_id: 0,
+      }
     );
 
     const responseData = response.data;
@@ -382,10 +398,13 @@ export const updateSiteSelectionTeamMembers = async (data: SiteSelectionTeamMemb
 export const deleteSiteSelectionTeamMembers = async (data: DeleteSiteSelectionTeamMemberData) => {
   try {
     await deleteSiteSelectionTeamMemberSchema.validate(data);
-    const { site_selection_id } = data;
+    const { site_selection_id, user_ids } = data;
     const response = await apbApiClient.put(
       `/site-selection/team/${site_selection_id}/delete`,
-      data
+      {
+        site_selection_id,
+        user_ids,
+      }
     );
 
     const responseData = response.data;

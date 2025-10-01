@@ -18,22 +18,22 @@ import Spin from "@/components/ui/Spin";
 import { ActiveOrgUser } from "@/types/user";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import {
-  NewProtocolMemberFormData,
-  ProtocolTeamMember,
-  UpdateProtocolMemberFormData,
-} from "@/types/protocol-agent";
+  NewSiteSelectionMemberFormData,
+  SiteSelectionTeamMember,
+  UpdateSiteSelectionMemberFormData,
+} from "@/types/site-agent";
 import {
-  createProtocolMember,
-  deleteProtocolMember,
-  updateProtocolMember,
-  myProtocolsDetail,
-} from "@/app/api/my-protocols";
+  addSiteSelectionTeamMembers,
+  deleteSiteSelectionTeamMembers,
+  updateSiteSelectionTeamMembers,
+  getSiteSelectionTeamMembers,
+} from "@/app/api/site-selection";
 import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import NewProtocolMemberModal from "./NewMemberModal";
 import EditProtocolMemberModal from "./EditMemberModal";
 import { UserOrg } from "@/types/auth";
 
-export default function ProtocolMembersPage() {
+export default function SiteSelectionMembersPage() {
   const FILTERS_STORAGE_KEY = "site-selection-members-table-filters";
   const { uqId: siteSelectionId } = useParams();
 
@@ -56,12 +56,12 @@ export default function ProtocolMembersPage() {
       setPagination((p) => ({ ...p, pageSize })),
   });
 
-  const [protocolMembers, setProtocolMembers] = useState<ProtocolTeamMember[]>(
+  const [protocolMembers, setProtocolMembers] = useState<SiteSelectionTeamMember[]>(
     []
   );
-  const [curMember, setCurMember] = useState<ProtocolTeamMember | null>(null);
+  const [curMember, setCurMember] = useState<SiteSelectionTeamMember | null>(null);
   const [filteredProtocolMembers, setFilteredProtocolMembers] = useState<
-    ProtocolTeamMember[]
+    SiteSelectionTeamMember[]
   >([]);
 
   const defaultFilters: FilterField[] = [
@@ -89,6 +89,12 @@ export default function ProtocolMembersPage() {
         ? protocolMembers.filter(
           (member) =>
             member.role
+              .toLowerCase()
+              .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
+            (member.details?.name || "")
+              .toLowerCase()
+              .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
+            (member.details?.email || "")
               .toLowerCase()
               .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
             (member.created_at || "")
@@ -157,8 +163,8 @@ export default function ProtocolMembersPage() {
     if (!curMember) return;
 
     setIsDeleting(true);
-    deleteProtocolMember({
-      protocol_id: siteSelectionId,
+    deleteSiteSelectionTeamMembers({
+      site_selection_id: parseInt(siteSelectionId as string),
       user_ids: [curMember.user_id],
     })
       .then(({ deleted_members: deletedMembers }) => {
@@ -171,7 +177,7 @@ export default function ProtocolMembersPage() {
           )
         );
         showSuccessToast(
-          `${curMember.user_id}(${curMember.role}) was deleted successfully.`
+          `${curMember.details?.name || curMember.user_id} (${curMember.role}) was deleted successfully.`
         );
       })
       .catch((err) => {
@@ -180,6 +186,7 @@ export default function ProtocolMembersPage() {
       .finally(() => {
         setShowDeleteModal(false);
         setIsDeleting(false);
+        setCurMember(null);
       });
   };
 
@@ -217,25 +224,30 @@ export default function ProtocolMembersPage() {
       limit: 100,
       org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
       kitsa_admin: true,
-    }).then(({ data }) => {
-      const { organizations = [] } = data;
-      const curOrg = organizations.find(
-        (org: any) => org?.org_id === activeOrganization?.id
-      );
+    })
+      .then(({ data }) => {
+        const { organizations = [] } = data;
+        const curOrg = organizations.find(
+          (org: any) => org?.org_id === activeOrganization?.id
+        );
 
-      if (!curOrg) {
-        showErrorToast("Invalid organization.");
-        return;
-      }
+        if (!curOrg) {
+          showErrorToast("Invalid organization.");
+          return;
+        }
 
-      const users = curOrg.users || [];
-      setPagination((p) => ({
-        ...p,
-        total: users.length,
-      }));
+        const users = curOrg.users || [];
+        setPagination((p) => ({
+          ...p,
+          total: users.length,
+        }));
 
-      setOrgMembers(users);
-    });
+        setOrgMembers(users);
+      })
+      .catch((err) => {
+        console.error(err);
+        showErrorToast(err?.message || "Failed to fetch organization users");
+      });
   }, []);
 
   useEffect(() => {
@@ -244,13 +256,17 @@ export default function ProtocolMembersPage() {
 
   const retrieveProtocolDetails = useCallback(() => {
     setLoading(true);
-    myProtocolsDetail({ protocol_id: siteSelectionId })
+    getSiteSelectionTeamMembers(parseInt(siteSelectionId as string))
       .then((response) => {
         setProtocolMembers(response?.team_members || []);
+        setPagination((p) => ({
+          ...p,
+          total: response?.team_members?.length || 0,
+        }));
       })
       .catch((err) => {
         console.error(err);
-        showErrorToast(err?.message || "Failed to fetch protocol details");
+        showErrorToast(err?.message || "Failed to fetch site selection team members");
       })
       .finally(() => {
         setLoading(false);
@@ -258,8 +274,10 @@ export default function ProtocolMembersPage() {
   }, [siteSelectionId]);
 
   useEffect(() => {
-    retrieveProtocolDetails();
-  }, [siteSelectionId]);
+    if (siteSelectionId) {
+      retrieveProtocolDetails();
+    }
+  }, [siteSelectionId, retrieveProtocolDetails]);
 
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
@@ -276,12 +294,25 @@ export default function ProtocolMembersPage() {
       width: "150px",
     },
     {
-      label: "Name/Email",
-      accessor: "id",
+      label: "User",
+      accessor: "details",
       sortable: true,
-      renderCell: (row: ProtocolTeamMember) => {
-        return `${row.user_id}`;
-      },
+      renderCell: (row: SiteSelectionTeamMember) => (
+        <div className="flex items-center gap-3">
+          <img
+            src={
+              row.details?.profile_photo_thumbnail_url ||
+              "/images/profile.png"
+            }
+            alt={row.details?.name || "User"}
+            className="w-8 h-8 rounded-full object-cover border"
+          />
+          <div>
+            <div className="font-medium text-gray-900">{row.details?.name || "—"}</div>
+            <div className="text-xs text-gray-500">{row.details?.email || "—"}</div>
+          </div>
+        </div>
+      ),
     },
     {
       label: "Role",
@@ -291,7 +322,7 @@ export default function ProtocolMembersPage() {
     {
       label: "Can edit",
       accessor: "can_edit",
-      renderCell: (row: ProtocolTeamMember) => {
+      renderCell: (row: SiteSelectionTeamMember) => {
         if (row.can_edit) {
           return <CheckCircleOutlined className="text-[#1890ff]" />;
         } else {
@@ -302,7 +333,7 @@ export default function ProtocolMembersPage() {
     {
       label: "Can manage team",
       accessor: "can_manage_team",
-      renderCell: (row: ProtocolTeamMember) => {
+      renderCell: (row: SiteSelectionTeamMember) => {
         if (row.can_manage_team) {
           return <CheckCircleOutlined className="text-[#1890ff]" />;
         } else {
@@ -313,7 +344,7 @@ export default function ProtocolMembersPage() {
     {
       label: "Action",
       accessor: "action",
-      renderCell: (row: ProtocolTeamMember) => {
+      renderCell: (row: SiteSelectionTeamMember) => {
         return (
           <ActionCell
             buttons={[
@@ -347,16 +378,26 @@ export default function ProtocolMembersPage() {
   ];
 
   const createProtocolMemberHandler = async (
-    data: NewProtocolMemberFormData
+    data: NewSiteSelectionMemberFormData
   ) => {
     setIsSaving(true);
-    createProtocolMember({ protocol_id: siteSelectionId, team_members: [data] })
+    addSiteSelectionTeamMembers({
+      site_selection_id: parseInt(siteSelectionId as string),
+      team_members: [{
+        user_id: data.user_id,
+        role: data.role,
+        can_edit: data.can_edit,
+        can_manage_team: data.can_manage_team,
+      }],
+    })
       .then(({ added_members: newMembers }) => {
-        setProtocolMembers((prev) => [...prev, ...newMembers]);
         setShowNewModal(false);
+        showSuccessToast("Successfully added new member.");
+        retrieveProtocolDetails();
       })
       .catch((err) => {
         showErrorToast(err?.message || "Failed to create site-selection member");
+        throw err; // Re-throw to let modal handle it
       })
       .finally(() => {
         setIsSaving(false);
@@ -364,15 +405,20 @@ export default function ProtocolMembersPage() {
   };
 
   const updateProtocolMemberHandler = async (
-    data: UpdateProtocolMemberFormData
+    data: UpdateSiteSelectionMemberFormData
   ) => {
     if (!curMember) return;
 
     setIsSaving(true);
 
-    updateProtocolMember({
-      protocol_id: siteSelectionId,
-      team_members: [{ user_id: curMember.user_id, ...data }],
+    updateSiteSelectionTeamMembers({
+      site_selection_id: parseInt(siteSelectionId as string),
+      team_members: [{
+        user_id: curMember.user_id,
+        role: data.role,
+        can_edit: data.can_edit,
+        can_manage_team: data.can_manage_team,
+      }],
     })
       .then((response) => {
         const { updated_members: updatedMembers } = response;
@@ -389,13 +435,15 @@ export default function ProtocolMembersPage() {
           )
         );
         showSuccessToast("Successfully updated.");
+        setShowEditModal(false);
+        setCurMember(null);
       })
       .catch((err) => {
         showErrorToast(err?.message || "Failed to update site-selection member.");
+        throw err; // Re-throw to let modal handle it
       })
       .finally(() => {
         setIsSaving(false);
-        setShowEditModal(false);
       });
   };
 
@@ -427,15 +475,29 @@ export default function ProtocolMembersPage() {
         <>
           <ConfirmModal
             isOpen={showDeleteModal}
-            onClose={() => setShowDeleteModal(false)}
+            onClose={() => {
+              setShowDeleteModal(false);
+              setCurMember(null);
+            }}
             title="Confirm to delete the member"
-            description={`Are you sure to delete ${curMember.user_id}(${curMember.role})?`}
+            description={
+              <>
+                Are you sure you want to remove{" "}
+                <span className="font-medium">
+                  {curMember.details?.name || curMember.user_id} ({curMember.role})
+                </span>{" "}
+                from the team?
+              </>
+            }
             loading={isDeleting}
             onConfirm={deleteMemberHandler}
           />
           <EditProtocolMemberModal
             isOpen={showEditModal}
-            onClose={() => setShowEditModal(false)}
+            onClose={() => {
+              setShowEditModal(false);
+              setCurMember(null);
+            }}
             protocolMember={curMember}
             onSave={updateProtocolMemberHandler}
           />

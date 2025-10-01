@@ -87,3 +87,61 @@ export interface SiteSelection {
   created_at?: string;
   updated_at?: string;
 }
+
+export interface SiteSelectionTrial {
+  trial_id: string;
+  trial_title?: string;
+  version_name?: string;
+  conditions: string[];
+  background_scientific?: string;
+  trial_rationale?: string;
+  trial_constraints?: string | null | undefined;
+  target_demographic?: object;
+  trial_documentation: any[];
+}
+
+export interface SiteSelectionTeamMember {
+  id: number;
+  user_id: number;
+  details: {
+    email: string;
+    name: string;
+    profile_photo_thumbnail_url: string | null;
+  };
+  role: string;
+  can_edit: boolean;
+  can_manage_team: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface NewSiteSelectionMemberFormData {
+  user_id: number;
+  role: string;
+  can_edit: boolean;
+  can_manage_team: boolean;
+}
+
+export interface UpdateSiteSelectionMemberFormData {
+  role: string;
+  can_edit: boolean;
+  can_manage_team: boolean;
+}
+
+export interface SiteSelectionTeamResponse {
+  site_selection_id: number;
+  team_members: SiteSelectionTeamMember[];
+  total_members: number;
+}
+
+export interface AddSiteSelectionTeamMemberResponse {
+  added_members: SiteSelectionTeamMember[];
+}
+
+export interface UpdateSiteSelectionTeamMemberResponse {
+  updated_members: SiteSelectionTeamMember[];
+}
+
+export interface DeleteSiteSelectionTeamMemberResponse {
+  deleted_members: SiteSelectionTeamMember[];
+}
