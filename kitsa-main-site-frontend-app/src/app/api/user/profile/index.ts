@@ -64,7 +64,7 @@ export const updateUserProfile = async (data: UpdateUserData) => {
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
       throw new Error(
-        error.response?.data?.details.detail || "Invalid registration data"
+        error.response?.data?.details?.detail || "Invalid registration data"
       );
     } else {
       const errorMessage =
@@ -96,7 +96,7 @@ export const updateUserPhoto = async (photo: Blob) => {
     }
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(error.response?.data?.details.detail || "Invalid data");
+      throw new Error(error.response?.data?.details?.detail || "Invalid data");
     } else {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown error occurred";

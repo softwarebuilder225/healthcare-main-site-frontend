@@ -1,7 +1,11 @@
 import * as Yup from "yup";
 import apiClient from "../../client";
 import { AxiosError } from "axios";
-import { ChangePasswordData, ChangePasswordResponse, SetPasswordData } from "@/types/user";
+import {
+  ChangePasswordData,
+  ChangePasswordResponse,
+  SetPasswordData,
+} from "@/types/user";
 
 // POST Change Password - Update user's password
 const ChangePasswordSchema = Yup.object().shape({
@@ -19,10 +23,7 @@ export const changePassword = async (
   try {
     await ChangePasswordSchema.validate(data);
 
-    const response = await apiClient.post(
-      "/auth/change-password",
-      data
-    );
+    const response = await apiClient.post("/auth/change-password", data);
 
     if (response.status === 200) {
       return {
@@ -35,9 +36,12 @@ export const changePassword = async (
     }
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(error.response?.data?.details.detail || "Invalid registration data");
+      throw new Error(
+        error.response?.data?.details?.detail || "Invalid registration data"
+      );
     } else {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error occurred";
       throw new Error(errorMessage);
     }
   }
@@ -49,10 +53,7 @@ export const setPassword = async (
   try {
     await SetPasswordSchema.validate(data);
 
-    const response = await apiClient.post(
-      "/auth/set-password",
-      data
-    );
+    const response = await apiClient.post("/auth/set-password", data);
 
     if (response.status === 200) {
       return {

@@ -8,14 +8,18 @@ const ResetPasswordSchema = Yup.object().shape({
   email: Yup.string()
     .email("Please enter a valid email address")
     .required("Email is required"),
-  token: Yup.string()
-    .required("Reset token is required"),
+  token: Yup.string().required("Reset token is required"),
   new_password: Yup.string()
-    .min(8, "Password must be 8+ characters with uppercase, lowercase, special character (e.g. !@#$%), and number")
+    .min(
+      8,
+      "Password must be 8+ characters with uppercase, lowercase, special character (e.g. !@#$%), and number"
+    )
     .required("New password is required"),
 });
 
-export const resetPassword = async (data: ResetPasswordData): Promise<ResetPasswordResponse> => {
+export const resetPassword = async (
+  data: ResetPasswordData
+): Promise<ResetPasswordResponse> => {
   try {
     await ResetPasswordSchema.validate(data);
 
@@ -38,9 +42,15 @@ export const resetPassword = async (data: ResetPasswordData): Promise<ResetPassw
     }
   } catch (error) {
     if (error instanceof AxiosError && error.code === "ERR_BAD_REQUEST") {
-      throw new Error(error.response?.data?.details.detail || "Invalid or Expired Reset Link");
+      throw new Error(
+        error.response?.data?.details?.detail || "Invalid or Expired Reset Link"
+      );
     } else {
-      throw new Error(error instanceof Error ? error.message : "An unexpected error occurred during password reset");
+      throw new Error(
+        error instanceof Error
+          ? error.message
+          : "An unexpected error occurred during password reset"
+      );
     }
   }
 };
