@@ -45,23 +45,19 @@ const listOrgAppAccessSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
   app_id: Yup.number().optional(),
+  app_uq_name_id: Yup.string().optional(),
   org_id: Yup.number().optional(),
   is_active: Yup.boolean().optional(),
   access_level: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
   sort_by: Yup.string().optional(),
   sort_dir: Yup.string().optional(),
 });
 
 const updateOrgAppAccessSchema = Yup.object().shape({
   target_org_id: Yup.number().required(),
-  target_app_ids: Yup.array().of(Yup.number()).required(),
-  access_level: Yup.string().optional(),
-  subscription_start: Yup.string().optional(),
-  subscription_end: Yup.string().optional(),
-  tags: Yup.array().of(Yup.string()).optional(),
-  notes: Yup.string().optional(),
-  additional_config: Yup.object().optional(),
-  usage_metrics: Yup.object().optional(),
+  target_apps: Yup.array().of(Yup.object()).required(),
 });
 
 // List apps with filtering and pagination
