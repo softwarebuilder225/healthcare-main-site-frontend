@@ -61,6 +61,7 @@ export const isRouteAccessible = async (
     "/data-deletion",
     "/register-site",
     "/claim",
+    "/prescreening",
     "/s", // Site Finder
     "/l", // Site List
     "/ss", // Site Search
