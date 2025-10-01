@@ -22,6 +22,7 @@ import {
 import { convertSingleOptions } from "@/utils";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
+import AddNewSiteModal from "./AddNewSiteModal";
 
 export default function SiteSelectionDashboardPage() {
   const router = useRouter();
@@ -42,13 +43,9 @@ export default function SiteSelectionDashboardPage() {
       key: "status",
       label: "Status",
       chipLabel: "Status",
-      type: "select" as const,
+      type: "autocomplete" as const,
       value: [],
-      options: [
-        { label: "In Progress", value: "in_progress" },
-        { label: "Qualified", value: "qualified" },
-        { label: "Disqualified", value: "disqualified" },
-      ],
+      options: [],
     },
     {
       key: "tags",
@@ -86,22 +83,6 @@ export default function SiteSelectionDashboardPage() {
       type: "text" as const,
       value: "",
     },
-    {
-      key: "sponsors",
-      label: "Sponsors",
-      chipLabel: "Sponsors",
-      type: "autocomplete" as const,
-      value: [],
-      options: [],
-    },
-    {
-      key: "conditions",
-      label: "Conditions",
-      chipLabel: "Conditions",
-      type: "autocomplete" as const,
-      value: [],
-      options: [],
-    },
   ];
 
   const [filters, setFilters] = useState<FilterField[]>(() => {
@@ -118,6 +99,11 @@ export default function SiteSelectionDashboardPage() {
 
   const [sites, setSites] = useState<any[]>([]);
   const [siteSelectionDetails, setSiteSelectionDetails] = useState<any>(null);
+  const [availableStatusOptions, setAvailableStatusOptions] = useState<{ label: string; value: string }[]>([
+    { label: "In Progress", value: "in_progress" },
+    { label: "Qualified", value: "qualified" },
+    { label: "Disqualified", value: "disqualified" },
+  ]);
 
   // Statistics
   const [statistics, setStatistics] = useState({
@@ -138,6 +124,9 @@ export default function SiteSelectionDashboardPage() {
       setPagination((p) => ({ ...p, pageSize, page: 1 })),
   });
   const [search, setSearch] = useState("");
+
+  // Add New Site Modal State
+  const [showAddSiteModal, setShowAddSiteModal] = useState(false);
 
   const columns = [
     {
@@ -170,11 +159,7 @@ export default function SiteSelectionDashboardPage() {
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => {
         return (
           <StatusCell
-            availableStatus={[
-              { label: "In Progress", value: "in_progress" },
-              { label: "Qualified", value: "qualified" },
-              { label: "Disqualified", value: "disqualified" },
-            ]}
+            availableStatus={availableStatusOptions}
             row={row}
             api={updateSiteSelectionSite}
             buildPayload={(row, status) => ({
@@ -260,7 +245,7 @@ export default function SiteSelectionDashboardPage() {
                   JSON.stringify(siteData)
                 );
                 window.open(
-                  `/site-selection/${siteSelectionId}/dashboard/${row.id}/feasibility`,
+                  `/site-selection/${siteSelectionId}/dashboard/${row.site.kitsa_id}/feasibility`,
                   '_blank'
                 );
               }}
@@ -324,9 +309,16 @@ export default function SiteSelectionDashboardPage() {
     filters.forEach((filter) => {
       if (filter.value) {
         if (Array.isArray(filter.value) && filter.value.length > 0) {
-          params[filter.key] = filter.value.map((v: any) => v.value || v);
+          // Handle array values (like multi-select filters)
+          const values = filter.value.map((v: any) => v.value || v);
+          params[filter.key] = values;
         } else if (typeof filter.value === 'string' && filter.value.trim()) {
+          // Handle string values (like text inputs)
           params[filter.key] = filter.value.trim();
+        } else if (filter.value && typeof filter.value === 'object' && 'value' in filter.value) {
+          // Handle single select values (like status dropdown)
+          // Convert single value to array for consistency with backend expectations
+          params[filter.key] = [filter.value.value];
         }
       }
     });
@@ -387,29 +379,29 @@ export default function SiteSelectionDashboardPage() {
 
   const fetchFilterValues = async () => {
     try {
-      const { tags = [], sponsors = [], conditions = [] } =
+      const { tags = [], sponsors = [], conditions = [], status = [] } =
         await agenticPlatformGeneralFilterValues({
-          module: "site_selection_sites",
+          module: "site_selection_dashboard",
           site_selection_id: parseInt(siteSelectionId),
         });
+
+      // Handle status options - they're already in {value, label} format from API
+      if (status && status.length > 0) {
+        setAvailableStatusOptions(status);
+      }
 
       setFilters((prev) =>
         prev.map((f) => {
           switch (f.key) {
+            case "status":
+              return {
+                ...f,
+                options: status, // Use status directly as it's already in correct format
+              };
             case "tags":
               return {
                 ...f,
-                options: convertSingleOptions(tags),
-              };
-            case "sponsors":
-              return {
-                ...f,
-                options: convertSingleOptions(sponsors),
-              };
-            case "conditions":
-              return {
-                ...f,
-                options: convertSingleOptions(conditions),
+                options: convertSingleOptions(tags), // Convert string array to {value, label} format
               };
             default:
               return f;
@@ -436,12 +428,26 @@ export default function SiteSelectionDashboardPage() {
   };
 
   const handleResetFilters = async () => {
-    setFilters(defaultFilters);
+    // Reset filters but preserve the options from API
+    const resetFilters = filters.map((filter) => ({
+      ...filter,
+      value: filter.type === "checkbox" || 
+             filter.type === "select" || 
+             filter.type === "autocomplete" 
+             ? [] 
+             : "",
+      // Preserve the options that were fetched from API
+      options: filter.options || [],
+    }));
+    
+    setFilters(resetFilters);
     setSearch("");
     setPagination(p => ({ ...p, page: 1 })); // Reset to first page
+    
     if (typeof window !== "undefined") {
-      localStorage.removeItem(FILTERS_STORAGE_KEY);
+      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(resetFilters));
     }
+    
     setLoading(true);
     await fetchSiteSelectionSites();
     setLoading(false);
@@ -472,14 +478,26 @@ export default function SiteSelectionDashboardPage() {
     setLoading(false);
   };
 
+  // Add Site Modal Functions
+  const openAddSiteModal = () => {
+    setShowAddSiteModal(true);
+  };
+
+  const closeAddSiteModal = () => {
+    setShowAddSiteModal(false);
+  };
+
+  const handleSiteAdded = async () => {
+    // Refresh the data after successful site addition
+    await fetchSiteSelectionSites();
+  };
+
   const menuItems = [
     {
       id: "add-site",
       label: "Add Site",
       buttonType: "primary" as const,
-      onClick: () => {
-        router.push(`/site-selection/${siteSelectionId}/dashboard/new`);
-      },
+      onClick: openAddSiteModal,
     },
     {
       id: "edit-trial",
@@ -493,7 +511,9 @@ export default function SiteSelectionDashboardPage() {
 
   const tableButtons = [
     {
-      onClick: () => { },
+      onClick: () => {
+        router.push("/site-agent");
+      },
       ariaLabel: "site-agent",
       title: "Site Agent",
       variant: "secondary" as const,
@@ -556,7 +576,7 @@ export default function SiteSelectionDashboardPage() {
       >
         <Breadcrumbs
           links={breadcrumbLinks}
-          heading={`Site Selection Dashboard - ${siteSelectionDetails?.trial_info?.trial_title || 'Loading...'}`}
+          heading={`Site Selection Dashboard`}
         />
 
         {/* Trial Header Section with Statistics */}
@@ -620,6 +640,16 @@ export default function SiteSelectionDashboardPage() {
         />
       </MainCard>
 
+      {/* Add New Site Modal */}
+      <AddNewSiteModal
+        isOpen={showAddSiteModal}
+        onClose={closeAddSiteModal}
+        siteSelectionId={siteSelectionId}
+        statusOptions={availableStatusOptions}
+        tagOptions={filters.find(f => f.key === 'tags')?.options || []}
+        onSiteAdded={handleSiteAdded}
+      />
+
       {/* Delete Single Site Modal */}
       <ConfirmModal
         isOpen={showDeleteSingleModal}
@@ -630,7 +660,7 @@ export default function SiteSelectionDashboardPage() {
         title="Confirm Site Deletion"
         description={
           siteToDelete
-            ? `Are you sure you want to delete "${siteToDelete.site?.name || 'this site'}" from the site selection? This action cannot be undone.`
+            ? <>Are you sure you want to delete <strong>"{siteToDelete.site?.name || 'this site'}"</strong> from the site selection? This action cannot be undone.</>
             : "Are you sure you want to delete this site? This action cannot be undone."
         }
         loading={isDeletingSingle}
