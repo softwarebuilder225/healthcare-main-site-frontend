@@ -11,7 +11,11 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { ModalState } from "@/types/sites/site-finder";
 import ChipItems from "@/components/ui/ChipItems";
-import { getSiteDetailInfo, getSiteDetailTrials } from "@/app/api/site/detail";
+import {
+  getSiteDetailInfo,
+  getSiteDetailTrials,
+  getSiteDetailQA,
+} from "@/app/api/site/detail";
 import { SiteCardDetailModalProps } from "@/types/sites/details";
 import { HeaderItem } from "@/types/header-menu";
 import { Icon } from "@iconify/react";
@@ -742,21 +746,29 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
       updateState({ isLoading: true, error: null });
 
       try {
-        const [siteInfoResponse, trialsResponse] = await Promise.all([
-          getSiteDetailInfo({
-            profile_id: String(profileId),
-          }),
-          getSiteDetailTrials({
-            profile_id: String(profileId),
-            page: page,
-            limit: pageSize,
-          }),
-        ]);
+        const [siteInfoResponse, qaResponse, trialsResponse] =
+          await Promise.all([
+            getSiteDetailInfo({
+              profile_id: String(profileId),
+            }),
+            getSiteDetailQA({
+              profile_id: String(profileId),
+            }),
+            getSiteDetailTrials({
+              profile_id: String(profileId),
+              page: page,
+              limit: pageSize,
+            }),
+          ]);
 
         if (siteInfoResponse.status !== "success") {
           throw new Error(
             siteInfoResponse?.message || "Failed to get site details"
           );
+        }
+
+        if (qaResponse.status !== "success") {
+          throw new Error(qaResponse?.message || "Failed to get site Q&A");
         }
 
         if (trialsResponse.status !== "success") {
@@ -772,6 +784,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
           clinical_trials_page: trialsResponse.data.pagination?.page || page,
           clinical_trials_total:
             trialsResponse.data.pagination?.total_items || 0,
+          qa: qaResponse.data?.groups || [],
         };
 
         updateState({
@@ -1373,15 +1386,12 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                     </div>
                   </div>
 
-                  {facilityId ===
-                    "clinical-resear-philadelph-pennsylvania-f7b195" && (
-                    <OverviewCard
-                      overviewInfo={{}}
-                      title="Site Overview"
-                      className="my-4"
-                      icon="/images/Sites/overview.svg"
-                    />
-                  )}
+                  <OverviewCard
+                    title="Site Overview"
+                    className="my-4"
+                    icon="/images/Sites/overview.svg"
+                    qaData={state.apiResponse?.qa}
+                  />
                   <h2 className="text-xl font-semibold text-[#133882] mb-2 pb-2 px-2.5">
                     Site Details
                   </h2>
@@ -1421,29 +1431,24 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                       </Card>
                     )}
 
-                    {facilityId ===
-                      "clinical-resear-philadelph-pennsylvania-f7b195" && (
-                      <>
-                        <TeamCard
-                          teamInfo={{}}
-                          title="Team & Expertise"
-                          className="mt-4"
-                          icon="/images/Sites/team.svg"
-                        />
-                        <CapabilitiesCard
-                          therapeuticExps={{}}
-                          title="Capabilities & Experience"
-                          className="mt-4"
-                          icon="/images/Sites/capabilities.svg"
-                        />
-                        <InfrastructureCard
-                          infraInfo={{}}
-                          title="Infrastructure"
-                          className="mt-4"
-                          icon="/images/Sites/infrastructure.svg"
-                        />
-                      </>
-                    )}
+                    <TeamCard
+                      title="Team & Expertise"
+                      className="mt-4"
+                      icon="/images/Sites/team.svg"
+                      qaData={state.apiResponse?.qa}
+                    />
+                    <CapabilitiesCard
+                      title="Capabilities & Experience"
+                      className="mt-4"
+                      icon="/images/Sites/capabilities.svg"
+                      qaData={state.apiResponse?.qa}
+                    />
+                    <InfrastructureCard
+                      title="Infrastructure"
+                      className="mt-4"
+                      icon="/images/Sites/infrastructure.svg"
+                      qaData={state.apiResponse?.qa}
+                    />
                   </div>
                 </div>
 

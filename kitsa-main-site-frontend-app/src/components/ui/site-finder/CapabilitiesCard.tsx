@@ -4,24 +4,65 @@ import Image from "next/image";
 import ChipItems from "@/components/ui/ChipItems";
 
 interface CapabilitiesCardProps {
-  therapeuticExps: any;
   className?: string;
   title: string;
   onClick?: () => void;
   icon?: string;
+  qaData?: any;
 }
 
 const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
-  therapeuticExps,
   className = "",
   onClick,
   title,
   icon,
+  qaData,
 }) => {
   const baseStyles =
     "flex flex-col gap-4 rounded-[12px] p-4 bg-white relative border border-solid border-[#DDDDDD]";
 
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
+
+  // Get capabilities data from qa data
+  const phaseCapabilitiesData = qaData?.phase_capabilities;
+  const additionalCapabilitiesData = qaData?.additional_capabilities;
+  const essentialCapabilitiesData = qaData?.essential_capabilities;
+
+  // Don't render if all capabilities data is empty
+  if (
+    (!phaseCapabilitiesData ||
+      Object.keys(phaseCapabilitiesData).length === 0) &&
+    (!additionalCapabilitiesData ||
+      Object.keys(additionalCapabilitiesData).length === 0) &&
+    (!essentialCapabilitiesData ||
+      Object.keys(essentialCapabilitiesData).length === 0)
+  ) {
+    return null;
+  }
+
+  const phaseCapabilities = phaseCapabilitiesData?.phase_capabilities;
+  const additionalCapabilities =
+    additionalCapabilitiesData?.additional_capabilities;
+  const essentialCapabilities =
+    essentialCapabilitiesData?.essential_capabilities;
+
+  // Build additional capabilities array (standard first, then custom)
+  const additionalCapabilitiesArray = [];
+  if (additionalCapabilities?.standard) {
+    additionalCapabilitiesArray.push(...additionalCapabilities.standard);
+  }
+  if (additionalCapabilities?.custom) {
+    additionalCapabilitiesArray.push(...additionalCapabilities.custom);
+  }
+
+  // Build essential capabilities array (standard first, then custom)
+  const essentialCapabilitiesArray = [];
+  if (essentialCapabilities?.standard) {
+    essentialCapabilitiesArray.push(...essentialCapabilities.standard);
+  }
+  if (essentialCapabilities?.custom) {
+    essentialCapabilitiesArray.push(...essentialCapabilities.custom);
+  }
 
   return (
     <div
@@ -43,81 +84,60 @@ const CapabilitiesCard: React.FC<CapabilitiesCardProps> = ({
         )}
         {title}
       </h3>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
-          Phase Capabilities
-        </h3>
-        <div className="flex-1 text-left">
-          <ChipItems
-            items={[
-              "Phase I",
-              "Phase II",
-              "Phase III",
-              "Phase IV",
-              "First-in-Human",
-              "Medical Device",
-              "Observational",
-            ]}
-            size="small"
-          />
-        </div>
-      </div>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
-          Additional Capabilities
-        </h3>
-        <div className="flex-1 text-left">
-          <ChipItems
-            items={[
-              "24/7 Emergency Support",
-              "Multi-language Support",
-              "Biomaker Laboratory",
-              "Advanced Imaging Suite",
-              "Patient Transportation Services",
-            ]}
-            size="small"
-          />
-        </div>
-      </div>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
-          Essential Capabilities
-        </h3>
-        <div className="flex-1 text-left">
-          <div className="flex flex-wrap">
-            {[
-              "GcP Certified Staff",
-              "Dedicated Research Space",
-              "Onsite Pharmacy",
-              "Electronic Medical Records",
-              "Irb Access",
-              "Clinical Laboratory",
-            ].map((item, index) => (
-              <div
-                className="flex text-sm text-[#3E3E3E] w-full md:w-1/2 lg:w-1/3 flex items-center gap-1 my-1"
-                key={index}
-              >
-                <div
-                  className="mr-2"
-                  style={{
-                    width: "14px",
-                    height: "14px",
-                    flexShrink: 0,
-                  }}
-                >
-                  <Image
-                    src={"/images/Sites/checkmark.svg"}
-                    width={14}
-                    height={14}
-                    alt={title}
-                  />
-                </div>
-                {item}
-              </div>
-            ))}
+      {phaseCapabilities && phaseCapabilities.length > 0 && (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
+            Phase Capabilities
+          </h3>
+          <div className="flex-1 text-left">
+            <ChipItems items={phaseCapabilities} size="small" />
           </div>
         </div>
-      </div>
+      )}
+      {additionalCapabilitiesArray.length > 0 && (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
+            Additional Capabilities
+          </h3>
+          <div className="flex-1 text-left">
+            <ChipItems items={additionalCapabilitiesArray} size="small" />
+          </div>
+        </div>
+      )}
+      {essentialCapabilitiesArray.length > 0 && (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
+            Essential Capabilities
+          </h3>
+          <div className="flex-1 text-left">
+            <div className="flex flex-wrap">
+              {essentialCapabilitiesArray.map((item, index) => (
+                <div
+                  className="flex text-sm text-[#3E3E3E] w-full md:w-1/2 lg:w-1/3 flex items-center gap-1 my-1"
+                  key={index}
+                >
+                  <div
+                    className="mr-2"
+                    style={{
+                      width: "14px",
+                      height: "14px",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Image
+                      src={"/images/Sites/checkmark.svg"}
+                      width={14}
+                      height={14}
+                      alt={title}
+                    />
+                  </div>
+                  {item}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

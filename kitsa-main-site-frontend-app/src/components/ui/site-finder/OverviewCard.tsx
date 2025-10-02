@@ -4,24 +4,32 @@ import Image from "next/image";
 import ChipItems from "@/components/ui/ChipItems";
 
 interface OverviewCardProps {
-  overviewInfo: any;
   className?: string;
   title: string;
   onClick?: () => void;
   icon?: string;
+  qaData?: any;
 }
 
 const OverviewCard: React.FC<OverviewCardProps> = ({
-  overviewInfo,
   className = "",
   onClick,
   title,
   icon,
+  qaData,
 }) => {
   const baseStyles =
     "flex flex-col gap-4 rounded-[12px] bg-[#F9FAFC] p-4 relative border border-solid border-[#DDDDDD]";
 
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
+
+  // Get site overview from qa data
+  const siteOverview = qaData?.basic_information?.site_overview;
+
+  // Don't render if no site overview data
+  if (!siteOverview) {
+    return null;
+  }
 
   return (
     <div
@@ -44,14 +52,7 @@ const OverviewCard: React.FC<OverviewCardProps> = ({
         {title}
       </h3>
       <div className="flex rounded-[12px] p-4 bg-white text-[#344545] text-sm">
-        CRP has proudly served the Philadelphia community as a dedicated
-        Clinical Research site for over 25 years. Our diverse team reflects the
-        community and participants we serve, fostering a culture of inclusion.
-        With a fully electronic trial system, we reduce administrative burden so
-        our focus stays on patient engagement and protocol adherence.
-        Participants remain at the heart of everything we do. Many of our staff
-        have been with us for over 15 years, and their experience and teamwork
-        drive innovative solutions for the complex needs of clinical trials.
+        {siteOverview}
       </div>
     </div>
   );

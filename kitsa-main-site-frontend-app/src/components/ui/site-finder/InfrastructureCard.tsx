@@ -4,24 +4,74 @@ import Image from "next/image";
 import ChipItems from "@/components/ui/ChipItems";
 
 interface InfrastructureCardProps {
-  infraInfo: any;
   className?: string;
   title: string;
   onClick?: () => void;
   icon?: string;
+  qaData?: any;
 }
 
 const InfrastructureCard: React.FC<InfrastructureCardProps> = ({
-  infraInfo,
   className = "",
   onClick,
   title,
   icon,
+  qaData,
 }) => {
   const baseStyles =
     "flex flex-col gap-4 rounded-[12px] p-4 bg-white relative border border-solid border-[#DDDDDD]";
 
   const interactiveStyles = onClick ? "cursor-pointer hover:shadow-lg" : "";
+
+  // Get infrastructure data from qa data
+  const infraStats = qaData?.infra_statistics;
+  const imagingEquipmentData = qaData?.imaging_equipment;
+  const labCapabilitiesData = qaData?.laboratory_capabilities;
+
+  // Don't render if all infrastructure data is empty
+  if (
+    (!infraStats || Object.keys(infraStats).length === 0) &&
+    (!imagingEquipmentData || Object.keys(imagingEquipmentData).length === 0) &&
+    (!labCapabilitiesData || Object.keys(labCapabilitiesData).length === 0)
+  ) {
+    return null;
+  }
+
+  const examRooms = infraStats?.exam_rooms;
+  const infusionChairs = infraStats?.infusion_chairs;
+  const researchSpaceSqft = infraStats?.research_space_sqft;
+  const totalBeds = infraStats?.total_beds;
+
+  // Count how many infrastructure stats we have
+  const infraStatsCount = [
+    examRooms,
+    infusionChairs,
+    researchSpaceSqft,
+    totalBeds,
+  ].filter(Boolean).length;
+
+  // Determine width class based on number of items
+  const widthClass = infraStatsCount < 4 ? "w-1/3" : "w-1/4";
+
+  // Get imaging equipment data
+  const imagingEquipment = imagingEquipmentData?.imaging_equipment_standard;
+  const imagingEquipmentArray = [];
+  if (imagingEquipment?.standard) {
+    imagingEquipmentArray.push(...imagingEquipment.standard);
+  }
+  if (imagingEquipment?.custom) {
+    imagingEquipmentArray.push(...imagingEquipment.custom);
+  }
+
+  // Get laboratory capabilities data
+  const labCapabilities = labCapabilitiesData?.lab_capabilities;
+  const labCapabilitiesArray = [];
+  if (labCapabilities?.standard) {
+    labCapabilitiesArray.push(...labCapabilities.standard);
+  }
+  if (labCapabilities?.custom) {
+    labCapabilitiesArray.push(...labCapabilities.custom);
+  }
 
   return (
     <div
@@ -44,54 +94,77 @@ const InfrastructureCard: React.FC<InfrastructureCardProps> = ({
           )}
           {title}
         </h3>
-        <div className="flex flex-row gap-2 sm:w-[70%] md:w-[60%]">
-          <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] w-1/3">
-            <div className="text-base font-semibold text-[#101828]">18</div>
-            <div className="text-sm font-medium text-[#4A5565]">Exam Rooms</div>
-          </div>
-          <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] w-1/3">
-            <div className="text-base font-semibold text-[#101828]">12</div>
-            <div className="text-sm font-medium text-[#4A5565]">
-              Infusion Chairs
+        <div className="flex flex-row gap-2 sm:w-[70%] md:w-[70%]">
+          {examRooms && (
+            <div
+              className={`p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] ${widthClass}`}
+            >
+              <div className="text-base font-semibold text-[#101828]">
+                {examRooms}
+              </div>
+              <div className="text-sm font-medium text-[#4A5565]">
+                Exam Rooms
+              </div>
             </div>
-          </div>
-          <div className="p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] w-1/3">
-            <div className="text-base font-semibold text-[#101828]">
-              22K sq ft
+          )}
+          {infusionChairs && (
+            <div
+              className={`p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] ${widthClass}`}
+            >
+              <div className="text-base font-semibold text-[#101828]">
+                {infusionChairs}
+              </div>
+              <div className="text-sm font-medium text-[#4A5565]">
+                Infusion Chairs
+              </div>
             </div>
-            <div className="text-sm font-medium text-[#4A5565]">
-              Research Space
+          )}
+          {researchSpaceSqft && (
+            <div
+              className={`p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] ${widthClass}`}
+            >
+              <div className="text-base font-semibold text-[#101828]">
+                {researchSpaceSqft.toLocaleString()} sq ft
+              </div>
+              <div className="text-sm font-medium text-[#4A5565]">
+                Research Space
+              </div>
             </div>
-          </div>
+          )}
+          {totalBeds && (
+            <div
+              className={`p-2 rounded-lg flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.1),0_1px_2px_-1px_rgba(0,0,0,0.1)] ${widthClass}`}
+            >
+              <div className="text-base font-semibold text-[#101828]">
+                {totalBeds}
+              </div>
+              <div className="text-sm font-medium text-[#4A5565]">
+                Total Beds
+              </div>
+            </div>
+          )}
         </div>
       </div>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
-          Imaging Equipment
-        </h3>
-        <div className="flex-1 text-left">
-          <ChipItems
-            items={["X-Ray", "MRI", "CT Scan", "PET/CT", "Ultrasound"]}
-            size="small"
-          />
+      {imagingEquipmentArray.length > 0 && (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
+            Imaging Equipment
+          </h3>
+          <div className="flex-1 text-left">
+            <ChipItems items={imagingEquipmentArray} size="small" />
+          </div>
         </div>
-      </div>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
-          Laboratory Capabilities
-        </h3>
-        <div className="flex-1 text-left">
-          <ChipItems
-            items={[
-              "-80°C Freezer",
-              "Centrifuge",
-              "Flow Cytometry",
-              "CLIA-Certified Lab",
-            ]}
-            size="small"
-          />
+      )}
+      {labCapabilitiesArray.length > 0 && (
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <h3 className="text-sm font-medium text-[#3E3E3E] w-full sm:w-[30%] flex">
+            Laboratory Capabilities
+          </h3>
+          <div className="flex-1 text-left">
+            <ChipItems items={labCapabilitiesArray} size="small" />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

@@ -24,6 +24,11 @@ const GetSiteProfileIdSchema = Yup.object().shape({
   site_id: Yup.number().required("Site ID is required"),
 });
 
+// GET Site Detail Q&A - Retrieve site Q&A data organized by groups
+const GetSiteDetailQASchema = Yup.object().shape({
+  profile_id: Yup.string().required("Profile ID is required"),
+});
+
 export const getSiteDetailInfo = async (data: { profile_id: string }) => {
   try {
     await GetSiteDetailInfoSchema.validate(data);
@@ -122,6 +127,36 @@ export const getSiteSimplifiedDetails = async (
     } else {
       throw new Error(
         "An unexpected error occurred while fetching site simplified details"
+      );
+    }
+  }
+};
+
+export const getSiteDetailQA = async (data: { profile_id: string }) => {
+  try {
+    await GetSiteDetailQASchema.validate(data);
+
+    const params: Record<string, string> = {
+      profile_id: data.profile_id,
+    };
+
+    const response = await apiClient.get("/site/detail/qa", {
+      params,
+    });
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(
+        response.data.message || "Failed to fetch site detail Q&A"
+      );
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching site detail Q&A"
       );
     }
   }
