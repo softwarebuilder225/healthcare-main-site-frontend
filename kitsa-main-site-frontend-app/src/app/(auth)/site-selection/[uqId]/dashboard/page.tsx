@@ -529,7 +529,7 @@ export default function SiteSelectionDashboardPage() {
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
     {
-      title: siteSelectionDetails?.trial_id || "Dashboard",
+      title: "Dashboard",
     },
   ];
 
@@ -576,7 +576,7 @@ export default function SiteSelectionDashboardPage() {
       >
         <Breadcrumbs
           links={breadcrumbLinks}
-          heading={`Site Selection Dashboard`}
+          heading={`${siteSelectionDetails?.trial_id} : ${siteSelectionDetails?.trial_title || ''}`}
         />
 
         {/* Trial Header Section with Statistics */}
@@ -645,8 +645,6 @@ export default function SiteSelectionDashboardPage() {
         isOpen={showAddSiteModal}
         onClose={closeAddSiteModal}
         siteSelectionId={siteSelectionId}
-        statusOptions={availableStatusOptions}
-        tagOptions={filters.find(f => f.key === 'tags')?.options || []}
         onSiteAdded={handleSiteAdded}
       />
 

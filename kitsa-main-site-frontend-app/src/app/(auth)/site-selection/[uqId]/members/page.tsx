@@ -32,6 +32,7 @@ import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import NewProtocolMemberModal from "./NewMemberModal";
 import EditProtocolMemberModal from "./EditMemberModal";
 import { UserOrg } from "@/types/auth";
+import ProfileImage from "@/components/ui/ProfileImage";
 
 export default function SiteSelectionMembersPage() {
   const FILTERS_STORAGE_KEY = "site-selection-members-table-filters";
@@ -288,22 +289,13 @@ export default function SiteSelectionMembersPage() {
 
   const columns = [
     {
-      label: "ID",
-      accessor: "user_id",
-      sortable: true,
-      width: "150px",
-    },
-    {
       label: "User",
       accessor: "details",
       sortable: true,
       renderCell: (row: SiteSelectionTeamMember) => (
         <div className="flex items-center gap-3">
-          <img
-            src={
-              row.details?.profile_photo_thumbnail_url ||
-              "/images/profile.png"
-            }
+          <ProfileImage
+            src={row.details?.profile_photo_thumbnail_url || "/images/profile.png"}
             alt={row.details?.name || "User"}
             className="w-8 h-8 rounded-full object-cover border"
           />
