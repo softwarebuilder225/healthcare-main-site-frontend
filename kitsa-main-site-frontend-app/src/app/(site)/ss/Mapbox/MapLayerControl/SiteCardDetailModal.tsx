@@ -1376,7 +1376,6 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                   {facilityId ===
                     "clinical-resear-philadelph-pennsylvania-f7b195" && (
                     <OverviewCard
-                      overviewInfo={{}}
                       title="Site Overview"
                       className="my-4"
                       icon="/images/Sites/overview.svg"
@@ -1425,19 +1424,16 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
                       "clinical-resear-philadelph-pennsylvania-f7b195" && (
                       <>
                         <TeamCard
-                          teamInfo={{}}
                           title="Team & Expertise"
                           className="mt-4"
                           icon="/images/Sites/team.svg"
                         />
                         <CapabilitiesCard
-                          therapeuticExps={{}}
                           title="Capabilities & Experience"
                           className="mt-4"
                           icon="/images/Sites/capabilities.svg"
                         />
                         <InfrastructureCard
-                          infraInfo={{}}
                           title="Infrastructure"
                           className="mt-4"
                           icon="/images/Sites/infrastructure.svg"
