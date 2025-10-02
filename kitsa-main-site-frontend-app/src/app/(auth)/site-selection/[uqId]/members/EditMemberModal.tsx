@@ -7,6 +7,7 @@ import { CloseOutlined, LoadingOutlined } from "@ant-design/icons";
 
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
+import ProfileImage from "@/components/ui/ProfileImage";
 import { SiteSelectionTeamMember, UpdateSiteSelectionMemberFormData } from "@/types/site-agent";
 
 // Validation schema
@@ -187,7 +188,7 @@ export default function EditProtocolMemberModal({
             {/* User Info (Read-only) */}
             <div className="bg-gray-50 p-4 rounded-md">
               <div className="flex items-center gap-3">
-                <img
+                <ProfileImage
                   src={
                     protocolMember.details?.profile_photo_thumbnail_url ||
                     "/images/profile.png"

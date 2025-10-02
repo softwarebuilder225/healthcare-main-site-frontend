@@ -32,6 +32,7 @@ import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import NewProtocolMemberModal from "./NewMemberModal";
 import EditProtocolMemberModal from "./EditMemberModal";
 import { UserOrg } from "@/types/auth";
+import ProfileImage from "@/components/ui/ProfileImage";
 
 export default function SiteSelectionMembersPage() {
   const FILTERS_STORAGE_KEY = "site-selection-members-table-filters";
@@ -81,26 +82,32 @@ export default function SiteSelectionMembersPage() {
     },
   ];
 
-  const applyMemberFilter = () => {
+  const applyMemberFilter = (isReset: boolean = false) => {
+    // If resetting, show all members without filtering
+    if (isReset) {
+      setFilteredProtocolMembers(protocolMembers);
+      return;
+    }
+
     const keywordFilter = filters.find((value) => value.key == "keyword");
     const roleFilter = filters.find((value) => value.key == "role");
     const keywordFilterResult =
       keywordFilter && !!keywordFilter.value
         ? protocolMembers.filter(
-          (member) =>
-            member.role
-              .toLowerCase()
-              .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
-            (member.details?.name || "")
-              .toLowerCase()
-              .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
-            (member.details?.email || "")
-              .toLowerCase()
-              .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
-            (member.created_at || "")
-              .toLowerCase()
-              .indexOf(keywordFilter.value.toLowerCase()) >= 0
-        )
+            (member) =>
+              member.role
+                .toLowerCase()
+                .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
+              (member.details?.name || "")
+                .toLowerCase()
+                .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
+              (member.details?.email || "")
+                .toLowerCase()
+                .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
+              (member.created_at || "")
+                .toLowerCase()
+                .indexOf(keywordFilter.value.toLowerCase()) >= 0
+          )
         : protocolMembers;
     if (roleFilter && !!roleFilter.value.length) {
       setFilteredProtocolMembers(
@@ -122,41 +129,56 @@ export default function SiteSelectionMembersPage() {
 
   const handleApplyFilters = async () => {
     setLoading(true);
-    applyMemberFilter();
+    applyMemberFilter(false); // Pass isReset = false
     setLoading(false);
   };
 
   const handleResetFilters = async () => {
-    setFilters(
-      defaultFilters.map((f) => ({
-        ...f,
-        value: f.type === "text" ? "" : [],
-      }))
-    );
+    // Reset filters to default values
+    const resetFilters = defaultFilters.map((defaultFilter) => {
+      const currentFilter = filters.find(f => f.key === defaultFilter.key);
+      return {
+        ...defaultFilter,
+        // Preserve the options if any
+        options: currentFilter?.options || defaultFilter.options || [],
+      };
+    });
+    
+    setFilters(resetFilters);
+    setSearch("");
+    
     if (typeof window !== "undefined") {
-      localStorage.removeItem(FILTERS_STORAGE_KEY);
+      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(resetFilters));
     }
+    
     setLoading(true);
-    applyMemberFilter();
+    applyMemberFilter(true); // Pass isReset = true
     setLoading(false);
   };
 
-  const handleRemoveFilter = (key: string) => {
-    setFilters((prev) =>
-      prev.map((f) =>
-        f.key === key
-          ? {
+  const handleRemoveFilter = async (key: string) => {
+    const newFilters = filters.map((f) =>
+      f.key === key
+        ? {
             ...f,
             value:
               f.type === "checkbox" ||
-                f.type === "select" ||
-                f.type === "autocomplete"
+              f.type === "select" ||
+              f.type === "autocomplete"
                 ? []
                 : "",
           }
-          : f
-      )
+        : f
     );
+    setFilters(newFilters);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
+    }
+
+    // Auto-apply filter changes
+    setLoading(true);
+    applyMemberFilter(false); // Pass isReset = false
+    setLoading(false);
   };
 
   const deleteMemberHandler = async () => {
@@ -288,22 +310,13 @@ export default function SiteSelectionMembersPage() {
 
   const columns = [
     {
-      label: "ID",
-      accessor: "user_id",
-      sortable: true,
-      width: "150px",
-    },
-    {
       label: "User",
       accessor: "details",
       sortable: true,
       renderCell: (row: SiteSelectionTeamMember) => (
         <div className="flex items-center gap-3">
-          <img
-            src={
-              row.details?.profile_photo_thumbnail_url ||
-              "/images/profile.png"
-            }
+          <ProfileImage
+            src={row.details?.profile_photo_thumbnail_url || "/images/profile.png"}
             alt={row.details?.name || "User"}
             className="w-8 h-8 rounded-full object-cover border"
           />

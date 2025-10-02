@@ -299,12 +299,17 @@ export default function SiteSelectionDashboardPage() {
     fetchData();
   }, [pagination.page, pagination.pageSize]);
 
-  const buildFilterParams = () => {
+  const buildFilterParams = (isReset: boolean = false) => {
     const params: any = {
       site_selection_id: parseInt(siteSelectionId),
       page: pagination.page - 1, // Backend expects 0-based pagination
       limit: pagination.pageSize,
     };
+
+    // If resetting, don't include filter values
+    if (isReset) {
+      return params;
+    }
 
     filters.forEach((filter) => {
       if (filter.value) {
@@ -326,9 +331,9 @@ export default function SiteSelectionDashboardPage() {
     return params;
   };
 
-  const fetchSiteSelectionSites = async () => {
+  const fetchSiteSelectionSites = async (isReset: boolean = false) => {
     try {
-      const responseData = await getSiteSelectionSites(buildFilterParams());
+      const responseData = await getSiteSelectionSites(buildFilterParams(isReset));
 
       setSites(responseData?.sites || []);
       setPagination((p) => ({
@@ -428,17 +433,15 @@ export default function SiteSelectionDashboardPage() {
   };
 
   const handleResetFilters = async () => {
-    // Reset filters but preserve the options from API
-    const resetFilters = filters.map((filter) => ({
-      ...filter,
-      value: filter.type === "checkbox" || 
-             filter.type === "select" || 
-             filter.type === "autocomplete" 
-             ? [] 
-             : "",
-      // Preserve the options that were fetched from API
-      options: filter.options || [],
-    }));
+    // Reset filters to default values while preserving options from API
+    const resetFilters = defaultFilters.map((defaultFilter) => {
+      const currentFilter = filters.find(f => f.key === defaultFilter.key);
+      return {
+        ...defaultFilter,
+        // Preserve the options that were fetched from API
+        options: currentFilter?.options || defaultFilter.options || [],
+      };
+    });
     
     setFilters(resetFilters);
     setSearch("");
@@ -449,7 +452,7 @@ export default function SiteSelectionDashboardPage() {
     }
     
     setLoading(true);
-    await fetchSiteSelectionSites();
+    await fetchSiteSelectionSites(true); // Pass isReset = true
     setLoading(false);
   };
 
@@ -474,7 +477,7 @@ export default function SiteSelectionDashboardPage() {
 
     // Auto-apply filter changes
     setLoading(true);
-    await fetchSiteSelectionSites();
+    await fetchSiteSelectionSites(false); // Pass isReset = false
     setLoading(false);
   };
 
@@ -529,7 +532,7 @@ export default function SiteSelectionDashboardPage() {
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
     {
-      title: siteSelectionDetails?.trial_id || "Dashboard",
+      title: "Dashboard",
     },
   ];
 
@@ -576,7 +579,7 @@ export default function SiteSelectionDashboardPage() {
       >
         <Breadcrumbs
           links={breadcrumbLinks}
-          heading={`Site Selection Dashboard`}
+          heading={`${siteSelectionDetails?.trial_id} : ${siteSelectionDetails?.trial_title || ''}`}
         />
 
         {/* Trial Header Section with Statistics */}
@@ -645,8 +648,6 @@ export default function SiteSelectionDashboardPage() {
         isOpen={showAddSiteModal}
         onClose={closeAddSiteModal}
         siteSelectionId={siteSelectionId}
-        statusOptions={availableStatusOptions}
-        tagOptions={filters.find(f => f.key === 'tags')?.options || []}
         onSiteAdded={handleSiteAdded}
       />
 
