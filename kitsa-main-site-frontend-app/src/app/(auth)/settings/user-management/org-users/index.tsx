@@ -349,7 +349,7 @@ export default function UserManagementSection({
     {
       label: "Email",
       accessor: "email",
-      sortable: false,
+      sortable: true,
       renderCell: (row: OrgUserData) =>
         row.email ? (
           <a
