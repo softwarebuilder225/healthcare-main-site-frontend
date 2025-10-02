@@ -113,7 +113,7 @@ export default function NewProtocolMemberModal({
       await onSave(formData);
 
       // Success will be handled by parent component
-      // Clear form and close modal
+      // Parent will close modal, so just reset form here
       reset({
         user_id: 0,
         role: "",
@@ -122,7 +122,7 @@ export default function NewProtocolMemberModal({
       });
       setSelectedUser(null);
       clearErrors();
-      onClose();
+      // Remove onClose() - let parent handle closing
     } catch (error) {
       console.error("Error adding new member:", error);
 

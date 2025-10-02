@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
-import { CloseOutlined } from "@ant-design/icons";
+import { CloseOutlined, LoadingOutlined } from "@ant-design/icons";
 
 import Button from "@/components/ui/Button";
 import Spin from "@/components/ui/Spin";
@@ -92,14 +92,14 @@ export default function EditProtocolMemberModal({
       await onSave(formData);
 
       // Success will be handled by parent component
-      // Clear form and close modal
+      // Parent will close modal, so just reset form here
       reset({
         role: "",
         can_edit: false,
         can_manage_team: false,
       });
       clearErrors();
-      onClose();
+      // Remove onClose() - let parent handle closing
     } catch (error) {
       console.error("Error updating member:", error);
 
@@ -280,7 +280,7 @@ export default function EditProtocolMemberModal({
               title={submitButtonText}
               type="submit"
               disabled={loading}
-              endIcon={loading ? <Spin size="small" color="white" /> : undefined}
+              endIcon={loading ? <LoadingOutlined className="animate-spin" /> : undefined}
             />
           </div>
         </form>
