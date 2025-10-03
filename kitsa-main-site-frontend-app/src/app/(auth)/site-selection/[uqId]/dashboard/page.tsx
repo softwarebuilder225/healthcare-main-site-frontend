@@ -225,11 +225,13 @@ export default function SiteSelectionDashboardPage() {
       accessor: "action",
       renderCell: (row: any) => {
         const siteName = row.site?.name || '';
+        const kitsaId = row.site?.kitsa_id || 'N/A';
         const siteAddr = [row.site?.location?.city, row.site?.location?.state, row.site?.location?.zip]
           .filter(Boolean)
           .join(", ")
         const siteData = {
           name: siteName,
+          kitsaId: kitsaId,
           address: siteAddr,
         }
         return (
@@ -241,11 +243,11 @@ export default function SiteSelectionDashboardPage() {
               onClick={() => {
                 // Temporarily store section name in localStorage for use in feasibility page
                 localStorage.setItem(
-                  "site-feasibility-data",
+                  `site-feasibility-data-${row.site.id}`,
                   JSON.stringify(siteData)
                 );
                 window.open(
-                  `/site-selection/${siteSelectionId}/dashboard/${row.site.kitsa_id}/feasibility`,
+                  `/site-selection/${siteSelectionId}/dashboard/${row.site.id}/feasibility`,
                   '_blank'
                 );
               }}
@@ -508,6 +510,17 @@ export default function SiteSelectionDashboardPage() {
       buttonType: "primary" as const,
       onClick: () => {
         router.push(`/site-selection/${siteSelectionId}`);
+      },
+    },
+    {
+      id: "site-feasibility-forms",
+      label: "Feasibility Forms",
+      buttonType: "primary" as const,
+      onClick: () => {
+        window.open(
+          `/site-selection/${siteSelectionId}/site-feasibility-forms`,
+          '_blank'
+        );
       },
     },
   ];

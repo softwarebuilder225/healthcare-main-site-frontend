@@ -47,35 +47,6 @@ export interface ModalProps {
 
 /**
  * Reusable modal component built with Tailwind CSS
- *
- * @example
- * // Basic usage
- * <Modal
- *   isOpen={showModal}
- *   onClose={() => setShowModal(false)}
- *   title="My Modal"
- * >
- *   <p>Modal content goes here</p>
- * </Modal>
- *
- * @example
- * // Large modal with custom footer
- * <Modal
- *   isOpen={showModal}
- *   onClose={() => setShowModal(false)}
- *   title="Large Modal"
- *   size="lg"
- *   footer={
- *     <div className="flex justify-end gap-3">
- *       <Button variant="tertiary" onClick={() => setShowModal(false)}>Cancel</Button>
- *       <Button variant="primary" onClick={handleSave}>Save</Button>
- *     </div>
- *   }
- * >
- *   <div className="space-y-4">
- *     <p>Large modal content...</p>
- *   </div>
- * </Modal>
  */
 export default function Modal({
   isOpen,
@@ -135,7 +106,7 @@ export default function Modal({
       case "2xl":
         return "max-w-6xl";
       case "full":
-        return "max-w-full mx-4 my-4 h-[calc(100vh-2rem)]";
+        return "max-w-full mx-4 my-4";
       default:
         return "max-w-md";
     }
@@ -154,17 +125,18 @@ export default function Modal({
     >
       <div
         className={`
-          bg-white rounded-lg w-full overflow-hidden shadow-xl
+          bg-white rounded-lg w-full shadow-xl
           transform transition-all duration-200 ease-out
+          flex flex-col
           ${getSizeClasses()}
-          ${size === "full" ? "flex flex-col" : ""}
+          ${size === "full" ? "h-[calc(100vh-2rem)]" : "max-h-[90vh]"}
           ${contentClassName}
         `}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
         {showHeader && (
-          <div className={`flex items-center justify-between p-6 border-b border-gray-200 ${headerClassName}`}>
+          <div className={`flex items-center justify-between p-6 border-b border-gray-200 flex-shrink-0 ${headerClassName}`}>
             {customHeader ? (
               customHeader
             ) : (
@@ -191,14 +163,14 @@ export default function Modal({
           </div>
         )}
 
-        {/* Modal Content */}
-        <div className={`${size === "full" ? "flex-1 overflow-auto" : ""}`}>
+        {/* Modal Content - Scrollable */}
+        <div className="flex-1 overflow-y-auto">
           {children}
         </div>
 
         {/* Modal Footer */}
         {footer && (
-          <div className="p-6 border-t border-gray-200 bg-gray-50">
+          <div className="p-6 border-t border-gray-200 bg-gray-50 flex-shrink-0">
             {footer}
           </div>
         )}
