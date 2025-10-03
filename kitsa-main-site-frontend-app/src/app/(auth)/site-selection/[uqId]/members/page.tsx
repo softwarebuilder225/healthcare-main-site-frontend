@@ -437,15 +437,22 @@ export default function SiteSelectionMembersPage() {
         const { updated_members: updatedMembers } = response;
 
         setProtocolMembers(
-          protocolMembers.map((member) =>
-            updatedMembers
-              .map((item: any) => item?.user_id)
-              .includes(member.user_id)
-              ? updatedMembers.find(
-                (item: any) => item?.user_id === member.user_id
-              )
-              : member
-          )
+          protocolMembers.map((member) => {
+            const updatedMember = updatedMembers.find(
+              (item: any) => item?.user_id === member.user_id
+            );
+            
+            if (updatedMember) {
+              // Merge updated data with existing member to preserve details
+              return {
+                ...member,
+                ...updatedMember,
+                details: member.details, // Preserve the details field
+              };
+            }
+            
+            return member;
+          })
         );
         showSuccessToast("Successfully updated.");
         setShowEditModal(false);
@@ -453,7 +460,7 @@ export default function SiteSelectionMembersPage() {
       })
       .catch((err) => {
         showErrorToast(err?.message || "Failed to update site-selection member.");
-        throw err; // Re-throw to let modal handle it
+        throw err;
       })
       .finally(() => {
         setIsSaving(false);
@@ -507,6 +514,7 @@ export default function SiteSelectionMembersPage() {
           />
           <EditProtocolMemberModal
             isOpen={showEditModal}
+            isSaving={isSaving}
             onClose={() => {
               setShowEditModal(false);
               setCurMember(null);

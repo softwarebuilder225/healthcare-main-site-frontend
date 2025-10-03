@@ -22,17 +22,17 @@ type ProtocolMemberFormValues = Yup.InferType<typeof protocolMemberSchema>;
 // Edit Protocol Member Modal Component
 export default function EditProtocolMemberModal({
   isOpen,
+  isSaving,
   onClose,
   protocolMember,
   onSave,
 }: {
   isOpen: boolean;
+  isSaving: boolean;
   onClose: () => void;
   protocolMember: SiteSelectionTeamMember;
   onSave: (data: UpdateSiteSelectionMemberFormData) => Promise<void>;
 }) {
-  const [loading, setLoading] = useState(false);
-
   // Message state
   const [message, setMessage] = useState<string>("");
   const [messageType, setMessageType] = useState<
@@ -79,7 +79,6 @@ export default function EditProtocolMemberModal({
   }, [isOpen, protocolMember, reset, clearErrors]);
 
   const onSubmit = async (data: ProtocolMemberFormValues) => {
-    setLoading(true);
     clearMessage(); // Clear any existing messages
 
     try {
@@ -108,8 +107,6 @@ export default function EditProtocolMemberModal({
 
       setMessage(errorMessage);
       setMessageType("error");
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -160,7 +157,7 @@ export default function EditProtocolMemberModal({
 
   if (!isOpen) return null;
 
-  const submitButtonText = loading ? "Updating..." : "Update";
+  const submitButtonText = isSaving ? "Updating..." : "Update";
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -174,7 +171,7 @@ export default function EditProtocolMemberModal({
             onClick={handleClose}
             className="text-gray-400 hover:text-gray-600 transition-colors"
             aria-label="Close modal"
-            disabled={loading}
+            disabled={isSaving}
           >
             <CloseOutlined className="text-xl" />
           </button>
@@ -221,7 +218,7 @@ export default function EditProtocolMemberModal({
                 }}
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="Enter role"
-                disabled={loading}
+                disabled={isSaving}
               />
               {errors.role && (
                 <p className="mt-1 text-sm text-red-600">
@@ -245,7 +242,7 @@ export default function EditProtocolMemberModal({
                       clearMessage();
                     }}
                     className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    disabled={loading}
+                    disabled={isSaving}
                   />
                   <span className="text-sm text-gray-700">Can Edit</span>
                 </label>
@@ -258,7 +255,7 @@ export default function EditProtocolMemberModal({
                       clearMessage();
                     }}
                     className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    disabled={loading}
+                    disabled={isSaving}
                   />
                   <span className="text-sm text-gray-700">
                     Can Manage Team
@@ -274,14 +271,14 @@ export default function EditProtocolMemberModal({
               variant="tertiary"
               title="Cancel"
               onClick={handleClose}
-              disabled={loading}
+              disabled={isSaving}
             />
             <Button
               variant="secondary"
               title={submitButtonText}
               type="submit"
-              disabled={loading}
-              endIcon={loading ? <LoadingOutlined className="animate-spin" /> : undefined}
+              disabled={isSaving}
+              endIcon={isSaving ? <LoadingOutlined className="animate-spin" /> : undefined}
             />
           </div>
         </form>
