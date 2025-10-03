@@ -19,12 +19,6 @@ const tabs = [
     icon: <NodeIndexOutlined />,
     shortName: "Jobs",
   },
-  {
-    name: "Recurring Runs",
-    href: "/kitsa-admin/pipelines/recurrings",
-    icon: <NodeIndexOutlined />,
-    shortName: "Recurring",
-  },
 ];
 
 export default function SettingsLayout({

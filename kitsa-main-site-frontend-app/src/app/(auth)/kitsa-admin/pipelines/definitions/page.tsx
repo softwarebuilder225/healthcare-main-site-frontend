@@ -22,6 +22,11 @@ import {
   updatePipelineParameters,
 } from "@/app/api/pipelines/definitions";
 import {
+  createRecurringRun,
+  updateRecurringRun,
+  // deleteRecurringRun,
+} from "@/app/api/pipelines/definitions/recurrings";
+import {
   PipelineDefinition,
   PipelineDefinitionForm,
   PipelineParameterForm,
@@ -30,12 +35,15 @@ import {
   Parameter,
   ParameterValue,
   StageReference,
+  RecurringRun,
 } from "@/types/pipelines";
 import PipelineDefinitionModal from "./DefinitionModal";
 import { DeletePipelineConfirmModal } from "./DeleteModal";
 import PipelineParameterModal from "./ParameterModal";
 import StartModal from "./StartModal";
 import { PipelineTemplate } from "@/types/pipeline_templates";
+import { formatDate } from "@/utils/datetime";
+import RecurringRunModal from "./RecurringRunModal";
 
 export default function PipelineDefinitionsPage() {
   const [data, setData] = useState<PipelineDefinition[]>([]);
@@ -48,6 +56,9 @@ export default function PipelineDefinitionsPage() {
   const FILTERS_STORAGE_KEY = "pipelines-table-filters";
   const [selectedDefinition, setSelectedDefinition] =
     useState<PipelineDefinition | null>(null);
+  const [selectedRecurringRun, setSelectedRecurringRun] =
+    useState<RecurringRun | null>(null);
+  const [showRecurringRunModal, setShowRecurringRunModal] = useState(false);
   const defaultFilters: FilterField[] = [
     {
       key: "keyword",
@@ -266,6 +277,26 @@ export default function PipelineDefinitionsPage() {
     });
   };
 
+  const onSaveRecurringRun = async (data: RecurringRun) => {
+    setLoading(true);
+
+    const apiCall = data.id
+      ? updateRecurringRun(data)
+      : createRecurringRun(data);
+
+    return apiCall
+      .then(() => {
+        return fetchPipelines(false);
+      })
+      .then(() => {
+        setLoading(false); // ✅ Reset loading on success
+      })
+      .catch((error) => {
+        setLoading(false); // ✅ Reset loading on error
+        throw error; // ✅ Re-throw so modal can handle it
+      });
+  };
+
   const columns = [
     { label: "ID", accessor: "pipeline_id", sortable: true },
     {
@@ -284,25 +315,56 @@ export default function PipelineDefinitionsPage() {
       sortable: false,
       renderCell: (row: Object, value: Array<PipelineStageDefinition>) => (
         <span
-          className="w-80 truncate line-clamp-2"
+          className="w-60 truncate line-clamp-2"
           title={value.map(({ stage_id }) => stage_id).join(",")}
         >
           {value.map(({ stage_id }) => stage_id).join(",")}
         </span>
       ),
     },
+    // {
+    //   label: "Resource",
+    //   accessor: "resource_config",
+    //   sortable: false,
+    //   renderCell: (row: PipelineDefinition, value: ResourceOption) =>
+    //     `cpu: ${value.cpu}, memory: ${value.memory}`,
+    // },
     {
-      label: "Resource",
-      accessor: "resource_config",
-      sortable: false,
-      renderCell: (row: PipelineDefinition, value: ResourceOption) =>
-        `cpu: ${value.cpu}, memory: ${value.memory}`,
+      label: "Recurring",
+      accessor: "recurring_run",
+      renderCell: (row: PipelineDefinition, value: RecurringRun | null) => {
+        return (
+          <div className="flex items-center gap-2">
+            {value ? (
+              <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">
+                {value.schedule_type} ({value.schedule_expression})
+              </span>
+            ) : (
+              <span className="px-2 py-1 border border-dashed border-gray-300 text-gray-400 rounded-full text-xs font-medium">
+                No schedule
+              </span>
+            )}
+
+            <button
+              onClick={() => {
+                setSelectedDefinition(row);
+                setSelectedRecurringRun(value);
+                setShowRecurringRunModal(true);
+              }}
+              className="p-1 hover:text-blue-600 text-blue-500 transition-colors"
+              aria-label={value ? "Edit recurring run" : "Add recurring run"}
+            >
+              {value ? <EditOutlined /> : <PlusOutlined />}
+            </button>
+          </div>
+        );
+      },
     },
     {
       label: "Created At",
       accessor: "created_at",
       sortable: true,
-      renderCell: (row: Object, value: string) => value.substring(0, 19),
+      renderCell: (row: Object, value: string) => formatDate(value),
     },
     {
       label: "Actions",
@@ -401,6 +463,16 @@ export default function PipelineDefinitionsPage() {
           loading={loading}
           setLoading={setLoading}
           onStart={onStartPipeline}
+        />
+      )}
+      {selectedDefinition && (
+        <RecurringRunModal
+          isOpen={showRecurringRunModal}
+          onClose={() => setShowRecurringRunModal(false)}
+          pipeline_id={selectedDefinition.pipeline_id}
+          recurringRun={selectedRecurringRun}
+          onSave={onSaveRecurringRun}
+          mode={selectedRecurringRun ? "edit" : "add"}
         />
       )}
     </div>
