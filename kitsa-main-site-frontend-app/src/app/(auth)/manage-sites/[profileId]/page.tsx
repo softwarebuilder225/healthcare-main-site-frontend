@@ -28,13 +28,17 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 
 import { FilterField } from "@/types";
 import { getSiteDetailInfo, getSiteDetailTrials } from "@/app/api/site/detail";
-import { deleteSiteTrial, addSiteTrial } from "@/app/api/manage-sites";
+import {
+  deleteSiteTrial,
+  addSiteTrial,
+  getQADefinitions,
+} from "@/app/api/manage-sites";
 import {
   submitSitesForRename,
   submitSitesForLocationUpdate,
   submitSitesForCoordinatesUpdate,
 } from "@/app/api/kitsa-admin/site-curation/index";
-import { UpdateSiteContact } from "@/app/api/manage-sites/index";
+import { updateSiteContact } from "@/app/api/manage-sites/index";
 
 // Map imports
 import mapboxgl from "mapbox-gl";
@@ -322,6 +326,7 @@ export default function SiteDetailPage() {
 
   const [siteDetails, setSiteDetails] = useState<any>(null);
   const [data, setData] = useState<any[]>([]);
+  const [qADefinitions, setQADefinitions] = useState<any>(null);
 
   const columns = [
     {
@@ -481,7 +486,11 @@ export default function SiteDetailPage() {
       setSiteDetailLoading(true);
       setTrialsLoading(true);
       try {
-        await Promise.all([fetchSiteDetails(), fetchTrials(false)]);
+        await Promise.all([
+          fetchQADefinitions(),
+          fetchSiteDetails(),
+          fetchTrials(false),
+        ]);
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -529,6 +538,16 @@ export default function SiteDetailPage() {
       showErrorToast(
         err?.message || "Failed to fetch manage sites clinical trials."
       );
+    }
+  };
+
+  const fetchQADefinitions = async () => {
+    try {
+      const responseData = await getQADefinitions();
+      setQADefinitions(responseData.data);
+      console.log(responseData.data);
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to fetch QA definitions.");
     }
   };
 
@@ -698,7 +717,7 @@ export default function SiteDetailPage() {
         secondary_contact_info: siteDetails.secondary_contact_info || {},
       };
 
-      const response = await UpdateSiteContact(
+      const response = await updateSiteContact(
         Number(siteDetails.site_id),
         updateData
       );
@@ -741,7 +760,7 @@ export default function SiteDetailPage() {
         secondary_contact_info: siteDetails.secondary_contact_info || {},
       };
 
-      const response = await UpdateSiteContact(
+      const response = await updateSiteContact(
         Number(siteDetails.site_id),
         updateData
       );
