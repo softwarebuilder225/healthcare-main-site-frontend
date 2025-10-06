@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { EnvironmentOutlined, DeleteOutlined, EyeOutlined, EditOutlined, PlusOutlined, LoadingOutlined } from "@ant-design/icons";
+import { EnvironmentOutlined, DeleteOutlined, EyeOutlined, EditOutlined, PlusOutlined, LoadingOutlined, FileOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -128,15 +128,78 @@ export default function SiteFeasibilityPage() {
     return statusMap[type] || "tag";
   };
 
-  // Map priority to chip status
-  const getPriorityStatus = (priority: string): string => {
-    const statusMap: Record<string, string> = {
-      low: "not_started",
-      medium: "in_progress",
-      high: "in_process",
-      urgent: "error",
-    };
-    return statusMap[priority] || "tag";
+  const ExpandedRow = ({ row, priorityOptions, tagOptions, siteSelectionSiteId, onEdit }: { 
+    row: any; 
+    priorityOptions: Array<{ label: string; value: string }>;
+    tagOptions: Array<{ label: string; value: string }>;
+    siteSelectionSiteId: string;
+    onEdit: (val: any) => void;
+  }) => {
+    return (
+      <div className="flex flex-col px-16 py-5 gap-4">
+        <div className="flex flex-row gap-8 w-full">
+          {/* Priority */}
+          <div className="flex flex-col gap-2 w-1/4">
+            <h3 className="text-body-sm font-semibold text-secondary-900">
+              Priority
+            </h3>
+            <StatusCell
+              availableStatus={priorityOptions}
+              row={row}
+              valueKey="priority"
+              api={updateSiteSelectionActivity}
+              buildPayload={(row, priority) => ({
+                site_selection_site_id: parseInt(siteSelectionSiteId),
+                activity_id: row.id,
+                priority,
+              })}
+              className={"min-w-[120px] relative"}
+            />
+          </div>
+
+          {/* Tags */}
+          {row.tags && row.tags.length > 0 && (
+            <div className="flex flex-col gap-2 w-1/3">
+              <h3 className="text-body-sm font-semibold text-secondary-900">
+                Tags
+              </h3>
+              <TagCell
+                row={row}
+                api={updateSiteSelectionActivity}
+                buildPayload={(row: any, tags: any) => ({
+                  site_selection_site_id: parseInt(siteSelectionSiteId),
+                  activity_id: row.id,
+                  tags: tags,
+                })}
+                tagOptions={tagOptions.map(option => option.value) || []}
+                onSave={onEdit}
+                value={row.tags || []}
+              />
+            </div>
+          )}
+
+          {/* Notes */}
+          {row.notes && (
+            <div className="flex flex-col gap-2 flex-1">
+              <h3 className="text-body-sm font-semibold text-secondary-900">
+                Notes
+              </h3>
+              <NoteCell
+                row={row}
+                value={row.notes}
+                api={updateSiteSelectionActivity}
+                buildPayload={(row: any, notes) => ({
+                  site_selection_site_id: parseInt(siteSelectionSiteId),
+                  activity_id: row.id,
+                  notes,
+                })}
+                onSave={onEdit}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+    );
   };
 
   const columns = useMemo(() => [
@@ -144,11 +207,11 @@ export default function SiteFeasibilityPage() {
       label: "Date",
       accessor: "created_at",
       sortable: true,
-      width: "10%",
+      width: "12%",
       renderCell: (row: any, value: any) => {
         const date = new Date(value);
         return (
-          <span className="text-sm text-gray-700">
+          <span className="text-sm font-semibold text-gray-700">
             {date.toLocaleDateString("en-US", {
               year: "numeric",
               month: "short",
@@ -162,7 +225,7 @@ export default function SiteFeasibilityPage() {
       label: "Activity Type",
       accessor: "activity_type",
       sortable: true,
-      width: "10%",
+      width: "15%",
       renderCell: (row: any, value: any) => {
         const typeLabels: Record<string, string> = {
           note: "Note",
@@ -180,32 +243,10 @@ export default function SiteFeasibilityPage() {
       },
     },
     {
-      label: "Priority",
-      accessor: "priority",
-      sortable: true,
-      width: "8%",
-      renderCell: (row: any, value: any, onEdit: (val: any) => void) => {
-        return (
-          <StatusCell
-            availableStatus={priorityOptions}
-            row={row}
-            valueKey="priority"
-            api={updateSiteSelectionActivity}
-            buildPayload={(row, priority) => ({
-              site_selection_site_id: parseInt(siteSelectionSiteId),
-              activity_id: row.id,
-              priority,
-            })}
-            className={"min-w-[120px] relative"}
-          />
-        );
-      },
-    },
-    {
       label: "Activity Detail",
       accessor: "activity_detail",
       sortable: true,
-      width: "25%",
+      width: "30%",
       renderCell: (row: any, value: any) => {
         const truncated = value && value.length > 100 ? `${value.substring(0, 100)}...` : value;
         return (
@@ -216,52 +257,33 @@ export default function SiteFeasibilityPage() {
       },
     },
     {
-      label: "Tags",
-      accessor: "tags",
-      sortable: true,
-      width: "17%",
-      renderCell: (
-        row: any,
-        value: any,
-        onEdit: (val: any) => void
-      ) => (
-        <TagCell
-          row={row}
-          api={updateSiteSelectionActivity}
-          buildPayload={(row: any, tags: any) => ({
-            site_selection_site_id: parseInt(siteSelectionSiteId),
-            activity_id: row.id,
-            tags: tags,
-          })}
-          tagOptions={tagOptions.map(option => option.value) || []}
-          onSave={onEdit}
-          value={row.tags || []}
-        />
-      ),
-    },
-    {
-      label: "Notes",
-      accessor: "notes",
-      editable: true,
-      sortable: true,
-      width: "20%",
-      renderCell: (
-        row: any,
-        value: any,
-        onEdit: (val: any) => void
-      ) => (
-        <NoteCell
-          row={row}
-          value={value}
-          api={updateSiteSelectionActivity}
-          buildPayload={(row: any, notes) => ({
-            site_selection_site_id: parseInt(siteSelectionSiteId),
-            activity_id: row.id,
-            notes,
-          })}
-          onSave={onEdit}
-        />
-      ),
+      label: "Documents",
+      accessor: "documents",
+      sortable: false,
+      width: "23%",
+      renderCell: (row: any, value: any) => {
+        const documents = row.documents || [];
+        if (documents.length === 0) {
+          return <span className="text-sm text-gray-400">No documents</span>;
+        }
+        return (
+          <div className="flex flex-col gap-1">
+            {documents.map((doc: any, index: number) => (
+              <a
+                key={doc.document_id || index}
+                href={doc.file_path}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 hover:underline truncate"
+                title={doc.file_name}
+              >
+                <FileOutlined className="flex-shrink-0" />
+                <span className="truncate">{doc.file_name}</span>
+              </a>
+            ))}
+          </div>
+        );
+      },
     },
     {
       label: "Action",
@@ -271,11 +293,11 @@ export default function SiteFeasibilityPage() {
         return (
           <ActionCell
             buttons={[
-              {
-                icon: <EyeOutlined className="text-green-500" />,
-                onClick: () => handleViewActivity(row),
-                ariaLabel: "activity-view",
-              },
+              // {
+              //   icon: <EyeOutlined className="text-green-500" />,
+              //   onClick: () => handleViewActivity(row),
+              //   ariaLabel: "activity-view",
+              // },
               {
                 icon: <EditOutlined className="text-blue-500" />,
                 onClick: () => handleEditActivity(row),
@@ -545,6 +567,10 @@ export default function SiteFeasibilityPage() {
     setSelectedActivity(null);
   };
 
+  const handleRowEdit = async (updatedRow: any) => {
+    await fetchActivities();
+  };
+
   const tableButtons = [
     {
       onClick: handleAddActivity,
@@ -585,6 +611,16 @@ export default function SiteFeasibilityPage() {
           onRemoveFilter={handleRemoveFilter}
           buttons={tableButtons}
           searchPlaceholder="Search activities..."
+          expandableRows={true}
+          renderExpandedRow={(row) => (
+            <ExpandedRow 
+              row={row} 
+              priorityOptions={priorityOptions}
+              tagOptions={tagOptions}
+              siteSelectionSiteId={siteSelectionSiteId}
+              onEdit={handleRowEdit}
+            />
+          )}
         />
       </MainCard>
 
