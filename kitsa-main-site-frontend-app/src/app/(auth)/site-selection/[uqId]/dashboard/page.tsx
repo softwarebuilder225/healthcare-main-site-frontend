@@ -225,11 +225,13 @@ export default function SiteSelectionDashboardPage() {
       accessor: "action",
       renderCell: (row: any) => {
         const siteName = row.site?.name || '';
+        const kitsaId = row.site?.kitsa_id || 'N/A';
         const siteAddr = [row.site?.location?.city, row.site?.location?.state, row.site?.location?.zip]
           .filter(Boolean)
           .join(", ")
         const siteData = {
           name: siteName,
+          kitsaId: kitsaId,
           address: siteAddr,
         }
         return (
@@ -241,11 +243,11 @@ export default function SiteSelectionDashboardPage() {
               onClick={() => {
                 // Temporarily store section name in localStorage for use in feasibility page
                 localStorage.setItem(
-                  "site-feasibility-data",
+                  `site-feasibility-data-${row.site.id}`,
                   JSON.stringify(siteData)
                 );
                 window.open(
-                  `/site-selection/${siteSelectionId}/dashboard/${row.site.kitsa_id}/feasibility`,
+                  `/site-selection/${siteSelectionId}/dashboard/${row.site.id}/feasibility`,
                   '_blank'
                 );
               }}
@@ -299,7 +301,7 @@ export default function SiteSelectionDashboardPage() {
     fetchData();
   }, [pagination.page, pagination.pageSize]);
 
-  const buildFilterParams = (isReset: boolean = false) => {
+  const buildFilterParams = (filtersToUse: FilterField[], isReset: boolean = false) => {
     const params: any = {
       site_selection_id: parseInt(siteSelectionId),
       page: pagination.page - 1, // Backend expects 0-based pagination
@@ -311,7 +313,7 @@ export default function SiteSelectionDashboardPage() {
       return params;
     }
 
-    filters.forEach((filter) => {
+    filtersToUse.forEach((filter) => {
       if (filter.value) {
         if (Array.isArray(filter.value) && filter.value.length > 0) {
           // Handle array values (like multi-select filters)
@@ -331,9 +333,9 @@ export default function SiteSelectionDashboardPage() {
     return params;
   };
 
-  const fetchSiteSelectionSites = async (isReset: boolean = false) => {
+  const fetchSiteSelectionSitesWithFilters = async (filtersToUse: FilterField[], isReset: boolean = false) => {
     try {
-      const responseData = await getSiteSelectionSites(buildFilterParams(isReset));
+      const responseData = await getSiteSelectionSites(buildFilterParams(filtersToUse, isReset));
 
       setSites(responseData?.sites || []);
       setPagination((p) => ({
@@ -369,6 +371,10 @@ export default function SiteSelectionDashboardPage() {
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to load site selection sites");
     }
+  };
+
+  const fetchSiteSelectionSites = async (isReset: boolean = false) => {
+    await fetchSiteSelectionSitesWithFilters(filters, isReset);
   };
 
   const fetchSiteSelectionDetails = async () => {
@@ -442,15 +448,15 @@ export default function SiteSelectionDashboardPage() {
         options: currentFilter?.options || defaultFilter.options || [],
       };
     });
-    
+
     setFilters(resetFilters);
     setSearch("");
     setPagination(p => ({ ...p, page: 1 })); // Reset to first page
-    
+
     if (typeof window !== "undefined") {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(resetFilters));
     }
-    
+
     setLoading(true);
     await fetchSiteSelectionSites(true); // Pass isReset = true
     setLoading(false);
@@ -460,14 +466,9 @@ export default function SiteSelectionDashboardPage() {
     const newFilters = filters.map((f) =>
       f.key === key
         ? {
-          ...f,
-          value:
-            f.type === "checkbox" ||
-              f.type === "select" ||
-              f.type === "autocomplete"
-              ? []
-              : "",
-        }
+            ...f,
+            value: f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+          }
         : f
     );
     setFilters(newFilters);
@@ -475,10 +476,11 @@ export default function SiteSelectionDashboardPage() {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
     }
 
-    // Auto-apply filter changes
-    setLoading(true);
-    await fetchSiteSelectionSites(false); // Pass isReset = false
-    setLoading(false);
+    // Pass the new filters directly to avoid stale state
+    setPagination(p => ({ ...p, page: 1 })); // Reset to first page
+    // setLoading(true);
+    // await fetchSiteSelectionSitesWithFilters(newFilters, false);
+    // setLoading(false);
   };
 
   // Add Site Modal Functions
@@ -508,6 +510,17 @@ export default function SiteSelectionDashboardPage() {
       buttonType: "primary" as const,
       onClick: () => {
         router.push(`/site-selection/${siteSelectionId}`);
+      },
+    },
+    {
+      id: "site-feasibility-forms",
+      label: "Feasibility Forms",
+      buttonType: "primary" as const,
+      onClick: () => {
+        window.open(
+          `/site-selection/${siteSelectionId}/site-feasibility-forms`,
+          '_blank'
+        );
       },
     },
   ];

@@ -131,12 +131,12 @@ export default function AddNewSiteModal({
             </div>
             <div className="col-span-9">
               <div className="relative" style={{ zIndex: 9999 }}>
-                <SiteSearchBox 
-                  onSiteSelect={handleSiteSelect} 
+                <SiteSearchBox
+                  onSiteSelect={handleSiteSelect}
                   selectedSite={selectedSite}
                 />
               </div>
-              
+
               {/* Selected Site Preview */}
               {selectedSite && (
                 <div className="mt-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-200 shadow-sm">
@@ -169,7 +169,7 @@ export default function AddNewSiteModal({
 
           {/* Divider */}
           <div className="border-t border-gray-200"></div>
-          
+
           {/* Info message about default status */}
           <div className="bg-blue-50 border-l-4 border-blue-400 rounded-lg p-4">
             <div className="flex items-start gap-3">

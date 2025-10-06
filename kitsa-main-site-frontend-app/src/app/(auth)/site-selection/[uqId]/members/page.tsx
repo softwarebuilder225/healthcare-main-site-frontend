@@ -94,20 +94,20 @@ export default function SiteSelectionMembersPage() {
     const keywordFilterResult =
       keywordFilter && !!keywordFilter.value
         ? protocolMembers.filter(
-            (member) =>
-              member.role
-                .toLowerCase()
-                .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
-              (member.details?.name || "")
-                .toLowerCase()
-                .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
-              (member.details?.email || "")
-                .toLowerCase()
-                .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
-              (member.created_at || "")
-                .toLowerCase()
-                .indexOf(keywordFilter.value.toLowerCase()) >= 0
-          )
+          (member) =>
+            member.role
+              .toLowerCase()
+              .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
+            (member.details?.name || "")
+              .toLowerCase()
+              .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
+            (member.details?.email || "")
+              .toLowerCase()
+              .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
+            (member.created_at || "")
+              .toLowerCase()
+              .indexOf(keywordFilter.value.toLowerCase()) >= 0
+        )
         : protocolMembers;
     if (roleFilter && !!roleFilter.value.length) {
       setFilteredProtocolMembers(
@@ -143,14 +143,14 @@ export default function SiteSelectionMembersPage() {
         options: currentFilter?.options || defaultFilter.options || [],
       };
     });
-    
+
     setFilters(resetFilters);
     setSearch("");
-    
+
     if (typeof window !== "undefined") {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(resetFilters));
     }
-    
+
     setLoading(true);
     applyMemberFilter(true); // Pass isReset = true
     setLoading(false);
@@ -160,14 +160,14 @@ export default function SiteSelectionMembersPage() {
     const newFilters = filters.map((f) =>
       f.key === key
         ? {
-            ...f,
-            value:
-              f.type === "checkbox" ||
+          ...f,
+          value:
+            f.type === "checkbox" ||
               f.type === "select" ||
               f.type === "autocomplete"
-                ? []
-                : "",
-          }
+              ? []
+              : "",
+        }
         : f
     );
     setFilters(newFilters);
@@ -437,15 +437,22 @@ export default function SiteSelectionMembersPage() {
         const { updated_members: updatedMembers } = response;
 
         setProtocolMembers(
-          protocolMembers.map((member) =>
-            updatedMembers
-              .map((item: any) => item?.user_id)
-              .includes(member.user_id)
-              ? updatedMembers.find(
-                (item: any) => item?.user_id === member.user_id
-              )
-              : member
-          )
+          protocolMembers.map((member) => {
+            const updatedMember = updatedMembers.find(
+              (item: any) => item?.user_id === member.user_id
+            );
+
+            if (updatedMember) {
+              // Merge updated data with existing member to preserve details
+              return {
+                ...member,
+                ...updatedMember,
+                details: member.details, // Preserve the details field
+              };
+            }
+
+            return member;
+          })
         );
         showSuccessToast("Successfully updated.");
         setShowEditModal(false);
@@ -453,7 +460,7 @@ export default function SiteSelectionMembersPage() {
       })
       .catch((err) => {
         showErrorToast(err?.message || "Failed to update site-selection member.");
-        throw err; // Re-throw to let modal handle it
+        throw err;
       })
       .finally(() => {
         setIsSaving(false);
@@ -507,6 +514,7 @@ export default function SiteSelectionMembersPage() {
           />
           <EditProtocolMemberModal
             isOpen={showEditModal}
+            isSaving={isSaving}
             onClose={() => {
               setShowEditModal(false);
               setCurMember(null);

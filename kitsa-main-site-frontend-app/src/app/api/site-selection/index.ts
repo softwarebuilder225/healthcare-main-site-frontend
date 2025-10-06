@@ -109,6 +109,60 @@ const deleteSiteSelectionSiteSchema = Yup.object().shape({
   site_selection_site_id: Yup.number().required(),
 });
 
+const addSiteSelectionActivitySchema = Yup.object().shape({
+  site_selection_site_id: Yup.number().required(),
+  activity_type: Yup.string().required(),
+  activity_detail: Yup.string().required(),
+  activity_info: Yup.object().optional(),
+  priority: Yup.string()
+    .oneOf(['low', 'medium', 'high', 'urgent'])
+    .optional()
+    .default('medium'),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+  files: Yup.array().optional(),
+  file_descriptions: Yup.array().of(Yup.string()).optional(),
+});
+
+const deleteSiteSelectionActivitySchema = Yup.object().shape({
+  site_selection_site_id: Yup.number().required(),
+  activity_id: Yup.number().required(),
+});
+
+const getSiteSelectionActivitiesSchema = Yup.object().shape({
+  site_selection_site_id: Yup.number().required(),
+  page: Yup.number().optional().default(0),
+  page_size: Yup.number().optional().default(25),
+  activity_type: Yup.string().optional(), // Changed from string to match backend expectation
+  priority: Yup.string().optional(), // Changed from string to match backend expectation
+  tags: Yup.array().of(Yup.string()).optional(),
+  search: Yup.string().optional(),
+});
+
+const updateSiteSelectionActivitySchema = Yup.object().shape({
+  site_selection_site_id: Yup.number().required(),
+  activity_id: Yup.number().required(),
+  priority: Yup.string()
+    .oneOf(['low', 'medium', 'high', 'urgent'])
+    .optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+});
+
+const editSiteSelectionActivitySchema = Yup.object().shape({
+  site_selection_site_id: Yup.number().required(),
+  activity_id: Yup.number().required(),
+  activity_detail: Yup.string().optional(),
+  activity_info: Yup.object().optional(),
+  priority: Yup.string()
+    .oneOf(['low', 'medium', 'high', 'urgent'])
+    .optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+  files: Yup.array().optional(),
+  file_descriptions: Yup.array().of(Yup.string()).optional(),
+});
+
 // Interface definitions
 interface SiteSelectionListData {
   org_id?: number;
@@ -210,6 +264,138 @@ interface DeleteSiteSelectionSiteData {
   site_selection_id: number;
   site_selection_site_id: number;
 }
+
+interface AddSiteSelectionActivityData {
+  site_selection_site_id: number;
+  activity_type: string;
+  activity_detail: string;
+  activity_info?: Record<string, any>;
+  priority?: 'low' | 'medium' | 'high' | 'urgent';
+  tags?: string[];
+  notes?: string;
+  files?: File[];
+  file_descriptions?: string[];
+}
+
+interface DeleteSiteSelectionActivityData {
+  site_selection_site_id: number;
+  activity_id: number;
+}
+
+interface GetSiteSelectionActivitiesData {
+  site_selection_site_id: number;
+  page?: number;
+  page_size?: number;
+  activity_type?: string;
+  priority?: string;
+  tags?: string[];
+  search?: string;
+}
+
+interface UpdateSiteSelectionActivityData {
+  site_selection_site_id: number;
+  activity_id: number;
+  priority?: 'low' | 'medium' | 'high' | 'urgent';
+  tags?: string[];
+  notes?: string;
+}
+
+interface EditSiteSelectionActivityData {
+  site_selection_site_id: number;
+  activity_id: number;
+  activity_detail?: string;
+  activity_info?: Record<string, any>;
+  priority?: 'low' | 'medium' | 'high' | 'urgent';
+  tags?: string[];
+  notes?: string;
+  files?: File[];
+  file_descriptions?: string[];
+}
+
+// Helper function to build FormData
+const buildActivityFormData = (data: AddSiteSelectionActivityData): FormData => {
+  const formData = new FormData();
+  
+  // Required fields
+  formData.append('site_selection_site_id', data.site_selection_site_id.toString());
+  formData.append('activity_type', data.activity_type);
+  formData.append('activity_detail', data.activity_detail);
+  
+  // Optional fields
+  if (data.activity_info && Object.keys(data.activity_info).length > 0) {
+    formData.append('activity_info', JSON.stringify(data.activity_info));
+  }
+  
+  if (data.priority) {
+    formData.append('priority', data.priority);
+  }
+  
+  if (data.tags && data.tags.length > 0) {
+    formData.append('tags', JSON.stringify(data.tags));
+  }
+  
+  if (data.notes) {
+    formData.append('notes', data.notes);
+  }
+  
+  // Files
+  if (data.files && data.files.length > 0) {
+    data.files.forEach(file => {
+      formData.append('files', file);
+    });
+  }
+  
+  // File descriptions
+  if (data.file_descriptions && data.file_descriptions.length > 0) {
+    formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
+  }
+  
+  return formData;
+};
+
+// Helper function to build FormData for editing activity
+const buildEditActivityFormData = (data: EditSiteSelectionActivityData): FormData => {
+  const formData = new FormData();
+  
+  // Required fields
+  formData.append('site_selection_site_id', data.site_selection_site_id.toString());
+  formData.append('activity_id', data.activity_id.toString());
+  
+  // Optional fields
+  if (data.activity_detail) {
+    formData.append('activity_detail', data.activity_detail);
+  }
+  
+  if (data.activity_info && Object.keys(data.activity_info).length > 0) {
+    formData.append('activity_info', JSON.stringify(data.activity_info));
+  }
+  
+  if (data.priority) {
+    formData.append('priority', data.priority);
+  }
+  
+  if (data.tags && data.tags.length > 0) {
+    formData.append('tags', JSON.stringify(data.tags));
+  }
+  
+  if (data.notes) {
+    formData.append('notes', data.notes);
+  }
+  
+  // Files
+  if (data.files && data.files.length > 0) {
+    data.files.forEach(file => {
+      formData.append('files', file);
+    });
+  }
+  
+  // File descriptions
+  if (data.file_descriptions && data.file_descriptions.length > 0) {
+    formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
+  }
+  
+  return formData;
+};
 
 // API functions
 export const getSiteSelections = async (data: SiteSelectionListData) => {
@@ -557,6 +743,162 @@ export const deleteSiteFromSiteSelection = async (data: DeleteSiteSelectionSiteD
       throw error;
     } else {
       throw new Error("An unexpected error occurred while deleting site from site selection");
+    }
+  }
+};
+
+// Site Feasibility Management APIs
+export const addSiteSelectionActivity = async (data: AddSiteSelectionActivityData) => {
+  try {
+    // Validate the data
+    await addSiteSelectionActivitySchema.validate(data);
+    
+    // Build FormData
+    const formData = buildActivityFormData(data);
+    
+    // Send request without manually setting Content-Type
+    const response = await apbApiClient.post(
+      '/site-selection/activity/add',
+      formData
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(responseData?.message || "Failed to add site selection activity");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while adding site selection activity");
+    }
+  }
+};
+
+export const deleteSiteSelectionActivity = async (data: DeleteSiteSelectionActivityData) => {
+  try {
+    await deleteSiteSelectionActivitySchema.validate(data);
+    const { site_selection_site_id, activity_id } = data;
+    const response = await apbApiClient.delete(
+      `/site-selection/activity/delete/${site_selection_site_id}/${activity_id}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to delete site selection activity");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while deleting site selection activity");
+    }
+  }
+};
+
+export const getSiteSelectionActivities = async (data: GetSiteSelectionActivitiesData) => {
+  try {
+    await getSiteSelectionActivitiesSchema.validate(data);
+    const { site_selection_site_id, ...queryParams } = data;
+    
+    // Clean up the query params - convert empty strings to undefined
+    const cleanedParams = Object.entries(queryParams).reduce((acc, [key, value]) => {
+      if (value === "" || value === null || value === undefined) {
+        return acc;
+      }
+      // For arrays, only include if not empty
+      if (Array.isArray(value) && value.length === 0) {
+        return acc;
+      }
+      return { ...acc, [key]: value };
+    }, {});
+    
+    const response = await apbApiClient.get(
+      `/site-selection/activity/list/${site_selection_site_id}`,
+      {
+        params: cleanedParams,
+      }
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch site selection activities");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while fetching site selection activities");
+    }
+  }
+};
+
+export const updateSiteSelectionActivity = async (data: UpdateSiteSelectionActivityData) => {
+  try {
+    await updateSiteSelectionActivitySchema.validate(data);
+    const { site_selection_site_id, activity_id, ...updateData } = data;
+    const response = await apbApiClient.patch(
+      `/site-selection/activity/update/${site_selection_site_id}/${activity_id}`,
+      {
+        site_selection_site_id,
+        activity_id,
+        ...updateData
+      }
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(responseData?.message || "Failed to update site selection activity");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while updating site selection activity");
+    }
+  }
+};
+
+export const editSiteSelectionActivity = async (data: EditSiteSelectionActivityData) => {
+  try {
+    // Validate the data
+    await editSiteSelectionActivitySchema.validate(data);
+    
+    const { site_selection_site_id, activity_id } = data;
+    
+    // Build FormData
+    const formData = buildEditActivityFormData(data);
+    
+    // Send request without manually setting Content-Type
+    const response = await apbApiClient.put(
+      `/site-selection/activity/edit/${site_selection_site_id}/${activity_id}`,
+      formData
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(responseData?.message || "Failed to edit site selection activity");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while editing site selection activity");
     }
   }
 };

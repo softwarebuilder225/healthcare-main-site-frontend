@@ -3,11 +3,11 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
-import { CloseOutlined } from "@ant-design/icons";
+import { CloseOutlined, LoadingOutlined } from "@ant-design/icons";
 
+import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import Autocomplete from "@/components/ui/Autocomplete";
-import Spin from "@/components/ui/Spin";
 import { ActiveOrgUser } from "@/types/user";
 import { NewSiteSelectionMemberFormData } from "@/types/site-agent";
 
@@ -185,134 +185,122 @@ export default function NewProtocolMemberModal({
     );
   };
 
-  if (!isOpen) return null;
-
-  const submitButtonText = loading ? "Adding..." : "Add";
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-2xl w-full overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold text-gray-900">
-            Add New Team Member
-          </h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Add New Team Member"
+      size="lg"
+      disableBackdropClose={loading}
+      disableEscapeClose={loading}
+      footer={
+        <div className="flex justify-end gap-3">
+          <Button
+            variant="tertiary"
+            title="Cancel"
             onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            aria-label="Close modal"
-          >
-            <CloseOutlined className="text-xl" />
-          </button>
+            disabled={loading}
+            className="px-6 py-2"
+          />
+          <Button
+            variant="secondary"
+            title={loading ? "Adding..." : "Add"}
+            onClick={handleSubmit(onSubmit, onFormError)}
+            disabled={loading}
+            endIcon={loading ? <LoadingOutlined className="animate-spin" /> : undefined}
+            className="px-6 py-2"
+          />
         </div>
+      }
+    >
+      <div className="px-6 py-6">
+        {renderMessage()}
 
-        {/* Form */}
-        <form onSubmit={handleSubmit(onSubmit, onFormError)} className="p-6">
-          {renderMessage()}
-
-          <div className="space-y-6">
-            {/* User Selection */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                User <span className="text-red-500">*</span>
-              </label>
-              <Autocomplete
-                options={userOptions}
-                value={selectedUser}
-                onChange={(option: AutocompleteOption | null) => {
-                  setSelectedUser(option);
-                  setValue("user_id", option ? parseInt(option.value) : 0);
-                  clearMessage();
-                }}
-                placeholder="Select a user"
-                isDisabled={loading}
-              />
-              {errors.user_id && (
-                <p className="mt-1 text-sm text-red-600">
-                  {errors.user_id.message}
-                </p>
-              )}
-            </div>
-
-            {/* Role */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Role <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                {...register("role")}
-                onChange={(e) => {
-                  register("role").onChange(e);
-                  clearMessage();
-                }}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Enter role"
-                disabled={loading}
-              />
-              {errors.role && (
-                <p className="mt-1 text-sm text-red-600">
-                  {errors.role.message}
-                </p>
-              )}
-            </div>
-
-            {/* Permissions */}
-            <div className="space-y-3">
-              <label className="block text-sm font-medium text-gray-700">
-                Permissions
-              </label>
-              <div className="space-y-2">
-                <label className="flex items-center space-x-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    {...register("can_edit")}
-                    onChange={(e) => {
-                      register("can_edit").onChange(e);
-                      clearMessage();
-                    }}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    disabled={loading}
-                  />
-                  <span className="text-sm text-gray-700">Can Edit</span>
-                </label>
-                <label className="flex items-center space-x-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    {...register("can_manage_team")}
-                    onChange={(e) => {
-                      register("can_manage_team").onChange(e);
-                      clearMessage();
-                    }}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    disabled={loading}
-                  />
-                  <span className="text-sm text-gray-700">
-                    Can Manage Team
-                  </span>
-                </label>
-              </div>
-            </div>
+        <div className="space-y-6">
+          {/* User Selection */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              User <span className="text-red-500">*</span>
+            </label>
+            <Autocomplete
+              options={userOptions}
+              value={selectedUser}
+              onChange={(option: AutocompleteOption | null) => {
+                setSelectedUser(option);
+                setValue("user_id", option ? parseInt(option.value) : 0);
+                clearMessage();
+              }}
+              placeholder="Select a user"
+              isDisabled={loading}
+            />
+            {errors.user_id && (
+              <p className="mt-1 text-sm text-red-600">
+                {errors.user_id.message}
+              </p>
+            )}
           </div>
 
-          {/* Footer */}
-          <div className="flex justify-end gap-3 mt-8 pt-6 border-t">
-            <Button
-              variant="tertiary"
-              title="Cancel"
-              onClick={handleClose}
+          {/* Role */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Role <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              {...register("role")}
+              onChange={(e) => {
+                register("role").onChange(e);
+                clearMessage();
+              }}
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              placeholder="Enter role"
               disabled={loading}
             />
-            <Button
-              variant="secondary"
-              title={submitButtonText}
-              type="submit"
-              disabled={loading}
-              endIcon={loading ? <Spin size="small" color="white" /> : undefined}
-            />
+            {errors.role && (
+              <p className="mt-1 text-sm text-red-600">
+                {errors.role.message}
+              </p>
+            )}
           </div>
-        </form>
+
+          {/* Permissions */}
+          <div className="space-y-3">
+            <label className="block text-sm font-medium text-gray-700">
+              Permissions
+            </label>
+            <div className="space-y-2">
+              <label className="flex items-center space-x-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  {...register("can_edit")}
+                  onChange={(e) => {
+                    register("can_edit").onChange(e);
+                    clearMessage();
+                  }}
+                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  disabled={loading}
+                />
+                <span className="text-sm text-gray-700">Can Edit</span>
+              </label>
+              <label className="flex items-center space-x-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  {...register("can_manage_team")}
+                  onChange={(e) => {
+                    register("can_manage_team").onChange(e);
+                    clearMessage();
+                  }}
+                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  disabled={loading}
+                />
+                <span className="text-sm text-gray-700">
+                  Can Manage Team
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </Modal>
   );
 }

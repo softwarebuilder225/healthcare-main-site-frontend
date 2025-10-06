@@ -5,8 +5,8 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 import { CloseOutlined, LoadingOutlined } from "@ant-design/icons";
 
+import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
-import Spin from "@/components/ui/Spin";
 import ProfileImage from "@/components/ui/ProfileImage";
 import { SiteSelectionTeamMember, UpdateSiteSelectionMemberFormData } from "@/types/site-agent";
 
@@ -22,17 +22,17 @@ type ProtocolMemberFormValues = Yup.InferType<typeof protocolMemberSchema>;
 // Edit Protocol Member Modal Component
 export default function EditProtocolMemberModal({
   isOpen,
+  isSaving,
   onClose,
   protocolMember,
   onSave,
 }: {
   isOpen: boolean;
+  isSaving: boolean;
   onClose: () => void;
   protocolMember: SiteSelectionTeamMember;
   onSave: (data: UpdateSiteSelectionMemberFormData) => Promise<void>;
 }) {
-  const [loading, setLoading] = useState(false);
-
   // Message state
   const [message, setMessage] = useState<string>("");
   const [messageType, setMessageType] = useState<
@@ -79,7 +79,6 @@ export default function EditProtocolMemberModal({
   }, [isOpen, protocolMember, reset, clearErrors]);
 
   const onSubmit = async (data: ProtocolMemberFormValues) => {
-    setLoading(true);
     clearMessage(); // Clear any existing messages
 
     try {
@@ -108,8 +107,6 @@ export default function EditProtocolMemberModal({
 
       setMessage(errorMessage);
       setMessageType("error");
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -158,134 +155,121 @@ export default function EditProtocolMemberModal({
     );
   };
 
-  if (!isOpen) return null;
-
-  const submitButtonText = loading ? "Updating..." : "Update";
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-2xl w-full overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <h2 className="text-xl font-semibold text-gray-900">
-            Edit Team Member
-          </h2>
-          <button
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Edit Team Member"
+      size="lg"
+      disableBackdropClose={isSaving}
+      disableEscapeClose={isSaving}
+      footer={
+        <div className="flex justify-end gap-3">
+          <Button
+            variant="tertiary"
+            title="Cancel"
             onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-            aria-label="Close modal"
-            disabled={loading}
-          >
-            <CloseOutlined className="text-xl" />
-          </button>
+            disabled={isSaving}
+            className="px-6 py-2"
+          />
+          <Button
+            variant="secondary"
+            title={isSaving ? "Updating..." : "Update"}
+            onClick={handleSubmit(onSubmit, onFormError)}
+            disabled={isSaving}
+            endIcon={isSaving ? <LoadingOutlined className="animate-spin" /> : undefined}
+            className="px-6 py-2"
+          />
         </div>
+      }
+    >
+      <div className="px-6 py-6">
+        {renderMessage()}
 
-        {/* Form */}
-        <form onSubmit={handleSubmit(onSubmit, onFormError)} className="p-6">
-          {renderMessage()}
-
-          <div className="space-y-6">
-            {/* User Info (Read-only) */}
-            <div className="bg-gray-50 p-4 rounded-md">
-              <div className="flex items-center gap-3">
-                <ProfileImage
-                  src={
-                    protocolMember.details?.profile_photo_thumbnail_url ||
-                    "/images/profile.png"
-                  }
-                  alt={protocolMember.details?.name || "User"}
-                  className="w-10 h-10 rounded-full object-cover border"
-                />
-                <div>
-                  <div className="font-medium text-gray-900">
-                    {protocolMember.details?.name || `User ID: ${protocolMember.user_id}`}
-                  </div>
-                  <div className="text-sm text-gray-500">
-                    {protocolMember.details?.email || "—"}
-                  </div>
+        <div className="space-y-6">
+          {/* User Info (Read-only) */}
+          <div className="bg-gray-50 p-4 rounded-md">
+            <div className="flex items-center gap-3">
+              <ProfileImage
+                src={
+                  protocolMember.details?.profile_photo_thumbnail_url ||
+                  "/images/profile.png"
+                }
+                alt={protocolMember.details?.name || "User"}
+                className="w-10 h-10 rounded-full object-cover border"
+              />
+              <div>
+                <div className="font-medium text-gray-900">
+                  {protocolMember.details?.name || `User ID: ${protocolMember.user_id}`}
+                </div>
+                <div className="text-sm text-gray-500">
+                  {protocolMember.details?.email || "—"}
                 </div>
               </div>
             </div>
-
-            {/* Role */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Role <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                {...register("role")}
-                onChange={(e) => {
-                  register("role").onChange(e);
-                  clearMessage();
-                }}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Enter role"
-                disabled={loading}
-              />
-              {errors.role && (
-                <p className="mt-1 text-sm text-red-600">
-                  {errors.role.message}
-                </p>
-              )}
-            </div>
-
-            {/* Permissions */}
-            <div className="space-y-3">
-              <label className="block text-sm font-medium text-gray-700">
-                Permissions
-              </label>
-              <div className="space-y-2">
-                <label className="flex items-center space-x-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    {...register("can_edit")}
-                    onChange={(e) => {
-                      register("can_edit").onChange(e);
-                      clearMessage();
-                    }}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    disabled={loading}
-                  />
-                  <span className="text-sm text-gray-700">Can Edit</span>
-                </label>
-                <label className="flex items-center space-x-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    {...register("can_manage_team")}
-                    onChange={(e) => {
-                      register("can_manage_team").onChange(e);
-                      clearMessage();
-                    }}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                    disabled={loading}
-                  />
-                  <span className="text-sm text-gray-700">
-                    Can Manage Team
-                  </span>
-                </label>
-              </div>
-            </div>
           </div>
 
-          {/* Footer */}
-          <div className="flex justify-end gap-3 mt-8 pt-6 border-t">
-            <Button
-              variant="tertiary"
-              title="Cancel"
-              onClick={handleClose}
-              disabled={loading}
+          {/* Role */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Role <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              {...register("role")}
+              onChange={(e) => {
+                register("role").onChange(e);
+                clearMessage();
+              }}
+              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              placeholder="Enter role"
+              disabled={isSaving}
             />
-            <Button
-              variant="secondary"
-              title={submitButtonText}
-              type="submit"
-              disabled={loading}
-              endIcon={loading ? <LoadingOutlined className="animate-spin" /> : undefined}
-            />
+            {errors.role && (
+              <p className="mt-1 text-sm text-red-600">
+                {errors.role.message}
+              </p>
+            )}
           </div>
-        </form>
+
+          {/* Permissions */}
+          <div className="space-y-3">
+            <label className="block text-sm font-medium text-gray-700">
+              Permissions
+            </label>
+            <div className="space-y-2">
+              <label className="flex items-center space-x-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  {...register("can_edit")}
+                  onChange={(e) => {
+                    register("can_edit").onChange(e);
+                    clearMessage();
+                  }}
+                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  disabled={isSaving}
+                />
+                <span className="text-sm text-gray-700">Can Edit</span>
+              </label>
+              <label className="flex items-center space-x-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  {...register("can_manage_team")}
+                  onChange={(e) => {
+                    register("can_manage_team").onChange(e);
+                    clearMessage();
+                  }}
+                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  disabled={isSaving}
+                />
+                <span className="text-sm text-gray-700">
+                  Can Manage Team
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </Modal>
   );
 }
