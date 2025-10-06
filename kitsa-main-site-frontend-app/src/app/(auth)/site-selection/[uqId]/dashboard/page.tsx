@@ -301,7 +301,7 @@ export default function SiteSelectionDashboardPage() {
     fetchData();
   }, [pagination.page, pagination.pageSize]);
 
-  const buildFilterParams = (isReset: boolean = false) => {
+  const buildFilterParams = (filtersToUse: FilterField[], isReset: boolean = false) => {
     const params: any = {
       site_selection_id: parseInt(siteSelectionId),
       page: pagination.page - 1, // Backend expects 0-based pagination
@@ -313,7 +313,7 @@ export default function SiteSelectionDashboardPage() {
       return params;
     }
 
-    filters.forEach((filter) => {
+    filtersToUse.forEach((filter) => {
       if (filter.value) {
         if (Array.isArray(filter.value) && filter.value.length > 0) {
           // Handle array values (like multi-select filters)
@@ -333,9 +333,9 @@ export default function SiteSelectionDashboardPage() {
     return params;
   };
 
-  const fetchSiteSelectionSites = async (isReset: boolean = false) => {
+  const fetchSiteSelectionSitesWithFilters = async (filtersToUse: FilterField[], isReset: boolean = false) => {
     try {
-      const responseData = await getSiteSelectionSites(buildFilterParams(isReset));
+      const responseData = await getSiteSelectionSites(buildFilterParams(filtersToUse, isReset));
 
       setSites(responseData?.sites || []);
       setPagination((p) => ({
@@ -371,6 +371,10 @@ export default function SiteSelectionDashboardPage() {
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to load site selection sites");
     }
+  };
+
+  const fetchSiteSelectionSites = async (isReset: boolean = false) => {
+    await fetchSiteSelectionSitesWithFilters(filters, isReset);
   };
 
   const fetchSiteSelectionDetails = async () => {
@@ -462,14 +466,9 @@ export default function SiteSelectionDashboardPage() {
     const newFilters = filters.map((f) =>
       f.key === key
         ? {
-          ...f,
-          value:
-            f.type === "checkbox" ||
-              f.type === "select" ||
-              f.type === "autocomplete"
-              ? []
-              : "",
-        }
+            ...f,
+            value: f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
+          }
         : f
     );
     setFilters(newFilters);
@@ -477,10 +476,11 @@ export default function SiteSelectionDashboardPage() {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
     }
 
-    // Auto-apply filter changes
-    setLoading(true);
-    await fetchSiteSelectionSites(false); // Pass isReset = false
-    setLoading(false);
+    // Pass the new filters directly to avoid stale state
+    setPagination(p => ({ ...p, page: 1 })); // Reset to first page
+    // setLoading(true);
+    // await fetchSiteSelectionSitesWithFilters(newFilters, false);
+    // setLoading(false);
   };
 
   // Add Site Modal Functions

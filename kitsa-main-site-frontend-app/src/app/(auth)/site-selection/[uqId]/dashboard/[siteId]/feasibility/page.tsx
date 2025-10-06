@@ -12,9 +12,7 @@ import Chip from "@/components/ui/Chip";
 import ChipItems from "@/components/ui/ChipItems";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import AddActivityModal from "./AddActivityModal";
-import ActivityDetailModal from "./ActivityDetailModal";
-import EditActivityModal from "./EditActivityModal";
+import ActivityModal from "./ActivityModal";
 import { getSiteSelectionActivities, deleteSiteSelectionActivity } from "@/app/api/site-selection";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { convertSingleOptions } from "@/utils";
@@ -60,7 +58,19 @@ export default function SiteFeasibilityPage() {
       const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
       if (stored) {
         try {
-          return JSON.parse(stored);
+          const parsedFilters = JSON.parse(stored);
+          // Normalize the values based on filter type
+          return parsedFilters.map((filter: FilterField) => {
+            if (filter.type === "select" && Array.isArray(filter.value)) {
+              // If select type has array value, convert to empty string
+              return { ...filter, value: "" };
+            }
+            if ((filter.type === "checkbox" || filter.type === "autocomplete") && typeof filter.value === "string") {
+              // If array type has string value, convert to empty array
+              return { ...filter, value: [] };
+            }
+            return filter;
+          });
         } catch { }
       }
     }
@@ -81,13 +91,11 @@ export default function SiteFeasibilityPage() {
   });
   const [search, setSearch] = useState("");
 
-  // Modal States
-  const [showAddActivityModal, setShowAddActivityModal] = useState(false);
-  const [showEditActivityModal, setShowEditActivityModal] = useState(false);
-  const [showDetailModal, setShowDetailModal] = useState(false);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  // Modal States - Unified
+  const [showActivityModal, setShowActivityModal] = useState(false);
+  const [activityModalMode, setActivityModalMode] = useState<"add" | "edit" | "detail">("add");
   const [selectedActivity, setSelectedActivity] = useState<any>(null);
-  const [activityToEdit, setActivityToEdit] = useState<any>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [activityToDelete, setActivityToDelete] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -340,6 +348,11 @@ export default function SiteFeasibilityPage() {
       const priorityValue = filters.find((f) => f.key === "priority")?.value || "";
       const tagsValue = filters.find((f) => f.key === "tags")?.value || [];
 
+      // Ensure values are the correct type
+      const cleanActivityType = typeof activityTypeValue === "string" ? activityTypeValue : "";
+      const cleanPriority = typeof priorityValue === "string" ? priorityValue : "";
+      const cleanTags = Array.isArray(tagsValue) ? tagsValue : [];
+
       const payload = isReset
         ? {
           activity_type: "",
@@ -348,9 +361,9 @@ export default function SiteFeasibilityPage() {
           search: "",
         }
         : {
-          activity_type: activityTypeValue,
-          priority: priorityValue,
-          tags: Array.isArray(tagsValue) ? tagsValue.map((v: any) => v.value) : [],
+          activity_type: cleanActivityType,
+          priority: cleanPriority,
+          tags: cleanTags.map((v: any) => v.value),
           search: search || "",
         };
 
@@ -377,12 +390,20 @@ export default function SiteFeasibilityPage() {
 
   const handleViewActivity = (activity: any) => {
     setSelectedActivity(activity);
-    setShowDetailModal(true);
+    setActivityModalMode("detail");
+    setShowActivityModal(true);
   };
 
   const handleEditActivity = (activity: any) => {
-    setActivityToEdit(activity);
-    setShowEditActivityModal(true);
+    setSelectedActivity(activity);
+    setActivityModalMode("edit");
+    setShowActivityModal(true);
+  };
+
+  const handleAddActivity = () => {
+    setSelectedActivity(null);
+    setActivityModalMode("add");
+    setShowActivityModal(true);
   };
 
   const handleDeleteIconClick = (activity: any) => {
@@ -452,9 +473,7 @@ export default function SiteFeasibilityPage() {
         ? {
           ...f,
           value:
-            f.type === "checkbox" ||
-              f.type === "select" ||
-              f.type === "autocomplete"
+            f.type === "checkbox" || f.type === "autocomplete"
               ? []
               : "",
         }
@@ -464,33 +483,30 @@ export default function SiteFeasibilityPage() {
     if (typeof window !== "undefined") {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
     }
-
-    setLoading(true);
-    await fetchActivities(false);
-    setLoading(false);
-  };
-
-  const handleActivityAdded = async () => {
-    // Refresh activities and filter values after adding
-    await Promise.all([
-      fetchActivities(),
-      fetchFilterValues(), // Refresh to get new tags if created
-    ]);
-    showSuccessToast("Activity added successfully");
   };
 
   const handleActivityUpdated = async () => {
-    // Refresh activities and filter values after updating
+    // Refresh activities and filter values after adding/updating
     await Promise.all([
       fetchActivities(),
       fetchFilterValues(), // Refresh to get new tags if created
     ]);
-    showSuccessToast("Activity updated successfully");
+
+    if (activityModalMode === "add") {
+      showSuccessToast("Activity added successfully");
+    } else if (activityModalMode === "edit") {
+      showSuccessToast("Activity updated successfully");
+    }
+  };
+
+  const handleCloseActivityModal = () => {
+    setShowActivityModal(false);
+    setSelectedActivity(null);
   };
 
   const tableButtons = [
     {
-      onClick: () => setShowAddActivityModal(true),
+      onClick: handleAddActivity,
       ariaLabel: "add-activity",
       title: "Add Activity",
       variant: "primary" as const,
@@ -531,39 +547,16 @@ export default function SiteFeasibilityPage() {
         />
       </MainCard>
 
-      {/* Add Activity Modal */}
-      <AddActivityModal
-        isOpen={showAddActivityModal}
-        onClose={() => setShowAddActivityModal(false)}
-        onActivityAdded={handleActivityAdded}
-        siteSelectionSiteId={siteSelectionSiteId}
-        activityTypeOptions={activityTypeOptions}
-        priorityOptions={priorityOptions}
-        tagOptions={tagOptions}
-      />
-
-      {/* Edit Activity Modal */}
-      <EditActivityModal
-        isOpen={showEditActivityModal}
-        onClose={() => {
-          setShowEditActivityModal(false);
-          setActivityToEdit(null);
-        }}
+      {/* Unified Activity Modal */}
+      <ActivityModal
+        isOpen={showActivityModal}
+        onClose={handleCloseActivityModal}
         onActivityUpdated={handleActivityUpdated}
-        activity={activityToEdit}
         siteSelectionSiteId={siteSelectionSiteId}
         activityTypeOptions={activityTypeOptions}
         priorityOptions={priorityOptions}
         tagOptions={tagOptions}
-      />
-
-      {/* Activity Detail Modal */}
-      <ActivityDetailModal
-        isOpen={showDetailModal}
-        onClose={() => {
-          setShowDetailModal(false);
-          setSelectedActivity(null);
-        }}
+        mode={activityModalMode}
         activity={selectedActivity}
       />
 

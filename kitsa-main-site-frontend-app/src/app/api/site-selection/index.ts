@@ -149,6 +149,20 @@ const updateSiteSelectionActivitySchema = Yup.object().shape({
   notes: Yup.string().optional(),
 });
 
+const editSiteSelectionActivitySchema = Yup.object().shape({
+  site_selection_site_id: Yup.number().required(),
+  activity_id: Yup.number().required(),
+  activity_detail: Yup.string().optional(),
+  activity_info: Yup.object().optional(),
+  priority: Yup.string()
+    .oneOf(['low', 'medium', 'high', 'urgent'])
+    .optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+  files: Yup.array().optional(),
+  file_descriptions: Yup.array().of(Yup.string()).optional(),
+});
+
 // Interface definitions
 interface SiteSelectionListData {
   org_id?: number;
@@ -286,6 +300,18 @@ interface UpdateSiteSelectionActivityData {
   notes?: string;
 }
 
+interface EditSiteSelectionActivityData {
+  site_selection_site_id: number;
+  activity_id: number;
+  activity_detail?: string;
+  activity_info?: Record<string, any>;
+  priority?: 'low' | 'medium' | 'high' | 'urgent';
+  tags?: string[];
+  notes?: string;
+  files?: File[];
+  file_descriptions?: string[];
+}
+
 // Helper function to build FormData
 const buildActivityFormData = (data: AddSiteSelectionActivityData): FormData => {
   const formData = new FormData();
@@ -296,6 +322,50 @@ const buildActivityFormData = (data: AddSiteSelectionActivityData): FormData => 
   formData.append('activity_detail', data.activity_detail);
   
   // Optional fields
+  if (data.activity_info && Object.keys(data.activity_info).length > 0) {
+    formData.append('activity_info', JSON.stringify(data.activity_info));
+  }
+  
+  if (data.priority) {
+    formData.append('priority', data.priority);
+  }
+  
+  if (data.tags && data.tags.length > 0) {
+    formData.append('tags', JSON.stringify(data.tags));
+  }
+  
+  if (data.notes) {
+    formData.append('notes', data.notes);
+  }
+  
+  // Files
+  if (data.files && data.files.length > 0) {
+    data.files.forEach(file => {
+      formData.append('files', file);
+    });
+  }
+  
+  // File descriptions
+  if (data.file_descriptions && data.file_descriptions.length > 0) {
+    formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
+  }
+  
+  return formData;
+};
+
+// Helper function to build FormData for editing activity
+const buildEditActivityFormData = (data: EditSiteSelectionActivityData): FormData => {
+  const formData = new FormData();
+  
+  // Required fields
+  formData.append('site_selection_site_id', data.site_selection_site_id.toString());
+  formData.append('activity_id', data.activity_id.toString());
+  
+  // Optional fields
+  if (data.activity_detail) {
+    formData.append('activity_detail', data.activity_detail);
+  }
+  
   if (data.activity_info && Object.keys(data.activity_info).length > 0) {
     formData.append('activity_info', JSON.stringify(data.activity_info));
   }
@@ -776,7 +846,7 @@ export const updateSiteSelectionActivity = async (data: UpdateSiteSelectionActiv
   try {
     await updateSiteSelectionActivitySchema.validate(data);
     const { site_selection_site_id, activity_id, ...updateData } = data;
-    const response = await apbApiClient.put(
+    const response = await apbApiClient.patch(
       `/site-selection/activity/update/${site_selection_site_id}/${activity_id}`,
       {
         site_selection_site_id,
@@ -797,6 +867,38 @@ export const updateSiteSelectionActivity = async (data: UpdateSiteSelectionActiv
       throw error;
     } else {
       throw new Error("An unexpected error occurred while updating site selection activity");
+    }
+  }
+};
+
+export const editSiteSelectionActivity = async (data: EditSiteSelectionActivityData) => {
+  try {
+    // Validate the data
+    await editSiteSelectionActivitySchema.validate(data);
+    
+    const { site_selection_site_id, activity_id } = data;
+    
+    // Build FormData
+    const formData = buildEditActivityFormData(data);
+    
+    // Send request without manually setting Content-Type
+    const response = await apbApiClient.put(
+      `/site-selection/activity/edit/${site_selection_site_id}/${activity_id}`,
+      formData
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(responseData?.message || "Failed to edit site selection activity");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while editing site selection activity");
     }
   }
 };
