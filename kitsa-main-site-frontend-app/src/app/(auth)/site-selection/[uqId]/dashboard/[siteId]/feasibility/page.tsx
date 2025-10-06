@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { EnvironmentOutlined, DeleteOutlined, EyeOutlined, EditOutlined, PlusOutlined, LoadingOutlined } from "@ant-design/icons";
 
@@ -9,11 +9,13 @@ import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import Chip from "@/components/ui/Chip";
-import ChipItems from "@/components/ui/ChipItems";
+import StatusCell from "@/components/ui/table/cell/StatusCell";
+import TagCell from "@/components/ui/table/cell/TagCell";
+import NoteCell from "@/components/ui/table/cell/NoteCell"; // Add NoteCell import
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import ActivityModal from "./ActivityModal";
-import { getSiteSelectionActivities, deleteSiteSelectionActivity } from "@/app/api/site-selection";
+import { getSiteSelectionActivities, deleteSiteSelectionActivity, updateSiteSelectionActivity } from "@/app/api/site-selection";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
 import { convertSingleOptions } from "@/utils";
 
@@ -137,12 +139,12 @@ export default function SiteFeasibilityPage() {
     return statusMap[priority] || "tag";
   };
 
-  const columns = [
+  const columns = useMemo(() => [
     {
       label: "Date",
       accessor: "created_at",
       sortable: true,
-      width: "15%",
+      width: "10%",
       renderCell: (row: any, value: any) => {
         const date = new Date(value);
         return (
@@ -160,7 +162,7 @@ export default function SiteFeasibilityPage() {
       label: "Activity Type",
       accessor: "activity_type",
       sortable: true,
-      width: "15%",
+      width: "10%",
       renderCell: (row: any, value: any) => {
         const typeLabels: Record<string, string> = {
           note: "Note",
@@ -181,19 +183,29 @@ export default function SiteFeasibilityPage() {
       label: "Priority",
       accessor: "priority",
       sortable: true,
-      width: "10%",
-      renderCell: (row: any, value: any) => {
-        const label = value.charAt(0).toUpperCase() + value.slice(1);
-        const status = getPriorityStatus(value);
-
-        return <Chip label={label} status={status} />;
+      width: "8%",
+      renderCell: (row: any, value: any, onEdit: (val: any) => void) => {
+        return (
+          <StatusCell
+            availableStatus={priorityOptions}
+            row={row}
+            valueKey="priority"
+            api={updateSiteSelectionActivity}
+            buildPayload={(row, priority) => ({
+              site_selection_site_id: parseInt(siteSelectionSiteId),
+              activity_id: row.id,
+              priority,
+            })}
+            className={"min-w-[120px] relative"}
+          />
+        );
       },
     },
     {
       label: "Activity Detail",
       accessor: "activity_detail",
       sortable: true,
-      width: "30%",
+      width: "25%",
       renderCell: (row: any, value: any) => {
         const truncated = value && value.length > 100 ? `${value.substring(0, 100)}...` : value;
         return (
@@ -206,27 +218,55 @@ export default function SiteFeasibilityPage() {
     {
       label: "Tags",
       accessor: "tags",
-      sortable: false,
-      width: "15%",
-      renderCell: (row: any, value: any) => {
-        const tags = value || [];
-        if (tags.length === 0) {
-          return <span className="text-xs text-gray-400">No tags</span>;
-        }
-        return (
-          <ChipItems
-            items={tags}
-            chipColor="tag"
-            size="small"
-            maxVisible={2}
-          />
-        );
-      },
+      sortable: true,
+      width: "17%",
+      renderCell: (
+        row: any,
+        value: any,
+        onEdit: (val: any) => void
+      ) => (
+        <TagCell
+          row={row}
+          api={updateSiteSelectionActivity}
+          buildPayload={(row: any, tags: any) => ({
+            site_selection_site_id: parseInt(siteSelectionSiteId),
+            activity_id: row.id,
+            tags: tags,
+          })}
+          tagOptions={tagOptions.map(option => option.value) || []}
+          onSave={onEdit}
+          value={row.tags || []}
+        />
+      ),
+    },
+    {
+      label: "Notes",
+      accessor: "notes",
+      editable: true,
+      sortable: true,
+      width: "20%",
+      renderCell: (
+        row: any,
+        value: any,
+        onEdit: (val: any) => void
+      ) => (
+        <NoteCell
+          row={row}
+          value={value}
+          api={updateSiteSelectionActivity}
+          buildPayload={(row: any, notes) => ({
+            site_selection_site_id: parseInt(siteSelectionSiteId),
+            activity_id: row.id,
+            notes,
+          })}
+          onSave={onEdit}
+        />
+      ),
     },
     {
       label: "Action",
       accessor: "action",
-      width: "15%",
+      width: "10%",
       renderCell: (row: any) => {
         return (
           <ActionCell
@@ -251,7 +291,7 @@ export default function SiteFeasibilityPage() {
         );
       },
     },
-  ];
+  ], [activityTypeOptions, priorityOptions, tagOptions, siteFeasibilityData, siteSelectionSiteId]);
 
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
@@ -274,6 +314,7 @@ export default function SiteFeasibilityPage() {
     const initializeData = async () => {
       setLoading(true);
       try {
+        // Fetch filter values FIRST, then activities
         await Promise.all([
           fetchFilterValues(),
           fetchActivities(),
@@ -309,7 +350,7 @@ export default function SiteFeasibilityPage() {
           module: "site_feasibility_dashboard",
         });
 
-      // Store options for modal
+      // Store options for modal BEFORE updating filters
       setActivityTypeOptions(activity_type);
       setPriorityOptions(priority);
       setTagOptions(convertSingleOptions(tags));

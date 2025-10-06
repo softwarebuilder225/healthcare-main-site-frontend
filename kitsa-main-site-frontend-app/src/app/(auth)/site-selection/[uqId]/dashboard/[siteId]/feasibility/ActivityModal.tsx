@@ -133,7 +133,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
 
   const handleToggleExistingDocumentDeletion = (index: number) => {
     const doc = existingDocuments[index];
-    
+
     // If unmarking for deletion, restore it
     if (doc.markedForDeletion) {
       setExistingDocuments(
@@ -147,7 +147,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         existingDocuments.filter((_, i) => i !== index)
       );
       // But keep track of it for the delete API call
-      setExistingDocuments(prev => 
+      setExistingDocuments(prev =>
         prev.map((d, i) => i === index ? { ...d, markedForDeletion: true } : d)
       );
     }
@@ -757,7 +757,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       <div>
         <div className="flex items-center justify-between mb-2">
           <label className="block text-sm font-medium text-gray-700">
-            Activity Information (Optional)
+            Activity Information
           </label>
           <Button
             variant="tertiary"
@@ -807,45 +807,45 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               .map((doc, index) => ({ doc, originalIndex: index }))
               .filter(({ doc }) => !doc.markedForDeletion)
               .map(({ doc, originalIndex }) => (
-              <div
-                key={originalIndex}
-                className="border rounded-lg p-3 bg-gray-50 border-gray-200"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 flex-1 min-w-0">
-                    <FileOutlined className="text-green-600" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium truncate text-gray-900">
-                        {doc.file_name}
-                      </p>
-                      {doc.description && (
-                        <p className="text-xs truncate text-gray-600">
-                          {doc.description}
+                <div
+                  key={originalIndex}
+                  className="border rounded-lg p-3 bg-gray-50 border-gray-200"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                      <FileOutlined className="text-green-600" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium truncate text-gray-900">
+                          {doc.file_name}
                         </p>
-                      )}
+                        {doc.description && (
+                          <p className="text-xs truncate text-gray-600">
+                            {doc.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 ml-3">
+                      <Button
+                        title="Download"
+                        size="small"
+                        onClick={() => handleDownload(doc.file_path, doc.file_name)}
+                        startIcon={<DownloadOutlined />}
+                        disabled={isSaving}
+                      />
+                      <button
+                        onClick={() => handleToggleExistingDocumentDeletion(originalIndex)}
+                        disabled={isSaving}
+                        className="p-2 text-red-500 hover:bg-red-50 rounded transition-colors"
+                        aria-label="Remove document"
+                        title="Remove document"
+                      >
+                        <DeleteOutlined />
+                      </button>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 ml-3">
-                    <Button
-                      title="Download"
-                      size="small"
-                      onClick={() => handleDownload(doc.file_path, doc.file_name)}
-                      startIcon={<DownloadOutlined />}
-                      disabled={isSaving}
-                    />
-                    <button
-                      onClick={() => handleToggleExistingDocumentDeletion(originalIndex)}
-                      disabled={isSaving}
-                      className="p-2 text-red-500 hover:bg-red-50 rounded transition-colors"
-                      aria-label="Remove document"
-                      title="Remove document"
-                    >
-                      <DeleteOutlined />
-                    </button>
-                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
           </div>
         </div>
       )}
@@ -991,7 +991,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       <div>
         <div className="flex items-center justify-between mb-2">
           <label className="block text-sm font-medium text-gray-700">
-            Activity Information (Optional)
+            Activity Information
           </label>
           <Button
             variant="tertiary"
