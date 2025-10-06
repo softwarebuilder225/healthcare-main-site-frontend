@@ -5,7 +5,6 @@ import { DeleteOutlined, EyeOutlined, UploadOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import Button from "@/components/ui/Button";
 import Table from "@/components/ui/table/Table";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -230,12 +229,12 @@ export default function SiteFeasibilityFormsPage() {
     try {
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 500));
-      
+
       // Future API integration point:
       // const response = await getSiteFeasibilityForms(buildFilterParams(isReset));
       // setForms(response?.forms || []);
       // setPagination((p) => ({ ...p, total: response?.pagination?.total_items || 0 }));
-      
+
       setForms(MOCK_FORMS);
       setPagination((p) => ({ ...p, total: MOCK_FORMS.length }));
     } catch (err: any) {
@@ -250,7 +249,7 @@ export default function SiteFeasibilityFormsPage() {
     // - Handle file upload
     // - Call API to upload form
     // - Refresh the list
-    
+
     showSuccessToast("Upload functionality will be implemented when backend API is ready");
   };
 
@@ -272,7 +271,7 @@ export default function SiteFeasibilityFormsPage() {
     try {
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 500));
-      
+
       // Future API integration point:
       // await deleteSiteFeasibilityForm({
       //   site_selection_id: parseInt(siteSelectionId),
@@ -315,15 +314,15 @@ export default function SiteFeasibilityFormsPage() {
         options: currentFilter?.options || defaultFilter.options || [],
       };
     });
-    
+
     setFilters(resetFilters);
     setSearch("");
     setPagination(p => ({ ...p, page: 1 })); // Reset to first page
-    
+
     if (typeof window !== "undefined") {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(resetFilters));
     }
-    
+
     setLoading(true);
     await fetchForms(true); // Pass isReset = true
     setLoading(false);
@@ -336,8 +335,8 @@ export default function SiteFeasibilityFormsPage() {
           ...f,
           value:
             f.type === "checkbox" ||
-            f.type === "select" ||
-            f.type === "autocomplete"
+              f.type === "select" ||
+              f.type === "autocomplete"
               ? []
               : "",
         }

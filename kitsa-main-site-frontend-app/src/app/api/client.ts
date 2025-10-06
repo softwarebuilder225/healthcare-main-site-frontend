@@ -61,15 +61,16 @@ apiClient.interceptors.response.use(
 
 const apbApiClient = axios.create({
   baseURL: getAgenticPlatformUrl(),
-  headers: {
-    "Content-Type": "application/json",
-  },
   withCredentials: true,
 });
 
 apbApiClient.interceptors.request.use(
   async (config) => {
     try {
+      // Only set Content-Type to JSON if it's not already set (FormData sets its own)
+      if (!config.headers['Content-Type'] && !(config.data instanceof FormData)) {
+        config.headers['Content-Type'] = 'application/json';
+      }
       return config;
     } catch (error) {
       return Promise.reject(error);

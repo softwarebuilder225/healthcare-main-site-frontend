@@ -94,20 +94,20 @@ export default function SiteSelectionMembersPage() {
     const keywordFilterResult =
       keywordFilter && !!keywordFilter.value
         ? protocolMembers.filter(
-            (member) =>
-              member.role
-                .toLowerCase()
-                .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
-              (member.details?.name || "")
-                .toLowerCase()
-                .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
-              (member.details?.email || "")
-                .toLowerCase()
-                .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
-              (member.created_at || "")
-                .toLowerCase()
-                .indexOf(keywordFilter.value.toLowerCase()) >= 0
-          )
+          (member) =>
+            member.role
+              .toLowerCase()
+              .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
+            (member.details?.name || "")
+              .toLowerCase()
+              .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
+            (member.details?.email || "")
+              .toLowerCase()
+              .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
+            (member.created_at || "")
+              .toLowerCase()
+              .indexOf(keywordFilter.value.toLowerCase()) >= 0
+        )
         : protocolMembers;
     if (roleFilter && !!roleFilter.value.length) {
       setFilteredProtocolMembers(
@@ -143,14 +143,14 @@ export default function SiteSelectionMembersPage() {
         options: currentFilter?.options || defaultFilter.options || [],
       };
     });
-    
+
     setFilters(resetFilters);
     setSearch("");
-    
+
     if (typeof window !== "undefined") {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(resetFilters));
     }
-    
+
     setLoading(true);
     applyMemberFilter(true); // Pass isReset = true
     setLoading(false);
@@ -160,14 +160,14 @@ export default function SiteSelectionMembersPage() {
     const newFilters = filters.map((f) =>
       f.key === key
         ? {
-            ...f,
-            value:
-              f.type === "checkbox" ||
+          ...f,
+          value:
+            f.type === "checkbox" ||
               f.type === "select" ||
               f.type === "autocomplete"
-                ? []
-                : "",
-          }
+              ? []
+              : "",
+        }
         : f
     );
     setFilters(newFilters);
@@ -441,7 +441,7 @@ export default function SiteSelectionMembersPage() {
             const updatedMember = updatedMembers.find(
               (item: any) => item?.user_id === member.user_id
             );
-            
+
             if (updatedMember) {
               // Merge updated data with existing member to preserve details
               return {
@@ -450,7 +450,7 @@ export default function SiteSelectionMembersPage() {
                 details: member.details, // Preserve the details field
               };
             }
-            
+
             return member;
           })
         );

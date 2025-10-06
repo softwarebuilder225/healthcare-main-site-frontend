@@ -181,8 +181,8 @@ const EditActivityModal: React.FC<EditActivityModalProps> = ({
       backgroundColor: state.isSelected
         ? "#E0F2FE"
         : state.isFocused
-        ? "#F0F7FF"
-        : "#fff",
+          ? "#F0F7FF"
+          : "#fff",
       fontWeight: state.isSelected ? 600 : 500,
       borderRadius: "8px",
       padding: "8px 12px",

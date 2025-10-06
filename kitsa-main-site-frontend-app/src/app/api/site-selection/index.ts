@@ -114,10 +114,14 @@ const addSiteSelectionActivitySchema = Yup.object().shape({
   activity_type: Yup.string().required(),
   activity_detail: Yup.string().required(),
   activity_info: Yup.object().optional(),
-  priority: Yup.string().optional(),
+  priority: Yup.string()
+    .oneOf(['low', 'medium', 'high', 'urgent'])
+    .optional()
+    .default('medium'),
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
-  documents: Yup.array().optional(),
+  files: Yup.array().optional(),
+  file_descriptions: Yup.array().of(Yup.string()).optional(),
 });
 
 const deleteSiteSelectionActivitySchema = Yup.object().shape({
@@ -129,8 +133,8 @@ const getSiteSelectionActivitiesSchema = Yup.object().shape({
   site_selection_site_id: Yup.number().required(),
   page: Yup.number().optional().default(0),
   page_size: Yup.number().optional().default(25),
-  activity_type: Yup.string().optional(),
-  priority: Yup.string().optional(),
+  activity_type: Yup.string().optional(), // Changed from string to match backend expectation
+  priority: Yup.string().optional(), // Changed from string to match backend expectation
   tags: Yup.array().of(Yup.string()).optional(),
   search: Yup.string().optional(),
 });
@@ -252,13 +256,11 @@ interface AddSiteSelectionActivityData {
   activity_type: string;
   activity_detail: string;
   activity_info?: Record<string, any>;
-  priority?: string;
+  priority?: 'low' | 'medium' | 'high' | 'urgent';
   tags?: string[];
   notes?: string;
-  documents?: Array<{
-    file: File;
-    description?: string;
-  }>;
+  files?: File[];
+  file_descriptions?: string[];
 }
 
 interface DeleteSiteSelectionActivityData {
@@ -283,6 +285,47 @@ interface UpdateSiteSelectionActivityData {
   tags?: string[];
   notes?: string;
 }
+
+// Helper function to build FormData
+const buildActivityFormData = (data: AddSiteSelectionActivityData): FormData => {
+  const formData = new FormData();
+  
+  // Required fields
+  formData.append('site_selection_site_id', data.site_selection_site_id.toString());
+  formData.append('activity_type', data.activity_type);
+  formData.append('activity_detail', data.activity_detail);
+  
+  // Optional fields
+  if (data.activity_info && Object.keys(data.activity_info).length > 0) {
+    formData.append('activity_info', JSON.stringify(data.activity_info));
+  }
+  
+  if (data.priority) {
+    formData.append('priority', data.priority);
+  }
+  
+  if (data.tags && data.tags.length > 0) {
+    formData.append('tags', JSON.stringify(data.tags));
+  }
+  
+  if (data.notes) {
+    formData.append('notes', data.notes);
+  }
+  
+  // Files
+  if (data.files && data.files.length > 0) {
+    data.files.forEach(file => {
+      formData.append('files', file);
+    });
+  }
+  
+  // File descriptions
+  if (data.file_descriptions && data.file_descriptions.length > 0) {
+    formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
+  }
+  
+  return formData;
+};
 
 // API functions
 export const getSiteSelections = async (data: SiteSelectionListData) => {
@@ -635,74 +678,28 @@ export const deleteSiteFromSiteSelection = async (data: DeleteSiteSelectionSiteD
 };
 
 // Site Feasibility Management APIs
-export const addSiteSelectionActivity = async (data: AddSiteSelectionActivityData | FormData) => {
+export const addSiteSelectionActivity = async (data: AddSiteSelectionActivityData) => {
   try {
-    // Check if data is FormData (has documents)
-    if (data instanceof FormData) {
-      const response = await apbApiClient.post(
-        '/site-selection/activity/add',
-        data,
-        {
-          headers: {
-            'Content-Type': 'multipart/form-data',
-          },
-        }
-      );
+    // Validate the data
+    await addSiteSelectionActivitySchema.validate(data);
+    
+    // Build FormData
+    const formData = buildActivityFormData(data);
+    
+    // Send request without manually setting Content-Type
+    const response = await apbApiClient.post(
+      '/site-selection/activity/add',
+      formData
+    );
 
-      const responseData = response.data;
+    const responseData = response.data;
 
-      if (responseData?.status === "error") {
-        throw new Error(responseData?.message || "Failed to add site selection activity");
-      }
-
-      return responseData?.data;
-    } else {
-      // JSON payload (no documents)
-      const payload: any = {
-        site_selection_site_id: data.site_selection_site_id,
-        activity_type: data.activity_type,
-        activity_detail: data.activity_detail,
-        priority: data.priority || 'medium',
-      };
-
-      // Add optional fields
-      if (data.tags && data.tags.length > 0) {
-        payload.tags = data.tags;
-      }
-
-      if (data.notes) {
-        payload.notes = data.notes;
-      }
-
-      if (data.activity_info && Object.keys(data.activity_info).length > 0) {
-        payload.activity_info = data.activity_info;
-      }
-
-      const response = await apbApiClient.post(
-        '/site-selection/activity/add',
-        payload
-      );
-
-      const responseData = response.data;
-
-      if (responseData?.status === "error") {
-        throw new Error(responseData?.message || "Failed to add site selection activity");
-      }
-
-      return responseData?.data;
+    if (responseData?.status === "error") {
+      throw new Error(responseData?.message || "Failed to add site selection activity");
     }
+
+    return responseData?.data;
   } catch (error) {
-    console.error('Error in addSiteSelectionActivity:', error);
-
-    if (error && typeof error === 'object') {
-      const err = error as any;
-      console.error('Error details:', {
-        message: err.message,
-        response: err.response?.data,
-        status: err.response?.status,
-      });
-    }
-
     if (error instanceof Error) {
       throw error;
     } else {
@@ -739,10 +736,23 @@ export const getSiteSelectionActivities = async (data: GetSiteSelectionActivitie
   try {
     await getSiteSelectionActivitiesSchema.validate(data);
     const { site_selection_site_id, ...queryParams } = data;
+    
+    // Clean up the query params - convert empty strings to undefined
+    const cleanedParams = Object.entries(queryParams).reduce((acc, [key, value]) => {
+      if (value === "" || value === null || value === undefined) {
+        return acc;
+      }
+      // For arrays, only include if not empty
+      if (Array.isArray(value) && value.length === 0) {
+        return acc;
+      }
+      return { ...acc, [key]: value };
+    }, {});
+    
     const response = await apbApiClient.get(
       `/site-selection/activity/list/${site_selection_site_id}`,
       {
-        params: queryParams,
+        params: cleanedParams,
       }
     );
 

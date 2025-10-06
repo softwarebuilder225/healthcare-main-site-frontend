@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { EnvironmentOutlined, DeleteOutlined, EyeOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
+import { EnvironmentOutlined, DeleteOutlined, EyeOutlined, EditOutlined, PlusOutlined, LoadingOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -162,7 +162,7 @@ export default function SiteFeasibilityPage() {
           task_assigned: "Task",
           follow_up_request: "Follow-up",
         };
-        
+
         const label = typeLabels[value] || value;
         const status = getActivityTypeStatus(value);
 
@@ -336,6 +336,10 @@ export default function SiteFeasibilityPage() {
 
   const fetchActivities = async (isReset: boolean = false) => {
     try {
+      const activityTypeValue = filters.find((f) => f.key === "activity_type")?.value || "";
+      const priorityValue = filters.find((f) => f.key === "priority")?.value || "";
+      const tagsValue = filters.find((f) => f.key === "tags")?.value || [];
+
       const payload = isReset
         ? {
           activity_type: "",
@@ -344,30 +348,19 @@ export default function SiteFeasibilityPage() {
           search: "",
         }
         : {
-          activity_type:
-            filters
-              .filter((f) => f.key === "activity_type")
-              .map((f) => f.value)[0] || "",
-          priority:
-            filters
-              .filter((f) => f.key === "priority")
-              .map((f) => f.value)[0] || "",
-          tags:
-            filters
-              .filter((f) => f.key === "tags")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
+          activity_type: activityTypeValue,
+          priority: priorityValue,
+          tags: Array.isArray(tagsValue) ? tagsValue.map((v: any) => v.value) : [],
           search: search || "",
         };
 
       const response = await getSiteSelectionActivities({
         site_selection_site_id: parseInt(siteSelectionSiteId),
-        page: pagination.page - 1, // API uses 0-based indexing
+        page: pagination.page - 1,
         page_size: pagination.pageSize,
         ...payload,
       });
 
-      // Extract data from the correct response structure
       const siteActivities = response?.site_activities || [];
       const paginationData = response?.pagination || {};
 
@@ -501,7 +494,7 @@ export default function SiteFeasibilityPage() {
       ariaLabel: "add-activity",
       title: "Add Activity",
       variant: "primary" as const,
-      icon: <PlusOutlined className="mr-2" />,
+      icon: <PlusOutlined className="mr-1" />,
     },
   ];
 
@@ -592,6 +585,7 @@ export default function SiteFeasibilityPage() {
             "Are you sure you want to delete this activity? This action cannot be undone."
           )
         }
+        confirmLoadingStartIcon={<LoadingOutlined className="animate-spin" />}
         loading={isDeleting}
         onConfirm={confirmDeleteActivity}
         confirmText="Delete Activity"

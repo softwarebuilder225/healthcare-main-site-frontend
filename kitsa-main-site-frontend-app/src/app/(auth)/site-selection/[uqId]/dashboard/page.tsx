@@ -444,15 +444,15 @@ export default function SiteSelectionDashboardPage() {
         options: currentFilter?.options || defaultFilter.options || [],
       };
     });
-    
+
     setFilters(resetFilters);
     setSearch("");
     setPagination(p => ({ ...p, page: 1 })); // Reset to first page
-    
+
     if (typeof window !== "undefined") {
       localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(resetFilters));
     }
-    
+
     setLoading(true);
     await fetchSiteSelectionSites(true); // Pass isReset = true
     setLoading(false);
