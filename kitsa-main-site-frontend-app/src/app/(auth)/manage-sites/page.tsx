@@ -149,7 +149,9 @@ export default function ManageSitesPage() {
             // setSelectedSiteId(row.profile_id || row.id || null);
             // setSelectedSiteName(row.name || "");
             // setIsModalOpen(true);
-            router.push(`/manage-sites/${row.profile_id || row.id}`);
+            router.push(
+              `/manage-sites/${row.profile_id || row.id}/information`
+            );
           }}
         />
       ),
