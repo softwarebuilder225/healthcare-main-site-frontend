@@ -163,6 +163,11 @@ export const mobileAuthMenu: HeaderItem[] = [
         href: "/kitsa-admin/manage-protocols/protocols",
       },
       {
+        label: "Manage Site Selection",
+        id: "kitsa-admin-manage-site-selections",
+        href: "/kitsa-admin/manage-site-selections",
+      },
+      {
         label: "Manage Pipelines",
         id: "kitsa-admin-manage-pipelines",
         href: "/kitsa-admin/pipelines/definitions",
@@ -335,6 +340,11 @@ export const desktopAuthMenu: HeaderItem[] = [
         label: "Manage Protocols",
         id: "kitsa-admin-manage-protocols",
         href: "/kitsa-admin/manage-protocols/protocols",
+      },
+      {
+        label: "Manage Site Selection",
+        id: "kitsa-admin-manage-site-selections",
+        href: "/kitsa-admin/manage-site-selections",
       },
       {
         label: "Manage Pipelines",
