@@ -14,9 +14,9 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 import { getSiteDetailInfo } from "@/app/api/site/detail";
 import {
-  submitSitesForRename,
-  submitSitesForLocationUpdate,
-  submitSitesForCoordinatesUpdate,
+  renameSitesImmediate,
+  updateSiteLocationsImmediate,
+  updateSiteCoordinatesImmediate,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { updateSiteContact } from "@/app/api/manage-sites/index";
 
@@ -135,6 +135,10 @@ const SiteLocationMap: React.FC<{
 export default function InformationPage() {
   const { profileId } = useParams();
 
+  const activeOrganization = localStorage.getItem("active-org")
+    ? JSON.parse(localStorage.getItem("active-org") || "{}")
+    : null;
+
   const [siteDetails, setSiteDetails] = useState<any>(null);
   const [siteDetailLoading, setSiteDetailLoading] = useState(false);
   const [modalLoading, setModalLoading] = useState(false);
@@ -165,16 +169,34 @@ export default function InformationPage() {
   const handleRenameSite = async (newSiteName: string) => {
     setModalLoading(true);
     try {
-      const response = await submitSitesForRename({
+      const response = await renameSitesImmediate({
         site_renames: [
           { site_id: Number(siteDetails.site_id), new_name: newSiteName },
         ],
         reason: "Calling from Site Curation Edit Detail Page",
+        user_id: activeOrganization?.user_id,
       });
       if (response?.status === "success") {
         showSuccessToast(
           response?.message || "Successfully submitted site for rename"
         );
+        // Immediately reflect the updated site name in UI
+        setSiteDetails((prev: any) => {
+          if (!prev) return prev;
+          const updatedLocations = Array.isArray(prev.locations)
+            ? [...prev.locations]
+            : [];
+          if (updatedLocations[0]) {
+            updatedLocations[0] = {
+              ...updatedLocations[0],
+              name: newSiteName,
+            };
+          }
+          return {
+            ...prev,
+            locations: updatedLocations,
+          };
+        });
         setIsRenameModalOpen(false);
       }
     } catch (err: any) {
@@ -196,7 +218,7 @@ export default function InformationPage() {
   ) => {
     setModalLoading(true);
     try {
-      const response = await submitSitesForLocationUpdate({
+      const response = await updateSiteLocationsImmediate({
         site_locations: [
           {
             site_id: Number(siteDetails.site_id),
@@ -212,11 +234,36 @@ export default function InformationPage() {
           },
         ],
         reason: "Calling from Site Curation Edit Detail Page",
+        user_id: activeOrganization?.user_id,
       });
       if (response?.status === "success") {
         showSuccessToast(
           response?.message || "Successfully submitted site for location update"
         );
+        // Immediately reflect the updated location and coordinates in UI
+        setSiteDetails((prev: any) => {
+          if (!prev) return prev;
+          const updatedLocations = Array.isArray(prev.locations)
+            ? [...prev.locations]
+            : [];
+          if (updatedLocations[0]) {
+            updatedLocations[0] = {
+              ...updatedLocations[0],
+              address: addressLine1,
+              address2: addressLine2,
+              city,
+              state,
+              zip: zipCode,
+              country,
+              latitude,
+              longitude,
+            };
+          }
+          return {
+            ...prev,
+            locations: updatedLocations,
+          };
+        });
         setIsLocationModalOpen(false);
       }
     } catch (err: any) {
@@ -234,7 +281,7 @@ export default function InformationPage() {
   ) => {
     setModalLoading(true);
     try {
-      const response = await submitSitesForCoordinatesUpdate({
+      const response = await updateSiteCoordinatesImmediate({
         site_coordinates: [
           {
             site_id: Number(siteDetails.site_id),
@@ -244,12 +291,31 @@ export default function InformationPage() {
           },
         ],
         reason: "Calling from Site Curation Edit Detail Page",
+        user_id: activeOrganization?.user_id,
       });
       if (response?.status === "success") {
         showSuccessToast(
           response?.message ||
             "Successfully submitted site for coordinates update"
         );
+        // Immediately reflect the updated coordinates in UI
+        setSiteDetails((prev: any) => {
+          if (!prev) return prev;
+          const updatedLocations = Array.isArray(prev.locations)
+            ? [...prev.locations]
+            : [];
+          if (updatedLocations[0]) {
+            updatedLocations[0] = {
+              ...updatedLocations[0],
+              latitude: parseFloat(latitude),
+              longitude: parseFloat(longitude),
+            };
+          }
+          return {
+            ...prev,
+            locations: updatedLocations,
+          };
+        });
         setIsCoordinatesModalOpen(false);
       }
     } catch (err: any) {
