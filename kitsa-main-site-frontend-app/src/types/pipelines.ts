@@ -53,6 +53,17 @@ export type PipelineStageDefinition = {
   parameters?: Parameter[];
 };
 
+export type RecurringRun = {
+  id?: number;
+  recurring_run_name: string;
+  pipeline_id: string;
+  schedule_type: string;
+  schedule_expression: string;
+  start_date?: string;
+  end_date?: string;
+  status: string;
+};
+
 export type PipelineDefinition = {
   id: number;
   pipeline_id: string;
@@ -63,6 +74,7 @@ export type PipelineDefinition = {
   updated_at: string;
   stages: PipelineStageDefinition[];
   parameters: Parameter[];
+  recurring_run: RecurringRun | null;
 };
 
 export type PipelineStageDefinitionForm = {

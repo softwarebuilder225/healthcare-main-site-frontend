@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
 import { MailOutlined, PhoneOutlined } from "@ant-design/icons";
 
-import SiteCardDetailModal from "@/app/(site)/ss/Mapbox/MapLayerControl/SiteCardDetailModal";
+import SiteCardDetailModal from "@/app/(site)/s/Mapbox/MapLayerControl/SiteCardDetailModal";
 import { useAuth } from "@/components/contexts/AuthContext";
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";

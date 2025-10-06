@@ -429,7 +429,7 @@ export default function SiteCurationMainPage() {
       accessor: "kitsa_id",
       renderCell: (row: any) => (
         <Link
-          href={`/manage-sites/${row?.profile_id}`}
+          href={`/manage-sites/${row?.profile_id}/information`}
           className="text-[#1677FF] hover:underline cursor-pointer"
           target="_blank"
         >

@@ -10,7 +10,7 @@ import SiteDetailCell from "@/components/ui/table/cell/SiteDetailCell";
 import ChipItems from "@/components/ui/ChipItems";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
-import { FilterManagedSites } from "@/app/api/manage-sites";
+import { filterManagedSites } from "@/app/api/manage-sites";
 
 const ExpandedRow = ({ row }: { row: any }) => {
   const { statistics } = row;
@@ -149,7 +149,9 @@ export default function ManageSitesPage() {
             // setSelectedSiteId(row.profile_id || row.id || null);
             // setSelectedSiteName(row.name || "");
             // setIsModalOpen(true);
-            router.push(`/manage-sites/${row.profile_id || row.id}`);
+            router.push(
+              `/manage-sites/${row.profile_id || row.id}/information`
+            );
           }}
         />
       ),
@@ -261,7 +263,7 @@ export default function ManageSitesPage() {
               "",
           };
 
-      const responseData = await FilterManagedSites({
+      const responseData = await filterManagedSites({
         page: pagination.page - 1,
         limit: pagination.pageSize,
         ...payload,

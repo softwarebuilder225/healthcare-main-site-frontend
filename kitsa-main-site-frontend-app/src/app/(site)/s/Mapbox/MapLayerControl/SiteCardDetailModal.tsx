@@ -9,6 +9,8 @@ import React, {
 } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+
+import { useAuth } from "@/components/contexts/AuthContext";
 import { ModalState } from "@/types/sites/site-finder";
 import ChipItems from "@/components/ui/ChipItems";
 import {
@@ -708,6 +710,7 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
   onFavoriteToggle, // Add this new prop
 }) => {
   const router = useRouter();
+  const { user, isAuthenticated } = useAuth();
 
   const [isVerified, setIsVerified] = useState(false);
   const [isAIEnabled, setIsAIEnabled] = useState(false);
@@ -843,15 +846,13 @@ const SiteCardDetailModal: React.FC<SiteCardDetailModalProps> = ({
     if (!state.siteId) return;
 
     try {
-      const user = localStorage.getItem("user-data");
-
-      if (!user) {
+      if (!isAuthenticated || !user) {
         showErrorToast("Please log in to save favourites");
         return;
       }
 
       const response = await updateSavedSite({
-        user_id: user ? parseInt(JSON.parse(user).id) || 0 : 0,
+        user_id: Number(user?.id),
         site_id: state.siteId,
       });
 
