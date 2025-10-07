@@ -23,9 +23,19 @@ export const mobileNonAuthMenu: HeaderItem[] = [
   },
   {
     label: "For Sponsors",
-    href: "/for-sponsors",
+    href: "#",
     id: "for-sponsors",
-    path: "/for-sponsors",
+    path: "#",
+    submenu: [
+      {
+        label: "For Sponsors",
+        href: "/for-sponsors",
+      },
+      {
+        label: "KScribe",
+        href: "/for-sponsors/kscribe",
+      },
+    ],
   },
   {
     label: "Resources",
@@ -197,9 +207,19 @@ export const desktopNonAuthMenu: HeaderItem[] = [
   },
   {
     label: "For Sponsors",
-    href: "/for-sponsors",
+    href: "#",
     id: "for-sponsors",
-    path: "/for-sponsors",
+    path: "#",
+    submenu: [
+      {
+        label: "For Sponsors",
+        href: "/for-sponsors",
+      },
+      {
+        label: "KScribe",
+        href: "/for-sponsors/kscribe",
+      },
+    ]
   },
   {
     label: "Resources",
