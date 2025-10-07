@@ -45,6 +45,20 @@ const statusStyles: Record<string, string> = {
   location: "bg-yellow-100 text-yellow-900",
   coordinates: "bg-yellow-100 text-yellow-900",
   merge: "bg-green-100 text-green-800",
+
+  // Priority levels
+  low: "bg-gray-400 text-white",
+  medium: "bg-yellow-100 text-yellow-900",
+  high: "bg-orange-100 text-orange-700",
+  urgent: "bg-red-100 text-red-800",
+
+  // Activity types (based on your screenshot)
+  note: "bg-blue-100 text-blue-800",
+  document_upload: "bg-green-100 text-green-800",
+  status_update: "bg-purple-100 text-purple-800",
+  meeting_scheduled: "bg-orange-100 text-orange-700",
+  task_assigned: "bg-cyan-100 text-cyan-800",
+  follow_up_request: "bg-pink-100 text-pink-800",
 };
 
 const borderColors: Record<string, string> = {
