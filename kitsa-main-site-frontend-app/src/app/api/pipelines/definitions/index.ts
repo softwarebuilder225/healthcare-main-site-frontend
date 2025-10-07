@@ -39,6 +39,7 @@ const pipelineDefinitionUpdateSchema = Yup.object().shape({
     cpu: Yup.number().required(),
     memory: Yup.number().required(),
   }),
+  ecs_params: Yup.string().required(),
   parameters: Yup.array()
     .of(
       Yup.object().shape({
@@ -203,6 +204,7 @@ export const updatePipelineDefinition = async (
         resource_config: data.resource_config,
         stages: data.stages,
         parameters: data.parameters,
+        ecs_params: data.ecs_params,
       }
     );
 
