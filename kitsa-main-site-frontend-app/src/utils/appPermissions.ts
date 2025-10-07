@@ -55,7 +55,7 @@ export const isRouteAccessible = async (
     "/about-us",
     "/contact",
     "/blogs",
-    "/resource",
+    "/resources",
     "/privacy-policy",
     "/terms-and-conditions",
     "/data-deletion",
