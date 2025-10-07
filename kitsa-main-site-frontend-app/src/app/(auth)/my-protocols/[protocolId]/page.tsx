@@ -1,29 +1,16 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { DeleteOutlined, LoadingOutlined, ArrowLeftOutlined, PlusOutlined, FileOutlined } from "@ant-design/icons";
+import { LoadingOutlined, ArrowLeftOutlined } from "@ant-design/icons";
 
+import { SponsorTrial } from "@/types/protocols";
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
-import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
-import FileUploader from "@/components/ui/FileUploader";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 import { myProtocolsDetail, myProtocolsEdit } from "@/app/api/my-protocols";
-
-interface SponsorTrial {
-  trial_id: string;
-  trial_title?: string;
-  protocol_version_name?: string;
-  conditions: string[];
-  background_scientific?: string;
-  trial_rationale?: string;
-  trial_constraints?: string | null | undefined;
-  target_demographic?: object;
-  trial_documentation: any[];
-}
+import ProtocolForm from "@/components/ui/protocols/ProtocolForm";
 
 export default function ProtocolFeasibilityTrialPage() {
   const router = useRouter();
@@ -118,12 +105,12 @@ export default function ProtocolFeasibilityTrialPage() {
 
   const handleSponsorTrialChange =
     (field: string) =>
-      (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        setSponsorTrial((prevTrial) => ({
-          ...prevTrial,
-          [field]: e.target?.value ?? e,
-        }));
-      };
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setSponsorTrial((prevTrial) => ({
+        ...prevTrial,
+        [field]: e.target?.value ?? e,
+      }));
+    };
 
   const handleConditionsChange = (values: string[]) => {
     setSponsorTrial({
@@ -165,13 +152,13 @@ export default function ProtocolFeasibilityTrialPage() {
   const breadcrumbLinks =
     protocolId && protocolId !== "add"
       ? [
-        { title: "My Protocols", to: "/my-protocols" },
-        { title: "Edit Protocol" },
-      ]
+          { title: "My Protocols", to: "/my-protocols" },
+          { title: "Edit Protocol" },
+        ]
       : [
-        { title: "My Protocols", to: "/my-protocols" },
-        { title: "Add New Protocol" },
-      ];
+          { title: "My Protocols", to: "/my-protocols" },
+          { title: "Add New Protocol" },
+        ];
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-6 md:px-8 md:py-8 font-roboto">
@@ -201,8 +188,7 @@ export default function ProtocolFeasibilityTrialPage() {
                     <p className="text-gray-600">
                       {isAddMode
                         ? "Create a new clinical trial protocol with detailed information"
-                        : "Update your existing protocol details"
-                      }
+                        : "Update your existing protocol details"}
                     </p>
                   </div>
                   <div className="flex gap-3">
@@ -225,224 +211,17 @@ export default function ProtocolFeasibilityTrialPage() {
               </div>
 
               {/* Form Sections */}
-              <div className="max-w-[83%] mx-auto">
-                <div className="grid grid-cols-12 gap-6">
-                  {/* Protocol ID */}
-                  <div className="col-span-3">
-                    <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Trial ID <span className="text-red-500">*</span>
-                    </label>
-                  </div>
-                  <div className="col-span-9">
-                    <TextField
-                      placeholder="Enter your Protocol ID here"
-                      value={sponsorTrial.trial_id}
-                      onChange={handleSponsorTrialChange("trial_id")}
-                      disabled={!isAddMode}
-                      variant="primary"
-                    />
-                  </div>
-
-                  {/* Protocol Title */}
-                  <div className="col-span-3">
-                    <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Protocol Title
-                    </label>
-                  </div>
-                  <div className="col-span-9">
-                    <TextField
-                      placeholder="Enter your Protocol Title here"
-                      value={sponsorTrial.trial_title || ""}
-                      onChange={handleSponsorTrialChange("trial_title")}
-                      variant="primary"
-                      className="w-full"
-                    />
-                  </div>
-
-                  {/* Protocol Version Name */}
-                  <div className="col-span-3">
-                    <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Protocol Version Name
-                    </label>
-                  </div>
-                  <div className="col-span-9">
-                    <TextField
-                      placeholder="Enter your Protocol Version Name here"
-                      value={sponsorTrial.protocol_version_name}
-                      onChange={handleSponsorTrialChange("protocol_version_name")}
-                      variant="primary"
-                      className="w-full"
-                    />
-                  </div>
-
-                  {/* Conditions */}
-                  <div className="col-span-3">
-                    <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Conditions
-                    </label>
-                  </div>
-                  <div className="col-span-9">
-                    <CreatableAutocomplete
-                      isMulti
-                      options={[]}
-                      value={(sponsorTrial.conditions || []).map(
-                        (condition: string) => ({
-                          label: condition,
-                          value: condition,
-                        })
-                      )}
-                      onChange={(newValues) =>
-                        handleConditionsChange(
-                          (newValues || []).map((v: any) => v.value)
-                        )
-                      }
-                      placeholder="Enter conditions"
-                      className="w-full"
-                    />
-                  </div>
-
-                  {/* Background Scientific Information */}
-                  <div className="col-span-3">
-                    <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Background Scientific Information
-                    </label>
-                  </div>
-                  <div className="col-span-9">
-                    <TextField
-                      multiple
-                      rows={7}
-                      placeholder="Please provide any scientific background information about the drug, molecule or medical device. This will help provide context while generating Protocol Sections"
-                      value={sponsorTrial.background_scientific || ""}
-                      onChange={handleSponsorTrialChange("background_scientific")}
-                      variant="primary"
-                      className="w-full"
-                    />
-                  </div>
-
-                  {/* Trial Rationale */}
-                  <div className="col-span-3">
-                    <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Trial Rationale
-                    </label>
-                  </div>
-                  <div className="col-span-9">
-                    <TextField
-                      multiple
-                      rows={3}
-                      placeholder="Key Trial Rationale - Why are you conducting this trial?"
-                      value={sponsorTrial.trial_rationale || ""}
-                      onChange={handleSponsorTrialChange("trial_rationale")}
-                      variant="primary"
-                      className="w-full"
-                    />
-                  </div>
-
-                  {/* Trial Constraints */}
-                  <div className="col-span-3">
-                    <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Trial Constraints
-                    </label>
-                  </div>
-                  <div className="col-span-9">
-                    <TextField
-                      multiple
-                      rows={3}
-                      placeholder="Trial Constraints"
-                      value={sponsorTrial.trial_constraints || ""}
-                      onChange={handleSponsorTrialChange("trial_constraints")}
-                      variant="primary"
-                      className="w-full"
-                    />
-                  </div>
-
-                  {/* Target Demographic */}
-                  <div className="col-span-3">
-                    <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Target Demographic
-                    </label>
-                    <p className="text-sm text-[#8c8c8c] italic">
-                      Specify the target population based on medical
-                      relevance(e.g., diagnostics, conditions), not eligibility
-                      (age, race, gender).
-                    </p>
-                  </div>
-                  <div className="col-span-9">
-                    <div className="space-y-2">
-                      {/* {targetDemographicData?.map((item) => (
-                      <div key={item.id} className="flex gap-2 items-center">
-                        <div className="flex-1">
-                          <TextField
-                            value={item.targetDemographic}
-                            onChange={(e) =>
-                              handleTargetDemographicChange(e, item.id)
-                            }
-                            placeholder="Target Demographic"
-                            variant="primary"
-                            className="w-full"
-                          />
-                        </div>
-                        <button
-                          onClick={() =>
-                            handleRemoveTargetDemographicForm(item.id)
-                          }
-                          className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg"
-                        >
-                          <DeleteOutlined />
-                        </button>
-                      </div>
-                    ))} */}
-                      <Button
-                        title="Add New Row"
-                        size="small"
-                        onClick={handleAddTargetDemographicForm}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Upload Trial Documents */}
-                  <div className="col-span-3">
-                    <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Upload Trial Documents
-                    </label>
-                  </div>
-                  <div className="col-span-9">
-                    <div className="space-y-2">
-                      {docFiles.map((file) => (
-                        <div key={file.id} className="flex gap-2 items-center">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                              <FileUploader
-                                handleChange={(newFile) =>
-                                  handleChangeDocFile(newFile, file.id)
-                                }
-                                name={`file-${file.id}`}
-                                types={["PDF", "DOC", "DOCX"]}
-                                className="flex-1"
-                              />
-                              <span className="text-sm text-gray-600 whitespace-nowrap">
-                                {file.name
-                                  ? `File name: ${file.name}`
-                                  : "no files uploaded yet"}
-                              </span>
-                            </div>
-                          </div>
-                          <button
-                            onClick={() => handleRemoveFileUploader(file.id)}
-                            className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg"
-                          >
-                            <DeleteOutlined />
-                          </button>
-                        </div>
-                      ))}
-                      <Button
-                        title="Add New Row"
-                        size="small"
-                        onClick={handleAddFileUploader}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <ProtocolForm
+                protocol={sponsorTrial}
+                isAddMode={isAddMode}
+                docFiles={docFiles}
+                onAddDocFile={handleAddFileUploader}
+                onAddTargetDemographicForm={handleAddTargetDemographicForm}
+                onChange={handleSponsorTrialChange}
+                onChangeConditions={handleConditionsChange}
+                onChangeDocFile={handleChangeDocFile}
+                onRemoveDocFile={handleRemoveFileUploader}
+              />
             </>
           )}
         </MainCard>

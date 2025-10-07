@@ -8,8 +8,6 @@ import {
   CloseCircleOutlined,
 } from "@ant-design/icons";
 
-import MainCard from "@/components/ui/MainCard";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import Table from "@/components/ui/table/Table";
 import { FilterField } from "@/types";
@@ -17,6 +15,7 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 import { ActiveOrgUser } from "@/types/user";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import ProfileImage from "@/components/ui/ProfileImage";
 import {
   NewProtocolMemberFormData,
   ProtocolDetails,
@@ -30,8 +29,8 @@ import {
   myProtocolsDetail,
 } from "@/app/api/my-protocols";
 import { getOrgUsers } from "@/app/api/kitsa-admin/users";
-import NewProtocolMemberModal from "./NewMemberModal";
-import EditProtocolMemberModal from "./EditMemberModal";
+import NewProtocolMemberModal from "@/components/ui/protocols/NewProtocolMemberModal";
+import EditProtocolMemberModal from "@/components/ui/protocols/EditProtocolMemberModal";
 import { UserOrg } from "@/types/auth";
 
 export default function ProtocolMembersPage() {
@@ -189,10 +188,6 @@ export default function ProtocolMembersPage() {
       });
   };
 
-  const edditMemberHandler = async () => {
-    if (!curMember) return;
-  };
-
   const [filters, setFilters] = useState<FilterField[]>(() => {
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
@@ -275,18 +270,28 @@ export default function ProtocolMembersPage() {
 
   const columns = [
     {
-      label: "ID",
+      label: "User",
       accessor: "user_id",
       sortable: true,
-      width: "150px",
-    },
-    {
-      label: "Name/Email",
-      accessor: "id",
-      sortable: true,
-      renderCell: (row: ProtocolTeamMember) => {
-        return `${row.user_id}`;
-      },
+      renderCell: (row: ProtocolTeamMember) => (
+        <div className="flex items-center gap-3">
+          <ProfileImage
+            src={
+              row.details?.profile_photo_thumbnail_url || "/images/profile.png"
+            }
+            alt={row.details?.name || "User"}
+            className="w-8 h-8 rounded-full object-cover border"
+          />
+          <div>
+            <div className="font-medium text-gray-900">
+              {row.details?.name || "—"}
+            </div>
+            <div className="text-xs text-gray-500">
+              {row.details?.email || "—"}
+            </div>
+          </div>
+        </div>
+      ),
     },
     {
       label: "Role",
@@ -434,7 +439,9 @@ export default function ProtocolMembersPage() {
               isOpen={showDeleteModal}
               onClose={() => setShowDeleteModal(false)}
               title="Confirm to delete the member"
-              description={`Are you sure to delete ${curMember.user_id}(${curMember.role})?`}
+              description={`Are you sure to delete ${
+                curMember?.details?.name || curMember.user_id
+              }(${curMember.role})?`}
               loading={isDeleting}
               onConfirm={deleteMemberHandler}
             />

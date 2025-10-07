@@ -67,6 +67,11 @@ export interface ProtocolTeamMember {
   can_edit: boolean;
   can_manage_team: boolean;
   created_at?: string | null;
+  details: {
+    email: string;
+    name?: string;
+    profile_photo_thumbnail_url?: string;
+  };
 }
 
 export interface ProtocolDetails {
