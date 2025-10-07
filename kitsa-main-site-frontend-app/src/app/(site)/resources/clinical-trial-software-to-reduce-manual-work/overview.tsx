@@ -11,121 +11,138 @@ const blogs = [
     id: 1,
     title: "How AI is Revolutionizing Patient Recruitment in Clinical Trials",
     slug: "how-AI-is-revolutionizing-patient-recruitment-in-clinical-trials",
-    image: "/images/Resource/0/blog-1.png",
+    image: "/images/Resources/0/blog-1.png",
   },
   {
     id: 2,
     title: "Optimizing Clinical Trial Budget Management: Key Strategies",
     slug: "optimizing-clinical-trial-budget-management-key-strategies",
-    image: "/images/Resource/0/blog-2.png",
+    image: "/images/Resources/0/blog-2.png",
   },
   {
     id: 3,
     title: "Step-by-Step Guide to Becoming a Principal Investigator in Clinical Trials",
     slug: "step-by-step-guide-to-becoming-a-principal-investigator-in-clinical-trials",
-    image: "/images/Resource/0/blog-3.png",
+    image: "/images/Resources/0/blog-3.png",
   },
 ];
 
-const sitesCards = [
+const trialManagementChallenges = [
   {
-    imgSrc: "/images/Resource/0/icon-1-1.png",
-    description:
-      "High failure rates add up to lost reimbursements",
+    index: "1",
+    title: "CRCs spend 1-2 hours per patient reviewing EHRs",
   },
   {
-    imgSrc: "/images/Resource/0/icon-1-2.png",
-    description:
-      "No referral system leads to missed patient matches",
+    index: "2",
+    title: "Manual screening has 80% failure rate on average",
   },
   {
-    imgSrc: "/images/Resource/0/icon-1-3.png",
-    description: "Limited sponsor visibility brings fewer trial opportunities",
+    index: "3",
+    title: "Referral pathways are fragmented or nonexistent",
   },
   {
-    imgSrc: "/images/Resource/0/icon-1-4.png",
-    description: "Manual record reviews cause weeks of unbillable time",
+    index: "4",
+    title: "Staff is overburdened, trial diversity suffers",
   },
   {
-    imgSrc: "/images/Resource/0/icon-1-5.png",
-    description: "Staff burnout reduces operational capacity & trial quality",
+    index: "5",
+    title: "Sites struggle to scale or meet sponsor expectations",
   },
 ];
 
-const trialLimitations = [
+const traditionalLimitations = [
   {
-    icon: "/images/Resource/0/icon-2-1.png",
-    title: "Can't evaluate beyond basic keyword search",
+    icon: "/images/Resources/2/icon-2-1.png",
+    content: {
+      bold: "No automation",
+      text: "-still driven by spreadsheets and PDFs"
+    },
   },
   {
-    icon: "/images/Resource/0/icon-2-2.png",
-    title: "Don't support deep screening across 50+ criteria",
+    icon: "/images/Resources/2/icon-2-2.png",
+    content: {
+      bold: "Limited screening logic",
+      text: "-can't evaluate beyond surface-level criteria"
+    },
   },
   {
-    icon: "/images/Resource/0/icon-2-3.png",
-    title: "Can't process unstructured data like PDFs or visit notes",
+    icon: "/images/Resources/2/icon-2-3.png",
+    content: {
+      bold: "No AI inferencing",
+      text: "—critical patient matches are missed"
+    },
   },
   {
-    icon: "/images/Resource/0/icon-2-4.png",
-    title: "Provide no built-in access to Pharma sponsors",
+    icon: "/images/Resources/2/icon-2-4.png",
+    content: {
+      bold: "Zero referral ",
+      text: "visibility across sites"
+    },
   },
   {
-    icon: "/images/Resource/0/icon-2-5.png",
-    title: "Require complex, expensive setup ($20K-$30K)",
+    icon: "/images/Resources/2/icon-2-5.png",
+    content: {
+      bold: "Setup costs of $20K-$30K ",
+      text: "with minimal impact"
+    },
   },
   {
-    icon: "/images/Resource/0/icon-2-6.png",
-    title: "Offer no explainability or traceability for selection decisions",
+    icon: "/images/Resources/2/icon-2-6.png",
+    content: {
+      bold: "Lack of auditability ",
+      text: "or traceability in screening"
+    },
   },
 ];
 
-const platformFeatures = [
+const solutions = [
   {
-    bold: "AI-powered inferencing: ",
-    text: "Evaluates patients using language, medicine, and mathematical models",
+    bold: "AI-powered screening: ",
+    text: "that evaluates over 50 criteria in seconds",
   },
   {
-    bold: "Explainable AI:",
-    text: "Provides transparent rationale for each patient match",
+    bold: "Language, medicine, and math-based inferencing ",
+    text: "to find qualified patients faster",
   },
   {
-    bold: "Traceability: ",
-    text: "Links to source data like vitals, medications, and visit summaries",
+    bold: "Explainable AI ",
+    text: "with full traceability to patient records",
   },
   {
-    bold: "Referral-ready: ",
-    text: "Share and receive data across sites compliantly and securely",
+    bold: "HIPAA-compliant, controlled referrals ",
+    text: "across trial sites",
+  },
+  {
+    bold: "One-click integration ",
+    text: "with your current EHR",
   },
   {
     bold: "Kitsa Marketplace: ",
-    text: "Puts your site in front of leading Pharma sponsors",
-  },
-  {
-    bold: "One-click setup: ",
-    text: "Seamlessly integrates with your existing EHR",
+    text: "gain visibility among leading pharma sponsors",
   },
 ];
 
 const Overview = () => {
   const router = useRouter();
-  // For expertise cards
-  const [hoveredCard, setHoveredCard] = useState<number | null>(null);
 
-  // For limitation cards
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  // For traditional limitation cards
+  const [hoveredLimitationIndex, setHoveredLimitationIndex] = useState<number | null>(null);
+
+  // For traditional challenge cards
+  const [hoveredChallengeIndex, setHoveredChallengeIndex] = useState<number | null>(null);
 
   return (
     <>
-      <section id="seo-pillar-featured-blogs" className="py-8">
+      <section id="sub-topics-2-featured-blogs" className="py-8">
         <div className="container mx-auto md:w-[80%] px-6">
           <div
-            className="text-center mb-4 md:mb-8 mx-auto px-6"
+            className="text-center mb-4 md:mb-8 mx-auto lg:max-w-[60%] px-6"
           >
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
               Featured Blogs
             </h2>
             <p className="text-base md:text-lg text-center text-website-100 dark:text-gray-300 mt-1 md:mt-2 mx-auto max-w-[70%]">
-              Learn How Clinical Trial Software Helps Unlock New Revenue Channels
+              How clinical trial Software is helping trial sites evolve
             </p>
           </div>
           <div className="px-4">
@@ -196,85 +213,108 @@ const Overview = () => {
         </div>
       </section>
 
-      <section id="seo-pillar-site-management-shortcomings" className="py-8">
-        <div className="mx-auto md:w-[90%] px-6">
-          <div
-            className="text-center mb-4 md:mb-8 mx-auto lg:max-w-[60%] px-6"
-          >
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-              Where do manual and outdated clinical trial site management infrastructures fall short?
+      <section id="sub-topics-2-traditional-challenges" className="bg-white pb-4 pt-12 sm:py-16">
+        <div className="container mx-auto md:w-[90%] px-6">
+          <div className="mb-8 sm:mb-12 px-6">
+            {/* Title */}
+            <h2 className="text-center text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+              What's Slowing Down Clinical Trial Site Management and Patient Recruitment?
             </h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 px-6">
-            {sitesCards.map((card, index) => (
-              <div
-                key={index}
-                onMouseEnter={() => setHoveredCard(index)}
-                onMouseLeave={() => setHoveredCard(null)}
-                onTouchStart={() => setHoveredCard(index)}
-                onTouchEnd={() => setHoveredCard(null)}
-                className={`relative h-full transition-all duration-300 ease-in-out ${hoveredCard === index ? "z-10" : ""
-                  }`}
-              >
+
+          {/* Traditional Challenge Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 px-6 mb-8">
+            {trialManagementChallenges.map((item, index) => {
+              const isHighlighted = hoveredChallengeIndex === index;
+
+              return (
                 <div
-                  className={`border border-gray-200 rounded-2xl p-6 h-full flex flex-col transition-all duration-300 ease-in-out ${hoveredCard === index
-                    ? "shadow-lg transform scale-105 bg-white"
-                    : "bg-white"
-                    }`}
+                  key={index}
+                  onMouseEnter={() => setHoveredChallengeIndex(index)}
+                  onMouseLeave={() => setHoveredChallengeIndex(null)}
+                  className={`
+                      ${isHighlighted
+                      ? "bg-blue-500 text-white"
+                      : "text-gray-700 hover:bg-blue-500 hover:text-white"
+                    }
+                      ${index !== 0 && !isHighlighted
+                      ? "lg:border-l lg:border-gray-600"
+                      : ""
+                    }
+                      p-4 sm:p-6
+                      rounded-lg lg:rounded-none
+                      shadow-sm lg:shadow-none
+                      hover:shadow-lg lg:hover:rounded-lg 
+                      transition-all duration-300 ease-in-out
+                      flex flex-col
+                      group
+                      min-h-[120px] sm:min-h-[140px]
+                      cursor-pointer
+                    `}
                   style={{
-                    transformOrigin: "50% 50% 0px",
+                    transitionProperty: "background-color, color, box-shadow, border-radius, filter",
+                    transitionDuration: "300ms",
+                    transitionTimingFunction: "ease-in-out",
                   }}
                 >
-                  <div className="mb-4 w-12 h-12 rounded-[12.8px] flex-shrink-0">
-                    <Image
-                      src={card.imgSrc}
-                      alt="Site Icon"
-                      width={48}
-                      height={48}
-                      className="object-contain w-12 h-12"
-                    />
+                  <div className="mb-3 sm:mb-4 flex">
+                    <div
+                      className={`
+                        w-12 h-12 rounded-[10px] flex items-center justify-center font-semibold text-lg
+                        ${isHighlighted
+                          ? "bg-white text-website-100"
+                          : "bg-website-100 text-white"
+                        }
+                        transition-colors duration-300 ease-in-out
+                      `}
+                    >
+                      {item.index}
+                    </div>
                   </div>
-                  <p className="text-base text-gray-700 mt-auto">
-                    {card.description}
+                  <p
+                    className={`text-sm sm:text-body-lg font-normal leading-relaxed mt-auto ${isHighlighted ? "text-white" : "text-gray-700"
+                      } transition-colors duration-300 ease-in-out`}
+                  >
+                    {item.title}
                   </p>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           <div className="w-full md:w-auto flex justify-center mt-4">
             <Button
-              title="Claim the site"
+              title="Get expert consultation NOW!!"
               variant="secondary"
               onClick={() => {
-                router.push("/for-sites");
+                router.push("/contact");
               }}
             />
           </div>
         </div>
       </section>
 
-      <section id="seo-pillar-trial-limitation" className="bg-white pb-4 pt-12 py-8 sm:py-16">
+      <section id="sub-topics-2-manual-enrollment-hurting" className="pb-4 pt-12 sm:py-16">
         <div className="mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
             {/* Title */}
-            <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-              Why do traditional clinical trial services fall short of maximizing your revenue?
+            <h2 className="text-center text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+              Why Traditional Approaches Fall Short
             </h2>
-            <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
-              Outdated tools and processes fail to meet the demands of today's clinical trial ecosystem:
+            <p className="text-center text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+              Most tools or processes still used in clinical trial site management rely on outdated methods.
             </p>
           </div>
 
-          {/* Limitation Cards */}
+          {/* Manual Traditional Limitation Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-6 mb-8">
-            {trialLimitations.map((item, index) => {
-              const isHighlighted = hoveredIndex === index;
+            {traditionalLimitations.map((item, index) => {
+              const isHighlighted = hoveredLimitationIndex === index;
 
               return (
                 <div
                   key={index}
-                  onMouseEnter={() => setHoveredIndex(index)}
-                  onMouseLeave={() => setHoveredIndex(null)}
+                  onMouseEnter={() => setHoveredLimitationIndex(index)}
+                  onMouseLeave={() => setHoveredLimitationIndex(null)}
                   className={`
                       ${isHighlighted
                       ? "bg-blue-500 text-white"
@@ -303,7 +343,7 @@ const Overview = () => {
                   <div className="mb-3 sm:mb-4 flex">
                     <Image
                       src={item.icon}
-                      alt={item.title}
+                      alt={item.content.bold}
                       width={64}
                       height={64}
                       className={`
@@ -317,12 +357,7 @@ const Overview = () => {
                       }}
                     />
                   </div>
-                  <p
-                    className={`text-sm sm:text-body-lg font-normal leading-relaxed mt-auto ${isHighlighted ? "text-white" : "text-gray-700"
-                      } transition-colors duration-300 ease-in-out`}
-                  >
-                    {item.title}
-                  </p>
+                  <h5 className="text-base md:text-lg text-gray-700 ml-8"><span className="text-website-100 font-medium">{item.content.bold}</span>{item.content.text}</h5>
                 </div>
               );
             })}
@@ -330,19 +365,19 @@ const Overview = () => {
         </div>
       </section>
 
-      <section id="seo-pillar-kitsa-platform-features" className="pb-4 pt-12 sm:py-16">
+      <section id="sub-topics-2-kitsa-solution" className="bg-white pb-4 pt-12 sm:py-16">
         <div className="mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
             {/* Title */}
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-              Kitsa: The Clinical Trial Software and Marketplace Built for Revenue Growth
+              Kitsa: The Clinical Trial Solution That Saves You 6 Weeks per Trial
             </h2>
             <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
-              Kitsa transforms your entire patient-matching model with AI-powered clinical trial software and connects your site with the right pharma companies
+              Kitsa is a comprehensive, AI-powered clinical trial solution that automates manual screening work, accelerates enrollment, and enhances visibility through its built-in site marketplace.
             </p>
           </div>
           <div className="px-6 space-y-4 md:space-y-6 lg:space-y-8">
-            {platformFeatures?.map((item, index) => (
+            {solutions?.map((item, index) => (
               <div key={index} className="flex items-center">
                 <Icon
                   icon="streamline-ultimate:check-square"

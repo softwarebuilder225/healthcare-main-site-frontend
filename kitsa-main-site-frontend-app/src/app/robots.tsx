@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
           "/contact",
           "/for-sites",
           "/for-sponsors",
+          "/for-sponsors/*",
           "/privacy-policy",
           "/terms-and-conditions",
           "/data-deletion",
@@ -51,13 +52,13 @@ export default function robots(): MetadataRoute.Robots {
       // Allow search engines to index blog content specifically
       {
         userAgent: "Googlebot",
-        allow: ["/blogs/*", "/", "/about-us", "/for-sites", "/for-sponsors"],
+        allow: ["/blogs/*", "/", "/about-us", "/for-sites", "/for-sponsors/*"],
         crawlDelay: 1,
       },
       // Optimize for Bing
       {
         userAgent: "Bingbot",
-        allow: ["/blogs/*", "/", "/about-us", "/for-sites", "/for-sponsors"],
+        allow: ["/blogs/*", "/", "/about-us", "/for-sites", "/for-sponsors/*"],
         crawlDelay: 1,
       },
     ],

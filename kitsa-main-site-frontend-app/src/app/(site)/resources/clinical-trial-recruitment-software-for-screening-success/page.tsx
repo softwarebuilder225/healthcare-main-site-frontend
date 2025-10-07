@@ -5,19 +5,19 @@ import { useRouter } from "next/navigation";
 import Overview from "./overview";
 import ClinicalTrialLanding from "./clinical-trial-landing";
 
-const SiteSelectionDelaysCost = () => {
+const PatientScreeningFailures = () => {
   const screeningImpacts = [
     {
-      icon: "/images/Resource/4/icon-1-1.png",
-      text: "Sponsors waste weeks vetting underperforming or unknown sites"
+      icon: "/images/Resources/3/icon-1-1.png",
+      text: "Sponsors lose $1,200 for every failed screen"
     },
     {
-      icon: "/images/Resource/4/icon-1-2.png",
-      text: "Smaller trial sites miss out due to lack of visibility"
+      icon: "/images/Resources/3/icon-1-2.png",
+      text: "CRCs spend hours manually reviewing mismatched records"
     },
     {
-      icon: "/images/Resource/4/icon-1-3.png",
-      text: "Feasibility reviews are slow, manual, and hard to scale"
+      icon: "/images/Resources/3/icon-1-3.png",
+      text: "Inaccurate screening delays enrollment and stifles growth"
     }
   ];
 
@@ -29,10 +29,10 @@ const SiteSelectionDelaysCost = () => {
           <div className="space-y-8">
             <div>
               <h2 className="text-2xl md:text-3xl font-bold text-website-100 mb-4">
-                Why Site Selection Delays Are a Hidden Cost in Clinical Trial Services
+                Why Patient Screening Failures Are Costing Clinical Trial Sites Millions
               </h2>
               <p className="text-sm md:text-base text-gray-700 font-medium">
-                The longer it takes to find and onboard the right site, the more timelines stretch and budgets balloon. Unfortunately, clinical trial site selection is still driven by outdated networks, incomplete data, and lack of transparency.
+                Every failed screen wastes time, drains staff, and reduces site revenue.
               </p>
             </div>
 
@@ -61,16 +61,13 @@ const SiteSelectionDelaysCost = () => {
 
           {/* Right Image */}
           <div className="flex justify-end">
-            <div className="relative">
-              <Image
-                src="/images/Resource/4/hero.png"
-                alt="Clinical researchers working in laboratory"
-                width={600}
-                height={350}
-                className="rounded-2xl w-full"
-              />
-              <p className="text-sm md:text-base text-website-100 dark:text-gray-300 mt-2 md:mt-4 mx-auto md:mx-0">The longer it takes to find and onboard the right site, the more timelines stretch and budgets balloon. Unfortunately, clinical trial site selection is still driven by outdated networks, incomplete data, and lack of transparency.</p>
-            </div>
+            <Image
+              src="/images/Resources/3/hero.png"
+              alt="Clinical researchers working in laboratory"
+              width={600}
+              height={350}
+              className="rounded-2xl"
+            />
           </div>
         </div>
       </div>
@@ -78,20 +75,20 @@ const SiteSelectionDelaysCost = () => {
   );
 };
 
-const FasterClinicalTrialSiteSelectionPage = () => {
+const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
   const router = useRouter();
 
   return (
     <>
-      <section id="sub-topics-4-title" className="bg-white">
-        <div className="mx-auto p-4 md:p-6 mt-12 md:mt-14">
+      <section id="sub-topics-3-title" className="bg-white">
+        <div className="mx-auto p-4 md:p-6 mt-10 md:mt-14">
           <div className="flex flex-col md:flex-row justify-between items-center md:items-center px-0 md:px-6 gap-6 md:gap-0">
             <div className="w-full md:w-auto text-center md:text-left">
               <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white mx-auto md:mx-0">
-                Accelerate Clinical Trial Site Selection Timelines by 50% with Smarter Coordination
+                Reduce Patient Screening Failures by 80% with Intuitive Clinical Trial Software
               </h3>
               <p className="text-sm md:text-base text-website-100 dark:text-gray-300 mt-1 md:mt-2 mx-auto md:mx-0">
-                Kitsa helps streamline clinical trial site selection by connecting sponsors with high-performing trial sites.
+                Kitsa's intuitive clinical trial recruitment software helps sites screen with precision, reducing failure rates, accelerating enrollment and improving patient outcomes.
               </p>
             </div>
             <div className="w-full md:w-auto flex justify-center md:justify-end mt-4 md:mt-0">
@@ -107,7 +104,7 @@ const FasterClinicalTrialSiteSelectionPage = () => {
         </div>
       </section>
 
-      <section id="sub-topics-4-title-gift-card" className="bg-[#7FBCA2]">
+      <section id="sub-topics-3-title-gift-card" className="bg-[#7FBCA2]">
         <div className="container mx-auto p-2">
           <h3 className="text-center text-xl md:text-2xl font-bold text-white mx-auto md:mx-0">
             The first 100 sites to register receive a $25 gift card.
@@ -116,11 +113,11 @@ const FasterClinicalTrialSiteSelectionPage = () => {
       </section>
 
       {/* Patient Screening Failures Section */}
-      <SiteSelectionDelaysCost />
+      <PatientScreeningFailures />
       <Overview />
       <ClinicalTrialLanding />
     </>
   );
 };
 
-export default FasterClinicalTrialSiteSelectionPage;
+export default ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage;

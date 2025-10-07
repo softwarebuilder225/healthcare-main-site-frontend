@@ -5,14 +5,14 @@ export const metadata: Metadata = {
   title: "AI-Powered Clinical Trial Software | Unlock $4M Annual Revenue - Kitsa",
   description: "Simplify patient recruitment, minimize delays, and maximize trial site revenue with Kitsa's AI-powered clinical trial software and marketplace.",
   openGraph: {
-    url: "https://kitsa.com/resource/ai-powered-clinical-trial-software",
+    url: "https://kitsa.com/resources/ai-powered-clinical-trial-software",
     type: "article",
     title: "AI-Powered Clinical Trial Software | Unlock $4M Annual Revenue - Kitsa",
     description: "Simplify patient recruitment, minimize delays, and maximize trial site revenue with Kitsa's AI-powered clinical trial software.",
     images: [],
   },
   alternates: {
-    canonical: "https://kitsa.com/resource/ai-powered-clinical-trial-software",
+    canonical: "https://kitsa.com/resources/ai-powered-clinical-trial-software",
   },
 };
 

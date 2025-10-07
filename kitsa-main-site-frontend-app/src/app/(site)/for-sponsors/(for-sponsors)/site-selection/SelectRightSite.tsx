@@ -31,7 +31,7 @@ const SelectRightSite = () => {
       <div className="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4 pt-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
           {/* Left side content - visible on medium and large screens */}
-          <div className="lg:col-span-6 flex flex-col justify-center p-6 hidden sm:flex">
+          <div className="lg:col-span-6 hidden sm:flex flex-col justify-center p-6">
             <h3 className="text-h3 font-semibold text-[#0057c2] leading-tight lg:leading-tight">
               Selecting the right site is key to a trial's success
             </h3>

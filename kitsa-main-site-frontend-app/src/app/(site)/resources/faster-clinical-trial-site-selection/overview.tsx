@@ -11,81 +11,97 @@ const blogs = [
     id: 1,
     title: "How AI is Revolutionizing Patient Recruitment in Clinical Trials",
     slug: "how-AI-is-revolutionizing-patient-recruitment-in-clinical-trials",
-    image: "/images/Resource/0/blog-1.png",
+    image: "/images/Resources/0/blog-1.png",
   },
   {
     id: 2,
     title: "Optimizing Clinical Trial Budget Management: Key Strategies",
     slug: "optimizing-clinical-trial-budget-management-key-strategies",
-    image: "/images/Resource/0/blog-2.png",
+    image: "/images/Resources/0/blog-2.png",
   },
   {
     id: 3,
     title: "Step-by-Step Guide to Becoming a Principal Investigator in Clinical Trials",
     slug: "step-by-step-guide-to-becoming-a-principal-investigator-in-clinical-trials",
-    image: "/images/Resource/0/blog-3.png",
+    image: "/images/Resources/0/blog-3.png",
   },
 ];
 
-const trialScreeningFailures = [
+const siteSelectionBottlenecks = [
   {
     index: "1",
-    title: "Screening relies on 4-5 broad criteria instead of 50+",
+    title: "No centralized platform for discovering trial-ready sites",
   },
   {
     index: "2",
-    title: "Manual reviews create fatigue and inconsistency",
+    title: "Lack of real-time performance data or pre-screening insights",
   },
   {
     index: "3",
-    title: "Unstructured data (PDFs, notes) gets ignored",
+    title: "Manual feasibility outreach and vetting",
   },
   {
     index: "4",
-    title: "No referral networks = eligible patients missed",
+    title: "Trial sites are hard to compare across capabilities",
   },
   {
     index: "5",
-    title: "No traceability or audit trail for selection decisions",
+    title: "Underrepresented, rural, or smaller sites remain invisible",
+  },
+  {
+    index: "6",
+    title: "Fragmented tools that don't support two-way collaboration",
   },
 ];
 
-const legacySystemLimitations = [
+const traditionalCROLimitations = [
   {
-    icon: "/images/Resource/3/icon-2-1.png",
-    content: "Use keyword-only filters with no true context",
+    icon: "/images/Resources/4/icon-2-1.png",
+    content: "Reliance on existing sponsor-site relationships only",
   },
   {
-    icon: "/images/Resource/3/icon-2-2.png",
-    content: "Can't handle complex patient data from EHRs or scanned docs",
+    icon: "/images/Resources/4/icon-2-2.png",
+    content: "No dynamic performance data on site throughput or diversity",
   },
   {
-    icon: "/images/Resource/3/icon-2-3.png",
-    content: "Provide no inferencing, explainability, or traceability",
+    icon: "/images/Resources/4/icon-2-3.png",
+    content: "High overhead for site feasibility studies and document exchanges",
   },
   {
-    icon: "/images/Resource/3/icon-2-4.png",
-    content: "Don't integrate seamlessly with site workflows",
+    icon: "/images/Resources/4/icon-2-4.png",
+    content: "Little visibility into sites outside of major academic centers",
   },
   {
-    icon: "/images/Resource/3/icon-2-5.png",
-    content: "Require high setup fees and a long onboarding",
-  },
-  {
-    icon: "/images/Resource/3/icon-2-6.png",
-    content: "Offer no support for trial diversity or referrals",
+    icon: "/images/Resources/4/icon-2-5.png",
+    content: "Slow onboarding, duplicate outreach, and limited reach",
   },
 ];
 
 const solutions = [
-  "Advanced inferencing (language, medical, and math-based)",
-  "Explainable AI: Know why each patient was selected",
-  "Full traceability to patient vitals, medications, and visit summaries",
-  "Converts unstructured data into actionable insights",
-  "Compliant patient referral sharing with your current EHR",
-  "Built-in sponsor visibilitythrough Kitsa Marketplace",
-  "EHR integration with one-click setup",
-  "Designed to simplify clinical trial site management"
+  {
+    bold: "Built-in site marketplace: ",
+    text: "Sponsors discover qualified, active trial sites in real time",
+  },
+  {
+    bold: "Centralized performance metrics: ",
+    text: "See past enrollment rates, screen failures, diversity stats",
+  },
+  {
+    bold: "AI-supported site matching: ",
+    text: "Identify ideal sites based on study protocol needs",
+  },
+  {
+    bold: "Feasibility analysis tools: ",
+    text: "Review data instantly, not manually",
+  },
+  {
+    bold: "Enable outreach and onboarding ",
+    text: "directly through the platform",
+  },
+  {
+    bold: "Equal visibility ",
+    text: "for rural, community, and non-branded sites",
+  },
 ];
 
 const Overview = () => {
@@ -95,11 +111,11 @@ const Overview = () => {
   const [hoveredLimitationIndex, setHoveredLimitationIndex] = useState<number | null>(null);
 
   // For clinical trial screening failure cards
-  const [hoveredFailureIndex, setHoveredFailureIndex] = useState<number | null>(null);
+  const [hoveredBottlenecksIndex, setHoveredBottlenecksIndex] = useState<number | null>(null);
 
   return (
     <>
-      <section id="sub-topics-3-featured-blogs" className="py-8">
+      <section id="sub-topics-4-featured-blogs" className="py-8">
         <div className="container mx-auto md:w-[80%] px-6">
           <div
             className="text-center mb-4 md:mb-8 mx-auto lg:max-w-[60%] px-6"
@@ -179,29 +195,29 @@ const Overview = () => {
         </div>
       </section>
 
-      <section id="sub-topics-3-clinical-trial-screening-failures" className="bg-white py-12 flex justify-center">
+      <section id="sub-topics-4-site-selection-bottlenecks" className="bg-white py-12 flex justify-center">
         <div className="bg-[#EDF6FE] pt-12 rounded-[50px] w-full md:w-[90%]">
           <div className="container mx-auto">
             <div className="mb-8 sm:mb-12 px-6">
               {/* Title */}
-              <h2 className="text-center text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-                Why Most Clinical Trial Site Management Systems Fail at Screening
+              <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+                What's Slowing Down Clinical Trial Site Selection Today?
               </h2>
-              <p className="text-center text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
-                High screening failure rates are rooted in flawed processes and outdated technology:
+              <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+                If you're still relying on spreadsheets, legacy vendors, or closed networks to identify sites, you're already behind.
               </p>
             </div>
 
             {/* Trial Screening Failure Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 px-6 mb-8">
-              {trialScreeningFailures.map((item, index) => {
-                const isHighlighted = hoveredFailureIndex === index;
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 px-6 mb-8">
+              {siteSelectionBottlenecks.map((item, index) => {
+                const isHighlighted = hoveredBottlenecksIndex === index;
 
                 return (
                   <div
                     key={index}
-                    onMouseEnter={() => setHoveredFailureIndex(index)}
-                    onMouseLeave={() => setHoveredFailureIndex(null)}
+                    onMouseEnter={() => setHoveredBottlenecksIndex(index)}
+                    onMouseLeave={() => setHoveredBottlenecksIndex(null)}
                     className={`
                       ${isHighlighted
                         ? "bg-blue-500 text-white"
@@ -258,30 +274,30 @@ const Overview = () => {
       <div className="py-2 bg-white">
         <div className="w-full md:w-auto flex justify-center mb-8">
           <Button
-            title="Claim the site!"
+            title="Get discovered on the map!"
             variant="secondary"
             onClick={() => {
-              router.push("/for-sites");
+              router.push("/s");
             }}
           />
         </div>
       </div>
 
-      <section id="sub-topics-3-legacy-system-limitations" className="pb-4 pt-12 sm:py-16">
+      <section id="sub-topics-4-traditional-cro-limitations" className="pb-4 pt-12 sm:py-16">
         <div className="mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
             {/* Title */}
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-              Why Legacy Clinical Trial Solutions Can't Keep Up
+              Why Traditional Clinical Trial Services Can’t Solve It
             </h2>
             <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
-              Traditional clinical trial solutions and tools fall short because they:
+              Standard CRO-led approaches often fall short due to:
             </p>
           </div>
 
           {/* Legacy System Limitations Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-6 mb-8">
-            {legacySystemLimitations.map((item, index) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 px-6 mb-8">
+            {traditionalCROLimitations.map((item, index) => {
               const isHighlighted = hoveredLimitationIndex === index;
 
               return (
@@ -344,18 +360,18 @@ const Overview = () => {
         </div>
       </section>
 
-      <section id="sub-topics-3-kitsa-solution" className="bg-white pb-4 pt-12 sm:py-16">
-        <div className="mx-auto md:w-[90%] px-6">
+      <section id="sub-topics-4-kitsa-solution" className="bg-white pb-4 pt-12 sm:py-16">
+        <div className="container mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
             {/* Title */}
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-              Kitsa: The Clinical Trial Recruitment Software That Gets It Right the First Time
+              Kitsa: A Clinical Trial Solution That Simplifies Site Selection for Everyone
             </h2>
             <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
-              Kitsa is not just a screening tool—it's an AI-powered clinical trial solution purpose-built to help sites recruit the right patients faster and reduce costly screening errors.
+              Kitsa makes clinical trial site selection fast, transparent, and data-driven for both sponsors and sites.
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 px-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 px-6">
             {solutions?.map((item, index) => (
               <div key={index} className="flex flex-col items-start space-y-3">
                 <div className="flex-shrink-0">
@@ -366,26 +382,24 @@ const Overview = () => {
                     height="24"
                   />
                 </div>
-                <p className="text-sm md:text-base text-gray-700 leading-relaxed">
-                  {item}
-                </p>
+                <h5 className="text-base md:text-lg text-gray-700 leading-relaxed"><span className="text-website-100 font-medium">{item.bold}</span>{item.text}</h5>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="sub-topics-3-CallToAction-banner" className="bg-[#EDF6FE]">
-        <div className="container mx-auto md:w-[90%] p-6">
-          <div className="flex flex-col md:flex-row justify-between items-center md:items-center px-0 md:px-6 gap-6 md:gap-0">
+      <section id="sub-topics-4-CallToAction-banner" className="bg-[#EDF6FE]">
+        <div className="container mx-auto md:w-[70%] p-6">
+          <div className="flex flex-col md:flex-row justify-between items-center md:items-center gap-6 md:gap-0">
             <div className="w-full md:w-auto text-center md:text-left">
               <h3 className="text-xl md:text-2xl font-bold text-website-100 dark:text-white mx-auto md:mx-0">
-                Recruit faster, smarter, and more inclusively with Kitsa
+                Discover how Kitsa helps trial sites get discovered!
               </h3>
             </div>
             <div className="w-full md:w-auto flex justify-center md:justify-end mt-4 md:mt-0">
               <Button
-                title="Claim your site NOW!"
+                title="Let's Talk"
                 variant="secondary"
                 onClick={() => {
                   router.push("/for-sites");

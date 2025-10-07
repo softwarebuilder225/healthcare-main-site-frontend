@@ -55,7 +55,7 @@ export const isRouteAccessible = async (
     "/about-us",
     "/contact",
     "/blogs",
-    "/resource",
+    "/resources",
     "/privacy-policy",
     "/terms-and-conditions",
     "/data-deletion",
@@ -77,7 +77,7 @@ export const isRouteAccessible = async (
   }
 
   // Check if it's a resource route
-  if (pathname.startsWith("/resource/")) {
+  if (pathname.startsWith("/resources/")) {
     return true;
   }
 
