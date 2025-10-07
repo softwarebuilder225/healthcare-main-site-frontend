@@ -269,6 +269,42 @@ const parseMarkdownLink = (text: string): JSX.Element => {
 
 // ReferencesContent component
 const ReferencesContent = ({ referencesSection }: { referencesSection: any }) => {
+  // Function to detect and convert URLs to links
+  const renderTextWithLinks = (text: string): JSX.Element => {
+    // First try markdown links
+    const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
+    const hasMarkdownLinks = markdownLinkRegex.test(text);
+
+    if (hasMarkdownLinks) {
+      return parseMarkdownLink(text);
+    }
+
+    // Otherwise, detect plain URLs
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    const parts = text.split(urlRegex);
+
+    return (
+      <>
+        {parts.map((part, index) => {
+          if (part.match(urlRegex)) {
+            return (
+              <a
+                key={index}
+                href={part}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#0057c2] hover:text-blue-700 hover:underline transition-colors duration-200 break-all"
+              >
+                {part}
+              </a>
+            );
+          }
+          return <span key={index}>{part}</span>;
+        })}
+      </>
+    );
+  };
+
   return (
     <div className="mb-8">
       {referencesSection.title && (
@@ -285,7 +321,7 @@ const ReferencesContent = ({ referencesSection }: { referencesSection: any }) =>
                 if (item.type === "item") {
                   return (
                     <li key={itemIndex} className="text-gray-700 dark:text-gray-300">
-                      {parseMarkdownLink(item.value)}
+                      {renderTextWithLinks(item.value)}
                     </li>
                   );
                 }

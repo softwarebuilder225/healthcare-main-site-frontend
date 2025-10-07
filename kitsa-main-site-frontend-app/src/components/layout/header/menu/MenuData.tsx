@@ -28,7 +28,7 @@ export const mobileNonAuthMenu: HeaderItem[] = [
     path: "#",
     submenu: [
       {
-        label: "For Sponsors",
+        label: "Overview",
         href: "/for-sponsors",
       },
       {
@@ -212,7 +212,7 @@ export const desktopNonAuthMenu: HeaderItem[] = [
     path: "#",
     submenu: [
       {
-        label: "For Sponsors",
+        label: "Overview",
         href: "/for-sponsors",
       },
       {
