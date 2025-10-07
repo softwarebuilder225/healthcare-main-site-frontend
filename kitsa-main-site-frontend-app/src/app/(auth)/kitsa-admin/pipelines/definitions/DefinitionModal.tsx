@@ -370,19 +370,19 @@ export default function PipelineDefinitionModal({
     setValue("stages", updatedStages);
   };
 
-  const onStageAddClick = () => {
-    const currentPipelineId = watch("pipeline_id");
-    setSelectedStage({
-      pipeline_id: currentPipelineId || "",
-      stage_id: "",
-      stage_name: "",
-      stage_description: "",
-      display_order: stages.length + 1,
-      stage_run_config: {},
-    });
-    setStageEditMode(false);
-    setShowStageModal(true);
-  };
+  // const onStageAddClick = () => {
+  //   const currentPipelineId = watch("pipeline_id");
+  //   setSelectedStage({
+  //     pipeline_id: currentPipelineId || "",
+  //     stage_id: "",
+  //     stage_name: "",
+  //     stage_description: "",
+  //     display_order: stages.length + 1,
+  //     stage_run_config: {},
+  //   });
+  //   setStageEditMode(false);
+  //   setShowStageModal(true);
+  // };
 
   // Handle template selection change
   const handleTemplateChange = (option: AutocompleteOption | null) => {
