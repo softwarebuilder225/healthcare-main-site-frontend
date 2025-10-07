@@ -17,6 +17,7 @@ import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 import { ActiveOrgUser } from "@/types/user";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import ProfileImage from "@/components/ui/ProfileImage";
 import {
   NewProtocolMemberFormData,
   ProtocolDetails,
@@ -30,8 +31,8 @@ import {
   myProtocolsDetail,
 } from "@/app/api/my-protocols";
 import { getOrgUsers } from "@/app/api/kitsa-admin/users";
-import NewProtocolMemberModal from "./NewMemberModal";
-import EditProtocolMemberModal from "./EditMemberModal";
+import NewProtocolMemberModal from "@/components/ui/protocols/NewProtocolMemberModal";
+import EditProtocolMemberModal from "@/components/ui/protocols/EditProtocolMemberModal";
 import { UserOrg } from "@/types/auth";
 
 export default function ProtocolMembersPage() {
@@ -93,14 +94,14 @@ export default function ProtocolMembersPage() {
     const keywordFilterResult =
       keywordFilter && !!keywordFilter.value
         ? protocolMembers.filter(
-          (member) =>
-            member.role
-              .toLowerCase()
-              .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
-            (member.created_at || "")
-              .toLowerCase()
-              .indexOf(keywordFilter.value.toLowerCase()) >= 0
-        )
+            (member) =>
+              member.role
+                .toLowerCase()
+                .indexOf(keywordFilter.value.toLowerCase()) >= 0 ||
+              (member.created_at || "")
+                .toLowerCase()
+                .indexOf(keywordFilter.value.toLowerCase()) >= 0
+          )
         : protocolMembers;
     if (roleFilter && !!roleFilter.value.length) {
       setFilteredProtocolMembers(
@@ -146,14 +147,14 @@ export default function ProtocolMembersPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value:
-              f.type === "checkbox" ||
+              ...f,
+              value:
+                f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                ? []
-                : "",
-          }
+                  ? []
+                  : "",
+            }
           : f
       )
     );
@@ -195,7 +196,7 @@ export default function ProtocolMembersPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -277,18 +278,28 @@ export default function ProtocolMembersPage() {
 
   const columns = [
     {
-      label: "ID",
+      label: "User",
       accessor: "user_id",
       sortable: true,
-      width: "150px",
-    },
-    {
-      label: "Name/Email",
-      accessor: "id",
-      sortable: true,
-      renderCell: (row: ProtocolTeamMember) => {
-        return `${row.user_id}`;
-      },
+      renderCell: (row: ProtocolTeamMember) => (
+        <div className="flex items-center gap-3">
+          <ProfileImage
+            src={
+              row.details?.profile_photo_thumbnail_url || "/images/profile.png"
+            }
+            alt={row.details?.name || "User"}
+            className="w-8 h-8 rounded-full object-cover border"
+          />
+          <div>
+            <div className="font-medium text-gray-900">
+              {row.details?.name || "—"}
+            </div>
+            <div className="text-xs text-gray-500">
+              {row.details?.email || "—"}
+            </div>
+          </div>
+        </div>
+      ),
     },
     {
       label: "Role",
@@ -390,8 +401,8 @@ export default function ProtocolMembersPage() {
               .map((item: any) => item?.user_id)
               .includes(member.user_id)
               ? updatedMembers.find(
-                (item: any) => item?.user_id === member.user_id
-              )
+                  (item: any) => item?.user_id === member.user_id
+                )
               : member
           )
         );
