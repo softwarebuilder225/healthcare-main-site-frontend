@@ -12,15 +12,15 @@ const ClinicalTrialSoftwareToReduceManualWorkPage = () => {
   const [hoveredPainPointsCard, setHoveredPainPointsCard] = useState<number | null>(null);
   const painPoints = [
     {
-      imgSrc: "/images/Resource/2/icon-1-1.png",
+      imgSrc: "/images/Resources/2/icon-1-1.png",
       description: "Clinical Research Coordinators spend hours per patient",
     },
     {
-      imgSrc: "/images/Resource/2/icon-1-2.png",
+      imgSrc: "/images/Resources/2/icon-1-2.png",
       description: "Site timelines stretch unnecessarily"
     },
     {
-      imgSrc: "/images/Resource/2/icon-1-3.png",
+      imgSrc: "/images/Resources/2/icon-1-3.png",
       description: "Staff burnout and sponsor dissatisfaction grow",
     },
   ];

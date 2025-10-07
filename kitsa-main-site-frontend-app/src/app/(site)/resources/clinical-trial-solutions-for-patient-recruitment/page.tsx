@@ -12,21 +12,21 @@ const ClinicalTrialSolutionsForPatientRecruitmentPage = () => {
   const [hoveredChronicInefficienceCard, setHoveredChronicInefficienceCard] = useState<number | null>(null);
   const chronicInefficiencies = [
     {
-      imgSrc: "/images/Resource/1/icon-1-1.png",
+      imgSrc: "/images/Resources/1/icon-1-1.png",
       description: {
         bold: "Up to $2M in lost revenue per trial",
         text: "",
       },
     },
     {
-      imgSrc: "/images/Resource/1/icon-1-2.png",
+      imgSrc: "/images/Resources/1/icon-1-2.png",
       description: {
         bold: "Burnout & low morale",
         text: " among Clinical Research Coordinators"
       }
     },
     {
-      imgSrc: "/images/Resource/1/icon-1-3.png",
+      imgSrc: "/images/Resources/1/icon-1-3.png",
       description: {
         bold: "Missed opportunities",
         text: " to connect sponsors",

@@ -13,7 +13,7 @@ export default function FooterWrapper() {
     pathname.startsWith("/data-deletion") ||
     pathname.startsWith("/for-sites") ||
     pathname.startsWith("/for-sponsors") ||
-    pathname.startsWith("/resource/") ||
+    pathname.startsWith("/resources/") ||
     pathname.startsWith("/terms-and-conditions") ||
     pathname.startsWith("/privacy-policy") ||
     pathname.startsWith("/claim") ||

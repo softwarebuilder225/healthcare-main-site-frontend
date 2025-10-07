@@ -45,23 +45,23 @@ export const mobileNonAuthMenu: HeaderItem[] = [
         submenu: [
           {
             label: "AI-Powered Clinical Trial Software",
-            href: "/resource/ai-powered-clinical-trial-software",
+            href: "/resources/ai-powered-clinical-trial-software",
           },
           {
             label: "Patient Recruitment Software",
-            href: "/resource/clinical-trial-solutions-for-patient-recruitment",
+            href: "/resources/clinical-trial-solutions-for-patient-recruitment",
           },
           {
             label: "Reduce Manual Work in Trials",
-            href: "/resource/clinical-trial-software-to-reduce-manual-work",
+            href: "/resources/clinical-trial-software-to-reduce-manual-work",
           },
           {
             label: "Screening Success Software",
-            href: "/resource/clinical-trial-recruitment-software-for-screening-success",
+            href: "/resources/clinical-trial-recruitment-software-for-screening-success",
           },
           {
             label: "Clinical Trial Site Selection",
-            href: "/resource/faster-clinical-trial-site-selection",
+            href: "/resources/faster-clinical-trial-site-selection",
           },
         ],
       },
@@ -219,23 +219,23 @@ export const desktopNonAuthMenu: HeaderItem[] = [
         submenu: [
           {
             label: "AI-Powered Clinical Trial Software",
-            href: "/resource/ai-powered-clinical-trial-software",
+            href: "/resources/ai-powered-clinical-trial-software",
           },
           {
             label: "Patient Recruitment Software",
-            href: "/resource/clinical-trial-solutions-for-patient-recruitment",
+            href: "/resources/clinical-trial-solutions-for-patient-recruitment",
           },
           {
             label: "Reduce Manual Work in Trials",
-            href: "/resource/clinical-trial-software-to-reduce-manual-work",
+            href: "/resources/clinical-trial-software-to-reduce-manual-work",
           },
           {
             label: "Screening Success Software",
-            href: "/resource/clinical-trial-recruitment-software-for-screening-success",
+            href: "/resources/clinical-trial-recruitment-software-for-screening-success",
           },
           {
             label: "Clinical Trial Site Selection",
-            href: "/resource/faster-clinical-trial-site-selection",
+            href: "/resources/faster-clinical-trial-site-selection",
           },
         ],
       },

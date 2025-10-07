@@ -103,31 +103,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Resource pages
   const resourcePages = [
     {
-      url: `${SITE_URL}/resource/ai-powered-clinical-trial-software`,
+      url: `${SITE_URL}/resources/ai-powered-clinical-trial-software`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     },
     {
-      url: `${SITE_URL}/resource/clinical-trial-recruitment-software-for-screening-success`,
+      url: `${SITE_URL}/resources/clinical-trial-recruitment-software-for-screening-success`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     },
     {
-      url: `${SITE_URL}/resource/clinical-trial-software-to-reduce-manual-work`,
+      url: `${SITE_URL}/resources/clinical-trial-software-to-reduce-manual-work`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     },
     {
-      url: `${SITE_URL}/resource/clinical-trial-solutions-for-patient-recruitment`,
+      url: `${SITE_URL}/resources/clinical-trial-solutions-for-patient-recruitment`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     },
     {
-      url: `${SITE_URL}/resource/faster-clinical-trial-site-selection`,
+      url: `${SITE_URL}/resources/faster-clinical-trial-site-selection`,
       lastModified: new Date(),
       changeFrequency: "monthly" as const,
       priority: 0.7,

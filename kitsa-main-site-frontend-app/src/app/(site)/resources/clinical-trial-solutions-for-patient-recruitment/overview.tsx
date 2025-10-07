@@ -11,132 +11,118 @@ const blogs = [
     id: 1,
     title: "How AI is Revolutionizing Patient Recruitment in Clinical Trials",
     slug: "how-AI-is-revolutionizing-patient-recruitment-in-clinical-trials",
-    image: "/images/Resource/0/blog-1.png",
+    image: "/images/Resources/0/blog-1.png",
   },
   {
     id: 2,
     title: "Optimizing Clinical Trial Budget Management: Key Strategies",
     slug: "optimizing-clinical-trial-budget-management-key-strategies",
-    image: "/images/Resource/0/blog-2.png",
+    image: "/images/Resources/0/blog-2.png",
   },
   {
     id: 3,
     title: "Step-by-Step Guide to Becoming a Principal Investigator in Clinical Trials",
     slug: "step-by-step-guide-to-becoming-a-principal-investigator-in-clinical-trials",
-    image: "/images/Resource/0/blog-3.png",
+    image: "/images/Resources/0/blog-3.png",
   },
 ];
 
-const trialManagementChallenges = [
+const manualEnrollmentHurtings = [
   {
-    index: "1",
-    title: "CRCs spend 1-2 hours per patient reviewing EHRs",
+    icon: "/images/Resources/1/icon-2-1.png",
+    title: "Spending hours reviewing patient records manually",
   },
   {
-    index: "2",
-    title: "Manual screening has 80% failure rate on average",
+    icon: "/images/Resources/1/icon-2-2.png",
+    title: "Screening 100-200 patients to enroll just 5 participants",
   },
   {
-    index: "3",
-    title: "Referral pathways are fragmented or nonexistent",
+    icon: "/images/Resources/1/icon-2-3.png",
+    title: "Seeing high screen failure rates due to 4-5 major criteria",
   },
   {
-    index: "4",
-    title: "Staff is overburdened, trial diversity suffers",
+    icon: "/images/Resources/1/icon-2-4.png",
+    title: "Referral networks are broken due to manual data sharing",
   },
   {
-    index: "5",
-    title: "Sites struggle to scale or meet sponsor expectations",
+    icon: "/images/Resources/1/icon-2-5.png",
+    title: "Lesser-known sites miss out on trials due to a lack of visibility",
+  },
+  {
+    icon: "/images/Resources/1/icon-2-6.png",
+    title: "Trial diversity suffers as underserved zip codes are excluded",
   },
 ];
 
 const traditionalLimitations = [
   {
-    icon: "/images/Resource/2/icon-2-1.png",
-    content: {
-      bold: "No automation",
-      text: "-still driven by spreadsheets and PDFs"
-    },
+    index: "1",
+    title: "Fail to transform unstructured data from PDFs or visit notes",
   },
   {
-    icon: "/images/Resource/2/icon-2-2.png",
-    content: {
-      bold: "Limited screening logic",
-      text: "-can't evaluate beyond surface-level criteria"
-    },
+    index: "2",
+    title: "Lack the inferencing power to evaluate based on detailed criteria",
   },
   {
-    icon: "/images/Resource/2/icon-2-3.png",
-    content: {
-      bold: "No AI inferencing",
-      text: "—critical patient matches are missed"
-    },
+    index: "3",
+    title: "Can't trace or explain how patients were selected",
   },
   {
-    icon: "/images/Resource/2/icon-2-4.png",
-    content: {
-      bold: "Zero referral ",
-      text: "visibility across sites"
-    },
+    index: "4",
+    title: "Don't enable compliant data-sharing between sites",
   },
   {
-    icon: "/images/Resource/2/icon-2-5.png",
-    content: {
-      bold: "Setup costs of $20K-$30K ",
-      text: "with minimal impact"
-    },
+    index: "5",
+    title: "Cost trial sites $20K-$30K in setup and subscriptions",
   },
   {
-    icon: "/images/Resource/2/icon-2-6.png",
-    content: {
-      bold: "Lack of auditability ",
-      text: "or traceability in screening"
-    },
+    index: "6",
+    title: "Offer no built-in demand generation or pharma visibility",
   },
 ];
 
-const solutions = [
+const revolutionizes = [
   {
-    bold: "AI-powered screening: ",
-    text: "that evaluates over 50 criteria in seconds",
+    bold: "AI-powered inferencing: ",
+    text: "language, medicine, and math-based",
   },
   {
-    bold: "Language, medicine, and math-based inferencing ",
-    text: "to find qualified patients faster",
+    bold: "Explainable AI: ",
+    text: "Shows why each patient was selected",
   },
   {
-    bold: "Explainable AI ",
-    text: "with full traceability to patient records",
+    bold: "Traceability: ",
+    text: "Links selection to vitals, meds, and visit data",
   },
   {
-    bold: "HIPAA-compliant, controlled referrals ",
-    text: "across trial sites",
-  },
-  {
-    bold: "One-click integration ",
-    text: "with your current EHR",
+    bold: "Controlled data sharing: ",
+    text: "Seamless referrals between sites",
   },
   {
     bold: "Kitsa Marketplace: ",
-    text: "gain visibility among leading pharma sponsors",
+    text: "Makes high-quality sites visible to pharma",
+  },
+  {
+    bold: "Works with existing EHRs: ",
+    text: "No disruptive workflow changes",
   },
 ];
 
 const Overview = () => {
   const router = useRouter();
 
+  // For manual enrollment cards
+  const [hoveredHurtingIndex, setHoveredHurtingIndex] = useState<number | null>(null);
+
   // For traditional limitation cards
   const [hoveredLimitationIndex, setHoveredLimitationIndex] = useState<number | null>(null);
 
-  // For traditional challenge cards
-  const [hoveredChallengeIndex, setHoveredChallengeIndex] = useState<number | null>(null);
-
   return (
     <>
-      <section id="sub-topics-2-featured-blogs" className="py-8">
+      <section id="sub-topics-1-featured-blogs" className="py-8">
         <div className="container mx-auto md:w-[80%] px-6">
           <div
-            className="text-center mb-4 md:mb-8 mx-auto lg:max-w-[60%] px-6"
+            className="text-center mb-4 md:mb-8 mx-auto px-6"
           >
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
               Featured Blogs
@@ -153,7 +139,7 @@ const Overview = () => {
                     return (
                       <Link
                         href={`/blogs/${post.slug}`}
-                        key={post.id}
+                        key={index}
                         className="block"
                       >
                         <div
@@ -213,25 +199,115 @@ const Overview = () => {
         </div>
       </section>
 
-      <section id="sub-topics-2-traditional-challenges" className="bg-white pb-4 pt-12 sm:py-16">
-        <div className="container mx-auto md:w-[90%] px-6">
+      <section id="sub-topics-1-manual-enrollment-hurting" className="bg-white pb-4 pt-12 py-8 sm:py-16">
+        <div className="mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
             {/* Title */}
             <h2 className="text-center text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-              What's Slowing Down Clinical Trial Site Management and Patient Recruitment?
+              How is manual clinical trial patient enrollment hurting your trial site?
             </h2>
+            <p className="text-center text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+              Manual patient screening continues to be the single biggest bottleneck for trial sites. It's time to switch to a clinical trial solution if:
+            </p>
           </div>
 
-          {/* Traditional Challenge Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 px-6 mb-8">
-            {trialManagementChallenges.map((item, index) => {
-              const isHighlighted = hoveredChallengeIndex === index;
+          {/* Manual Enrollment Hurting Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-6 mb-8">
+            {manualEnrollmentHurtings.map((item, index) => {
+              const isHighlighted = hoveredHurtingIndex === index;
 
               return (
                 <div
                   key={index}
-                  onMouseEnter={() => setHoveredChallengeIndex(index)}
-                  onMouseLeave={() => setHoveredChallengeIndex(null)}
+                  onMouseEnter={() => setHoveredHurtingIndex(index)}
+                  onMouseLeave={() => setHoveredHurtingIndex(null)}
+                  className={`
+                      ${isHighlighted
+                      ? "bg-blue-500 text-white"
+                      : "text-gray-700 hover:bg-blue-500 hover:text-white"
+                    }
+                      ${index !== 0 && index !== 3 && !isHighlighted
+                      ? "lg:border-l lg:border-gray-200"
+                      : ""
+                    }
+                      p-4 sm:p-6
+                      rounded-lg lg:rounded-none
+                      shadow-sm lg:shadow-none
+                      hover:shadow-lg lg:hover:rounded-lg 
+                      transition-all duration-300 ease-in-out
+                      flex flex-col
+                      group
+                      min-h-[120px] sm:min-h-[140px]
+                      cursor-pointer
+                    `}
+                  style={{
+                    transitionProperty: "background-color, color, box-shadow, border-radius, filter",
+                    transitionDuration: "300ms",
+                    transitionTimingFunction: "ease-in-out",
+                  }}
+                >
+                  <div className="mb-3 sm:mb-4 flex">
+                    <Image
+                      src={item.icon}
+                      alt={item.title}
+                      width={64}
+                      height={64}
+                      className={`
+                          transition-all duration-300 ease-in-out
+                          ${isHighlighted ? "filter brightness-0 invert" : ""}
+                        `}
+                      style={{
+                        transitionProperty: "filter",
+                        transitionDuration: "300ms",
+                        transitionTimingFunction: "ease-in-out",
+                      }}
+                    />
+                  </div>
+                  <p
+                    className={`text-sm sm:text-body-lg font-normal leading-relaxed mt-auto ${isHighlighted ? "text-white" : "text-gray-700"
+                      } transition-colors duration-300 ease-in-out`}
+                  >
+                    {item.title}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="w-full md:w-auto flex justify-center mt-4">
+            <Button
+              title="Get expert consultation NOW!!"
+              variant="secondary"
+              onClick={() => {
+                router.push("/contact");
+              }}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section id="sub-topics-1-traditional-limitations" className="pb-4 pt-12 sm:py-16">
+        <div className="mx-auto md:w-[90%] px-6">
+          <div className="mb-8 sm:mb-12 px-6">
+            {/* Title */}
+            <h2 className="text-center text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
+              Why traditional alternatives aren't enough to get you on the map?
+            </h2>
+            <p className="text-center text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
+              Current clinical trial patient enrollment strategies come with significant pitfalls, relying on basic keyword searches or clunky interfaces that:
+            </p>
+          </div>
+
+          {/* Traditional Limitation Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 px-6 mb-8">
+            {traditionalLimitations.map((item, index) => {
+              const isHighlighted = hoveredLimitationIndex === index;
+
+              return (
+                <div
+                  key={index}
+                  onMouseEnter={() => setHoveredLimitationIndex(index)}
+                  onMouseLeave={() => setHoveredLimitationIndex(null)}
                   className={`
                       ${isHighlighted
                       ? "bg-blue-500 text-white"
@@ -281,103 +357,22 @@ const Overview = () => {
               );
             })}
           </div>
-          <div className="w-full md:w-auto flex justify-center mt-4">
-            <Button
-              title="Get expert consultation NOW!!"
-              variant="secondary"
-              onClick={() => {
-                router.push("/contact");
-              }}
-            />
-          </div>
         </div>
       </section>
 
-      <section id="sub-topics-2-manual-enrollment-hurting" className="pb-4 pt-12 sm:py-16">
-        <div className="mx-auto md:w-[90%] px-6">
-          <div className="mb-8 sm:mb-12 px-6">
-            {/* Title */}
-            <h2 className="text-center text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-              Why Traditional Approaches Fall Short
-            </h2>
-            <p className="text-center text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
-              Most tools or processes still used in clinical trial site management rely on outdated methods.
-            </p>
-          </div>
-
-          {/* Manual Traditional Limitation Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-6 mb-8">
-            {traditionalLimitations.map((item, index) => {
-              const isHighlighted = hoveredLimitationIndex === index;
-
-              return (
-                <div
-                  key={index}
-                  onMouseEnter={() => setHoveredLimitationIndex(index)}
-                  onMouseLeave={() => setHoveredLimitationIndex(null)}
-                  className={`
-                      ${isHighlighted
-                      ? "bg-blue-500 text-white"
-                      : "text-gray-700 hover:bg-blue-500 hover:text-white"
-                    }
-                      ${index !== 0 && index !== 3 && !isHighlighted
-                      ? "lg:border-l lg:border-gray-200"
-                      : ""
-                    }
-                      p-4 sm:p-6
-                      rounded-lg lg:rounded-none
-                      shadow-sm lg:shadow-none
-                      hover:shadow-lg lg:hover:rounded-lg 
-                      transition-all duration-300 ease-in-out
-                      flex flex-col
-                      group
-                      min-h-[120px] sm:min-h-[140px]
-                      cursor-pointer
-                    `}
-                  style={{
-                    transitionProperty: "background-color, color, box-shadow, border-radius, filter",
-                    transitionDuration: "300ms",
-                    transitionTimingFunction: "ease-in-out",
-                  }}
-                >
-                  <div className="mb-3 sm:mb-4 flex">
-                    <Image
-                      src={item.icon}
-                      alt={item.content.bold}
-                      width={64}
-                      height={64}
-                      className={`
-                          transition-all duration-300 ease-in-out
-                          ${isHighlighted ? "filter brightness-0 invert" : ""}
-                        `}
-                      style={{
-                        transitionProperty: "filter",
-                        transitionDuration: "300ms",
-                        transitionTimingFunction: "ease-in-out",
-                      }}
-                    />
-                  </div>
-                  <h5 className="text-base md:text-lg text-gray-700 ml-8"><span className="text-website-100 font-medium">{item.content.bold}</span>{item.content.text}</h5>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section id="sub-topics-2-kitsa-solution" className="bg-white pb-4 pt-12 sm:py-16">
+      <section id="sub-topics-1-kitsa-revolutionizes" className="bg-white pb-4 pt-12 sm:py-16">
         <div className="mx-auto md:w-[90%] px-6">
           <div className="mb-8 sm:mb-12 px-6">
             {/* Title */}
             <h2 className="text-2xl md:text-3xl font-bold text-website-100 dark:text-white md:mx-0 mx-auto">
-              Kitsa: The Clinical Trial Solution That Saves You 6 Weeks per Trial
+              Kitsa revolutionizes patient recruitment with an AI-powered Clinical Trial Solution
             </h2>
             <p className="text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
-              Kitsa is a comprehensive, AI-powered clinical trial solution that automates manual screening work, accelerates enrollment, and enhances visibility through its built-in site marketplace.
+              Kitsa sets itself apart from existing solutions by harnessing cutting-edge AI technology for unparalleled results. Kitsa is not just another clinical trial software—it's a platform designed to solve every pain point.
             </p>
           </div>
           <div className="px-6 space-y-4 md:space-y-6 lg:space-y-8">
-            {solutions?.map((item, index) => (
+            {revolutionizes?.map((item, index) => (
               <div key={index} className="flex items-center">
                 <Icon
                   icon="streamline-ultimate:check-square"
