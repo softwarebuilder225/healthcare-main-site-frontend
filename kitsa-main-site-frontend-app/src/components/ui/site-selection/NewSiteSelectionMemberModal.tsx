@@ -18,17 +18,19 @@ interface AutocompleteOption {
 }
 
 // Validation schema
-const protocolMemberSchema = Yup.object({
+const siteSelectionMemberSchema = Yup.object({
   user_id: Yup.number().required("User selection is required"),
   role: Yup.string().required("Role selection is required"),
   can_edit: Yup.boolean().default(false),
   can_manage_team: Yup.boolean().default(false),
 });
 
-type ProtocolMemberFormValues = Yup.InferType<typeof protocolMemberSchema>;
+type SiteSelectionMemberFormValues = Yup.InferType<
+  typeof siteSelectionMemberSchema
+>;
 
 // Add Site Selection Member Modal Component
-export default function NewProtocolMemberModal({
+export default function NewSiteSelectionMemberModal({
   isOpen,
   loading,
   onClose,
@@ -41,7 +43,9 @@ export default function NewProtocolMemberModal({
   orgUsers: ActiveOrgUser[];
   onSave: (data: NewSiteSelectionMemberFormData) => Promise<void>;
 }) {
-  const [selectedUser, setSelectedUser] = useState<AutocompleteOption | null>(null);
+  const [selectedUser, setSelectedUser] = useState<AutocompleteOption | null>(
+    null
+  );
 
   // Message state
   const [message, setMessage] = useState<string>("");
@@ -57,8 +61,8 @@ export default function NewProtocolMemberModal({
     setValue,
     formState: { errors },
     clearErrors,
-  } = useForm<ProtocolMemberFormValues>({
-    resolver: yupResolver(protocolMemberSchema),
+  } = useForm<SiteSelectionMemberFormValues>({
+    resolver: yupResolver(siteSelectionMemberSchema),
     defaultValues: {
       user_id: 0,
       role: "",
@@ -93,7 +97,7 @@ export default function NewProtocolMemberModal({
     }
   }, [isOpen, reset, clearErrors]);
 
-  const onSubmit = async (data: ProtocolMemberFormValues) => {
+  const onSubmit = async (data: SiteSelectionMemberFormValues) => {
     if (!selectedUser) {
       setMessage("Please select a user");
       setMessageType("error");
@@ -126,7 +130,9 @@ export default function NewProtocolMemberModal({
     } catch (error) {
       console.error("Error adding new member:", error);
 
-      const errorMessage = (error as Error)?.message || "Failed to add new member. Please try again.";
+      const errorMessage =
+        (error as Error)?.message ||
+        "Failed to add new member. Please try again.";
       setMessage(errorMessage);
       setMessageType("error");
     }
@@ -207,7 +213,9 @@ export default function NewProtocolMemberModal({
             title={loading ? "Adding..." : "Add"}
             onClick={handleSubmit(onSubmit, onFormError)}
             disabled={loading}
-            endIcon={loading ? <LoadingOutlined className="animate-spin" /> : undefined}
+            endIcon={
+              loading ? <LoadingOutlined className="animate-spin" /> : undefined
+            }
             className="px-6 py-2"
           />
         </div>
@@ -257,9 +265,7 @@ export default function NewProtocolMemberModal({
               disabled={loading}
             />
             {errors.role && (
-              <p className="mt-1 text-sm text-red-600">
-                {errors.role.message}
-              </p>
+              <p className="mt-1 text-sm text-red-600">{errors.role.message}</p>
             )}
           </div>
 
@@ -293,9 +299,7 @@ export default function NewProtocolMemberModal({
                   className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                   disabled={loading}
                 />
-                <span className="text-sm text-gray-700">
-                  Can Manage Team
-                </span>
+                <span className="text-sm text-gray-700">Can Manage Team</span>
               </label>
             </div>
           </div>

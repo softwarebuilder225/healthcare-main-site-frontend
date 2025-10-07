@@ -1,18 +1,19 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { DeleteOutlined, LoadingOutlined, ArrowLeftOutlined } from "@ant-design/icons";
+import { LoadingOutlined, ArrowLeftOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import Button from "@/components/ui/Button";
-import TextField from "@/components/ui/TextField";
-import FileUploader from "@/components/ui/FileUploader";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-import { getSiteSelectionDetail, editSiteSelection } from "@/app/api/site-selection";
+import {
+  getSiteSelectionDetail,
+  editSiteSelection,
+} from "@/app/api/site-selection";
 import { SiteSelectionTrial } from "@/types/site-agent";
-
+import SiteSelectionForm from "@/components/ui/site-selection/SiteSelectionForm";
 
 export default function SiteSelectionTrialPage() {
   const router = useRouter();
@@ -23,17 +24,18 @@ export default function SiteSelectionTrialPage() {
   const [isAddMode, setIsAddMode] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
-  const [siteSelectionTrial, setSiteSelectionTrial] = useState<SiteSelectionTrial>({
-    trial_id: "",
-    trial_title: "",
-    version_name: "",
-    conditions: [],
-    background_scientific: "",
-    trial_rationale: "",
-    trial_constraints: "",
-    target_demographic: {},
-    trial_documentation: [],
-  });
+  const [siteSelectionTrial, setSiteSelectionTrial] =
+    useState<SiteSelectionTrial>({
+      trial_id: "",
+      trial_title: "",
+      version_name: "",
+      conditions: [],
+      background_scientific: "",
+      trial_rationale: "",
+      trial_constraints: "",
+      target_demographic: {},
+      trial_documentation: [],
+    });
   const [docFiles, setDocFiles] = useState<
     Array<{ id: number; name?: string }>
   >([{ id: Date.now() }]);
@@ -59,7 +61,9 @@ export default function SiteSelectionTrialPage() {
           });
         })
         .catch((err: any) => {
-          showErrorToast(err?.message || "Failed to fetch existing site selection");
+          showErrorToast(
+            err?.message || "Failed to fetch existing site selection"
+          );
         })
         .finally(() => {
           setLoading(false);
@@ -106,12 +110,12 @@ export default function SiteSelectionTrialPage() {
 
   const handleSiteSelectionTrialChange =
     (field: string) =>
-      (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        setSiteSelectionTrial((prevTrial) => ({
-          ...prevTrial,
-          [field]: e.target?.value ?? e,
-        }));
-      };
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      setSiteSelectionTrial((prevTrial) => ({
+        ...prevTrial,
+        [field]: e.target?.value ?? e,
+      }));
+    };
 
   const handleChangeDocFile = (newFile: File, id: number) => {
     const updatedFiles = docFiles.map((file) =>
@@ -131,13 +135,13 @@ export default function SiteSelectionTrialPage() {
   const breadcrumbLinks =
     siteSelectionId && siteSelectionId !== "add"
       ? [
-        { title: "Site Selection", to: "/site-selection" },
-        { title: "Edit Trial Information" },
-      ]
+          { title: "Site Selection", to: "/site-selection" },
+          { title: "Edit Trial Information" },
+        ]
       : [
-        { title: "Site Selection", to: "/site-selection" },
-        { title: "Add New Trial" },
-      ];
+          { title: "Site Selection", to: "/site-selection" },
+          { title: "Add New Trial" },
+        ];
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-6 md:px-8 md:py-8 font-roboto">
@@ -167,8 +171,7 @@ export default function SiteSelectionTrialPage() {
                     <p className="text-gray-600">
                       {isAddMode
                         ? "Create a new clinical trial with detailed information"
-                        : "Update your existing trial details"
-                      }
+                        : "Update your existing trial details"}
                     </p>
                   </div>
                   <div className="flex gap-3">
@@ -191,112 +194,17 @@ export default function SiteSelectionTrialPage() {
               </div>
 
               {/* Form Sections */}
-              <div className="max-w-[83%] mx-auto">
-                <div className="grid grid-cols-12 gap-6">
-                  {/* Trial ID */}
-                  <div className="col-span-3">
-                    <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Trial ID <span className="text-red-500">*</span>
-                    </label>
-                  </div>
-                  <div className="col-span-9">
-                    <TextField
-                      placeholder="Enter your Trial ID here"
-                      value={siteSelectionTrial.trial_id}
-                      onChange={handleSiteSelectionTrialChange("trial_id")}
-                      disabled={!isAddMode}
-                      variant="primary"
-                    />
-                  </div>
-
-                  {/* Trial Title */}
-                  <div className="col-span-3">
-                    <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Trial Title
-                    </label>
-                  </div>
-                  <div className="col-span-9">
-                    <TextField
-                      placeholder="Enter your Trial Title here"
-                      value={siteSelectionTrial.trial_title || ""}
-                      onChange={handleSiteSelectionTrialChange("trial_title")}
-                      variant="primary"
-                      className="w-full"
-                    />
-                  </div>
-
-                  {/* Trial Version Name */}
-                  <div className="col-span-3">
-                    <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Trial Version Name
-                    </label>
-                  </div>
-                  <div className="col-span-9">
-                    <TextField
-                      placeholder="Enter your Trial Version Name here"
-                      value={siteSelectionTrial.version_name}
-                      onChange={handleSiteSelectionTrialChange("version_name")}
-                      variant="primary"
-                      className="w-full"
-                    />
-                  </div>
-
-                  {/* Upload Trial */}
-                  <div className="col-span-3">
-                    <label className="block text-sm font-medium text-gray-900 mb-2">
-                      Upload Trial
-                    </label>
-                  </div>
-                  <div className="col-span-9">
-                    <div className="space-y-2">
-                      {docFiles.map((file) => (
-                        <div key={file.id} className="flex gap-2 items-center">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2">
-                              <FileUploader
-                                handleChange={(newFile) =>
-                                  handleChangeDocFile(newFile, file.id)
-                                }
-                                name={`file-${file.id}`}
-                                types={["PDF", "DOC", "DOCX"]}
-                                className="flex-1"
-                              />
-                              <span className="text-sm text-gray-600 whitespace-nowrap">
-                                {file.name
-                                  ? `File name: ${file.name}`
-                                  : "no files uploaded yet"}
-                              </span>
-                            </div>
-                          </div>
-                          <button
-                            onClick={() => handleRemoveFileUploader(file.id)}
-                            className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg"
-                          >
-                            <DeleteOutlined />
-                          </button>
-                        </div>
-                      ))}
-                      <Button
-                        title="Add New Row"
-                        size="small"
-                        onClick={handleAddFileUploader}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bottom Update Button */}
-                <div className="flex justify-end mt-8 pt-6 border-t border-gray-200">
-                  <Button
-                    variant="secondary"
-                    title={isAddMode ? "Save Trial" : "Update Trial"}
-                    onClick={handleSave}
-                    disabled={isSaving}
-                    endIcon={isSaving ? <LoadingOutlined /> : null}
-                    className="px-8 py-2"
-                  />
-                </div>
-              </div>
+              <SiteSelectionForm
+                isAddMode={isAddMode}
+                isSaving={isSaving}
+                siteSelection={siteSelectionTrial}
+                onChange={handleSiteSelectionTrialChange}
+                docFiles={docFiles}
+                onAddDocFile={handleAddFileUploader}
+                onChangeDocFile={handleChangeDocFile}
+                onRemoveDocFile={handleRemoveFileUploader}
+                onSaveChanges={handleSave}
+              />
             </>
           )}
         </MainCard>

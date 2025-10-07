@@ -1,14 +1,17 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+
 import {
   DeleteOutlined,
   EditOutlined,
   PlusOutlined,
-  EyeOutlined,
+  TeamOutlined,
 } from "@ant-design/icons";
 
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
+import StatusCell from "@/components/ui/table/cell/StatusCell";
 import { FilterField } from "@/types";
 import { formatDate } from "@/utils/datetime";
 
@@ -19,7 +22,7 @@ interface SiteSelection {
   org_id: number;
   trial_id: string;
   version_name: string;
-  status: "draft" | "in_progress" | "completed" | "archived";
+  status: "in_progress" | "completed" | "archived";
   tags: string[];
   notes?: string;
   created_at: string;
@@ -42,7 +45,7 @@ interface SiteSelection {
 interface SiteSelectionForm {
   trial_id: string;
   version_name: string;
-  status: "draft" | "in_progress" | "completed" | "archived";
+  status: "in_progress" | "completed" | "archived";
   tags?: string[];
   notes?: string;
 }
@@ -73,7 +76,7 @@ const SiteSelectionModal: React.FC<SiteSelectionModalProps> = ({
   const [formData, setFormData] = useState<SiteSelectionForm>({
     trial_id: site?.trial_id || "",
     version_name: site?.version_name || "",
-    status: site?.status || "draft",
+    status: site?.status || "in_progress",
     tags: site?.tags || [],
     notes: site?.notes || "",
   });
@@ -170,7 +173,6 @@ const SiteSelectionModal: React.FC<SiteSelectionModalProps> = ({
                   setFormData({
                     ...formData,
                     status: e.target.value as
-                      | "draft"
                       | "in_progress"
                       | "completed"
                       | "archived",
@@ -178,7 +180,6 @@ const SiteSelectionModal: React.FC<SiteSelectionModalProps> = ({
                 }
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                <option value="draft">Draft</option>
                 <option value="in_progress">In Progress</option>
                 <option value="completed">Completed</option>
                 <option value="archived">Archived</option>
@@ -321,6 +322,8 @@ const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
 
 // Main Page Component
 export default function SiteSelectionsPage() {
+  const router = useRouter();
+
   const [data, setData] = useState<SiteSelection[]>([]);
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
@@ -346,7 +349,6 @@ export default function SiteSelectionsPage() {
       value: "",
       options: [
         { value: "", label: "All" },
-        { value: "draft", label: "Draft" },
         { value: "in_progress", label: "In Progress" },
         { value: "completed", label: "Completed" },
         { value: "archived", label: "Archived" },
@@ -445,12 +447,6 @@ export default function SiteSelectionsPage() {
     setShowModal(true);
   };
 
-  const handleEditButton = (row: SiteSelection) => {
-    setSelectedSite(row);
-    setEditMode(true);
-    setShowModal(true);
-  };
-
   const handleDeleteButton = (row: SiteSelection) => {
     setSelectedSite(row);
     setShowDeleteModal(true);
@@ -516,32 +512,6 @@ export default function SiteSelectionsPage() {
     }
   };
 
-  const getStatusBadge = (status: string) => {
-    const styles = {
-      draft: "bg-gray-100 text-gray-800",
-      in_progress: "bg-blue-100 text-blue-800",
-      completed: "bg-green-100 text-green-800",
-      archived: "bg-yellow-100 text-yellow-800",
-    };
-
-    const labels = {
-      draft: "Draft",
-      in_progress: "In Progress",
-      completed: "Completed",
-      archived: "Archived",
-    };
-
-    return (
-      <span
-        className={`px-2 py-1 rounded-full text-xs font-medium ${
-          styles[status as keyof typeof styles] || styles.draft
-        }`}
-      >
-        {labels[status as keyof typeof labels] || status}
-      </span>
-    );
-  };
-
   const columns = [
     {
       label: "Selection ID",
@@ -571,8 +541,18 @@ export default function SiteSelectionsPage() {
     {
       label: "Status",
       accessor: "status",
+      renderCell: (row: any) => (
+        <StatusCell
+          row={row}
+          readonly
+          availableStatus={
+            filters
+              .filter((f) => f.key === "status")
+              .map((f) => f.options)[0] || []
+          }
+        />
+      ),
       sortable: true,
-      renderCell: (row: SiteSelection, value: string) => getStatusBadge(value),
     },
     {
       label: "Trial Info",
@@ -643,7 +623,18 @@ export default function SiteSelectionsPage() {
           buttons={[
             {
               icon: <EditOutlined className="text-blue-500" />,
-              onClick: () => handleEditButton(row),
+              onClick: () => {
+                router.push(`/kitsa-admin/manage-site-selections/${row.id}`);
+              },
+              ariaLabel: "edit-site-selection",
+            },
+            {
+              icon: <TeamOutlined className="text-blue-500" />,
+              onClick: () => {
+                router.push(
+                  `/kitsa-admin/manage-site-selections/${row.id}/members`
+                );
+              },
               ariaLabel: "edit-site-selection",
             },
             {

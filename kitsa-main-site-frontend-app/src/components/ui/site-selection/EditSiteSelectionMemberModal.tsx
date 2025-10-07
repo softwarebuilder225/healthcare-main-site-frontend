@@ -8,29 +8,34 @@ import { CloseOutlined, LoadingOutlined } from "@ant-design/icons";
 import Modal from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import ProfileImage from "@/components/ui/ProfileImage";
-import { SiteSelectionTeamMember, UpdateSiteSelectionMemberFormData } from "@/types/site-agent";
+import {
+  SiteSelectionTeamMember,
+  UpdateSiteSelectionMemberFormData,
+} from "@/types/site-agent";
 
 // Validation schema
-const protocolMemberSchema = Yup.object({
+const siteSelectionMemberSchema = Yup.object({
   role: Yup.string().required("Role selection is required"),
   can_edit: Yup.boolean().default(false),
   can_manage_team: Yup.boolean().default(false),
 });
 
-type ProtocolMemberFormValues = Yup.InferType<typeof protocolMemberSchema>;
+type SiteSelectionMemberFormValues = Yup.InferType<
+  typeof siteSelectionMemberSchema
+>;
 
-// Edit Protocol Member Modal Component
-export default function EditProtocolMemberModal({
+// Edit Site Selection Member Modal Component
+export default function EditSiteSelectionMemberModal({
   isOpen,
   isSaving,
   onClose,
-  protocolMember,
+  member,
   onSave,
 }: {
   isOpen: boolean;
   isSaving: boolean;
   onClose: () => void;
-  protocolMember: SiteSelectionTeamMember;
+  member: SiteSelectionTeamMember;
   onSave: (data: UpdateSiteSelectionMemberFormData) => Promise<void>;
 }) {
   // Message state
@@ -46,12 +51,12 @@ export default function EditProtocolMemberModal({
     reset,
     formState: { errors },
     clearErrors,
-  } = useForm<ProtocolMemberFormValues>({
-    resolver: yupResolver(protocolMemberSchema),
+  } = useForm<SiteSelectionMemberFormValues>({
+    resolver: yupResolver(siteSelectionMemberSchema),
     defaultValues: {
-      role: protocolMember.role,
-      can_edit: protocolMember.can_edit,
-      can_manage_team: protocolMember.can_manage_team,
+      role: member.role,
+      can_edit: member.can_edit,
+      can_manage_team: member.can_manage_team,
     },
   });
 
@@ -67,18 +72,18 @@ export default function EditProtocolMemberModal({
   useEffect(() => {
     if (isOpen) {
       reset({
-        role: protocolMember.role,
-        can_edit: protocolMember.can_edit,
-        can_manage_team: protocolMember.can_manage_team,
+        role: member.role,
+        can_edit: member.can_edit,
+        can_manage_team: member.can_manage_team,
       });
 
       // Clear messages when modal opens
       clearMessage();
       clearErrors();
     }
-  }, [isOpen, protocolMember, reset, clearErrors]);
+  }, [isOpen, member, reset, clearErrors]);
 
-  const onSubmit = async (data: ProtocolMemberFormValues) => {
+  const onSubmit = async (data: SiteSelectionMemberFormValues) => {
     clearMessage(); // Clear any existing messages
 
     try {
@@ -103,7 +108,9 @@ export default function EditProtocolMemberModal({
     } catch (error) {
       console.error("Error updating member:", error);
 
-      const errorMessage = (error as Error)?.message || "Failed to update member. Please try again.";
+      const errorMessage =
+        (error as Error)?.message ||
+        "Failed to update member. Please try again.";
 
       setMessage(errorMessage);
       setMessageType("error");
@@ -177,7 +184,11 @@ export default function EditProtocolMemberModal({
             title={isSaving ? "Updating..." : "Update"}
             onClick={handleSubmit(onSubmit, onFormError)}
             disabled={isSaving}
-            endIcon={isSaving ? <LoadingOutlined className="animate-spin" /> : undefined}
+            endIcon={
+              isSaving ? (
+                <LoadingOutlined className="animate-spin" />
+              ) : undefined
+            }
             className="px-6 py-2"
           />
         </div>
@@ -192,18 +203,18 @@ export default function EditProtocolMemberModal({
             <div className="flex items-center gap-3">
               <ProfileImage
                 src={
-                  protocolMember.details?.profile_photo_thumbnail_url ||
+                  member.details?.profile_photo_thumbnail_url ||
                   "/images/profile.png"
                 }
-                alt={protocolMember.details?.name || "User"}
+                alt={member.details?.name || "User"}
                 className="w-10 h-10 rounded-full object-cover border"
               />
               <div>
                 <div className="font-medium text-gray-900">
-                  {protocolMember.details?.name || `User ID: ${protocolMember.user_id}`}
+                  {member.details?.name || `User ID: ${member.user_id}`}
                 </div>
                 <div className="text-sm text-gray-500">
-                  {protocolMember.details?.email || "—"}
+                  {member.details?.email || "—"}
                 </div>
               </div>
             </div>
@@ -226,9 +237,7 @@ export default function EditProtocolMemberModal({
               disabled={isSaving}
             />
             {errors.role && (
-              <p className="mt-1 text-sm text-red-600">
-                {errors.role.message}
-              </p>
+              <p className="mt-1 text-sm text-red-600">{errors.role.message}</p>
             )}
           </div>
 
@@ -262,9 +271,7 @@ export default function EditProtocolMemberModal({
                   className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                   disabled={isSaving}
                 />
-                <span className="text-sm text-gray-700">
-                  Can Manage Team
-                </span>
+                <span className="text-sm text-gray-700">Can Manage Team</span>
               </label>
             </div>
           </div>
