@@ -167,6 +167,7 @@ export default function SiteSelectionDashboardPage() {
               site_selection_site_id: row.id,
               status,
             })}
+            className="min-w-[120px]"
           />
         );
       },
@@ -225,12 +226,14 @@ export default function SiteSelectionDashboardPage() {
       accessor: "action",
       renderCell: (row: any) => {
         const siteName = row.site?.name || '';
+        const trialId = siteSelectionDetails?.trial_id || 'N/A';
         const kitsaId = row.site?.kitsa_id || 'N/A';
         const siteAddr = [row.site?.location?.city, row.site?.location?.state, row.site?.location?.zip]
           .filter(Boolean)
           .join(", ")
         const siteData = {
           name: siteName,
+          trialId: trialId,
           kitsaId: kitsaId,
           address: siteAddr,
         }
@@ -238,17 +241,17 @@ export default function SiteSelectionDashboardPage() {
           <div className="flex gap-2 items-center">
             <Button
               variant="primary"
-              title={"Site Feasibility"}
+              title={"Feasibility"}
               size="small"
+              className="h-8 px-3.5 text-xs"
               onClick={() => {
                 // Temporarily store section name in localStorage for use in feasibility page
                 localStorage.setItem(
                   `site-feasibility-data-${row.site.id}`,
                   JSON.stringify(siteData)
                 );
-                window.open(
-                  `/site-selection/${siteSelectionId}/dashboard/${row.site.id}/feasibility`,
-                  '_blank'
+                router.push(
+                  `/site-selection/${siteSelectionId}/dashboard/${row.site.id}/feasibility`
                 );
               }}
             />
@@ -523,6 +526,14 @@ export default function SiteSelectionDashboardPage() {
         );
       },
     },
+    {
+      id: "evaluate-sites",
+      label: "Evaluate Sites",
+      buttonType: "primary" as const,
+      onClick: () => {
+        router.push(`#`);
+      },
+    },
   ];
 
   const tableButtons = [
@@ -545,7 +556,7 @@ export default function SiteSelectionDashboardPage() {
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
     {
-      title: "Dashboard",
+      title: `${siteSelectionDetails?.trial_id || ''}`,
     },
   ];
 
@@ -592,7 +603,7 @@ export default function SiteSelectionDashboardPage() {
       >
         <Breadcrumbs
           links={breadcrumbLinks}
-          heading={`${siteSelectionDetails?.trial_id} : ${siteSelectionDetails?.trial_title || ''}`}
+          heading={`${siteSelectionDetails?.trial_title || 'N/A'}`}
         />
 
         {/* Trial Header Section with Statistics */}

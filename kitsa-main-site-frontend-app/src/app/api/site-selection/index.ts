@@ -319,7 +319,9 @@ const buildActivityFormData = (data: AddSiteSelectionActivityData): FormData => 
   // Required fields
   formData.append('site_selection_site_id', data.site_selection_site_id.toString());
   formData.append('activity_type', data.activity_type);
-  formData.append('activity_detail', data.activity_detail);
+  
+  // Activity detail - required field, send even if empty string
+  formData.append('activity_detail', data.activity_detail || '');
   
   // Optional fields
   if (data.activity_info && Object.keys(data.activity_info).length > 0) {
@@ -338,16 +340,16 @@ const buildActivityFormData = (data: AddSiteSelectionActivityData): FormData => 
     formData.append('notes', data.notes);
   }
   
-  // Files
+  // Files - append BEFORE file_descriptions
   if (data.files && data.files.length > 0) {
     data.files.forEach(file => {
       formData.append('files', file);
     });
-  }
-  
-  // File descriptions
-  if (data.file_descriptions && data.file_descriptions.length > 0) {
-    formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
+    
+    // File descriptions - MUST be a JSON array string
+    if (data.file_descriptions && data.file_descriptions.length > 0) {
+      formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
+    }
   }
   
   return formData;
@@ -362,7 +364,7 @@ const buildEditActivityFormData = (data: EditSiteSelectionActivityData): FormDat
   formData.append('activity_id', data.activity_id.toString());
   
   // Optional fields
-  if (data.activity_detail) {
+  if (data.activity_detail !== undefined) {
     formData.append('activity_detail', data.activity_detail);
   }
   
@@ -378,20 +380,20 @@ const buildEditActivityFormData = (data: EditSiteSelectionActivityData): FormDat
     formData.append('tags', JSON.stringify(data.tags));
   }
   
-  if (data.notes) {
+  if (data.notes !== undefined) {
     formData.append('notes', data.notes);
   }
   
-  // Files
+  // Files - append BEFORE file_descriptions
   if (data.files && data.files.length > 0) {
     data.files.forEach(file => {
       formData.append('files', file);
     });
-  }
-  
-  // File descriptions
-  if (data.file_descriptions && data.file_descriptions.length > 0) {
-    formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
+    
+    // File descriptions - MUST be a JSON array string
+    if (data.file_descriptions && data.file_descriptions.length > 0) {
+      formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
+    }
   }
   
   return formData;

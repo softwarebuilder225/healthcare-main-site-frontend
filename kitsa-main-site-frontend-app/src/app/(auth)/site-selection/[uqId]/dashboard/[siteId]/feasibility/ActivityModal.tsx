@@ -24,7 +24,7 @@ interface ActivityModalProps {
   siteSelectionSiteId: string;
   activityTypeOptions: Array<{ label: string; value: string }>;
   priorityOptions: Array<{ label: string; value: string }>;
-  tagOptions: Array<{ label: string; value: string }>;
+  // tagOptions: Array<{ label: string; value: string }>;
   mode: "add" | "edit" | "detail";
   activity?: any; // For edit/detail mode
 }
@@ -60,7 +60,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   siteSelectionSiteId,
   activityTypeOptions,
   priorityOptions,
-  tagOptions,
+  // tagOptions,
   mode,
   activity,
 }) => {
@@ -68,7 +68,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   const [activityType, setActivityType] = useState<string>("");
   const [activityDetail, setActivityDetail] = useState("");
   const [priority, setPriority] = useState<string>("medium");
-  const [tags, setTags] = useState<Array<{ label: string; value: string }>>([]);
+  // const [tags, setTags] = useState<Array<{ label: string; value: string }>>([]);
   const [notes, setNotes] = useState("");
   const [activityInfoFields, setActivityInfoFields] = useState<ActivityInfoField[]>([]);
   const [documents, setDocuments] = useState<DocumentUpload[]>([]);
@@ -88,12 +88,12 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         setNotes(activity.notes || "");
 
         // Convert tags array to autocomplete format
-        const activityTags = activity.tags || [];
-        const formattedTags = activityTags.map((tag: string) => ({
-          label: tag,
-          value: tag,
-        }));
-        setTags(formattedTags);
+        // const activityTags = activity.tags || [];
+        // const formattedTags = activityTags.map((tag: string) => ({
+        //   label: tag,
+        //   value: tag,
+        // }));
+        // setTags(formattedTags);
 
         // Convert activity_info object to fields array
         if (activity.activity_info && typeof activity.activity_info === "object") {
@@ -132,25 +132,20 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
   };
 
   const handleToggleExistingDocumentDeletion = (index: number) => {
-    const doc = existingDocuments[index];
-
-    // If unmarking for deletion, restore it
-    if (doc.markedForDeletion) {
-      setExistingDocuments(
-        existingDocuments.map((d, i) =>
-          i === index ? { ...d, markedForDeletion: false } : d
-        )
-      );
-    } else {
-      // If marking for deletion, remove it from the visible list
-      setExistingDocuments(
-        existingDocuments.filter((_, i) => i !== index)
-      );
-      // But keep track of it for the delete API call
-      setExistingDocuments(prev =>
-        prev.map((d, i) => i === index ? { ...d, markedForDeletion: true } : d)
-      );
-    }
+    setExistingDocuments(prevDocs => {
+      const updatedDocs = [...prevDocs];
+      const doc = updatedDocs[index];
+      
+      if (doc.markedForDeletion) {
+        // Unmark for deletion
+        updatedDocs[index] = { ...doc, markedForDeletion: false };
+      } else {
+        // Mark for deletion
+        updatedDocs[index] = { ...doc, markedForDeletion: true };
+      }
+      
+      return updatedDocs;
+    });
   };
 
   const handleRemoveActivityInfoField = (id: string) => {
@@ -335,7 +330,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     documents.forEach((doc) => {
       if (doc.file) {
         files.push(doc.file);
-        fileDescriptions.push(doc.description.trim() || '');
+        // Always provide a description, even if empty
+        fileDescriptions.push(doc.description.trim() || doc.file.name);
       }
     });
 
@@ -346,10 +342,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       activity_detail: activityDetail.trim(),
       activity_info: Object.keys(activityInfo).length > 0 ? activityInfo : undefined,
       priority: priority as 'low' | 'medium' | 'high' | 'urgent',
-      tags: tags.length > 0 ? tags.map((tag) => tag.value) : undefined,
+      // tags: tags.length > 0 ? tags.map((tag) => tag.value) : undefined,
       notes: notes.trim() || undefined,
       files: files.length > 0 ? files : undefined,
-      file_descriptions: fileDescriptions.length > 0 ? fileDescriptions : undefined,
+      file_descriptions: files.length > 0 ? fileDescriptions : undefined,
     };
 
     await addSiteSelectionActivity(activityData);
@@ -373,7 +369,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     documents.forEach((doc) => {
       if (doc.file) {
         files.push(doc.file);
-        fileDescriptions.push(doc.description.trim() || '');
+        // Always provide a description, even if empty
+        fileDescriptions.push(doc.description.trim() || doc.file.name);
       }
     });
 
@@ -389,10 +386,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       activity_detail: activityDetail.trim() || undefined,
       activity_info: Object.keys(activityInfo).length > 0 ? activityInfo : undefined,
       priority: priority as 'low' | 'medium' | 'high' | 'urgent',
-      tags: tags.length > 0 ? tags.map((tag) => tag.value) : undefined,
+      // tags: tags.length > 0 ? tags.map((tag) => tag.value) : undefined,
       notes: notes.trim() || undefined,
       files: files.length > 0 ? files : undefined,
-      file_descriptions: fileDescriptions.length > 0 ? fileDescriptions : undefined,
+      file_descriptions: files.length > 0 ? fileDescriptions : undefined,
       delete_document_ids: documentsToDelete.length > 0 ? documentsToDelete : undefined,
     };
 
@@ -403,7 +400,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     setActivityType("");
     setActivityDetail("");
     setPriority("medium");
-    setTags([]);
+    // setTags([]);
     setNotes("");
     setActivityInfoFields([]);
     setDocuments([]);
@@ -619,7 +616,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         )}
 
         {/* Tags */}
-        {activity?.tags && activity.tags.length > 0 && (
+        {/* {activity?.tags && activity.tags.length > 0 && (
           <div>
             <label className="block text-sm font-medium text-gray-600 mb-2">
               Tags
@@ -631,7 +628,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               maxVisible={10}
             />
           </div>
-        )}
+        )} */}
 
         {/* Activity Detail */}
         <div className="border-t border-gray-200 pt-4">
@@ -921,7 +918,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       </div>
 
       {/* Tags */}
-      <div>
+      {/* <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">Tags</label>
         <CreatableSelect
           isMulti
@@ -931,9 +928,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           placeholder="Select or create tags..."
           isDisabled={isSaving}
           styles={creatableSelectStyles}
-          formatCreateLabel={(inputValue) => `Create "${inputValue}"`}
         />
-      </div>
+      </div> */}
 
       {/* Notes */}
       <div>
@@ -1103,7 +1099,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       </div>
 
       {/* Tags */}
-      <div>
+      {/* <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">Tags</label>
         <CreatableSelect
           isMulti
@@ -1114,7 +1110,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           isDisabled={isSaving}
           styles={creatableSelectStyles}
         />
-      </div>
+      </div> */}
 
       {/* Notes */}
       <div>
