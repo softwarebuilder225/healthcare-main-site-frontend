@@ -12,6 +12,8 @@ import { formatDate } from "@/utils/datetime";
 import Button from "../../Button";
 import CommentReply from "./CommentReply";
 import ConfirmModal from "../../ConfirmModal";
+import ProfileImage from "../../ProfileImage";
+import { getInitials } from "@/utils";
 
 interface CommentItemProps {
   comment: SectionComment;
@@ -62,16 +64,6 @@ export default function CommentItem({
   const isSelected = selectedCommentId === comment.id;
   const [showDeleteModal, setShowDeleteModal] = useState(false);
 
-  // Generate initials from name
-  const getInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map((part) => part.charAt(0))
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
   const handleCommentClick = () => {
     onSelectComment(comment);
   };
@@ -108,14 +100,22 @@ export default function CommentItem({
       <div className="flex gap-3">
         <div className="flex-shrink-0">
           <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-medium">
-            {getInitials(comment.commenter_name)}
+            {comment.commenter_details.profile_photo_thumbnail_url ? (
+              <ProfileImage
+                src={comment.commenter_details.profile_photo_thumbnail_url}
+                alt={comment.commenter_details.name}
+                className="w-8 h-8 rounded-full object-cover border"
+              />
+            ) : (
+              getInitials(comment.commenter_details.name)
+            )}
           </div>
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
               <span className="font-medium text-gray-900 text-sm">
-                {comment.commenter_name}
+                {comment.commenter_details.name}
               </span>
               <span className="text-xs text-gray-500">
                 {formatDate(comment.created_at)}

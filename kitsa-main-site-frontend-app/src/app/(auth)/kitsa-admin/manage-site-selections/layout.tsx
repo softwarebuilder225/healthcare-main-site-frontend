@@ -18,12 +18,6 @@ export default function SettingsLayout({
         className="relative w-full p-[20px] flex-1 overflow-x-auto md:overflow-x-visible"
         border={true}
       >
-        <div className="mb-2 md:mb-4">
-          <h1 className="text-xl font-medium text-[#262626]">
-            Kitsa Management
-          </h1>
-          <p className="text-sm text-gray-500">Manage Site Selections</p>
-        </div>
         <div className="w-full">{children}</div>
       </MainCard>
     </div>

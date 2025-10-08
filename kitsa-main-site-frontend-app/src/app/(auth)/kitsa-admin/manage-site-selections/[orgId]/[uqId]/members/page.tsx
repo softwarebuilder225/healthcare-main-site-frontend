@@ -21,11 +21,11 @@ import {
   UpdateSiteSelectionMemberFormData,
 } from "@/types/site-agent";
 import {
-  addSiteSelectionTeamMembers,
-  deleteSiteSelectionTeamMembers,
-  updateSiteSelectionTeamMembers,
-  getSiteSelectionTeamMembers,
-} from "@/app/api/site-selection";
+  adminGetSiteSelectionTeamMembers,
+  adminAddSiteSelectionTeamMembers,
+  adminUpdateSiteSelectionTeamMembers,
+  adminDeleteSingleSiteSelectionTeamMember,
+} from "@/app/api/kitsa-admin/manage/site-selections";
 import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import NewSiteSelectionMemberModal from "@/components/ui/site-selection/NewSiteSelectionMemberModal";
 import EditSiteSelectionMemberModal from "@/components/ui/site-selection/EditSiteSelectionMemberModal";
@@ -34,7 +34,7 @@ import ProfileImage from "@/components/ui/ProfileImage";
 
 export default function SiteSelectionMembersPage() {
   const FILTERS_STORAGE_KEY = "site-selection-members-table-filters";
-  const { uqId: siteSelectionId } = useParams();
+  const { orgId, uqId: siteSelectionId } = useParams();
 
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -183,10 +183,11 @@ export default function SiteSelectionMembersPage() {
     if (!curMember) return;
 
     setIsDeleting(true);
-    deleteSiteSelectionTeamMembers({
-      site_selection_id: parseInt(siteSelectionId as string),
-      user_ids: [curMember.user_id],
-    })
+    adminDeleteSingleSiteSelectionTeamMember(
+      parseInt(orgId as string),
+      parseInt(siteSelectionId as string),
+      curMember.user_id
+    )
       .then(({ deleted_members: deletedMembers }) => {
         setMembers(
           members.filter(
@@ -235,26 +236,18 @@ export default function SiteSelectionMembersPage() {
   ];
 
   useEffect(() => {
-    const activeOrganization: UserOrg | null = localStorage.getItem(
-      "active-org"
-    )
-      ? JSON.parse(localStorage.getItem("active-org") || "{}")
-      : null;
-
     getOrgUsers({
       page: 0,
       limit: 100,
-      org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
+      org_id: parseInt(orgId as string),
       kitsa_admin: true,
     })
       .then(({ data }) => {
         const { organizations = [] } = data;
-        const curOrg = organizations.find(
-          (org: any) => org?.org_id === activeOrganization?.id
-        );
+        const curOrg = organizations[0];
 
         if (!curOrg) {
-          showErrorToast("Invalid organization.");
+          showErrorToast("The organization has no member yet.");
           return;
         }
 
@@ -278,7 +271,10 @@ export default function SiteSelectionMembersPage() {
 
   const retrieveProtocolDetails = useCallback(() => {
     setLoading(true);
-    getSiteSelectionTeamMembers(parseInt(siteSelectionId as string))
+    adminGetSiteSelectionTeamMembers(
+      parseInt(orgId as string),
+      parseInt(siteSelectionId as string)
+    )
       .then((response) => {
         setMembers(response?.team_members || []);
         setPagination((p) => ({
@@ -402,7 +398,8 @@ export default function SiteSelectionMembersPage() {
     data: NewSiteSelectionMemberFormData
   ) => {
     setIsSaving(true);
-    addSiteSelectionTeamMembers({
+    adminAddSiteSelectionTeamMembers({
+      org_id: parseInt(orgId as string),
       site_selection_id: parseInt(siteSelectionId as string),
       team_members: [
         {
@@ -436,7 +433,8 @@ export default function SiteSelectionMembersPage() {
 
     setIsSaving(true);
 
-    updateSiteSelectionTeamMembers({
+    adminUpdateSiteSelectionTeamMembers({
+      org_id: parseInt(orgId as string),
       site_selection_id: parseInt(siteSelectionId as string),
       team_members: [
         {
@@ -447,27 +445,8 @@ export default function SiteSelectionMembersPage() {
         },
       ],
     })
-      .then((response) => {
-        const { updated_members: updatedMembers } = response;
-
-        setMembers(
-          members.map((member) => {
-            const updatedMember = updatedMembers.find(
-              (item: any) => item?.user_id === member.user_id
-            );
-
-            if (updatedMember) {
-              // Merge updated data with existing member to preserve details
-              return {
-                ...member,
-                ...updatedMember,
-                details: member.details, // Preserve the details field
-              };
-            }
-
-            return member;
-          })
-        );
+      .then(() => {
+        retrieveProtocolDetails();
         showSuccessToast("Successfully updated.");
         setShowEditModal(false);
         setCurMember(null);
@@ -487,9 +466,11 @@ export default function SiteSelectionMembersPage() {
     <div className="flex-1 min-h-0">
       <div className="mb-4 sm:mb-6 flex-shrink-0">
         <h2 className="text-lg font-medium text-gray-800">
-          Protocol Management
+          Site Selection Management
         </h2>
-        <p className="text-sm text-gray-600 mt-1">Edit Protocol Members.</p>
+        <p className="text-sm text-gray-600 mt-1">
+          Edit Site Selection Members.
+        </p>
       </div>
       <div className="flex-1 min-h-0">
         <Table
