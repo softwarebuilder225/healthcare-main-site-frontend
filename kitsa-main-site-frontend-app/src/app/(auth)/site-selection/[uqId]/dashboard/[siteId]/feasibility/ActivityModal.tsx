@@ -5,7 +5,6 @@ import {
   DeleteOutlined,
   LoadingOutlined,
   FileOutlined,
-  DownloadOutlined
 } from "@ant-design/icons";
 import CreatableSelect from "react-select/creatable";
 import Modal from "@/components/ui/Modal";
@@ -211,83 +210,6 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         doc.id === id ? { ...doc, description } : doc
       )
     );
-  };
-
-  const handleDownload = async (fileUrl: string, fileName: string) => {
-    try {
-      console.log('[Download] Starting download:', { fileUrl, fileName });
-
-      // Check if this is a CloudFront authenticated URL
-      if (fileUrl.includes('cloudfront.net') && fileUrl.includes('/authenticated/')) {
-        console.log('[Download] Using proxy for authenticated CloudFront URL');
-        const proxyUrl = `/api/image-proxy?url=${encodeURIComponent(fileUrl)}`;
-
-        console.log('[Download] Proxy URL:', proxyUrl);
-
-        const response = await fetch(proxyUrl, {
-          credentials: 'include',
-        });
-
-        console.log('[Download] Proxy response:', {
-          status: response.status,
-          statusText: response.statusText,
-          headers: Object.fromEntries(response.headers.entries())
-        });
-
-        if (!response.ok) {
-          const errorText = await response.text();
-          console.error('[Download] Proxy error:', errorText);
-          throw new Error(`Failed to download file: ${response.status} - ${errorText}`);
-        }
-
-        const blob = await response.blob();
-
-        console.log('[Download] Blob created:', {
-          size: blob.size,
-          type: blob.type
-        });
-
-        if (blob.size === 0) {
-          throw new Error('Downloaded file is empty');
-        }
-
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
-
-        console.log('[Download] Download successful');
-      } else if (fileUrl.startsWith('http://') || fileUrl.startsWith('https://')) {
-        console.log('[Download] Using direct download for non-authenticated URL');
-        const response = await fetch(fileUrl);
-
-        if (!response.ok) {
-          throw new Error(`Failed to download file: ${response.status}`);
-        }
-
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
-
-        console.log('[Download] Download successful');
-      } else {
-        console.warn('[Download] Relative path detected, this may not work:', fileUrl);
-        throw new Error('Invalid file URL - relative paths are not supported');
-      }
-    } catch (error) {
-      console.error('[Download] Download failed:', error);
-      alert(`Failed to download file: ${error instanceof Error ? error.message : 'Unknown error'}`);
-    }
   };
 
   const handleSubmit = async () => {
@@ -619,21 +541,6 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           </div>
         )}
 
-        {/* Tags */}
-        {/* {activity?.tags && activity.tags.length > 0 && (
-          <div>
-            <label className="block text-sm font-medium text-gray-600 mb-2">
-              Tags
-            </label>
-            <ChipItems
-              items={activity.tags}
-              chipColor="tag"
-              size="medium"
-              maxVisible={10}
-            />
-          </div>
-        )} */}
-
         {/* Activity Detail */}
         <div className="border-t border-gray-200 pt-4">
           <label className="block text-sm font-medium text-gray-600 mb-2">
@@ -693,28 +600,19 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
               {activity.documents.map((doc: any, index: number) => (
                 <div
                   key={index}
-                  className="flex items-center justify-between p-3 bg-white border border-gray-200 rounded-lg hover:border-gray-300 transition-colors"
+                  className="flex items-center gap-3 p-3 bg-white border border-gray-200 rounded-lg"
                 >
-                  <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <FileOutlined className="text-green-600 text-lg flex-shrink-0" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-gray-900 truncate">
-                        {doc.file_name}
+                  <FileOutlined className="text-green-600 text-lg flex-shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-gray-900 truncate">
+                      {doc.file_name}
+                    </p>
+                    {doc.description && (
+                      <p className="text-xs text-gray-600 truncate mt-0.5">
+                        {doc.description}
                       </p>
-                      {doc.description && (
-                        <p className="text-xs text-gray-600 truncate mt-0.5">
-                          {doc.description}
-                        </p>
-                      )}
-                    </div>
+                    )}
                   </div>
-                  <Button
-                    title="Download"
-                    size="small"
-                    onClick={() => handleDownload(doc.file_path, doc.file_name)}
-                    startIcon={<DownloadOutlined />}
-                    className="flex-shrink-0 ml-3"
-                  />
                 </div>
               ))}
             </div>
@@ -844,33 +742,22 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 ml-3">
-                    {!doc.markedForDeletion && (
-                      <Button
-                        title="Download"
-                        size="small"
-                        onClick={() => handleDownload(doc.file_path, doc.file_name)}
-                        startIcon={<DownloadOutlined />}
-                        disabled={isSaving}
-                      />
+                  <button
+                    onClick={() => handleToggleExistingDocumentDeletion(index)}
+                    disabled={isSaving}
+                    className={`p-2 rounded transition-colors flex-shrink-0 ml-3 ${doc.markedForDeletion
+                        ? "text-blue-600 hover:bg-blue-50"
+                        : "text-red-500 hover:bg-red-50"
+                      }`}
+                    aria-label={doc.markedForDeletion ? "Restore document" : "Remove document"}
+                    title={doc.markedForDeletion ? "Restore document" : "Remove document"}
+                  >
+                    {doc.markedForDeletion ? (
+                      <span className="text-sm font-medium">Restore</span>
+                    ) : (
+                      <DeleteOutlined />
                     )}
-                    <button
-                      onClick={() => handleToggleExistingDocumentDeletion(index)}
-                      disabled={isSaving}
-                      className={`p-2 rounded transition-colors ${doc.markedForDeletion
-                          ? "text-blue-600 hover:bg-blue-50"
-                          : "text-red-500 hover:bg-red-50"
-                        }`}
-                      aria-label={doc.markedForDeletion ? "Restore document" : "Remove document"}
-                      title={doc.markedForDeletion ? "Restore document" : "Remove document"}
-                    >
-                      {doc.markedForDeletion ? (
-                        <span className="text-sm font-medium">Restore</span>
-                      ) : (
-                        <DeleteOutlined />
-                      )}
-                    </button>
-                  </div>
+                  </button>
                 </div>
               </div>
             ))}
@@ -1123,20 +1010,6 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           isDisabled={isSaving}
         />
       </div>
-
-      {/* Tags */}
-      {/* <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Tags</label>
-        <CreatableSelect
-          isMulti
-          options={tagOptions}
-          value={tags}
-          onChange={(newValue: any) => setTags(newValue || [])}
-          placeholder="Select or create tags..."
-          isDisabled={isSaving}
-          styles={creatableSelectStyles}
-        />
-      </div> */}
 
       {/* Notes */}
       <div>
