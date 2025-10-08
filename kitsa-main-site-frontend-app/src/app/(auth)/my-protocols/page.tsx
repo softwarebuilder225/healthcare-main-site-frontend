@@ -26,6 +26,13 @@ export default function MyProtocolsPage() {
 
   const defaultFilters: FilterField[] = [
     {
+      key: "trial_id",
+      label: "Trial",
+      chipLabel: "trial",
+      type: "text" as const,
+      value: "",
+    },
+    {
       key: "status",
       label: "Status",
       chipLabel: "Status",
@@ -52,7 +59,7 @@ export default function MyProtocolsPage() {
       if (stored) {
         try {
           return JSON.parse(stored);
-        } catch { }
+        } catch {}
       }
     }
     return defaultFilters;
@@ -242,21 +249,26 @@ export default function MyProtocolsPage() {
     try {
       const payload = isReset
         ? {
-          status: [],
-          tags: [],
-        }
+            trial_id: "",
+            status: [],
+            tags: [],
+          }
         : {
-          status:
-            filters
-              .filter((f) => f.key === "status")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-          tags:
-            filters
-              .filter((f) => f.key === "tags")
-              .map((f) => f.value)[0]
-              ?.map((v: any) => v.value) || [],
-        };
+            trial_id:
+              filters
+                .filter((f) => f.key === "trial_id")
+                .map((f) => f.value)[0] || "",
+            status:
+              filters
+                .filter((f) => f.key === "status")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+            tags:
+              filters
+                .filter((f) => f.key === "tags")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+          };
 
       const responseData = await myProtocolsDashboard({
         page: pagination.page - 1,
@@ -310,14 +322,14 @@ export default function MyProtocolsPage() {
       prev.map((f) =>
         f.key === key
           ? {
-            ...f,
-            value:
-              f.type === "checkbox" ||
+              ...f,
+              value:
+                f.type === "checkbox" ||
                 f.type === "select" ||
                 f.type === "autocomplete"
-                ? []
-                : "",
-          }
+                  ? []
+                  : "",
+            }
           : f
       )
     );

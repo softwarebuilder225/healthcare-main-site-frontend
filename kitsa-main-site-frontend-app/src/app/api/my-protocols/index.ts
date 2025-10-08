@@ -104,6 +104,7 @@ const myProtocolsDetailSchema = Yup.object().shape({
 const myProtocolsDashboardSchema = Yup.object().shape({
   page: Yup.number().required(),
   limit: Yup.number().required(),
+  trial_id: Yup.string().optional(),
   status: Yup.array().of(Yup.string()).optional(),
   tags: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
