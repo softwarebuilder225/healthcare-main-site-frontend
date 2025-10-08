@@ -100,18 +100,14 @@ export default function MyProtocolsPage() {
     return defaultFilters;
   });
 
-  const handleEditProtocol = async (protocolId: number) => {
-    router.push(`/kitsa-admin/manage-protocols/protocols/${protocolId}`);
-  };
-
-  const handleDeleteProtocol = async (protocolId: number) => {
+  const handleDeleteProtocol = async (orgId: number, protocolId: number) => {
     if (!selectedProtocol) return;
 
     try {
       setDeletingRows((prev) =>
         new Set(prev).add(selectedProtocol.protocol_uq_id)
       );
-      const responseData = await adminDeleteProtocol(protocolId);
+      const responseData = await adminDeleteProtocol(orgId, protocolId);
       setData((prevData) =>
         prevData.filter((item: Protocol) => item.id !== protocolId)
       );
@@ -186,7 +182,11 @@ export default function MyProtocolsPage() {
             buttons={[
               {
                 icon: <EditOutlined className="text-[#1890ff]" />,
-                onClick: () => handleEditProtocol(row.id),
+                onClick: () => {
+                  router.push(
+                    `/kitsa-admin/manage-protocols/protocols/${row.org_id}/${row.id}`
+                  );
+                },
                 ariaLabel: "protocol-edit",
                 disabled: isDeleting,
               },
@@ -194,7 +194,7 @@ export default function MyProtocolsPage() {
                 icon: <TeamOutlined className="text-[#1890ff]" />,
                 onClick: () => {
                   router.push(
-                    `/kitsa-admin/manage-protocols/protocols/${row.id}/members`
+                    `/kitsa-admin/manage-protocols/protocols/${row.org_id}/${row.id}/members`
                   );
                 },
                 ariaLabel: "protocol-members",
@@ -501,7 +501,9 @@ export default function MyProtocolsPage() {
           loading={deletingRows.has(selectedProtocol.protocol_uq_id)}
           title="Confirmation!"
           description={`Are you sure to delete the protocol - ${selectedProtocol.trial_id}(${selectedProtocol.protocol_version_name})?`}
-          onConfirm={() => handleDeleteProtocol(selectedProtocol.id)}
+          onConfirm={() =>
+            handleDeleteProtocol(selectedProtocol.org_id, selectedProtocol.id)
+          }
         />
       )}
     </div>

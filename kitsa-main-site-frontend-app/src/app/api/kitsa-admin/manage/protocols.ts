@@ -37,6 +37,37 @@ const createProtocolSchema = Yup.object().shape({
   study_design: Yup.object().optional(),
 });
 
+const adminProtocolsUpdateSchema = Yup.object().shape({
+  org_id: Yup.number().required(),
+  protocol_id: Yup.number().required(),
+  status: Yup.string().optional(),
+  tags: Yup.array().of(Yup.string()).optional(),
+  notes: Yup.string().optional(),
+});
+
+const protocolTeamMemberSchema = Yup.object().shape({
+  org_id: Yup.number().required(),
+  protocol_id: Yup.number().required(),
+  team_members: Yup.array()
+    .of(
+      Yup.object()
+        .shape({
+          user_id: Yup.number().required(),
+          role: Yup.string().required(),
+          can_edit: Yup.boolean().required(),
+          can_manage_team: Yup.boolean().required(),
+        })
+        .required()
+    )
+    .required(),
+});
+
+const deleteProtocolTeamMemberSchema = Yup.object().shape({
+  org_id: Yup.number().required(),
+  protocol_id: Yup.number().required(),
+  user_ids: Yup.array().of(Yup.string().required()),
+});
+
 export const adminFilterProtocols = async (data: any) => {
   try {
     await filterProtocolsSchema.validate(data);
@@ -85,10 +116,13 @@ export const adminCreateProtocol = async (data: any) => {
   }
 };
 
-export const adminDeleteProtocol = async (protocolId: number) => {
+export const adminDeleteProtocol = async (
+  orgId: number,
+  protocolId: number
+) => {
   try {
     const response = await apbApiClient.delete(
-      `/manage/protocols/delete/${protocolId}`
+      `/manage/protocols/delete/${orgId}/${protocolId}`
     );
 
     const responseData = response.data;
@@ -103,6 +137,136 @@ export const adminDeleteProtocol = async (protocolId: number) => {
       throw error;
     } else {
       throw new Error("An unexpected error occurred while deleting protocol");
+    }
+  }
+};
+
+export const adminProtocolsUpdate = async (data: any) => {
+  try {
+    await adminProtocolsUpdateSchema.validate(data);
+    const { org_id, protocol_id } = data;
+    const response = await apbApiClient.put(
+      `/manage/protocols/update/${org_id}/${protocol_id}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to update protocol");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while updating protocol");
+    }
+  }
+};
+
+export const adminProtocolsDetail = async (
+  orgId: number,
+  protocolId: number
+) => {
+  try {
+    const response = await apbApiClient.get(
+      `/manage/protocols/detail/${orgId}/${protocolId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to fetch protocol details");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching protocol details"
+      );
+    }
+  }
+};
+
+export const adminCreateProtocolMember = async (data: any) => {
+  try {
+    await protocolTeamMemberSchema.validate(data);
+    const { org_id, protocol_id } = data;
+    const response = await apbApiClient.post(
+      `/manage/protocols/team/${org_id}/${protocol_id}/add`,
+      data
+    );
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to add member to protocol");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while adding member to protocol"
+      );
+    }
+  }
+};
+
+export const adminUpdateProtocolMember = async (data: any) => {
+  try {
+    await protocolTeamMemberSchema.validate(data);
+    const { org_id, protocol_id } = data;
+    const response = await apbApiClient.put(
+      `/manage/protocols/team/${org_id}/${protocol_id}/update`,
+      data
+    );
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to update member from protocol");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating member from protocol"
+      );
+    }
+  }
+};
+
+export const adminDeleteProtocolMember = async (data: any) => {
+  try {
+    await deleteProtocolTeamMemberSchema.validate(data);
+    const { org_id, protocol_id } = data;
+    const response = await apbApiClient.put(
+      `/manage/protocols/team/${org_id}/${protocol_id}/delete`,
+      data
+    );
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to delete member from protocol");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while deleting member from protocol"
+      );
     }
   }
 };
