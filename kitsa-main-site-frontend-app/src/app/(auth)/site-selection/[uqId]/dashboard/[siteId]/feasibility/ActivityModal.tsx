@@ -41,9 +41,9 @@ interface DocumentUpload {
   description: string;
 }
 
-// Add new interface for existing documents to be deleted
+// Update the ExistingDocument interface to use document_id instead of id
 interface ExistingDocument {
-  id?: number;
+  document_id?: number;  // Changed from id to document_id
   file_name: string;
   file_path: string;
   description?: string;
@@ -87,14 +87,6 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         setPriority(activity.priority || "medium");
         setNotes(activity.notes || "");
 
-        // Convert tags array to autocomplete format
-        // const activityTags = activity.tags || [];
-        // const formattedTags = activityTags.map((tag: string) => ({
-        //   label: tag,
-        //   value: tag,
-        // }));
-        // setTags(formattedTags);
-
         // Convert activity_info object to fields array
         if (activity.activity_info && typeof activity.activity_info === "object") {
           const infoFields = Object.entries(activity.activity_info).map(
@@ -112,7 +104,10 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         // Set existing documents for edit mode
         if (mode === "edit" && activity.documents) {
           setExistingDocuments(activity.documents.map((doc: any) => ({
-            ...doc,
+            document_id: doc.document_id,  // Use document_id from the backend
+            file_name: doc.file_name,
+            file_path: doc.file_path,
+            description: doc.description,
             markedForDeletion: false
           })));
         } else {
@@ -135,7 +130,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
     setExistingDocuments(prevDocs => {
       const updatedDocs = [...prevDocs];
       const doc = updatedDocs[index];
-      
+
       if (doc.markedForDeletion) {
         // Unmark for deletion
         updatedDocs[index] = { ...doc, markedForDeletion: false };
@@ -143,7 +138,7 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         // Mark for deletion
         updatedDocs[index] = { ...doc, markedForDeletion: true };
       }
-      
+
       return updatedDocs;
     });
   };
@@ -362,39 +357,45 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       }
     });
 
-    // Prepare files and descriptions arrays
+    // Prepare files and descriptions arrays (only for document_upload activities)
     const files: File[] = [];
     const fileDescriptions: string[] = [];
 
-    documents.forEach((doc) => {
-      if (doc.file) {
-        files.push(doc.file);
-        // Always provide a description, even if empty
-        fileDescriptions.push(doc.description.trim() || doc.file.name);
-      }
-    });
+    // Only include new files if activity type is document_upload
+    if (activity.activity_type === 'document_upload') {
+      documents.forEach((doc) => {
+        if (doc.file) {
+          files.push(doc.file);
+          // Always provide a description, even if empty
+          fileDescriptions.push(doc.description.trim() || doc.file.name);
+        }
+      });
+    }
 
-    // Get IDs of documents marked for deletion
+    // Get IDs of documents marked for deletion - USE document_id instead of id
     const documentsToDelete = existingDocuments
-      .filter(doc => doc.markedForDeletion && doc.id)
-      .map(doc => doc.id!);
+      .filter(doc => doc.markedForDeletion && doc.document_id)
+      .map(doc => doc.document_id!);
 
-    // Build data object for full edit (using PATCH endpoint with FormData)
-    // Only allow new files for document_upload activities
-    const canAddFiles = activity.activity_type === 'document_upload';
-    
+    // Debug: Log the documents to delete
+    console.log('Documents marked for deletion:', documentsToDelete);
+    console.log('Existing documents state:', existingDocuments);
+
+    // Build data object for full edit (using PUT endpoint with FormData)
     const editData = {
       site_selection_site_id: parseInt(siteSelectionSiteId),
       activity_id: activity.id,
       activity_detail: activityDetail.trim() || undefined,
       activity_info: Object.keys(activityInfo).length > 0 ? activityInfo : undefined,
       priority: priority as 'low' | 'medium' | 'high' | 'urgent',
-      // tags: tags.length > 0 ? tags.map((tag) => tag.value) : undefined,
       notes: notes.trim() || undefined,
-      files: (files.length > 0 && canAddFiles) ? files : undefined,
-      file_descriptions: (files.length > 0 && canAddFiles) ? fileDescriptions : undefined,
+      files: files.length > 0 ? files : undefined,
+      file_descriptions: files.length > 0 ? fileDescriptions : undefined,
       delete_document_ids: documentsToDelete.length > 0 ? documentsToDelete : undefined,
     };
+
+    // Debug: Log the edit data
+    console.log('Edit data being sent:', editData);
 
     await editSiteSelectionActivity(editData);
   };
@@ -797,35 +798,54 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       </div>
 
       {/* Existing Documents (Now editable - can be removed) */}
-      {existingDocuments.filter(d => !d.markedForDeletion).length > 0 && (
+      {existingDocuments.length > 0 && (
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Existing Documents ({existingDocuments.filter(d => !d.markedForDeletion).length})
+            {existingDocuments.some(d => d.markedForDeletion) && (
+              <span className="text-red-500 text-xs ml-2">
+                ({existingDocuments.filter(d => d.markedForDeletion).length} marked for deletion)
+              </span>
+            )}
           </label>
           <div className="space-y-2">
-            {existingDocuments
-              .map((doc, index) => ({ doc, originalIndex: index }))
-              .filter(({ doc }) => !doc.markedForDeletion)
-              .map(({ doc, originalIndex }) => (
-                <div
-                  key={originalIndex}
-                  className="border rounded-lg p-3 bg-gray-50 border-gray-200"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 flex-1 min-w-0">
-                      <FileOutlined className="text-green-600" />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium truncate text-gray-900">
-                          {doc.file_name}
+            {existingDocuments.map((doc, index) => (
+              <div
+                key={index}
+                className={`border rounded-lg p-3 transition-all ${doc.markedForDeletion
+                    ? 'bg-red-50 border-red-300 opacity-60'
+                    : 'bg-gray-50 border-gray-200'
+                  }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2 flex-1 min-w-0">
+                    <FileOutlined
+                      className={doc.markedForDeletion ? "text-red-400" : "text-green-600"}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className={`text-sm font-medium truncate ${doc.markedForDeletion
+                          ? "text-red-700 line-through"
+                          : "text-gray-900"
+                        }`}>
+                        {doc.file_name}
+                      </p>
+                      {doc.description && (
+                        <p className={`text-xs truncate ${doc.markedForDeletion
+                            ? "text-red-600 line-through"
+                            : "text-gray-600"
+                          }`}>
+                          {doc.description}
                         </p>
-                        {doc.description && (
-                          <p className="text-xs truncate text-gray-600">
-                            {doc.description}
-                          </p>
-                        )}
-                      </div>
+                      )}
+                      {doc.markedForDeletion && (
+                        <p className="text-xs text-red-600 mt-1">
+                          Will be deleted on save
+                        </p>
+                      )}
                     </div>
-                    <div className="flex items-center gap-2 ml-3">
+                  </div>
+                  <div className="flex items-center gap-2 ml-3">
+                    {!doc.markedForDeletion && (
                       <Button
                         title="Download"
                         size="small"
@@ -833,25 +853,33 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
                         startIcon={<DownloadOutlined />}
                         disabled={isSaving}
                       />
-                      <button
-                        onClick={() => handleToggleExistingDocumentDeletion(originalIndex)}
-                        disabled={isSaving}
-                        className="p-2 text-red-500 hover:bg-red-50 rounded transition-colors"
-                        aria-label="Remove document"
-                        title="Remove document"
-                      >
+                    )}
+                    <button
+                      onClick={() => handleToggleExistingDocumentDeletion(index)}
+                      disabled={isSaving}
+                      className={`p-2 rounded transition-colors ${doc.markedForDeletion
+                          ? "text-blue-600 hover:bg-blue-50"
+                          : "text-red-500 hover:bg-red-50"
+                        }`}
+                      aria-label={doc.markedForDeletion ? "Restore document" : "Remove document"}
+                      title={doc.markedForDeletion ? "Restore document" : "Remove document"}
+                    >
+                      {doc.markedForDeletion ? (
+                        <span className="text-sm font-medium">Restore</span>
+                      ) : (
                         <DeleteOutlined />
-                      </button>
-                    </div>
+                      )}
+                    </button>
                   </div>
                 </div>
-              ))}
+              </div>
+            ))}
           </div>
         </div>
       )}
 
       {/* New Documents (Editable - only for document_upload activities) */}
-      {activity?.activity_type === 'document_upload' && (
+      {activity?.activity_type === 'document_upload' ? (
         <div>
           <div className="flex items-center justify-between mb-2">
             <label className="block text-sm font-medium text-gray-700">
@@ -907,6 +935,13 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
             Max 10 new files. Allowed: {ALLOWED_EXTENSIONS.join(', ')} (Max {MAX_FILE_SIZE / (1024 * 1024)}MB each)
           </p>
         </div>
+      ) : (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <p className="text-sm text-blue-800">
+            <strong>Note:</strong> Documents can only be added to activities of type "Document Upload".
+            This activity type is "{getActivityTypeLabel()}".
+          </p>
+        </div>
       )}
 
       {/* Priority */}
@@ -921,20 +956,6 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
           isClearable={false}
         />
       </div>
-
-      {/* Tags */}
-      {/* <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Tags</label>
-        <CreatableSelect
-          isMulti
-          options={tagOptions}
-          value={tags}
-          onChange={(newValue: any) => setTags(newValue || [])}
-          placeholder="Select or create tags..."
-          isDisabled={isSaving}
-          styles={creatableSelectStyles}
-        />
-      </div> */}
 
       {/* Notes */}
       <div>
