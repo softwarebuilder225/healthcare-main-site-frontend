@@ -2,6 +2,8 @@ import React from "react";
 import { SectionComment } from "@/types/protocol-agent";
 import { formatDate } from "@/utils/datetime";
 import Button from "../../Button";
+import ProfileImage from "../../ProfileImage";
+import { getInitials } from "@/utils";
 
 interface CommentReplyProps {
   reply: SectionComment;
@@ -24,28 +26,27 @@ export default function CommentReply({
   depth = 1,
   saving,
 }: CommentReplyProps) {
-  const getInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map((part) => part.charAt(0))
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
   return (
     <div className="space-y-4">
       {/* Reply Content */}
       <div className="flex gap-3">
         <div className="flex-shrink-0">
           <div className="w-7 h-7 bg-gray-500 rounded-full flex items-center justify-center text-white text-xs font-medium">
-            {getInitials(reply.commenter_name)}
+            {reply.commenter_details.profile_photo_thumbnail_url ? (
+              <ProfileImage
+                src={reply.commenter_details.profile_photo_thumbnail_url}
+                alt={reply.commenter_details.name}
+                className="w-8 h-8 rounded-full object-cover border"
+              />
+            ) : (
+              getInitials(reply.commenter_details.name)
+            )}
           </div>
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <span className="font-medium text-gray-900 text-sm">
-              {reply.commenter_name}
+              {reply.commenter_details.name}
             </span>
             <span className="text-xs text-gray-500">
               {formatDate(reply.updated_at)}

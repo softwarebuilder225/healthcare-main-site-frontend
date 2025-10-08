@@ -285,8 +285,12 @@ export interface SectionComment {
   thread_position: number;
   commenter_id: number;
   commenter_email: string;
-  commenter_name: string;
   comment_text: string;
+  commenter_details: {
+    name: string;
+    email: string;
+    profile_photo_thumbnail_url?: string;
+  };
   reply_count: number;
   is_resolved: boolean;
   resolution_note: string | null;
