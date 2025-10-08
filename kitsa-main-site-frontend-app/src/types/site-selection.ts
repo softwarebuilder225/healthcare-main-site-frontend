@@ -25,6 +25,7 @@ export interface AdminSiteSelection {
 }
 
 export interface AdminSiteSelectionForm {
+  org_id: number;
   trial_id: string;
   version_name: string;
   status: "in_progress" | "completed" | "archived";

@@ -3,6 +3,7 @@ import { apbApiClient } from "../client";
 
 // Validation Schemas
 const createSiteSelectionSchema = Yup.object().shape({
+  org_id: Yup.number().required("Organization is required"),
   trial_id: Yup.string().required("Trial ID is required"),
   version_name: Yup.string().required("Version name is required"),
   status: Yup.string()
@@ -13,6 +14,7 @@ const createSiteSelectionSchema = Yup.object().shape({
 });
 
 const updateSiteSelectionSchema = Yup.object().shape({
+  org_id: Yup.number().required("Organization is required"),
   site_selection_id: Yup.number().required(),
   trial_id: Yup.string().optional(),
   version_name: Yup.string().optional(),
@@ -41,6 +43,7 @@ const listSiteSelectionsSchema = Yup.object().shape({
  * Create a new site selection
  */
 export const createSiteSelection = async (data: {
+  org_id: number;
   trial_id: string;
   version_name: string;
   status?: "draft" | "in_progress" | "completed" | "archived";
@@ -81,6 +84,7 @@ export const createSiteSelection = async (data: {
 export const updateSiteSelection = async (
   siteSelectionId: number,
   data: {
+    org_id: number;
     trial_id?: string;
     version_name?: string;
     status?: "draft" | "in_progress" | "completed" | "archived";

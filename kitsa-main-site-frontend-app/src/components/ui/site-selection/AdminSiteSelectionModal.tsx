@@ -1,13 +1,17 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+
+import { AutocompleteOption } from "@/types/pipelines";
 
 import {
   AdminSiteSelection,
   AdminSiteSelectionForm,
 } from "@/types/site-selection";
+import Autocomplete from "../Autocomplete";
 
 interface AdminSiteSelectionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  orgOptions: AutocompleteOption[];
   site: AdminSiteSelection | null;
   onSave: (data: AdminSiteSelectionForm & { id?: number }) => Promise<void>;
   mode: "add" | "edit";
@@ -16,20 +20,34 @@ interface AdminSiteSelectionModalProps {
 const AdminSiteSelectionModal: React.FC<AdminSiteSelectionModalProps> = ({
   isOpen,
   onClose,
+  orgOptions,
   site,
   onSave,
   mode,
 }) => {
   const [formData, setFormData] = useState<AdminSiteSelectionForm>({
+    org_id: site?.org_id || 0,
     trial_id: site?.trial_id || "",
     version_name: site?.version_name || "",
     status: site?.status || "in_progress",
-    tags: site?.tags || [],
-    notes: site?.notes || "",
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [tagInput, setTagInput] = useState("");
+  const [selectedOrg, setSelectedOrg] = useState<AutocompleteOption | null>(
+    null
+  );
+
+  useEffect(() => {
+    if (!site || orgOptions.length === 0) return;
+
+    const found = orgOptions.find(
+      (item) => parseInt(item.value) === site.org_id
+    );
+
+    if (found) {
+      setSelectedOrg(found);
+    }
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,23 +66,6 @@ const AdminSiteSelectionModal: React.FC<AdminSiteSelectionModalProps> = ({
     }
   };
 
-  const handleAddTag = () => {
-    if (tagInput.trim() && !formData.tags?.includes(tagInput.trim())) {
-      setFormData({
-        ...formData,
-        tags: [...(formData.tags || []), tagInput.trim()],
-      });
-      setTagInput("");
-    }
-  };
-
-  const handleRemoveTag = (tagToRemove: string) => {
-    setFormData({
-      ...formData,
-      tags: formData.tags?.filter((tag) => tag !== tagToRemove) || [],
-    });
-  };
-
   if (!isOpen) return null;
 
   return (
@@ -78,6 +79,24 @@ const AdminSiteSelectionModal: React.FC<AdminSiteSelectionModalProps> = ({
 
         <form onSubmit={handleSubmit}>
           <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Organization *
+              </label>
+
+              <Autocomplete
+                options={orgOptions}
+                value={selectedOrg}
+                onChange={(newValue) => {
+                  setSelectedOrg(newValue);
+                  setFormData((prev) => ({
+                    ...prev,
+                    org_id: parseInt(newValue.value),
+                  }));
+                }}
+              />
+            </div>
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Trial ID *
@@ -131,63 +150,6 @@ const AdminSiteSelectionModal: React.FC<AdminSiteSelectionModalProps> = ({
                 <option value="completed">Completed</option>
                 <option value="archived">Archived</option>
               </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Tags
-              </label>
-              <div className="flex gap-2 mb-2">
-                <input
-                  type="text"
-                  value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
-                  onKeyPress={(e) =>
-                    e.key === "Enter" && (e.preventDefault(), handleAddTag())
-                  }
-                  placeholder="Add a tag..."
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <button
-                  type="button"
-                  onClick={handleAddTag}
-                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-md text-sm"
-                >
-                  Add
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {formData.tags?.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-sm flex items-center gap-1"
-                  >
-                    {tag}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveTag(tag)}
-                      className="hover:text-blue-900"
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Notes
-              </label>
-              <textarea
-                value={formData.notes}
-                onChange={(e) =>
-                  setFormData({ ...formData, notes: e.target.value })
-                }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                rows={4}
-                placeholder="Additional notes or comments..."
-              />
             </div>
           </div>
 

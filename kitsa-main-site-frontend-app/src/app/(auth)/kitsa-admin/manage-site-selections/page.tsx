@@ -198,6 +198,7 @@ export default function AdminSiteSelectionsPage() {
     try {
       if (editMode && data.id) {
         await updateSiteSelectionAPI(data.id, {
+          org_id: data.org_id,
           trial_id: data.trial_id,
           version_name: data.version_name,
           status: data.status,
@@ -206,6 +207,7 @@ export default function AdminSiteSelectionsPage() {
         });
       } else {
         await createSiteSelectionAPI({
+          org_id: data.org_id,
           trial_id: data.trial_id,
           version_name: data.version_name,
           status: data.status,
@@ -408,6 +410,10 @@ export default function AdminSiteSelectionsPage() {
           setShowModal(false);
         }}
         site={selectedSite}
+        orgOptions={organizations.map((item) => ({
+          label: item.name,
+          value: item.org_id.toString(),
+        }))}
         onSave={onSave}
         mode={editMode ? "edit" : "add"}
       />
