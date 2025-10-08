@@ -17,9 +17,22 @@ export const mobileCommonMenu: HeaderItem[] = [
 export const mobileNonAuthMenu: HeaderItem[] = [
   {
     label: "For Sites",
-    href: "/for-sites",
+    href: "#",
     id: "for-sites",
-    path: "/for-sites",
+    path: "#",
+    submenu: [
+      {
+        label: "Overview",
+        href: "/for-sites",
+        id: "for-sites",
+        path: "/for-sites",
+      },
+      {
+        label: "Prescreener",
+        id: "prescreener",
+        href: "/for-sites/prescreener",
+      },
+    ],
   },
   {
     label: "For Sponsors",
@@ -124,19 +137,6 @@ export const mobileAuthMenu: HeaderItem[] = [
     path: "/site-selection",
   },
   {
-    label: "For Sites",
-    href: "#",
-    id: "for-sites",
-    path: "#",
-    submenu: [
-      {
-        label: "Prescreener",
-        id: "prescreener",
-        href: "/for-sites/prescreener",
-      },
-    ],
-  },
-  {
     label: "Kitsa Management",
     href: "#",
     id: "ksad",
@@ -201,9 +201,22 @@ export const desktopNonAuthMenu: HeaderItem[] = [
   },
   {
     label: "For Sites",
-    href: "/for-sites",
+    href: "#",
     id: "for-sites",
-    path: "/for-sites",
+    path: "#",
+    submenu: [
+      {
+        label: "Overview",
+        href: "/for-sites",
+        id: "for-sites",
+        path: "/for-sites",
+      },
+      {
+        label: "Prescreener",
+        id: "prescreener",
+        href: "/for-sites/prescreener",
+      },
+    ],
   },
   {
     label: "For Sponsors",
@@ -311,19 +324,6 @@ export const desktopAuthMenu: HeaderItem[] = [
     href: "/site-selection",
     id: "sise",
     path: "/site-selection",
-  },
-  {
-    label: "For Sites",
-    href: "#",
-    id: "for-sites",
-    path: "#",
-    submenu: [
-      {
-        label: "Prescreener",
-        id: "prescreener",
-        href: "/for-sites/prescreener",
-      },
-    ],
   },
   {
     label: "Kitsa Management",
