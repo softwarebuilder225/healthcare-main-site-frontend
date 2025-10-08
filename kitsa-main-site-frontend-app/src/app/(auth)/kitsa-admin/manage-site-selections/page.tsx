@@ -386,7 +386,9 @@ export default function AdminSiteSelectionsPage() {
   return (
     <div className="flex-1 min-h-0">
       <div className="mb-4 sm:mb-6 flex-shrink-0">
-        <h2 className="text-lg font-medium text-gray-800">Site Selections</h2>
+        <h2 className="text-lg font-medium text-gray-800">
+          Site Selection Management
+        </h2>
         <p className="text-sm text-gray-600 mt-1">
           Browse and manage all site selections in the system.
         </p>

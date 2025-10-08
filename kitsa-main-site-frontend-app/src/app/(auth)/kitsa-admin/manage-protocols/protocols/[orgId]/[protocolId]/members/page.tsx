@@ -208,12 +208,6 @@ export default function ProtocolMembersPage() {
   ];
 
   useEffect(() => {
-    const activeOrganization: UserOrg | null = localStorage.getItem(
-      "active-org"
-    )
-      ? JSON.parse(localStorage.getItem("active-org") || "{}")
-      : null;
-
     getOrgUsers({
       page: 0,
       limit: 100,
@@ -223,7 +217,7 @@ export default function ProtocolMembersPage() {
       const { organizations = [] } = data;
 
       if (organizations.length === 0) {
-        showErrorToast("Invalid organization.");
+        showErrorToast("The organization has no member yet.");
         return;
       }
       const curOrg = organizations[0];
