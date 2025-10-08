@@ -380,6 +380,9 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       .map(doc => doc.id!);
 
     // Build data object for full edit (using PATCH endpoint with FormData)
+    // Only allow new files for document_upload activities
+    const canAddFiles = activity.activity_type === 'document_upload';
+    
     const editData = {
       site_selection_site_id: parseInt(siteSelectionSiteId),
       activity_id: activity.id,
@@ -388,8 +391,8 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
       priority: priority as 'low' | 'medium' | 'high' | 'urgent',
       // tags: tags.length > 0 ? tags.map((tag) => tag.value) : undefined,
       notes: notes.trim() || undefined,
-      files: files.length > 0 ? files : undefined,
-      file_descriptions: files.length > 0 ? fileDescriptions : undefined,
+      files: (files.length > 0 && canAddFiles) ? files : undefined,
+      file_descriptions: (files.length > 0 && canAddFiles) ? fileDescriptions : undefined,
       delete_document_ids: documentsToDelete.length > 0 ? documentsToDelete : undefined,
     };
 
@@ -847,62 +850,64 @@ const ActivityModal: React.FC<ActivityModalProps> = ({
         </div>
       )}
 
-      {/* New Documents (Editable) */}
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <label className="block text-sm font-medium text-gray-700">
-            Add New Documents
-          </label>
-          {documents.length < 10 && (
-            <Button
-              variant="tertiary"
-              title="Add Document"
-              size="small"
-              onClick={handleAddDocument}
-              disabled={isSaving}
-              startIcon={<PlusOutlined />}
-            />
-          )}
-        </div>
-        {documents.map((doc) => (
-          <div key={doc.id} className="border rounded-lg p-3 mb-2 bg-gray-50">
-            <div className="flex gap-2 mb-2">
-              <div className="flex-1">
-                <input
-                  type="file"
-                  accept={ALLOWED_EXTENSIONS.join(',')}
-                  onChange={(e) => handleDocumentFileChange(doc.id, e.target.files?.[0] || null)}
-                  disabled={isSaving}
-                  className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-                />
-                {doc.file && (
-                  <p className="text-xs text-gray-600 mt-1">
-                    {doc.file.name} ({(doc.file.size / 1024).toFixed(2)} KB)
-                  </p>
-                )}
-              </div>
-              <button
-                onClick={() => handleRemoveDocument(doc.id)}
+      {/* New Documents (Editable - only for document_upload activities) */}
+      {activity?.activity_type === 'document_upload' && (
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <label className="block text-sm font-medium text-gray-700">
+              Add New Documents
+            </label>
+            {documents.length < 10 && (
+              <Button
+                variant="tertiary"
+                title="Add Document"
+                size="small"
+                onClick={handleAddDocument}
                 disabled={isSaving}
-                className="p-2 text-red-500 hover:bg-red-100 rounded"
-                aria-label="Remove document"
-              >
-                <DeleteOutlined />
-              </button>
-            </div>
-            <TextField
-              id={`desc-${doc.id}`}
-              value={doc.description}
-              onChange={(e) => handleDocumentDescriptionChange(doc.id, e.target.value)}
-              placeholder="Description (optional)"
-              disabled={isSaving}
-            />
+                startIcon={<PlusOutlined />}
+              />
+            )}
           </div>
-        ))}
-        <p className="text-xs text-gray-500">
-          Max 10 new files. Allowed: {ALLOWED_EXTENSIONS.join(', ')} (Max {MAX_FILE_SIZE / (1024 * 1024)}MB each)
-        </p>
-      </div>
+          {documents.map((doc) => (
+            <div key={doc.id} className="border rounded-lg p-3 mb-2 bg-gray-50">
+              <div className="flex gap-2 mb-2">
+                <div className="flex-1">
+                  <input
+                    type="file"
+                    accept={ALLOWED_EXTENSIONS.join(',')}
+                    onChange={(e) => handleDocumentFileChange(doc.id, e.target.files?.[0] || null)}
+                    disabled={isSaving}
+                    className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                  />
+                  {doc.file && (
+                    <p className="text-xs text-gray-600 mt-1">
+                      {doc.file.name} ({(doc.file.size / 1024).toFixed(2)} KB)
+                    </p>
+                  )}
+                </div>
+                <button
+                  onClick={() => handleRemoveDocument(doc.id)}
+                  disabled={isSaving}
+                  className="p-2 text-red-500 hover:bg-red-100 rounded"
+                  aria-label="Remove document"
+                >
+                  <DeleteOutlined />
+                </button>
+              </div>
+              <TextField
+                id={`desc-${doc.id}`}
+                value={doc.description}
+                onChange={(e) => handleDocumentDescriptionChange(doc.id, e.target.value)}
+                placeholder="Description (optional)"
+                disabled={isSaving}
+              />
+            </div>
+          ))}
+          <p className="text-xs text-gray-500">
+            Max 10 new files. Allowed: {ALLOWED_EXTENSIONS.join(', ')} (Max {MAX_FILE_SIZE / (1024 * 1024)}MB each)
+          </p>
+        </div>
+      )}
 
       {/* Priority */}
       <div>
