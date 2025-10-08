@@ -12,44 +12,17 @@ import {
 import Table from "@/components/ui/table/Table";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
+import {
+  AdminSiteSelection,
+  AdminSiteSelectionForm,
+} from "@/types/site-selection";
+import { AdminOrganization } from "@/types/user";
 import { FilterField } from "@/types";
 import { formatDate } from "@/utils/datetime";
+import AdminSiteSelectionModal from "@/components/ui/site-selection/AdminSiteSelectionModal";
+import AdminSiteSelectionDeleteConfirmModal from "@/components/ui/site-selection/AdminSiteSelectionDeleteConfirmModal";
 
-// Types
-interface SiteSelection {
-  id: number;
-  site_selection_uq_id: string; // e.g., "KP-12345678"
-  org_id: number;
-  trial_id: string;
-  version_name: string;
-  status: "in_progress" | "completed" | "archived";
-  tags: string[];
-  notes?: string;
-  created_at: string;
-  updated_at: string;
-
-  // Related data (populated from relationships)
-  trial_info?: {
-    trial_title?: string;
-    conditions?: string[];
-    study_phase?: string;
-  };
-  team_members?: Array<{
-    user_id: number;
-    role: string;
-    can_edit: boolean;
-  }>;
-  site_count?: number; // Count of associated sites
-}
-
-interface SiteSelectionForm {
-  trial_id: string;
-  version_name: string;
-  status: "in_progress" | "completed" | "archived";
-  tags?: string[];
-  notes?: string;
-}
-
+import { websiteGeneralFilterValues } from "@/app/api/common";
 import {
   createSiteSelection as createSiteSelectionAPI,
   updateSiteSelection as updateSiteSelectionAPI,
@@ -57,280 +30,19 @@ import {
   filterSiteSelections as filterSiteSelectionsAPI,
 } from "@/app/api/site-selection/manage";
 
-// Modal Components (simplified - you may want to create separate files)
-interface SiteSelectionModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  site: SiteSelection | null;
-  onSave: (data: SiteSelectionForm & { id?: number }) => Promise<void>;
-  mode: "add" | "edit";
-}
-
-const SiteSelectionModal: React.FC<SiteSelectionModalProps> = ({
-  isOpen,
-  onClose,
-  site,
-  onSave,
-  mode,
-}) => {
-  const [formData, setFormData] = useState<SiteSelectionForm>({
-    trial_id: site?.trial_id || "",
-    version_name: site?.version_name || "",
-    status: site?.status || "in_progress",
-    tags: site?.tags || [],
-    notes: site?.notes || "",
-  });
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [tagInput, setTagInput] = useState("");
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSaving(true);
-    setError(null);
-
-    try {
-      const dataToSave =
-        mode === "edit" && site ? { ...formData, id: site.id } : formData;
-      await onSave(dataToSave);
-      onClose();
-    } catch (err: any) {
-      setError(err.message || "Failed to save site selection");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleAddTag = () => {
-    if (tagInput.trim() && !formData.tags?.includes(tagInput.trim())) {
-      setFormData({
-        ...formData,
-        tags: [...(formData.tags || []), tagInput.trim()],
-      });
-      setTagInput("");
-    }
-  };
-
-  const handleRemoveTag = (tagToRemove: string) => {
-    setFormData({
-      ...formData,
-      tags: formData.tags?.filter((tag) => tag !== tagToRemove) || [],
-    });
-  };
-
-  if (!isOpen) return null;
-
-  return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <h2 className="text-xl font-semibold mb-4">
-          {mode === "edit"
-            ? "Edit Site Selection"
-            : "Create New Site Selection"}
-        </h2>
-
-        <form onSubmit={handleSubmit}>
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Trial ID *
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.trial_id}
-                onChange={(e) =>
-                  setFormData({ ...formData, trial_id: e.target.value })
-                }
-                placeholder="e.g., NCT12345678"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Version Name *
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.version_name}
-                onChange={(e) =>
-                  setFormData({ ...formData, version_name: e.target.value })
-                }
-                placeholder="e.g., v1.0, Initial, Q1-2025"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Status *
-              </label>
-              <select
-                value={formData.status}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    status: e.target.value as
-                      | "in_progress"
-                      | "completed"
-                      | "archived",
-                  })
-                }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="in_progress">In Progress</option>
-                <option value="completed">Completed</option>
-                <option value="archived">Archived</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Tags
-              </label>
-              <div className="flex gap-2 mb-2">
-                <input
-                  type="text"
-                  value={tagInput}
-                  onChange={(e) => setTagInput(e.target.value)}
-                  onKeyPress={(e) =>
-                    e.key === "Enter" && (e.preventDefault(), handleAddTag())
-                  }
-                  placeholder="Add a tag..."
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <button
-                  type="button"
-                  onClick={handleAddTag}
-                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-md text-sm"
-                >
-                  Add
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {formData.tags?.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-sm flex items-center gap-1"
-                  >
-                    {tag}
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveTag(tag)}
-                      className="hover:text-blue-900"
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Notes
-              </label>
-              <textarea
-                value={formData.notes}
-                onChange={(e) =>
-                  setFormData({ ...formData, notes: e.target.value })
-                }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                rows={4}
-                placeholder="Additional notes or comments..."
-              />
-            </div>
-          </div>
-
-          {error && (
-            <div className="mt-4 p-3 bg-red-50 text-red-800 rounded-md text-sm">
-              {error}
-            </div>
-          )}
-
-          <div className="flex justify-end gap-3 mt-6">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={saving}
-              className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50"
-            >
-              {saving ? "Saving..." : "Save"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-};
-
-interface DeleteConfirmModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  site: SiteSelection | null;
-  loading: boolean;
-  onConfirm: () => Promise<void>;
-}
-
-const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
-  isOpen,
-  onClose,
-  site,
-  loading,
-  onConfirm,
-}) => {
-  if (!isOpen) return null;
-
-  return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg p-6 w-full max-w-md">
-        <h2 className="text-xl font-semibold mb-4">Confirm Delete</h2>
-        <p className="text-gray-600 mb-6">
-          Are you sure you want to delete site selection "
-          {site?.site_selection_uq_id}" (Trial: {site?.trial_id})? This action
-          cannot be undone.
-        </p>
-        <div className="flex justify-end gap-3">
-          <button
-            onClick={onClose}
-            disabled={loading}
-            className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={onConfirm}
-            disabled={loading}
-            className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-50"
-          >
-            {loading ? "Deleting..." : "Delete"}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// Main Page Component
-export default function SiteSelectionsPage() {
+export default function AdminSiteSelectionsPage() {
   const router = useRouter();
 
-  const [data, setData] = useState<SiteSelection[]>([]);
+  const [data, setData] = useState<AdminSiteSelection[]>([]);
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const FILTERS_STORAGE_KEY = "site-selections-table-filters";
-  const [selectedSite, setSelectedSite] = useState<SiteSelection | null>(null);
+  const [selectedSite, setSelectedSite] = useState<AdminSiteSelection | null>(
+    null
+  );
+  const [organizations, setOrganizations] = useState<AdminOrganization[]>([]);
 
   const defaultFilters: FilterField[] = [
     {
@@ -407,6 +119,16 @@ export default function SiteSelectionsPage() {
     }
   };
 
+  const fetchOrganizations = async () => {
+    websiteGeneralFilterValues({ module: "all_org_list" })
+      .then(({ organizations = [] }) => {
+        setOrganizations(organizations);
+      })
+      .catch((error: any) => {
+        console.error(error);
+      });
+  };
+
   const handleFilterChange = (newFilters: FilterField[]) => {
     setFilters(newFilters);
     if (typeof window !== "undefined") {
@@ -447,10 +169,14 @@ export default function SiteSelectionsPage() {
     setShowModal(true);
   };
 
-  const handleDeleteButton = (row: SiteSelection) => {
+  const handleDeleteButton = (row: AdminSiteSelection) => {
     setSelectedSite(row);
     setShowDeleteModal(true);
   };
+
+  useEffect(() => {
+    fetchOrganizations();
+  }, []);
 
   useEffect(() => {
     fetchSites(false);
@@ -466,7 +192,7 @@ export default function SiteSelectionsPage() {
     },
   ];
 
-  const onSave = async (data: SiteSelectionForm & { id?: number }) => {
+  const onSave = async (data: AdminSiteSelectionForm & { id?: number }) => {
     setLoading(true);
 
     try {
@@ -514,20 +240,24 @@ export default function SiteSelectionsPage() {
 
   const columns = [
     {
-      label: "Selection ID",
-      accessor: "site_selection_uq_id",
+      label: "ORG ID",
+      accessor: "org_id",
       sortable: true,
-      renderCell: (row: SiteSelection, value: string) => (
-        <span className="font-mono text-sm" title={value}>
-          {value}
-        </span>
-      ),
+      renderCell: (row: AdminSiteSelection, value: number) => {
+        const curOrg = organizations.find((item) => item.org_id === value);
+        const orgName = curOrg ? curOrg.name : value.toString();
+        return (
+          <span className="font-mono text-sm" title={orgName}>
+            {orgName}
+          </span>
+        );
+      },
     },
     {
       label: "Trial ID",
       accessor: "trial_id",
       sortable: true,
-      renderCell: (row: SiteSelection, value: string) => (
+      renderCell: (row: AdminSiteSelection, value: string) => (
         <span className="w-32 truncate line-clamp-1" title={value}>
           {value}
         </span>
@@ -558,7 +288,7 @@ export default function SiteSelectionsPage() {
       label: "Trial Info",
       accessor: "trial_info",
       sortable: false,
-      renderCell: (row: SiteSelection, value: any) => (
+      renderCell: (row: AdminSiteSelection, value: any) => (
         <div className="text-sm max-w-48">
           {value?.trial_title ? (
             <div className="truncate" title={value.trial_title}>
@@ -577,7 +307,7 @@ export default function SiteSelectionsPage() {
       label: "Tags",
       accessor: "tags",
       sortable: false,
-      renderCell: (row: SiteSelection, value: string[]) => (
+      renderCell: (row: AdminSiteSelection, value: string[]) => (
         <div className="flex flex-wrap gap-1 max-w-48">
           {value && value.length > 0 ? (
             <>
@@ -605,7 +335,7 @@ export default function SiteSelectionsPage() {
       label: "Sites",
       accessor: "site_count",
       sortable: true,
-      renderCell: (row: SiteSelection, value: number) => (
+      renderCell: (row: AdminSiteSelection, value: number) => (
         <span className="text-sm">{value !== undefined ? value : "-"}</span>
       ),
     },
@@ -613,12 +343,12 @@ export default function SiteSelectionsPage() {
       label: "Created At",
       accessor: "created_at",
       sortable: true,
-      renderCell: (row: SiteSelection, value: string) => formatDate(value),
+      renderCell: (row: AdminSiteSelection, value: string) => formatDate(value),
     },
     {
       label: "Actions",
       accessor: "action",
-      renderCell: (row: SiteSelection) => (
+      renderCell: (row: AdminSiteSelection) => (
         <ActionCell
           buttons={[
             {
@@ -672,7 +402,7 @@ export default function SiteSelectionsPage() {
           onRemoveFilter={handleRemoveFilter}
         />
       </div>
-      <SiteSelectionModal
+      <AdminSiteSelectionModal
         isOpen={showModal}
         onClose={() => {
           setShowModal(false);
@@ -681,7 +411,7 @@ export default function SiteSelectionsPage() {
         onSave={onSave}
         mode={editMode ? "edit" : "add"}
       />
-      <DeleteConfirmModal
+      <AdminSiteSelectionDeleteConfirmModal
         isOpen={showDeleteModal}
         onClose={() => {
           setShowDeleteModal(false);
