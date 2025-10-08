@@ -101,6 +101,10 @@ export default function SiteFeasibilityPage() {
   const [activityToDelete, setActivityToDelete] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  // Add this new state for document viewer modal
+  const [showDocumentViewer, setShowDocumentViewer] = useState(false);
+  const [selectedDocument, setSelectedDocument] = useState<any>(null);
+
   // Filter options from API
   const [activityTypeOptions, setActivityTypeOptions] = useState<Array<{ label: string; value: string }>>([]);
   const [priorityOptions, setPriorityOptions] = useState<Array<{ label: string; value: string }>>([]);
@@ -255,17 +259,15 @@ export default function SiteFeasibilityPage() {
             {documents.length > 0 && (
               <div className="flex flex-col gap-1">
                 {documents.map((doc: any, index: number) => (
-                  <a
+                  <button
                     key={doc.document_id || index}
-                    href={doc.file_path}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 hover:underline truncate"
+                    onClick={(e) => handleDocumentClick(doc, e)}
+                    className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 hover:underline truncate text-left"
                     title={doc.file_name}
                   >
                     <FileOutlined className="flex-shrink-0" />
                     <span className="truncate">{doc.file_name}</span>
-                  </a>
+                  </button>
                 ))}
               </div>
             )}
@@ -486,6 +488,123 @@ export default function SiteFeasibilityPage() {
     }
   };
 
+  // Add this handler function
+  const handleDocumentClick = (doc: any, e: React.MouseEvent) => {
+    e.preventDefault();
+    setSelectedDocument(doc);
+    setShowDocumentViewer(true);
+  };
+
+  // Add this DocumentViewer Modal component before the return statement
+  const DocumentViewer = ({ isOpen, onClose, document }: { isOpen: boolean; onClose: () => void; document: any }) => {
+    const [documentSrc, setDocumentSrc] = useState<string>('');
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string>('');
+
+    useEffect(() => {
+      if (!isOpen || !document) return;
+
+      const loadDocument = async () => {
+        setLoading(true);
+        setError('');
+
+        try {
+          if (document.file_path.includes('cloudfront.net') && document.file_path.includes('/authenticated/')) {
+            const proxyUrl = `/api/image-proxy?url=${encodeURIComponent(document.file_path)}`;
+            const response = await fetch(proxyUrl, { credentials: 'include' });
+
+            if (!response.ok) {
+              throw new Error(`Failed to load document: ${response.status}`);
+            }
+
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            setDocumentSrc(url);
+          } else {
+            setDocumentSrc(document.file_path);
+          }
+        } catch (err: any) {
+          console.error('Failed to load document:', err);
+          setError(err.message || 'Failed to load document');
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      loadDocument();
+
+      return () => {
+        if (documentSrc.startsWith('blob:')) {
+          URL.revokeObjectURL(documentSrc);
+        }
+      };
+    }, [isOpen, document]);
+
+    if (!isOpen) return null;
+
+    const isImage = document?.file_name?.match(/\.(jpg|jpeg|png|gif|bmp|webp)$/i);
+    const isPdf = document?.file_name?.match(/\.pdf$/i);
+    const isOfficeDoc = document?.file_name?.match(/\.(doc|docx|xls|xlsx|ppt|pptx)$/i);
+
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={onClose}>
+        <div className="bg-white rounded-lg max-w-6xl max-h-[90vh] w-full mx-4 flex flex-col" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center justify-between p-4 border-b">
+            <h3 className="text-lg font-semibold">{document?.file_name}</h3>
+            <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+              <span className="text-2xl">&times;</span>
+            </button>
+          </div>
+          
+          <div className="flex-1 overflow-auto p-4">
+            {loading && (
+              <div className="flex items-center justify-center h-64">
+                <LoadingOutlined className="text-4xl animate-spin" />
+              </div>
+            )}
+            
+            {error && (
+              <div className="flex items-center justify-center h-64 text-red-500">
+                {error}
+              </div>
+            )}
+            
+            {!loading && !error && documentSrc && (
+              <>
+                {isImage && (
+                  <img src={documentSrc} alt={document.file_name} className="max-w-full h-auto mx-auto" />
+                )}
+                {isPdf && (
+                  <iframe src={documentSrc} className="w-full h-[70vh]" title={document.file_name} />
+                )}
+                {isOfficeDoc && (
+                  <iframe 
+                    src={`https://docs.google.com/gview?url=${encodeURIComponent(documentSrc)}&embedded=true`}
+                    className="w-full h-[70vh]" 
+                    title={document.file_name}
+                  />
+                )}
+                {!isImage && !isPdf && !isOfficeDoc && (
+                  <div className="text-center">
+                    <p className="mb-4">Preview not available for this file type.</p>
+                    <a
+                      href={documentSrc}
+                      download={document.file_name}
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                    >
+                      <FileOutlined />
+                      Download File
+                    </a>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   const handleFilterChange = (newFilters: FilterField[]) => {
     setFilters(newFilters);
     if (typeof window !== "undefined") {
@@ -654,6 +773,16 @@ export default function SiteFeasibilityPage() {
         onConfirm={confirmDeleteActivity}
         confirmText="Delete Activity"
         cancelText="Cancel"
+      />
+
+      {/* Add DocumentViewer Modal */}
+      <DocumentViewer
+        isOpen={showDocumentViewer}
+        onClose={() => {
+          setShowDocumentViewer(false);
+          setSelectedDocument(null);
+        }}
+        document={selectedDocument}
       />
     </div>
   );

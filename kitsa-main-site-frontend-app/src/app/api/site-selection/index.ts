@@ -161,6 +161,7 @@ const editSiteSelectionActivitySchema = Yup.object().shape({
   notes: Yup.string().optional(),
   files: Yup.array().optional(),
   file_descriptions: Yup.array().of(Yup.string()).optional(),
+  delete_document_ids: Yup.array().of(Yup.number()).optional(),
 });
 
 // Interface definitions
@@ -310,6 +311,7 @@ interface EditSiteSelectionActivityData {
   notes?: string;
   files?: File[];
   file_descriptions?: string[];
+  delete_document_ids?: number[];
 }
 
 // Helper function to build FormData
@@ -394,6 +396,11 @@ const buildEditActivityFormData = (data: EditSiteSelectionActivityData): FormDat
     if (data.file_descriptions && data.file_descriptions.length > 0) {
       formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
     }
+  }
+  
+  // Document deletion IDs - MUST be a JSON array string - THIS WAS MISSING!
+  if (data.delete_document_ids && data.delete_document_ids.length > 0) {
+    formData.append('delete_document_ids', JSON.stringify(data.delete_document_ids));
   }
   
   return formData;
@@ -873,6 +880,7 @@ export const updateSiteSelectionActivity = async (data: UpdateSiteSelectionActiv
   }
 };
 
+// Update the editSiteSelectionActivity function with debugging
 export const editSiteSelectionActivity = async (data: EditSiteSelectionActivityData) => {
   try {
     // Validate the data
@@ -882,6 +890,13 @@ export const editSiteSelectionActivity = async (data: EditSiteSelectionActivityD
     
     // Build FormData
     const formData = buildEditActivityFormData(data);
+    
+    // Debug: Log FormData contents
+    console.log('FormData contents:');
+    const entries = Array.from(formData.entries());
+    entries.forEach(([key, value]) => {
+      console.log(`${key}:`, value);
+    });
     
     // Send request without manually setting Content-Type
     const response = await apbApiClient.put(
