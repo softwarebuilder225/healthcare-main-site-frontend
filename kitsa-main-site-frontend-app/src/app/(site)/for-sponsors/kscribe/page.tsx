@@ -125,7 +125,7 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
             <div className="flex justify-center lg:justify-end">
               <div className="relative w-full max-w-md lg:max-w-none">
                 <Image
-                  src="/images/Sponsors/kscribe-hero.png"
+                  src="/images/Sponsors/kscribe-hero.jpg"
                   alt="KScribe Protocol Designer"
                   width={600}
                   height={350}
