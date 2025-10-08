@@ -24,11 +24,11 @@ import AdminSiteSelectionDeleteConfirmModal from "@/components/ui/site-selection
 
 import { websiteGeneralFilterValues } from "@/app/api/common";
 import {
-  createSiteSelection as createSiteSelectionAPI,
-  updateSiteSelection as updateSiteSelectionAPI,
-  deleteSiteSelection as deleteSiteSelectionAPI,
-  filterSiteSelections as filterSiteSelectionsAPI,
-} from "@/app/api/site-selection/manage";
+  adminCreateSiteSelection,
+  adminUpdateSiteSelection,
+  adminDeleteSiteSelection,
+  adminFilterSiteSelections,
+} from "@/app/api/kitsa-admin/manage/site-selections";
 
 export default function AdminSiteSelectionsPage() {
   const router = useRouter();
@@ -93,7 +93,7 @@ export default function AdminSiteSelectionsPage() {
     const { page, pageSize } = pagination;
     setLoading(true);
     try {
-      const response = await filterSiteSelectionsAPI({
+      const response = await adminFilterSiteSelections({
         trial_id: isReset
           ? undefined
           : filters.find((f) => f.key === "keyword")?.value || undefined,
@@ -197,8 +197,9 @@ export default function AdminSiteSelectionsPage() {
 
     try {
       if (editMode && data.id) {
-        await updateSiteSelectionAPI(data.id, {
+        await adminUpdateSiteSelection({
           org_id: data.org_id,
+          site_selection_id: data.id,
           trial_id: data.trial_id,
           version_name: data.version_name,
           status: data.status,
@@ -206,7 +207,7 @@ export default function AdminSiteSelectionsPage() {
           notes: data.notes,
         });
       } else {
-        await createSiteSelectionAPI({
+        await adminCreateSiteSelection({
           org_id: data.org_id,
           trial_id: data.trial_id,
           version_name: data.version_name,
@@ -231,7 +232,7 @@ export default function AdminSiteSelectionsPage() {
     setLoading(true);
 
     try {
-      await deleteSiteSelectionAPI(selectedSite.id);
+      await adminDeleteSiteSelection(selectedSite.org_id, selectedSite.id);
       setShowDeleteModal(false);
       await fetchSites(false);
     } catch (error) {
@@ -356,7 +357,9 @@ export default function AdminSiteSelectionsPage() {
             {
               icon: <EditOutlined className="text-blue-500" />,
               onClick: () => {
-                router.push(`/kitsa-admin/manage-site-selections/${row.id}`);
+                router.push(
+                  `/kitsa-admin/manage-site-selections/${row.org_id}/${row.id}`
+                );
               },
               ariaLabel: "edit-site-selection",
             },
@@ -364,7 +367,7 @@ export default function AdminSiteSelectionsPage() {
               icon: <TeamOutlined className="text-blue-500" />,
               onClick: () => {
                 router.push(
-                  `/kitsa-admin/manage-site-selections/${row.id}/members`
+                  `/kitsa-admin/manage-site-selections/${row.org_id}/${row.id}/members`
                 );
               },
               ariaLabel: "edit-site-selection",

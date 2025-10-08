@@ -6,7 +6,10 @@ import { LoadingOutlined } from "@ant-design/icons";
 import Button from "@/components/ui/Button";
 import { showErrorToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-import { myProtocolsDetail, myProtocolsEdit } from "@/app/api/my-protocols";
+import {
+  adminProtocolsDetail,
+  adminProtocolsUpdate,
+} from "@/app/api/kitsa-admin/manage/protocols";
 import ProtocolForm from "@/components/ui/protocols/ProtocolForm";
 
 interface SponsorTrial {
@@ -25,7 +28,7 @@ export default function ProtocolFeasibilityTrialPage() {
   const router = useRouter();
 
   const params = useParams();
-  const { protocolId } = params;
+  const { orgId, protocolId } = params;
 
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -50,9 +53,10 @@ export default function ProtocolFeasibilityTrialPage() {
 
   useEffect(() => {
     setLoading(true);
-    myProtocolsDetail({
-      protocol_id: protocolId,
-    })
+    adminProtocolsDetail(
+      parseInt(orgId as string),
+      parseInt(protocolId as string)
+    )
       .then((responseData: any) => {
         setSponsorTrial({
           ...responseData,
@@ -89,6 +93,7 @@ export default function ProtocolFeasibilityTrialPage() {
         // target_demographic: sponsorTrial.target_demographic
         //   .map((item) => item.targetDemographic)
         //   .join(","),
+        org_id: parseInt(orgId as string),
         protocol_id: parseInt(protocolId as string),
         trial_id: sponsorTrial.trial_id,
         trial_title: sponsorTrial.trial_title,
@@ -100,8 +105,8 @@ export default function ProtocolFeasibilityTrialPage() {
         target_demographic: {},
       };
 
-      await myProtocolsEdit(payload);
-      router.push(`/kitsa-admin/manage-protocols/protocols/${protocolId}`);
+      await adminProtocolsUpdate(payload);
+      router.push(`/kitsa-admin/manage-protocols/protocols`);
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to save trial");
     } finally {
@@ -211,6 +216,7 @@ export default function ProtocolFeasibilityTrialPage() {
             <ProtocolForm
               protocol={sponsorTrial}
               isAddMode={false}
+              isAdmin={true}
               docFiles={docFiles}
               onAddDocFile={handleAddFileUploader}
               onAddTargetDemographicForm={handleAddTargetDemographicForm}
