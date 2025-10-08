@@ -132,17 +132,6 @@ export default function SiteSelectionTrialPage() {
     setDocFiles(docFiles.filter((file) => file.id !== id));
   };
 
-  const breadcrumbLinks =
-    siteSelectionId && siteSelectionId !== "add"
-      ? [
-          { title: "Site Selection", to: "/site-selection" },
-          { title: "Edit Trial Information" },
-        ]
-      : [
-          { title: "Site Selection", to: "/site-selection" },
-          { title: "Add New Trial" },
-        ];
-
   return (
     <div className="flex-1 min-h-0">
       <div className="mb-4 sm:mb-6 flex-shrink-0">
