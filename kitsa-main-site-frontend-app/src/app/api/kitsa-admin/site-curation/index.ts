@@ -226,6 +226,77 @@ const bulkAddOrgToSitesSchema = Yup.object().shape({
   org_id: Yup.number().required(),
 });
 
+const bulkAddTagsSchema = Yup.object().shape({
+  kitsa_ids: Yup.array()
+    .of(Yup.string())
+    .required()
+    .min(1, "At least one Kitsa ID is required"),
+  tags: Yup.array()
+    .of(Yup.string())
+    .required()
+    .min(1, "At least one tag is required"),
+});
+
+const bulkAddTeamMembersSchema = Yup.object().shape({
+  kitsa_ids: Yup.array()
+    .of(Yup.string())
+    .required()
+    .min(1, "At least one Kitsa ID is required"),
+  user_ids: Yup.array()
+    .of(Yup.number())
+    .required()
+    .min(1, "At least one user ID is required"),
+  role: Yup.string()
+    .oneOf(["KITSA_SITE_OWNER", "CURATION_TEAM_MEMBER"], "Invalid role")
+    .required("Role is required"),
+});
+
+const bulkRemoveOrgFromSitesSchema = Yup.object().shape({
+  site_ids: Yup.array()
+    .of(Yup.number())
+    .required()
+    .min(1, "At least one site ID is required"),
+  org_id: Yup.number().required("Organization ID is required"),
+});
+
+const bulkRemoveTagsSchema = Yup.object().shape({
+  kitsa_ids: Yup.array()
+    .of(Yup.string())
+    .required()
+    .min(1, "At least one Kitsa ID is required"),
+  tags: Yup.array()
+    .of(Yup.string())
+    .required()
+    .min(1, "At least one tag is required"),
+});
+
+const bulkRemoveTeamMembersSchema = Yup.object().shape({
+  kitsa_ids: Yup.array()
+    .of(Yup.string())
+    .required()
+    .min(1, "At least one Kitsa ID is required"),
+  user_ids: Yup.array()
+    .of(Yup.number())
+    .required()
+    .min(1, "At least one user ID is required"),
+  role: Yup.string()
+    .oneOf(["KITSA_SITE_OWNER", "CURATION_TEAM_MEMBER"], "Invalid role")
+    .required("Role is required"),
+});
+
+const updateSiteTagsSchema = Yup.object().shape({
+  kitsa_id: Yup.string().required("Kitsa ID is required"),
+  site_tags: Yup.array().of(Yup.string()).required("Site tags are required"),
+});
+
+const updateTeamMembersSchema = Yup.object().shape({
+  kitsa_id: Yup.string().required("Kitsa ID is required"),
+  role: Yup.string()
+    .oneOf(["KITSA_SITE_OWNER", "CURATION_TEAM_MEMBER"], "Invalid role")
+    .required("Role is required"),
+  user_ids: Yup.array().of(Yup.number()).required("User IDs are required"),
+});
+
 // Main dashboard function
 export const siteCurationDashboard = async (data: any) => {
   try {
@@ -517,6 +588,217 @@ export const bulkAddOrgToSites = async (data: any) => {
     } else {
       throw new Error(
         "An unexpected error occurred while bulk adding organization to sites"
+      );
+    }
+  }
+};
+
+export const bulkAddTags = async (data: {
+  kitsa_ids: string[];
+  tags: string[];
+}) => {
+  try {
+    await bulkAddTagsSchema.validate(data);
+    const response = await apiClient.post(
+      `/curation/update/bulk_add_tags`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to bulk add tags to sites"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while bulk adding tags to sites"
+      );
+    }
+  }
+};
+
+export const bulkAddTeamMembers = async (data: {
+  kitsa_ids: string[];
+  user_ids: number[];
+  role: "KITSA_SITE_OWNER" | "CURATION_TEAM_MEMBER";
+}) => {
+  try {
+    await bulkAddTeamMembersSchema.validate(data);
+    const response = await apiClient.post(
+      `/curation/update/bulk_add_team_members`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to bulk add team members to sites"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while bulk adding team members to sites"
+      );
+    }
+  }
+};
+
+export const bulkRemoveOrgFromSites = async (data: {
+  site_ids: number[];
+  org_id: number;
+}) => {
+  try {
+    await bulkRemoveOrgFromSitesSchema.validate(data);
+    const response = await apiClient.post(
+      `/curation/update/bulk_remove_org_from_sites`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to bulk remove organization from sites"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while bulk removing organization from sites"
+      );
+    }
+  }
+};
+
+export const bulkRemoveTags = async (data: {
+  kitsa_ids: string[];
+  tags: string[];
+}) => {
+  try {
+    await bulkRemoveTagsSchema.validate(data);
+    const response = await apiClient.post(
+      `/curation/update/bulk_remove_tags`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to bulk remove tags from sites"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while bulk removing tags from sites"
+      );
+    }
+  }
+};
+
+export const bulkRemoveTeamMembers = async (data: {
+  kitsa_ids: string[];
+  user_ids: number[];
+  role: "KITSA_SITE_OWNER" | "CURATION_TEAM_MEMBER";
+}) => {
+  try {
+    await bulkRemoveTeamMembersSchema.validate(data);
+    const response = await apiClient.post(
+      `/curation/update/bulk_remove_team_members`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to bulk remove team members from sites"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while bulk removing team members from sites"
+      );
+    }
+  }
+};
+
+export const updateSiteTags = async (data: {
+  kitsa_id: string;
+  site_tags: string[];
+}) => {
+  try {
+    await updateSiteTagsSchema.validate(data);
+    const response = await apiClient.post(`/curation/update/site_tags`, data);
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(responseData?.message || "Failed to update site tags");
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while updating site tags");
+    }
+  }
+};
+
+export const updateTeamMembers = async (data: {
+  kitsa_id: string;
+  role: "KITSA_SITE_OWNER" | "CURATION_TEAM_MEMBER";
+  user_ids: number[];
+}) => {
+  try {
+    await updateTeamMembersSchema.validate(data);
+    const response = await apiClient.post(
+      `/curation/update/team_members`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(responseData?.message || "Failed to update team members");
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while updating team members"
       );
     }
   }
