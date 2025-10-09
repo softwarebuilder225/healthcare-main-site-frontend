@@ -62,6 +62,28 @@ const protocolTeamMemberSchema = Yup.object().shape({
     .required(),
 });
 
+const protocolsEditSchema = Yup.object().shape({
+  protocol_id: Yup.number().required(),
+  trial_id: Yup.string().nullable(),
+  protocol_version_name: Yup.string().nullable(),
+  status: Yup.string().nullable(),
+  tags: Yup.array().of(Yup.string()).nullable(),
+  notes: Yup.string().nullable(),
+  // Trial information fields
+  trial_title: Yup.string().nullable(),
+  conditions: Yup.array().of(Yup.string()).nullable(),
+  background_scientific: Yup.string().nullable(),
+  trial_rationale: Yup.string().nullable(),
+  trial_constraints: Yup.string().nullable(),
+  target_demographic: Yup.object().nullable(),
+  primary_indication: Yup.string().nullable(),
+  study_phase: Yup.string().nullable(),
+  study_type: Yup.string().nullable(),
+  intervention_model: Yup.string().nullable(),
+  primary_purpose: Yup.string().nullable(),
+  study_design: Yup.object().nullable(),
+});
+
 const deleteProtocolTeamMemberSchema = Yup.object().shape({
   org_id: Yup.number().required(),
   protocol_id: Yup.number().required(),
@@ -112,6 +134,31 @@ export const adminCreateProtocol = async (data: any) => {
       throw error;
     } else {
       throw new Error("An unexpected error occurred while adding protocol");
+    }
+  }
+};
+
+export const adminEditProtocol = async (data: any) => {
+  try {
+    await protocolsEditSchema.validate(data);
+    const { org_id, protocol_id } = data;
+    const response = await apbApiClient.put(
+      `/manage/protocols/edit/${org_id}/${protocol_id}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to edit protocol");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while editing protocol");
     }
   }
 };
