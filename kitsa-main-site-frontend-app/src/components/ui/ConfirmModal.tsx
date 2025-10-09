@@ -22,6 +22,7 @@ export interface ConfirmModalProps {
   confirmText?: string;
 
   confirmLoadingStartIcon?: ReactNode;
+  confirmLoadingEndIcon?: ReactNode;
 
   /** Text for the cancel button */
   cancelText?: string;
@@ -92,6 +93,7 @@ export default function ConfirmModal({
   description,
   confirmText = "Confirm",
   confirmLoadingStartIcon,
+  confirmLoadingEndIcon,
   cancelText = "Cancel",
   loading = false,
   disableBackdropClose = false,
@@ -199,7 +201,8 @@ export default function ConfirmModal({
           <Button
             type="button"
             variant="secondary"
-            endIcon={loading ? confirmLoadingStartIcon : null}
+            startIcon={loading ? confirmLoadingStartIcon : null}
+            endIcon={loading ? confirmLoadingEndIcon : null}
             title={confirmText}
             {...getConfirmButtonProps()}
           />
