@@ -793,6 +793,41 @@ export const updateWorkflowStatus = async (data: any) => {
   }
 };
 
+export const updateWorkflowStageEditability = async (
+  protocolId: number,
+  sectionId: number,
+  stageId: number,
+  isEditable: boolean
+) => {
+  try {
+    const response = await apbApiClient.put(
+      `protocol/section/update-workflow-stage-instance/${protocolId}/${sectionId}/${stageId}`,
+      {
+        protocol_id: protocolId,
+        section_id: sectionId,
+        workflow_stage_id: stageId,
+        is_editable: isEditable,
+      }
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(`Failed to update workflow stage editability`);
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        `An unexpected error occurred while updating workflow stage editability.`
+      );
+    }
+  }
+};
+
 export const retrieveWorkflowActivities = async (
   protocolId: number,
   sectionId: number

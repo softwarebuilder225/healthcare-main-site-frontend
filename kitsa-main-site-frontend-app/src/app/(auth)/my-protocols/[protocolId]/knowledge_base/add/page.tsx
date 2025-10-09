@@ -102,7 +102,7 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
     useState<Conversation | null>(null);
 
   const [value, setValue] = useState(0);
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
 
   useEffect(() => {
     (async () => {
@@ -359,6 +359,7 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
               <Spin size={"large"} />
             ) : (
               <ResearchAgent
+                protocolId={protocolId}
                 conversations={history}
                 currentConversation={currentConversation}
                 kbItems={knowledgeBaseItems}
@@ -367,7 +368,7 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
                 loading={loadingAgent}
                 user={user as OAuthUser}
                 isAuthenticated={isAuthenticated}
-                onSendMessage={handleSendMessage}
+                logout={logout}
                 onAddToKB={handleAddToKnowledgeBase}
                 onDeleteKB={handleDeleteKnowledgBase}
                 onSelectConversation={handleSelectConversation}

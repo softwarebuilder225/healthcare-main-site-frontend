@@ -3,24 +3,31 @@ import React, { useState, useEffect } from "react";
 import { WorkflowStage } from "@/types/protocol-agent";
 import Autocomplete from "../../Autocomplete";
 import { AutocompleteOption } from "@/types/pipelines";
+import ConfirmModal from "../../ConfirmModal";
+import { LoadingOutlined } from "@ant-design/icons";
 
 interface WorkflowStageItemProps {
   stage: WorkflowStage;
+  saving: boolean;
   protocolMemberOptions: AutocompleteOption[];
   onChangeMembers: (
     stageId: number,
     selectedMembers: AutocompleteOption[]
   ) => void;
+  onChangeIsEditable: (stageId: number, editable: boolean) => Promise<void>;
 }
 
 export default function WorkflowStageItem({
   stage,
+  saving,
   protocolMemberOptions,
   onChangeMembers,
+  onChangeIsEditable,
 }: WorkflowStageItemProps) {
   const [selectedMembers, setSelectedMembers] = useState<AutocompleteOption[]>(
     []
   );
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
 
   // Initialize selectedMembers when stage or protocolMemberOptions change
   useEffect(() => {
@@ -36,6 +43,11 @@ export default function WorkflowStageItem({
   const handleMemberChange = (newSelectedMembers: AutocompleteOption[]) => {
     setSelectedMembers(newSelectedMembers);
     onChangeMembers(stage.workflow_stage_id, newSelectedMembers);
+  };
+
+  const handleIsEditableChange = async () => {
+    await onChangeIsEditable(stage.workflow_stage_id, !stage.is_editable);
+    setShowConfirmModal(false);
   };
 
   const getStageTypeIcon = (stageType: string) => {
@@ -124,6 +136,38 @@ export default function WorkflowStageItem({
 
         {/* Content */}
         <div className="p-4 flex-1 flex flex-col">
+          {/* Editable Control */}
+          <div className="mb-4 p-3 bg-gray-50 rounded-lg border border-gray-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <label className="text-sm font-medium text-gray-700">
+                  Stage Editable
+                </label>
+                <span className="text-xs text-gray-500">
+                  {stage.is_editable ? "(Users can edit)" : "(Locked)"}
+                </span>
+              </div>
+
+              {/* Toggle Switch */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={stage.is_editable}
+                onClick={() => setShowConfirmModal(true)}
+                className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
+                  stage.is_editable ? "bg-blue-600" : "bg-gray-300"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                    stage.is_editable ? "translate-x-5" : "translate-x-0"
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+
           {/* Member Assignment */}
           <div className="space-y-3 flex-1">
             <div className="flex items-center gap-2">
@@ -177,6 +221,14 @@ export default function WorkflowStageItem({
           </div>
         </div>
       </div>
+      <ConfirmModal
+        isOpen={showConfirmModal}
+        onClose={() => setShowConfirmModal(false)}
+        loading={saving}
+        description={`Are you sure to change editable of ${stage.stage_name} stage?`}
+        onConfirm={handleIsEditableChange}
+        confirmLoadingStartIcon={<LoadingOutlined />}
+      />
     </div>
   );
 }

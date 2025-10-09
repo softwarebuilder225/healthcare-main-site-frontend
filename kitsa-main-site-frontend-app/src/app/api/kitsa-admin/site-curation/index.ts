@@ -9,6 +9,8 @@ const siteCurationDashboardSchema = Yup.object().shape({
 
   tags: Yup.array().of(Yup.string()).optional(),
   tags_not_flag: Yup.boolean().optional(),
+  site_tags: Yup.array().of(Yup.string()).optional(),
+  team_member_user_ids: Yup.array().of(Yup.number()).optional(),
   conditions: Yup.array().of(Yup.string()).optional(),
   notes: Yup.string().optional(),
   site_name: Yup.string().optional(),

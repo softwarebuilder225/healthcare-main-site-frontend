@@ -7,6 +7,7 @@ import {
   myProtocolsDetail,
   retrieveProtocolSection,
   updateProtocolSectionMembers,
+  updateWorkflowStageEditability,
   retrieveWorkflowDetails,
 } from "@/app/api/my-protocols";
 
@@ -151,6 +152,35 @@ export default function SectionWorkflowPage({
     );
   };
 
+  const handleChangeStageEditable = async (
+    stageId: number,
+    isEditable: boolean
+  ) => {
+    setSaving(true);
+
+    try {
+      await updateWorkflowStageEditability(
+        protocolId,
+        sectionId,
+        stageId,
+        isEditable
+      );
+      showSuccessToast("Successfully updated.");
+      setWorkflowStages((prev) =>
+        prev.map((stage) =>
+          stage.workflow_stage_id === stageId
+            ? { ...stage, is_editable: isEditable }
+            : stage
+        )
+      );
+    } catch (error: any) {
+      console.error("Save workflow error:", error);
+      showErrorToast(error?.message || "Failed to update workflow editable.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSaveWorkflow = async () => {
     if (!changed) return;
 
@@ -251,8 +281,10 @@ export default function SectionWorkflowPage({
                 <div key={stage.stage_instance_id || index} className="h-full">
                   <WorkflowStageItem
                     stage={stage}
+                    saving={saving}
                     protocolMemberOptions={protocolMemberOptions}
                     onChangeMembers={handleStageMemberChange}
+                    onChangeIsEditable={handleChangeStageEditable}
                   />
                 </div>
               ))}
