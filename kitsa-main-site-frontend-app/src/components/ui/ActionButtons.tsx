@@ -18,6 +18,7 @@ interface ActionButtonsProps {
   defaultSelected?: string;
   isLoading?: boolean;
   loadingButtonId?: string | null;
+  minWidth?: string;
 }
 
 const ActionButtons: React.FC<ActionButtonsProps> = ({
@@ -25,6 +26,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
   defaultSelected,
   isLoading = false,
   loadingButtonId = null,
+  minWidth = "150px",
 }) => {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [selectedButton, setSelectedButton] = useState<MenuItem | null>(null);
@@ -133,7 +135,7 @@ const ActionButtons: React.FC<ActionButtonsProps> = ({
           style={{
             // top: anchorEl.getBoundingClientRect().bottom + 4,
             // right: window.innerWidth - anchorEl.getBoundingClientRect().right,
-            minWidth: "150px",
+            minWidth: minWidth,
           }}
         >
           <div className="py-1">

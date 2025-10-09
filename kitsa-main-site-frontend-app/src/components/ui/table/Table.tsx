@@ -65,6 +65,7 @@ type ButtonProps = {
   defaultSelected?: string;
   isLoading?: boolean;
   loadingButtonId?: string | null;
+  minWidth?: string;
 };
 
 type TableProps<T> = {
@@ -1024,6 +1025,7 @@ export default function Table<T extends object>({
                         defaultSelected={button.defaultSelected}
                         isLoading={button.isLoading}
                         loadingButtonId={button.loadingButtonId}
+                        minWidth={button.minWidth}
                       />
                     ) : (
                       <Button

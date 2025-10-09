@@ -104,7 +104,7 @@ export const AddSitesToOrgModal = ({
             </div>
           )}
 
-          <div className="text-center">
+          <div className="">
             <p className="text-sm text-gray-500 mb-4">
               You are about to add sites {getSiteDisplayText()} to the
               organization.
