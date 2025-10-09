@@ -10,9 +10,14 @@ import SiteSolutions from "./site-solutions";
 // import PreScreeningDayZero from "./prescreening/DayZero";
 
 export const metadata: Metadata = generateMetadata({
-  title: "For Sites | Kitsa - Clinical Research Network",
-  description: "Join the world's largest Clinical Research Network. Access new trials, connect with pharma sponsors, and AI-powered pre-screening.",
+  title: "Clinical Trial Solutions for Research Sites | Kitsa Health",
+  description: "Comprehensive clinical trial solutions and services for research sites. Patient recruitment, trial management, and clinical research support from leading organizations.",
   keywords: [
+    "clinical trial solutions",
+    "clinical trial services",
+    "clinical trial recruitment",
+    "clinical research organizations",
+    "clinical trial management",
     "clinical trial sites",
     "patient recruitment",
     "EHR integration",

@@ -2,13 +2,13 @@ import { Metadata } from "next";
 import { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "KScribe Protocol Designer - Deliver Near-Final Protocols in Hours | Kitsa",
-  description: "Streamline your protocol workflow in four steps with KScribe Protocol Designer. Deliver ready-to-review protocols within hours, with 90% faster protocol development and 60% cost and time savings.",
+  title: "KScribe | Clinical Trial Data Management Software | Kitsa Health",
+  description: "Advanced clinical trial data management and automation software. Streamline trial operations with our intelligent clinical trial management system.",
   openGraph: {
     url: "https://kitsa.com/for-sponsors/kscribe",
     type: "website",
-    title: "KScribe Protocol Designer - Deliver Near-Final Protocols in Hours | Kitsa",
-    description: "Reimagine protocol development with KScribe. Compile research, generate protocol sections, enable secure collaboration, and finalize protocols faster than ever.",
+    title: "KScribe | Clinical Trial Data Management Software | Kitsa Health",
+    description: "Advanced clinical trial data management and automation software.",
     images: [],
   },
   alternates: {
