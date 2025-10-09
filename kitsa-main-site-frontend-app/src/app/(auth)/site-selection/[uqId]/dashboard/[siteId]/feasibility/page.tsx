@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { EnvironmentOutlined, DeleteOutlined, EyeOutlined, EditOutlined, PlusOutlined, LoadingOutlined, FileOutlined } from "@ant-design/icons";
+import { EnvironmentOutlined, DeleteOutlined, EyeOutlined, EditOutlined, PlusOutlined, LoadingOutlined, FileOutlined, CloseOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -10,21 +10,22 @@ import ActionCell from "@/components/ui/table/cell/ActionCell";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import Chip from "@/components/ui/Chip";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
-// import TagCell from "@/components/ui/table/cell/TagCell";
 import NoteCell from "@/components/ui/table/cell/NoteCell";
+import DocumentViewer from "@/components/ui/DocumentViewer";
+import Modal from "@/components/ui/Modal";
+import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { FilterField } from "@/types";
 import ActivityModal from "./ActivityModal";
 import { getSiteSelectionActivities, deleteSiteSelectionActivity, updateSiteSelectionActivity } from "@/app/api/site-selection";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
-// import { convertSingleOptions } from "@/utils";
 
 
 export default function SiteFeasibilityPage() {
   const router = useRouter();
   const params = useParams();
   const { uqId: siteSelectionId, siteId } = params;
-  const siteSelectionSiteId = siteSelectionId as string; // This is the correct site_selection_site_id
+  const siteSelectionSiteId = siteSelectionId as string;
 
   const FILTERS_STORAGE_KEY = `site-feasibility-activities-${siteId}-filters`;
 
@@ -45,14 +46,6 @@ export default function SiteFeasibilityPage() {
       value: "",
       options: [],
     },
-    // {
-    //   key: "tags",
-    //   label: "Tags",
-    //   chipLabel: "Tags",
-    //   type: "autocomplete" as const,
-    //   value: [],
-    //   options: [],
-    // },
   ];
 
   const [filters, setFilters] = useState<FilterField[]>(() => {
@@ -61,14 +54,11 @@ export default function SiteFeasibilityPage() {
       if (stored) {
         try {
           const parsedFilters = JSON.parse(stored);
-          // Normalize the values based on filter type
           return parsedFilters.map((filter: FilterField) => {
             if (filter.type === "select" && Array.isArray(filter.value)) {
-              // If select type has array value, convert to empty string
               return { ...filter, value: "" };
             }
             if ((filter.type === "checkbox" || filter.type === "autocomplete") && typeof filter.value === "string") {
-              // If array type has string value, convert to empty array
               return { ...filter, value: [] };
             }
             return filter;
@@ -101,14 +91,13 @@ export default function SiteFeasibilityPage() {
   const [activityToDelete, setActivityToDelete] = useState<any>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Add this new state for document viewer modal
+  // Document viewer state
   const [showDocumentViewer, setShowDocumentViewer] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState<any>(null);
 
   // Filter options from API
   const [activityTypeOptions, setActivityTypeOptions] = useState<Array<{ label: string; value: string }>>([]);
   const [priorityOptions, setPriorityOptions] = useState<Array<{ label: string; value: string }>>([]);
-  // const [tagOptions, setTagOptions] = useState<Array<{ label: string; value: string }>>([]);
 
   useEffect(() => {
     if (!siteId) {
@@ -132,10 +121,20 @@ export default function SiteFeasibilityPage() {
     return statusMap[type] || "tag";
   };
 
-  const ExpandedRow = ({ row, priorityOptions, tagOptions, siteSelectionSiteId, onEdit }: {
+  const handleDocumentClick = (doc: any) => {
+    console.log('📄 [SiteFeasibility] Document clicked:', doc);
+    setSelectedDocument(doc);
+    setShowDocumentViewer(true);
+  };
+
+  const handleCloseDocumentViewer = () => {
+    setShowDocumentViewer(false);
+    setSelectedDocument(null);
+  };
+
+  const ExpandedRow = ({ row, priorityOptions, siteSelectionSiteId, onEdit }: {
     row: any;
     priorityOptions: Array<{ label: string; value: string }>;
-    tagOptions: Array<{ label: string; value: string }>;
     siteSelectionSiteId: string;
     onEdit: (val: any) => void;
   }) => {
@@ -160,25 +159,6 @@ export default function SiteFeasibilityPage() {
               className={"min-w-[120px]"}
             />
           </div>
-
-          {/* Tags */}
-          {/* <div className="flex flex-col gap-2 w-[250px]">
-            <h3 className="text-body-sm font-semibold text-secondary-900">
-              Tags
-            </h3>
-            <TagCell
-              row={row}
-              api={updateSiteSelectionActivity}
-              buildPayload={(row: any, tags: any) => ({
-                site_selection_site_id: parseInt(siteSelectionSiteId),
-                activity_id: row.id,
-                tags: tags,
-              })}
-              tagOptions={tagOptions.map(option => option.value) || []}
-              onSave={onEdit}
-              value={row.tags || []}
-            />
-          </div> */}
 
           {/* Notes */}
           <div className="flex flex-col gap-2 w-[400px]">
@@ -257,16 +237,16 @@ export default function SiteFeasibilityPage() {
               {truncated}
             </span>
             {documents.length > 0 && (
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-2">
                 {documents.map((doc: any, index: number) => (
                   <button
                     key={doc.document_id || index}
-                    onClick={(e) => handleDocumentClick(doc, e)}
-                    className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-800 hover:underline truncate text-left"
+                    onClick={() => handleDocumentClick(doc)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-md text-xs font-medium transition-colors"
                     title={doc.file_name}
                   >
-                    <FileOutlined className="flex-shrink-0" />
-                    <span className="truncate">{doc.file_name}</span>
+                    <FileOutlined className="text-xs" />
+                    <span className="max-w-[150px] truncate">{doc.file_name}</span>
                   </button>
                 ))}
               </div>
@@ -283,11 +263,6 @@ export default function SiteFeasibilityPage() {
         return (
           <ActionCell
             buttons={[
-              // {
-              //   icon: <EyeOutlined className="text-green-500" />,
-              //   onClick: () => handleViewActivity(row),
-              //   ariaLabel: "activity-view",
-              // },
               {
                 icon: <EditOutlined className="text-blue-500" />,
                 onClick: () => handleEditActivity(row),
@@ -303,7 +278,7 @@ export default function SiteFeasibilityPage() {
         );
       },
     },
-  ], [activityTypeOptions, priorityOptions, siteFeasibilityData, siteSelectionSiteId]);
+  ], []);
 
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
@@ -327,7 +302,6 @@ export default function SiteFeasibilityPage() {
     const initializeData = async () => {
       setLoading(true);
       try {
-        // Fetch filter values FIRST, then activities
         await Promise.all([
           fetchFilterValues(),
           fetchActivities(),
@@ -358,24 +332,17 @@ export default function SiteFeasibilityPage() {
 
   const fetchFilterValues = async () => {
     try {
-      const { tags = [], activity_type = [], priority = [] } =
+      const { activity_type = [], priority = [] } =
         await agenticPlatformGeneralFilterValues({
           module: "site_feasibility_dashboard",
         });
 
-      // Store options for modal BEFORE updating filters
       setActivityTypeOptions(activity_type);
       setPriorityOptions(priority);
-      // setTagOptions(convertSingleOptions(tags));
 
       setFilters((prev) =>
         prev.map((f) => {
           switch (f.key) {
-            // case "tags":
-            //   return {
-            //     ...f,
-            //     options: convertSingleOptions(tags),
-            //   };
             case "activity_type":
               return {
                 ...f,
@@ -400,24 +367,19 @@ export default function SiteFeasibilityPage() {
     try {
       const activityTypeValue = filters.find((f) => f.key === "activity_type")?.value || "";
       const priorityValue = filters.find((f) => f.key === "priority")?.value || "";
-      // const tagsValue = filters.find((f) => f.key === "tags")?.value || [];
 
-      // Ensure values are the correct type
       const cleanActivityType = typeof activityTypeValue === "string" ? activityTypeValue : "";
       const cleanPriority = typeof priorityValue === "string" ? priorityValue : "";
-      // const cleanTags = Array.isArray(tagsValue) ? tagsValue : [];
 
       const payload = isReset
         ? {
           activity_type: "",
           priority: "",
-          // tags: [],
           search: "",
         }
         : {
           activity_type: cleanActivityType,
           priority: cleanPriority,
-          // tags: cleanTags.map((v: any) => v.value),
           search: search || "",
         };
 
@@ -440,12 +402,6 @@ export default function SiteFeasibilityPage() {
       showErrorToast(err?.message || "Failed to load activities");
       setActivities([]);
     }
-  };
-
-  const handleViewActivity = (activity: any) => {
-    setSelectedActivity(activity);
-    setActivityModalMode("detail");
-    setShowActivityModal(true);
   };
 
   const handleEditActivity = (activity: any) => {
@@ -475,9 +431,7 @@ export default function SiteFeasibilityPage() {
         activity_id: activityToDelete.id,
       });
 
-      // Refresh the data after deletion
       await fetchActivities();
-
       showSuccessToast(`Successfully deleted activity.`);
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to delete activity.");
@@ -486,123 +440,6 @@ export default function SiteFeasibilityPage() {
       setShowDeleteModal(false);
       setActivityToDelete(null);
     }
-  };
-
-  // Add this handler function
-  const handleDocumentClick = (doc: any, e: React.MouseEvent) => {
-    e.preventDefault();
-    setSelectedDocument(doc);
-    setShowDocumentViewer(true);
-  };
-
-  // Add this DocumentViewer Modal component before the return statement
-  const DocumentViewer = ({ isOpen, onClose, document }: { isOpen: boolean; onClose: () => void; document: any }) => {
-    const [documentSrc, setDocumentSrc] = useState<string>('');
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string>('');
-
-    useEffect(() => {
-      if (!isOpen || !document) return;
-
-      const loadDocument = async () => {
-        setLoading(true);
-        setError('');
-
-        try {
-          if (document.file_path.includes('cloudfront.net') && document.file_path.includes('/authenticated/')) {
-            const proxyUrl = `/api/image-proxy?url=${encodeURIComponent(document.file_path)}`;
-            const response = await fetch(proxyUrl, { credentials: 'include' });
-
-            if (!response.ok) {
-              throw new Error(`Failed to load document: ${response.status}`);
-            }
-
-            const blob = await response.blob();
-            const url = URL.createObjectURL(blob);
-            setDocumentSrc(url);
-          } else {
-            setDocumentSrc(document.file_path);
-          }
-        } catch (err: any) {
-          console.error('Failed to load document:', err);
-          setError(err.message || 'Failed to load document');
-        } finally {
-          setLoading(false);
-        }
-      };
-
-      loadDocument();
-
-      return () => {
-        if (documentSrc.startsWith('blob:')) {
-          URL.revokeObjectURL(documentSrc);
-        }
-      };
-    }, [isOpen, document]);
-
-    if (!isOpen) return null;
-
-    const isImage = document?.file_name?.match(/\.(jpg|jpeg|png|gif|bmp|webp)$/i);
-    const isPdf = document?.file_name?.match(/\.pdf$/i);
-    const isOfficeDoc = document?.file_name?.match(/\.(doc|docx|xls|xlsx|ppt|pptx)$/i);
-
-    return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={onClose}>
-        <div className="bg-white rounded-lg max-w-6xl max-h-[90vh] w-full mx-4 flex flex-col" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center justify-between p-4 border-b">
-            <h3 className="text-lg font-semibold">{document?.file_name}</h3>
-            <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
-              <span className="text-2xl">&times;</span>
-            </button>
-          </div>
-          
-          <div className="flex-1 overflow-auto p-4">
-            {loading && (
-              <div className="flex items-center justify-center h-64">
-                <LoadingOutlined className="text-4xl animate-spin" />
-              </div>
-            )}
-            
-            {error && (
-              <div className="flex items-center justify-center h-64 text-red-500">
-                {error}
-              </div>
-            )}
-            
-            {!loading && !error && documentSrc && (
-              <>
-                {isImage && (
-                  <img src={documentSrc} alt={document.file_name} className="max-w-full h-auto mx-auto" />
-                )}
-                {isPdf && (
-                  <iframe src={documentSrc} className="w-full h-[70vh]" title={document.file_name} />
-                )}
-                {isOfficeDoc && (
-                  <iframe 
-                    src={`https://docs.google.com/gview?url=${encodeURIComponent(documentSrc)}&embedded=true`}
-                    className="w-full h-[70vh]" 
-                    title={document.file_name}
-                  />
-                )}
-                {!isImage && !isPdf && !isOfficeDoc && (
-                  <div className="text-center">
-                    <p className="mb-4">Preview not available for this file type.</p>
-                    <a
-                      href={documentSrc}
-                      download={document.file_name}
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                    >
-                      <FileOutlined />
-                      Download File
-                    </a>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-    );
   };
 
   const handleFilterChange = (newFilters: FilterField[]) => {
@@ -657,10 +494,9 @@ export default function SiteFeasibilityPage() {
   };
 
   const handleActivityUpdated = async () => {
-    // Refresh activities and filter values after adding/updating
     await Promise.all([
       fetchActivities(),
-      fetchFilterValues(), // Refresh to get new tags if created
+      fetchFilterValues(),
     ]);
 
     if (activityModalMode === "add") {
@@ -729,7 +565,6 @@ export default function SiteFeasibilityPage() {
             <ExpandedRow
               row={row}
               priorityOptions={priorityOptions}
-              tagOptions={[]}
               siteSelectionSiteId={siteSelectionSiteId}
               onEdit={handleRowEdit}
             />
@@ -745,7 +580,6 @@ export default function SiteFeasibilityPage() {
         siteSelectionSiteId={siteSelectionSiteId}
         activityTypeOptions={activityTypeOptions}
         priorityOptions={priorityOptions}
-        // tagOptions={tagOptions}
         mode={activityModalMode}
         activity={selectedActivity}
       />
@@ -775,15 +609,38 @@ export default function SiteFeasibilityPage() {
         cancelText="Cancel"
       />
 
-      {/* Add DocumentViewer Modal */}
-      <DocumentViewer
-        isOpen={showDocumentViewer}
-        onClose={() => {
-          setShowDocumentViewer(false);
-          setSelectedDocument(null);
-        }}
-        document={selectedDocument}
+      {/* Document Viewer Modal */}
+      <Modal
+  isOpen={showDocumentViewer}
+  onClose={handleCloseDocumentViewer}
+  title="Document Viewer"
+  size="xl"
+  footer={
+    <div className="flex justify-end">
+      <Button
+        variant="primary"
+        title="Close"
+        onClick={handleCloseDocumentViewer}
+        className="px-6 py-2"
       />
+    </div>
+  }
+>
+  <div className="px-6 py-6">
+    {selectedDocument && (
+      <DocumentViewer
+        src={selectedDocument.file_path}
+        fileName={selectedDocument.file_name}
+        className="w-full"
+        showPreview={true}
+        compact={true}  // ← Add this prop!
+        onDownload={() => {
+          console.log(`📄 [SiteFeasibility] Document downloaded: ${selectedDocument.file_name}`);
+        }}
+      />
+    )}
+  </div>
+</Modal>
     </div>
   );
 }

@@ -41,6 +41,7 @@
     "js-cookie": "^3.0.5",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^0.488.0",
+    "mammoth": "^1.11.0",
     "map-gl-utils": "^0.50.4",
     "mapbox-gl": "^3.10.0",
     "mapboxgl-legend": "^1.15.0",
