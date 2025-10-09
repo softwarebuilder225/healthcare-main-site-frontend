@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { FileText, Download, Eye, AlertCircle } from 'lucide-react';
+import mammoth from 'mammoth';
 
 interface DocumentViewerProps {
   src: string;
@@ -8,23 +9,24 @@ interface DocumentViewerProps {
   showPreview?: boolean;
   onDownload?: () => void;
   fallbackMessage?: string;
-  compact?: boolean; // New prop for compact/modal mode
+  compact?: boolean;
 }
 
-export default function DocumentViewer({ 
-  src, 
+export default function DocumentViewer({
+  src,
   fileName = 'document',
-  className = '', 
+  className = '',
   showPreview = true,
   onDownload,
   fallbackMessage = 'Document not available',
-  compact = false // Show only preview without card wrapper
+  compact = false
 }: DocumentViewerProps) {
   const [documentUrl, setDocumentUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [fileType, setFileType] = useState<string>('');
   const [fileSize, setFileSize] = useState<number>(0);
+  const [wordDocumentHtml, setWordDocumentHtml] = useState<string | null>(null);
 
   useEffect(() => {
     if (!src) {
@@ -36,27 +38,22 @@ export default function DocumentViewer({
     // Check if this is a CloudFront authenticated URL
     if (src.includes('cloudfront.net') && (src.includes('/authenticated/') || src.includes('/org/'))) {
       console.log('📄 [DocumentViewer] Loading authenticated document:', src);
-      
-      // Route through our document proxy for authenticated CloudFront URLs
+
       const proxyUrl = `/api/document-proxy?url=${encodeURIComponent(src)}`;
-      
+
       fetch(proxyUrl, {
-        credentials: 'include', // Include cookies for authentication
+        credentials: 'include',
       })
         .then(response => {
           const contentType = response.headers.get('content-type');
           const contentLength = response.headers.get('content-length');
-          const contentDisposition = response.headers.get('content-disposition');
-          
+
           console.log(`📄 [DocumentViewer] Proxy response:`, {
             status: response.status,
             contentType,
             contentLength,
-            contentDisposition,
-            url: proxyUrl,
-            headers: Object.fromEntries(response.headers.entries())
           });
-          
+
           if (response.ok) {
             setFileType(contentType || 'application/octet-stream');
             setFileSize(parseInt(contentLength || '0', 10));
@@ -64,23 +61,33 @@ export default function DocumentViewer({
           }
           throw new Error(`Failed to load document: ${response.status} ${response.statusText}`);
         })
-        .then(blob => {
+        .then(async blob => {
           console.log(`📄 [DocumentViewer] Blob created:`, {
             size: blob.size,
             type: blob.type,
-            isValidSize: blob.size > 0,
-            originalSrc: src
           });
-          
-          // Validate blob before processing
+
           if (blob.size === 0) {
-            console.error('📄 [DocumentViewer] Blob is empty - invalid document data');
             throw new Error('Document is empty');
           }
-          
-          // Create blob URL for document viewing/download
+
           const blobUrl = URL.createObjectURL(blob);
           setDocumentUrl(blobUrl);
+
+          // Check if it's a Word document and convert to HTML
+          const ext = getFileExtension(src);
+          if (['doc', 'docx'].includes(ext)) {
+            console.log('📄 [DocumentViewer] Converting Word document to HTML');
+            try {
+              const arrayBuffer = await blob.arrayBuffer();
+              const result = await mammoth.convertToHtml({ arrayBuffer });
+              setWordDocumentHtml(result.value);
+              console.log('✅ [DocumentViewer] Word document converted successfully');
+            } catch (err) {
+              console.error('❌ [DocumentViewer] Failed to convert Word document:', err);
+            }
+          }
+
           setError(null);
         })
         .catch(err => {
@@ -92,13 +99,11 @@ export default function DocumentViewer({
           setLoading(false);
         });
     } else {
-      // Use the URL directly for non-authenticated documents
       console.log('📄 [DocumentViewer] Using direct URL:', src);
       setDocumentUrl(src);
       setLoading(false);
     }
 
-    // Cleanup blob URL when component unmounts
     return () => {
       if (documentUrl && documentUrl.startsWith('blob:')) {
         URL.revokeObjectURL(documentUrl);
@@ -114,33 +119,27 @@ export default function DocumentViewer({
 
   const getFileTypeIcon = (type: string, url: string): React.ReactNode => {
     const ext = getFileExtension(url);
-    
-    // PDF files
+
     if (type.includes('pdf') || ext === 'pdf') {
       return <FileText className="w-12 h-12 text-red-500" />;
     }
-    
-    // Word documents
+
     if (type.includes('word') || type.includes('msword') || ['doc', 'docx'].includes(ext)) {
       return <FileText className="w-12 h-12 text-blue-500" />;
     }
-    
-    // Excel files
+
     if (type.includes('excel') || type.includes('spreadsheet') || ['xls', 'xlsx'].includes(ext)) {
       return <FileText className="w-12 h-12 text-green-500" />;
     }
-    
-    // PowerPoint files
+
     if (type.includes('powerpoint') || type.includes('presentation') || ['ppt', 'pptx'].includes(ext)) {
       return <FileText className="w-12 h-12 text-orange-500" />;
     }
-    
-    // Image files
+
     if (type.includes('image') || ['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext)) {
       return <FileText className="w-12 h-12 text-purple-500" />;
     }
-    
-    // Default
+
     return <FileText className="w-12 h-12 text-gray-500" />;
   };
 
@@ -160,7 +159,7 @@ export default function DocumentViewer({
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      
+
       if (onDownload) {
         onDownload();
       }
@@ -173,11 +172,22 @@ export default function DocumentViewer({
     }
   };
 
+  const isWordDocument = (): boolean => {
+    const ext = getFileExtension(src);
+    return ['doc', 'docx'].includes(ext);
+  };
+
+  const isOfficeDocument = (): boolean => {
+    const ext = getFileExtension(src);
+    return ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'].includes(ext);
+  };
+
   const canPreview = (): boolean => {
     if (!showPreview || !documentUrl) return false;
-    
+
     const ext = getFileExtension(src);
-    const previewableTypes = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp'];
+    // Word docs can be previewed via mammoth, others via native browser
+    const previewableTypes = ['pdf', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'doc', 'docx'];
     return previewableTypes.includes(ext) || fileType.includes('pdf') || fileType.includes('image');
   };
 
@@ -206,12 +216,36 @@ export default function DocumentViewer({
     );
   }
 
-  // Compact mode - just show the preview (for use in modals)
-  if (compact && canPreview()) {
+  // Compact mode - for use in modals
+  if (compact) {
+    if (!canPreview()) {
+      return (
+        <div className={`${className}`}>
+          <div className="w-full bg-gray-50 flex flex-col items-center justify-center border border-gray-200 rounded-lg p-12" style={{ minHeight: '400px' }}>
+            {getFileTypeIcon(fileType, src)}
+            <p className="text-gray-700 font-medium mt-4 text-lg">Preview not available</p>
+            <p className="text-gray-500 text-sm mt-2">
+              This file type cannot be previewed in the browser.
+            </p>
+            <p className="text-gray-500 text-sm">
+              Please download to view the contents.
+            </p>
+            <button
+              onClick={handleDownload}
+              className="mt-6 inline-flex items-center px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Download {fileName}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className={`${className}`}>
         {/* Document Preview */}
-        <div className="w-full bg-gray-50 flex items-center justify-center border border-gray-200 rounded-lg overflow-hidden" style={{ minHeight: '600px' }}>
+        <div className="w-full bg-white flex items-center justify-center border border-gray-200 rounded-lg overflow-hidden" style={{ minHeight: '600px' }}>
           {fileType.includes('pdf') ? (
             <iframe
               src={documentUrl}
@@ -219,24 +253,29 @@ export default function DocumentViewer({
               style={{ minHeight: '600px' }}
               title={fileName}
             />
+          ) : isWordDocument() && wordDocumentHtml ? (
+            <div
+              className="w-full h-full overflow-auto p-8 prose prose-sm max-w-none"
+              style={{ minHeight: '600px' }}
+              dangerouslySetInnerHTML={{ __html: wordDocumentHtml }}
+            />
           ) : fileType.includes('image') ? (
             <img
               src={documentUrl}
               alt={fileName}
               className="max-w-full max-h-full object-contain"
-              onLoad={(e) => {
-                const img = e.target as HTMLImageElement;
-                console.log(`📄 [DocumentViewer] Image preview loaded:`, {
-                  naturalWidth: img.naturalWidth,
-                  naturalHeight: img.naturalHeight,
-                  src: documentUrl
-                });
-              }}
             />
           ) : (
             <div className="text-center p-8">
               {getFileTypeIcon(fileType, src)}
               <p className="text-gray-500 mt-2">Preview not available</p>
+              <button
+                onClick={handleDownload}
+                className="mt-4 inline-flex items-center px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Download to view
+              </button>
             </div>
           )}
         </div>
@@ -264,14 +303,6 @@ export default function DocumentViewer({
             {/* Action Buttons */}
             <div className="flex items-center space-x-2 ml-4">
               <button
-                onClick={handleView}
-                className="inline-flex items-center px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                title="Open in new tab"
-              >
-                <Eye className="w-4 h-4 mr-1" />
-                Open
-              </button>
-              <button
                 onClick={handleDownload}
                 className="inline-flex items-center px-3 py-2 border border-transparent rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                 title="Download document"
@@ -286,10 +317,9 @@ export default function DocumentViewer({
     );
   }
 
-  // Full card mode (original)
+  // Full card mode (original) - similar updates
   return (
     <div className={`bg-white rounded-lg border border-gray-200 overflow-hidden ${className}`}>
-      {/* Document Preview */}
       {canPreview() && (
         <div className="aspect-video bg-gray-50 flex items-center justify-center border-b border-gray-200">
           {fileType.includes('pdf') ? (
@@ -298,19 +328,16 @@ export default function DocumentViewer({
               className="w-full h-full"
               title={fileName}
             />
+          ) : isWordDocument() && wordDocumentHtml ? (
+            <div
+              className="w-full h-full overflow-auto p-8 prose prose-sm max-w-none"
+              dangerouslySetInnerHTML={{ __html: wordDocumentHtml }}
+            />
           ) : fileType.includes('image') ? (
             <img
               src={documentUrl}
               alt={fileName}
               className="max-w-full max-h-full object-contain"
-              onLoad={(e) => {
-                const img = e.target as HTMLImageElement;
-                console.log(`📄 [DocumentViewer] Image preview loaded:`, {
-                  naturalWidth: img.naturalWidth,
-                  naturalHeight: img.naturalHeight,
-                  src: documentUrl
-                });
-              }}
             />
           ) : (
             <div className="text-center p-8">

@@ -611,35 +611,36 @@ export default function SiteFeasibilityPage() {
 
       {/* Document Viewer Modal */}
       <Modal
-        isOpen={showDocumentViewer}
-        onClose={handleCloseDocumentViewer}
-        title="Document Viewer"
-        size="xl"
-        footer={
-          <div className="flex justify-end">
-            <Button
-              variant="primary"
-              title="Close"
-              onClick={handleCloseDocumentViewer}
-              className="px-6 py-2"
-            />
-          </div>
-        }
-      >
-        <div className="px-6 py-6">
-          {selectedDocument && (
-            <DocumentViewer
-              src={selectedDocument.file_path}
-              fileName={selectedDocument.file_name}
-              className="w-full"
-              showPreview={true}
-              onDownload={() => {
-                console.log(`📄 [SiteFeasibility] Document downloaded: ${selectedDocument.file_name}`);
-              }}
-            />
-          )}
-        </div>
-      </Modal>
+  isOpen={showDocumentViewer}
+  onClose={handleCloseDocumentViewer}
+  title="Document Viewer"
+  size="xl"
+  footer={
+    <div className="flex justify-end">
+      <Button
+        variant="primary"
+        title="Close"
+        onClick={handleCloseDocumentViewer}
+        className="px-6 py-2"
+      />
+    </div>
+  }
+>
+  <div className="px-6 py-6">
+    {selectedDocument && (
+      <DocumentViewer
+        src={selectedDocument.file_path}
+        fileName={selectedDocument.file_name}
+        className="w-full"
+        showPreview={true}
+        compact={true}  // ← Add this prop!
+        onDownload={() => {
+          console.log(`📄 [SiteFeasibility] Document downloaded: ${selectedDocument.file_name}`);
+        }}
+      />
+    )}
+  </div>
+</Modal>
     </div>
   );
 }
