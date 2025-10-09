@@ -1,7 +1,11 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { DeleteOutlined, LoadingOutlined } from "@ant-design/icons";
+import {
+  ArrowLeftOutlined,
+  DeleteOutlined,
+  LoadingOutlined,
+} from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -58,6 +62,7 @@ export default function SectionDetailsPage() {
   // const [loadingUsers, setLoadingUsers] = useState(false);
   const [isAddMode, setIsAddMode] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [changed, setChanged] = useState(false);
   // const [members, setMembers] = useState<AutocompleteOption[]>([]);
   // const [authors, setAuthors] = useState<AutocompleteOption[]>([]);
   // const [reviewers, setReviewers] = useState<AutocompleteOption[]>([]);
@@ -246,6 +251,7 @@ export default function SectionDetailsPage() {
 
   const handleSectionTypeChange = (newValue: unknown) => {
     setSelectedSectionType(newValue as AutocompleteOption);
+    setChanged(true);
   };
 
   const handleChangeDocFile = (newFile: File, id: number) => {
@@ -309,14 +315,14 @@ export default function SectionDetailsPage() {
                   <p className="text-gray-600 text-base leading-relaxed">
                     {isAddMode
                       ? "Create a new protocol section with detailed information and assign team members"
-                      : "Update your existing section details and maintain accurate workflow assignments"
-                    }
+                      : "Update your existing section details and maintain accurate workflow assignments"}
                   </p>
                 </div>
                 <div className="flex gap-3 flex-shrink-0">
                   <Button
                     title="Back"
                     variant="tertiary"
+                    startIcon={<ArrowLeftOutlined />}
                     onClick={handleBack}
                     className="px-4"
                   />
@@ -324,8 +330,12 @@ export default function SectionDetailsPage() {
                     variant="primary"
                     title={isAddMode ? "Save Section" : "Update Section"}
                     onClick={handleSave}
-                    disabled={isSaving}
-                    endIcon={isSaving ? <LoadingOutlined className="animate-spin" /> : null}
+                    disabled={isSaving || !changed}
+                    endIcon={
+                      isSaving ? (
+                        <LoadingOutlined className="animate-spin" />
+                      ) : null
+                    }
                     className="px-6"
                   />
                 </div>
@@ -382,19 +392,27 @@ export default function SectionDetailsPage() {
                         styles={{
                           control: (provided: any, state: any) => ({
                             ...provided,
-                            backgroundColor: state.isDisabled ? "#f5f5f5" : "#ffffff",
+                            backgroundColor: state.isDisabled
+                              ? "#f5f5f5"
+                              : "#ffffff",
                             borderRadius: "8px",
-                            border: state.isFocused 
-                              ? "2px solid #3b82f6" 
-                              : state.isDisabled 
-                                ? "1px solid #e5e7eb" 
-                                : "1px solid #d1d5db",
-                            boxShadow: state.isFocused ? "0 0 0 3px rgba(59, 130, 246, 0.1)" : "none",
+                            border: state.isFocused
+                              ? "2px solid #3b82f6"
+                              : state.isDisabled
+                              ? "1px solid #e5e7eb"
+                              : "1px solid #d1d5db",
+                            boxShadow: state.isFocused
+                              ? "0 0 0 3px rgba(59, 130, 246, 0.1)"
+                              : "none",
                             minHeight: "48px",
                             transition: "all 0.2s ease-in-out",
-                            cursor: state.isDisabled ? "not-allowed" : "pointer",
+                            cursor: state.isDisabled
+                              ? "not-allowed"
+                              : "pointer",
                             "&:hover": {
-                              borderColor: state.isDisabled ? "#e5e7eb" : "#9ca3af",
+                              borderColor: state.isDisabled
+                                ? "#e5e7eb"
+                                : "#9ca3af",
                             },
                           }),
                           singleValue: (provided: any, state: any) => ({
@@ -424,7 +442,8 @@ export default function SectionDetailsPage() {
                           menu: (provided: any) => ({
                             ...provided,
                             borderRadius: "8px",
-                            boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+                            boxShadow:
+                              "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
                             border: "1px solid #e5e7eb",
                             overflow: "hidden",
                           }),
@@ -435,11 +454,11 @@ export default function SectionDetailsPage() {
                           }),
                           option: (provided: any, state: any) => ({
                             ...provided,
-                            backgroundColor: state.isSelected 
-                              ? "#3b82f6" 
-                              : state.isFocused 
-                                ? "#f3f4f6" 
-                                : "transparent",
+                            backgroundColor: state.isSelected
+                              ? "#3b82f6"
+                              : state.isFocused
+                              ? "#f3f4f6"
+                              : "transparent",
                             color: state.isSelected ? "#ffffff" : "#374151",
                             padding: "10px 12px",
                             borderRadius: "6px",
@@ -449,7 +468,9 @@ export default function SectionDetailsPage() {
                             fontWeight: state.isSelected ? "500" : "400",
                             transition: "all 0.15s ease-in-out",
                             "&:active": {
-                              backgroundColor: state.isSelected ? "#2563eb" : "#e5e7eb",
+                              backgroundColor: state.isSelected
+                                ? "#2563eb"
+                                : "#e5e7eb",
                             },
                           }),
                           valueContainer: (provided: any) => ({
@@ -474,9 +495,10 @@ export default function SectionDetailsPage() {
                     rows={7}
                     placeholder="Please provide any additional background information about the section that you would like to consider."
                     value={additionalBackgroundInfo || ""}
-                    onChange={(e) =>
-                      setAdditionalBackgroundInfo(e.target.value)
-                    }
+                    onChange={(e) => {
+                      setAdditionalBackgroundInfo(e.target.value);
+                      setChanged(true);
+                    }}
                     variant="primary"
                     className="w-full"
                   />
