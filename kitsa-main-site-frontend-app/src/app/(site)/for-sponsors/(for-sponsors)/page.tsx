@@ -17,9 +17,14 @@ import KeyBenefits from "./key-benefits";
 // import PartnerWithKitsa from "./PartnerWithKitsa";
 
 export const metadata: Metadata = generateMetadata({
-  title: "For Sponsors | Kitsa - Clinical Trials Site Selection & Protocol Feasibility",
-  description: "World's largest Clinical Research Network. Protocol optimization, site selection, and pre-screening for faster trial success.",
+  title: "Clinical Trial Services for Research Sites | Kitsa Health",
+  description: "Comprehensive clinical trial services for research sites. Access trials, manage recruitment, and streamline operations with our clinical trial management platform.",
   keywords: [
+    "clinical trial services",
+    "clinical trial management",
+    "clinical trial recruitment",
+    "clinical research organizations",
+    "patient recruitment",
     "clinical trial sponsors",
     "site selection",
     "protocol feasibility",
