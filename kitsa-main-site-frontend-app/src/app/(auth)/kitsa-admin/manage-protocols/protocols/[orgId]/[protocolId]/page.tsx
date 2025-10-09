@@ -4,7 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { LoadingOutlined } from "@ant-design/icons";
 
 import Button from "@/components/ui/Button";
-import { showErrorToast } from "@/components/ui/Toast";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import { SponsorTrial } from "@/types/protocols";
 import Spin from "@/components/ui/Spin";
 import {
@@ -82,6 +82,7 @@ export default function ProtocolFeasibilityTrialPage() {
       };
 
       await adminEditProtocol(payload);
+      showSuccessToast("The protocol updated successfully.");
       router.push(`/kitsa-admin/manage-protocols/protocols`);
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to save trial");
