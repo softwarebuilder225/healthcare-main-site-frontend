@@ -7,6 +7,7 @@ import { EditOutlined, TeamOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Table from "@/components/ui/table/Table";
+import NoteCell from "@/components/ui/table/cell/NoteCell";
 import TagCell from "@/components/ui/table/cell/TagCell";
 import StatusCell from "@/components/ui/table/cell/StatusCell";
 import ActionCell from "@/components/ui/table/cell/ActionCell";
@@ -111,6 +112,24 @@ export default function MyProtocolsPage() {
         />
       ),
       sortable: true,
+    },
+    {
+      label: "Notes",
+      accessor: "notes",
+      editable: true,
+      renderCell: (row: Protocol, value: any, onEdit: (val: any) => void) => (
+        <NoteCell
+          row={row}
+          value={value}
+          api={myProtocolsUpdate}
+          buildPayload={(row, notes) => ({
+            protocol_id: row.id,
+            notes,
+          })}
+        />
+      ),
+      sortable: true,
+      width: "500px",
     },
     {
       label: "Tags",

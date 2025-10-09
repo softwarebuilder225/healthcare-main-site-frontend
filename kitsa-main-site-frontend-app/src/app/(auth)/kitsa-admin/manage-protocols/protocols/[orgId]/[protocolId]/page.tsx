@@ -4,25 +4,14 @@ import { useParams, useRouter } from "next/navigation";
 import { LoadingOutlined } from "@ant-design/icons";
 
 import Button from "@/components/ui/Button";
-import { showErrorToast } from "@/components/ui/Toast";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import { SponsorTrial } from "@/types/protocols";
 import Spin from "@/components/ui/Spin";
 import {
   adminProtocolsDetail,
-  adminProtocolsUpdate,
+  adminEditProtocol,
 } from "@/app/api/kitsa-admin/manage/protocols";
 import ProtocolForm from "@/components/ui/protocols/ProtocolForm";
-
-interface SponsorTrial {
-  trial_id: string;
-  trial_title?: string;
-  protocol_version_name?: string;
-  conditions: string[];
-  background_scientific?: string;
-  trial_rationale?: string;
-  trial_constraints?: string | null | undefined;
-  target_demographic?: object;
-  trial_documentation: any[];
-}
 
 export default function ProtocolFeasibilityTrialPage() {
   const router = useRouter();
@@ -32,7 +21,7 @@ export default function ProtocolFeasibilityTrialPage() {
 
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-
+  const [changed, setChanged] = useState(false);
   const [sponsorTrial, setSponsorTrial] = useState<SponsorTrial>({
     trial_id: "",
     trial_title: "",
@@ -41,15 +30,15 @@ export default function ProtocolFeasibilityTrialPage() {
     background_scientific: "",
     trial_rationale: "",
     trial_constraints: "",
-    target_demographic: {},
+    target_demographic: { value: [] },
     trial_documentation: [],
   });
   const [docFiles, setDocFiles] = useState<
     Array<{ id: number; name?: string }>
   >([{ id: Date.now() }]);
-  const [targetDemographicData, setTargetDemographicData] = useState<object>(
-    sponsorTrial.target_demographic || {}
-  );
+  const [targetDemographicItems, setTargetDemographicItems] = useState<
+    string[]
+  >([]);
 
   useEffect(() => {
     setLoading(true);
@@ -61,14 +50,6 @@ export default function ProtocolFeasibilityTrialPage() {
         setSponsorTrial({
           ...responseData,
           target_demographic: responseData?.target_demographic,
-          // target_demographic: responseData?.target_demographic
-          //   ? responseData?.target_demographic
-          //       .split(",")
-          //       .map((item: string, index: number) => ({
-          //         id: index + 1,
-          //         targetDemographic: item.trim(),
-          //       }))
-          //   : [],
         });
       })
       .catch((err: any) => {
@@ -77,12 +58,10 @@ export default function ProtocolFeasibilityTrialPage() {
       .finally(() => {
         setLoading(false);
       });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [protocolId]);
 
   useEffect(() => {
-    setTargetDemographicData(sponsorTrial.target_demographic || []);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setTargetDemographicItems(sponsorTrial.target_demographic?.value || []);
   }, [sponsorTrial.target_demographic]);
 
   const handleSave = async () => {
@@ -90,9 +69,6 @@ export default function ProtocolFeasibilityTrialPage() {
       setIsSaving(true);
 
       const payload = {
-        // target_demographic: sponsorTrial.target_demographic
-        //   .map((item) => item.targetDemographic)
-        //   .join(","),
         org_id: parseInt(orgId as string),
         protocol_id: parseInt(protocolId as string),
         trial_id: sponsorTrial.trial_id,
@@ -102,10 +78,11 @@ export default function ProtocolFeasibilityTrialPage() {
         background_scientific: sponsorTrial.background_scientific,
         trial_rationale: sponsorTrial.trial_rationale,
         trial_constraints: sponsorTrial.trial_constraints,
-        target_demographic: {},
+        target_demographic: { value: targetDemographicItems },
       };
 
-      await adminProtocolsUpdate(payload);
+      await adminEditProtocol(payload);
+      showSuccessToast("The protocol updated successfully.");
       router.push(`/kitsa-admin/manage-protocols/protocols`);
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to save trial");
@@ -124,6 +101,7 @@ export default function ProtocolFeasibilityTrialPage() {
         ...prevTrial,
         [field]: e.target?.value ?? e,
       }));
+      setChanged(true);
     };
 
   const handleConditionsChange = (values: string[]) => {
@@ -131,36 +109,28 @@ export default function ProtocolFeasibilityTrialPage() {
       ...sponsorTrial,
       conditions: values,
     });
+    setChanged(true);
   };
 
-  const handleTargetDemographicChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
-    id: number
-  ) => {
-    // const updatedData = targetDemographicData.map((item) =>
-    //   item.id === id ? { ...item, targetDemographic: e.target.value } : item
-    // );
-    // setTargetDemographicData(updatedData);
-    // setSponsorTrial({
-    //   ...sponsorTrial,
-    //   target_demographic: updatedData,
-    // });
+  const handleChangeTargetDemographicRecord = (idx: number, value: string) => {
+    setTargetDemographicItems(
+      targetDemographicItems.map((item, index) =>
+        index === idx ? value : item
+      )
+    );
+    setChanged(true);
   };
 
-  const handleAddTargetDemographicForm = () => {
-    // setTargetDemographicData([
-    //   ...targetDemographicData,
-    //   { id: Date.now(), targetDemographic: "" },
-    // ]);
+  const handleAddTargetDemographicRecord = () => {
+    setTargetDemographicItems([...targetDemographicItems, ""]);
+    setChanged(true);
   };
 
-  const handleRemoveTargetDemographicForm = (id: number) => {
-    // const updatedData = targetDemographicData.filter((item) => item.id !== id);
-    // setTargetDemographicData(updatedData);
-    // setSponsorTrial({
-    //   ...sponsorTrial,
-    //   target_demographic: updatedData,
-    // });
+  const handleRemoveTargetDemographicRecord = (idx: number) => {
+    setTargetDemographicItems((prevItems) =>
+      prevItems.filter((_, index) => index !== idx)
+    );
+    setChanged(true);
   };
 
   const handleChangeDocFile = (newFile: File, id: number) => {
@@ -199,7 +169,7 @@ export default function ProtocolFeasibilityTrialPage() {
                   variant="secondary"
                   title={"Update"}
                   onClick={handleSave}
-                  disabled={isSaving}
+                  disabled={isSaving || !changed}
                   endIcon={isSaving ? <LoadingOutlined /> : null}
                 />
               </div>
@@ -218,8 +188,15 @@ export default function ProtocolFeasibilityTrialPage() {
               isAddMode={false}
               isAdmin={true}
               docFiles={docFiles}
+              target_demographic={targetDemographicItems}
               onAddDocFile={handleAddFileUploader}
-              onAddTargetDemographicForm={handleAddTargetDemographicForm}
+              onAddTargetDemographicRecord={handleAddTargetDemographicRecord}
+              onChangeTargetDemographicRecord={
+                handleChangeTargetDemographicRecord
+              }
+              onRemoveTargetDemographicRecord={
+                handleRemoveTargetDemographicRecord
+              }
               onChange={handleSponsorTrialChange}
               onChangeConditions={handleConditionsChange}
               onChangeDocFile={handleChangeDocFile}

@@ -44,11 +44,20 @@ export default function ProtocolFeasibilityPage() {
 
   const defaultFilters: FilterField[] = [
     {
-      key: "section_name",
-      label: "Section Name",
-      chipLabel: "Section Name",
-      type: "text" as const,
-      value: "",
+      key: "section_type",
+      label: "Section Type",
+      chipLabel: "Section Types",
+      type: "autocomplete" as const,
+      value: [],
+      options: [],
+    },
+    {
+      key: "status",
+      label: "Status",
+      chipLabel: "Status",
+      type: "autocomplete" as const,
+      value: [],
+      options: [],
     },
     {
       key: "tags",
@@ -271,11 +280,14 @@ export default function ProtocolFeasibilityPage() {
 
   const fetchFilterValues = async () => {
     try {
-      const { tags = [], status = [] } =
-        await agenticPlatformGeneralFilterValues({
-          module: "sections_dashboard",
-          protocol_id: parseInt(protocolId),
-        });
+      const {
+        tags = [],
+        status = [],
+        section_types = [],
+      } = await agenticPlatformGeneralFilterValues({
+        module: "sections_dashboard",
+        protocol_id: parseInt(protocolId),
+      });
 
       setFilters((prev) =>
         prev.map((f) => {
@@ -284,6 +296,16 @@ export default function ProtocolFeasibilityPage() {
               return {
                 ...f,
                 options: convertSingleOptions(tags),
+              };
+            case "section_type":
+              return {
+                ...f,
+                options: section_types,
+              };
+            case "status":
+              return {
+                ...f,
+                options: status,
               };
             default:
               return f;
@@ -300,15 +322,22 @@ export default function ProtocolFeasibilityPage() {
     try {
       const payload = isReset
         ? {
-            scenario_name: "",
             tags: [],
+            status: [],
+            section_type: [],
             notes: "",
           }
         : {
-            scenario_name:
+            section_type:
               filters
-                .filter((f) => f.key === "scenario_name")
-                .map((f) => f.value)[0] || "",
+                .filter((f) => f.key === "section_type")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
+            status:
+              filters
+                .filter((f) => f.key === "status")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || [],
             tags:
               filters
                 .filter((f) => f.key === "tags")

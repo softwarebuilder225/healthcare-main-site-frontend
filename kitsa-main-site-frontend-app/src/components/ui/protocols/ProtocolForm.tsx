@@ -13,8 +13,11 @@ interface ProtocolFormProps {
   isAddMode: boolean;
   isAdmin?: boolean;
   docFiles: Array<{ id: number; name?: string }>;
+  target_demographic: string[];
   onAddDocFile: () => void;
-  onAddTargetDemographicForm: () => void;
+  onAddTargetDemographicRecord: () => void;
+  onChangeTargetDemographicRecord: (idx: number, value: string) => void;
+  onRemoveTargetDemographicRecord: (idx: number) => void;
   onChangeDocFile: (file: File, id: number) => void;
   onRemoveDocFile: (id: number) => void;
   onChangeConditions: (values: string[]) => void;
@@ -28,9 +31,12 @@ export default function ProtocolForm({
   isAddMode,
   isAdmin = false,
   docFiles,
+  target_demographic,
   onChange,
   onAddDocFile,
-  onAddTargetDemographicForm,
+  onAddTargetDemographicRecord,
+  onChangeTargetDemographicRecord,
+  onRemoveTargetDemographicRecord,
   onChangeDocFile,
   onRemoveDocFile,
   onChangeConditions,
@@ -179,33 +185,31 @@ export default function ProtocolForm({
         </div>
         <div className="col-span-9">
           <div className="space-y-2">
-            {/* {targetDemographicData?.map((item) => (
-            <div key={item.id} className="flex gap-2 items-center">
-              <div className="flex-1">
-                <TextField
-                  value={item.targetDemographic}
-                  onChange={(e) =>
-                    handleTargetDemographicChange(e, item.id)
-                  }
-                  placeholder="Target Demographic"
-                  variant="primary"
-                  className="w-full"
-                />
+            {target_demographic.map((item, idx) => (
+              <div key={idx} className="flex gap-2 items-center">
+                <div className="flex-1">
+                  <TextField
+                    value={item}
+                    onChange={(e) =>
+                      onChangeTargetDemographicRecord(idx, e.target.value)
+                    }
+                    placeholder="Target Demographic"
+                    variant="primary"
+                    className="w-full"
+                  />
+                </div>
+                <button
+                  onClick={() => onRemoveTargetDemographicRecord(idx)}
+                  className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg"
+                >
+                  <DeleteOutlined />
+                </button>
               </div>
-              <button
-                onClick={() =>
-                  handleRemoveTargetDemographicForm(item.id)
-                }
-                className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg"
-              >
-                <DeleteOutlined />
-              </button>
-            </div>
-          ))} */}
+            ))}
             <Button
               title="Add New Row"
               size="small"
-              onClick={onAddTargetDemographicForm}
+              onClick={onAddTargetDemographicRecord}
             />
           </div>
         </div>
