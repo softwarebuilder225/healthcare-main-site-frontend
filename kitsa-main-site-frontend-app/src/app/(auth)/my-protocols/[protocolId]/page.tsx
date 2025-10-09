@@ -12,7 +12,7 @@ import Spin from "@/components/ui/Spin";
 import { myProtocolsDetail, myProtocolsEdit } from "@/app/api/my-protocols";
 import ProtocolForm from "@/components/ui/protocols/ProtocolForm";
 
-export default function ProtocolFeasibilityTrialPage() {
+export default function ProtocolEditPage() {
   const router = useRouter();
 
   const params = useParams();
@@ -21,6 +21,10 @@ export default function ProtocolFeasibilityTrialPage() {
   const [loading, setLoading] = useState(true);
   const [isAddMode, setIsAddMode] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [changed, setChanged] = useState(false);
+  const [targetDemographicItems, setTargetDemographicItems] = useState<
+    string[]
+  >([]);
 
   const [sponsorTrial, setSponsorTrial] = useState<SponsorTrial>({
     trial_id: "",
@@ -36,9 +40,6 @@ export default function ProtocolFeasibilityTrialPage() {
   const [docFiles, setDocFiles] = useState<
     Array<{ id: number; name?: string }>
   >([{ id: Date.now() }]);
-  const [targetDemographicData, setTargetDemographicData] = useState<object>(
-    sponsorTrial.target_demographic || {}
-  );
 
   useEffect(() => {
     setLoading(true);
@@ -66,7 +67,9 @@ export default function ProtocolFeasibilityTrialPage() {
   }, [protocolId]);
 
   useEffect(() => {
-    setTargetDemographicData(sponsorTrial.target_demographic || []);
+    if (!sponsorTrial.target_demographic) return;
+
+    setTargetDemographicItems(sponsorTrial.target_demographic?.value || []);
   }, [sponsorTrial.target_demographic]);
 
   const handleSave = async () => {
@@ -82,7 +85,7 @@ export default function ProtocolFeasibilityTrialPage() {
         background_scientific: sponsorTrial.background_scientific,
         trial_rationale: sponsorTrial.trial_rationale,
         trial_constraints: sponsorTrial.trial_constraints,
-        target_demographic: {},
+        target_demographic: { value: targetDemographicItems },
       };
 
       if (isAddMode) {
@@ -110,6 +113,7 @@ export default function ProtocolFeasibilityTrialPage() {
         ...prevTrial,
         [field]: e.target?.value ?? e,
       }));
+      setChanged(true);
     };
 
   const handleConditionsChange = (values: string[]) => {
@@ -117,21 +121,28 @@ export default function ProtocolFeasibilityTrialPage() {
       ...sponsorTrial,
       conditions: values,
     });
+    setChanged(true);
   };
 
-  const handleTargetDemographicChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
-    id: number
-  ) => {
-    // Implementation here
+  const handleChangeTargetDemographicRecord = (idx: number, value: string) => {
+    setTargetDemographicItems(
+      targetDemographicItems.map((item, index) =>
+        index === idx ? value : item
+      )
+    );
+    setChanged(true);
   };
 
-  const handleAddTargetDemographicForm = () => {
-    // Implementation here
+  const handleAddTargetDemographicRecord = () => {
+    setTargetDemographicItems([...targetDemographicItems, ""]);
+    setChanged(true);
   };
 
-  const handleRemoveTargetDemographicForm = (id: number) => {
-    // Implementation here
+  const handleRemoveTargetDemographicRecord = (idx: number) => {
+    setTargetDemographicItems((prevItems) =>
+      prevItems.filter((_, index) => index !== idx)
+    );
+    setChanged(true);
   };
 
   const handleChangeDocFile = (newFile: File, id: number) => {
@@ -202,7 +213,7 @@ export default function ProtocolFeasibilityTrialPage() {
                       variant="primary"
                       title={isAddMode ? "Save Protocol" : "Update Protocol"}
                       onClick={handleSave}
-                      disabled={isSaving}
+                      disabled={isSaving || !changed}
                       endIcon={isSaving ? <LoadingOutlined /> : null}
                       className="px-6"
                     />
@@ -215,8 +226,15 @@ export default function ProtocolFeasibilityTrialPage() {
                 protocol={sponsorTrial}
                 isAddMode={isAddMode}
                 docFiles={docFiles}
+                target_demographic={targetDemographicItems}
                 onAddDocFile={handleAddFileUploader}
-                onAddTargetDemographicForm={handleAddTargetDemographicForm}
+                onAddTargetDemographicRecord={handleAddTargetDemographicRecord}
+                onChangeTargetDemographicRecord={
+                  handleChangeTargetDemographicRecord
+                }
+                onRemoveTargetDemographicRecord={
+                  handleRemoveTargetDemographicRecord
+                }
                 onChange={handleSponsorTrialChange}
                 onChangeConditions={handleConditionsChange}
                 onChangeDocFile={handleChangeDocFile}

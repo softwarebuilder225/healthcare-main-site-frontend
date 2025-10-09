@@ -6,6 +6,6 @@ export interface SponsorTrial {
   background_scientific?: string;
   trial_rationale?: string;
   trial_constraints?: string | null | undefined;
-  target_demographic?: object;
+  target_demographic?: { value?: string[] };
   trial_documentation: any[];
 }
