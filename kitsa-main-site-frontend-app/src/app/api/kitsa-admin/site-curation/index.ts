@@ -270,6 +270,28 @@ const bulkRemoveTagsSchema = Yup.object().shape({
     .min(1, "At least one tag is required"),
 });
 
+const bulkAddSiteTagsSchema = Yup.object().shape({
+  kitsa_ids: Yup.array()
+    .of(Yup.string())
+    .required()
+    .min(1, "At least one Kitsa ID is required"),
+  site_tags: Yup.array()
+    .of(Yup.string())
+    .required()
+    .min(1, "At least one site tag is required"),
+});
+
+const bulkRemoveSiteTagsSchema = Yup.object().shape({
+  kitsa_ids: Yup.array()
+    .of(Yup.string())
+    .required()
+    .min(1, "At least one Kitsa ID is required"),
+  site_tags: Yup.array()
+    .of(Yup.string())
+    .required()
+    .min(1, "At least one site tag is required"),
+});
+
 const bulkRemoveTeamMembersSchema = Yup.object().shape({
   kitsa_ids: Yup.array()
     .of(Yup.string())
@@ -713,6 +735,68 @@ export const bulkRemoveTags = async (data: {
     } else {
       throw new Error(
         "An unexpected error occurred while bulk removing tags from sites"
+      );
+    }
+  }
+};
+
+export const bulkAddSiteTags = async (data: {
+  kitsa_ids: string[];
+  site_tags: string[];
+}) => {
+  try {
+    await bulkAddSiteTagsSchema.validate(data);
+    const response = await apiClient.post(
+      `/curation/update/bulk_add_site_tags`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to bulk add site tags to sites"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while bulk adding site tags to sites"
+      );
+    }
+  }
+};
+
+export const bulkRemoveSiteTags = async (data: {
+  kitsa_ids: string[];
+  site_tags: string[];
+}) => {
+  try {
+    await bulkRemoveSiteTagsSchema.validate(data);
+    const response = await apiClient.post(
+      `/curation/update/bulk_remove_site_tags`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error(
+        responseData?.message || "Failed to bulk remove site tags from sites"
+      );
+    }
+
+    return responseData;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while bulk removing site tags from sites"
       );
     }
   }

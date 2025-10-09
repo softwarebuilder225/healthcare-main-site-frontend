@@ -22,6 +22,8 @@ import { MergeSitesModal } from "./MergeSitesModal";
 import { AddSitesToOrgModal } from "./AddSitesToOrgModal";
 import { AddBulkTagsModal } from "./AddBulkTagsModal";
 import { RemoveBulkTagsModal } from "./RemoveBulkTagsModal";
+import { AddBulkSiteGroupsModal } from "./AddBulkSiteGroupsModal";
+import { RemoveBulkSiteGroupsModal } from "./RemoveBulkSiteGroupsModal";
 import { RemoveSitesFromOrgModal } from "./RemoveSitesFromOrgModal";
 
 import {
@@ -35,13 +37,15 @@ import {
   updateSiteBadges,
   updateOrgSiteAssociation,
   updateSiteTagsNotes,
+  updateSiteTags,
   bulkAddOrgToSites,
   bulkRemoveOrgFromSites,
   bulkAddTags,
   bulkRemoveTags,
   bulkAddTeamMembers,
   bulkRemoveTeamMembers,
-  updateSiteTags,
+  bulkAddSiteTags,
+  bulkRemoveSiteTags,
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 
@@ -62,14 +66,19 @@ const verifiedStatus = [
 const ExpandedRow = ({
   row,
   allOrgs,
-  onUpdateOrgSiteAssociation,
-  handleAfterUpdateStatus,
+  handleAfterUpdateOrgSiteAssociation,
+  handleAfterUpdateEHRStatus,
+  handleAfterUpdateVerifiedStatus,
   handleAfterUpdateNotes,
 }: {
   row: any;
   allOrgs: OrganizationInfo[];
-  onUpdateOrgSiteAssociation: (siteId: number, orgs: any[]) => void;
-  handleAfterUpdateStatus: (updatedStatus: string, siteId: number) => void;
+  handleAfterUpdateOrgSiteAssociation: (siteId: number, orgs: any[]) => void;
+  handleAfterUpdateEHRStatus: (updatedStatus: string, siteId: number) => void;
+  handleAfterUpdateVerifiedStatus: (
+    updatedStatus: string,
+    siteId: number
+  ) => void;
   handleAfterUpdateNotes: (updatedNotes: string, siteId: number) => void;
 }) => {
   const updatedRow = {
@@ -80,7 +89,7 @@ const ExpandedRow = ({
 
   return (
     <div className="flex flex-row px-16 py-5 justify-between">
-      <div className="grid grid-cols-7 gap-6 w-full">
+      <div className="flex gap-6 w-full">
         <div className="flex flex-col gap-2">
           <h3 className="text-body-sm font-semibold text-[#262626]">Site ID</h3>
           {updatedRow.site_id}
@@ -128,7 +137,7 @@ const ExpandedRow = ({
             maxVisible={10}
             className="min-w-[200px]"
             onSave={(orgs: any[]) => {
-              onUpdateOrgSiteAssociation(row.site_id, orgs);
+              handleAfterUpdateOrgSiteAssociation(row.site_id, orgs);
             }}
           />
         </div>
@@ -146,6 +155,12 @@ const ExpandedRow = ({
               })}
               availableStatus={verifiedStatus}
               valueKey="is_verified"
+              onSave={(updatedStatus: string) => {
+                handleAfterUpdateVerifiedStatus(
+                  updatedStatus,
+                  updatedRow.site_id
+                );
+              }}
             />
           </div>
         </div>
@@ -173,7 +188,7 @@ const ExpandedRow = ({
               ]}
               valueKey="is_ehr_connected"
               onSave={(updatedStatus: string) => {
-                handleAfterUpdateStatus(updatedStatus, updatedRow.site_id);
+                handleAfterUpdateEHRStatus(updatedStatus, updatedRow.site_id);
               }}
             />
           </div>
@@ -470,15 +485,32 @@ export default function SiteCurationMainPage() {
     );
   };
 
-  const handleAfterUpdateStatus = (updatedStatus: string, siteId: number) => {
-    console.log("updatedStatus.....", updatedStatus);
-    console.log("siteId....", siteId);
+  const handleAfterUpdateEHRStatus = (
+    updatedStatus: string,
+    siteId: number
+  ) => {
     setData((prevData) =>
       prevData.map((site) =>
         site.site_id === siteId
           ? {
               ...site,
               is_ehr_connected: updatedStatus === "yes" ? true : false,
+            }
+          : site
+      )
+    );
+  };
+
+  const handleAfterUpdateVerifiedStatus = (
+    updatedStatus: string,
+    siteId: number
+  ) => {
+    setData((prevData) =>
+      prevData.map((site) =>
+        site.site_id === siteId
+          ? {
+              ...site,
+              is_verified: updatedStatus === "yes" ? true : false,
             }
           : site
       )
@@ -683,6 +715,15 @@ export default function SiteCurationMainPage() {
   } | null>(null);
   const [addBulkTagsLoading, setAddBulkTagsLoading] = useState(false);
 
+  // Modal state for add site groups
+  const [isAddBulkSiteGroupsModalOpen, setIsAddBulkSiteGroupsModalOpen] =
+    useState(false);
+  const [sitesToAddBulkSiteGroups, setSitesToAddBulkSiteGroups] = useState<{
+    sites: any[];
+  } | null>(null);
+  const [addBulkSiteGroupsLoading, setAddBulkSiteGroupsLoading] =
+    useState(false);
+
   // Modal state for remove sites from org
   const [isRemoveSitesFromOrgModalOpen, setIsRemoveSitesFromOrgModalOpen] =
     useState(false);
@@ -699,6 +740,16 @@ export default function SiteCurationMainPage() {
     sites: any[];
   } | null>(null);
   const [removeBulkTagsLoading, setRemoveBulkTagsLoading] = useState(false);
+
+  // Modal state for remove site groups
+  const [isRemoveBulkSiteGroupsModalOpen, setIsRemoveBulkSiteGroupsModalOpen] =
+    useState(false);
+  const [sitesToRemoveBulkSiteGroups, setSitesToRemoveBulkSiteGroups] =
+    useState<{
+      sites: any[];
+    } | null>(null);
+  const [removeBulkSiteGroupsLoading, setRemoveBulkSiteGroupsLoading] =
+    useState(false);
 
   // Initialize data
   useEffect(() => {
@@ -1650,6 +1701,23 @@ export default function SiteCurationMainPage() {
     setIsAddBulkTagsModalOpen(true);
   };
 
+  const handleAddSiteGroups = () => {
+    const selectedSiteIds = Object.keys(selectedRows).filter(
+      (key) => selectedRows[Number(key)]
+    );
+
+    if (selectedSiteIds.length < 2) return;
+
+    const selectedSites = selectedSiteIds.map(
+      (key) => filteredData[Number(key)]
+    );
+
+    setSitesToAddBulkSiteGroups({
+      sites: selectedSites,
+    });
+    setIsAddBulkSiteGroupsModalOpen(true);
+  };
+
   const handleConfirmAddBulkTags = async (
     tags: string[],
     kitsaIds: string[]
@@ -1680,6 +1748,37 @@ export default function SiteCurationMainPage() {
     }
   };
 
+  const handleConfirmAddSiteGroups = async (
+    siteTags: string[],
+    kitsaIds: string[]
+  ) => {
+    if (!sitesToAddBulkSiteGroups) return;
+
+    setAddBulkSiteGroupsLoading(true);
+    try {
+      const response = await bulkAddSiteTags({
+        kitsa_ids: kitsaIds,
+        site_tags: siteTags,
+      });
+      if (response?.status === "success") {
+        showSuccessToast(
+          response?.message || "Successfully added site groups to sites"
+        );
+        setIsAddBulkSiteGroupsModalOpen(false);
+        setSitesToAddBulkSiteGroups(null);
+        setSelectedRows({});
+
+        setLoading(true);
+        await fetchSiteCurations(false);
+        setLoading(false);
+      }
+    } catch (err: any) {
+      throw new Error(err.message || "Failed to add site groups to sites");
+    } finally {
+      setAddBulkSiteGroupsLoading(false);
+    }
+  };
+
   const handleCloseRemoveBulkTagsModal = () => {
     setIsRemoveBulkTagsModalOpen(false);
     setSitesToRemoveBulkTags(null);
@@ -1700,6 +1799,23 @@ export default function SiteCurationMainPage() {
       sites: selectedSites,
     });
     setIsRemoveBulkTagsModalOpen(true);
+  };
+
+  const handleRemoveSiteGroups = () => {
+    const selectedSiteIds = Object.keys(selectedRows).filter(
+      (key) => selectedRows[Number(key)]
+    );
+
+    if (selectedSiteIds.length < 2) return;
+
+    const selectedSites = selectedSiteIds.map(
+      (key) => filteredData[Number(key)]
+    );
+
+    setSitesToRemoveBulkSiteGroups({
+      sites: selectedSites,
+    });
+    setIsRemoveBulkSiteGroupsModalOpen(true);
   };
 
   const handleConfirmRemoveBulkTags = async (
@@ -1732,7 +1848,38 @@ export default function SiteCurationMainPage() {
     }
   };
 
-  const onUpdateOrgSiteAssociation = (siteId: number, orgs: any[]) => {
+  const handleConfirmRemoveSiteGroups = async (
+    siteTags: string[],
+    kitsaIds: string[]
+  ) => {
+    if (!sitesToRemoveBulkSiteGroups) return;
+
+    setRemoveBulkSiteGroupsLoading(true);
+    try {
+      const response = await bulkRemoveSiteTags({
+        kitsa_ids: kitsaIds,
+        site_tags: siteTags,
+      });
+      if (response?.status === "success") {
+        showSuccessToast(
+          response?.message || "Successfully removed site groups from sites"
+        );
+        setIsRemoveBulkSiteGroupsModalOpen(false);
+        setSitesToRemoveBulkSiteGroups(null);
+        setSelectedRows({});
+
+        setLoading(true);
+        await fetchSiteCurations(false);
+        setLoading(false);
+      }
+    } catch (err: any) {
+      throw new Error(err.message || "Failed to remove site groups from sites");
+    } finally {
+      setRemoveBulkSiteGroupsLoading(false);
+    }
+  };
+
+  const handleAfterUpdateOrgSiteAssociation = (siteId: number, orgs: any[]) => {
     setData((prevData) =>
       prevData.map((site) =>
         site.site_id === siteId ? { ...site, organizations: orgs } : site
@@ -1811,6 +1958,20 @@ export default function SiteCurationMainPage() {
       disabled: Object.keys(selectedRows).length < 2,
     },
     {
+      id: "add-site-groups",
+      label: "Add Site Groups",
+      buttonType: "primary" as const,
+      onClick: handleAddSiteGroups,
+      disabled: Object.keys(selectedRows).length < 2,
+    },
+    {
+      id: "remove-site-groups",
+      label: "Remove Site Groups",
+      buttonType: "primary" as const,
+      onClick: handleRemoveSiteGroups,
+      disabled: Object.keys(selectedRows).length < 2,
+    },
+    {
       id: "add-team-members",
       label: "Add Team Members",
       buttonType: "primary" as const,
@@ -1859,8 +2020,11 @@ export default function SiteCurationMainPage() {
           <ExpandedRow
             row={row}
             allOrgs={allOrgs}
-            onUpdateOrgSiteAssociation={onUpdateOrgSiteAssociation}
-            handleAfterUpdateStatus={handleAfterUpdateStatus}
+            handleAfterUpdateOrgSiteAssociation={
+              handleAfterUpdateOrgSiteAssociation
+            }
+            handleAfterUpdateEHRStatus={handleAfterUpdateEHRStatus}
+            handleAfterUpdateVerifiedStatus={handleAfterUpdateVerifiedStatus}
             handleAfterUpdateNotes={handleAfterUpdateNotes}
           />
         )}
@@ -1937,8 +2101,20 @@ export default function SiteCurationMainPage() {
         onClose={handleCloseAddBulkTagsModal}
         onConfirm={handleConfirmAddBulkTags}
         sites={sitesToAddBulkTags?.sites || []}
-        availableTags={availableTags}
+        availableTags={availableTags || []}
         loading={addBulkTagsLoading}
+      />
+
+      <AddBulkSiteGroupsModal
+        isOpen={isAddBulkSiteGroupsModalOpen}
+        onClose={() => {
+          setIsAddBulkSiteGroupsModalOpen(false);
+          setSitesToAddBulkSiteGroups(null);
+        }}
+        onConfirm={handleConfirmAddSiteGroups}
+        sites={sitesToAddBulkSiteGroups?.sites || []}
+        availableSiteGroups={[]}
+        loading={addBulkSiteGroupsLoading}
       />
 
       <RemoveSitesFromOrgModal
@@ -1955,6 +2131,17 @@ export default function SiteCurationMainPage() {
         onConfirm={handleConfirmRemoveBulkTags}
         sites={sitesToRemoveBulkTags?.sites || []}
         loading={removeBulkTagsLoading}
+      />
+
+      <RemoveBulkSiteGroupsModal
+        isOpen={isRemoveBulkSiteGroupsModalOpen}
+        onClose={() => {
+          setIsRemoveBulkSiteGroupsModalOpen(false);
+          setSitesToRemoveBulkSiteGroups(null);
+        }}
+        onConfirm={handleConfirmRemoveSiteGroups}
+        sites={sitesToRemoveBulkSiteGroups?.sites || []}
+        loading={removeBulkSiteGroupsLoading}
       />
     </div>
   );
