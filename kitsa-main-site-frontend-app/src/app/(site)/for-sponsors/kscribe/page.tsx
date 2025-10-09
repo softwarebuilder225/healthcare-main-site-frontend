@@ -116,7 +116,7 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
                 <Button
                   title="Request a Demo"
                   variant="secondary"
-                  onClick={() => router.push("/contact-us")}
+                  onClick={() => router.push("https://meet.kitsa.com/kscribe")}
                 />
               </div>
             </div>
@@ -125,7 +125,7 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
             <div className="flex justify-center lg:justify-end">
               <div className="relative w-full max-w-md lg:max-w-none">
                 <Image
-                  src="/images/Sponsors/kscribe-hero.png"
+                  src="/images/Sponsors/kscribe-hero.jpg"
                   alt="KScribe Protocol Designer"
                   width={600}
                   height={350}
@@ -198,7 +198,7 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
             <Button
               title="Request a Demo"
               variant="secondary"
-              onClick={() => router.push("/contact-us")}
+              onClick={() => router.push("https://meet.kitsa.com/kscribe")}
             />
           </div>
         </div>
@@ -218,7 +218,7 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
               <Button
                 title="See the Process in Action"
                 variant="secondary"
-                onClick={() => router.push("/contact-us")}
+                onClick={() => router.push("https://meet.kitsa.com/kscribe")}
               />
             </div>
 
@@ -313,11 +313,6 @@ const ClinicalTrialRecruitmentSoftwareForScreeningSuccessPage = () => {
               <p className="text-center text-base md:text-lg text-website-100 dark:text-gray-300 mt-1 md:mt-2">
                 Kitsa Protocol Designer delivers ready-to-review protocols in hours, giving your team a competitive edge. It minimizes costly amendments by catching issues early, learning from past revisions, and benchmarking against competitor trials. Built on the latest research and data, every protocol is accurate.
               </p>
-            </div>
-
-            {/* Trial Screening Failure Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 px-6 mb-8">
-
             </div>
           </div>
         </div>

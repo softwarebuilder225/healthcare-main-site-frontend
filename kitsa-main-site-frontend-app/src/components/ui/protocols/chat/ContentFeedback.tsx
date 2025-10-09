@@ -15,6 +15,8 @@ import Button from "../../Button";
 import NewFeedbackModal from "./NewFeedbackModal";
 import EditFeedbackModal from "./EditFeedbackModal";
 import ConfirmModal from "../../ConfirmModal";
+import ProfileImage from "../../ProfileImage";
+import { getInitials } from "@/utils";
 
 interface ContentFeedbackProps {
   feedbackCollapsed: boolean;
@@ -178,11 +180,23 @@ export default function ContentFeedback({
                       {formatDate(feedback.updated_at)}
                     </div>
                     <div className="col-span-3 flex items-center gap-2">
-                      {/* <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-xs font-medium text-blue-600">
-                          {feedback.user.avatar}
-                        </div> */}
+                      <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-xs font-medium text-blue-600">
+                        {feedback.commenter_details
+                          .profile_photo_thumbnail_url ? (
+                          <ProfileImage
+                            src={
+                              feedback.commenter_details
+                                .profile_photo_thumbnail_url
+                            }
+                            alt={feedback.commenter_details.name}
+                            className="w-8 h-8 rounded-full object-cover border"
+                          />
+                        ) : (
+                          getInitials(feedback.commenter_details.name)
+                        )}
+                      </div>
                       <span className="text-sm font-medium text-gray-900">
-                        {feedback.commenter_name}
+                        {feedback.commenter_details.name}
                       </span>
                     </div>
                     <div className="col-span-2 text-sm text-gray-600">

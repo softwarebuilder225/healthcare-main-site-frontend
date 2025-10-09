@@ -7,16 +7,16 @@ import Button from "@/components/ui/Button";
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
 import {
-  getSiteSelectionDetail,
-  editSiteSelection,
-} from "@/app/api/site-selection";
+  adminGetSiteSelectionDetails,
+  adminUpdateSiteSelection,
+} from "@/app/api/kitsa-admin/manage/site-selections";
 import { SiteSelectionTrial } from "@/types/site-agent";
 import SiteSelectionForm from "@/components/ui/site-selection/SiteSelectionForm";
 
 export default function SiteSelectionTrialPage() {
   const router = useRouter();
 
-  const { uqId: siteSelectionId } = useParams();
+  const { orgId, uqId: siteSelectionId } = useParams();
 
   const [loading, setLoading] = useState(true);
   const [isAddMode, setIsAddMode] = useState(true);
@@ -42,9 +42,10 @@ export default function SiteSelectionTrialPage() {
     setLoading(true);
     if (siteSelectionId && siteSelectionId !== "add") {
       setIsAddMode(false);
-      getSiteSelectionDetail({
-        site_selection_id: parseInt(siteSelectionId as string),
-      })
+      adminGetSiteSelectionDetails(
+        parseInt(orgId as string),
+        parseInt(siteSelectionId as string)
+      )
         .then((responseData: any) => {
           setSiteSelectionTrial({
             trial_id: responseData?.trial_id || "",
@@ -77,6 +78,7 @@ export default function SiteSelectionTrialPage() {
       setIsSaving(true);
 
       const payload = {
+        org_id: parseInt(orgId as string),
         site_selection_id: parseInt(siteSelectionId as string),
         trial_id: siteSelectionTrial.trial_id,
         trial_title: siteSelectionTrial.trial_title,
@@ -91,7 +93,7 @@ export default function SiteSelectionTrialPage() {
       if (isAddMode) {
         showErrorToast("Can't create site selection.");
       } else {
-        await editSiteSelection(payload);
+        await adminUpdateSiteSelection(payload);
         showSuccessToast("Successfully updated");
       }
       router.push(`/kitsa-admin/manage-site-selections`);
@@ -129,17 +131,6 @@ export default function SiteSelectionTrialPage() {
   const handleRemoveFileUploader = (id: number) => {
     setDocFiles(docFiles.filter((file) => file.id !== id));
   };
-
-  const breadcrumbLinks =
-    siteSelectionId && siteSelectionId !== "add"
-      ? [
-          { title: "Site Selection", to: "/site-selection" },
-          { title: "Edit Trial Information" },
-        ]
-      : [
-          { title: "Site Selection", to: "/site-selection" },
-          { title: "Add New Trial" },
-        ];
 
   return (
     <div className="flex-1 min-h-0">

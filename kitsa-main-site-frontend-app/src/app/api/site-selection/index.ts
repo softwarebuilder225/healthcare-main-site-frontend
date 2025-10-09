@@ -161,6 +161,7 @@ const editSiteSelectionActivitySchema = Yup.object().shape({
   notes: Yup.string().optional(),
   files: Yup.array().optional(),
   file_descriptions: Yup.array().of(Yup.string()).optional(),
+  delete_document_ids: Yup.array().of(Yup.number()).optional(),
 });
 
 // Interface definitions
@@ -310,6 +311,7 @@ interface EditSiteSelectionActivityData {
   notes?: string;
   files?: File[];
   file_descriptions?: string[];
+  delete_document_ids?: number[];
 }
 
 // Helper function to build FormData
@@ -319,7 +321,9 @@ const buildActivityFormData = (data: AddSiteSelectionActivityData): FormData => 
   // Required fields
   formData.append('site_selection_site_id', data.site_selection_site_id.toString());
   formData.append('activity_type', data.activity_type);
-  formData.append('activity_detail', data.activity_detail);
+  
+  // Activity detail - required field, send even if empty string
+  formData.append('activity_detail', data.activity_detail || '');
   
   // Optional fields
   if (data.activity_info && Object.keys(data.activity_info).length > 0) {
@@ -338,16 +342,16 @@ const buildActivityFormData = (data: AddSiteSelectionActivityData): FormData => 
     formData.append('notes', data.notes);
   }
   
-  // Files
+  // Files - append BEFORE file_descriptions
   if (data.files && data.files.length > 0) {
     data.files.forEach(file => {
       formData.append('files', file);
     });
-  }
-  
-  // File descriptions
-  if (data.file_descriptions && data.file_descriptions.length > 0) {
-    formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
+    
+    // File descriptions - MUST be a JSON array string
+    if (data.file_descriptions && data.file_descriptions.length > 0) {
+      formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
+    }
   }
   
   return formData;
@@ -362,7 +366,7 @@ const buildEditActivityFormData = (data: EditSiteSelectionActivityData): FormDat
   formData.append('activity_id', data.activity_id.toString());
   
   // Optional fields
-  if (data.activity_detail) {
+  if (data.activity_detail !== undefined) {
     formData.append('activity_detail', data.activity_detail);
   }
   
@@ -378,20 +382,25 @@ const buildEditActivityFormData = (data: EditSiteSelectionActivityData): FormDat
     formData.append('tags', JSON.stringify(data.tags));
   }
   
-  if (data.notes) {
+  if (data.notes !== undefined) {
     formData.append('notes', data.notes);
   }
   
-  // Files
+  // Files - append BEFORE file_descriptions
   if (data.files && data.files.length > 0) {
     data.files.forEach(file => {
       formData.append('files', file);
     });
+    
+    // File descriptions - MUST be a JSON array string
+    if (data.file_descriptions && data.file_descriptions.length > 0) {
+      formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
+    }
   }
   
-  // File descriptions
-  if (data.file_descriptions && data.file_descriptions.length > 0) {
-    formData.append('file_descriptions', JSON.stringify(data.file_descriptions));
+  // Document deletion IDs - MUST be a JSON array string - THIS WAS MISSING!
+  if (data.delete_document_ids && data.delete_document_ids.length > 0) {
+    formData.append('delete_document_ids', JSON.stringify(data.delete_document_ids));
   }
   
   return formData;
@@ -871,6 +880,7 @@ export const updateSiteSelectionActivity = async (data: UpdateSiteSelectionActiv
   }
 };
 
+// Update the editSiteSelectionActivity function with debugging
 export const editSiteSelectionActivity = async (data: EditSiteSelectionActivityData) => {
   try {
     // Validate the data
@@ -880,6 +890,13 @@ export const editSiteSelectionActivity = async (data: EditSiteSelectionActivityD
     
     // Build FormData
     const formData = buildEditActivityFormData(data);
+    
+    // Debug: Log FormData contents
+    console.log('FormData contents:');
+    const entries = Array.from(formData.entries());
+    entries.forEach(([key, value]) => {
+      console.log(`${key}:`, value);
+    });
     
     // Send request without manually setting Content-Type
     const response = await apbApiClient.put(

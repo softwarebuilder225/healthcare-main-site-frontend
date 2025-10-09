@@ -136,6 +136,7 @@ export default function SiteSelectionTrialPage() {
     siteSelectionId && siteSelectionId !== "add"
       ? [
           { title: "Site Selection", to: "/site-selection" },
+          { title: `${siteSelectionTrial.trial_id}`, to: `/site-selection/${siteSelectionId}/dashboard` },
           { title: "Edit Trial Information" },
         ]
       : [

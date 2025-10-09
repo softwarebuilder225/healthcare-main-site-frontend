@@ -1539,7 +1539,7 @@ export const blogPosts: BlogPost[] = [
     slug: "the-hidden-geography-of-alzheimers-data-driven-insights-for-clinical-trial-site-selection",
     date: "Sep 15, 2025",
     summary: "Data-driven insights reveal geographic inequities in Alzheimer's trial access. How to optimize site selection for better patient reach.",
-    image: "/images/Blogs/hidden-geography-of -alzhiemers.png",
+    image: "/images/Blogs/hidden-geography-of-alzhiemer.jpeg",
     tags: ["Alzheimer's Disease", "Clinical Trial Site Selection", "Data Analytics", "Healthcare Equity", "Rural Healthcare"],
     contents: [
       {
@@ -1909,7 +1909,7 @@ export const blogPosts: BlogPost[] = [
     slug: "alzheimers-trial-watch-october-2025",
     date: "Oct 8, 2025",
     summary: "A comprehensive roundup of the latest Alzheimer's clinical trials, key updates, regulatory milestones, and emerging therapies shaping the future of dementia care.",
-    image: "/images/Blogs/alzheimers-trial-watch.png",
+    image: "/images/Blogs/alzheimers-trial-watch.jpeg",
     tags: ["Alzheimer's Disease", "Clinical Trials", "Biomarkers", "Drug Development", "Neurology"],
     contents: [
       {

@@ -5,10 +5,7 @@ import {
   MenuOutlined,
   RobotOutlined,
   SendOutlined,
-  FileSyncOutlined,
   ExpandOutlined,
-  CompressOutlined,
-  SplitCellsOutlined,
 } from "@ant-design/icons";
 
 import { Message } from "@/types/protocol-agent";

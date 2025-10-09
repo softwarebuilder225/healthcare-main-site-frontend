@@ -782,7 +782,8 @@ export default function ProtocolFeasibilityAnalysisPage({
                   {protocol &&
                     section &&
                     sectionContent &&
-                    currentWorkflowStage && (
+                    currentWorkflowStage &&
+                    user && (
                       <ApprovalContent
                         section={section}
                         sectionContent={sectionContent}

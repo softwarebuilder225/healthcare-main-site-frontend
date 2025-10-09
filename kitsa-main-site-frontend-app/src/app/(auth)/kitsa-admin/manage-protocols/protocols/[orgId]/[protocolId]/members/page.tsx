@@ -18,16 +18,15 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 import ProfileImage from "@/components/ui/ProfileImage";
 import {
   NewProtocolMemberFormData,
-  ProtocolDetails,
   ProtocolTeamMember,
   UpdateProtocolMemberFormData,
 } from "@/types/protocol-agent";
 import {
-  createProtocolMember,
-  deleteProtocolMember,
-  updateProtocolMember,
-  myProtocolsDetail,
-} from "@/app/api/my-protocols";
+  adminProtocolsDetail,
+  adminCreateProtocolMember,
+  adminUpdateProtocolMember,
+  adminDeleteProtocolMember,
+} from "@/app/api/kitsa-admin/manage/protocols";
 import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import NewProtocolMemberModal from "@/components/ui/protocols/NewProtocolMemberModal";
 import EditProtocolMemberModal from "@/components/ui/protocols/EditProtocolMemberModal";
@@ -36,15 +35,11 @@ import { UserOrg } from "@/types/auth";
 export default function ProtocolMembersPage() {
   const params = useParams();
   const FILTERS_STORAGE_KEY = "my-protocol-members-table-filters";
-  const { protocolId } = params;
+  const { orgId, protocolId } = params;
 
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  const [protocolInfo, setProtocolInfo] = useState<ProtocolDetails | null>(
-    null
-  );
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showNewModal, setShowNewModal] = useState(false);
@@ -162,8 +157,9 @@ export default function ProtocolMembersPage() {
     if (!curMember) return;
 
     setIsDeleting(true);
-    deleteProtocolMember({
-      protocol_id: protocolId,
+    adminDeleteProtocolMember({
+      org_id: parseInt(orgId as string),
+      protocol_id: parseInt(protocolId as string),
       user_ids: [curMember.user_id],
     })
       .then(({ deleted_members: deletedMembers }) => {
@@ -212,28 +208,19 @@ export default function ProtocolMembersPage() {
   ];
 
   useEffect(() => {
-    const activeOrganization: UserOrg | null = localStorage.getItem(
-      "active-org"
-    )
-      ? JSON.parse(localStorage.getItem("active-org") || "{}")
-      : null;
-
     getOrgUsers({
       page: 0,
       limit: 100,
-      org_uq_id: activeOrganization ? activeOrganization.org_uq_id : undefined,
+      org_id: parseInt(orgId as string),
       kitsa_admin: true,
     }).then(({ data }) => {
       const { organizations = [] } = data;
-      const curOrg = organizations.find(
-        (org: any) => org?.org_id === activeOrganization?.id
-      );
 
-      if (!curOrg) {
-        showErrorToast("Invalid organization.");
+      if (organizations.length === 0) {
+        showErrorToast("The organization has no member yet.");
         return;
       }
-
+      const curOrg = organizations[0];
       const users = curOrg.users || [];
       setPagination((p) => ({
         ...p,
@@ -250,10 +237,12 @@ export default function ProtocolMembersPage() {
 
   const retrieveProtocolDetails = useCallback(() => {
     setLoading(true);
-    myProtocolsDetail({ protocol_id: protocolId })
-      .then((response) => {
-        setProtocolInfo(response);
-        setProtocolMembers(response?.team_members || []);
+    adminProtocolsDetail(
+      parseInt(orgId as string),
+      parseInt(protocolId as string)
+    )
+      .then(({ team_members = [] }) => {
+        setProtocolMembers(team_members);
       })
       .catch((err) => {
         console.error(err);
@@ -360,7 +349,11 @@ export default function ProtocolMembersPage() {
     data: NewProtocolMemberFormData
   ) => {
     setIsSaving(true);
-    createProtocolMember({ protocol_id: protocolId, team_members: [data] })
+    adminCreateProtocolMember({
+      org_id: parseInt(orgId as string),
+      protocol_id: parseInt(protocolId as string),
+      team_members: [data],
+    })
       .then(({ added_members: newMembers }) => {
         setProtocolMembers((prev) => [...prev, ...newMembers]);
         setShowNewModal(false);
@@ -380,24 +373,13 @@ export default function ProtocolMembersPage() {
 
     setIsSaving(true);
 
-    updateProtocolMember({
-      protocol_id: protocolId,
+    adminUpdateProtocolMember({
+      org_id: parseInt(orgId as string),
+      protocol_id: parseInt(protocolId as string),
       team_members: [{ user_id: curMember.user_id, ...data }],
     })
-      .then((response) => {
-        const { updated_members: updatedMembers } = response;
-
-        setProtocolMembers(
-          protocolMembers.map((member) =>
-            updatedMembers
-              .map((item: any) => item?.user_id)
-              .includes(member.user_id)
-              ? updatedMembers.find(
-                  (item: any) => item?.user_id === member.user_id
-                )
-              : member
-          )
-        );
+      .then(() => {
+        retrieveProtocolDetails();
         showSuccessToast("Successfully updated.");
       })
       .catch((err) => {
