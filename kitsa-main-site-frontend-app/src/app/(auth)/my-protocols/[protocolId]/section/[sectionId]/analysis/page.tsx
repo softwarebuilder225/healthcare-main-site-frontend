@@ -325,7 +325,6 @@ export default function ProtocolFeasibilityAnalysisPage({
     }
   }, [workflowStages]);
 
-  // Send message handler - now much simpler!
   const handlerSendMessage = () => {
     if (!currentConversation || !query.trim() || !webSocket.isConnected) {
       return;
