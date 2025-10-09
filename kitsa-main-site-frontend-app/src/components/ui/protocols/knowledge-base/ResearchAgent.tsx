@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import {
   SendOutlined,
   CheckOutlined,
@@ -31,8 +31,11 @@ import WritingAnimation from "../chat/WritingAnimation";
 import { OAuthUser } from "@/types/auth";
 import { FilterField } from "@/types";
 import Button from "../../Button";
+import { useProtocolChat } from "@/hooks/socketProvider";
+import { showErrorToast } from "../../Toast";
 
 interface ResearchAgentProps {
+  protocolId: number;
   conversations: ConversationHistoryItem[];
   currentConversation: Conversation;
   kbItems: KnowledgeBase[];
@@ -41,7 +44,7 @@ interface ResearchAgentProps {
   loading: boolean;
   user: OAuthUser;
   isAuthenticated: boolean;
-  onSendMessage: (message: string) => Promise<void>;
+  logout: () => void;
   onAddToKB: (agentResultIds: number[]) => Promise<void>;
   onDeleteKB: (kbId: number) => Promise<void>;
   onSelectConversation: (item: ConversationHistoryItem) => Promise<void>;
@@ -53,6 +56,7 @@ interface ResearchAgentProps {
 }
 
 const ResearchAgentTab = ({
+  protocolId,
   conversations,
   currentConversation,
   kbFilters,
@@ -61,7 +65,7 @@ const ResearchAgentTab = ({
   loading,
   user,
   isAuthenticated,
-  onSendMessage,
+  logout,
   onAddToKB,
   onDeleteKB,
   onSelectConversation,
@@ -92,9 +96,7 @@ const ResearchAgentTab = ({
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    setMessages(currentConversation.messages);
-
+  const refreshAgentResults = useCallback(() => {
     setLoadingAgentResults(true);
     fetchAgentResults(currentConversation.conversation_id)
       .then((data: any) => {
@@ -103,6 +105,12 @@ const ResearchAgentTab = ({
       .finally(() => {
         setLoadingAgentResults(false);
       });
+  }, [currentConversation]);
+
+  useEffect(() => {
+    setMessages(currentConversation.messages);
+
+    refreshAgentResults();
   }, [currentConversation]);
 
   const scrollToBottom = () => {
@@ -185,22 +193,77 @@ const ResearchAgentTab = ({
     },
   ];
 
-  const handleSubmit = () => {
-    if (!query.trim()) return;
+  const webSocket = useProtocolChat(
+    protocolId,
+    {
+      onError: (message: string) => {
+        showErrorToast(message);
+        setSending(false);
+      },
+      onExpiredToken: () => {
+        logout();
+      },
+      onProcessingStart: () => {
+        setSending(true);
+      },
+      onProcessingComplete: () => {
+        setSending(false);
+        setLoadingAgentResults(true);
+        refreshAgentResults();
+      },
+      onDataReceived: (message: string) => {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: Date.now(),
+            role: "agent",
+            content: message,
+            timestamp: new Date().toISOString(),
+          },
+        ]);
+        refreshAgentResults();
+      },
+    },
+    `/ws/abp/protocol/knowledge-base/${protocolId}/ws`
+  );
 
-    const userMessage: Message = {
+  const handlerSendMessage = () => {
+    if (!currentConversation || !query.trim() || !webSocket.isConnected) {
+      return;
+    }
+
+    // Add user message immediately
+    const userMessage = {
+      id: Date.now(),
+      role: "user" as const,
       content: query,
-      id: parseInt(user.id),
-      role: "user",
       timestamp: new Date().toISOString(),
     };
 
     setMessages((prev) => [...prev, userMessage]);
-    setSending(true);
-    onSendMessage(query).finally(() => {
-      setSending(false);
-    });
+
+    // Send via WebSocket
+    const success = webSocket.sendChatMessage(
+      currentConversation.conversation_id,
+      query
+    );
+
+    if (!success) {
+      showErrorToast("Failed to send message. Please try again.");
+      // Remove the user message if sending failed
+      setMessages((prev) => prev.filter((msg) => msg.id !== userMessage.id));
+      return;
+    }
+
     setQuery("");
+  };
+
+  const handleSubmit = (
+    e: React.FormEvent<HTMLFormElement | HTMLInputElement>
+  ) => {
+    e.preventDefault();
+    if (!query.trim()) return;
+    handlerSendMessage();
   };
 
   const handleAddToKnowledgeBase = async () => {
@@ -391,7 +454,7 @@ const ResearchAgentTab = ({
                           onKeyDown={(e) => {
                             if (e.key === "Enter" && !e.shiftKey) {
                               e.preventDefault();
-                              handleSubmit();
+                              handleSubmit(e);
                             }
                           }}
                         />

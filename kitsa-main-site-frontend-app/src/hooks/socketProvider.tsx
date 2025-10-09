@@ -41,11 +41,12 @@ export function useWebSocketContext(): UseWebSocketReturn {
 // Specialized hook for protocol chat
 export function useProtocolChatWebSocket(
   protocolId: number,
+  endpoint: string,
   options?: Partial<WebSocketOptions>
 ) {
   const url = `${window.location.protocol === "https:" ? "wss" : "ws"}://${
     window.location.host
-  }/ws/abp/protocol/${protocolId}/ws`;
+  }${endpoint}`;
 
   return useWebSocket({
     url,
@@ -72,57 +73,62 @@ export function useProtocolChat(
     onProcessingStart?: () => void;
     onProcessingComplete?: () => void;
     onDataReceived?: (message: string) => void;
-  }
+  },
+  endpoint?: string
 ) {
-  const webSocket = useProtocolChatWebSocket(protocolId, {
-    onMessage: (data: WebSocketMessage) => {
-      const chatData = data as ProtocolChatMessage;
+  const webSocket = useProtocolChatWebSocket(
+    protocolId,
+    endpoint ? endpoint : `/ws/abp/protocol/${protocolId}/ws`,
+    {
+      onMessage: (data: WebSocketMessage) => {
+        const chatData = data as ProtocolChatMessage;
 
-      switch (chatData.type) {
-        case "error":
-          if (chatData.message === "expired") {
-            handlers.onExpiredToken?.();
-          } else {
-            handlers.onError?.(chatData.message);
-          }
-          break;
-
-        case "status":
-          if (chatData.message === "processing") {
-            handlers.onProcessingStart?.();
-          } else if (chatData.message === "complete") {
-            handlers.onProcessingComplete?.();
-          }
-          break;
-
-        case "data":
-          try {
-            const { message = "" } = JSON.parse(chatData.message);
-            if (message) {
-              handlers.onDataReceived?.(message);
+        switch (chatData.type) {
+          case "error":
+            if (chatData.message === "expired") {
+              handlers.onExpiredToken?.();
+            } else {
+              handlers.onError?.(chatData.message);
             }
-          } catch (error) {
-            console.error("Failed to process data message:", error);
-          }
-          break;
+            break;
 
-        default:
-          console.error("Unknown message type:", chatData);
-      }
-    },
-    onError: () => {
-      handlers.onError?.("Connection error occurred");
-    },
-    onClose: (event) => {
-      if (event.code !== 1000) {
-        // Not a normal closure
-        handlers.onError?.("Connection lost");
-      }
-    },
-    authRequired: true,
-    enabled: true,
-    debug: true,
-  });
+          case "status":
+            if (chatData.message === "processing") {
+              handlers.onProcessingStart?.();
+            } else if (chatData.message === "complete") {
+              handlers.onProcessingComplete?.();
+            }
+            break;
+
+          case "data":
+            try {
+              const { message = "" } = JSON.parse(chatData.message);
+              if (message) {
+                handlers.onDataReceived?.(message);
+              }
+            } catch (error) {
+              console.error("Failed to process data message:", error);
+            }
+            break;
+
+          default:
+            console.error("Unknown message type:", chatData);
+        }
+      },
+      onError: () => {
+        handlers.onError?.("Connection error occurred");
+      },
+      onClose: (event) => {
+        if (event.code !== 1000) {
+          // Not a normal closure
+          handlers.onError?.("Connection lost");
+        }
+      },
+      authRequired: true,
+      enabled: true,
+      debug: true,
+    }
+  );
 
   const sendChatMessage = (conversationId: number, message: string) => {
     return webSocket.sendJsonMessage({

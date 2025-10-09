@@ -32,6 +32,15 @@ export const convertSingleOptions = (data: string[]) => {
   }));
 };
 
+export const convertUserFilterOptions = (
+  data: { id: number; name: string }[]
+) => {
+  return data.map((item: any) => ({
+    label: item.name,
+    value: item.id,
+  }));
+};
+
 export const convertOrgFilterOptions = (
   data: { name: string; org_uq_id: string; id?: number }[],
   key: keyof { name: string; org_uq_id: string; id?: number } = "org_uq_id"

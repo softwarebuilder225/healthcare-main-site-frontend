@@ -55,7 +55,11 @@ import { getOrgUsers } from "@/app/api/kitsa-admin/users";
 import { websiteGeneralFilterValues } from "@/app/api/common";
 
 import { OrganizationInfo } from "@/types/org";
-import { convertOrgFilterOptions, convertSingleOptions } from "@/utils";
+import {
+  convertOrgFilterOptions,
+  convertSingleOptions,
+  convertUserFilterOptions,
+} from "@/utils";
 
 const verifiedStatus = [
   {
@@ -273,11 +277,11 @@ export default function SiteCurationMainPage() {
       options: [],
     },
     {
-      key: "site_curation_owner",
+      key: "team_members",
       label: "Team Members",
       chipLabel: "Team Members",
-      type: "select" as const,
-      value: "",
+      type: "autocomplete" as const,
+      value: [],
       options: [],
     },
     {
@@ -354,8 +358,8 @@ export default function SiteCurationMainPage() {
       key: "site_tags",
       label: "Site Groups",
       chipLabel: "Site Groups",
-      type: "select" as const,
-      value: "",
+      type: "autocomplete" as const,
+      value: [],
       options: [],
     },
     {
@@ -471,6 +475,8 @@ export default function SiteCurationMainPage() {
   const [availableCities, setAvailableCities] = useState<string[]>([]);
   const [availableZips, setAvailableZips] = useState<string[]>([]);
   const [availableCountries, setAvailableCountries] = useState<string[]>([]);
+  const [availableSiteGroups, setAvailableSiteGroups] = useState<string[]>([]);
+  const [availableTeamMembers, setAvailableTeamMembers] = useState<any[]>([]);
 
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
 
@@ -846,6 +852,8 @@ export default function SiteCurationMainPage() {
       const payload = isReset
         ? {
             action_type: ["CREATED", "UPDATED"],
+            site_tags: undefined,
+            team_member_user_ids: undefined,
             tags: undefined,
             tags_not_flag: false,
             conditions: undefined,
@@ -873,6 +881,16 @@ export default function SiteCurationMainPage() {
             tags:
               filters
                 .filter((f) => f.key === "tags")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
+            site_tags:
+              filters
+                .filter((f) => f.key === "site_tags")
+                .map((f) => f.value)[0]
+                ?.map((v: any) => v.value) || undefined,
+            team_member_user_ids:
+              filters
+                .filter((f) => f.key === "team_members")
                 .map((f) => f.value)[0]
                 ?.map((v: any) => v.value) || undefined,
             tags_not_flag:
@@ -1055,6 +1073,8 @@ export default function SiteCurationMainPage() {
       setAvailableCities(responseData?.cities);
       setAvailableZips(responseData?.zips);
       setAvailableCountries(responseData?.countries);
+      setAvailableSiteGroups(responseData?.site_tags);
+      setAvailableTeamMembers(responseData?.team_members);
 
       setFilters((prev) =>
         prev.map((f) => {
@@ -1063,6 +1083,18 @@ export default function SiteCurationMainPage() {
               return {
                 ...f,
                 options: convertSingleOptions(responseData?.tags || []),
+              };
+            case "site_tags":
+              return {
+                ...f,
+                options: convertSingleOptions(responseData?.site_tags || []),
+              };
+            case "team_members":
+              return {
+                ...f,
+                options: convertUserFilterOptions(
+                  responseData?.team_members || []
+                ),
               };
             case "state":
               return {
@@ -1141,6 +1173,10 @@ export default function SiteCurationMainPage() {
               ? convertOrgFilterOptions(allOrgs, "id")
               : f.key === "tags"
               ? convertSingleOptions(availableTags || [])
+              : f.key === "site_tags"
+              ? convertSingleOptions(availableSiteGroups || [])
+              : f.key === "team_members"
+              ? convertUserFilterOptions(availableTeamMembers || [])
               : f.options,
         };
       })
@@ -1200,6 +1236,16 @@ export default function SiteCurationMainPage() {
           .filter((f) => f.key === "action_type")
           .map((f) => f.value)[0]
           ?.map((v: any) => v.value) || ["CREATED", "UPDATED"],
+        site_tags:
+          filters
+            .filter((f) => f.key === "site_tags")
+            .map((f) => f.value)[0]
+            ?.map((v: any) => v.value) || undefined,
+        team_member_user_ids:
+          filters
+            .filter((f) => f.key === "team_members")
+            .map((f) => f.value)[0]
+            ?.map((v: any) => v.value) || undefined,
         tags:
           filters
             .filter((f) => f.key === "tags")
