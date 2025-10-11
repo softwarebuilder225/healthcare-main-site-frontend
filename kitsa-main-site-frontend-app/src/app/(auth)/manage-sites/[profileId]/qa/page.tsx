@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 
 import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
-import { getSiteDetailInfo } from "@/app/api/site/detail";
+import { getSiteDetailInfo, getSiteDetailQA } from "@/app/api/site/detail";
 import { getQADefinitions, updateSiteQA } from "@/app/api/manage-sites";
 import Autocomplete from "@/components/ui/Autocomplete";
 import CreatableAutocomplete from "@/components/ui/CreatableAutocomplete";
@@ -25,7 +25,11 @@ export default function QAPage() {
     const initializeData = async () => {
       setQALoading(true);
       try {
+        // First fetch site details and QA definitions
         await Promise.all([fetchSiteDetails(), fetchQADefinitions(false)]);
+
+        // Then fetch site QA data (after definitions are loaded)
+        await fetchSiteDetailQA();
       } catch (error) {
         console.log("Error initializing data: " + error);
       } finally {
@@ -41,25 +45,6 @@ export default function QAPage() {
         profile_id: String(profileId),
       });
       setSiteDetails(responseData.data);
-
-      // Initialize form data with existing QA data
-      if (responseData.data?.qa) {
-        const initialData: Record<string, any> = {};
-        Object.entries(responseData.data.qa).forEach(
-          ([key, value]: [string, any]) => {
-            if (
-              value &&
-              typeof value === "object" &&
-              value.value !== undefined
-            ) {
-              initialData[key] = value.value;
-            } else if (value !== undefined) {
-              initialData[key] = value;
-            }
-          }
-        );
-        setFormData(initialData);
-      }
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch site details.");
     }
@@ -76,6 +61,52 @@ export default function QAPage() {
       showErrorToast(
         err?.message || "Failed to fetch manage sites clinical trials."
       );
+    }
+  };
+
+  const fetchSiteDetailQA = async () => {
+    try {
+      const responseData = await getSiteDetailQA({
+        profile_id: String(profileId),
+      });
+
+      if (responseData.status === "success" && responseData.data?.groups) {
+        // Convert the groups structure to form data format
+        const formDataFromAPI: Record<string, any> = {};
+
+        Object.entries(responseData.data.groups).forEach(
+          ([groupName, groupData]: [string, any]) => {
+            Object.entries(groupData).forEach(
+              ([questionId, value]: [string, any]) => {
+                if (value !== null && value !== undefined) {
+                  // Handle standard/custom format - keep the original structure
+                  if (
+                    typeof value === "object" &&
+                    value.standard !== undefined
+                  ) {
+                    // This is a multiselect_with_other field - keep the standard/custom structure
+                    formDataFromAPI[questionId] = {
+                      standard: value.standard || [],
+                      custom: value.custom || [],
+                    };
+                  } else if (Array.isArray(value)) {
+                    // This is a regular multiselect field
+                    formDataFromAPI[questionId] = value;
+                  } else {
+                    // This is a simple field (number, string, boolean)
+                    formDataFromAPI[questionId] = value;
+                  }
+                }
+              }
+            );
+          }
+        );
+
+        setFormData(formDataFromAPI);
+      }
+    } catch (err: any) {
+      console.log("Error fetching site QA data:", err);
+      // Don't show error toast for this as it's not critical
     }
   };
 
@@ -108,27 +139,72 @@ export default function QAPage() {
       if (!def) return;
 
       if (def.form_field_type === "multiselect_with_other") {
-        const options = def?.allowed_values?.options || [];
-        const standardSet = new Set(
-          options.map((opt: any) =>
-            opt?.value !== undefined ? opt.value : opt
-          )
-        );
-
-        const selectedValues: string[] = Array.isArray(value)
-          ? (value as string[])
-          : [];
-        const standard: string[] = [];
-        const custom: string[] = [];
-        selectedValues.forEach((v) => {
-          if (standardSet.has(v)) {
-            standard.push(v);
-          } else if (typeof v === "string" && v.trim().length > 0) {
-            custom.push(v);
-          }
+        console.log(`Processing ${questionId}:`, {
+          value,
+          def: def.form_field_type,
         });
+        // Handle the new standard/custom object format
+        if (
+          value &&
+          typeof value === "object" &&
+          value.standard !== undefined
+        ) {
+          // Convert labels to values for standard options
+          const options = def?.allowed_values?.options || [];
+          console.log(`${questionId} options:`, options);
+          if (questionId === "lab_capabilities") {
+            console.log(
+              "Lab capabilities options details:",
+              options.map((opt: any) => ({
+                label: opt.label,
+                value: opt.value,
+              }))
+            );
+          }
+          const standardValues = (value.standard || []).map((label: string) => {
+            const option = options.find((opt: any) => opt.label === label);
+            console.log(`Converting "${label}" to:`, option?.value || label);
+            return option?.value || label;
+          });
 
-        payload[questionId] = { standard, custom };
+          payload[questionId] = {
+            standard: standardValues,
+            custom: value.custom || [],
+          };
+          console.log(`${questionId} final payload:`, payload[questionId]);
+        } else if (Array.isArray(value)) {
+          // Legacy array format - split into standard/custom
+          const options = def?.allowed_values?.options || [];
+          const standardSet = new Set(
+            options.map((opt: any) =>
+              opt?.value !== undefined ? opt.value : opt
+            )
+          );
+
+          const selectedValues: string[] = value as string[];
+          const standard: string[] = [];
+          const custom: string[] = [];
+          selectedValues.forEach((v) => {
+            if (standardSet.has(v)) {
+              standard.push(v);
+            } else if (typeof v === "string" && v.trim().length > 0) {
+              custom.push(v);
+            }
+          });
+
+          payload[questionId] = { standard, custom };
+        } else {
+          // Empty or invalid value
+          payload[questionId] = { standard: [], custom: [] };
+        }
+      } else if (def.form_field_type === "multiselect") {
+        // Convert labels to values for regular multiselect fields
+        const options = def?.allowed_values?.options || [];
+        const convertedValues = (value || []).map((label: string) => {
+          const option = options.find((opt: any) => opt.label === label);
+          return option?.value || label;
+        });
+        payload[questionId] = convertedValues;
       } else {
         // For number, boolean, textarea (string), and multiselect (array) pass through
         payload[questionId] = value;
@@ -143,6 +219,17 @@ export default function QAPage() {
     try {
       const answersPayload = buildPayloadFromFormData();
       console.log("answersPayload........", answersPayload);
+      console.log("formData for lab_capabilities:", formData.lab_capabilities);
+      if (formData.lab_capabilities) {
+        console.log(
+          "lab_capabilities standard values:",
+          formData.lab_capabilities.standard
+        );
+        console.log(
+          "lab_capabilities custom values:",
+          formData.lab_capabilities.custom
+        );
+      }
       const response = await updateSiteQA(Number(siteDetails?.site_id), {
         answers: answersPayload,
       });
@@ -252,53 +339,150 @@ export default function QAPage() {
         );
 
       case "multiselect_with_other":
-        const creatableOptions =
+        const standardOptions =
           allowed_values?.options?.map((option: any) => ({
             label: option.label || option,
             value: option.value || option,
           })) || [];
 
         // Handle both standard/custom format and simple array format
-        let currentValue: Array<{ label: string; value: string }> = [];
-        if (value && typeof value === "object" && value.standard) {
+        let standardValue: Array<{ label: string; value: string }> = [];
+        let customValue: Array<{ label: string; value: string }> = [];
+
+        if (
+          value &&
+          typeof value === "object" &&
+          value.standard !== undefined
+        ) {
           // Handle standard/custom format
-          currentValue = [
-            ...(value.standard || []).map((v: string) => ({
-              label:
-                creatableOptions.find((opt: any) => opt.value === v)?.label ||
-                v,
-              value: v,
-            })),
-            ...(value.custom || []).map((v: string) => ({
-              label: v,
-              value: v,
-            })),
-          ];
-        } else if (Array.isArray(value)) {
-          // Handle simple array format
-          currentValue = value.map((v: string) => ({
+          standardValue = (value.standard || []).map((v: string) => ({
             label:
-              creatableOptions.find((opt: any) => opt.value === v)?.label || v,
+              standardOptions.find((opt: any) => opt.value === v)?.label || v,
+            value: v,
+          }));
+          customValue = (value.custom || []).map((v: string) => ({
+            label: v,
+            value: v,
+          }));
+        } else if (Array.isArray(value)) {
+          // Handle simple array format - split into standard and custom
+          const standardSet = new Set(
+            standardOptions.map((opt: any) => opt.value)
+          );
+          const standardValues: string[] = [];
+          const customValues: string[] = [];
+
+          value.forEach((v: string) => {
+            if (standardSet.has(v)) {
+              standardValues.push(v);
+            } else {
+              customValues.push(v);
+            }
+          });
+
+          standardValue = standardValues.map((v: string) => ({
+            label:
+              standardOptions.find((opt: any) => opt.value === v)?.label || v,
+            value: v,
+          }));
+          customValue = customValues.map((v: string) => ({
+            label: v,
             value: v,
           }));
         }
 
+        const handleStandardChange = (selected: any) => {
+          const standardValues = selected
+            ? selected.map((item: any) => item.value)
+            : [];
+
+          // Get current custom values from formData
+          const currentFormData = formData[question_id];
+          let currentCustom: string[] = [];
+
+          if (Array.isArray(currentFormData)) {
+            // If it's a simple array, extract custom values
+            const standardSet = new Set(
+              standardOptions.map((opt: any) => opt.value)
+            );
+            currentCustom = currentFormData.filter(
+              (v: string) => !standardSet.has(v)
+            );
+          } else if (
+            currentFormData &&
+            typeof currentFormData === "object" &&
+            currentFormData.custom
+          ) {
+            currentCustom = currentFormData.custom;
+          }
+
+          // Store as standard/custom object structure
+          handleInputChange(question_id, {
+            standard: standardValues,
+            custom: currentCustom,
+          });
+        };
+
+        const handleCustomChange = (selected: any) => {
+          const customValues = selected
+            ? selected.map((item: any) => item.value)
+            : [];
+
+          // Get current standard values from formData
+          const currentFormData = formData[question_id];
+          let currentStandard: string[] = [];
+
+          if (Array.isArray(currentFormData)) {
+            // If it's a simple array, extract standard values
+            const standardSet = new Set(
+              standardOptions.map((opt: any) => opt.value)
+            );
+            currentStandard = currentFormData.filter((v: string) =>
+              standardSet.has(v)
+            );
+          } else if (
+            currentFormData &&
+            typeof currentFormData === "object" &&
+            currentFormData.standard
+          ) {
+            currentStandard = currentFormData.standard;
+          }
+
+          // Store as standard/custom object structure
+          handleInputChange(question_id, {
+            standard: currentStandard,
+            custom: customValues,
+          });
+        };
+
         return (
           <div key={question_id} className="mb-4 w-full">
             <label className="block text-sm text-link-100 mb-1">{label}</label>
-            <CreatableAutocomplete
-              isMulti={true}
-              options={creatableOptions}
-              value={currentValue}
-              onChange={(selected) => {
-                const values = selected
-                  ? selected.map((item: any) => item.value)
-                  : [];
-                handleInputChange(question_id, values);
-              }}
-              placeholder={`Select or create ${label.toLowerCase()}`}
-              fullWidth
-            />
+            <div className="flex gap-3">
+              {/* Standard Options */}
+              <div className="flex-1">
+                <Autocomplete
+                  isMulti={true}
+                  options={standardOptions}
+                  value={standardValue}
+                  onChange={handleStandardChange}
+                  placeholder={`Select ${label.toLowerCase()}`}
+                  fullWidth
+                />
+              </div>
+
+              {/* Custom Options */}
+              <div className="flex-1">
+                <CreatableAutocomplete
+                  isMulti={true}
+                  options={[]}
+                  value={customValue}
+                  onChange={handleCustomChange}
+                  placeholder={`Add custom ${label.toLowerCase()}`}
+                  fullWidth
+                />
+              </div>
+            </div>
           </div>
         );
 
