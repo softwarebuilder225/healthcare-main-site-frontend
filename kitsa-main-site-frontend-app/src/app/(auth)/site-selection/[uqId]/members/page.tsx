@@ -28,7 +28,7 @@ import {
   updateSiteSelectionTeamMembers,
   getSiteSelectionTeamMembers,
 } from "@/app/api/site-selection";
-import { getOrgUsers } from "@/app/api/kitsa-admin/users";
+import { getOrgUsers } from "@/app/api/settings/users";
 import NewSiteSelectionMemberModal from "@/components/ui/site-selection/NewSiteSelectionMemberModal";
 import EditSiteSelectionMemberModal from "@/components/ui/site-selection/EditSiteSelectionMemberModal";
 import { UserOrg } from "@/types/auth";
@@ -250,17 +250,7 @@ export default function SiteSelectionMembersPage() {
       kitsa_admin: true,
     })
       .then(({ data }) => {
-        const { organizations = [] } = data;
-        const curOrg = organizations.find(
-          (org: any) => org?.org_id === activeOrganization?.id
-        );
-
-        if (!curOrg) {
-          showErrorToast("Invalid organization.");
-          return;
-        }
-
-        const users = curOrg.users || [];
+        const { users = [] } = data;
         setPagination((p) => ({
           ...p,
           total: users.length,
