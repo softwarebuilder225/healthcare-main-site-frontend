@@ -47,6 +47,7 @@ interface ResearchAgentProps {
   logout: () => void;
   onAddToKB: (agentResultIds: number[]) => Promise<void>;
   onDeleteKB: (kbId: number) => Promise<void>;
+  setShowStartModal: (value: boolean) => void;
   onSelectConversation: (item: ConversationHistoryItem) => Promise<void>;
   fetchAgentResults: (conversationId: number) => Promise<void>;
   handleFilterChange: (newFilters: FilterField[]) => void | Promise<void>;
@@ -65,6 +66,7 @@ const ResearchAgentTab = ({
   loading,
   user,
   isAuthenticated,
+  setShowStartModal,
   logout,
   onAddToKB,
   onDeleteKB,
@@ -87,6 +89,7 @@ const ResearchAgentTab = ({
   const [selectedAgentResults, setSelectedAgentResults] = useState<number[]>(
     []
   );
+  
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedKnowledgeBase, setSelectedKnowledgeBase] =
     useState<KnowledgeBase | null>(null);
@@ -258,6 +261,8 @@ const ResearchAgentTab = ({
     setQuery("");
   };
 
+  
+
   const handleSubmit = (
     e: React.FormEvent<HTMLFormElement | HTMLInputElement>
   ) => {
@@ -321,6 +326,7 @@ const ResearchAgentTab = ({
           onSelectConversation={onSelectConversation}
           setLeftSidebarCollapsed={setLeftSidebarCollapsed}
           setMobileMenuOpen={setMobileMenuOpen}
+          setShowStartModal={setShowStartModal}
           currentConversationId={currentConversation.conversation_id}
           /* Just added temporarily for fixing ts lint errors, Ming will take care of it */
           layoutMode="chatOnly"
