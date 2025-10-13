@@ -17,36 +17,26 @@ import EditFeedbackModal from "./EditFeedbackModal";
 import ConfirmModal from "../../ConfirmModal";
 import ProfileImage from "../../ProfileImage";
 import { getInitials } from "@/utils";
+import { OAuthUser } from "@/types/auth";
 
 interface ContentFeedbackProps {
   feedbackCollapsed: boolean;
   saving: boolean;
+  currentUser: OAuthUser;
   setFeedbackCollapsed: (value: boolean) => void;
   activeFeedbackItems: SectionComment[];
   resolvedFeedbackItems: SectionComment[];
   addFeedback: (feedback: string) => Promise<void>;
-  editFeedback: (
-    commentId: number,
-    content_version_id: number,
-    feedback: string
-  ) => Promise<void>;
-  resolveFeedback: (
-    content_version_id: number,
-    commentId: number
-  ) => Promise<void>;
-  unresolveFeedback: (
-    content_version_id: number,
-    commentId: number
-  ) => Promise<void>;
-  deleteFeedback: (
-    content_version_id: number,
-    comment_id: number
-  ) => Promise<void>;
+  editFeedback: (commentId: number, feedback: string) => Promise<void>;
+  resolveFeedback: (commentId: number) => Promise<void>;
+  unresolveFeedback: (commentId: number) => Promise<void>;
+  deleteFeedback: (comment_id: number) => Promise<void>;
 }
 
 export default function ContentFeedback({
   saving,
   feedbackCollapsed,
+  currentUser,
   setFeedbackCollapsed,
   activeFeedbackItems,
   resolvedFeedbackItems,
@@ -245,18 +235,21 @@ export default function ContentFeedback({
                               className="text-xs"
                             />
                           </button>
-                          <button
-                            className="p-1 text-red-500 transition-colors"
-                            onClick={() => {
-                              setSelectedFeedback(feedback);
-                              setShowDeleteModal(true);
-                            }}
-                          >
-                            <DeleteOutlined
-                              title="delete feedback"
-                              className="text-xs"
-                            />
-                          </button>
+                          {parseInt(currentUser.id) ===
+                            feedback.commenter_id && (
+                            <button
+                              className="p-1 text-red-500 transition-colors"
+                              onClick={() => {
+                                setSelectedFeedback(feedback);
+                                setShowDeleteModal(true);
+                              }}
+                            >
+                              <DeleteOutlined
+                                title="delete feedback"
+                                className="text-xs"
+                              />
+                            </button>
+                          )}
                         </>
                       )}
                     </div>
@@ -280,11 +273,7 @@ export default function ContentFeedback({
             onClose={() => setShowEditModal(false)}
             onSave={async (feedback: string) => {
               if (!selectedFeedback) return;
-              await editFeedback(
-                selectedFeedback.id,
-                selectedFeedback.content_version_id,
-                feedback
-              );
+              await editFeedback(selectedFeedback.id, feedback);
               setShowEditModal(false);
             }}
             loading={saving}
@@ -295,10 +284,7 @@ export default function ContentFeedback({
             onClose={() => setShowResolveModal(false)}
             onConfirm={async () => {
               if (!selectedFeedback) return;
-              await resolveFeedback(
-                selectedFeedback.content_version_id,
-                selectedFeedback.id
-              );
+              await resolveFeedback(selectedFeedback.id);
               setShowResolveModal(false);
             }}
             title="Resolve Feedback"
@@ -311,10 +297,7 @@ export default function ContentFeedback({
             onClose={() => setShowUnresolveModal(false)}
             onConfirm={async () => {
               if (!selectedFeedback) return;
-              await unresolveFeedback(
-                selectedFeedback.content_version_id,
-                selectedFeedback.id
-              );
+              await unresolveFeedback(selectedFeedback.id);
               setShowUnresolveModal(false);
             }}
             title="Unresolve Feedback"
@@ -327,10 +310,7 @@ export default function ContentFeedback({
             onClose={() => setShowDeleteModal(false)}
             onConfirm={async () => {
               if (!selectedFeedback) return;
-              await deleteFeedback(
-                selectedFeedback.content_version_id,
-                selectedFeedback.id
-              );
+              await deleteFeedback(selectedFeedback.id);
               setShowDeleteModal(false);
             }}
             title="Delete Feedback"

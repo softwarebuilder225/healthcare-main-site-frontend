@@ -16,6 +16,7 @@ import {
   deleteKnowledgeBase,
   addAgentResultsToKnowledgeBase,
   sendMessageToResearchAgent,
+  startNewKBChat,
 } from "@/app/api/my-protocols/kb";
 import { FilterField } from "@/types";
 import ResearchAgent from "@/components/ui/protocols/knowledge-base/ResearchAgent";
@@ -31,6 +32,7 @@ import {
 } from "@/types/protocol-agent";
 import { useAuth } from "@/components/contexts/AuthContext";
 import { OAuthUser } from "@/types/auth";
+import NewChatModal from "@/components/ui/protocols/chat/NewChatModal";
 
 // ===========================|| TRIALS - DETAIL ||=========================== //
 
@@ -70,6 +72,8 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
   ];
 
   const [loadingAgent, setLoadingAgent] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [showStartModal, setShowStartModal] = useState(false);
   const [loadingDataSources, setLoadingDataSources] = useState(false);
   const [loadingClinicalGov, setLoadingClinicalGov] = useState(false);
 
@@ -231,6 +235,35 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
     );
   };
 
+  const handleNewChat = async () => {
+    setSaving(true);
+    try {
+      const { conversation } = await startNewKBChat({
+        protocol_id: protocolId,
+        force_new: true,
+        message_limit: 50,
+      });
+
+      showSuccessToast("Created successfully.");
+      setHistory([
+        {
+          conversation_id: conversation.conversation_id,
+          title: conversation.title,
+          message_count: conversation.total_message_count,
+          last_updated: conversation.oldest_timestamp,
+        },
+        ...history,
+      ]);
+      setCurrentConversation(conversation);
+      setShowStartModal(false);
+    } catch (err: any) {
+      console.error(err);
+      showErrorToast(err?.message || "Failed to start new chat.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSelectConversation = async (item: ConversationHistoryItem) => {
     if (currentConversation?.conversation_id === item.conversation_id) return;
 
@@ -369,6 +402,7 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
                 user={user as OAuthUser}
                 isAuthenticated={isAuthenticated}
                 logout={logout}
+                setShowStartModal={setShowStartModal}
                 onAddToKB={handleAddToKnowledgeBase}
                 onDeleteKB={handleDeleteKnowledgBase}
                 onSelectConversation={handleSelectConversation}
@@ -388,6 +422,12 @@ const KnowledgeBaseAdd = ({ params }: { params: { protocolId: number } }) => {
           </TabPanel>
         </div>
       </MainCard>
+      <NewChatModal
+        isOpen={showStartModal}
+        loading={saving}
+        onClose={() => setShowStartModal(false)}
+        onCreate={handleNewChat}
+      />
     </div>
   );
 };

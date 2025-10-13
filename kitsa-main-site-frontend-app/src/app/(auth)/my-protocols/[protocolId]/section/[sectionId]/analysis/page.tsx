@@ -23,6 +23,8 @@ import {
   editComment,
   deleteComment,
   getFeedbacks,
+  updateFeedback,
+  deleteFeedback,
 } from "@/app/api/my-protocols/comments";
 
 // Import your existing components
@@ -545,23 +547,28 @@ export default function ProtocolFeasibilityAnalysisPage({
   };
 
   const handleEditComment =
-    (comment_type: string) =>
-    async (commentId: number, content_version_id: number, comment: string) => {
+    (comment_type: string) => async (commentId: number, comment: string) => {
+      if (!sectionContent) {
+        showErrorToast("No content version is selected.");
+        return;
+      }
       setSaving(true);
       try {
-        await editComment(
-          protocolId,
-          sectionId,
-          content_version_id,
-          commentId,
-          {
-            comment_text: comment,
-          }
-        );
-
-        if (comment_type === "comment") {
+        if (comment_type == "comment") {
+          await editComment(
+            protocolId,
+            sectionId,
+            sectionContent.id,
+            commentId,
+            {
+              comment_text: comment,
+            }
+          );
           await fetchComments();
         } else {
+          await updateFeedback(protocolId, sectionId, commentId, {
+            comment_text: comment,
+          });
           await fetchFeedbacks();
         }
       } catch (error: any) {
@@ -572,23 +579,29 @@ export default function ProtocolFeasibilityAnalysisPage({
     };
 
   const handleResolveComment =
-    (comment_type: string) =>
-    async (content_version_id: number, comment_id: number) => {
+    (comment_type: string) => async (comment_id: number) => {
+      if (!sectionContent) {
+        showErrorToast("No content version is selected.");
+        return;
+      }
       setSaving(true);
       try {
-        await editComment(
-          protocolId,
-          sectionId,
-          content_version_id,
-          comment_id,
-          {
-            is_resolved: true,
-          }
-        );
-
         if (comment_type === "comment") {
+          await editComment(
+            protocolId,
+            sectionId,
+            sectionContent.id,
+            comment_id,
+            {
+              is_resolved: true,
+            }
+          );
+
           await fetchComments();
         } else {
+          await updateFeedback(protocolId, sectionId, comment_id, {
+            is_resolved: true,
+          });
           await fetchFeedbacks();
         }
       } catch (error: any) {
@@ -599,23 +612,29 @@ export default function ProtocolFeasibilityAnalysisPage({
     };
 
   const handleUnresolveComment =
-    (comment_type: string) =>
-    async (content_version_id: number, comment_id: number) => {
+    (comment_type: string) => async (comment_id: number) => {
+      if (!sectionContent) {
+        showErrorToast("No content version is selected.");
+        return;
+      }
+
       setSaving(true);
       try {
-        await editComment(
-          protocolId,
-          sectionId,
-          content_version_id,
-          comment_id,
-          {
-            is_resolved: false,
-          }
-        );
-
         if (comment_type === "comment") {
+          await editComment(
+            protocolId,
+            sectionId,
+            sectionContent.id,
+            comment_id,
+            {
+              is_resolved: false,
+            }
+          );
           await fetchComments();
         } else {
+          await updateFeedback(protocolId, sectionId, comment_id, {
+            is_resolved: false,
+          });
           await fetchFeedbacks();
         }
       } catch (error: any) {
@@ -626,20 +645,25 @@ export default function ProtocolFeasibilityAnalysisPage({
     };
 
   const handleDeleteComment =
-    (comment_type: string) =>
-    async (content_version_id: number, comment_id: number) => {
+    (comment_type: string) => async (comment_id: number) => {
+      if (!sectionContent) {
+        showErrorToast("No content version is selected.");
+        return;
+      }
+
       setSaving(true);
       try {
-        await deleteComment(
-          protocolId,
-          sectionId,
-          content_version_id,
-          comment_id
-        );
-
         if (comment_type === "comment") {
+          await deleteComment(
+            protocolId,
+            sectionId,
+            sectionContent.id,
+            comment_id
+          );
+
           await fetchComments();
         } else {
+          await deleteFeedback(protocolId, sectionId, comment_id);
           await fetchFeedbacks();
         }
       } catch (error: any) {
@@ -828,10 +852,7 @@ export default function ProtocolFeasibilityAnalysisPage({
               onReplyComment={handleReplyComment}
               setReplyToComment={setReplyToComment}
               selectedText={selectedText}
-              sectionStatus={section?.status || ""}
               saving={saving}
-              showChatBox={handleShowChatFromSidebar}
-              layoutMode={layoutMode}
               selectedComment={selectedComment}
               setSelectedComment={setSelectedComment}
             />

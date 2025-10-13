@@ -39,6 +39,18 @@ const editCommentSchema = Yup.object().shape({
   resolved_by: Yup.number().optional(),
 });
 
+const updateFeedbackSchema = Yup.object().shape({
+  comment_text: Yup.string().when("is_resolved", ([isResolved], schema) => {
+    if (isResolved === undefined) {
+      return schema.required("Comment text is required unless resolving");
+    } else {
+      return schema.notRequired();
+    }
+  }),
+  is_resolved: Yup.boolean().optional(),
+  resolution_note: Yup.string().optional(),
+});
+
 export const getComments = async (
   protocolId: number,
   sectionId: number,
@@ -220,6 +232,61 @@ export const getFeedbacks = async (protocolId: number, sectionId: number) => {
       throw new Error(
         "An unexpected error occurred while fetching protocol feedback details"
       );
+    }
+  }
+};
+
+export const updateFeedback = async (
+  protocolId: number,
+  sectionId: number,
+  feedbackId: number,
+  data: any
+) => {
+  try {
+    await updateFeedbackSchema.validate(data);
+    const response = await apbApiClient.patch(
+      `/protocol/feedback/update/${protocolId}/${sectionId}/${feedbackId}`,
+      data
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to edit feedback");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while editing feedback");
+    }
+  }
+};
+
+export const deleteFeedback = async (
+  protocolId: number,
+  sectionId: number,
+  feedbackId: number
+) => {
+  try {
+    const response = await apbApiClient.delete(
+      `/protocol/feedback/delete/${protocolId}/${sectionId}/${feedbackId}`
+    );
+
+    const responseData = response.data;
+
+    if (responseData?.status === "error") {
+      throw new Error("Failed to delete feedback");
+    }
+
+    return responseData?.data;
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error("An unexpected error occurred while deleting feedback");
     }
   }
 };

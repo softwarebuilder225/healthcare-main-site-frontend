@@ -37,23 +37,10 @@ interface ApprovalContentProps {
     comments: string | null
   ) => Promise<void>;
   addFeedback: (feedback: string) => Promise<void>;
-  editFeedback: (
-    commentId: number,
-    content_version_id: number,
-    feedback: string
-  ) => Promise<void>;
-  resolveFeedback: (
-    content_version_id: number,
-    comment_id: number
-  ) => Promise<void>;
-  unresolveFeedback: (
-    content_version_id: number,
-    comment_id: number
-  ) => Promise<void>;
-  deleteFeedback: (
-    content_version_id: number,
-    comment_id: number
-  ) => Promise<void>;
+  editFeedback: (commentId: number, feedback: string) => Promise<void>;
+  resolveFeedback: (comment_id: number) => Promise<void>;
+  unresolveFeedback: (comment_id: number) => Promise<void>;
+  deleteFeedback: (comment_id: number) => Promise<void>;
   stages: WorkflowStage[];
   currentStage: WorkflowStage;
   setSelectedText: (value: string) => void;
@@ -261,6 +248,7 @@ export default function ApprovalContent({
 
         {/* Feedback Section */}
         <ContentFeedback
+          currentUser={user}
           feedbackCollapsed={feedbackCollapsed}
           setFeedbackCollapsed={setFeedbackCollapsed}
           activeFeedbackItems={activeFeedback}
