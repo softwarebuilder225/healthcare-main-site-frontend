@@ -636,7 +636,7 @@ export default function SiteCurationMainPage() {
           onSave={(updatedTags: string[]) => {
             handleAfterSaveSiteTag(updatedTags, row.site_id);
           }}
-          value={row.site_tags}
+          value={row.site_tags || []}
         />
       ),
     },
@@ -1200,7 +1200,6 @@ export default function SiteCurationMainPage() {
                 : f.type === "datetimerange"
                 ? { start_date_time: "", end_date_time: "" }
                 : f.type === "checkbox" ||
-                  f.type === "select" ||
                   f.type === "autocomplete" ||
                   f.type === "creatableautocomplete" ||
                   f.type === "searchableautocomplete"
