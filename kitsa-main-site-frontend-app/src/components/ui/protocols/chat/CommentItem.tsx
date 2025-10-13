@@ -24,20 +24,10 @@ interface CommentItemProps {
   handleReply: (parentCommentId: number) => void;
   saving: boolean;
   selectedCommentId?: number | null;
-  currentUser: any;
   onSelectComment: (item: SectionComment) => void;
-  onDeleteComment: (
-    content_version_id: number,
-    comment_id: number
-  ) => Promise<void>;
-  onResolveComment: (
-    content_version_id: number,
-    commentId: number
-  ) => Promise<void>;
-  onUnresolveComment: (
-    content_version_id: number,
-    comment_id: number
-  ) => Promise<void>;
+  onDeleteComment: (comment_id: number) => Promise<void>;
+  onResolveComment: (commentId: number) => Promise<void>;
+  onUnresolveComment: (comment_id: number) => Promise<void>;
 }
 
 export default function CommentItem({
@@ -53,7 +43,6 @@ export default function CommentItem({
   onDeleteComment,
   onResolveComment,
   onUnresolveComment,
-  currentUser,
 }: CommentItemProps) {
   // Collapse state - collapsed by default unless selected
   const [isExpanded, setIsExpanded] = useState(
@@ -74,16 +63,16 @@ export default function CommentItem({
   };
 
   const handleDelete = async () => {
-    await onDeleteComment(comment.content_version_id, comment.id);
+    await onDeleteComment(comment.id);
     setShowDeleteModal(false);
   };
 
   const handleResolve = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (comment.is_resolved) {
-      onUnresolveComment(comment.content_version_id, comment.id);
+      onUnresolveComment(comment.id);
     } else if (!comment.is_resolved) {
-      onResolveComment(comment.content_version_id, comment.id);
+      onResolveComment(comment.id);
     }
   };
 
@@ -153,19 +142,16 @@ export default function CommentItem({
               </button>
 
               {/* Delete button */}
-              {currentUser.id &&
-                comment.commenter_id === parseInt(currentUser.id) && (
-                  <button
-                    onClick={() => {
-                      setShowDeleteModal(true);
-                    }}
-                    disabled={saving}
-                    className="p-1 rounded hover:bg-red-50 text-gray-500 hover:text-red-600 transition-colors"
-                    title="Delete comment"
-                  >
-                    <DeleteOutlined className="text-sm" />
-                  </button>
-                )}
+              <button
+                onClick={() => {
+                  setShowDeleteModal(true);
+                }}
+                disabled={saving}
+                className="p-1 rounded hover:bg-red-50 text-gray-500 hover:text-red-600 transition-colors"
+                title="Delete comment"
+              >
+                <DeleteOutlined className="text-sm" />
+              </button>
             </div>
           </div>
 

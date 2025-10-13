@@ -9,8 +9,6 @@ import { SectionComment, SectionEvent } from "@/types/protocol-agent";
 import CommentItem from "./CommentItem";
 import ActivityItem from "./ActivityItem";
 
-type LayoutMode = "both" | "chatOnly" | "approvalOnly";
-
 interface ChatRightSidebarProps {
   rightSidebarCollapsed: boolean;
   setRightSidebarCollapsed: (value: boolean) => void;
@@ -19,26 +17,14 @@ interface ChatRightSidebarProps {
   setSelectedComment: (item: SectionComment) => void;
   events: SectionEvent[];
   onAddComment: (comment: string) => Promise<void>;
-  onDeleteComment: (
-    content_version_id: number,
-    commentId: number
-  ) => Promise<void>;
-  onResolveComment: (
-    content_version_id: number,
-    commentId: number
-  ) => Promise<void>;
-  onUnresolveComment: (
-    content_version_id: number,
-    comment_id: number
-  ) => Promise<void>;
+  onDeleteComment: (commentId: number) => Promise<void>;
+  onResolveComment: (commentId: number) => Promise<void>;
+  onUnresolveComment: (comment_id: number) => Promise<void>;
   onReplyComment: (commentId: number, comment: string) => Promise<void>;
   replyToComment: number | null;
   setReplyToComment: (id: number | null) => void;
   selectedText: string;
-  sectionStatus?: string;
   saving: boolean;
-  showChatBox: () => void;
-  layoutMode: LayoutMode;
   currentUser: any;
 }
 
@@ -59,9 +45,6 @@ export default function ChatRightSideBar({
   selectedText,
   saving,
   currentUser,
-  sectionStatus = "draft",
-  showChatBox,
-  layoutMode,
 }: ChatRightSidebarProps) {
   const [activeTab, setActiveTab] = useState<"comments" | "activity">(
     "comments"
@@ -191,7 +174,6 @@ export default function ChatRightSideBar({
                           <CommentItem
                             key={comment.id}
                             comment={comment}
-                            currentUser={currentUser}
                             handleReply={handleReply}
                             onDeleteComment={onDeleteComment}
                             onResolveComment={onResolveComment}
