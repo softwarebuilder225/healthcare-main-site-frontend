@@ -598,38 +598,47 @@ export default function SiteFeasibilityPage() {
               {teamMembers.map((member) => (
                 <div
                   key={member.id}
-                  className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-md transition-shadow"
+                  className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg hover:border-blue-300 hover:-translate-y-1 transition-all duration-300 cursor-pointer group"
+                  onClick={() => handleViewTeamMember(member)}
                 >
-                  <div className="flex items-start justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                        <UserOutlined className="text-sm text-blue-600" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-gray-900 text-xs truncate">
-                          {member.display_name || member.full_name || 'N/A'}
-                        </h3>
-                        {member.role && (
-                          <p className="text-[10px] text-gray-500 truncate">{member.role}</p>
-                        )}
-                      </div>
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-gray-900 text-sm truncate group-hover:text-blue-600 transition-colors">
+                        {member.display_name || member.full_name || 'N/A'}
+                      </h3>
+                      {member.role && (
+                        <div className="mt-1">
+                          <Chip 
+                            label={member.role} 
+                            status="note" 
+                            className="!text-[10px] !px-1.5 !py-0.5 !h-auto !min-h-0" 
+                          />
+                        </div>
+                      )}
+                      {member.job_title && (
+                        <p className="text-[10px] text-gray-500 mt-1 truncate">{member.job_title}</p>
+                      )}
                     </div>
                     <button
-                      onClick={() => handleViewTeamMember(member)}
-                      className="text-blue-600 hover:text-blue-700 p-0.5"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleViewTeamMember(member);
+                      }}
+                      className="text-green-500 p-1 rounded transition-colors"
                       title="View details"
                     >
                       <EyeOutlined className="text-sm" />
                     </button>
                   </div>
 
-                  <div className="space-y-1.5 text-xs">
+                  <div className="space-y-2 text-xs">
                     {member.email && (
-                      <div className="flex items-center gap-1.5 text-gray-600">
-                        <MailOutlined className="text-gray-400 flex-shrink-0 text-[10px]" />
+                      <div className="flex items-center gap-2 text-gray-600 group/item hover:text-blue-600 transition-colors">
+                        <MailOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-blue-500" />
                         <a
                           href={`mailto:${member.email}`}
-                          className="hover:text-blue-600 truncate text-[10px]"
+                          onClick={(e) => e.stopPropagation()}
+                          className="truncate text-[10px]"
                           title={member.email}
                         >
                           {member.email}
@@ -638,11 +647,12 @@ export default function SiteFeasibilityPage() {
                     )}
 
                     {member.phone && (
-                      <div className="flex items-center gap-1.5 text-gray-600">
-                        <PhoneOutlined className="text-gray-400 flex-shrink-0 text-[10px]" />
+                      <div className="flex items-center gap-2 text-gray-600 group/item hover:text-green-600 transition-colors">
+                        <PhoneOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-green-500" />
                         <a
                           href={`tel:${member.phone}`}
-                          className="hover:text-blue-600 text-[10px]"
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-[10px]"
                           title="Phone"
                         >
                           {member.phone}
@@ -651,11 +661,12 @@ export default function SiteFeasibilityPage() {
                     )}
 
                     {member.mobile_phone && (
-                      <div className="flex items-center gap-1.5 text-gray-600">
-                        <MobileOutlined className="text-gray-400 flex-shrink-0 text-[10px]" />
+                      <div className="flex items-center gap-2 text-gray-600 group/item hover:text-purple-600 transition-colors">
+                        <MobileOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-purple-500" />
                         <a
                           href={`tel:${member.mobile_phone}`}
-                          className="hover:text-blue-600 text-[10px]"
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-[10px]"
                           title="Mobile"
                         >
                           {member.mobile_phone}
@@ -664,23 +675,24 @@ export default function SiteFeasibilityPage() {
                     )}
 
                     {member.cv_url && (
-                      <div className="flex items-center gap-1.5 text-gray-600">
-                        <FilePdfOutlined className="text-gray-400 flex-shrink-0 text-[10px]" />
+                      <div className="flex items-center gap-2 text-gray-600 group/item hover:text-red-600 transition-colors">
+                        <FilePdfOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-red-500" />
                         <a
                           href={member.cv_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="hover:text-blue-600 truncate text-[10px]"
+                          onClick={(e) => e.stopPropagation()}
+                          className="truncate text-[10px]"
                           title={member.cv_url}
                         >
-                          {member.cv_url}
+                          View CV
                         </a>
                       </div>
                     )}
 
                     {member.notes && (
-                      <div className="mt-1.5 pt-1.5 border-t border-gray-100">
-                        <p className="text-[10px] text-gray-500 line-clamp-2" title={member.notes}>
+                      <div className="mt-2 pt-2 border-t border-gray-100">
+                        <p className="text-[10px] text-gray-500 line-clamp-2 italic" title={member.notes}>
                           {member.notes}
                         </p>
                       </div>
@@ -764,15 +776,6 @@ export default function SiteFeasibilityPage() {
         size="xl"
         footer={
           <div className="flex justify-end gap-3">
-            {selectedTeamMember?.email && (
-              <Button
-                variant="secondary"
-                title="Send Email"
-                onClick={() => window.location.href = `mailto:${selectedTeamMember.email}`}
-                startIcon={<MailOutlined />}
-                className="px-6 py-2"
-              />
-            )}
             <Button
               variant="primary"
               title="Close"
@@ -784,36 +787,35 @@ export default function SiteFeasibilityPage() {
       >
         {selectedTeamMember && (
           <div className="px-6 py-4">
-            {/* Header Section with Avatar */}
-            <div className="flex items-start gap-6 pb-6 border-b border-gray-200">
-              <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center flex-shrink-0 shadow-lg">
-                <UserOutlined className="text-3xl text-white" />
-              </div>
-              <div className="flex-1">
-                <div className="flex items-start justify-between">
-                  <div>
+            {/* Header Section */}
+            <div className="pb-6 border-b border-gray-200">
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-2">
                     <h3 className="text-2xl font-bold text-gray-900">
                       {selectedTeamMember.title && `${selectedTeamMember.title} `}
                       {selectedTeamMember.display_name || selectedTeamMember.full_name}
                     </h3>
-                    {selectedTeamMember.role && (
-                      <div className="mt-2">
-                        <Chip label={selectedTeamMember.role} status="primary" />
-                      </div>
+                    {!selectedTeamMember.is_active && (
+                      <Chip label="Inactive" status="error" />
                     )}
                   </div>
-                  {!selectedTeamMember.is_active && (
-                    <Chip label="Inactive" status="error" />
+                  
+                  <div className="flex flex-wrap gap-2 items-center">
+                    {selectedTeamMember.role && (
+                      <Chip label={selectedTeamMember.role} status="primary" />
+                    )}
+                    {selectedTeamMember.job_title && (
+                      <span className="text-gray-600 font-medium">{selectedTeamMember.job_title}</span>
+                    )}
+                  </div>
+
+                  {selectedTeamMember.department && (
+                    <p className="text-gray-500 mt-2 text-sm">
+                      <span className="font-medium">Department:</span> {selectedTeamMember.department}
+                    </p>
                   )}
                 </div>
-                {selectedTeamMember.job_title && (
-                  <p className="text-gray-600 mt-2 font-medium">{selectedTeamMember.job_title}</p>
-                )}
-                {selectedTeamMember.department && (
-                  <p className="text-gray-500 text-sm mt-1">
-                    Department: {selectedTeamMember.department}
-                  </p>
-                )}
               </div>
             </div>
 
@@ -883,39 +885,50 @@ export default function SiteFeasibilityPage() {
               </div>
             </div>
 
-            {/* Credentials & Qualifications Section */}
-            {(selectedTeamMember.credentials?.length > 0 || Object.keys(selectedTeamMember.qualifications || {}).length > 0) && (
+            {/* Credentials Section */}
+            {selectedTeamMember.credentials?.length > 0 && (
               <div className="mt-6 space-y-4">
                 <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                   <FileTextOutlined className="text-blue-600" />
-                  Credentials & Qualifications
+                  Credentials
                 </h4>
                 <div className="bg-gray-50 rounded-lg p-4">
-                  {selectedTeamMember.credentials?.length > 0 && (
-                    <div className="mb-4">
-                      <p className="text-sm font-medium text-gray-700 mb-2">Credentials</p>
-                      <div className="flex flex-wrap gap-2">
-                        {selectedTeamMember.credentials.map((cred: string, index: number) => (
-                          <Chip key={index} label={cred} status="success" />
-                        ))}
+                  <div className="flex flex-wrap gap-2">
+                    {selectedTeamMember.credentials.map((cred: string, index: number) => (
+                      <Chip key={index} label={cred} status="success" />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Qualifications Section */}
+            {Object.keys(selectedTeamMember.qualifications || {}).length > 0 && (
+              <div className="mt-6 space-y-4">
+                <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                  <FileTextOutlined className="text-blue-600" />
+                  Qualifications
+                </h4>
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <div className="space-y-3">
+                    {Object.entries(selectedTeamMember.qualifications).map(([key, value]: [string, any], index) => (
+                      <div key={index} className="bg-white rounded-lg p-3 border border-gray-200">
+                        <p className="text-sm font-semibold text-gray-900 mb-2 capitalize">{key}</p>
+                        {Array.isArray(value) ? (
+                          <ul className="space-y-1">
+                            {value.map((item: any, idx: number) => (
+                              <li key={idx} className="text-sm text-gray-700 flex items-start gap-2">
+                                <span className="text-blue-500 mt-1">•</span>
+                                <span>{String(item)}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="text-sm text-gray-700">{String(value)}</p>
+                        )}
                       </div>
-                    </div>
-                  )}
-                  {Object.keys(selectedTeamMember.qualifications || {}).length > 0 && (
-                    <div>
-                      <p className="text-sm font-medium text-gray-700 mb-2">Qualifications</p>
-                      <div className="space-y-2">
-                        {Object.entries(selectedTeamMember.qualifications).map(([key, value]: [string, any], index) => (
-                          <div key={index} className="flex items-start gap-2">
-                            <span className="text-gray-600 text-sm">•</span>
-                            <p className="text-gray-700 text-sm flex-1">
-                              <span className="font-medium">{key}:</span> {String(value)}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -949,7 +962,7 @@ export default function SiteFeasibilityPage() {
                   </a>
                   {selectedTeamMember.cv_info?.length > 0 && (
                     <div className="mt-3 pt-3 border-t border-blue-200">
-                      <p className="text-xs text-gray-600 mb-2">CV Information:</p>
+                      <p className="text-xs text-gray-600 mb-2 font-medium">CV Information:</p>
                       <div className="space-y-1">
                         {selectedTeamMember.cv_info.map((info: any, index: number) => (
                           <p key={index} className="text-xs text-gray-700">• {String(info)}</p>
@@ -964,16 +977,16 @@ export default function SiteFeasibilityPage() {
             {/* Tags Section */}
             {selectedTeamMember.tags?.length > 0 && (
               <div className="mt-6 space-y-4">
-                <h4 className="text-lg font-semibold text-gray-900">Tags</h4>
-                <div className="flex flex-wrap gap-2">
-                  {selectedTeamMember.tags.map((tag: string, index: number) => (
-                    <span
-                      key={index}
-                      className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium"
-                    >
-                      #{tag}
-                    </span>
-                  ))}
+                <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                  <span className="text-blue-600">#</span>
+                  Tags
+                </h4>
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <div className="flex flex-wrap gap-2">
+                    {selectedTeamMember.tags.map((tag: string, index: number) => (
+                      <Chip key={index} label={`#${tag}`} status="tag" />
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -981,9 +994,12 @@ export default function SiteFeasibilityPage() {
             {/* Notes Section */}
             {selectedTeamMember.notes && (
               <div className="mt-6 space-y-4">
-                <h4 className="text-lg font-semibold text-gray-900">Notes</h4>
+                <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                  <FileTextOutlined className="text-yellow-600" />
+                  Notes
+                </h4>
                 <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                  <p className="text-gray-700 whitespace-pre-wrap leading-relaxed">
+                  <p className="text-gray-700 whitespace-pre-wrap leading-relaxed text-sm">
                     {selectedTeamMember.notes}
                   </p>
                 </div>
@@ -993,17 +1009,21 @@ export default function SiteFeasibilityPage() {
             {/* Social Profiles Section */}
             {Object.keys(selectedTeamMember.social_profiles || {}).length > 0 && (
               <div className="mt-6 space-y-4">
-                <h4 className="text-lg font-semibold text-gray-900">Social Profiles</h4>
-                <div className="grid grid-cols-2 gap-3">
+                <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                  <UserOutlined className="text-blue-600" />
+                  Social Profiles
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {Object.entries(selectedTeamMember.social_profiles).map(([platform, url]: [string, any], index) => (
                     <a
                       key={index}
                       href={String(url)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
+                      className="flex items-center justify-between gap-2 px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200 group"
                     >
                       <span className="capitalize font-medium text-gray-900">{platform}</span>
+                      <EyeOutlined className="text-blue-600 group-hover:text-blue-700" />
                     </a>
                   ))}
                 </div>
@@ -1013,13 +1033,16 @@ export default function SiteFeasibilityPage() {
             {/* External References Section */}
             {Object.keys(selectedTeamMember.external_references || {}).length > 0 && (
               <div className="mt-6 space-y-4">
-                <h4 className="text-lg font-semibold text-gray-900">External References</h4>
-                <div className="bg-gray-50 rounded-lg p-4">
+                <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                  <FileOutlined className="text-blue-600" />
+                  External References
+                </h4>
+                <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
                   <div className="space-y-2">
                     {Object.entries(selectedTeamMember.external_references).map(([key, value]: [string, any], index) => (
                       <div key={index} className="flex items-start justify-between py-2 border-b border-gray-200 last:border-0">
-                        <span className="text-sm font-medium text-gray-700">{key}:</span>
-                        <span className="text-sm text-gray-600">{String(value)}</span>
+                        <span className="text-sm font-medium text-gray-700 capitalize">{key}:</span>
+                        <span className="text-sm text-gray-600 text-right max-w-[60%]">{String(value)}</span>
                       </div>
                     ))}
                   </div>
