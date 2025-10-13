@@ -11,7 +11,6 @@ const statusStyles: Record<string, string> = {
   tag1: "bg-orange-100 text-orange-700",
   active: "bg-green-100 text-green-800",
   prospect: "bg-yellow-100 text-yellow-900",
-  archived: "bg-red-100 text-red-800",
 
   draft: "bg-gray-400 text-white",
   Draft: "bg-gray-400 text-white",
@@ -27,6 +26,15 @@ const statusStyles: Record<string, string> = {
   REJECTED: "bg-red-100 text-red-800",
   pending: "bg-yellow-100 text-yellow-900",
   PENDING: "bg-yellow-100 text-yellow-900",
+
+  // Site Selection Dashboard specific statuses
+  shortlisted: "bg-blue-100 text-blue-800",
+  Shortlisted: "bg-blue-100 text-blue-800",
+  Qualified: "bg-green-100 text-green-800",
+  Disqualified: "bg-red-100 text-red-800",
+  In_Progress: "bg-yellow-100 text-yellow-900",
+  archived: "bg-slate-100 text-slate-700",
+  Archived: "bg-slate-100 text-slate-700",
 
   verified: "bg-green-100 text-green-800",
   unverified: "bg-red-100 text-red-800",
@@ -47,12 +55,12 @@ const statusStyles: Record<string, string> = {
   merge: "bg-green-100 text-green-800",
 
   // Priority levels
-  low: "bg-gray-400 text-white",
+  low: "bg-gray-100 text-gray-700",
   medium: "bg-yellow-100 text-yellow-900",
   high: "bg-orange-100 text-orange-700",
   urgent: "bg-red-100 text-red-800",
 
-  // Activity types (based on your screenshot)
+  // Activity types - Site Feasibility Dashboard
   note: "bg-blue-100 text-blue-800",
   document_upload: "bg-green-100 text-green-800",
   status_update: "bg-purple-100 text-purple-800",
@@ -70,7 +78,7 @@ const borderColors: Record<string, string> = {
   tag1: "",
   active: "border-green-500",
   prospect: "border-cyan-400",
-  archived: "border-red-600",
+  archived: "border-slate-300",
   CREATED: "",
   DELETED: "",
   MERGED: "",
@@ -91,7 +99,7 @@ const Chip: React.FC<CustomChipProps> = ({
 }) => {
   const base =
     "inline-block rounded-full px-3 py-1 text-xs font-normal mr-1 align-middle";
-  const colorClass = statusStyles[status] || "";
+  const colorClass = statusStyles[status] || "bg-gray-100 text-gray-700"; // Default fallback color
   const borderClass = borderColors[status] || "";
 
   return (

@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { EnvironmentOutlined, DeleteOutlined, EyeOutlined, EditOutlined, PlusOutlined, LoadingOutlined, FileOutlined, CloseOutlined } from "@ant-design/icons";
+import { EnvironmentOutlined, DeleteOutlined, EyeOutlined, EditOutlined, PlusOutlined, LoadingOutlined, FileOutlined, CloseOutlined, UserOutlined, MailOutlined, PhoneOutlined, FilePdfOutlined, FileTextOutlined, MobileOutlined } from "@ant-design/icons";
 
 import MainCard from "@/components/ui/MainCard";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -19,6 +19,7 @@ import { FilterField } from "@/types";
 import ActivityModal from "./ActivityModal";
 import { getSiteSelectionActivities, deleteSiteSelectionActivity, updateSiteSelectionActivity } from "@/app/api/site-selection";
 import { agenticPlatformGeneralFilterValues } from "@/app/api/common";
+import { getSiteDetailTeamMembers } from "@/app/api/site/detail";
 
 
 export default function SiteFeasibilityPage() {
@@ -99,6 +100,12 @@ export default function SiteFeasibilityPage() {
   const [activityTypeOptions, setActivityTypeOptions] = useState<Array<{ label: string; value: string }>>([]);
   const [priorityOptions, setPriorityOptions] = useState<Array<{ label: string; value: string }>>([]);
 
+  // Team members state
+  const [teamMembers, setTeamMembers] = useState<any[]>([]);
+  const [loadingTeamMembers, setLoadingTeamMembers] = useState(false);
+  const [showTeamMemberModal, setShowTeamMemberModal] = useState(false);
+  const [selectedTeamMember, setSelectedTeamMember] = useState<any>(null);
+
   useEffect(() => {
     if (!siteId) {
       router.push("/site-selection");
@@ -108,17 +115,10 @@ export default function SiteFeasibilityPage() {
     }
   }, [siteId, router]);
 
-  // Map activity types to chip status for consistent styling
-  const getActivityTypeStatus = (type: string): string => {
-    const statusMap: Record<string, string> = {
-      note: "in_progress",
-      document_upload: "success",
-      status_update: "pending",
-      meeting_scheduled: "in_process",
-      task_assigned: "in_process",
-      follow_up_request: "pending",
-    };
-    return statusMap[type] || "tag";
+  // Helper function to get activity type label from options
+  const getActivityTypeLabel = (activityType: string): string => {
+    const option = activityTypeOptions.find(opt => opt.value === activityType);
+    return option?.label || activityType;
   };
 
   const handleDocumentClick = (doc: any) => {
@@ -207,19 +207,8 @@ export default function SiteFeasibilityPage() {
       sortable: true,
       width: "15%",
       renderCell: (row: any, value: any) => {
-        const typeLabels: Record<string, string> = {
-          note: "Note",
-          document_upload: "Document",
-          status_update: "Status Update",
-          meeting_scheduled: "Meeting",
-          task_assigned: "Task",
-          follow_up_request: "Follow-up",
-        };
-
-        const label = typeLabels[value] || value;
-        const status = getActivityTypeStatus(value);
-
-        return <Chip label={label} status={status} />;
+        const label = getActivityTypeLabel(value);
+        return <Chip label={label} status={value} />;
       },
     },
     {
@@ -278,7 +267,7 @@ export default function SiteFeasibilityPage() {
         );
       },
     },
-  ], []);
+  ], [activityTypeOptions]);
 
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
@@ -316,6 +305,13 @@ export default function SiteFeasibilityPage() {
 
     initializeData();
   }, []);
+
+  // Fetch team members when siteFeasibilityData is available
+  useEffect(() => {
+    if (siteFeasibilityData?.profileId) {
+      fetchTeamMembers();
+    }
+  }, [siteFeasibilityData]);
 
   // Handle filter, search, and pagination changes
   useEffect(() => {
@@ -360,6 +356,30 @@ export default function SiteFeasibilityPage() {
       );
     } catch (err: any) {
       showErrorToast(err?.message || "Failed to fetch filter values");
+    }
+  };
+
+  const fetchTeamMembers = async () => {
+    if (!siteFeasibilityData?.profileId) {
+      console.log("No profileId available for fetching team members");
+      return;
+    }
+
+    setLoadingTeamMembers(true);
+    try {
+      console.log("Fetching team members for profileId:", siteFeasibilityData.profileId);
+      const response = await getSiteDetailTeamMembers({
+        profile_id: siteFeasibilityData.profileId,
+      });
+
+      console.log("Team members response:", response);
+      setTeamMembers(response?.data?.members || []);
+    } catch (err: any) {
+      console.error("Error fetching team members:", err);
+      showErrorToast(err?.message || "Failed to load team members");
+      setTeamMembers([]);
+    } finally {
+      setLoadingTeamMembers(false);
     }
   };
 
@@ -515,6 +535,16 @@ export default function SiteFeasibilityPage() {
     await fetchActivities();
   };
 
+  const handleViewTeamMember = (member: any) => {
+    setSelectedTeamMember(member);
+    setShowTeamMemberModal(true);
+  };
+
+  const handleCloseTeamMemberModal = () => {
+    setShowTeamMemberModal(false);
+    setSelectedTeamMember(null);
+  };
+
   const tableButtons = [
     {
       onClick: handleAddActivity,
@@ -542,7 +572,124 @@ export default function SiteFeasibilityPage() {
           subheading={subheadingComponent}
         />
 
-        <div className="mb-4">
+        {/* Team Members Section */}
+        <div className="mb-6 mt-6">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-base font-semibold text-gray-900">Team Members</h2>
+            {teamMembers.length > 0 && (
+              <span className="text-xs text-gray-500">
+                {teamMembers.length} member{teamMembers.length !== 1 ? 's' : ''}
+              </span>
+            )}
+          </div>
+
+          {loadingTeamMembers ? (
+            <div className="flex items-center justify-center py-8 bg-gray-50 rounded-lg border border-gray-200">
+              <LoadingOutlined className="text-xl text-blue-500 animate-spin" />
+              <span className="ml-2 text-sm text-gray-600">Loading team members...</span>
+            </div>
+          ) : teamMembers.length === 0 ? (
+            <div className="flex items-center justify-center py-6 bg-gray-50 rounded-lg border border-gray-200">
+              <UserOutlined className="text-2xl text-gray-400 mr-2" />
+              <p className="text-sm text-gray-600">No team members found</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              {teamMembers.map((member) => (
+                <div
+                  key={member.id}
+                  className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-md transition-shadow"
+                >
+                  <div className="flex items-start justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <UserOutlined className="text-sm text-blue-600" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-gray-900 text-xs truncate">
+                          {member.display_name || member.full_name || 'N/A'}
+                        </h3>
+                        {member.role && (
+                          <p className="text-[10px] text-gray-500 truncate">{member.role}</p>
+                        )}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => handleViewTeamMember(member)}
+                      className="text-blue-600 hover:text-blue-700 p-0.5"
+                      title="View details"
+                    >
+                      <EyeOutlined className="text-sm" />
+                    </button>
+                  </div>
+
+                  <div className="space-y-1.5 text-xs">
+                    {member.email && (
+                      <div className="flex items-center gap-1.5 text-gray-600">
+                        <MailOutlined className="text-gray-400 flex-shrink-0 text-[10px]" />
+                        <a
+                          href={`mailto:${member.email}`}
+                          className="hover:text-blue-600 truncate text-[10px]"
+                          title={member.email}
+                        >
+                          {member.email}
+                        </a>
+                      </div>
+                    )}
+
+                    {member.phone && (
+                      <div className="flex items-center gap-1.5 text-gray-600">
+                        <PhoneOutlined className="text-gray-400 flex-shrink-0 text-[10px]" />
+                        <a
+                          href={`tel:${member.phone}`}
+                          className="hover:text-blue-600 text-[10px]"
+                          title="Phone"
+                        >
+                          {member.phone}
+                        </a>
+                      </div>
+                    )}
+
+                    {member.mobile_phone && (
+                      <div className="flex items-center gap-1.5 text-gray-600">
+                        <MobileOutlined className="text-gray-400 flex-shrink-0 text-[10px]" />
+                        <a
+                          href={`tel:${member.mobile_phone}`}
+                          className="hover:text-blue-600 text-[10px]"
+                          title="Mobile"
+                        >
+                          {member.mobile_phone}
+                        </a>
+                      </div>
+                    )}
+
+                    {member.cv_url && (
+                      <div className="flex items-center gap-1.5 text-gray-600">
+                        <FilePdfOutlined className="text-gray-400 flex-shrink-0 text-[10px]" />
+                        <a
+                          href={member.cv_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:text-blue-600 truncate text-[10px]"
+                          title={member.cv_url}
+                        >
+                          {member.cv_url}
+                        </a>
+                      </div>
+                    )}
+
+                    {member.notes && (
+                      <div className="mt-1.5 pt-1.5 border-t border-gray-100">
+                        <p className="text-[10px] text-gray-500 line-clamp-2" title={member.notes}>
+                          {member.notes}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <Table
@@ -609,38 +756,312 @@ export default function SiteFeasibilityPage() {
         cancelText="Cancel"
       />
 
+      {/* Team Member Details Modal */}
+      <Modal
+        isOpen={showTeamMemberModal}
+        onClose={handleCloseTeamMemberModal}
+        title="Team Member Details"
+        size="xl"
+        footer={
+          <div className="flex justify-end gap-3">
+            {selectedTeamMember?.email && (
+              <Button
+                variant="secondary"
+                title="Send Email"
+                onClick={() => window.location.href = `mailto:${selectedTeamMember.email}`}
+                startIcon={<MailOutlined />}
+                className="px-6 py-2"
+              />
+            )}
+            <Button
+              variant="primary"
+              title="Close"
+              onClick={handleCloseTeamMemberModal}
+              className="px-6 py-2"
+            />
+          </div>
+        }
+      >
+        {selectedTeamMember && (
+          <div className="px-6 py-4">
+            {/* Header Section with Avatar */}
+            <div className="flex items-start gap-6 pb-6 border-b border-gray-200">
+              <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center flex-shrink-0 shadow-lg">
+                <UserOutlined className="text-3xl text-white" />
+              </div>
+              <div className="flex-1">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h3 className="text-2xl font-bold text-gray-900">
+                      {selectedTeamMember.title && `${selectedTeamMember.title} `}
+                      {selectedTeamMember.display_name || selectedTeamMember.full_name}
+                    </h3>
+                    {selectedTeamMember.role && (
+                      <div className="mt-2">
+                        <Chip label={selectedTeamMember.role} status="primary" />
+                      </div>
+                    )}
+                  </div>
+                  {!selectedTeamMember.is_active && (
+                    <Chip label="Inactive" status="error" />
+                  )}
+                </div>
+                {selectedTeamMember.job_title && (
+                  <p className="text-gray-600 mt-2 font-medium">{selectedTeamMember.job_title}</p>
+                )}
+                {selectedTeamMember.department && (
+                  <p className="text-gray-500 text-sm mt-1">
+                    Department: {selectedTeamMember.department}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Contact Information Section */}
+            <div className="mt-6 space-y-4">
+              <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                <MailOutlined className="text-blue-600" />
+                Contact Information
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {selectedTeamMember.email && (
+                  <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <MailOutlined className="text-blue-600" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">Email</p>
+                        <a
+                          href={`mailto:${selectedTeamMember.email}`}
+                          className="text-blue-600 hover:text-blue-700 font-medium truncate block"
+                        >
+                          {selectedTeamMember.email}
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {selectedTeamMember.phone && (
+                  <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <PhoneOutlined className="text-green-600" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">Phone</p>
+                        <a
+                          href={`tel:${selectedTeamMember.phone}`}
+                          className="text-green-600 hover:text-green-700 font-medium"
+                        >
+                          {selectedTeamMember.phone}
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {selectedTeamMember.mobile_phone && (
+                  <div className="bg-gray-50 rounded-lg p-4 hover:bg-gray-100 transition-colors">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <MobileOutlined className="text-purple-600" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">Mobile</p>
+                        <a
+                          href={`tel:${selectedTeamMember.mobile_phone}`}
+                          className="text-purple-600 hover:text-purple-700 font-medium"
+                        >
+                          {selectedTeamMember.mobile_phone}
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Credentials & Qualifications Section */}
+            {(selectedTeamMember.credentials?.length > 0 || Object.keys(selectedTeamMember.qualifications || {}).length > 0) && (
+              <div className="mt-6 space-y-4">
+                <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                  <FileTextOutlined className="text-blue-600" />
+                  Credentials & Qualifications
+                </h4>
+                <div className="bg-gray-50 rounded-lg p-4">
+                  {selectedTeamMember.credentials?.length > 0 && (
+                    <div className="mb-4">
+                      <p className="text-sm font-medium text-gray-700 mb-2">Credentials</p>
+                      <div className="flex flex-wrap gap-2">
+                        {selectedTeamMember.credentials.map((cred: string, index: number) => (
+                          <Chip key={index} label={cred} status="success" />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {Object.keys(selectedTeamMember.qualifications || {}).length > 0 && (
+                    <div>
+                      <p className="text-sm font-medium text-gray-700 mb-2">Qualifications</p>
+                      <div className="space-y-2">
+                        {Object.entries(selectedTeamMember.qualifications).map(([key, value]: [string, any], index) => (
+                          <div key={index} className="flex items-start gap-2">
+                            <span className="text-gray-600 text-sm">•</span>
+                            <p className="text-gray-700 text-sm flex-1">
+                              <span className="font-medium">{key}:</span> {String(value)}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* CV / Resume Section */}
+            {selectedTeamMember.cv_url && (
+              <div className="mt-6 space-y-4">
+                <h4 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                  <FilePdfOutlined className="text-blue-600" />
+                  CV / Resume
+                </h4>
+                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200">
+                  <a
+                    href={selectedTeamMember.cv_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between group"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center shadow-sm">
+                        <FilePdfOutlined className="text-2xl text-red-500" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900 group-hover:text-blue-600 transition-colors">
+                          {selectedTeamMember.cv_filename || "Curriculum Vitae"}
+                        </p>
+                        <p className="text-xs text-gray-500">Click to view or download</p>
+                      </div>
+                    </div>
+                    <EyeOutlined className="text-xl text-blue-600 group-hover:text-blue-700" />
+                  </a>
+                  {selectedTeamMember.cv_info?.length > 0 && (
+                    <div className="mt-3 pt-3 border-t border-blue-200">
+                      <p className="text-xs text-gray-600 mb-2">CV Information:</p>
+                      <div className="space-y-1">
+                        {selectedTeamMember.cv_info.map((info: any, index: number) => (
+                          <p key={index} className="text-xs text-gray-700">• {String(info)}</p>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Tags Section */}
+            {selectedTeamMember.tags?.length > 0 && (
+              <div className="mt-6 space-y-4">
+                <h4 className="text-lg font-semibold text-gray-900">Tags</h4>
+                <div className="flex flex-wrap gap-2">
+                  {selectedTeamMember.tags.map((tag: string, index: number) => (
+                    <span
+                      key={index}
+                      className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-medium"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Notes Section */}
+            {selectedTeamMember.notes && (
+              <div className="mt-6 space-y-4">
+                <h4 className="text-lg font-semibold text-gray-900">Notes</h4>
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                  <p className="text-gray-700 whitespace-pre-wrap leading-relaxed">
+                    {selectedTeamMember.notes}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Social Profiles Section */}
+            {Object.keys(selectedTeamMember.social_profiles || {}).length > 0 && (
+              <div className="mt-6 space-y-4">
+                <h4 className="text-lg font-semibold text-gray-900">Social Profiles</h4>
+                <div className="grid grid-cols-2 gap-3">
+                  {Object.entries(selectedTeamMember.social_profiles).map(([platform, url]: [string, any], index) => (
+                    <a
+                      key={index}
+                      href={String(url)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors"
+                    >
+                      <span className="capitalize font-medium text-gray-900">{platform}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* External References Section */}
+            {Object.keys(selectedTeamMember.external_references || {}).length > 0 && (
+              <div className="mt-6 space-y-4">
+                <h4 className="text-lg font-semibold text-gray-900">External References</h4>
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <div className="space-y-2">
+                    {Object.entries(selectedTeamMember.external_references).map(([key, value]: [string, any], index) => (
+                      <div key={index} className="flex items-start justify-between py-2 border-b border-gray-200 last:border-0">
+                        <span className="text-sm font-medium text-gray-700">{key}:</span>
+                        <span className="text-sm text-gray-600">{String(value)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
+
       {/* Document Viewer Modal */}
       <Modal
-  isOpen={showDocumentViewer}
-  onClose={handleCloseDocumentViewer}
-  title="Document Viewer"
-  size="xl"
-  footer={
-    <div className="flex justify-end">
-      <Button
-        variant="primary"
-        title="Close"
-        onClick={handleCloseDocumentViewer}
-        className="px-6 py-2"
-      />
-    </div>
-  }
->
-  <div className="px-6 py-6">
-    {selectedDocument && (
-      <DocumentViewer
-        src={selectedDocument.file_path}
-        fileName={selectedDocument.file_name}
-        className="w-full"
-        showPreview={true}
-        compact={true}  // ← Add this prop!
-        onDownload={() => {
-          console.log(`📄 [SiteFeasibility] Document downloaded: ${selectedDocument.file_name}`);
-        }}
-      />
-    )}
-  </div>
-</Modal>
+        isOpen={showDocumentViewer}
+        onClose={handleCloseDocumentViewer}
+        title="Document Viewer"
+        size="xl"
+        footer={
+          <div className="flex justify-end">
+            <Button
+              variant="primary"
+              title="Close"
+              onClick={handleCloseDocumentViewer}
+              className="px-6 py-2"
+            />
+          </div>
+        }
+      >
+        <div className="px-6 py-6">
+          {selectedDocument && (
+            <DocumentViewer
+              src={selectedDocument.file_path}
+              fileName={selectedDocument.file_name}
+              className="w-full"
+              showPreview={true}
+              compact={true}
+              onDownload={() => {
+                console.log(`📄 [SiteFeasibility] Document downloaded: ${selectedDocument.file_name}`);
+              }}
+            />
+          )}
+        </div>
+      </Modal>
     </div>
   );
 }

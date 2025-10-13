@@ -29,6 +29,11 @@ const GetSiteDetailQASchema = Yup.object().shape({
   profile_id: Yup.string().required("Profile ID is required"),
 });
 
+// GET Site Detail Team Members - Retrieve site team members
+const GetSiteDetailTeamMembersSchema = Yup.object().shape({
+  profile_id: Yup.string().required("Profile ID is required"),
+});
+
 export const getSiteDetailInfo = async (data: { profile_id: string }) => {
   try {
     await GetSiteDetailInfoSchema.validate(data);
@@ -183,6 +188,32 @@ export const getSiteProfileId = async (site_id: number): Promise<any> => {
     } else {
       throw new Error(
         "An unexpected error occurred while fetching site profile ID"
+      );
+    }
+  }
+};
+
+export const getSiteDetailTeamMembers = async (data: { profile_id: string }) => {
+  try {
+    await GetSiteDetailTeamMembersSchema.validate(data);
+
+    const response = await apiClient.get(
+      `/site/detail/team_members/${data.profile_id}`
+    );
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      throw new Error(
+        response.data.message || "Failed to fetch site team members"
+      );
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    } else {
+      throw new Error(
+        "An unexpected error occurred while fetching site team members"
       );
     }
   }
