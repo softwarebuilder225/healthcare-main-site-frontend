@@ -374,7 +374,6 @@ export default function ManageAppsListPage() {
               ...f,
               value:
                 f.type === "checkbox" ||
-                f.type === "select" ||
                 f.type === "autocomplete" ||
                 f.type === "creatableautocomplete"
                   ? []

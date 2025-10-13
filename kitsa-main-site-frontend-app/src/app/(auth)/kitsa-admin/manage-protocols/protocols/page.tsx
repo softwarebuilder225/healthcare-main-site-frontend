@@ -412,11 +412,7 @@ export default function MyProtocolsPage() {
           ? {
               ...f,
               value:
-                f.type === "checkbox" ||
-                f.type === "select" ||
-                f.type === "autocomplete"
-                  ? []
-                  : "",
+                f.type === "checkbox" || f.type === "autocomplete" ? [] : "",
             }
           : f
       )
