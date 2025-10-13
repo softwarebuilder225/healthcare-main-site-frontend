@@ -99,11 +99,6 @@ export default function SiteSelectionDashboardPage() {
 
   const [sites, setSites] = useState<any[]>([]);
   const [siteSelectionDetails, setSiteSelectionDetails] = useState<any>(null);
-  const [availableStatusOptions, setAvailableStatusOptions] = useState<{ label: string; value: string }[]>([
-    { label: "In Progress", value: "in_progress" },
-    { label: "Qualified", value: "qualified" },
-    { label: "Disqualified", value: "disqualified" },
-  ]);
 
   // Statistics
   const [statistics, setStatistics] = useState({
@@ -159,7 +154,11 @@ export default function SiteSelectionDashboardPage() {
       renderCell: (row: any, value: any, onEdit: (val: any) => void) => {
         return (
           <StatusCell
-            availableStatus={availableStatusOptions}
+            availableStatus={
+              filters
+                .filter((f) => f.key === "status")
+                .map((f) => f.options)[0] || []
+            }
             row={row}
             api={updateSiteSelectionSite}
             buildPayload={(row, status) => ({
@@ -228,6 +227,7 @@ export default function SiteSelectionDashboardPage() {
         const siteName = row.site?.name || '';
         const trialId = siteSelectionDetails?.trial_id || 'N/A';
         const kitsaId = row.site?.kitsa_id || 'N/A';
+        const profileId = row.site?.profile_id || row.site?.id;
         const siteAddr = [row.site?.location?.city, row.site?.location?.state, row.site?.location?.zip]
           .filter(Boolean)
           .join(", ")
@@ -235,6 +235,7 @@ export default function SiteSelectionDashboardPage() {
           name: siteName,
           trialId: trialId,
           kitsaId: kitsaId,
+          profileId: profileId,
           address: siteAddr,
         }
         return (
@@ -309,6 +310,8 @@ export default function SiteSelectionDashboardPage() {
       site_selection_id: parseInt(siteSelectionId),
       page: pagination.page - 1, // Backend expects 0-based pagination
       limit: pagination.pageSize,
+      sort_by: 'updated_at', // Add sorting by updated_at
+      sort_order: 'desc', // Sort in descending order (newest first)
     };
 
     // If resetting, don't include filter values
@@ -398,11 +401,6 @@ export default function SiteSelectionDashboardPage() {
           module: "site_selection_dashboard",
           site_selection_id: parseInt(siteSelectionId),
         });
-
-      // Handle status options - they're already in {value, label} format from API
-      if (status && status.length > 0) {
-        setAvailableStatusOptions(status);
-      }
 
       setFilters((prev) =>
         prev.map((f) => {
