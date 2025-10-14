@@ -573,136 +573,133 @@ export default function SiteFeasibilityPage() {
         />
 
         {/* Team Members Section */}
-        <div className="mb-6 mt-6">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-semibold text-gray-900">Team Members</h2>
-            {teamMembers.length > 0 && (
-              <span className="text-xs text-gray-500">
-                {teamMembers.length} member{teamMembers.length !== 1 ? 's' : ''}
-              </span>
-            )}
-          </div>
+        {(loadingTeamMembers || teamMembers.length > 0) && (
+          <div className="mb-6 mt-6">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-base font-semibold text-gray-900">Team Members</h2>
+              {teamMembers.length > 0 && (
+                <span className="text-xs text-gray-500">
+                  {teamMembers.length} member{teamMembers.length !== 1 ? 's' : ''}
+                </span>
+              )}
+            </div>
 
-          {loadingTeamMembers ? (
-            <div className="flex items-center justify-center py-8 bg-gray-50 rounded-lg border border-gray-200">
-              <LoadingOutlined className="text-xl text-blue-500 animate-spin" />
-              <span className="ml-2 text-sm text-gray-600">Loading team members...</span>
-            </div>
-          ) : teamMembers.length === 0 ? (
-            <div className="flex items-center justify-center py-6 bg-gray-50 rounded-lg border border-gray-200">
-              <UserOutlined className="text-2xl text-gray-400 mr-2" />
-              <p className="text-sm text-gray-600">No team members found</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-              {teamMembers.map((member) => (
-                <div
-                  key={member.id}
-                  className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg hover:border-blue-300 hover:-translate-y-1 transition-all duration-300 cursor-pointer group"
-                  onClick={() => handleViewTeamMember(member)}
-                >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-gray-900 text-sm truncate group-hover:text-blue-600 transition-colors">
-                        {member.display_name || member.full_name || 'N/A'}
-                      </h3>
-                      {member.role && (
-                        <div className="mt-1">
-                          <Chip 
-                            label={member.role} 
-                            status="note" 
-                            className="!text-[10px] !px-1.5 !py-0.5 !h-auto !min-h-0" 
-                          />
+            {loadingTeamMembers ? (
+              <div className="flex items-center justify-center py-8 bg-gray-50 rounded-lg border border-gray-200">
+                <LoadingOutlined className="text-xl text-blue-500 animate-spin" />
+                <span className="ml-2 text-sm text-gray-600">Loading team members...</span>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                {teamMembers.map((member) => (
+                  <div
+                    key={member.id}
+                    className="bg-white rounded-lg border border-gray-200 p-3 hover:shadow-lg hover:border-blue-300 hover:-translate-y-1 transition-all duration-300 cursor-pointer group"
+                    onClick={() => handleViewTeamMember(member)}
+                  >
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-gray-900 text-sm truncate group-hover:text-blue-600 transition-colors">
+                          {member.display_name || member.full_name || 'N/A'}
+                        </h3>
+                        {member.role && (
+                          <div className="mt-1">
+                            <Chip 
+                              label={member.role} 
+                              status="note" 
+                              className="!text-[10px] !px-1.5 !py-0.5 !h-auto !min-h-0" 
+                            />
+                          </div>
+                        )}
+                        {member.job_title && (
+                          <p className="text-[10px] text-gray-500 mt-1 truncate">{member.job_title}</p>
+                        )}
+                      </div>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleViewTeamMember(member);
+                        }}
+                        className="text-green-500 p-1 rounded transition-colors"
+                        title="View details"
+                      >
+                        <EyeOutlined className="text-sm" />
+                      </button>
+                    </div>
+
+                    <div className="space-y-2 text-xs">
+                      {member.email && (
+                        <div className="flex items-center gap-2 text-gray-600 group/item hover:text-blue-600 transition-colors">
+                          <MailOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-blue-500" />
+                          <a
+                            href={`mailto:${member.email}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="truncate text-[10px]"
+                            title={member.email}
+                          >
+                            {member.email}
+                          </a>
                         </div>
                       )}
-                      {member.job_title && (
-                        <p className="text-[10px] text-gray-500 mt-1 truncate">{member.job_title}</p>
+
+                      {member.phone && (
+                        <div className="flex items-center gap-2 text-gray-600 group/item hover:text-green-600 transition-colors">
+                          <PhoneOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-green-500" />
+                          <a
+                            href={`tel:${member.phone}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-[10px]"
+                            title="Phone"
+                          >
+                            {member.phone}
+                          </a>
+                        </div>
+                      )}
+
+                      {member.mobile_phone && (
+                        <div className="flex items-center gap-2 text-gray-600 group/item hover:text-purple-600 transition-colors">
+                          <MobileOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-purple-500" />
+                          <a
+                            href={`tel:${member.mobile_phone}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-[10px]"
+                            title="Mobile"
+                          >
+                            {member.mobile_phone}
+                          </a>
+                        </div>
+                      )}
+
+                      {member.cv_url && (
+                        <div className="flex items-center gap-2 text-gray-600 group/item hover:text-red-600 transition-colors">
+                          <FilePdfOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-red-500" />
+                          <a
+                            href={member.cv_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="truncate text-[10px]"
+                            title={member.cv_url}
+                          >
+                            View CV
+                          </a>
+                        </div>
+                      )}
+
+                      {member.notes && (
+                        <div className="mt-2 pt-2 border-t border-gray-100">
+                          <p className="text-[10px] text-gray-500 line-clamp-2 italic" title={member.notes}>
+                            {member.notes}
+                          </p>
+                        </div>
                       )}
                     </div>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleViewTeamMember(member);
-                      }}
-                      className="text-green-500 p-1 rounded transition-colors"
-                      title="View details"
-                    >
-                      <EyeOutlined className="text-sm" />
-                    </button>
                   </div>
-
-                  <div className="space-y-2 text-xs">
-                    {member.email && (
-                      <div className="flex items-center gap-2 text-gray-600 group/item hover:text-blue-600 transition-colors">
-                        <MailOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-blue-500" />
-                        <a
-                          href={`mailto:${member.email}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="truncate text-[10px]"
-                          title={member.email}
-                        >
-                          {member.email}
-                        </a>
-                      </div>
-                    )}
-
-                    {member.phone && (
-                      <div className="flex items-center gap-2 text-gray-600 group/item hover:text-green-600 transition-colors">
-                        <PhoneOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-green-500" />
-                        <a
-                          href={`tel:${member.phone}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="text-[10px]"
-                          title="Phone"
-                        >
-                          {member.phone}
-                        </a>
-                      </div>
-                    )}
-
-                    {member.mobile_phone && (
-                      <div className="flex items-center gap-2 text-gray-600 group/item hover:text-purple-600 transition-colors">
-                        <MobileOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-purple-500" />
-                        <a
-                          href={`tel:${member.mobile_phone}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="text-[10px]"
-                          title="Mobile"
-                        >
-                          {member.mobile_phone}
-                        </a>
-                      </div>
-                    )}
-
-                    {member.cv_url && (
-                      <div className="flex items-center gap-2 text-gray-600 group/item hover:text-red-600 transition-colors">
-                        <FilePdfOutlined className="text-gray-400 flex-shrink-0 text-[10px] group-hover/item:text-red-500" />
-                        <a
-                          href={member.cv_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="truncate text-[10px]"
-                          title={member.cv_url}
-                        >
-                          View CV
-                        </a>
-                      </div>
-                    )}
-
-                    {member.notes && (
-                      <div className="mt-2 pt-2 border-t border-gray-100">
-                        <p className="text-[10px] text-gray-500 line-clamp-2 italic" title={member.notes}>
-                          {member.notes}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         <Table
           id={"site-feasibility-activities-table"}
