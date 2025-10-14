@@ -7,12 +7,36 @@ import {
   PhoneOutlined,
   UserOutlined,
   GlobalOutlined,
+  DeleteOutlined,
+  EyeOutlined,
+  PlusOutlined,
 } from "@ant-design/icons";
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
 
 import MainCard from "@/components/ui/MainCard";
-import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
 import Spin from "@/components/ui/Spin";
-import { getSiteDetailInfo } from "@/app/api/site/detail";
+import Table from "@/components/ui/table/Table";
+import ActionCell from "@/components/ui/table/cell/ActionCell";
+import { showErrorToast, showSuccessToast } from "@/components/ui/Toast";
+import ConfirmModal from "@/components/ui/ConfirmModal";
+import { LoadingOutlined } from "@ant-design/icons";
+
+import { EditSiteNameModal } from "../EditSiteNameModal";
+import { EditSiteLocationModal } from "../EditSiteLocationModal";
+import { EditSiteCoordsModal } from "../EditSiteCoordsModal";
+import SiteInformationModal from "../SiteInformationModal";
+import PrimaryContactModal from "../PrimaryContactModal";
+import AddTeamMemberModal from "../AddTeamMemberModal";
+import EditTeamMemberModal from "../EditTeamMemberModal";
+import ViewTeamMemberModal from "../ViewTeamMemberModal";
+
+import { getSiteDetailInfo, getSiteTeamMembers } from "@/app/api/site/detail";
+import {
+  createSiteTeamMember,
+  updateSiteTeamMember,
+  deleteSiteTeamMember,
+} from "@/app/api/manage-sites";
 import {
   renameSitesImmediate,
   updateSiteLocationsImmediate,
@@ -20,14 +44,8 @@ import {
 } from "@/app/api/kitsa-admin/site-curation/index";
 import { updateSiteContact } from "@/app/api/manage-sites/index";
 
-import { EditSiteNameModal } from "../EditSiteNameModal";
-import { EditSiteLocationModal } from "../EditSiteLocationModal";
-import { EditSiteCoordsModal } from "../EditSiteCoordsModal";
-import SiteInformationModal from "../SiteInformationModal";
-import PrimaryContactModal from "../PrimaryContactModal";
-
-import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
+import { FilterField } from "@/types";
+import { Edit } from "lucide-react";
 
 const isValidCoordinate = (value: any): boolean => {
   if (typeof value !== "number") return false;
@@ -139,8 +157,26 @@ export default function InformationPage() {
     ? JSON.parse(localStorage.getItem("active-org") || "{}")
     : null;
 
+  const FILTERS_STORAGE_KEY = "manage-sites-clinical-trials-table";
+  const defaultFilters: FilterField[] = [];
+
+  const [filters, setFilters] = useState<FilterField[]>(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
+      if (stored) {
+        try {
+          return JSON.parse(stored);
+        } catch {}
+      }
+    }
+    return defaultFilters;
+  });
+
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [siteDetails, setSiteDetails] = useState<any>(null);
   const [siteDetailLoading, setSiteDetailLoading] = useState(false);
+  const [data, setData] = useState<any[]>([]);
+  const [teamMembersLoading, setTeamMembersLoading] = useState(false);
   const [modalLoading, setModalLoading] = useState(false);
   const [isRenameModalOpen, setIsRenameModalOpen] = useState(false);
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
@@ -148,23 +184,124 @@ export default function InformationPage() {
   const [isSiteInfoModalOpen, setIsSiteInfoModalOpen] = useState(false);
   const [isPrimaryContactModalOpen, setIsPrimaryContactModalOpen] =
     useState(false);
+  const [isDeleteTeamMemberModalOpen, setIsDeleteTeamMemberModalOpen] =
+    useState(false);
+  const [teamMemberToDelete, setTeamMemberToDelete] = useState<any>(null);
+  const [isAddTeamMemberModalOpen, setIsAddTeamMemberModalOpen] =
+    useState(false);
+  const [isEditTeamMemberModalOpen, setIsEditTeamMemberModalOpen] =
+    useState(false);
+  const [teamMemberToEdit, setTeamMemberToEdit] = useState<any>(null);
+  const [isViewTeamMemberModalOpen, setIsViewTeamMemberModalOpen] =
+    useState(false);
+  const [teamMemberToView, setTeamMemberToView] = useState<any>(null);
+
+  const [pagination, setPagination] = useState({
+    page: 1,
+    pageSize: 10,
+    total: 0,
+    onPageChange: (page: number) => setPagination((p) => ({ ...p, page })),
+    onPageSizeChange: (pageSize: number) =>
+      setPagination((p) => ({ ...p, pageSize })),
+  });
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     const initialize = async () => {
       try {
-        setSiteDetailLoading(true);
-        const responseData = await getSiteDetailInfo({
-          profile_id: String(profileId),
-        });
-        setSiteDetails(responseData.data);
+        await Promise.all([fetchSiteDetails(), fetchSiteTeamMembers(false)]);
       } catch (err: any) {
         showErrorToast(err?.message || "Failed to fetch site details.");
       } finally {
-        setSiteDetailLoading(false);
+        setIsInitialLoad(false);
       }
     };
     initialize();
   }, [profileId]);
+
+  useEffect(() => {
+    if (isInitialLoad) return;
+    const fetchData = async () => {
+      setTeamMembersLoading(true);
+      await fetchSiteTeamMembers(false);
+      setTeamMembersLoading(false);
+    };
+    fetchData();
+  }, [pagination.page, pagination.pageSize]);
+
+  const fetchSiteDetails = async () => {
+    try {
+      setSiteDetailLoading(true);
+      const responseData = await getSiteDetailInfo({
+        profile_id: String(profileId),
+      });
+      setSiteDetails(responseData.data);
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to fetch site details.");
+    } finally {
+      setSiteDetailLoading(false);
+    }
+  };
+
+  const fetchSiteTeamMembers = async (isReset: boolean) => {
+    try {
+      setTeamMembersLoading(true);
+      const responseData = await getSiteTeamMembers({
+        profile_id: String(profileId),
+      });
+      const { data } = responseData;
+      setData(data?.members || []);
+      setPagination((p) => ({
+        ...p,
+        total: data?.total_members || 0,
+      }));
+    } catch (err: any) {
+      showErrorToast(err?.message || "Failed to fetch site team members.");
+    } finally {
+      setTeamMembersLoading(false);
+    }
+  };
+
+  const handleFilterChange = (newFilters: FilterField[]) => {
+    setFilters(newFilters);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(newFilters));
+    }
+  };
+
+  const handleApplyFilters = async () => {
+    setTeamMembersLoading(true);
+    await fetchSiteTeamMembers(false);
+    setTeamMembersLoading(false);
+  };
+
+  const handleResetFilters = async () => {
+    setFilters(defaultFilters);
+    if (typeof window !== "undefined") {
+      localStorage.removeItem(FILTERS_STORAGE_KEY);
+    }
+    setTeamMembersLoading(true);
+    await fetchSiteTeamMembers(true);
+    setTeamMembersLoading(false);
+  };
+
+  const handleRemoveFilter = (key: string) => {
+    setFilters((prev) =>
+      prev.map((f) =>
+        f.key === key
+          ? {
+              ...f,
+              value:
+                f.type === "checkbox" ||
+                f.type === "select" ||
+                f.type === "autocomplete"
+                  ? []
+                  : "",
+            }
+          : f
+      )
+    );
+  };
 
   const handleRenameSite = async (newSiteName: string) => {
     setModalLoading(true);
@@ -396,6 +533,133 @@ export default function InformationPage() {
     }
   };
 
+  const handleDeleteTeamMember = (teamMember: any) => {
+    setTeamMemberToDelete(teamMember);
+    setIsDeleteTeamMemberModalOpen(true);
+  };
+
+  const handleConfirmDeleteTeamMember = async () => {
+    if (!teamMemberToDelete) return;
+    setModalLoading(true);
+    try {
+      const response = await deleteSiteTeamMember(teamMemberToDelete.id);
+      if (response?.status === "success") {
+        showSuccessToast(
+          response?.message || "Team member deleted successfully"
+        );
+        setIsDeleteTeamMemberModalOpen(false);
+        setData((prev) =>
+          prev.filter((member) => member.id !== teamMemberToDelete.id)
+        );
+        setTeamMemberToDelete(null);
+      }
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to delete team member");
+    } finally {
+      setModalLoading(false);
+    }
+  };
+
+  const handleAddTeamMember = async (data: any) => {
+    setModalLoading(true);
+    try {
+      const response = await createSiteTeamMember(data);
+      if (response?.status === "success") {
+        showSuccessToast(response?.message || "Team member added successfully");
+        setIsAddTeamMemberModalOpen(false);
+        // Refresh the team members list
+        await fetchSiteTeamMembers(false);
+      }
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to add team member");
+    } finally {
+      setModalLoading(false);
+    }
+  };
+
+  const handleEditTeamMember = (teamMember: any) => {
+    setTeamMemberToEdit(teamMember);
+    setIsEditTeamMemberModalOpen(true);
+  };
+
+  const handleViewTeamMember = (teamMember: any) => {
+    setTeamMemberToView(teamMember);
+    setIsViewTeamMemberModalOpen(true);
+  };
+
+  const handleUpdateTeamMember = async (data: any) => {
+    if (!teamMemberToEdit) return;
+    setModalLoading(true);
+    try {
+      const response = await updateSiteTeamMember(teamMemberToEdit.id, data);
+      if (response?.status === "success") {
+        showSuccessToast(
+          response?.message || "Team member updated successfully"
+        );
+        setIsEditTeamMemberModalOpen(false);
+        setTeamMemberToEdit(null);
+        // Refresh the team members list
+        await fetchSiteTeamMembers(false);
+      }
+    } catch (error: any) {
+      showErrorToast(error?.message || "Failed to update team member");
+    } finally {
+      setModalLoading(false);
+    }
+  };
+
+  const columns = [
+    {
+      label: "Display Name",
+      accessor: "display_name",
+      sortable: true,
+    },
+    { label: "Role", accessor: "role", sortable: true },
+    { label: "Email", accessor: "email", sortable: true },
+    { label: "Phone", accessor: "phone", sortable: true },
+    { label: "URL for CV", accessor: "cv_url", sortable: true },
+    {
+      label: "Actions",
+      accessor: "action",
+      renderCell: (row: any) => (
+        <ActionCell
+          buttons={[
+            {
+              icon: (
+                <EyeOutlined style={{ fontSize: "16px", color: "#1890ff" }} />
+              ),
+              onClick: () => handleViewTeamMember(row),
+              ariaLabel: "view-team-member",
+              title: "View Team Member",
+            },
+            {
+              icon: <EditOutlined className="text-blue-500" />,
+              onClick: () => handleEditTeamMember(row),
+              ariaLabel: "edit-team-member",
+              title: "Edit Team Member",
+            },
+            {
+              icon: <DeleteOutlined className="text-red-500" />,
+              onClick: () => handleDeleteTeamMember(row),
+              ariaLabel: "delete-team-member",
+              title: "Delete Team Member",
+            },
+          ]}
+        />
+      ),
+    },
+  ];
+
+  const tableButtons = [
+    {
+      icon: <PlusOutlined />,
+      onClick: () => setIsAddTeamMemberModalOpen(true),
+      ariaLabel: "add-team-member",
+      title: "Add Team Member",
+      variant: "primary" as const,
+    },
+  ];
+
   return (
     <div className="w-full">
       {siteDetailLoading && (
@@ -601,6 +865,22 @@ export default function InformationPage() {
         </div>
       )}
 
+      <Table
+        id={"manage-sites-clinical-trials-table"}
+        columns={columns}
+        data={data}
+        loading={teamMembersLoading}
+        searchValue={search}
+        onSearch={setSearch}
+        pagination={pagination}
+        buttons={tableButtons}
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        onApplyFilters={handleApplyFilters}
+        onResetFilters={handleResetFilters}
+        onRemoveFilter={handleRemoveFilter}
+      />
+
       <EditSiteNameModal
         isOpen={isRenameModalOpen}
         onClose={() => setIsRenameModalOpen(false)}
@@ -653,6 +933,50 @@ export default function InformationPage() {
           primary_contact_info: siteDetails?.primary_contact_info,
         }}
         loading={modalLoading}
+      />
+
+      <ConfirmModal
+        isOpen={isDeleteTeamMemberModalOpen}
+        onClose={() => {
+          setIsDeleteTeamMemberModalOpen(false);
+          setTeamMemberToDelete(null);
+        }}
+        onConfirm={handleConfirmDeleteTeamMember}
+        title="Delete Team Member"
+        description={`Are you sure you want to delete ${
+          teamMemberToDelete?.display_name || "this team member"
+        }? This action cannot be undone.`}
+        confirmText="Delete"
+        loading={modalLoading}
+        confirmLoadingStartIcon={<LoadingOutlined />}
+      />
+
+      <AddTeamMemberModal
+        isOpen={isAddTeamMemberModalOpen}
+        onClose={() => setIsAddTeamMemberModalOpen(false)}
+        onSuccess={handleAddTeamMember}
+        profileId={String(profileId)}
+        loading={modalLoading}
+      />
+
+      <EditTeamMemberModal
+        isOpen={isEditTeamMemberModalOpen}
+        onClose={() => {
+          setIsEditTeamMemberModalOpen(false);
+          setTeamMemberToEdit(null);
+        }}
+        onSuccess={handleUpdateTeamMember}
+        teamMember={teamMemberToEdit}
+        loading={modalLoading}
+      />
+
+      <ViewTeamMemberModal
+        isOpen={isViewTeamMemberModalOpen}
+        onClose={() => {
+          setIsViewTeamMemberModalOpen(false);
+          setTeamMemberToView(null);
+        }}
+        teamMember={teamMemberToView}
       />
     </div>
   );
