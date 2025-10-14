@@ -602,7 +602,7 @@ export default function SiteSelectionDashboardPage() {
       >
         <Breadcrumbs
           links={breadcrumbLinks}
-          heading={`${siteSelectionDetails?.trial_title || 'Loading...'}`}
+          heading={`${siteSelectionDetails?.trial_title || ''}`}
         />
 
         {/* Trial Header Section with Statistics */}

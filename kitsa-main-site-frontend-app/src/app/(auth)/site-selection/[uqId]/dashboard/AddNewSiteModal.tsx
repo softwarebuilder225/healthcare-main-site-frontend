@@ -61,7 +61,7 @@ export default function AddNewSiteModal({
       await addSiteToSiteSelection({
         site_selection_id: parseInt(siteSelectionId),
         site_id: selectedSite.id,
-        status: "in_progress", // Set default status to in_progress
+        status: "shortlisted", // Set default status to shortlisted
       });
 
       showSuccessToast("Successfully added site to site selection");
@@ -179,7 +179,7 @@ export default function AddNewSiteModal({
                   Default Status
                 </h4>
                 <p className="text-sm text-blue-800">
-                  New sites will be added with status <span className="font-semibold">"In Progress"</span> by default. You can change the status later from the dashboard.
+                  New sites will be added with status <span className="font-semibold">"Shortlisted"</span> by default. You can change the status later from the dashboard.
                 </p>
               </div>
             </div>
