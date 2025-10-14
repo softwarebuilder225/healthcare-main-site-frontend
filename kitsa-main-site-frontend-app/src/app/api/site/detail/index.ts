@@ -29,8 +29,8 @@ const GetSiteDetailQASchema = Yup.object().shape({
   profile_id: Yup.string().required("Profile ID is required"),
 });
 
-// GET Site Team Members - Retrieve site team members
-const GetSiteTeamMembersSchema = Yup.object().shape({
+// GET Site Detail Team Members - Retrieve site team members
+const GetSiteDetailTeamMembersSchema = Yup.object().shape({
   profile_id: Yup.string().required("Profile ID is required"),
 });
 
@@ -193,19 +193,14 @@ export const getSiteProfileId = async (site_id: number): Promise<any> => {
   }
 };
 
-export const getSiteTeamMembers = async (data: { profile_id: string }) => {
+export const getSiteDetailTeamMembers = async (data: {
+  profile_id: string;
+}) => {
   try {
-    await GetSiteTeamMembersSchema.validate(data);
-
-    const params: Record<string, string> = {
-      profile_id: data.profile_id,
-    };
+    await GetSiteDetailTeamMembersSchema.validate(data);
 
     const response = await apiClient.get(
-      `/site/detail/team_members/${data.profile_id}`,
-      {
-        params,
-      }
+      `/site/detail/team_members/${data.profile_id}`
     );
 
     if (response.status === 200) {

@@ -31,7 +31,10 @@ import AddTeamMemberModal from "../AddTeamMemberModal";
 import EditTeamMemberModal from "../EditTeamMemberModal";
 import ViewTeamMemberModal from "../ViewTeamMemberModal";
 
-import { getSiteDetailInfo, getSiteTeamMembers } from "@/app/api/site/detail";
+import {
+  getSiteDetailInfo,
+  getSiteDetailTeamMembers,
+} from "@/app/api/site/detail";
 import {
   createSiteTeamMember,
   updateSiteTeamMember,
@@ -246,7 +249,7 @@ export default function InformationPage() {
   const fetchSiteTeamMembers = async (isReset: boolean) => {
     try {
       setTeamMembersLoading(true);
-      const responseData = await getSiteTeamMembers({
+      const responseData = await getSiteDetailTeamMembers({
         profile_id: String(profileId),
       });
       const { data } = responseData;
