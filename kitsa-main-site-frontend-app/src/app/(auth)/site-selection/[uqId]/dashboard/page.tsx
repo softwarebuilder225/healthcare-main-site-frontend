@@ -518,6 +518,7 @@ export default function SiteSelectionDashboardPage() {
       label: "Feasibility Forms",
       buttonType: "primary" as const,
       onClick: () => {
+        localStorage.setItem(`site-feasibility-forms-trial-id-${siteSelectionId}`, siteSelectionDetails?.trial_id || '');
         window.open(
           `/site-selection/${siteSelectionId}/site-feasibility-forms`,
           '_blank'
@@ -535,14 +536,14 @@ export default function SiteSelectionDashboardPage() {
   ];
 
   const tableButtons = [
-    {
-      onClick: () => {
-        router.push("/site-agent");
-      },
-      ariaLabel: "site-agent",
-      title: "Site Agent",
-      variant: "secondary" as const,
-    },
+    // {
+    //   onClick: () => {
+    //     router.push("/site-agent");
+    //   },
+    //   ariaLabel: "site-agent",
+    //   title: "Site Agent",
+    //   variant: "secondary" as const,
+    // },
     {
       type: "ActionButton",
       title: "Actions",
@@ -554,7 +555,7 @@ export default function SiteSelectionDashboardPage() {
   const breadcrumbLinks = [
     { title: "Site Selection", to: "/site-selection" },
     {
-      title: `${siteSelectionDetails?.trial_id || ''}`,
+      title: `${siteSelectionDetails?.trial_id || '...'}`,
     },
   ];
 

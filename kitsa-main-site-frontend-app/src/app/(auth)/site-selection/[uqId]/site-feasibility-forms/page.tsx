@@ -152,17 +152,6 @@ export default function SiteFeasibilityFormsPage() {
     },
   ];
 
-  const breadcrumbLinks = [
-    { title: "Site Selection", to: "/site-selection" },
-    {
-      title: "Dashboard",
-      to: `/site-selection/${siteSelectionId}/dashboard`,
-    },
-    {
-      title: "Site Feasibility Forms",
-    },
-  ];
-
   // Initialize data
   useEffect(() => {
     const initializeData = async () => {
@@ -192,6 +181,13 @@ export default function SiteFeasibilityFormsPage() {
 
     fetchData();
   }, [pagination.page, pagination.pageSize]);
+
+  const [trialId, setTrialId] = useState<string | null>(null);
+
+  useEffect(() => {
+      const trialId = localStorage.getItem(`site-feasibility-forms-trial-id-${siteSelectionId}`);
+      setTrialId(trialId);
+    }, [router]);
 
   const buildFilterParams = (isReset: boolean = false) => {
     const params: any = {
@@ -250,7 +246,7 @@ export default function SiteFeasibilityFormsPage() {
     // - Call API to upload form
     // - Refresh the list
 
-    showSuccessToast("Upload functionality will be implemented when backend API is ready");
+    console.log("Upload functionality will be implemented when backend API is ready");
   };
 
   const handleViewForm = (form: any) => {
@@ -281,7 +277,7 @@ export default function SiteFeasibilityFormsPage() {
       // Refresh the data after deletion
       await fetchForms();
 
-      showSuccessToast(`Successfully deleted "${formToDelete.title}".`);
+      console.log(`Successfully deleted "${formToDelete.title}".`);
     } catch (error: any) {
       showErrorToast(error?.message || "Failed to delete form.");
     } finally {
@@ -360,6 +356,17 @@ export default function SiteFeasibilityFormsPage() {
       title: "Upload Site Feasibility Form",
       variant: "primary" as const,
       icon: <UploadOutlined className="mr-2" />,
+    },
+  ];
+
+  const breadcrumbLinks = [
+    { title: "Site Selection", to: "/site-selection" },
+    {
+      title: trialId || '...',
+      to: `/site-selection/${siteSelectionId}/dashboard`,
+    },
+    {
+      title: "Site Feasibility Forms",
     },
   ];
 
