@@ -1,8 +1,9 @@
 "use client";
 import React from "react";
-import { XOutlined } from "@ant-design/icons";
+import { CloseOutlined } from "@ant-design/icons";
 
 import ChipItems from "@/components/ui/ChipItems";
+import { on } from "events";
 
 interface ViewTeamMemberModalProps {
   isOpen: boolean;
@@ -69,10 +70,9 @@ const ViewTeamMemberModal = ({
           </h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-            aria-label="Close modal"
+            className="text-gray-400 hover:text-gray-600 transition-colors"
           >
-            <XOutlined className="text-gray-500" />
+            <CloseOutlined className="text-lg" />
           </button>
         </div>
 
@@ -213,7 +213,7 @@ const ViewTeamMemberModal = ({
               {formatQualifications(teamMember.qualifications).length > 0 ? (
                 <ChipItems
                   items={formatQualifications(teamMember.qualifications)}
-                  chipColor="condition"
+                  chipColor="tag"
                   size="medium"
                 />
               ) : (
